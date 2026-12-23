@@ -1,0 +1,37 @@
+namespace docsgen
+
+// Expected values come from node: the generators must write the bytes the .mjs scripts write.
+
+test "locale_compare sorts as localeCompare does" {
+    let names: Vec<str> = ["std.Map2", "std.mapx", "std.map.x", "std.Map", "std.map_x", "std.map"]
+    names.sort_by { a, b => locale_compare(a, b) }
+    assert names == ["std.map", "std.Map", "std.map_x", "std.map.x", "std.Map2", "std.mapx"]
+    assert locale_compare("std/sys/fs.blood", "std/sys.blood") == .Greater
+}
+
+test "signatures and anchors read as gen-std.mjs writes them" {
+    assert clean_sig("pub fn r#test( a: u8,\n   b: u8, ) -> u8 ") == "pub fn test(a: u8, b: u8) -> u8"
+    assert anchor("std.Map.r#x__y") == "std-Map-r-x__y"
+    assert file_anchor("std/sys/fs_ops.blood") == "std-sys-fs-ops-blood" && file_anchor("/A.b/") == "a-b"
+    assert area("std/sys/fs.blood") == "sys" && area("std/path.blood") == "path"
+}
+
+test "doc references link to the item's page" {
+    let home: Map<str, str> = Map.new()
+    home.insert("std.path.join", "std-path.html#std-path-join")
+    assert link_refs("See [[std.path.join]] and [[std.nope]], not [[a b]].", home) == "See [`std.path.join`](std-path.html#std-path-join) and `std.nope`, not [[a b]]."
+}
+
+test "guide topics parse like the regex" {
+    assert topic("  name   About it here") == .Some(Topic { name: "name", about: "About it here" })
+    assert topic("  x   ") == .Some(Topic { name: "x", about: " " })
+    assert topic("x  y") == .None && topic("  x y") == .None
+}
+
+test "runnable blocks and their JSON" {
+    assert has_main("fn main() {}") && has_main("pub fn main() -> u8 { 0 }") && !has_main("fn domain() {}")
+    assert strip_namespace("// a\n  namespace demo.x;\nfn main() {}") == "// a\n\nfn main() {}"
+    assert runnable_json([]) == "{}\n" && runnable_json(["a-1", "b"]) == "{\n  \"a-1\": true,\n  \"b\": true\n}\n"
+    assert first_log_line("\u{1b}[31merror\u{1b}[0m at main.blood:4:2\nmore") == "error at main.blood:2:2"
+    assert first_log_line("  3 | x") == "  1 | x"
+}

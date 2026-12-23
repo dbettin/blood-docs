@@ -1,0 +1,163 @@
+namespace docsgen
+
+// String helpers that write what the JavaScript generators write.
+
+/// Whether `b` is ASCII whitespace, which is all of JavaScript's `\s` the compiler prints.
+pub fn is_space(b: u8) -> bool {
+    b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == 0x0b || b == 0x0c
+}
+
+/// Whether `b` is an ASCII letter or digit.
+pub fn is_alnum(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
+
+/// `s.trim()`.
+pub fn trim(s: str) -> str {
+    let b: [u8] = s
+    let a: u64 = 0
+    let z = b.len()
+    while a < z && is_space(b[a]) { a += 1 }
+    while z > a && is_space(b[z - 1]) { z -= 1 }
+    std.text.from_utf8_lossy(b[a..z])
+}
+
+/// `s.trimEnd()`.
+pub fn trim_end(s: str) -> str {
+    let b: [u8] = s
+    let z = b.len()
+    while z > 0 && is_space(b[z - 1]) { z -= 1 }
+    std.text.from_utf8_lossy(b[0..z])
+}
+
+/// `s.replace(/\x1b\[[0-9;]*m/g, '')`: terminal colours removed.
+pub fn strip_ansi(s: str) -> str {
+    let b: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if b[i] == 0x1b && i + 1 < b.len() && b[i + 1] == '[' {
+            let j = i + 2
+            while j < b.len() && ((b[j] >= '0' && b[j] <= '9') || b[j] == ';') { j += 1 }
+            if j < b.len() && b[j] == 'm' {
+                i = j + 1
+                continue
+            }
+        }
+        out.push_byte(b[i])
+        i += 1
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// A signature on one line: `r#` dropped, whitespace runs become one space, `( ` and `, )`
+/// closed up, then trimmed.
+pub fn clean_sig(s: str) -> str {
+    let b: [u8] = s.replace("r#", "")
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if is_space(b[i]) {
+            while i < b.len() && is_space(b[i]) { i += 1 }
+            out.push_byte(' ')
+        } else {
+            out.push_byte(b[i])
+            i += 1
+        }
+    }
+    trim(std.text.from_utf8_lossy(out.view_of()).replace("( ", "(").replace(", )", ")"))
+}
+
+/// An item's HTML id: each run of characters outside `[A-Za-z0-9_]` becomes `-`.
+pub fn anchor(name: str) -> str {
+    let b: [u8] = name
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if is_alnum(b[i]) || b[i] == '_' {
+            out.push_byte(b[i])
+            i += 1
+        } else {
+            while i < b.len() && !(is_alnum(b[i]) || b[i] == '_') { i += 1 }
+            out.push_byte('-')
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// A file's HTML id: lower case, runs outside `[a-z0-9]` become `-`, one `-` dropped at each end.
+pub fn file_anchor(file: str) -> str {
+    let b: [u8] = std.text.lower(file)
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if (b[i] >= 'a' && b[i] <= 'z') || (b[i] >= '0' && b[i] <= '9') {
+            out.push_byte(b[i])
+            i += 1
+        } else {
+            while i < b.len() && !((b[i] >= 'a' && b[i] <= 'z') || (b[i] >= '0' && b[i] <= '9')) { i += 1 }
+            out.push_byte('-')
+        }
+    }
+    let o = out.view_of()
+    let a: u64 = if o.len() > 0 && o[0] == '-' { 1 } else { 0 }
+    let z = if o.len() > a && o[o.len() - 1] == '-' { o.len() - 1 } else { o.len() }
+    std.text.from_utf8_lossy(o[a..z])
+}
+
+/// Primary weight of an ASCII byte in the root collation `localeCompare` uses: punctuation, then
+/// digits, then letters without case.
+priv fn weight(b: u8) -> u32 {
+    if b == '_' { return 1 }
+    if b == '-' { return 2 }
+    if b == '.' { return 3 }
+    if b == '/' { return 4 }
+    if b >= '0' && b <= '9' { return 10 + (b - '0').to_u32() }
+    if b >= 'a' && b <= 'z' { return 30 + (b - 'a').to_u32() }
+    if b >= 'A' && b <= 'Z' { return 30 + (b - 'A').to_u32() }
+    100 + b.to_u32()
+}
+
+/// `a.localeCompare(b)` for names and paths of `[A-Za-z0-9_./-]`: letters compare without case
+/// first, then lower case sorts before upper case at the first difference.
+pub fn locale_compare(a: str, b: str) -> Ordering {
+    let x: [u8] = a
+    let y: [u8] = b
+    let n = std.num.min(x.len(), y.len())
+    for i in 0..n {
+        let p = weight(x[i])
+        let q = weight(y[i])
+        if p != q { return if p < q { .Less } else { .Greater } }
+    }
+    if x.len() != y.len() { return if x.len() < y.len() { .Less } else { .Greater } }
+    for i in 0..n {
+        let p = x[i] >= 'A' && x[i] <= 'Z'
+        let q = y[i] >= 'A' && y[i] <= 'Z'
+        if p != q { return if p { .Greater } else { .Less } }
+    }
+    .Equal
+}
+
+/// `s` as a JSON string, as JSON.stringify writes it.
+pub fn push_json_str(mut out: str, s: str) {
+    let hex: [u8; 16] = b"0123456789abcdef"
+    let b: [u8] = s
+    let raw = std.bytes.Bytes.with_capacity(b.len() + 2)
+    raw.push_byte('"')
+    for c in b {
+        if c == '"' { raw.push_str("\\\"") }
+        else if c == '\\' { raw.push_str("\\\\") }
+        else if c == '\n' { raw.push_str("\\n") }
+        else if c == '\r' { raw.push_str("\\r") }
+        else if c == '\t' { raw.push_str("\\t") }
+        else if c == 0x08 { raw.push_str("\\b") }
+        else if c == 0x0c { raw.push_str("\\f") }
+        else if c < 0x20 {
+            raw.push_str("\\u00")
+            raw.push_byte(hex[(c >> 4).to_u64()])
+            raw.push_byte(hex[(c & 15).to_u64()])
+        } else { raw.push_byte(c) }
+    }
+    raw.push_byte('"')
+    out.push(std.text.from_utf8_lossy(raw.view_of()))
+}

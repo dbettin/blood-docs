@@ -1,0 +1,7 @@
+/// `docslib`: what the docs tools share. Finds the Blood code blocks in a page, gives each its
+/// stable id, holds the sidebar and highlights code. Pure: no capabilities.
+Package {
+    name: "docslib"
+    src: "."
+    caps: []
+}

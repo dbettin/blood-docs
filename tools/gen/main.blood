@@ -1,0 +1,98 @@
+namespace docsgen
+
+// Writes the generated parts of the docs into a site folder. A port of gen-std.mjs,
+// gen-guide.mjs and gen-runnable.mjs, one subcommand each.
+
+const USAGE: str = "usage: docsgen std [ROOT [PROJECT]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
+
+/// A command failed or printed something the generator can't read.
+pub struct Failed { pub why: str }
+
+/// The compiler to run: `$BLOOD`, else `blood` on the `PATH`.
+pub fn blood_path() -> str needs { std.sys.Env } {
+    std.sys.Env.var("BLOOD") ?? "blood"
+}
+
+/// The process environment, plus `NO_COLOR=1` when `no_color`.
+pub fn environment(no_color: bool) -> Vec<str> needs { std.sys.Env } {
+    let env: Vec<str> = []
+    for entry in std.os.environ_bytes() {
+        let text = std.text.from_utf8_lossy(entry.view_of())
+        if !no_color || !text.starts_with("NO_COLOR=") { env.push(text) }
+    }
+    if no_color { env.push("NO_COLOR=1") }
+    env
+}
+
+/// The standard output of `blood ARGS` run in `cwd`, as execFileSync returns it: a non-zero
+/// exit fails with the first line of what it printed.
+pub fn run_blood(args: [str], cwd: str, no_color: bool) -> str needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError, Failed } {
+    let cmd = std.sys.command(blood_path())
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.in_dir(mut cmd, cwd)
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+    cmd.env = .Some(environment(no_color))
+    let out = std.sys.Process.run_status(cmd)?
+    let ok = match out.status { .Code { code } => code == 0, _ => false }
+    if !ok {
+        let line = out.stderr.split("\n")[0].clone()
+        fail Failed { why: "blood ${std.text.join(args.to_vec(), " ")} failed: $line" }
+    }
+    out.stdout
+}
+
+/// Writes `text` to `path`.
+pub fn write(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.write_text(path, text)?
+}
+
+priv fn arg_or(args: [str], i: u64, fallback: str) -> str {
+    if args.len() > i { args[i].clone() } else { fallback.clone() }
+}
+
+/// Runs one subcommand; `args` are the subcommand and its arguments. Returns the exit status.
+pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } {
+    if args.len() == 0 {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    let what = args[0].clone()
+    let root = arg_or(args, 1, ".")
+    let home = std.sys.Env.var("HOME") ?? ""
+    try {
+        let said = if what == "std" {
+            gen_std(root, arg_or(args, 2, "/home/user/workspace/scratch/probe"))?
+        } else if what == "guide" {
+            gen_guide(root)?
+        } else if what == "runnable" {
+            gen_runnable(root, arg_or(args, 2, std.path.join(home, "workspace/scratch/play-docsgen")))?
+        } else {
+            std.sys.Stdio.eprintln(USAGE)
+            return 2
+        }
+        std.sys.Stdio.write_out("$said\n")?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("docsgen: ${std.text.show(kind)}: $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("docsgen: a file or command output is not valid UTF-8")
+            1
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("docsgen: bad JSON at byte $at: expected $expected")
+            1
+        }
+        Failed { why } => {
+            std.sys.Stdio.eprintln("docsgen: $why")
+            1
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } {
+    run(std.os.args())
+}

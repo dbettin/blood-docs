@@ -1,0 +1,11 @@
+/// `docsbuild`: builds the docs site into an output folder.
+/// `blood run -- [SITE_ROOT [OUT_DIR]]`; the output defaults to SITE_ROOT/dist.
+Package {
+    name: "docsbuild"
+    src: "."
+    entry: "docsbuild.main"
+    deps: [
+        Dep { name: "docslib", source: .Path { path: "../lib" } }
+        Dep { name: "md", source: .Blood }
+    ]
+}

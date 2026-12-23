@@ -1,0 +1,15 @@
+/// `docsserve`: serves the built site and compiles playground programs, as serve.mjs does.
+/// `blood run -- [PORT [DIST]]`; `$PORT` wins over the argument, and DIST defaults to `dist`.
+Package {
+    name: "docsserve"
+    src: "."
+    entry: "docsserve.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}

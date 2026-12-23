@@ -1,0 +1,366 @@
+/// Serves the built site for previews, as serve.mjs does: `docsserve [PORT [DIST]]`.
+/// `$PORT` wins over the first argument (default 4321); DIST defaults to `dist`.
+///
+/// Playground: POST /api/build compiles a program to wasm32-wasip1 and returns the module. The
+/// browser runs it in a worker with two imports (write, proc_exit), so user code never runs on this
+/// machine. The package has caps [.Stdio] and no FFI symbols, so it can't declare C imports or reach
+/// files or the network.
+namespace docsserve
+
+const DEFAULT_PORT: u16 = 4321
+const MAX_PROGRAM: u64 = 32768
+/// The largest request body the server reads; serve.mjs answers 413 past MAX_PROGRAM itself.
+const MAX_BODY: u64 = 1048576
+const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
+const MAX_LOG: u64 = 1048576
+const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
+const PLAY_MANIFEST: str = "Package {\n    name: \"play\"\n    entry: \"play.main\"\n    caps: [.Stdio]\n    ffi: Ffi { common: Link { ld_flags: [\"--allow-undefined\"] } }\n}\n"
+
+/// The content type for a file name, by extension.
+pub fn content_type(path: str) -> str {
+    let ext = extname(path)
+    if ext == ".html" { return "text/html; charset=utf-8" }
+    if ext == ".css" { return "text/css" }
+    if ext == ".js" { return "text/javascript" }
+    if ext == ".json" { return "application/json" }
+    if ext == ".svg" { return "image/svg+xml" }
+    if ext == ".woff2" { return "font/woff2" }
+    if ext == ".png" { return "image/png" }
+    if ext == ".md" { return "text/markdown; charset=utf-8" }
+    if ext == ".txt" { return "text/plain; charset=utf-8" }
+    "application/octet-stream"
+}
+
+/// Node's `path.extname`: the last `.` of the last segment onward, or "" for none, a leading dot
+/// or `..`.
+pub fn extname(path: str) -> str {
+    let n = path.len()
+    let start: u64 = 0
+    let dot: u64 = n
+    for i in 0..n {
+        let c = path.byte(i)
+        if c == '/' {
+            start = i + 1
+            dot = n
+        } else if c == '.' {
+            dot = i
+        }
+    }
+    if dot == n || dot == start { return "" }
+    if path[start..n] == ".." { return "" }
+    path[dot..n].clone()
+}
+
+fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
+
+fn is_dot_dot(seg: str) -> bool {
+    if seg.len() != 2 && seg.len() != 4 && seg.len() != 6 { return false }
+    let low = seg.replace("%2E", "%2e")
+    low == ".." || low == ".%2e" || low == "%2e." || low == "%2e%2e"
+}
+
+/// The pathname a WHATWG URL parser gives a request target: `\` is a separator and `.`/`..`
+/// segments (also percent-encoded) are resolved, still percent-encoded otherwise.
+pub fn url_pathname(target: str) -> str {
+    let segs: Vec<str> = []
+    let parts = target.replace("\\", "/").split("/")
+    let count = parts.len()
+    for i in 1..count {
+        let seg = parts[i].clone()
+        let last = i + 1 == count
+        if is_dot_dot(seg) {
+            let _ = segs.pop() ?? ""
+            if last { segs.push("") }
+        } else if is_dot(seg) {
+            if last { segs.push("") }
+        } else {
+            segs.push(seg)
+        }
+    }
+    "/${std.text.join(segs, "/")}"
+}
+
+/// Node's `path.normalize` for an absolute POSIX path: `.`, `..` and repeated slashes go, `..`
+/// stops at the root and a trailing slash stays.
+pub fn normalize(path: str) -> str {
+    let out: Vec<str> = []
+    for seg in path.split("/") {
+        if seg == "" || seg == "." { continue }
+        if seg == ".." {
+            let _ = out.pop() ?? ""
+            continue
+        }
+        out.push(seg.clone())
+    }
+    if out.is_empty() { return "/" }
+    let joined = "/${std.text.join(out, "/")}"
+    if path.ends_with("/") { joined.push("/") }
+    joined
+}
+
+/// The file under the site folder for a request target and `Accept` header, starting with `/`.
+/// Fails when the path doesn't decode to UTF-8 text.
+pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
+    let decoded = std.text.from_utf8(std.enc.percent_decode_bytes(std.bytes.of_str(url_pathname(target)))?)?
+    let path = normalize(decoded)
+    if path.ends_with("/") { path.push("index.html") }
+    if extname(path) == "" { path.push(".html") }
+    // Agents that ask for Markdown get the page's .md twin.
+    if path.ends_with(".html") && accept.contains("text/markdown") {
+        path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
+    }
+    path
+}
+
+/// The playground source with its first `namespace` line removed (the server adds its own),
+/// matching the JS `/^\s*namespace [\w.]+;?\s*$/m`.
+pub fn strip_namespace(code: str) -> str {
+    let n = code.len()
+    let starts: Vec<u64> = [0]
+    for i in 0..n {
+        if code.byte(i) == '\n' && i + 1 <= n { starts.push(i + 1) }
+    }
+    for s in starts {
+        let j = s
+        while j < n && is_space(code.byte(j)) { j += 1 }
+        if !code[j..n].starts_with("namespace ") { continue }
+        let k = j + 10
+        let name_start = k
+        while k < n && is_word(code.byte(k)) { k += 1 }
+        if k == name_start { continue }
+        if k < n && code.byte(k) == ';' { k += 1 }
+        let e = k
+        let last_nl: Option<u64> = .None
+        while e < n && is_space(code.byte(e)) {
+            if code.byte(e) == '\n' { last_nl = .Some(e) }
+            e += 1
+        }
+        let end = if e == n { n } else if last_nl is .Some(p) { p } else { continue }
+        let out = code[0..s].clone()
+        out.push(code[end..n])
+        return out
+    }
+    code.clone()
+}
+
+fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
+
+fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+fn is_word(c: u8) -> bool { is_digit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '.' }
+
+/// `n - 2`, at least 1, for a run of digits; the digits unchanged if they don't fit a u64.
+fn shift_line(digits: str) -> str {
+    let n = std.num.parse_u64(digits) catch {
+        std.Malformed { .. } => return digits.clone(),
+        std.Overflow { .. } => return digits.clone(),
+    }
+    if n < 3 { "1" } else { "${n - 2}" }
+}
+
+/// The compiler's log with colours removed and line numbers moved back by the two lines the
+/// server adds, as the JS does.
+pub fn clean_log(raw: str) -> str {
+    let plain = ""
+    let n = raw.len()
+    let i: u64 = 0
+    while i < n {
+        if raw.byte(i) == 0x1b && i + 1 < n && raw.byte(i + 1) == '[' {
+            let j = i + 2
+            while j < n && (is_digit(raw.byte(j)) || raw.byte(j) == ';') { j += 1 }
+            if j < n && raw.byte(j) == 'm' {
+                i = j + 1
+                continue
+            }
+        }
+        let to = i + 1
+        while to < n && !raw.is_char_boundary(to) { to += 1 }
+        plain.push(raw[i..to])
+        i = to
+    }
+    let marked = ""
+    let key = "main.blood:"
+    let rest: u64 = 0
+    loop {
+        let at = plain.find_from(key, rest) catch { NotFound => break }
+        let d = at + key.len()
+        let e = d
+        while e < plain.len() && is_digit(plain.byte(e)) { e += 1 }
+        marked.push(plain[rest..d])
+        if e > d { marked.push(shift_line(plain[d..e].clone())) }
+        rest = e
+    }
+    marked.push(plain[rest..plain.len()])
+    let lines: Vec<str> = []
+    for line in marked.split("\n") {
+        let j: u64 = 0
+        while j < line.len() && is_space(line.byte(j)) { j += 1 }
+        let e = j
+        while e < line.len() && is_digit(line.byte(e)) { e += 1 }
+        if e > j && line[e..line.len()].starts_with(" |") {
+            lines.push("${line[0..j]}${shift_line(line[j..e].clone())}${line[e..line.len()]}")
+        } else {
+            lines.push(line.clone())
+        }
+    }
+    std.text.join(lines, "\n")
+}
+
+/// The number of UTF-16 units in `s`, which is what the JS limit counts.
+fn utf16_len(s: str) -> u64 {
+    let n: u64 = 0
+    for c in s.chars() { n += if c >= 0x10000 { 2 } else { 1 } }
+    n
+}
+
+/// Where and with what playground programs are built: `env` is the compiler's environment.
+pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str> }
+
+/// The result of one playground build.
+pub enum Built { Wasm(Vec<u8>), Refused(str) }
+
+/// Writes the program into the sandboxed `play` package and builds it to wasm32-wasip1.
+pub fn compile(play: Play, code: str) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(play.dir)?
+    std.sys.write_text(std.path.join(play.dir, "package.blood"), PLAY_MANIFEST)?
+    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${strip_namespace(code)}")?
+    let cmd = std.sys.command(play.blood)
+    for a in ["build", "play.main", "--target", "wasm32-wasip1", "-o", "play.wasm"] { std.sys.arg(mut cmd, a) }
+    std.sys.in_dir(mut cmd, play.dir)
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+    cmd.env = .Some(play.env.clone())
+    std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
+    let out = try { std.sys.Process.run_status(cmd)? } catch {
+        std.sys.IoError { kind: .TimedOut, .. } => return .Refused("compile timed out after 60 s"),
+        std.sys.IoError { .. } => return .Refused(""),
+    }
+    // Node kills the compiler when either stream passes `maxBuffer` and reports it as killed.
+    if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG {
+        return .Refused("compile timed out after 60 s")
+    }
+    let ok = match out.status { .Code { code: status } => status == 0, _ => false }
+    if !ok { return .Refused(clean_log("${out.stdout}${out.stderr}")) }
+    .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
+}
+
+fn not_found() -> http.Response {
+    http.Response.bytes(404, std.bytes.of_str(NOT_FOUND)).with_content_type("text/html")
+}
+
+fn build_response(play: Play, body: [u8]) -> http.Response needs { std.sys.Fs, std.sys.Process } {
+    let code = std.text.from_utf8_lossy(body)
+    if utf16_len(code) > MAX_PROGRAM {
+        // serve.mjs sends no content type here; `http` always writes one.
+        return http.Response.bytes(413, std.bytes.of_str("program too long (32 KB max)")).with_content_type("text/plain; charset=utf-8")
+    }
+    let built = try { compile(play, code)? } catch {
+        err => return http.Response.text(500, "could not prepare the build: ${std.text.show(err)}")
+    }
+    match built {
+        .Refused(log) => http.Response.bytes(422, std.bytes.of_str(log)).with_content_type("text/plain; charset=utf-8"),
+        .Wasm(wasm) => http.Response.bytes(200, move wasm).with_content_type("application/wasm").with_header("cache-control", "no-store"),
+    }
+}
+
+/// A file from `dist` for `req`, or the not-found page.
+fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
+    let accept = req.header("accept") ?? ""
+    let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
+    if path.contains("\u{0}") { return not_found() }
+    let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
+    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", "no-cache")
+}
+
+const ROUTE_BUILD: u32 = 1
+
+/// Runs on the reactor thread: every request except POST /api/build, which goes to a worker so
+/// a compile never holds up the site. (The package answers 400 before this for targets it
+/// refuses, such as a `%2F` or a malformed `%` escape in the path.)
+pub layer SiteFiles(move dist: str): http.Exchange needs { std.sys.Fs } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add_with_plan(.Post, "/api/build", ROUTE_BUILD, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
+    }
+
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        .Reply(static_response(dist, req))
+    }
+}
+
+/// Runs on the one worker, so builds queue one after another as in the JS.
+pub layer PlayBuilds(move dist: str, move play: Play): http.WorkerHandler needs { std.sys.Fs, std.sys.Process } {
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        // serve.mjs builds only for the exact URL; with a query it looks for a file.
+        if !req.query().is_empty() { return .Reply(static_response(dist, req)) }
+        .Reply(build_response(play, req.body_bytes()))
+    }
+}
+
+/// Serves the site until SIGINT or SIGTERM; returns the exit status.
+pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks } {
+    let port_text = std.sys.Env.var("PORT") ?? (if args.len() > 0 { args[0].clone() } else { "" })
+    let port: u16 = if port_text == "" { DEFAULT_PORT } else {
+        let n = std.num.parse_u64(port_text) catch {
+            std.Malformed { .. } => 65536,
+            std.Overflow { .. } => 65536,
+        }
+        if n > 65535 {
+            std.sys.Stdio.eprintln("docsserve: bad port '$port_text'")
+            return 2
+        }
+        n.to_u16()
+    }
+    let dist = if args.len() > 1 { args[1].clone() } else { "dist" }
+    let home = std.sys.Env.var("HOME") ?? ""
+    // The process environment plus NO_COLOR=1, as `{ ...process.env, NO_COLOR: '1' }`.
+    let env: Vec<str> = []
+    for entry in std.os.environ_bytes() {
+        let text = std.text.from_utf8_lossy(entry.view_of())
+        if !text.starts_with("NO_COLOR=") { env.push(text) }
+    }
+    env.push("NO_COLOR=1")
+    let play = Play {
+        dir: std.sys.Env.var("PLAY_DIR") ?? std.path.join(home, "workspace/scratch/play"),
+        blood: std.sys.Env.var("BLOOD") ?? std.path.join(home, ".blood/bin/blood"),
+        env,
+    }
+    let fault: str = try {
+        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1 }) catch {
+            http.WorkerLimitExceeded { .. } => return 1,
+        }
+        defer http.WorkerPool.release(move pool)
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: MAX_BODY } }
+        let (srv, handle) = http.BoundServer.bind(config)?
+        handle.release()
+        std.sys.Stdio.eprintln("serving dist/ on :$port")
+        provide { http.SseHub.None, PlayBuilds(dist.clone(), move play) } {
+            scope {
+                let workers = fork { pool.run() }
+                defer pool.close()
+                let ended: str = provide { http.WorkerLane.FromPool(pool), SiteFiles(move dist), http.Ticker.None, http.PipeLane.None } {
+                    try {
+                        srv.run_on_signals(signals)?
+                        ""
+                    } catch {
+                        std.sys.IoError { kind, .. } => "$kind",
+                        conflict => "routes conflict: ${std.text.show(conflict)}",
+                    }
+                }
+                pool.close()
+                workers.join_ok()
+                ended
+            }
+        }
+    } catch {
+        std.sys.IoError { kind, path } => "cannot serve on :$port ($kind $path)",
+    }
+    if fault.is_empty() { return 0 }
+    std.sys.Stdio.eprintln("docsserve: $fault")
+    1
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } { run(std.os.args()) }
+}

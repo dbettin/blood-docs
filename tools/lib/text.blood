@@ -1,0 +1,91 @@
+namespace docslib
+
+// Text helpers that behave like their JavaScript counterparts, so ports of the .mjs tools
+// produce the same bytes.
+
+/// Byte length of the JavaScript `\s` character at `at` in `s`, or 0 when there is none.
+/// Covers ASCII space, tab, LF, VT, FF and CR plus the Unicode spaces JavaScript counts.
+pub fn space_len(s: [u8], at: u64) -> u64 {
+    if at >= s.len() { return 0 }
+    let b = s[at]
+    if b == ' ' || (b >= 9 && b <= 13) { return 1 }
+    if b < 0xc2 { return 0 }
+    let (c, n) = char_at(s, at)
+    let wide = c == 0xa0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200a) || c == 0x2028 || c == 0x2029
+        || c == 0x202f || c == 0x205f || c == 0x3000 || c == 0xfeff
+    if wide { n } else { 0 }
+}
+
+/// True when the byte before `at` ends a JavaScript `\s` character.
+priv fn space_before(s: [u8], at: u64) -> u64 {
+    let k: u64 = 1
+    while k <= 3 && k <= at {
+        let n = space_len(s, at - k)
+        if n == k { return k }
+        k += 1
+    }
+    0
+}
+
+/// `s.trim()` as JavaScript does it.
+pub fn trim(s: [u8]) -> [u8] {
+    let a: u64 = 0
+    let b = s.len()
+    while a < b {
+        let n = space_len(s, a)
+        if n == 0 { break }
+        a += n
+    }
+    while b > a {
+        let n = space_before(s, b)
+        if n == 0 { break }
+        b -= n
+    }
+    s[a..b]
+}
+
+/// `s.trim()` as JavaScript does it, as a `str`.
+pub fn trim_str(s: str) -> str {
+    let b: [u8] = s
+    std.text.from_utf8_lossy(trim(b))
+}
+
+/// Whether `b` is a JavaScript regex word character, `[A-Za-z0-9_]`.
+pub fn is_word(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+/// Whether `s[at..]` starts with `pre`.
+pub fn starts_at(s: [u8], at: u64, pre: [u8]) -> bool {
+    if at + pre.len() > s.len() { return false }
+    for i in 0..pre.len() {
+        if s[at + i] != pre[i] { return false }
+    }
+    true
+}
+
+/// The first offset at or after `from` where `pat` starts, or `s.len()`.
+pub fn find_from(s: [u8], from: u64, pat: [u8]) -> u64 {
+    if pat.len() == 0 { return from }
+    let at = from
+    while at + pat.len() <= s.len() {
+        let hit = std.bytes.find_byte(s, at, s.len(), pat[0])
+        if hit + pat.len() > s.len() { return s.len() }
+        if starts_at(s, hit, pat) { return hit }
+        at = hit + 1
+    }
+    s.len()
+}
+
+/// The scalar at `at` in UTF-8 `s` and its byte length. Malformed bytes read as one byte each.
+pub fn char_at(s: [u8], at: u64) -> (u32, u64) {
+    let b = s[at]
+    if b < 0x80 { return (b.to_u32(), 1) }
+    let n: u64 = if b >= 0xf0 { 4 } else if b >= 0xe0 { 3 } else if b >= 0xc0 { 2 } else { 1 }
+    if n == 1 || at + n > s.len() { return (b.to_u32(), 1) }
+    let c: u32 = if n == 2 { (b & 0x1f).to_u32() } else if n == 3 { (b & 0x0f).to_u32() } else { (b & 0x07).to_u32() }
+    for k in 1..n {
+        c = (c << 6) | (s[at + k] & 0x3f).to_u32()
+    }
+    (c, n)
+}

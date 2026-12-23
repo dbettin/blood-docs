@@ -1,0 +1,143 @@
+namespace docsbuild
+
+// JSON and number formatting that writes what JavaScript writes.
+
+/// A JSON number literal as JavaScript prints the number: `304.0` is `304`, `1e3` is `1000`.
+/// Exact for literals of up to 17 significant digits, which is all a double holds.
+pub fn js_number(lit: [u8]) -> str {
+    let i: u64 = 0
+    let neg = lit.len() > 0 && lit[0] == '-'
+    if neg { i = 1 }
+    let digits = std.bytes.Bytes.new()
+    let point: i64 = 0
+    while i < lit.len() && lit[i] >= '0' && lit[i] <= '9' {
+        digits.push_byte(lit[i])
+        point += 1
+        i += 1
+    }
+    if i < lit.len() && lit[i] == '.' {
+        i += 1
+        while i < lit.len() && lit[i] >= '0' && lit[i] <= '9' {
+            digits.push_byte(lit[i])
+            i += 1
+        }
+    }
+    if i < lit.len() && (lit[i] == 'e' || lit[i] == 'E') {
+        let t: [u8] = lit[i + 1..]
+        let s = std.text.from_utf8_lossy(if t.len() > 0 && t[0] == '+' { t[1..] } else { t })
+        point += std.num.parse_i64(s) ?? 0
+    }
+    // Significant digits only, with `point` the decimal exponent of 0.DIGITS.
+    let d = digits.view_of()
+    let a: u64 = 0
+    while a < d.len() && d[a] == '0' {
+        a += 1
+        point -= 1
+    }
+    let z = d.len()
+    while z > a && d[z - 1] == '0' { z -= 1 }
+    if a == z { return "0" }
+    let sig = d[a..z]
+    let k = sig.len().to_i64()
+    let out = std.bytes.Bytes.new()
+    if neg { out.push_byte('-') }
+    if k <= point && point <= 21 {
+        out.push_bytes(sig)
+        for _ in 0..(point - k).to_u64() { out.push_byte('0') }
+    } else if 0 < point && point <= 21 {
+        out.push_bytes(sig[0..point.to_u64()])
+        out.push_byte('.')
+        out.push_bytes(sig[point.to_u64()..])
+    } else if -6 < point && point <= 0 {
+        out.push_str("0.")
+        for _ in 0..(0 - point).to_u64() { out.push_byte('0') }
+        out.push_bytes(sig)
+    } else {
+        out.push_byte(sig[0])
+        if sig.len() > 1 {
+            out.push_byte('.')
+            out.push_bytes(sig[1..])
+        }
+        let e = point - 1
+        out.push_byte('e')
+        out.push_byte(if e < 0 { '-' } else { '+' })
+        out.push_u64(if e < 0 { (0 - e).to_u64() } else { e.to_u64() })
+    }
+    to_text(out)
+}
+
+/// `x.toFixed(digits)`: the exact value of `x`, rounded half up at `digits` decimals.
+pub fn to_fixed(x: f64, digits: u64) -> str {
+    let bits = x.to_bits()
+    let neg = (bits >> 63) == 1
+    let raw_exp = ((bits >> 52) & 0x7ff).to_i64()
+    let frac = bits & 0xf_ffff_ffff_ffff
+    let m: u64 = if raw_exp == 0 { frac } else { frac | (1 << 52) }
+    let e: i64 = if raw_exp == 0 { -1074 } else { raw_exp - 1075 }
+    let p10: u64 = 1
+    for _ in 0..digits { p10 *= 10 }
+    // n = round(m * 2^e * 10^digits), halves up.
+    let n: u64 = if e >= 0 {
+        (m << e.to_u64()) * p10
+    } else {
+        let k = (0 - e).to_u64()
+        let big = m * p10
+        if k >= 63 { 0 } else {
+            let q = big >> k
+            let r = big - (q << k)
+            if r >= (1 << (k - 1)) { q + 1 } else { q }
+        }
+    }
+    let out = std.bytes.Bytes.new()
+    if neg && x != 0.0 { out.push_byte('-') }
+    out.push_u64(n / p10)
+    if digits > 0 {
+        out.push_byte('.')
+        let f = std.bytes.Bytes.new()
+        f.push_u64(n % p10)
+        for _ in f.len()..digits { out.push_byte('0') }
+        out.push_bytes(f.view_of())
+    }
+    to_text(out)
+}
+
+/// `Math.round(x)` for the non-negative values the benchmarks hold.
+pub fn round(x: f64) -> u64 {
+    let f = std.f64.floor(x)
+    let n = f.to_u64()
+    if x - f >= 0.5 { n + 1 } else { n }
+}
+
+/// Appends the value under `c` as JSON.stringify(JSON.parse(...)) writes it.
+pub fn push_json_value(mut out: std.bytes.Bytes, c: std.json.Cursor) fails { std.json.Bad } {
+    match c.kind()? {
+        .Null => out.push_str("null"),
+        .Bool => out.push_str(if c.as_bool()? { "true" } else { "false" }),
+        .Number => out.push_str(js_number(c.raw()?)),
+        .Str => push_json_str(mut out, c.as_str()?),
+        .Array => {
+            out.push_byte('[')
+            let it = c
+            let first = true
+            while it.next_elem()? is .Some(v) {
+                if !first { out.push_byte(',') }
+                first = false
+                push_json_value(mut out, v)?
+            }
+            out.push_byte(']')
+        }
+        .Object => {
+            out.push_byte('{')
+            let it = c
+            let first = true
+            while it.next_field()? is .Some(f) {
+                if !first { out.push_byte(',') }
+                first = false
+                push_json_str(mut out, f.key_str()?)
+                out.push_byte(':')
+                push_json_value(mut out, f.value)?
+            }
+            out.push_byte('}')
+        }
+    }
+}

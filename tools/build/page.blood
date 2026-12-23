@@ -1,0 +1,239 @@
+namespace docsbuild
+
+// The page shell around every page: head, top bar, sidebar, footer and search dialog.
+
+/// What the shell wraps.
+pub struct Shell {
+    pub title: str
+    pub description: str
+    pub body: str
+    pub current: str
+    pub body_class: str = ""
+}
+
+/// One sidebar entry: a section and its pages' titles, or empty for a missing page.
+pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> str {
+    let out = std.bytes.Bytes.new()
+    for sec in nav {
+        let items = std.bytes.Bytes.new()
+        for slug in sec.pages {
+            let .Some(title) = titles.get_view(slug) else { continue }
+            items.push_str("<li><a href=\"$slug.html\"")
+            if slug == current { items.push_str(" aria-current=\"page\"") }
+            items.push_byte('>')
+            push_esc(mut items, title)
+            items.push_str("</a></li>")
+        }
+        if sec.is_ref {
+            let open = sec.pages.contains(current)
+            out.push_str("<details class=\"nav-group nav-ref\"")
+            if open { out.push_str(" open") }
+            out.push_str("><summary class=\"nav-title\">")
+            push_esc(mut out, sec.title)
+            out.push_str("</summary><ul>")
+            out.push_bytes(items.view_of())
+            out.push_str("</ul></details>")
+        } else {
+            out.push_str("<div class=\"nav-group\"><div class=\"nav-title\">")
+            push_esc(mut out, sec.title)
+            out.push_str("</div><ul>")
+            out.push_bytes(items.view_of())
+            out.push_str("</ul></div>")
+        }
+    }
+    to_text(out)
+}
+
+/// The whole HTML document for a page.
+pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.body.len() + 16384)
+    out.push_str(r##"<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"##)
+    push_esc(mut out, s.title)
+    out.push_str(r##"</title>
+<meta name="generator" content="Unofficial Blood docs, not affiliated with the Blood language project">
+<meta name="description" content=""##)
+    push_esc(mut out, s.description)
+    out.push_str(r##"">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">"##)
+    if s.current != "" { out.push_str("\n<link rel=\"alternate\" type=\"text/markdown\" href=\"${s.current}.md\">") }
+    out.push_str(r##"
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class=""##)
+    out.push_str(s.body_class)
+    out.push_str(r##"">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html" aria-label="Blood docs home">"##)
+    out.push_str(logo)
+    out.push_str(r##"<span class="brand-docs">docs</span></a>
+  <span class="unofficial" title="Not affiliated with the Blood language project">unofficial</span>
+  <button class="search-btn" type="button" aria-label="Search the docs"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
+  <nav class="top-links" aria-label="External">
+    <a class="version" href="releases.html" title="Release notes for this version">v"##)
+    out.push_str(VERSION)
+    out.push_str(r##"</a>
+    <a href="playground.html">Playground</a>
+    <a href="benchmarks.html">Benchmarks</a>
+    <a href="llms.txt" title="These docs as Markdown for AI agents">llms.txt</a>
+    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
+    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Docs"><nav>"##)
+    out.push_str(sidebar(nav, titles, s.current))
+    out.push_str(r##"</nav></aside>
+  "##)
+    out.push_str(s.body)
+    out.push_str(r##"
+</div>
+<footer class="site-note"><b>Unofficial.</b> These docs are a community project. They are not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
+<div class="search" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search: effects, race, linear, @derive…" autocomplete="off" spellcheck="false">
+    <ol class="search-results"></ol>
+    <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
+  </div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
+"##)
+    to_text(out)
+}
+
+/// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
+pub fn article(page: Page, r: Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
+    let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
+    let slug = page.slug.clone()
+    out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        <div class=\"eyebrow\">")
+    push_esc(mut out, page.section)
+    out.push_str("</div>\n        <div class=\"agent-actions\" data-md=\"$slug.md\" data-title=\"")
+    push_esc(mut out, page.title)
+    out.push_str(r##"">
+          <button type="button" class="act" data-act="copy-md" title="Copy this page as Markdown for an AI agent">Copy for agent</button>
+          <button type="button" class="act" data-act="copy-prompt" title="Copy a prompt that points an agent at this page">Copy prompt</button>
+          <a class="act" href=""##)
+    out.push_str("$slug.md\" title=\"This page as plain Markdown\">.md</a>\n        </div>\n      </div>\n      <h1>")
+    push_esc(mut out, page.title)
+    out.push_str("</h1>\n      ")
+    if page.description != "" {
+        out.push_str("<p class=\"lede\">")
+        push_esc(mut out, page.description)
+        out.push_str("</p>")
+    }
+    out.push_str("\n      ")
+    out.push_str(r.html)
+    out.push_str("\n    </article>\n    <nav class=\"pager\" aria-label=\"Next and previous\">\n      ")
+    if prev is .Some(p) {
+        out.push_str("<a class=\"prev\" href=\"${p.slug}.html\"><span>Previous</span>")
+        push_esc(mut out, p.title)
+        out.push_str("</a>")
+    } else {
+        out.push_str("<span></span>")
+    }
+    out.push_str("\n      ")
+    if next is .Some(p) {
+        out.push_str("<a class=\"next\" href=\"${p.slug}.html\"><span>Next</span>")
+        push_esc(mut out, p.title)
+        out.push_str("</a>")
+    } else {
+        out.push_str("<span></span>")
+    }
+    out.push_str("\n    </nav>\n    <footer class=\"foot\">Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with blood $VERSION. <a href=\"https://github.com/anomalyco/blood/tree/main/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides</a></footer>\n  </main>\n  ")
+    if r.toc.len() > 1 {
+        out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
+        for t in r.toc {
+            out.push_str("<li class=\"d${t.depth}\"><a href=\"#${t.id}\">")
+            out.push_str(strip_links(t.html))
+            out.push_str("</a></li>")
+        }
+        out.push_str("</ul></nav>")
+    } else {
+        out.push_str("<nav class=\"toc\"></nav>")
+    }
+    to_text(out)
+}
+
+/// One search entry: title, section, URL and nearby text.
+pub struct Entry {
+    pub t: str
+    pub s: str
+    pub u: str
+    pub x: str
+}
+
+/// Search entries for a page: one for the page and one per level 2 or 3 heading.
+pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
+    let h: [u8] = html
+    // html.split(/(?=<h[23] id=)/)
+    let cuts: Vec<u64> = [0]
+    let at: u64 = 1
+    while at < h.len() {
+        let hit = docslib.find_from(h, at, b"<h")
+        if hit >= h.len() { break }
+        if hit + 7 <= h.len() && (h[hit + 2] == '2' || h[hit + 2] == '3') && docslib.starts_at(h, hit + 3, b" id=") { cuts.push(hit) }
+        at = hit + 1
+    }
+    cuts.push(h.len())
+    let intro = std.bytes.Bytes.new()
+    intro.push_str(page.description)
+    intro.push_byte(' ')
+    intro.push_bytes(h[cuts[0]..cuts[1]])
+    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: slice_units(plain(intro.view_of()), 400) })
+    for k in 1..cuts.len() - 1 {
+        let sec = h[cuts[k]..cuts[k + 1]]
+        // id="([^"]+)"
+        let idq = docslib.find_from(sec, 0, b"id=\"") + 4
+        let idz = std.bytes.find_byte(sec, idq, sec.len(), '"')
+        let id = std.text.from_utf8_lossy(sec[idq..idz])
+        // <h[23][^>]*>([\s\S]*?)<\/h[23]>, then the same match removed for the text.
+        let open = std.bytes.find_byte(sec, 0, sec.len(), '>') + 1
+        let close = open
+        while close < sec.len() {
+            close = docslib.find_from(sec, close, b"</h")
+            if close + 5 <= sec.len() && (sec[close + 3] == '2' || sec[close + 3] == '3') && sec[close + 4] == '>' { break }
+            close += 1
+        }
+        let head: [u8] = sec[open..std.num.min(close, sec.len())]
+        let title = plain(head)
+        let tb: [u8] = title
+        let t = if tb.len() > 0 && tb[0] == '#' { std.text.from_utf8_lossy(tb[1..]) } else { title.clone() }
+        let rest = std.bytes.Bytes.new()
+        rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
+        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: slice_units(plain(rest.view_of()), 400) })
+    }
+}
+
+/// The search index as JSON.stringify writes it.
+pub fn search_json(entries: [Entry]) -> str {
+    let out = std.bytes.Bytes.with_capacity(entries.len() * 300)
+    out.push_byte('[')
+    for i in 0..entries.len() {
+        if i > 0 { out.push_byte(',') }
+        let e = entries[i]
+        out.push_str("{\"t\":")
+        push_json_str(mut out, e.t)
+        out.push_str(",\"s\":")
+        push_json_str(mut out, e.s)
+        out.push_str(",\"u\":")
+        push_json_str(mut out, e.u)
+        out.push_str(",\"x\":")
+        push_json_str(mut out, e.x)
+        out.push_byte('}')
+    }
+    out.push_byte(']')
+    to_text(out)
+}

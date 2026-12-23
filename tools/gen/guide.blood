@@ -1,0 +1,50 @@
+namespace docsgen
+
+// gen/agents/blood-guide.md: every `blood guide <topic>` card, so the docs carry the exact
+// reference cards the installed compiler prints offline.
+
+/// One `blood guide list` topic.
+@derive(Eq, Show)
+pub struct Topic { pub name: str, pub about: str }
+
+/// A `blood guide list` line as `/^\s+([a-z]+)\s{2,}(.+)$/` reads it, or none.
+pub fn topic(line: str) -> Option<Topic> {
+    let b: [u8] = line
+    let i: u64 = 0
+    while i < b.len() && is_space(b[i]) { i += 1 }
+    if i == 0 { return .None }
+    let n = i
+    while i < b.len() && b[i] >= 'a' && b[i] <= 'z' { i += 1 }
+    if i == n { return .None }
+    let w = i
+    while i < b.len() && is_space(b[i]) { i += 1 }
+    if i - w < 2 { return .None }
+    // `.+$` has to reach the end without a line terminator; with none left, `\s{2,}` gives one back.
+    let a = if i == b.len() && i - w > 2 { i - 1 } else { i }
+    if a == b.len() { return .None }
+    for j in a..b.len() { if b[j] == '\r' { return .None } }
+    .Some(Topic { name: std.text.from_utf8_lossy(b[n..w]), about: std.text.from_utf8_lossy(b[a..]) })
+}
+
+/// Writes gen/agents/blood-guide.md under `root`; returns the summary line.
+pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, Failed } {
+    let version = trim(run_blood(["--version"], ".", true)?)
+    let topics: Vec<Topic> = []
+    for line in run_blood(["guide", "list"], ".", true)?.split("\n") {
+        if topic(line) is .Some(t) { topics.push(t) }
+    }
+    let md = "---\ntitle: blood guide\ndescription: The ${topics.len()} reference cards the compiler prints offline with blood guide, copied verbatim from $version.\n---\n\n"
+    md.push("`blood guide` prints short reference cards written for agents as much as people. They ship inside the compiler, so they always match the version you run, with no network needed. This page is their exact output from $version.\n\n")
+    md.push("```sh\nblood guide              # the overview\nblood guide list         # topics\nblood guide effects      # one topic\nblood --json guide std   # as JSON\n```\n\n")
+    let rows: Vec<str> = []
+    for t in topics { rows.push("| [`${t.name}`](#${t.name}) | ${t.about} |") }
+    md.push("| Topic | Covers |\n|---|---|\n${std.text.join(rows, "\n")}\n")
+    for t in topics {
+        let text = trim_end(strip_ansi(run_blood(["guide", t.name.clone()], ".", true)?))
+        md.push("\n## ${t.name}\n\n${t.about}.\n\n~~~~text title=\"blood guide ${t.name}\"\n$text\n~~~~\n")
+    }
+    let out = std.path.join(std.path.join(root, "gen"), "agents")
+    std.sys.Fs.make_dir_all(out)?
+    write(std.path.join(out, "blood-guide.md"), md)?
+    "wrote gen/agents/blood-guide.md (${topics.len()} topics, $version)"
+}

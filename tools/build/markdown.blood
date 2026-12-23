@@ -1,0 +1,225 @@
+namespace docsbuild
+
+// Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
+
+priv const UNOFFICIAL: str = "_Unofficial. This site is a community project and is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. For the official site, see blood-lang.org._"
+
+priv fn callout_label(kind: [u8]) -> str {
+    let k = std.text.from_utf8_lossy(kind)
+    match k.clone() {
+        "NOTE" => "Note",
+        "TIP" => "Tip",
+        "WARNING" => "Careful",
+        "RUST" => "Coming from Rust",
+        "COMING" => "Not built yet",
+        _ => k,
+    }
+}
+
+/// Code fences lose their build-only info words: a title or refusal note goes above.
+priv fn plain_fences(body: str) -> std.bytes.Bytes {
+    let s: [u8] = body
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let at: u64 = 0
+    for f in docslib.fences(body) {
+        out.push_bytes(s[at..f.start])
+        let i = docslib.parse_info(f.info)
+        if i.title != "" { out.push_str("${i.title}:\n\n") }
+        if i.mode is .Refused { out.push_str("The checker refuses this program with `${i.refused}`:\n\n") }
+        out.push_str("```${i.lang}\n")
+        out.push_str(docslib.visible(f.code))
+        out.push_str("```")
+        at = f.end
+    }
+    out.push_bytes(s[at..])
+    out
+}
+
+/// `](slug#hash)` becomes `](slug.md#hash)` for known slugs: /\]\(([a-z0-9_-]+)(#[^)]*)?\)/g.
+priv fn md_links(s: [u8], known: Set<str>) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let at: u64 = 0
+    let seg: u64 = 0
+    while at < s.len() {
+        let hit = docslib.find_from(s, at, b"](")
+        if hit >= s.len() { break }
+        let e = hit + 2
+        while e < s.len() && ((s[e] >= 'a' && s[e] <= 'z') || (s[e] >= '0' && s[e] <= '9') || s[e] == '_' || s[e] == '-') { e += 1 }
+        let end: u64 = 0
+        let hash = e
+        if e > hit + 2 && e < s.len() {
+            if s[e] == ')' { end = e + 1 } else if s[e] == '#' {
+                let close = std.bytes.find_byte(s, e, s.len(), ')')
+                if close < s.len() { end = close + 1 }
+            }
+        }
+        if end == 0 {
+            at = hit + 1
+            continue
+        }
+        let slug = std.text.from_utf8_lossy(s[hit + 2..e])
+        if known.contains(slug.clone()) {
+            out.push_bytes(s[seg..hit])
+            out.push_str("](${slug}.md")
+            out.push_bytes(s[hash..end])
+            seg = end
+        }
+        at = end
+    }
+    out.push_bytes(s[seg..])
+    out
+}
+
+/// `> [!KIND]` lines at the start of a line become `> **Label:**`: /^> \[!(\w+)\]\n/gm.
+priv fn md_callouts(s: [u8]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let at: u64 = 0
+    let seg: u64 = 0
+    while at < s.len() {
+        let hit = docslib.find_from(s, at, b"> [!")
+        if hit >= s.len() { break }
+        at = hit + 1
+        if hit > 0 && s[hit - 1] != '\n' { continue }
+        let e = hit + 4
+        while e < s.len() && docslib.is_word(s[e]) { e += 1 }
+        if e == hit + 4 || !docslib.starts_at(s, e, b"]\n") { continue }
+        out.push_bytes(s[seg..hit])
+        out.push_str("> **${callout_label(s[hit + 4..e])}:**\n")
+        seg = e + 2
+        at = seg
+    }
+    out.push_bytes(s[seg..])
+    out
+}
+
+priv fn replace_bytes(s: [u8], from: str, to: str) -> std.bytes.Bytes {
+    let f: [u8] = from
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let at: u64 = 0
+    loop {
+        let hit = docslib.find_from(s, at, f)
+        out.push_bytes(s[at..hit])
+        if hit >= s.len() { break }
+        out.push_str(to)
+        at = hit + f.len()
+    }
+    out
+}
+
+/// A content page as plain Markdown.
+pub fn to_markdown(page: Page, known: Set<str>) -> str {
+    let a = plain_fences(page.body)
+    let b = md_links(a.view_of(), known)
+    let c = replace_bytes(b.view_of(), "<span class=\"badge ok\">tested</span>", "\"tested\"")
+    let d = replace_bytes(c.view_of(), "<span class=\"badge refused\">refused</span>", "\"refused\"")
+    let e = md_callouts(d.view_of())
+    let out = std.bytes.Bytes.with_capacity(e.len() + 512)
+    out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\n")
+    out.push_bytes(docslib.trim(e.view_of()))
+    out.push_byte('\n')
+    to_text(out)
+}
+
+/// The playground page as Markdown: it has no content of its own.
+pub fn playground_markdown(page: Page) -> str {
+    "# ${page.title}\n\n> ${page.description}\n\nThe playground page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. To run Blood yourself, install it: see [Install](install.md).\n"
+}
+
+/// `t(x)`: ratios, whole above 10.
+priv fn ratio(x: f64) -> str {
+    if x >= 10.0 { to_fixed(x, 0) } else { to_fixed(x, 2) }
+}
+
+/// `f(v)`: milliseconds, or seconds from 1000 up.
+priv fn ms(v: f64) -> str {
+    if v < 1000.0 { "${to_fixed(v, if v < 10.0 { 2 } else { 1 })} ms" } else { "${to_fixed(v / 1000.0, 2)} s" }
+}
+
+priv fn num(c: std.json.Cursor, key: str) -> f64 fails { std.json.Bad } {
+    c.field(key)?.as_f64()?
+}
+
+priv fn text(c: std.json.Cursor, key: str) -> str fails { std.json.Bad } {
+    c.field(key)?.as_str()?
+}
+
+/// The benchmarks page as Markdown tables, from data/benchmarks.json.
+pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
+    let b = std.json.Cursor.new(bench)
+    let tabs = b.field("tabs")?
+    let sources = b.field("sources")?
+    let out = std.bytes.Bytes.new()
+    out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\n")
+    out.push_str("Sources: ${text(sources, "site")?} and the receipts in ${text(sources, "receipts")?} (Blood ${text(tabs, "version")?}; WebAssembly size from Blood ${text(tabs.field("size")?, "version")?}). Ratios are rival time divided by Blood time; above 1 means Blood is faster. Ties are inside the measurement noise.\n\n## Headlines\n\n")
+    let heads = b.field("headlines")?
+    while heads.next_elem()? is .Some(h) {
+        let r = tabs.field(text(h, "id")?)?.field("rows")?.index(h.field("headline")?.as_u64()?)?
+        out.push_str("- ${ratio(num(r, "rival")? / num(r, "blood")?)}× ${text(h, "text")?}\n")
+    }
+    heads = b.field("headlines")?
+    while heads.next_elem()? is .Some(h) {
+        let id = text(h, "id")?
+        let size = id == "size"
+        out.push_str("\n## ${text(h, "tab")?}\n\n| ${text(h, "rows")?} | Blood | ${text(h, "rival")?} | Ratio |\n|---|---|---|---|\n")
+        let rows = tabs.field(id)?.field("rows")?
+        while rows.next_elem()? is .Some(r) {
+            let blood = num(r, "blood")?
+            let rival = num(r, "rival")?
+            let bs = if size { "${round(blood / 1000.0)} kB" } else { ms(blood) }
+            let rs = if size { "${round(rival / 1000.0)} kB" } else { ms(rival) }
+            let tie = r.opt_bool("tie")? ?? false
+            let rel = if tie { "tie" } else { "${ratio(rival / blood)}×" }
+            out.push_str("| ${text(r, "label")?} | $bs | $rs | $rel |\n")
+        }
+    }
+    out.push_str("\n## Edit, then check (1.045M-line workspace, provisional)\n\n| Workflow | Blood | Cargo | Ratio |\n|---|---|---|---|\n")
+    let compile = b.field("compile")?
+    while compile.next_elem()? is .Some(c) {
+        let blood = num(c, "blood")?
+        let rival = num(c, "rival")?
+        out.push_str("| ${text(c, "label")?} | ${ms(blood)} | ${ms(rival)} (${text(c, "rivalName")?}) | ${ratio(rival / blood)}× |\n")
+    }
+    out.push_str("\n## Every measured workload\n\n| Suite | Workload | Blood | Rival | Ratio | Verdict |\n|---|---|---|---|---|---|\n")
+    let rows = b.field("rows")?
+    while rows.next_elem()? is .Some(r) {
+        let workload = text(r, "workload")?.replace("|", "/")
+        out.push_str("| ${text(r, "suite")?} | $workload | ${text(r, "blood")?} | ${text(r, "rival")?} | ${js_number(r.field("rel")?.raw()?)}× | ${text(r, "verdict")?} |\n")
+    }
+    out.push_str("\nMethod: identical output is verified before timing; both sides target x86-64-v3 without AVX-512; bbench interleaves runs (ABBA, at least 10) on a quiet machine and records instruction counts. The 0.0.17 receipts ran on a shared 8-vCPU VM and are tagged exploratory.\n")
+    to_text(out)
+}
+
+/// llms.txt: what Blood is, the rules that trip newcomers up and every page with its summary.
+pub fn llms(nav: [docslib.Section], pages: [Page]) -> str {
+    let lines: Vec<str> = [
+        "# Blood",
+        "",
+        "> Unofficial community documentation for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org and the official repository is https://github.com/anomalyco/blood.",
+        "",
+        "> Blood is a systems programming language that compiles to native code and WebAssembly. It has typed effects (functions list the services they use in `needs` and the errors they raise in `fails`; tests swap services with `provide`), ownership checked at compile time without lifetime annotations, linear types, refinement types, structured concurrency and built-in property testing. Early pre-alpha: syntax changes between releases.",
+        "",
+        "These docs match blood $VERSION. Every Blood code block was compiled, and its tests run, when the docs were built. Install with `curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh`. After installing, `blood guide`, `blood guide std` and `blood show --sig NAME` give exact, offline answers for the installed version. The agent skill is https://github.com/anomalyco/blood/blob/main/skills/blood/SKILL.md.",
+        "",
+        "Rules that trip up newcomers: no imports (use full dotted paths like `std.sys.Fs`); `let` is always reassignable and bare integer literals need a type from context (`let n: u64 = 3`); variants are written `.Some(x)`, never bare `Some(x)`; parameters are read borrows unless `mut` or `move`, and call sites repeat `mut`/`move`; closures are written `{ x => ... }` and cannot be stored in variables; no `as` casts (`x.to_u64()`); no `+` on strings (`\"$$a$${b}\"` or `push`); return type comes before `needs` and `fails`.",
+        "",
+    ]
+    for sec in nav {
+        lines.push("## ${sec.title}")
+        lines.push("")
+        for slug in sec.pages {
+            for p in pages {
+                if p.slug == slug {
+                    lines.push("- [${p.title}](${p.slug}.md): ${p.description}")
+                    break
+                }
+            }
+        }
+        lines.push("")
+    }
+    lines.push("## Optional")
+    lines.push("")
+    lines.push("- [llms-full.txt](llms-full.txt): every page above in one file")
+    lines.push("- [Blood repository](https://github.com/anomalyco/blood): compiler, standard library, packages and examples")
+    lines.push("")
+    std.text.join(lines, "\n")
+}

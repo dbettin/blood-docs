@@ -1,0 +1,64 @@
+namespace docslib
+
+// The sidebar, in reading order. Each slug is a file in content/.
+// Pages with a file in pages/ instead of content/ are built from custom HTML.
+
+/// One sidebar section. `is_ref` marks the generated std reference, which folds.
+@derive(Eq, Show)
+pub struct Section {
+    pub title: str
+    pub pages: Vec<str>
+    pub is_ref: bool = false
+}
+
+/// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
+/// which embeds the benchmark data instead.
+@derive(Eq, Show)
+pub struct Custom {
+    pub slug: str
+    pub title: str
+    pub description: str
+    pub script: str = ""
+}
+
+/// The custom pages, in sidebar order.
+pub fn customs() -> Vec<Custom> {
+    [
+        Custom { slug: "playground", title: "Playground", description: "Write a Blood program, compile it to WebAssembly and run it in your browser.", script: "play.js" },
+        Custom { slug: "benchmarks", title: "Benchmarks", description: "Blood against ripgrep, jq, simdjson, libdeflate, libjpeg-turbo and more, with every win and loss from the benchmark receipts." },
+    ]
+}
+
+/// The custom page for `slug`, if it has one.
+pub fn custom(slug: str) -> Option<Custom> {
+    for c in customs() {
+        if c.slug == slug { return .Some(c.clone()) }
+    }
+    .None
+}
+
+priv fn section(title: str, pages: [str]) -> Section {
+    let v: Vec<str> = []
+    for p in pages { v.push(p.clone()) }
+    Section { title: title.clone(), pages: v }
+}
+
+/// The hand-written sections. The build appends the std reference.
+pub fn nav() -> Vec<Section> {
+    [
+        section("Start", ["introduction", "install", "first-project", "tour", "playground"]),
+        section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
+        section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
+        section("Effects and errors", ["errors", "effects", "layers"]),
+        section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
+        section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
+        section("Testing", ["testing", "property-testing", "model-checking"]),
+        section("Compile time", ["derive", "comptime"]),
+        section("Tooling", ["cli", "packages", "capabilities"]),
+        section("Performance", ["benchmarks", "tools", "performance"]),
+        section("Platforms", ["targets", "ffi", "webassembly"]),
+        section("Libraries", ["batteries", "native-ui", "http-sql"]),
+        section("Reference", ["std", "diagnostics", "style", "defaults", "not-yet"]),
+        section("Releases", ["releases", "changelog"]),
+    ]
+}

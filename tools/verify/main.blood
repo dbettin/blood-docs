@@ -1,0 +1,427 @@
+namespace docsverify
+
+// Compiles every Blood code block in content/ and runs its tests with the installed `blood`.
+// Checked blocks share one package; each refused block gets its own package and must fail
+// `blood check` with the diagnostic code its fence names. Writes verified.json for the build.
+
+const TIMEOUT_NS: u64 = 900_000_000_000
+const DEFAULT_WORK: str = "/home/user/workspace/scratch/docs-verify"
+
+/// A block to verify and the page it is on.
+pub struct Block {
+    pub slug: str
+    pub snippet: docslib.Snippet
+}
+
+/// What one `blood` run said: whether it exited 0 and its stdout, plus stderr when it did not
+/// (as `execFileSync` and its error give them).
+pub struct Ran {
+    pub ok: bool
+    pub out: str
+}
+
+/// verified.json's results so far, in insertion order, each value as JSON text.
+struct Results {
+    ids: Vec<str>
+    values: Vec<str>
+}
+
+/// Sets `id` to `value`, keeping its place when it is already there, as a JS object does.
+fn put(mut r: Results, id: str, value: str) {
+    for i in 0..r.ids.len() {
+        if r.ids[i] == id {
+            r.values[i] = value.clone()
+            return
+        }
+    }
+    r.ids.push(id.clone())
+    r.values.push(value.clone())
+}
+
+fn is_word(c: u8) -> bool { (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' }
+
+fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
+
+/// The last part of a snippet id after its last `-`.
+fn hash_of(id: str) -> str {
+    let parts = id.split("-")
+    parts[parts.len() - 1].clone()
+}
+
+/// The namespace a block without one is compiled in: `docs.SLUG.xHASH`, `-` in the slug as `_`.
+pub fn namespace_for(slug: str, id: str) -> str {
+    "docs.${slug.replace("-", "_")}.x${hash_of(id)}"
+}
+
+/// The file a checked block is written to: its id with `-` as `_`, plus `.blood`.
+pub fn file_name(id: str) -> str {
+    "${id.replace("-", "_")}.blood"
+}
+
+/// The compiled code with its own namespace, or under `namespace_for` when it has none.
+pub fn file_body(slug: str, id: str, code: str) -> str {
+    let c = docslib.compiled(code)
+    let j: u64 = 0
+    while j < c.len() && is_space(c.byte(j)) { j += 1 }
+    if c[j..c.len()].starts_with("namespace ") { return "$c\n" }
+    "namespace ${namespace_for(slug, id)}\n\n$c\n"
+}
+
+/// Whether a diagnostic is only a warning or lint: /^\[\w+\] (warning|lint)/.
+pub fn is_warning(text: str) -> bool {
+    if text.len() == 0 || text.byte(0) != '[' { return false }
+    let e: u64 = 1
+    while e < text.len() && is_word(text.byte(e)) { e += 1 }
+    if e == 1 { return false }
+    let rest = text[e..text.len()]
+    rest.starts_with("] warning") || rest.starts_with("] lint")
+}
+
+/// The end of the run of `[\w.]` characters starting at `at`.
+fn name_end(text: str, at: u64) -> u64 {
+    let e = at
+    while e < text.len() && (is_word(text.byte(e)) || text.byte(e) == '.') { e += 1 }
+    e
+}
+
+/// The file a diagnostic names: / at ([\w.]+\.blood):\d+/, else /--> ([\w.]+\.blood)/, else `?`.
+pub fn diagnostic_file(text: str) -> str {
+    let at: u64 = 0
+    loop {
+        let hit = text.find_from(" at ", at) catch { NotFound => break }
+        let a = hit + 4
+        let e = name_end(text, a)
+        if e >= a + 7 && text[a..e].ends_with(".blood") && e + 1 < text.len() && text.byte(e) == ':' && text.byte(e + 1) >= '0' && text.byte(e + 1) <= '9' {
+            return text[a..e].clone()
+        }
+        at = hit + 1
+    }
+    at = 0
+    loop {
+        let hit = text.find_from("--> ", at) catch { NotFound => break }
+        let a = hit + 4
+        let e = name_end(text, a)
+        // Greedy: the last `.blood` in the run with at least one character before it.
+        let z = e
+        while z >= a + 7 {
+            if text[a..z].ends_with(".blood") { return text[a..z].clone() }
+            z -= 1
+        }
+        at = hit + 1
+    }
+    "?"
+}
+
+/// The first line of `text`.
+fn first_line(text: str) -> str {
+    let i = text.find("\n") catch { NotFound => return text.clone() }
+    text[0..i].clone()
+}
+
+/// The `blood test` lines that report a failure for the block in namespace `ns` or file `file`:
+/// a line naming either that has `fail` or starts with `refused`, or whose next line starts with
+/// whitespace then `fail`. Each is that line and the next, trimmed and joined by a space.
+pub fn test_failures(lines: [str], ns: str, file: str) -> Vec<str> {
+    let bad: Vec<str> = []
+    let prefix = "$ns."
+    for i in 0..lines.len() {
+        let l = lines[i]
+        if !l.contains(prefix) && !l.contains(file) { continue }
+        let next = if i + 1 < lines.len() { lines[i + 1].clone() } else { "" }
+        let t = l.trim()
+        let next_fails = next.len() > 0 && is_space(next.byte(0)) && next.trim().starts_with("fail")
+        if t.starts_with("refused") || t.contains("fail") || next_fails {
+            bad.push("$t ${next.trim()}")
+        }
+    }
+    bad
+}
+
+/// The number of `test "` lines in compiled code: /^\s*test "/gm.
+pub fn test_count(code: str) -> u64 {
+    let n: u64 = 0
+    for line in code.split("\n") {
+        if line.trim().starts_with("test \"") { n += 1 }
+    }
+    n
+}
+
+/// Whether `blood test` picked any test: /picked=[1-9]/.
+pub fn picked_some(out: str) -> bool {
+    let from: u64 = 0
+    loop {
+        let hit = out.find_from("picked=", from) catch { NotFound => return false }
+        let c: u8 = if hit + 7 < out.len() { out.byte(hit + 7) } else { 0 }
+        if c >= '1' && c <= '9' { return true }
+        from = hit + 1
+    }
+}
+
+/// The last `blood test` line with `listed=` or `passed=`.
+pub fn summary_line(out: str) -> Option<str> {
+    let found: Option<str> = .None
+    for l in out.split("\n") {
+        if l.contains("listed=") || l.contains("passed=") { found = .Some(l.clone()) }
+    }
+    found
+}
+
+/// The last `n` bytes of `s`, from a character boundary.
+fn tail(s: str, n: u64) -> str {
+    let start: u64 = if s.len() > n { s.len() - n } else { 0 }
+    while !s.is_char_boundary(start) { start += 1 }
+    s[start..s.len()].clone()
+}
+
+/// The first `n` bytes of `s`, to a character boundary.
+fn head(s: str, n: u64) -> str {
+    let end = s.floor_char_boundary(if s.len() > n { n } else { s.len() })
+    s[0..end].clone()
+}
+
+/// `ns` nanoseconds since 1970 as `Date.toISOString` writes them: `YYYY-MM-DDTHH:MM:SS.mmmZ`.
+pub fn iso_time(ns: i64) -> str {
+    let ms = ns / 1_000_000
+    let secs = ms / 1000
+    let frac = (ms - secs * 1000).to_u64()
+    let whole = std.time.format_rfc3339(std.time.Timestamp { ns: secs * 1_000_000_000 })
+    let digits = "${frac + 1000}"
+    "${whole[0..whole.len() - 1]}.${digits[1..4]}Z"
+}
+
+/// Runs `blood` with `args` in `cwd`.
+pub fn run_blood(blood: str, args: [str], cwd: str) -> Ran needs { std.sys.Process } {
+    let cmd = std.sys.command(blood)
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.in_dir(mut cmd, cwd)
+    std.sys.timeout(mut cmd, TIMEOUT_NS)
+    try {
+        let out = std.sys.Process.run(cmd)?
+        Ran { ok: true, out: out.stdout.clone() }
+    } catch {
+        std.sys.Nonzero { output } => Ran { ok: false, out: "${output.stdout}${output.stderr}" },
+        std.sys.IoError { .. } => Ran { ok: false, out: "" },
+    }
+}
+
+fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$text\n")?
+}
+
+/// A JSON string literal.
+fn quoted(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    std.json.push_str(mut out, s)
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// The site root: the nearest of `.`, `..`, `../..` holding verify-package.blood.
+fn find_root() -> str needs { std.sys.Fs } {
+    for dir in [".", "..", "../..", "../../.."] {
+        let there = std.sys.Fs.exists(std.path.join(dir, "verify-package.blood")) ?? false
+        if there { return dir.clone() }
+    }
+    "."
+}
+
+/// The pages' blocks, `only` that page when it is not empty.
+fn load_blocks(root: str, only: str) -> Vec<Block> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let content = std.path.join(root, "content")
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(content)? {
+        if e.name.ends_with(".md") { names.push(e.name.clone()) }
+    }
+    names.sort()
+    let blocks: Vec<Block> = []
+    for f in names {
+        let slug = f[0..f.len() - 3].clone()
+        if only != "" && slug != only { continue }
+        let md = std.sys.Fs.read_text(std.path.join(content, f))?
+        for s in docslib.extract(slug, md) { blocks.push(Block { slug: slug.clone(), snippet: s.clone() }) }
+    }
+    blocks
+}
+
+/// The results of the previous verified.json, or none when it can't be read.
+fn previous_results(file: str) -> Results needs { std.sys.Fs } {
+    let r = Results { ids: [], values: [] }
+    let text = std.sys.Fs.read_text(file) catch {
+        std.sys.IoError { .. } => return r,
+        std.Malformed { .. } => return r,
+    }
+    let parsed = try {
+        let c = std.json.Cursor.new(text).field("results")?
+        let ids: Vec<str> = []
+        let values: Vec<str> = []
+        while c.next_field()? is .Some(f) {
+            ids.push(std.text.from_utf8_lossy(f.key_raw))
+            values.push(std.text.from_utf8_lossy(f.value.raw()?))
+        }
+        Results { ids, values }
+    } catch {
+        std.json.Bad { .. } => r,
+    }
+    parsed
+}
+
+/// The checked blocks: one package, `blood --json check` per file and `blood test`. Returns the
+/// failures, or `.None` when the run itself failed (exit 2).
+fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut results: Results) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let manifest = std.sys.Fs.read_text(std.path.join(root, "verify-package.blood"))?
+    let pkg = std.path.join(work, "checked")
+    std.sys.Fs.make_dir_all(pkg)?
+    for e in std.sys.Fs.list(pkg)? {
+        let n = e.name
+        if n.len() > 0 && n.byte(0) >= 'a' && n.byte(0) <= 'z' && n.ends_with(".blood") && n != "package.blood" {
+            std.sys.Fs.remove(std.path.join(pkg, n))?
+        }
+    }
+    std.sys.write_text(std.path.join(pkg, "package.blood"), manifest)?
+    let checked: Vec<u64> = []
+    for i in 0..blocks.len() {
+        if blocks[i].snippet.info.mode == .Check { checked.push(i) }
+    }
+    for i in checked {
+        let b = blocks[i]
+        std.sys.write_text(std.path.join(pkg, file_name(b.snippet.id)), file_body(b.slug, b.snippet.id, b.snippet.code))?
+    }
+    let lock = run_blood(blood, ["pkg", "lock"], pkg)
+    if !lock.ok {
+        say(lock.out)?
+        return .None
+    }
+    if checked.is_empty() { return .Some(0) }
+
+    let check = run_blood(blood, ["--json", "check"], pkg)
+    let start = check.out.find("{") catch { NotFound => if check.out.len() > 0 { check.out.len() - 1 } else { 0 } }
+    let doc = std.json.Value.parse(check.out[start..check.out.len()].clone()) catch {
+        std.json.Bad { .. } => {
+            say(check.out)?
+            return .None
+        }
+    }
+    let files: Vec<str> = []
+    let errors: Vec<str> = []
+    if doc.get_view("diagnostics") is .Some(diags) {
+        for i in 0..diags.len() {
+            let Some(d) = diags.at_view(i) else { continue }
+            let text = d.as_str() ?? d.encode()
+            if is_warning(text) { continue }
+            files.push(diagnostic_file(text))
+            errors.push(first_line(text))
+        }
+    }
+
+    let tested = run_blood(blood, ["test", "--all-reaching"], pkg)
+    let lines = tested.out.split("\n")
+    if !picked_some(tested.out) {
+        say(tail(tested.out, 3000))?
+        return .None
+    }
+    let failures: u64 = 0
+    for i in checked {
+        let b = blocks[i]
+        let s = b.snippet
+        let file = file_name(s.id)
+        let problems: Vec<str> = []
+        for i in 0..files.len() {
+            if files[i] == file { problems.push(errors[i].clone()) }
+        }
+        for l in test_failures(lines, namespace_for(b.slug, s.id), file) { problems.push(l.clone()) }
+        let ok = problems.is_empty()
+        let tests = test_count(docslib.compiled(s.code))
+        put(mut results, s.id, "{\"ok\":$ok,\"kind\":\"check\",\"tests\":$tests}")
+        if !ok {
+            failures += 1
+            let shown: Vec<str> = []
+            let code_lines = s.code.split("\n")
+            for i in 0..std.num.min(code_lines.len(), 6) { shown.push("    | ${code_lines[i]}") }
+            say("✗ ${b.slug} ${s.id}\n  ${std.text.join(problems, "\n  ")}\n${std.text.join(shown, "\n")}")?
+        }
+    }
+    let summary = summary_line(tested.out) ?? tail(tested.out, 400)
+    say("checked ${checked.len()} blocks; tests: $summary")?
+    .Some(failures)
+}
+
+/// The refused blocks: each in its own package, refused with every code its fence names.
+fn verify_refused(blocks: [Block], work: str, blood: str, mut results: Results) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    let failures: u64 = 0
+    for b in blocks {
+        let s = b.snippet
+        if s.info.mode != .Refused { continue }
+        let dir = std.path.join(std.path.join(work, "refused"), s.id)
+        if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
+        std.sys.Fs.make_dir_all(dir)?
+        std.sys.write_text(std.path.join(dir, "package.blood"), "Package { name: \"docs\" }\n")?
+        std.sys.write_text(std.path.join(dir, "main.blood"), file_body(b.slug, s.id, s.code))?
+        let r = run_blood(blood, ["check"], dir)
+        let want = s.info.refused.split(",")
+        let all = true
+        for code in want {
+            if !r.out.contains(code) { all = false }
+        }
+        let ok = !r.ok && all
+        let codes: Vec<str> = []
+        for code in want { codes.push(quoted(code)) }
+        put(mut results, s.id, "{\"ok\":$ok,\"kind\":\"refused\",\"codes\":[${std.text.join(codes, ",")}]}")
+        if !ok {
+            failures += 1
+            say("✗ refused ${b.slug} ${s.id}: wanted ${std.text.join(want, ",")}\n${head(r.out, 1200)}")?
+        }
+    }
+    failures
+}
+
+/// verified.json's text: JSON.stringify({ version, at, results }, null, 2) plus a line feed.
+pub fn verified_json(version: str, at: str, ids: [str], values: [str]) -> str fails { std.json.Bad } {
+    let entries: Vec<str> = []
+    for i in 0..ids.len() { entries.push("\"${ids[i]}\":${values[i]}") }
+    let compact = "{\"version\":${quoted(version)},\"at\":${quoted(at)},\"results\":{${std.text.join(entries, ",")}}}"
+    "${std.json.format_pretty(compact)?}\n"
+}
+
+fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let root = find_root()
+    let work = std.sys.Env.var_non_empty("DOCS_VERIFY_DIR") ?? DEFAULT_WORK
+    let home = std.sys.Env.var("HOME") ?? "undefined"
+    let blood = std.sys.Env.var_non_empty("BLOOD") ?? "$home/.blood/bin/blood"
+    let blocks = load_blocks(root, only)?
+    let results = Results { ids: [], values: [] }
+    let Some(checked_failures) = verify_checked(blocks, work, root, blood, mut results)? else { return 2 }
+    let failures = checked_failures + verify_refused(blocks, work, blood, mut results)?
+
+    let file = std.path.join(root, "verified.json")
+    let merged = if only != "" { previous_results(file) } else { Results { ids: [], values: [] } }
+    for i in 0..results.ids.len() { put(mut merged, results.ids[i], results.values[i]) }
+    let version = run_blood(blood, ["--version"], root).out.trim()
+    let at = iso_time(std.time.wall_ns())
+    std.sys.write_text(file, verified_json(version, at, merged.ids, merged.values)?)?
+    let total = results.ids.len()
+    say("${total - failures}/$total blocks verified with $version")?
+    if failures > 0 { 1 } else { 0 }
+}
+
+/// Verifies the blocks of every page, or of the page whose slug is `args[0]`. Returns the exit
+/// status: 0 when all pass, 1 when some fail, 2 when `blood` itself could not run them.
+pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
+    let only = if args.len() > 0 { args[0].clone() } else { "" }
+    try { verify(only)? } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("docsverify: ${std.text.show(kind)}: $path")
+            2
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("docsverify: a source file is not valid UTF-8")
+            2
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("docsverify: bad JSON at byte $at: expected $expected")
+            2
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } { run(std.os.args()) }
+}

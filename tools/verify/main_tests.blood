@@ -1,0 +1,59 @@
+namespace docsverify
+
+const SAMPLE: str = "query-v2 test scope=workspace\ndocs.basics.x75e81ed41e.adds (depth 0, Direct) vm\n  pass\ndocs.basics.x8d22ff6de3.counts (depth 0, Direct) vm\n  fail assertion failed at basics_8d22ff6de3.blood:4:5\nrefused docs.tour.xbf39b9a22a.rows\nfail listed=0 picked=3 executed=3 passed=1 failed=1 skipped=0 refused=1 cached=0\n"
+
+test "a passing block has no test failures" {
+    let lines = SAMPLE.split("\n")
+    assert test_failures(lines, "docs.basics.x75e81ed41e", "basics_75e81ed41e.blood").is_empty()
+}
+
+test "a failing test is reported with the line after it" {
+    let lines = SAMPLE.split("\n")
+    let bad = test_failures(lines, "docs.basics.x8d22ff6de3", "basics_8d22ff6de3.blood")
+    assert bad.len() == 2
+    assert bad[0] == "docs.basics.x8d22ff6de3.counts (depth 0, Direct) vm fail assertion failed at basics_8d22ff6de3.blood:4:5"
+    assert bad[1].starts_with("fail assertion failed at basics_8d22ff6de3.blood:4:5 ")
+}
+
+test "a refused test is reported" {
+    let lines = SAMPLE.split("\n")
+    let bad = test_failures(lines, "docs.tour.xbf39b9a22a", "tour_bf39b9a22a.blood")
+    assert bad.len() == 1
+    assert bad[0].starts_with("refused docs.tour.xbf39b9a22a.rows fail listed=0")
+}
+
+test "the summary is the last counts line and picked needs a nonzero count" {
+    assert summary_line(SAMPLE) == .Some("fail listed=0 picked=3 executed=3 passed=1 failed=1 skipped=0 refused=1 cached=0")
+    assert picked_some(SAMPLE)
+    assert !picked_some("ok listed=0 picked=0 passed=0")
+    assert summary_line("nothing here") == .None
+}
+
+test "diagnostics name their file and warnings are skipped" {
+    let text = "[check] rejected service_wiring: needs std.sys.Fs (docs.effects.x2.f) at main.blood:9:12 (expr 2)\n --> main.blood:9:12"
+    assert diagnostic_file(text) == "main.blood"
+    assert diagnostic_file("[check] rejected x\n --> basics_1.blood") == "basics_1.blood"
+    assert diagnostic_file("[check] rejected x at nowhere") == "?"
+    assert is_warning("[lint] warning: unused")
+    assert is_warning("[check] lint style")
+    assert !is_warning("[check] rejected x")
+}
+
+test "blocks get a namespace unless they have one" {
+    assert namespace_for("model-checking", "model-checking-0123456789") == "docs.model_checking.x0123456789"
+    assert file_name("model-checking-0123456789") == "model_checking_0123456789.blood"
+    assert file_body("a-b", "a-b-ff", "fn f() {}") == "namespace docs.a_b.xff\n\nfn f() {}\n"
+    assert file_body("a", "a-ff", "\n  namespace mine\nfn f() {}") == "\n  namespace mine\nfn f() {}\n"
+    assert test_count("test \"a\" {}\n  test \"b\" {}\nfn test() {}") == 2
+}
+
+test "times are written as toISOString does" {
+    assert iso_time(1_766_507_664_309_123_456) == "2025-12-23T16:34:24.309Z"
+    assert iso_time(0) == "1970-01-01T00:00:00.000Z"
+}
+
+test "verified.json is pretty-printed like JSON.stringify" {
+    let text = verified_json("blood 1", "T", ["a-1", "b-2"], ["{\"ok\":true,\"kind\":\"check\",\"tests\":1}", "{\"ok\":false,\"kind\":\"refused\",\"codes\":[\"x\",\"y\"]}"])?
+    assert text == "{\n  \"version\": \"blood 1\",\n  \"at\": \"T\",\n  \"results\": {\n    \"a-1\": {\n      \"ok\": true,\n      \"kind\": \"check\",\n      \"tests\": 1\n    },\n    \"b-2\": {\n      \"ok\": false,\n      \"kind\": \"refused\",\n      \"codes\": [\n        \"x\",\n        \"y\"\n      ]\n    }\n  }\n}\n"
+    assert verified_json("v", "T", [], [])? == "{\n  \"version\": \"v\",\n  \"at\": \"T\",\n  \"results\": {}\n}\n"
+}

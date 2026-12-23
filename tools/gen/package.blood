@@ -1,0 +1,11 @@
+/// `docsgen`: writes the generated parts of the docs, as gen-std.mjs, gen-guide.mjs and
+/// gen-runnable.mjs do. `blood run -- std [ROOT [PROJECT]]`, `guide [ROOT]` or
+/// `runnable [ROOT [PLAY_DIR]]`; ROOT is the site folder to write into and defaults to `.`.
+Package {
+    name: "docsgen"
+    src: "."
+    entry: "docsgen.main"
+    deps: [
+        Dep { name: "docslib", source: .Path { path: "../lib" } }
+    ]
+}

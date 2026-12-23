@@ -1,0 +1,26 @@
+namespace docsbuild
+
+// Expected values were taken from the original Node builder, whose output this build matches byte for byte.
+
+test "to_fixed rounds the exact double half up like toFixed" {
+    assert to_fixed(1.005, 2) == "1.00" && to_fixed(2.675, 2) == "2.67" && to_fixed(2.675, 0) == "3"
+    assert to_fixed(0.5, 0) == "1" && to_fixed(0.08, 1) == "0.1" && to_fixed(12.345, 2) == "12.35"
+    assert to_fixed(999.95, 1) == "1000.0" && to_fixed(46.71 / 1000.0, 2) == "0.05" && to_fixed(304.0, 2) == "304.00"
+    assert to_fixed(14182.0 / 46.71, 0) == "304" && to_fixed(14182.0 / 46.71, 2) == "303.62"
+}
+
+test "js_number prints a literal as String(Number(literal))" {
+    assert js_number("304.0") == "304" && js_number("1.0") == "1" && js_number("14.3") == "14.3"
+    assert js_number("1e3") == "1000" && js_number("-0.000001") == "-0.000001" && js_number("1.5e-7") == "1.5e-7"
+    assert js_number("34.755902999999996") == "34.755902999999996"
+}
+
+test "slugify and uri_component match build.mjs" {
+    assert slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "don-39-t-use-rusts-x"
+    assert slugify("-A-") == "a"
+    assert uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
+}
+
+test "plain flattens HTML for the search index" {
+    assert plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; &#39;"
+}

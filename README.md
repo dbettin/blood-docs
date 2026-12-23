@@ -6,16 +6,29 @@ Every Blood example on the site is compiled, and its tests run, with blood 0.0.1
 
 ## Build
 
-You need Node.js and [Blood](https://github.com/anomalyco/blood#get-started).
+The tools that build, check and serve the site are written in Blood, in [`tools/`](tools). You only need [Blood](https://github.com/anomalyco/blood#get-started).
 
 ```sh
-npm install
-node verify.mjs   # compile and test every example, writes verified.json
-node build.mjs    # write the site to dist/
-node serve.mjs    # serve dist/ and the playground's build endpoint
+cd tools
+blood test                                  # the tools' own tests
+(cd verify && blood run -- )                # compile and test every example, writes verified.json
+(cd build  && blood run -- ../..)           # write the site to dist/
+(cd serve  && blood run -- 4321 ../../dist) # serve dist/ and the playground's build endpoint
 ```
 
-`gen/` holds pages generated from the installed compiler. Rebuild them with `node gen-std.mjs` and `node gen-guide.mjs`.
+For a deployed server, build a binary once with `cd tools/serve && blood build -o docsserve` and run `docsserve PORT DIST`. `$PORT` overrides the port argument.
+
+| Package | What it does |
+|---|---|
+| `tools/lib` (`docslib`) | Sidebar order, code-block parsing and syntax highlighting, shared by the others |
+| `tools/build` (`docsbuild`) | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
+| `tools/verify` (`docsverify`) | Compiles every example and runs its tests |
+| `tools/gen` (`docsgen`) | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
+| `tools/serve` (`docsserve`) | The web server and the playground's compile endpoint |
+
+`gen/` holds pages generated from the installed compiler. Rebuild them from `tools/gen` with `blood run -- std ../.. PROJECT` (any Blood project) and `blood run -- guide ../..`.
+
+The browser scripts in `assets/` are plain JavaScript.
 
 ## License
 

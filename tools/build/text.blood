@@ -1,0 +1,221 @@
+namespace docsbuild
+
+// Escaping and text clean-up, each matching the JavaScript one-liner it replaces.
+
+/// Appends `s` with `& < > "` escaped.
+pub fn push_esc(mut out: std.bytes.Bytes, s: [u8]) {
+    let seg: u64 = 0
+    for i in 0..s.len() {
+        let b = s[i]
+        let rep: str = if b == '&' { "&amp;" } else if b == '<' { "&lt;" } else if b == '>' { "&gt;" } else if b == '"' { "&quot;" } else { "" }
+        if rep != "" {
+            out.push_bytes(s[seg..i])
+            out.push_str(rep)
+            seg = i + 1
+        }
+    }
+    out.push_bytes(s[seg..])
+}
+
+/// `esc(s)` as a `str`.
+pub fn esc(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    push_esc(mut out, s)
+    to_text(out)
+}
+
+/// Appends text the way marked escapes it: `& < > " '`.
+pub fn push_text(mut out: std.bytes.Bytes, s: [u8]) {
+    let seg: u64 = 0
+    for i in 0..s.len() {
+        let b = s[i]
+        let rep: str = if b == '&' { "&amp;" } else if b == '<' { "&lt;" } else if b == '>' { "&gt;" } else if b == '"' { "&quot;" } else if b == '\'' { "&#39;" } else { "" }
+        if rep != "" {
+            out.push_bytes(s[seg..i])
+            out.push_str(rep)
+            seg = i + 1
+        }
+    }
+    out.push_bytes(s[seg..])
+}
+
+/// The bytes of `b` as text. Every builder here appends whole UTF-8 sequences.
+pub fn to_text(b: std.bytes.Bytes) -> str {
+    std.text.from_utf8_lossy(b.view_of())
+}
+
+/// The end of a `<[^>]+>` tag starting at `at`, or 0 when there is none.
+priv fn tag_end(s: [u8], at: u64) -> u64 {
+    if s[at] != '<' || at + 1 >= s.len() || s[at + 1] == '>' { return 0 }
+    let close = std.bytes.find_byte(s, at + 1, s.len(), '>')
+    if close >= s.len() { 0 } else { close + 1 }
+}
+
+/// A heading's id: lower case, tags, entities and quotes dropped, other runs become `-`.
+pub fn slugify(html: [u8]) -> str {
+    // s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[`'"]/g, '')
+    let low = std.bytes.Bytes.with_capacity(html.len())
+    for b in html { low.push_byte(if b >= 'A' && b <= 'Z' { b + 32 } else { b }) }
+    let s = low.view_of()
+    let a = std.bytes.Bytes.with_capacity(s.len())
+    let i: u64 = 0
+    while i < s.len() {
+        let e = tag_end(s, i)
+        if e > 0 { i = e; continue }
+        a.push_byte(s[i])
+        i += 1
+    }
+    let t = a.view_of()
+    let b = std.bytes.Bytes.with_capacity(t.len())
+    i = 0
+    while i < t.len() {
+        if t[i] == '&' {
+            let k = i + 1
+            while k < t.len() && t[k] >= 'a' && t[k] <= 'z' { k += 1 }
+            if k > i + 1 && k < t.len() && t[k] == ';' { i = k + 1; continue }
+        }
+        if !(t[i] == '`' || t[i] == '\'' || t[i] == '"') { b.push_byte(t[i]) }
+        i += 1
+    }
+    // .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let dash = false
+    for c in b.view_of() {
+        if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
+            out.push_byte(c)
+            dash = false
+        } else if !dash {
+            out.push_byte('-')
+            dash = true
+        }
+    }
+    let v = out.view_of()
+    let from: u64 = if v.len() > 0 && v[0] == '-' { 1 } else { 0 }
+    let to: u64 = if v.len() > from && v[v.len() - 1] == '-' { v.len() - 1 } else { v.len() }
+    std.text.from_utf8_lossy(v[from..to])
+}
+
+/// Drops every `<a ...>` and `</a>`, as `.replace(/<a[^>]*>|<\/a>/g, '')`.
+pub fn strip_links(html: [u8]) -> str {
+    let out = std.bytes.Bytes.with_capacity(html.len())
+    let i: u64 = 0
+    while i < html.len() {
+        if docslib.starts_at(html, i, b"</a>") { i += 4; continue }
+        if docslib.starts_at(html, i, b"<a") {
+            let close = std.bytes.find_byte(html, i + 2, html.len(), '>')
+            if close < html.len() { i = close + 1; continue }
+        }
+        out.push_byte(html[i])
+        i += 1
+    }
+    to_text(out)
+}
+
+priv fn replace_all(s: [u8], from: [u8], to: [u8]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let at: u64 = 0
+    loop {
+        let hit = docslib.find_from(s, at, from)
+        out.push_bytes(s[at..hit])
+        if hit >= s.len() { break }
+        out.push_bytes(to)
+        at = hit + from.len()
+    }
+    out
+}
+
+/// Text for the search index: tags become spaces, four entities are decoded, blank runs
+/// collapse to one space and the ends are trimmed.
+pub fn plain(html: [u8]) -> str {
+    let a = std.bytes.Bytes.with_capacity(html.len())
+    let i: u64 = 0
+    while i < html.len() {
+        let e = tag_end(html, i)
+        if e > 0 { a.push_byte(' '); i = e; continue }
+        a.push_byte(html[i])
+        i += 1
+    }
+    let b = replace_all(a.view_of(), b"&lt;", b"<")
+    let c = replace_all(b.view_of(), b"&gt;", b">")
+    let d = replace_all(c.view_of(), b"&amp;", b"&")
+    let e = replace_all(d.view_of(), b"&quot;", b"\"")
+    let s = e.view_of()
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    i = 0
+    while i < s.len() {
+        let n = docslib.space_len(s, i)
+        if n > 0 {
+            let k = i + n
+            loop {
+                let m = docslib.space_len(s, k)
+                if m == 0 { break }
+                k += m
+            }
+            out.push_byte(' ')
+            i = k
+            continue
+        }
+        out.push_byte(s[i])
+        i += 1
+    }
+    std.text.from_utf8_lossy(docslib.trim(out.view_of()))
+}
+
+/// The first `units` UTF-16 code units of `s`, like JavaScript's `s.slice(0, units)`.
+/// A cut inside a surrogate pair keeps the whole character.
+pub fn slice_units(s: str, units: u64) -> str {
+    let b: [u8] = s
+    let at: u64 = 0
+    let n: u64 = 0
+    while at < b.len() && n < units {
+        let (c, len) = docslib.char_at(b, at)
+        n += if c > 0xffff { 2 } else { 1 }
+        at += len
+    }
+    std.text.from_utf8_lossy(b[0..at])
+}
+
+/// `encodeURIComponent(s)`.
+pub fn uri_component(s: [u8]) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len() * 2)
+    let hex: [u8; 16] = b"0123456789ABCDEF"
+    for b in s {
+        let keep = docslib.is_word(b) || b == '-' || b == '.' || b == '!' || b == '~' || b == '*' || b == '\'' || b == '(' || b == ')'
+        if keep {
+            out.push_byte(b)
+        } else {
+            out.push_byte('%')
+            out.push_byte(hex[(b >> 4).to_u64()])
+            out.push_byte(hex[(b & 15).to_u64()])
+        }
+    }
+    to_text(out)
+}
+
+/// Appends `s` as JSON.stringify writes a string.
+pub fn push_json_str(mut out: std.bytes.Bytes, s: [u8]) {
+    let hex: [u8; 16] = b"0123456789abcdef"
+    out.push_byte('"')
+    let seg: u64 = 0
+    for i in 0..s.len() {
+        let b = s[i]
+        if b == '"' || b == '\\' || b < 0x20 {
+            out.push_bytes(s[seg..i])
+            seg = i + 1
+            if b == '"' { out.push_str("\\\"") }
+            else if b == '\\' { out.push_str("\\\\") }
+            else if b == '\n' { out.push_str("\\n") }
+            else if b == '\r' { out.push_str("\\r") }
+            else if b == '\t' { out.push_str("\\t") }
+            else if b == 8 { out.push_str("\\b") }
+            else if b == 12 { out.push_str("\\f") }
+            else {
+                out.push_str("\\u00")
+                out.push_byte(hex[(b >> 4).to_u64()])
+                out.push_byte(hex[(b & 15).to_u64()])
+            }
+        }
+    }
+    out.push_bytes(s[seg..])
+    out.push_byte('"')
+}
