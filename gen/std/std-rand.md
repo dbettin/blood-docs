@@ -1,0 +1,219 @@
+---
+title: std/rand
+description: Rng and the std.sys.Random service. 24 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/rand.blood](#std-rand-blood) | 24 |
+
+## std/rand.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="std-os-RandomSys"><a class="ref-name" href="#std-os-RandomSys">std.os.RandomSys</a></div>
+
+```blood sig
+pub shareable extern service std.os.RandomSys
+```
+
+The C call `std.sys.Random.Live` makes: `getentropy` (macOS 10.12+, glibc 2.25+), at most 256 bytes a call; `-1` and `errno` on failure.
+
+<div class="ref-item" id="std-sys-Random"><a class="ref-name" href="#std-sys-Random">std.sys.Random</a></div>
+
+```blood sig
+pub shareable service std.sys.Random default std.sys.Random.Live
+```
+
+Where random bytes come from.
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="std-sys-Random-Fixed"><a class="ref-name" href="#std-sys-Random-Fixed">std.sys.Random.Fixed</a></div>
+
+```blood sig
+pub layer std.sys.Random.Fixed: std.sys.Random
+```
+
+A deterministic `Random` for tests: `bytes(n)` is always the first `n` bytes of one fixed stream (SplitMix64 from seed 0, eight bytes a word, high byte first), so the same test gets the same draws on every run.
+
+<div class="ref-item" id="std-sys-Random-Live"><a class="ref-name" href="#std-sys-Random-Live">std.sys.Random.Live</a></div>
+
+```blood sig
+pub layer std.sys.Random.Live: std.sys.Random
+```
+
+The operating system's cryptographic random source: `BCryptGenRandom` on Windows, and `getentropy` in steps of at most 256 bytes on POSIX.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-rand-Rng"><a class="ref-name" href="#std-rand-Rng">std.rand.Rng</a></div>
+
+```blood sig
+pub struct std.rand.Rng
+```
+
+A random stream's state; every draw takes it `mut` and moves it on.
+
+<p class="ref-kind">Refined types</p>
+
+<div class="ref-item" id="std-rand-Bound"><a class="ref-name" href="#std-rand-Bound">std.rand.Bound</a></div>
+
+```blood sig
+pub type std.rand.Bound = u64 where self >= 1
+```
+
+An upper bound for `std.rand.below`: at least 1, so `0..n` holds a number.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-rand-SPLITMIX_GAMMA"><a class="ref-name" href="#std-rand-SPLITMIX_GAMMA">std.rand.SPLITMIX_GAMMA</a></div>
+
+```blood sig
+pub const std.rand.SPLITMIX_GAMMA: u64
+```
+
+SplitMix64 Weyl increment (`2^64 / phi`, rounded odd): stated once here and shared with `std.rand.splitmix_word`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-rand-below"><a class="ref-name" href="#std-rand-below">std.rand.below</a></div>
+
+```blood sig
+pub fn std.rand.below(n: std.rand.Bound) -> u64 needs { std.sys.Random } fails { std.os.Errno }
+```
+
+A number in `0..n`, each equally likely: a word below `2^64 mod n` is thrown away, so the remainder has no bias.
+
+<div class="ref-item" id="std-rand-Rng-below"><a class="ref-name" href="#std-rand-Rng-below">std.rand.Rng.below</a></div>
+
+```blood sig
+pub fn std.rand.Rng.below(mut r: std.rand.Rng, n: u64) -> u64 requires n > 0
+```
+
+A number in `0..n`, each equally likely: draws below `2^64 mod n` are thrown away so the remainder has no bias.
+
+<div class="ref-item" id="std-rand-Rng-next"><a class="ref-name" href="#std-rand-Rng-next">std.rand.Rng.next</a></div>
+
+```blood sig
+pub fn std.rand.Rng.next(mut r: std.rand.Rng) -> u64
+```
+
+<div class="ref-item" id="std-rand-Rng-normal"><a class="ref-name" href="#std-rand-Rng-normal">std.rand.Rng.normal</a></div>
+
+```blood sig
+pub fn std.rand.Rng.normal(mut r: std.rand.Rng) -> f64
+```
+
+A standard normal variate (`N(0, 1)`) via the Marsaglia polar method over `Rng.unit`.
+
+<div class="ref-item" id="std-rand-Rng-normal_f32"><a class="ref-name" href="#std-rand-Rng-normal_f32">std.rand.Rng.normal_f32</a></div>
+
+```blood sig
+pub fn std.rand.Rng.normal_f32(mut r: std.rand.Rng) -> f32
+```
+
+A standard normal `f32` variate (`N(0, 1)`), computed by rounding [`std.rand.Rng.normal`](std-rand.html#std-rand-Rng-normal) once to `f32`.
+
+<div class="ref-item" id="std-rand-Rng-range_f32"><a class="ref-name" href="#std-rand-Rng-range_f32">std.rand.Rng.range_f32</a></div>
+
+```blood sig
+pub fn std.rand.Rng.range_f32(mut r: std.rand.Rng, lo: f32, hi: f32) -> f32
+```
+
+A float in `[lo, hi)`, scaled in `f64` from `Rng.unit` so `hi - lo` does not overflow `f32` and draws that round up to `hi` step down to the largest `f32` strictly below `hi`.
+
+<div class="ref-item" id="std-rand-Rng-range_f64"><a class="ref-name" href="#std-rand-Rng-range_f64">std.rand.Rng.range_f64</a></div>
+
+```blood sig
+pub fn std.rand.Rng.range_f64(mut r: std.rand.Rng, lo: f64, hi: f64) -> f64
+```
+
+A float in `[lo, hi)`, scaled from `Rng.unit` without overflowing `hi - lo` on wide finite opposite-sign ranges and stepping draws that round up to `hi` down to the largest `f64` strictly below `hi`.
+
+<div class="ref-item" id="std-rand-Rng-range_i32"><a class="ref-name" href="#std-rand-Rng-range_i32">std.rand.Rng.range_i32</a></div>
+
+```blood sig
+pub fn std.rand.Rng.range_i32(mut r: std.rand.Rng, lo: i32, hi: i32) -> i32
+```
+
+An integer in `[lo, hi)`, each equally likely via `Rng.below`.
+
+<div class="ref-item" id="std-rand-Rng-range_i64"><a class="ref-name" href="#std-rand-Rng-range_i64">std.rand.Rng.range_i64</a></div>
+
+```blood sig
+pub fn std.rand.Rng.range_i64(mut r: std.rand.Rng, lo: i64, hi: i64) -> i64
+```
+
+A signed integer in `[lo, hi)`, each equally likely via `Rng.below` without overflowing across the full `i64` span.
+
+<div class="ref-item" id="std-rand-Rng-range_u64"><a class="ref-name" href="#std-rand-Rng-range_u64">std.rand.Rng.range_u64</a></div>
+
+```blood sig
+pub fn std.rand.Rng.range_u64(mut r: std.rand.Rng, lo: u64, hi: u64) -> u64
+```
+
+An unsigned integer in `[lo, hi)`, each equally likely via `Rng.below`.
+
+<div class="ref-item" id="std-rand-Rng-shuffle"><a class="ref-name" href="#std-rand-Rng-shuffle">std.rand.Rng.shuffle</a></div>
+
+```blood sig
+pub fn std.rand.Rng.shuffle<T: ?Discard>(mut r: std.rand.Rng, mut xs: [T])
+```
+
+Shuffles `xs` in place uniformly via a Fisher-Yates (Durstenfeld) pass using `Rng.below`.
+
+<div class="ref-item" id="std-rand-Rng-unit"><a class="ref-name" href="#std-rand-Rng-unit">std.rand.Rng.unit</a></div>
+
+```blood sig
+pub fn std.rand.Rng.unit(mut r: std.rand.Rng) -> f64
+```
+
+A float in `[0, 1)`, a multiple of `2^-53`.
+
+<div class="ref-item" id="std-rand-Rng-unit_f32"><a class="ref-name" href="#std-rand-Rng-unit_f32">std.rand.Rng.unit_f32</a></div>
+
+```blood sig
+pub fn std.rand.Rng.unit_f32(mut r: std.rand.Rng) -> f32
+```
+
+A float in `[0, 1)`, a multiple of `2^-24`.
+
+<div class="ref-item" id="std-rand-seeded"><a class="ref-name" href="#std-rand-seeded">std.rand.seeded</a></div>
+
+```blood sig
+pub fn std.rand.seeded(seed: u64) -> std.rand.Rng
+```
+
+A stream that starts from `seed`; nearby seeds give unrelated streams.
+
+<div class="ref-item" id="std-rand-splitmix_mix"><a class="ref-name" href="#std-rand-splitmix_mix">std.rand.splitmix_mix</a></div>
+
+```blood sig
+pub fn std.rand.splitmix_mix(z: u64) -> u64
+```
+
+SplitMix64 finalizer (Stafford Mix13): turns a 64-bit state word into a well-mixed output.
+
+<div class="ref-item" id="std-rand-splitmix_word"><a class="ref-name" href="#std-rand-splitmix_word">std.rand.splitmix_word</a></div>
+
+```blood sig
+pub fn std.rand.splitmix_word(seed: u64, k: u64) -> u64
+```
+
+Word `k` of the SplitMix64 stream from `seed`, the `k + 1`th `std.rand.Rng.next`, computed directly through `std.rand.splitmix_mix`: SplitMix's state after `k + 1` steps is `seed + (k + 1) * SPLITMIX_GAMMA`.
+
+<div class="ref-item" id="std-rand-stream_bytes"><a class="ref-name" href="#std-rand-stream_bytes">std.rand.stream_bytes</a></div>
+
+```blood sig
+pub fn std.rand.stream_bytes(seed: u64, n: u64) -> Vec<u8>
+```
+
+The first `n` bytes of the SplitMix64 stream from `seed`, eight bytes a word, high byte first.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for std.rand.Rng</code> <code>std.Show for std.rand.Rng</code></p>
+

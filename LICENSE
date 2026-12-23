@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Third-party material
+
+Parts of this site are copied from the Blood repository
+(https://github.com/anomalyco/blood): the `blood guide` cards, the std
+reference signatures and the release notes. That material is
+Copyright (c) 2026 Anomaly and is used under its MIT License.
+
+The tools pages and the tools changelog quote text and benchmark numbers
+from https://blood-lang.org, which belong to their authors.

@@ -1,0 +1,72 @@
+---
+title: Parallelism
+description: Spread CPU work over every core with par_map, par_for and disjoint mutable chunks.
+---
+
+## par_map
+
+`std.tasks.par_map` splits a list into one run per pool thread, including the calling thread, and returns the results in the original order:
+
+```blood
+pub fn popcount(b: u8) -> u64 {
+    let v = b.to_u64()
+    let c: u64 = 0
+    for bit in 0..8u64 {
+        if (v >> bit) % 2 == 1 { c += 1 }
+    }
+    c
+}
+
+pub fn total_set_bits(bytes: [u8]) -> u64 needs { std.tasks.Tasks } {
+    let counts = std.tasks.par_map(bytes, popcount)
+    let sum: u64 = 0
+    for c in counts { sum += c }
+    sum
+}
+
+test "par_map keeps order" {
+    let bytes: Vec<u8> = b"AB\xff"
+    let n = provide { std.tasks.PoolTasks } { total_set_bits(bytes) }
+    assert n == 2 + 2 + 8
+}
+```
+
+## The other shapes
+
+| Function | Does |
+|---|---|
+| `par_map(items, f)` | One result per item, in order |
+| `par_for(items, f)` | Runs `f` on every item, even if cancelled |
+| `par_map_dynamic(items, chunk_len, f)` | Like `par_map` with work stealing, for uneven work |
+| `par_for_chunks_mut(mut items, chunk_len, f)` | Gives each worker a disjoint mutable slice |
+
+```blood
+test "atomic counter with par_for" {
+    provide { std.tasks.PoolTasks } {
+        let hits = std.sync.Atomic.new(0u64)
+        let xs: Vec<u64> = [1, 2, 3, 4, 5, 6, 7, 8]
+        std.tasks.par_for(xs) { x => let _ = hits.fetch_add(x, .Relaxed) }
+        assert hits.load(.SeqCst) == 36
+    }
+}
+
+test "edit disjoint chunks in parallel" {
+    provide { std.tasks.PoolTasks } {
+        let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]
+        std.tasks.par_for_chunks_mut(mut xs, 2) { i, mut chunk =>
+            for x in mut chunk { x *= 10 }
+        }
+        assert xs[5] == 60
+    }
+}
+```
+
+`par_for_chunks_mut` is how you write to one array from many threads without locks: the checker knows the chunks don't overlap. A `chunk_len` of 0 traps.
+
+## What workers can reach
+
+Workers only reach `shareable` services and thread-safe state such as `Atomic` and `Mutex`. Channels, locks and most `std.sys` I/O give up the worker's slot while they wait, so other work can run. Most `std.os` calls and C calls don't, so keep them out of hot parallel loops.
+
+## Pool size
+
+`std.tasks.Tasks.width()` is the pool's parallelism. `BLOOD_THREADS` sets it for a run. In parallel code, pad atomics that different threads write with `@align(128)` or `std.sync.CachePadded<T>` to avoid false sharing.

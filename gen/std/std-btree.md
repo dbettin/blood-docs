@@ -1,0 +1,341 @@
+---
+title: std/btree
+description: BTreeMap and BTreeSet, ordered by std.Ord. 37 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/btree/btree.blood](#std-btree-btree-blood) | 14 |
+| [std/btree/iter.blood](#std-btree-iter-blood) | 7 |
+| [std/btree/set.blood](#std-btree-set-blood) | 16 |
+
+## std/btree/btree.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-BTreeMap"><a class="ref-name" href="#std-BTreeMap">std.BTreeMap</a></div>
+
+```blood sig
+pub struct std.BTreeMap<K, V>
+```
+
+An ordered map from keys `K` to values `V` sorted by `std.Ord`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-Bound"><a class="ref-name" href="#std-Bound">std.Bound</a></div>
+
+```blood sig
+pub enum std.Bound<T>
+```
+
+One endpoint of an ordered range query on [`std.BTreeMap`](std-btree.html#std-BTreeMap) or [`std.BTreeSet`](std-btree.html#std-BTreeSet).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-BTreeMap-clear"><a class="ref-name" href="#std-BTreeMap-clear">std.BTreeMap.clear</a></div>
+
+```blood sig
+pub fn std.BTreeMap.clear<K, V>(mut m: BTreeMap<K, V>)
+```
+
+Removes every entry from `m`, dropping all keys and values while keeping the outer arena buffer capacities for reuse.
+
+<div class="ref-item" id="std-BTreeMap-contains"><a class="ref-name" href="#std-BTreeMap-contains">std.BTreeMap.contains</a></div>
+
+```blood sig
+pub fn std.BTreeMap.contains<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> bool
+```
+
+Returns `true` when `m` contains an entry equal to `k` under `std.Ord`.
+
+<div class="ref-item" id="std-BTreeMap-first_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-first_key_value_cloned">std.BTreeMap.first_key_value_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.first_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Option<(K, V)>
+```
+
+Returns an owned clone of the smallest `(key, value)` pair in `m`, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeMap-get_cloned"><a class="ref-name" href="#std-BTreeMap-get_cloned">std.BTreeMap.get_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.get_cloned<K: std.Ord, V: std.Clone>(m: BTreeMap<K, V>, k: K) -> Option<V>
+```
+
+Returns an owned clone of the value stored for `k`, or `None` when `k` is absent.
+
+<div class="ref-item" id="std-BTreeMap-get_view"><a class="ref-name" href="#std-BTreeMap-get_view">std.BTreeMap.get_view</a></div>
+
+```blood sig
+pub fn std.BTreeMap.get_view<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> Option<view V>
+```
+
+Borrows the value stored for `k` in place as `view V` without cloning, or `None` when `k` is absent.
+
+<div class="ref-item" id="std-BTreeMap-insert"><a class="ref-name" href="#std-BTreeMap-insert">std.BTreeMap.insert</a></div>
+
+```blood sig
+pub fn std.BTreeMap.insert<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V)
+```
+
+Sets the value at `k`: inserts `(k, v)` when absent, or overwrites its value in place without cloning or splitting (keeping the existing key instance) and discards the previous value.
+
+<div class="ref-item" id="std-BTreeMap-is_empty"><a class="ref-name" href="#std-BTreeMap-is_empty">std.BTreeMap.is_empty</a></div>
+
+```blood sig
+pub fn std.BTreeMap.is_empty<K, V>(m: BTreeMap<K, V>) -> bool
+```
+
+Returns `true` when `m` holds zero entries.
+
+<div class="ref-item" id="std-BTreeMap-last_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-last_key_value_cloned">std.BTreeMap.last_key_value_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.last_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Option<(K, V)>
+```
+
+Returns an owned clone of the largest `(key, value)` pair in `m`, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeMap-len"><a class="ref-name" href="#std-BTreeMap-len">std.BTreeMap.len</a></div>
+
+```blood sig
+pub fn std.BTreeMap.len<K, V>(m: BTreeMap<K, V>) -> u64
+```
+
+Returns the number of entries stored in `m`.
+
+<div class="ref-item" id="std-BTreeMap-new"><a class="ref-name" href="#std-BTreeMap-new">std.BTreeMap.new</a></div>
+
+```blood sig
+pub fn std.BTreeMap.new<K, V>() -> BTreeMap<K, V>
+```
+
+Returns an empty `BTreeMap`.
+
+<div class="ref-item" id="std-BTreeMap-remove"><a class="ref-name" href="#std-BTreeMap-remove">std.BTreeMap.remove</a></div>
+
+```blood sig
+pub fn std.BTreeMap.remove<K: std.Ord, V>(mut m: BTreeMap<K, V>, k: K) -> Option<V>
+```
+
+Removes the entry matching `k` from `m` and returns its value without cloning, or `None` when `k` is absent (leaving the tree untouched).
+
+<div class="ref-item" id="std-BTreeMap-replace"><a class="ref-name" href="#std-BTreeMap-replace">std.BTreeMap.replace</a></div>
+
+```blood sig
+pub fn std.BTreeMap.replace<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V) -> Option<V>
+```
+
+Replaces the value at `k` in place (inserting `(k, v)` when absent) without cloning or splitting, keeping the existing key instance.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T> Eq for std.Bound&lt;T></code> <code>impl&lt;T> Hash for std.Bound&lt;T></code> <code>impl&lt;T> Show for std.Bound&lt;T></code></p>
+
+
+## std/btree/iter.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-BTreeMap-entries_cloned"><a class="ref-name" href="#std-BTreeMap-entries_cloned">std.BTreeMap.entries_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.entries_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Vec<(K, V)>
+```
+
+Returns owned clones of all `(key, value)` pairs in `m` in ascending key order.
+
+<div class="ref-item" id="std-BTreeMap-for_each"><a class="ref-name" href="#std-BTreeMap-for_each">std.BTreeMap.for_each</a></div>
+
+```blood sig
+pub fn std.BTreeMap.for_each<K, V>(m: BTreeMap<K, V>, f: |K, V| -> () fails E) fails E
+```
+
+Calls `f` on every `(key, value)` pair in `m` in ascending key order, borrowing each entry without cloning or allocating traversal state.
+
+<div class="ref-item" id="std-BTreeMap-for_each_range"><a class="ref-name" href="#std-BTreeMap-for_each_range">std.BTreeMap.for_each_range</a></div>
+
+```blood sig
+pub fn std.BTreeMap.for_each_range<K: std.Ord, V>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>, f: |K, V| -> () fails E) fails E
+```
+
+Calls `f` on every `(key, value)` pair in `m` whose key falls within `(lo, hi)` (according to each [`std.Bound`](std-btree.html#std-Bound)), in ascending key order, borrowing each entry without cloning.
+
+<div class="ref-item" id="std-BTreeMap-keys_cloned"><a class="ref-name" href="#std-BTreeMap-keys_cloned">std.BTreeMap.keys_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.keys_cloned<K: std.Clone, V>(m: BTreeMap<K, V>) -> Vec<K>
+```
+
+Returns owned clones of all keys in `m` in ascending order.
+
+<div class="ref-item" id="std-BTreeMap-pop_first"><a class="ref-name" href="#std-BTreeMap-pop_first">std.BTreeMap.pop_first</a></div>
+
+```blood sig
+pub fn std.BTreeMap.pop_first<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
+```
+
+Removes and returns the smallest `(key, value)` pair in `m` without cloning, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeMap-pop_last"><a class="ref-name" href="#std-BTreeMap-pop_last">std.BTreeMap.pop_last</a></div>
+
+```blood sig
+pub fn std.BTreeMap.pop_last<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
+```
+
+Removes and returns the largest `(key, value)` pair in `m` without cloning, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeMap-range_cloned"><a class="ref-name" href="#std-BTreeMap-range_cloned">std.BTreeMap.range_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeMap.range_cloned<K: std.Ord + std.Clone, V: std.Clone>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>) -> Vec<(K, V)>
+```
+
+Returns owned clones of all `(key, value)` pairs whose key falls within `(lo, hi)` in ascending key order.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;K, V> std.Default for std.BTreeMap&lt;K, V></code> <code>impl&lt;K: std.Eq, V: std.Eq> std.Eq for std.BTreeMap&lt;K, V></code> <code>impl&lt;K: std.Show, V: std.Show> std.Show for std.BTreeMap&lt;K, V></code></p>
+
+
+## std/btree/set.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-BTreeSet"><a class="ref-name" href="#std-BTreeSet">std.BTreeSet</a></div>
+
+```blood sig
+pub struct std.BTreeSet<T>
+```
+
+An ordered set of unique items `T` sorted by `std.Ord`, backed by `BTreeMap<T, ()>`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-BTreeSet-clear"><a class="ref-name" href="#std-BTreeSet-clear">std.BTreeSet.clear</a></div>
+
+```blood sig
+pub fn std.BTreeSet.clear<T>(mut s: BTreeSet<T>)
+```
+
+Removes every item from `s`, keeping outer arena buffer capacities for reuse.
+
+<div class="ref-item" id="std-BTreeSet-contains"><a class="ref-name" href="#std-BTreeSet-contains">std.BTreeSet.contains</a></div>
+
+```blood sig
+pub fn std.BTreeSet.contains<T: std.Ord>(s: BTreeSet<T>, v: T) -> bool
+```
+
+Returns `true` when `s` contains an item equal to `v` under `std.Ord`.
+
+<div class="ref-item" id="std-BTreeSet-first_cloned"><a class="ref-name" href="#std-BTreeSet-first_cloned">std.BTreeSet.first_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeSet.first_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
+```
+
+Returns an owned clone of the smallest item in `s`, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeSet-for_each"><a class="ref-name" href="#std-BTreeSet-for_each">std.BTreeSet.for_each</a></div>
+
+```blood sig
+pub fn std.BTreeSet.for_each<T>(s: BTreeSet<T>, f: |T| -> () fails E) fails E
+```
+
+Calls `f` on every item in `s` in ascending order, borrowing each without cloning.
+
+<div class="ref-item" id="std-BTreeSet-for_each_range"><a class="ref-name" href="#std-BTreeSet-for_each_range">std.BTreeSet.for_each_range</a></div>
+
+```blood sig
+pub fn std.BTreeSet.for_each_range<T: std.Ord>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>, f: |T| -> () fails E) fails E
+```
+
+Calls `f` on every item in `s` within `(lo, hi)` in ascending order, borrowing each without cloning.
+
+<div class="ref-item" id="std-BTreeSet-insert"><a class="ref-name" href="#std-BTreeSet-insert">std.BTreeSet.insert</a></div>
+
+```blood sig
+pub fn std.BTreeSet.insert<T: std.Ord>(mut s: BTreeSet<T>, move v: T) -> bool
+```
+
+Inserts `v` into `s`, returning `true` if `v` was newly added or `false` if an equal item was already present (keeping the existing item).
+
+<div class="ref-item" id="std-BTreeSet-is_empty"><a class="ref-name" href="#std-BTreeSet-is_empty">std.BTreeSet.is_empty</a></div>
+
+```blood sig
+pub fn std.BTreeSet.is_empty<T>(s: BTreeSet<T>) -> bool
+```
+
+Returns `true` when `s` holds zero items.
+
+<div class="ref-item" id="std-BTreeSet-last_cloned"><a class="ref-name" href="#std-BTreeSet-last_cloned">std.BTreeSet.last_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeSet.last_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
+```
+
+Returns an owned clone of the largest item in `s`, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeSet-len"><a class="ref-name" href="#std-BTreeSet-len">std.BTreeSet.len</a></div>
+
+```blood sig
+pub fn std.BTreeSet.len<T>(s: BTreeSet<T>) -> u64
+```
+
+Returns the number of items stored in `s`.
+
+<div class="ref-item" id="std-BTreeSet-new"><a class="ref-name" href="#std-BTreeSet-new">std.BTreeSet.new</a></div>
+
+```blood sig
+pub fn std.BTreeSet.new<T>() -> BTreeSet<T>
+```
+
+Returns an empty `BTreeSet`.
+
+<div class="ref-item" id="std-BTreeSet-pop_first"><a class="ref-name" href="#std-BTreeSet-pop_first">std.BTreeSet.pop_first</a></div>
+
+```blood sig
+pub fn std.BTreeSet.pop_first<T>(mut s: BTreeSet<T>) -> Option<T>
+```
+
+Removes and returns the smallest item in `s` without cloning, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeSet-pop_last"><a class="ref-name" href="#std-BTreeSet-pop_last">std.BTreeSet.pop_last</a></div>
+
+```blood sig
+pub fn std.BTreeSet.pop_last<T>(mut s: BTreeSet<T>) -> Option<T>
+```
+
+Removes and returns the largest item in `s` without cloning, or `None` when empty.
+
+<div class="ref-item" id="std-BTreeSet-range_cloned"><a class="ref-name" href="#std-BTreeSet-range_cloned">std.BTreeSet.range_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeSet.range_cloned<T: std.Ord + std.Clone>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>) -> Vec<T>
+```
+
+Returns owned clones of all items in `s` within `(lo, hi)` in ascending order.
+
+<div class="ref-item" id="std-BTreeSet-remove"><a class="ref-name" href="#std-BTreeSet-remove">std.BTreeSet.remove</a></div>
+
+```blood sig
+pub fn std.BTreeSet.remove<T: std.Ord>(mut s: BTreeSet<T>, v: T) -> bool
+```
+
+Removes the item matching `v` from `s`, returning `true` if it was present.
+
+<div class="ref-item" id="std-BTreeSet-to_vec_cloned"><a class="ref-name" href="#std-BTreeSet-to_vec_cloned">std.BTreeSet.to_vec_cloned</a></div>
+
+```blood sig
+pub fn std.BTreeSet.to_vec_cloned<T: std.Clone>(s: BTreeSet<T>) -> Vec<T>
+```
+
+Returns owned clones of all items in `s` in ascending order.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T> std.Default for std.BTreeSet&lt;T></code> <code>impl&lt;T: std.Eq> std.Eq for std.BTreeSet&lt;T></code> <code>impl&lt;T: std.Show> std.Show for std.BTreeSet&lt;T></code></p>
+

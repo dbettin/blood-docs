@@ -1,0 +1,1121 @@
+---
+title: std/map
+description: Map, Set, OrderedMap and SecureMap. 135 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/map.blood](#std-map-blood) | 28 |
+| [std/map/ops.blood](#std-map-ops-blood) | 14 |
+| [std/map/ordered.blood](#std-map-ordered-blood) | 25 |
+| [std/map/secure.blood](#std-map-secure-blood) | 36 |
+| [std/map/table.blood](#std-map-table-blood) | 28 |
+| [std/map/writes.blood](#std-map-writes-blood) | 4 |
+
+## std/map.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-Map"><a class="ref-name" href="#std-Map">std.Map</a></div>
+
+```blood sig
+pub struct std.Map<K, V>
+```
+
+Insertion-ordered hash map backed by a fast deterministic unseeded hash (`std.Hash` + `swar_mix`), well suited to trusted compiler/CLI keys and `const` VM evaluation.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Map-capacity"><a class="ref-name" href="#std-Map-capacity">std.Map.capacity</a></div>
+
+```blood sig
+pub fn std.Map.capacity<K, V>(m: std.Map<K, V>) -> u64
+```
+
+The slots the table holds, so a caller can tell a pre-sized map from a grown one.
+
+<div class="ref-item" id="std-Map-clear"><a class="ref-name" href="#std-Map-clear">std.Map.clear</a></div>
+
+```blood sig
+pub fn std.Map.clear<K, V>(mut m: std.Map<K, V>)
+```
+
+Removes every entry while keeping the allocated buffers and slot table capacity, so a map cleared and refilled across rounds allocates once.
+
+<div class="ref-item" id="std-Map-contains"><a class="ref-name" href="#std-Map-contains">std.Map.contains</a></div>
+
+```blood sig
+pub fn std.Map.contains<K: std.Eq + std.Hash, V>(m: std.Map<K, V>, k: K) -> bool
+```
+
+<div class="ref-item" id="std-Map-contains_bytes"><a class="ref-name" href="#std-Map-contains_bytes">std.Map.contains_bytes</a></div>
+
+```blood sig
+pub fn std.Map.contains_bytes<V>(m: std.Map<str, V>, key: [u8]) -> bool
+```
+
+Whether `m` contains `key`, probed by borrowed `[u8]` with zero allocations; non-UTF-8 byte slices safely return `false`.
+
+<div class="ref-item" id="std-Map-contains_str"><a class="ref-name" href="#std-Map-contains_str">std.Map.contains_str</a></div>
+
+```blood sig
+pub fn std.Map.contains_str<V>(m: std.Map<str, V>, key: str) -> bool
+```
+
+Whether `m` contains `key`, probed by borrowed `view str` with zero allocations.
+
+<div class="ref-item" id="std-Map-find"><a class="ref-name" href="#std-Map-find">std.Map.find</a></div>
+
+```blood sig
+pub fn std.Map.find<K, V>(m: std.Map<K, V>, h: u64, is: |K| -> bool) -> u64 fails { std.NotFound }
+```
+
+The entry index of the key `is` accepts, probing from `h`, or `NotFound`.
+
+<div class="ref-item" id="std-Map-get"><a class="ref-name" href="#std-Map-get">std.Map.get</a></div>
+
+```blood sig
+pub fn std.Map.get<K: std.Eq + std.Hash, V: std.Clone>(m: std.Map<K, V>, k: K) -> V fails { std.NotFound }
+```
+
+Returns a clone of the value at `k`, or `NotFound`.
+
+<div class="ref-item" id="std-Map-get_cloned"><a class="ref-name" href="#std-Map-get_cloned">std.Map.get_cloned</a></div>
+
+```blood sig
+pub fn std.Map.get_cloned<K: std.Eq + std.Hash, V: std.Clone>(m: std.Map<K, V>, k: K) -> std.Option<V>
+```
+
+An owned clone of the value at `k`, or `None` when the map does not hold it.
+
+<div class="ref-item" id="std-Map-get_cloned_str"><a class="ref-name" href="#std-Map-get_cloned_str">std.Map.get_cloned_str</a></div>
+
+```blood sig
+pub fn std.Map.get_cloned_str<V: std.Clone>(m: std.Map<str, V>, key: str) -> std.Option<V>
+```
+
+An owned clone of the value at `key` in a `Map<str, V>`, probed by borrowed `view str` so the key costs no clone; [`std.Map.get_view_str`](std-map.html#std-Map-get_view_str) borrows the value instead.
+
+<div class="ref-item" id="std-Map-get_str"><a class="ref-name" href="#std-Map-get_str">std.Map.get_str</a></div>
+
+```blood sig
+pub fn std.Map.get_str<V: std.Clone>(m: std.Map<str, V>, key: str) -> V fails { std.NotFound }
+```
+
+Looks up `key` in a `Map<str, V>` by borrowed `view str` without cloning `key`.
+
+<div class="ref-item" id="std-Map-get_view"><a class="ref-name" href="#std-Map-get_view">std.Map.get_view</a></div>
+
+```blood sig
+pub fn std.Map.get_view<K: std.Eq + std.Hash, V>(m: std.Map<K, V>, k: K) -> std.Option<view V>
+```
+
+Borrows the value at `k` in place as `view V` without copying, or `None` when absent.
+
+<div class="ref-item" id="std-Map-get_view_str"><a class="ref-name" href="#std-Map-get_view_str">std.Map.get_view_str</a></div>
+
+```blood sig
+pub fn std.Map.get_view_str<V>(m: std.Map<str, V>, key: str) -> std.Option<view V>
+```
+
+Borrows the value at `key` in a `Map<str, V>` as `view V` by borrowed `view str` with zero copies.
+
+<div class="ref-item" id="std-Map-index_of"><a class="ref-name" href="#std-Map-index_of">std.Map.index_of</a></div>
+
+```blood sig
+pub fn std.Map.index_of<K: std.Eq + std.Hash, V>(m: std.Map<K, V>, k: K) -> u64 fails { std.NotFound }
+```
+
+The entry index of `k`, or `NotFound`.
+
+<div class="ref-item" id="std-Map-index_of_slice"><a class="ref-name" href="#std-Map-index_of_slice">std.Map.index_of_slice</a></div>
+
+```blood sig
+pub fn std.Map.index_of_slice<T: std.Eq + std.Hash, V>(m: std.Map<std.Vec<T>, V>, k: [T]) -> u64 fails { std.NotFound }
+```
+
+The entry index of the key that equals the borrowed `k`, or `NotFound`, without copying `k`: `std.Map.index_of_slice<u8, u64>(counts, line[a..b])` looks up raw bytes.
+
+<div class="ref-item" id="std-Map-index_of_str"><a class="ref-name" href="#std-Map-index_of_str">std.Map.index_of_str</a></div>
+
+```blood sig
+pub fn std.Map.index_of_str<V>(m: std.Map<str, V>, key: str) -> u64 fails { std.NotFound }
+```
+
+The entry index of `key` in a `Map<str, V>` by borrowed `view str`, or `NotFound`.
+
+<div class="ref-item" id="std-Map-is_empty"><a class="ref-name" href="#std-Map-is_empty">std.Map.is_empty</a></div>
+
+```blood sig
+pub fn std.Map.is_empty<K, V>(m: std.Map<K, V>) -> bool
+```
+
+<div class="ref-item" id="std-Map-keys"><a class="ref-name" href="#std-Map-keys">std.Map.keys</a></div>
+
+```blood sig
+pub fn std.Map.keys<K: std.Clone, V>(m: std.Map<K, V>) -> std.Vec<K>
+```
+
+An owned copy of the map's keys, for a caller that keeps them; [`std.Map.keys_view`](std-map.html#std-Map-keys_view) borrows the same entries without allocating.
+
+<div class="ref-item" id="std-Map-keys_view"><a class="ref-name" href="#std-Map-keys_view">std.Map.keys_view</a></div>
+
+```blood sig
+pub fn std.Map.keys_view<K, V>(m: std.Map<K, V>) -> [K]
+```
+
+The keys in insertion order as a borrowed slice: no copy and no allocation, for a reader that only walks them.
+
+<div class="ref-item" id="std-Map-len"><a class="ref-name" href="#std-Map-len">std.Map.len</a></div>
+
+```blood sig
+pub fn std.Map.len<K, V>(m: std.Map<K, V>) -> u64
+```
+
+<div class="ref-item" id="std-Map-lookup"><a class="ref-name" href="#std-Map-lookup">std.Map.lookup</a></div>
+
+```blood sig
+pub fn std.Map.lookup<K: std.Eq + std.Hash, V: std.Clone>(m: std.Map<K, V>, k: K) -> std.Option<V>
+```
+
+An owned clone of the value at `k`, or `None` when the map does not hold it.
+
+<div class="ref-item" id="std-Map-lookup_bytes"><a class="ref-name" href="#std-Map-lookup_bytes">std.Map.lookup_bytes</a></div>
+
+```blood sig
+pub fn std.Map.lookup_bytes<V: std.Clone>(m: std.Map<str, V>, key: [u8]) -> std.Option<V>
+```
+
+An owned clone of the value at `key` in a `Map<str, V>`, probed by borrowed `[u8]` without allocating or copying the key, or `None` when absent (including for non-UTF-8 byte slices).
+
+<div class="ref-item" id="std-Map-lookup_str"><a class="ref-name" href="#std-Map-lookup_str">std.Map.lookup_str</a></div>
+
+```blood sig
+pub fn std.Map.lookup_str<V: std.Clone>(m: std.Map<str, V>, key: str) -> std.Option<V>
+```
+
+An owned clone of the value at `key` in a `Map<str, V>`, probed by borrowed `view str` without cloning `key`, or `None` when absent.
+
+<div class="ref-item" id="std-Map-new"><a class="ref-name" href="#std-Map-new">std.Map.new</a></div>
+
+```blood sig
+pub fn std.Map.new<K, V>() -> std.Map<K, V>
+```
+
+An empty map.
+
+<div class="ref-item" id="std-Map-reserve"><a class="ref-name" href="#std-Map-reserve">std.Map.reserve</a></div>
+
+```blood sig
+pub fn std.Map.reserve<K, V>(mut m: std.Map<K, V>, additional: u64)
+```
+
+Makes room for `additional` more entries in one allocation: the table is rebuilt once at the capacity those entries need and the three entry rows reserve `additional + 1` slots (leaving one scratch slot for `replace` without over-allocating to the full slot count), so the inserts that follow neither rebuild the table nor grow a row.
+
+<div class="ref-item" id="std-Map-values"><a class="ref-name" href="#std-Map-values">std.Map.values</a></div>
+
+```blood sig
+pub fn std.Map.values<K, V: std.Clone>(m: std.Map<K, V>) -> std.Vec<V>
+```
+
+An owned copy of the map's values; [`std.Map.values_view`](std-map.html#std-Map-values_view) borrows them instead.
+
+<div class="ref-item" id="std-Map-values_view"><a class="ref-name" href="#std-Map-values_view">std.Map.values_view</a></div>
+
+```blood sig
+pub fn std.Map.values_view<K, V>(m: std.Map<K, V>) -> [V]
+```
+
+The values in insertion order as a borrowed slice: no copy and no allocation.
+
+<div class="ref-item" id="std-Map-with_capacity"><a class="ref-name" href="#std-Map-with_capacity">std.Map.with_capacity</a></div>
+
+```blood sig
+pub fn std.Map.with_capacity<K, V>(n: u64) -> std.Map<K, V>
+```
+
+A map with room for `n` entries in one allocation: the table sized for `n` at 75% max load and `keys`/`values`/`hash_lo` reserved, so `n` inserts rebuild no table and grow no row.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;K, V> std.Default for std.Map&lt;K, V></code></p>
+
+
+## std/map/ops.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Map-ensure"><a class="ref-name" href="#std-Map-ensure">std.Map.ensure</a></div>
+
+```blood sig
+pub fn std.Map.ensure<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, move k: K, move init: V) -> u64
+```
+
+Ensures `k` is present (inserting `init` when absent) in a single probe and returns its entry index `i`, so callers can change that entry in place with zero COW clone and zero rehash.
+
+<div class="ref-item" id="std-Map-ensure_default"><a class="ref-name" href="#std-Map-ensure_default">std.Map.ensure_default</a></div>
+
+```blood sig
+pub fn std.Map.ensure_default<K: std.Eq + std.Hash, V: std.Default>(mut m: Map<K, V>, move k: K) -> u64
+```
+
+Ensures `k` is present (inserting `V.default()` on a miss) in a single probe and returns its entry index `i` for zero-COW in-place mutation of that entry (e.g.
+
+<div class="ref-item" id="std-Map-ensure_str"><a class="ref-name" href="#std-Map-ensure_str">std.Map.ensure_str</a></div>
+
+```blood sig
+pub fn std.Map.ensure_str<V>(mut m: Map<str, V>, key: view str, move val: V) -> u64
+```
+
+Ensures `key` is present in a `Map<str, V>` by borrowed `view str` in a single probe: zero string clone and zero heap allocations on hit; allocates an owned `str` key only on a miss.
+
+<div class="ref-item" id="std-Map-index_of_opt"><a class="ref-name" href="#std-Map-index_of_opt">std.Map.index_of_opt</a></div>
+
+```blood sig
+pub fn std.Map.index_of_opt<K: std.Eq + std.Hash, V>(m: Map<K, V>, k: K) -> Option<u64>
+```
+
+<div class="ref-item" id="std-Map-index_of_slice_opt"><a class="ref-name" href="#std-Map-index_of_slice_opt">std.Map.index_of_slice_opt</a></div>
+
+```blood sig
+pub fn std.Map.index_of_slice_opt<T: std.Eq + std.Hash, V>(m: Map<Vec<T>, V>, k: [T]) -> Option<u64>
+```
+
+The entry index matching the borrowed slice `k`, or `None`, without copying the key.
+
+<div class="ref-item" id="std-Map-index_of_str_opt"><a class="ref-name" href="#std-Map-index_of_str_opt">std.Map.index_of_str_opt</a></div>
+
+```blood sig
+pub fn std.Map.index_of_str_opt<V>(m: Map<str, V>, key: str) -> Option<u64>
+```
+
+The entry index of `key` in a `Map<str, V>` by borrowed `view str`, as `Option<u64>`.
+
+<div class="ref-item" id="std-Map-pop_at"><a class="ref-name" href="#std-Map-pop_at">std.Map.pop_at</a></div>
+
+```blood sig
+pub fn std.Map.pop_at<K, T>(mut m: Map<K, Vec<T>>, i: u64) -> T fails { NotFound }
+```
+
+Removes and returns the last item of the `Vec<T>` at entry index `i`, or `NotFound` when it is empty; the whole `Vec` stays where it is.
+
+<div class="ref-item" id="std-Map-push_at"><a class="ref-name" href="#std-Map-push_at">std.Map.push_at</a></div>
+
+```blood sig
+pub fn std.Map.push_at<K, T>(mut m: Map<K, Vec<T>>, i: u64, move item: T)
+```
+
+Appends `item` to the `Vec<T>` at entry index `i`: the append when the caller already probed.
+
+<div class="ref-item" id="std-Map-push_entry"><a class="ref-name" href="#std-Map-push_entry">std.Map.push_entry</a></div>
+
+```blood sig
+pub fn std.Map.push_entry<K: std.Eq + std.Hash, T>(mut m: Map<K, Vec<T>>, move k: K, move item: T)
+```
+
+Appends `item` to the `Vec<T>` stored at `k` in place with zero COW clone, creating an empty `Vec<T>` first when `k` is absent.
+
+<div class="ref-item" id="std-Map-put"><a class="ref-name" href="#std-Map-put">std.Map.put</a></div>
+
+```blood sig
+pub fn std.Map.put<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, move k: K, move v: V) -> u64
+```
+
+Sets the value at `k`, replacing an existing entry where it stands and appending a new one last, and returns its entry index: one probe where `index_of_opt` then `insert` probes twice.
+
+<div class="ref-item" id="std-Map-replace"><a class="ref-name" href="#std-Map-replace">std.Map.replace</a></div>
+
+```blood sig
+pub fn std.Map.replace<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, move k: K, move v: V) -> Option<V>
+```
+
+Replaces the value at `k` in place in a single probe (inserting when absent) and returns the uniquely owned previous value, preserving insertion order with zero rehash or value copy on hit.
+
+<div class="ref-item" id="std-Map-take_or"><a class="ref-name" href="#std-Map-take_or">std.Map.take_or</a></div>
+
+```blood sig
+pub fn std.Map.take_or<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, k: K, move fallback: V) -> V
+```
+
+Removes and returns the uniquely owned value at `k`, or `fallback` when `k` is absent.
+
+<div class="ref-item" id="std-Map-take_or_default"><a class="ref-name" href="#std-Map-take_or_default">std.Map.take_or_default</a></div>
+
+```blood sig
+pub fn std.Map.take_or_default<K: std.Eq + std.Hash, V: std.Default>(mut m: Map<K, V>, k: K) -> V
+```
+
+Removes and returns the uniquely owned value at `k`, or `V.default()` when `k` is absent.
+
+<div class="ref-item" id="std-Map-with_value_mut"><a class="ref-name" href="#std-Map-with_value_mut">std.Map.with_value_mut</a></div>
+
+```blood sig
+pub fn std.Map.with_value_mut<K, V>(mut m: Map<K, V>, i: u64, f: |mut V| -> ())
+```
+
+Runs `f` on the value at entry index `i` lent as `mut`, in place and without copying the entry: a nested container or a scalar is changed where the table holds it.
+
+
+## std/map/ordered.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-OrderedMap"><a class="ref-name" href="#std-OrderedMap">std.OrderedMap</a></div>
+
+```blood sig
+pub struct std.OrderedMap<K, V>
+```
+
+A map of keys and values that iterates in insertion order, updates in place and removes in O(1) amortized time: lazy `order`/`seat`/`rank` track insertion order and a 16-way SIMD SwissTable (`ctrl` + `idx`) backs lookups at 75% max load.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-OrderedMap-at_index"><a class="ref-name" href="#std-OrderedMap-at_index">std.OrderedMap.at_index</a></div>
+
+```blood sig
+pub fn std.OrderedMap.at_index<K: std.Clone, V: std.Clone>(m: std.OrderedMap<K, V>, i: u64) -> (K, V) fails { NotFound }
+```
+
+The `(key, value)` pair at insertion position `i`, or `NotFound` past the last.
+
+<div class="ref-item" id="std-OrderedMap-capacity"><a class="ref-name" href="#std-OrderedMap-capacity">std.OrderedMap.capacity</a></div>
+
+```blood sig
+pub fn std.OrderedMap.capacity<K, V>(m: std.OrderedMap<K, V>) -> u64
+```
+
+The slots the table holds, so a caller can tell a pre-sized map from a grown one.
+
+<div class="ref-item" id="std-OrderedMap-clear"><a class="ref-name" href="#std-OrderedMap-clear">std.OrderedMap.clear</a></div>
+
+```blood sig
+pub fn std.OrderedMap.clear<K, V>(mut m: std.OrderedMap<K, V>)
+```
+
+Removes every entry while keeping the allocated rows and slot table, so a map cleared and refilled across rounds allocates once.
+
+<div class="ref-item" id="std-OrderedMap-contains"><a class="ref-name" href="#std-OrderedMap-contains">std.OrderedMap.contains</a></div>
+
+```blood sig
+pub fn std.OrderedMap.contains<K: std.Eq + std.Hash, V>(m: std.OrderedMap<K, V>, k: K) -> bool
+```
+
+<div class="ref-item" id="std-OrderedMap-entries"><a class="ref-name" href="#std-OrderedMap-entries">std.OrderedMap.entries</a></div>
+
+```blood sig
+pub fn std.OrderedMap.entries<K: std.Clone, V: std.Clone>(m: std.OrderedMap<K, V>) -> Vec<(K, V)>
+```
+
+An owned copy of every `(key, value)` pair in insertion order: the shape a map literal has.
+
+<div class="ref-item" id="std-OrderedMap-for_each"><a class="ref-name" href="#std-OrderedMap-for_each">std.OrderedMap.for_each</a></div>
+
+```blood sig
+pub fn std.OrderedMap.for_each<K, V>(m: std.OrderedMap<K, V>, f: |K, V| -> () fails E) fails E
+```
+
+Runs `f` on every `(key, value)` pair in insertion order, borrowing each without copying.
+
+<div class="ref-item" id="std-OrderedMap-for_each_mut"><a class="ref-name" href="#std-OrderedMap-for_each_mut">std.OrderedMap.for_each_mut</a></div>
+
+```blood sig
+pub fn std.OrderedMap.for_each_mut<K, V>(mut m: std.OrderedMap<K, V>, f: |K, mut V| -> () fails E) fails E
+```
+
+Runs `f` on every `(key, mut value)` pair in insertion order, lending each value in place.
+
+<div class="ref-item" id="std-OrderedMap-get"><a class="ref-name" href="#std-OrderedMap-get">std.OrderedMap.get</a></div>
+
+```blood sig
+pub fn std.OrderedMap.get<K: std.Eq + std.Hash, V: std.Clone>(m: std.OrderedMap<K, V>, k: K) -> V fails { NotFound }
+```
+
+The value at `k`, or `NotFound` when the map does not hold it.
+
+<div class="ref-item" id="std-OrderedMap-get_cloned"><a class="ref-name" href="#std-OrderedMap-get_cloned">std.OrderedMap.get_cloned</a></div>
+
+```blood sig
+pub fn std.OrderedMap.get_cloned<K: std.Eq + std.Hash, V: std.Clone>(m: std.OrderedMap<K, V>, k: K) -> Option<V>
+```
+
+An owned clone of the value at `k`, or `None` when the map does not hold it.
+
+<div class="ref-item" id="std-OrderedMap-get_view"><a class="ref-name" href="#std-OrderedMap-get_view">std.OrderedMap.get_view</a></div>
+
+```blood sig
+pub fn std.OrderedMap.get_view<K: std.Eq + std.Hash, V>(m: std.OrderedMap<K, V>, k: K) -> Option<view V>
+```
+
+Borrows the value at `k` in place as `view V` without copying, or `None` when it is absent.
+
+<div class="ref-item" id="std-OrderedMap-insert"><a class="ref-name" href="#std-OrderedMap-insert">std.OrderedMap.insert</a></div>
+
+```blood sig
+pub fn std.OrderedMap.insert<K: std.Eq + std.Hash, V>(mut m: std.OrderedMap<K, V>, move k: K, move v: V)
+```
+
+Sets the value at `k`: a new key goes last, an existing one keeps its place and overwrites its value in place.
+
+<div class="ref-item" id="std-OrderedMap-into_entries"><a class="ref-name" href="#std-OrderedMap-into_entries">std.OrderedMap.into_entries</a></div>
+
+```blood sig
+pub fn std.OrderedMap.into_entries<K, V>(move m: std.OrderedMap<K, V>) -> Vec<(K, V)>
+```
+
+Consumes `m` and moves every `(key, value)` pair out in insertion order without `Clone`.
+
+<div class="ref-item" id="std-OrderedMap-is_empty"><a class="ref-name" href="#std-OrderedMap-is_empty">std.OrderedMap.is_empty</a></div>
+
+```blood sig
+pub fn std.OrderedMap.is_empty<K, V>(m: std.OrderedMap<K, V>) -> bool
+```
+
+<div class="ref-item" id="std-OrderedMap-key_at"><a class="ref-name" href="#std-OrderedMap-key_at">std.OrderedMap.key_at</a></div>
+
+```blood sig
+pub fn std.OrderedMap.key_at<K: std.Clone, V>(m: std.OrderedMap<K, V>, i: u64) -> K fails { NotFound }
+```
+
+The key at insertion position `i`, or `NotFound` past the last.
+
+<div class="ref-item" id="std-OrderedMap-key_view_at"><a class="ref-name" href="#std-OrderedMap-key_view_at">std.OrderedMap.key_view_at</a></div>
+
+```blood sig
+pub fn std.OrderedMap.key_view_at<K, V>(m: std.OrderedMap<K, V>, i: u64) -> Option<view K>
+```
+
+Borrows the key at insertion position `i` as `view K`, or `None` past the last.
+
+<div class="ref-item" id="std-OrderedMap-keys"><a class="ref-name" href="#std-OrderedMap-keys">std.OrderedMap.keys</a></div>
+
+```blood sig
+pub fn std.OrderedMap.keys<K: std.Clone, V>(m: std.OrderedMap<K, V>) -> Vec<K>
+```
+
+An owned copy of the keys in insertion order, for a caller that keeps them.
+
+<div class="ref-item" id="std-OrderedMap-len"><a class="ref-name" href="#std-OrderedMap-len">std.OrderedMap.len</a></div>
+
+```blood sig
+pub fn std.OrderedMap.len<K, V>(m: std.OrderedMap<K, V>) -> u64
+```
+
+The number of live entries: what `entries` holds in order.
+
+<div class="ref-item" id="std-OrderedMap-new"><a class="ref-name" href="#std-OrderedMap-new">std.OrderedMap.new</a></div>
+
+```blood sig
+pub fn std.OrderedMap.new<K, V>() -> std.OrderedMap<K, V>
+```
+
+The empty map: no rows and no slot table, so it allocates nothing until the first insert.
+
+<div class="ref-item" id="std-OrderedMap-remove"><a class="ref-name" href="#std-OrderedMap-remove">std.OrderedMap.remove</a></div>
+
+```blood sig
+pub fn std.OrderedMap.remove<K: std.Eq + std.Hash, V>(mut m: std.OrderedMap<K, V>, k: K) -> Option<V>
+```
+
+Removes the entry at `k` and returns its value, or `None` when absent.
+
+<div class="ref-item" id="std-OrderedMap-replace"><a class="ref-name" href="#std-OrderedMap-replace">std.OrderedMap.replace</a></div>
+
+```blood sig
+pub fn std.OrderedMap.replace<K: std.Eq + std.Hash, V>(mut m: std.OrderedMap<K, V>, move k: K, move v: V) -> Option<V>
+```
+
+Replaces the value at `k` in place in a single probe (inserting when absent) and returns the uniquely owned previous value, preserving insertion order with zero rehash or value copy on hit.
+
+<div class="ref-item" id="std-OrderedMap-value_at"><a class="ref-name" href="#std-OrderedMap-value_at">std.OrderedMap.value_at</a></div>
+
+```blood sig
+pub fn std.OrderedMap.value_at<K, V: std.Clone>(m: std.OrderedMap<K, V>, i: u64) -> V fails { NotFound }
+```
+
+The value at insertion position `i`, or `NotFound` past the last.
+
+<div class="ref-item" id="std-OrderedMap-value_view_at"><a class="ref-name" href="#std-OrderedMap-value_view_at">std.OrderedMap.value_view_at</a></div>
+
+```blood sig
+pub fn std.OrderedMap.value_view_at<K, V>(m: std.OrderedMap<K, V>, i: u64) -> Option<view V>
+```
+
+Borrows the value at insertion position `i` as `view V`, or `None` past the last.
+
+<div class="ref-item" id="std-OrderedMap-values"><a class="ref-name" href="#std-OrderedMap-values">std.OrderedMap.values</a></div>
+
+```blood sig
+pub fn std.OrderedMap.values<K, V: std.Clone>(m: std.OrderedMap<K, V>) -> Vec<V>
+```
+
+An owned copy of the values in insertion order; `get_view` borrows one instead.
+
+<div class="ref-item" id="std-OrderedMap-with_capacity"><a class="ref-name" href="#std-OrderedMap-with_capacity">std.OrderedMap.with_capacity</a></div>
+
+```blood sig
+pub fn std.OrderedMap.with_capacity<K, V>(n: u64) -> std.OrderedMap<K, V>
+```
+
+A map with slot room for `n` entries (`n < OM_MAX_ENTRIES`, trapping on overflow before allocating), so `n` inserts rebuild no table and grow no row; a `replace` hit hands its old value back through one spare `values` cell.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;K, V> std.Default for std.OrderedMap&lt;K, V></code> <code>impl&lt;K: std.Eq, V: std.Eq> std.Eq for std.OrderedMap&lt;K, V></code> <code>impl&lt;K: std.Show, V: std.Show> std.Show for std.OrderedMap&lt;K, V></code></p>
+
+
+## std/map/secure.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-SipHash"><a class="ref-name" href="#std-SipHash">std.SipHash</a></div>
+
+```blood sig
+pub trait SipHash
+```
+
+Keyed hash feeding a value's full raw bytes directly into `std.crypto.SipKey.hash13`.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-SecureMap"><a class="ref-name" href="#std-SecureMap">std.SecureMap</a></div>
+
+```blood sig
+pub struct SecureMap<K, V>
+```
+
+Keyed hash map defending untrusted-key workloads against algorithmic hash-flooding (HashDoS).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-json-decode_secure_map"><a class="ref-name" href="#std-json-decode_secure_map">std.json.decode_secure_map</a></div>
+
+```blood sig
+pub fn std.json.decode_secure_map<T: std.Json>(text: str) -> std.SecureMap<str, T> needs { std.sys.Random } fails { std.json.Bad, std.sys.IoError }
+```
+
+The `SecureMap<str, T>` that `text` holds, with nothing but whitespace after it, seeded with a fresh `std.sys.Random` `SipKey`: the HashDoS-safe counterpart of `std.json.decode<Map<str, T>>`.
+
+<div class="ref-item" id="std-json-decode_secure_map_bytes"><a class="ref-name" href="#std-json-decode_secure_map_bytes">std.json.decode_secure_map_bytes</a></div>
+
+```blood sig
+pub fn std.json.decode_secure_map_bytes<T: std.Json>(bytes: [u8]) -> std.SecureMap<str, T> needs { std.sys.Random } fails { std.json.Bad, std.sys.IoError }
+```
+
+Reads one JSON object from `bytes` into a new `SecureMap<str, T>` seeded with a fresh `std.sys.Random` `SipKey`: the HashDoS-safe counterpart of `std.json.decode<Map<str, T>>`.
+
+<div class="ref-item" id="std-json-decode_secure_map_bytes_with_key"><a class="ref-name" href="#std-json-decode_secure_map_bytes_with_key">std.json.decode_secure_map_bytes_with_key</a></div>
+
+```blood sig
+pub fn std.json.decode_secure_map_bytes_with_key<T: std.Json>(bytes: [u8], key: std.crypto.SipKey) -> std.SecureMap<str, T> fails { std.json.Bad }
+```
+
+Reads one JSON object from `bytes` into a new `SecureMap<str, T>` keyed by `key`, with duplicate keys keeping the last value and only trailing JSON whitespace allowed.
+
+<div class="ref-item" id="std-json-encode_secure_map"><a class="ref-name" href="#std-json-encode_secure_map">std.json.encode_secure_map</a></div>
+
+```blood sig
+pub fn std.json.encode_secure_map<T: std.Json>(m: std.SecureMap<str, T>) -> str
+```
+
+`m` as JSON object text in entry order, with the same 256-byte zeroed stack scratch, heap fallback, saturation guard, and UTF-8 repair as [`std.json.encode`](std-json.html#std-json-encode) against a hostile `T: std.Json` writer.
+
+<div class="ref-item" id="std-SecureMap-clear"><a class="ref-name" href="#std-SecureMap-clear">std.SecureMap.clear</a></div>
+
+```blood sig
+pub fn SecureMap.clear<K, V>(mut m: SecureMap<K, V>)
+```
+
+Remove every entry while preserving the map's `SipKey` and allocated slot capacity.
+
+<div class="ref-item" id="std-SecureMap-contains"><a class="ref-name" href="#std-SecureMap-contains">std.SecureMap.contains</a></div>
+
+```blood sig
+pub fn SecureMap.contains<K: Eq + SipHash, V>(m: SecureMap<K, V>, k: K) -> bool
+```
+
+<div class="ref-item" id="std-SecureMap-contains_str"><a class="ref-name" href="#std-SecureMap-contains_str">std.SecureMap.contains_str</a></div>
+
+```blood sig
+pub fn SecureMap.contains_str<V>(m: SecureMap<str, V>, key: str) -> bool
+```
+
+Whether `m` contains `key`, probed by borrowed `view str` with zero allocations.
+
+<div class="ref-item" id="std-SecureMap-ensure_str"><a class="ref-name" href="#std-SecureMap-ensure_str">std.SecureMap.ensure_str</a></div>
+
+```blood sig
+pub fn SecureMap.ensure_str<V>(mut m: SecureMap<str, V>, key: view str, move val: V) -> u64
+```
+
+Ensures `key` is present in a `SecureMap<str, V>` by borrowed `view str` in a single probe: zero string clone, zero heap allocations, and no value overwrite on hit; allocates an owned `str` key and inserts `val` only on a miss.
+
+<div class="ref-item" id="std-SecureMap-for_each"><a class="ref-name" href="#std-SecureMap-for_each">std.SecureMap.for_each</a></div>
+
+```blood sig
+pub fn SecureMap.for_each<K, V>(m: SecureMap<K, V>, f: |K, V| -> () fails E) fails E
+```
+
+Runs `f` on every `(key, value)` entry in entry order, borrowing each without copying.
+
+<div class="ref-item" id="std-SecureMap-get"><a class="ref-name" href="#std-SecureMap-get">std.SecureMap.get</a></div>
+
+```blood sig
+pub fn SecureMap.get<K: Eq + SipHash, V: Clone>(m: SecureMap<K, V>, k: K) -> V fails { NotFound }
+```
+
+Return a clone of the value for `k`, or fail with `std.NotFound`.
+
+<div class="ref-item" id="std-SecureMap-get_cloned"><a class="ref-name" href="#std-SecureMap-get_cloned">std.SecureMap.get_cloned</a></div>
+
+```blood sig
+pub fn SecureMap.get_cloned<K: Eq + SipHash, V: Clone>(m: SecureMap<K, V>, k: K) -> Option<V>
+```
+
+An owned clone of the value for `k`, or `.None` when absent.
+
+<div class="ref-item" id="std-SecureMap-get_cloned_str"><a class="ref-name" href="#std-SecureMap-get_cloned_str">std.SecureMap.get_cloned_str</a></div>
+
+```blood sig
+pub fn SecureMap.get_cloned_str<V: Clone>(m: SecureMap<str, V>, key: str) -> Option<V>
+```
+
+An owned clone of the value at `key` in a `SecureMap<str, V>`, probed by borrowed `view str` without cloning `key`, or `.None` when absent; `SecureMap.get_view_str` borrows instead.
+
+<div class="ref-item" id="std-SecureMap-get_view"><a class="ref-name" href="#std-SecureMap-get_view">std.SecureMap.get_view</a></div>
+
+```blood sig
+pub fn SecureMap.get_view<K: Eq + SipHash, V>(m: SecureMap<K, V>, k: K) -> Option<view V>
+```
+
+Borrows the value at `k` in place as `view V` without copying, or `.None` when absent.
+
+<div class="ref-item" id="std-SecureMap-get_view_str"><a class="ref-name" href="#std-SecureMap-get_view_str">std.SecureMap.get_view_str</a></div>
+
+```blood sig
+pub fn SecureMap.get_view_str<V>(m: SecureMap<str, V>, key: str) -> Option<view V>
+```
+
+Borrows the value at `key` in a `SecureMap<str, V>` as `view V` by borrowed `view str` with zero copies, or `.None` when absent.
+
+<div class="ref-item" id="std-SecureMap-index_of_slice"><a class="ref-name" href="#std-SecureMap-index_of_slice">std.SecureMap.index_of_slice</a></div>
+
+```blood sig
+pub fn SecureMap.index_of_slice<V>(m: SecureMap<Vec<u8>, V>, k: [u8]) -> u64 fails { NotFound }
+```
+
+The entry index of the `Vec<u8>` key matching borrowed `k`, or `std.NotFound`, hashed with `m`'s `SipKey` without copying or allocating `k`.
+
+<div class="ref-item" id="std-SecureMap-index_of_slice_opt"><a class="ref-name" href="#std-SecureMap-index_of_slice_opt">std.SecureMap.index_of_slice_opt</a></div>
+
+```blood sig
+pub fn SecureMap.index_of_slice_opt<V>(m: SecureMap<Vec<u8>, V>, k: [u8]) -> Option<u64>
+```
+
+The entry index of the `Vec<u8>` key matching borrowed `k`, or `.None`, hashed with `m`'s `SipKey` without copying or allocating `k`.
+
+<div class="ref-item" id="std-SecureMap-index_of_str_opt"><a class="ref-name" href="#std-SecureMap-index_of_str_opt">std.SecureMap.index_of_str_opt</a></div>
+
+```blood sig
+pub fn SecureMap.index_of_str_opt<V>(m: SecureMap<str, V>, key: str) -> Option<u64>
+```
+
+The entry index of `key` in a `SecureMap<str, V>` by borrowed `view str`, or `.None`.
+
+<div class="ref-item" id="std-SecureMap-insert"><a class="ref-name" href="#std-SecureMap-insert">std.SecureMap.insert</a></div>
+
+```blood sig
+pub fn SecureMap.insert<K: Eq + SipHash, V>(mut m: SecureMap<K, V>, move k: K, move v: V)
+```
+
+Sets `k` to `v`: a new key goes last and an existing one keeps its place, the same split `std.Map.insert` makes.
+
+<div class="ref-item" id="std-SecureMap-is_empty"><a class="ref-name" href="#std-SecureMap-is_empty">std.SecureMap.is_empty</a></div>
+
+```blood sig
+pub fn SecureMap.is_empty<K, V>(m: SecureMap<K, V>) -> bool
+```
+
+<div class="ref-item" id="std-SecureMap-keys"><a class="ref-name" href="#std-SecureMap-keys">std.SecureMap.keys</a></div>
+
+```blood sig
+pub fn SecureMap.keys<K: Clone, V>(m: SecureMap<K, V>) -> Vec<K>
+```
+
+<div class="ref-item" id="std-SecureMap-keys_view"><a class="ref-name" href="#std-SecureMap-keys_view">std.SecureMap.keys_view</a></div>
+
+```blood sig
+pub fn SecureMap.keys_view<K, V>(m: SecureMap<K, V>) -> [K]
+```
+
+The keys in entry order as a borrowed slice without copying or allocating.
+
+<div class="ref-item" id="std-SecureMap-len"><a class="ref-name" href="#std-SecureMap-len">std.SecureMap.len</a></div>
+
+```blood sig
+pub fn SecureMap.len<K, V>(m: SecureMap<K, V>) -> u64
+```
+
+<div class="ref-item" id="std-SecureMap-new"><a class="ref-name" href="#std-SecureMap-new">std.SecureMap.new</a></div>
+
+```blood sig
+pub fn SecureMap.new<K, V>() -> SecureMap<K, V> needs { std.sys.Random } fails { std.sys.IoError }
+```
+
+Create an empty `SecureMap` seeded with a fresh 128-bit key from `std.sys.Random`.
+
+<div class="ref-item" id="std-SecureMap-push_at"><a class="ref-name" href="#std-SecureMap-push_at">std.SecureMap.push_at</a></div>
+
+```blood sig
+pub fn SecureMap.push_at<K, T>(mut m: SecureMap<K, Vec<T>>, i: u64, move item: T)
+```
+
+Appends `item` to the `Vec<T>` at entry index `i` without touching keys or table slots.
+
+<div class="ref-item" id="std-SecureMap-put"><a class="ref-name" href="#std-SecureMap-put">std.SecureMap.put</a></div>
+
+```blood sig
+pub fn SecureMap.put<K: Eq + SipHash, V>(mut m: SecureMap<K, V>, move k: K, move v: V) -> u64
+```
+
+Sets `k` to `v` and returns its entry index, like `std.Map.put`: a new key goes last, an existing one keeps its place, so one probe both writes and addresses the entry.
+
+<div class="ref-item" id="std-SecureMap-remove"><a class="ref-name" href="#std-SecureMap-remove">std.SecureMap.remove</a></div>
+
+```blood sig
+pub fn SecureMap.remove<K: Eq + SipHash, V>(mut m: SecureMap<K, V>, k: K) -> Option<V>
+```
+
+Remove `k` via backward-shift deletion and return its value, or `.None` when absent.
+
+<div class="ref-item" id="std-SecureMap-retain"><a class="ref-name" href="#std-SecureMap-retain">std.SecureMap.retain</a></div>
+
+```blood sig
+pub fn SecureMap.retain<K: Eq + SipHash, V>(mut m: SecureMap<K, V>, keep: |K, V| -> bool fails E) fails E
+```
+
+Keeps the entries `keep` accepts and drops the rest, in place.
+
+<div class="ref-item" id="std-SecureMap-values"><a class="ref-name" href="#std-SecureMap-values">std.SecureMap.values</a></div>
+
+```blood sig
+pub fn SecureMap.values<K, V: Clone>(m: SecureMap<K, V>) -> Vec<V>
+```
+
+<div class="ref-item" id="std-SecureMap-values_view"><a class="ref-name" href="#std-SecureMap-values_view">std.SecureMap.values_view</a></div>
+
+```blood sig
+pub fn SecureMap.values_view<K, V>(m: SecureMap<K, V>) -> [V]
+```
+
+The values in entry order as a borrowed slice without copying or allocating.
+
+<div class="ref-item" id="std-SecureMap-values_view_mut"><a class="ref-name" href="#std-SecureMap-values_view_mut">std.SecureMap.values_view_mut</a></div>
+
+```blood sig
+pub fn SecureMap.values_view_mut<K, V>(mut m: SecureMap<K, V>) -> [V]
+```
+
+The values in entry order as a mutable borrowed slice without copying or allocating.
+
+<div class="ref-item" id="std-SecureMap-with_capacity"><a class="ref-name" href="#std-SecureMap-with_capacity">std.SecureMap.with_capacity</a></div>
+
+```blood sig
+pub fn SecureMap.with_capacity<K, V>(cap: u64) -> SecureMap<K, V> needs { std.sys.Random } fails { std.sys.IoError }
+```
+
+Create a `SecureMap` with room for at least `cap` entries and a fresh OS random `SipKey`.
+
+<div class="ref-item" id="std-SecureMap-with_key"><a class="ref-name" href="#std-SecureMap-with_key">std.SecureMap.with_key</a></div>
+
+```blood sig
+pub fn SecureMap.with_key<K, V>(key: std.crypto.SipKey) -> SecureMap<K, V>
+```
+
+Create an empty `SecureMap` with an explicit `SipKey` (deterministic; `const`-VM safe).
+
+<div class="ref-item" id="std-SecureMap-with_key_and_capacity"><a class="ref-name" href="#std-SecureMap-with_key_and_capacity">std.SecureMap.with_key_and_capacity</a></div>
+
+```blood sig
+pub fn SecureMap.with_key_and_capacity<K, V>(key: std.crypto.SipKey, cap: u64) -> SecureMap<K, V>
+```
+
+Create a `SecureMap` with an explicit `SipKey` and room for at least `cap` entries.
+
+<div class="ref-item" id="std-SecureMap-with_value_mut"><a class="ref-name" href="#std-SecureMap-with_value_mut">std.SecureMap.with_value_mut</a></div>
+
+```blood sig
+pub fn SecureMap.with_value_mut<K, V>(mut m: SecureMap<K, V>, i: u64, f: |mut V| -> ())
+```
+
+Runs `f` on the value at entry index `i` lent as `mut`, in place and without copying the entry or touching keys or table slots.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>SipHash for bool</code> <code>SipHash for std.bytes.Bytes</code> <code>SipHash for i16</code> <code>SipHash for i32</code> <code>SipHash for i64</code> <code>SipHash for i8</code> <code>SipHash for [u8]</code> <code>SipHash for str</code> <code>SipHash for u16</code> <code>SipHash for u32</code> <code>SipHash for u64</code> <code>SipHash for u8</code> <code>SipHash for Vec&lt;u8></code></p>
+
+
+## std/map/table.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-Set"><a class="ref-name" href="#std-Set">std.Set</a></div>
+
+```blood sig
+pub struct std.Set<T>
+```
+
+A set of items: a `Map` with no values.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Map-entries"><a class="ref-name" href="#std-Map-entries">std.Map.entries</a></div>
+
+```blood sig
+pub fn std.Map.entries<K: std.Clone, V: std.Clone>(m: Map<K, V>) -> Vec<(K, V)>
+```
+
+An owned copy of the entries as `(key, value)` pairs in entry order, cloning each one; [`std.Map.into_entries`](std-map.html#std-Map-into_entries) moves them out instead and asks nothing of `K` or `V`.
+
+<div class="ref-item" id="std-Map-for_each"><a class="ref-name" href="#std-Map-for_each">std.Map.for_each</a></div>
+
+```blood sig
+pub fn std.Map.for_each<K, V>(m: Map<K, V>, f: |K, V| -> () fails E) fails E
+```
+
+Runs `f` on every `(key, value)` entry of `m` in entry order, borrowing each without copying.
+
+<div class="ref-item" id="std-Map-for_each_mut"><a class="ref-name" href="#std-Map-for_each_mut">std.Map.for_each_mut</a></div>
+
+```blood sig
+pub fn std.Map.for_each_mut<K, V>(mut m: Map<K, V>, f: |K, mut V| -> () fails E) fails E
+```
+
+Runs `f` on every `(key, mut value)` entry of `m` in entry order, borrowing each key and lending each value in place, so no key or value is cloned and no cached hash goes stale.
+
+<div class="ref-item" id="std-Map-get_or_insert_with"><a class="ref-name" href="#std-Map-get_or_insert_with">std.Map.get_or_insert_with</a></div>
+
+```blood sig
+pub fn std.Map.get_or_insert_with<K: std.Eq + std.Hash, V: std.Clone>(mut m: Map<K, V>, move k: K, make: || -> V fails E) -> V fails E
+```
+
+The value at `k`, first inserting `make()` there when `k` has none (`make` runs only then): `std.Map.get_or_insert_with<str, u64>(mut counts, w, || -> u64 { 0 })`.
+
+<div class="ref-item" id="std-Map-into_entries"><a class="ref-name" href="#std-Map-into_entries">std.Map.into_entries</a></div>
+
+```blood sig
+pub fn std.Map.into_entries<K, V>(move m: Map<K, V>) -> Vec<(K, V)>
+```
+
+Consumes `m` and moves every `(key, value)` pair out in entry order, so neither `K` nor `V` needs `Clone`: the pops come off the tail and one `reverse` restores entry order.
+
+<div class="ref-item" id="std-Map-modify"><a class="ref-name" href="#std-Map-modify">std.Map.modify</a></div>
+
+```blood sig
+pub fn std.Map.modify<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, k: K, f: |mut V| -> () fails E) -> bool fails E
+```
+
+Runs `f` on the value at `k` lent as `mut` in place when `k` is present, without cloning the key or value or rehashing.
+
+<div class="ref-item" id="std-Map-retain"><a class="ref-name" href="#std-Map-retain">std.Map.retain</a></div>
+
+```blood sig
+pub fn std.Map.retain<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, keep: |K, V| -> bool fails E) fails E
+```
+
+Keeps the entries `keep` accepts and drops the rest, in place.
+
+<div class="ref-item" id="std-Map-update_or_insert"><a class="ref-name" href="#std-Map-update_or_insert">std.Map.update_or_insert</a></div>
+
+```blood sig
+pub fn std.Map.update_or_insert<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, move k: K, make: || -> V from { make } fails E, update: |mut V| -> () fails E) -> u64 fails E
+```
+
+Updates the value at `k` in place with `update` when present, or inserts `make()` when absent, in a single probe with no key rehash and no `Clone` requirement on `V`.
+
+<div class="ref-item" id="std-Map-values_view_mut"><a class="ref-name" href="#std-Map-values_view_mut">std.Map.values_view_mut</a></div>
+
+```blood sig
+pub fn std.Map.values_view_mut<K, V>(mut m: Map<K, V>) -> [V]
+```
+
+The values in entry order as a mutable borrowed slice: no copy and no allocation.
+
+<div class="ref-item" id="std-Set-capacity"><a class="ref-name" href="#std-Set-capacity">std.Set.capacity</a></div>
+
+```blood sig
+pub fn std.Set.capacity<T>(s: Set<T>) -> u64
+```
+
+The slots the underlying table holds, matching [`std.Map.capacity`](std-map.html#std-Map-capacity).
+
+<div class="ref-item" id="std-Set-clear"><a class="ref-name" href="#std-Set-clear">std.Set.clear</a></div>
+
+```blood sig
+pub fn std.Set.clear<T>(mut s: Set<T>)
+```
+
+Removes every item while keeping the allocated table capacity.
+
+<div class="ref-item" id="std-Set-contains"><a class="ref-name" href="#std-Set-contains">std.Set.contains</a></div>
+
+```blood sig
+pub fn std.Set.contains<T: std.Eq + std.Hash>(s: Set<T>, x: T) -> bool
+```
+
+<div class="ref-item" id="std-Set-contains_bytes"><a class="ref-name" href="#std-Set-contains_bytes">std.Set.contains_bytes</a></div>
+
+```blood sig
+pub fn std.Set.contains_bytes(s: Set<str>, key: [u8]) -> bool
+```
+
+Whether `s` contains `key`, probed by borrowed `[u8]` with zero allocations; non-UTF-8 byte slices safely return `false`.
+
+<div class="ref-item" id="std-Set-contains_str"><a class="ref-name" href="#std-Set-contains_str">std.Set.contains_str</a></div>
+
+```blood sig
+pub fn std.Set.contains_str(s: Set<str>, key: str) -> bool
+```
+
+Whether `s` contains `key`, probed by borrowed `view str` with zero allocations.
+
+<div class="ref-item" id="std-Set-for_each"><a class="ref-name" href="#std-Set-for_each">std.Set.for_each</a></div>
+
+```blood sig
+pub fn std.Set.for_each<T>(s: Set<T>, f: |T| -> () fails E) fails E
+```
+
+Runs `f` on every item of `s` in entry order, borrowing each without copying.
+
+<div class="ref-item" id="std-Set-insert"><a class="ref-name" href="#std-Set-insert">std.Set.insert</a></div>
+
+```blood sig
+pub fn std.Set.insert<T: std.Eq + std.Hash>(mut s: Set<T>, move x: T) -> bool
+```
+
+Adds `x` last; whether it was new (an item already there keeps its place): `if std.Set.insert<str>(mut seen, name) { ..
+
+<div class="ref-item" id="std-Set-insert_str_view"><a class="ref-name" href="#std-Set-insert_str_view">std.Set.insert_str_view</a></div>
+
+```blood sig
+pub fn std.Set.insert_str_view(mut s: Set<str>, key: view str) -> bool
+```
+
+Adds `key` last using a borrowed `view str`; whether it was new (an item already there keeps its place).
+
+<div class="ref-item" id="std-Set-is_empty"><a class="ref-name" href="#std-Set-is_empty">std.Set.is_empty</a></div>
+
+```blood sig
+pub fn std.Set.is_empty<T>(s: Set<T>) -> bool
+```
+
+<div class="ref-item" id="std-Set-items"><a class="ref-name" href="#std-Set-items">std.Set.items</a></div>
+
+```blood sig
+pub fn std.Set.items<T: std.Clone>(s: Set<T>) -> Vec<T>
+```
+
+A copy of the set's items.
+
+<div class="ref-item" id="std-Set-items_view"><a class="ref-name" href="#std-Set-items_view">std.Set.items_view</a></div>
+
+```blood sig
+pub fn std.Set.items_view<T>(s: Set<T>) -> [T]
+```
+
+The set's items in entry order as a borrowed slice, without copying or allocating.
+
+<div class="ref-item" id="std-Set-len"><a class="ref-name" href="#std-Set-len">std.Set.len</a></div>
+
+```blood sig
+pub fn std.Set.len<T>(s: Set<T>) -> u64
+```
+
+<div class="ref-item" id="std-Set-new"><a class="ref-name" href="#std-Set-new">std.Set.new</a></div>
+
+```blood sig
+pub fn std.Set.new<T>() -> Set<T>
+```
+
+<div class="ref-item" id="std-Set-remove"><a class="ref-name" href="#std-Set-remove">std.Set.remove</a></div>
+
+```blood sig
+pub fn std.Set.remove<T: std.Eq + std.Hash>(mut s: Set<T>, x: T) -> bool
+```
+
+Removes `x` and reports whether it was there (`insert` reports whether it was new).
+
+<div class="ref-item" id="std-Set-reserve"><a class="ref-name" href="#std-Set-reserve">std.Set.reserve</a></div>
+
+```blood sig
+pub fn std.Set.reserve<T>(mut s: Set<T>, additional: u64)
+```
+
+Makes room for `additional` more items in one allocation, as [`std.Map.reserve`](std-map.html#std-Map-reserve) does.
+
+<div class="ref-item" id="std-Set-retain"><a class="ref-name" href="#std-Set-retain">std.Set.retain</a></div>
+
+```blood sig
+pub fn std.Set.retain<T: std.Eq + std.Hash>(mut s: Set<T>, keep: |T| -> bool fails E) fails E
+```
+
+Keeps the items `keep` accepts and drops the rest in place; if `keep` fails, `s` is untouched.
+
+<div class="ref-item" id="std-Set-shift_remove"><a class="ref-name" href="#std-Set-shift_remove">std.Set.shift_remove</a></div>
+
+```blood sig
+pub fn std.Set.shift_remove<T: std.Eq + std.Hash>(mut s: Set<T>, x: T) -> bool
+```
+
+Removes `x` and reports whether it was there, keeping every item in order: the later items move up one, so this costs the set's size.
+
+<div class="ref-item" id="std-Set-with_capacity"><a class="ref-name" href="#std-Set-with_capacity">std.Set.with_capacity</a></div>
+
+```blood sig
+pub fn std.Set.with_capacity<T>(n: u64) -> Set<T>
+```
+
+A set with room for `n` items in one allocation, by the same rule as [`std.Map.with_capacity`](std-map.html#std-Map-with_capacity).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T> std.Default for Set&lt;T></code> <code>impl&lt;K: std.Eq + std.Hash, V: std.Eq> std.Eq for Map&lt;K, V></code> <code>impl&lt;T: std.Eq + std.Hash> std.Eq for Set&lt;T></code> <code>impl&lt;K: std.Show, V: std.Show> std.Show for Map&lt;K, V></code> <code>impl&lt;T: std.Show> std.Show for Set&lt;T></code></p>
+
+
+## std/map/writes.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Map-insert"><a class="ref-name" href="#std-Map-insert">std.Map.insert</a></div>
+
+```blood sig
+pub fn std.Map.insert<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, move k: K, move v: V)
+```
+
+Sets the value at `k`: a new key goes last, an existing one keeps its place.
+
+<div class="ref-item" id="std-Map-insert_str_view"><a class="ref-name" href="#std-Map-insert_str_view">std.Map.insert_str_view</a></div>
+
+```blood sig
+pub fn std.Map.insert_str_view<V>(mut m: Map<str, V>, key: view str, move val: V)
+```
+
+Sets the value at `key` using a borrowed `view str`: zero string clone on hit, allocates an owned `str` key only on a miss.
+
+<div class="ref-item" id="std-Map-remove"><a class="ref-name" href="#std-Map-remove">std.Map.remove</a></div>
+
+```blood sig
+pub fn std.Map.remove<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, k: K) -> Option<V>
+```
+
+Removes the entry at `k` and returns its value, or `None` when `k` has none: the last entry moves into the hole, so its cached hash finds its slot and no key is hashed again.
+
+<div class="ref-item" id="std-Map-shift_remove"><a class="ref-name" href="#std-Map-shift_remove">std.Map.shift_remove</a></div>
+
+```blood sig
+pub fn std.Map.shift_remove<K: std.Eq + std.Hash, V>(mut m: Map<K, V>, k: K) -> Option<V>
+```
+
+Removes the entry at `k` and returns its value, or `None` when `k` has none.
+

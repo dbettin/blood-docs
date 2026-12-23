@@ -1,0 +1,3223 @@
+---
+title: std/crypto
+description: SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMAC, HKDF, Argon2. Unaudited. 373 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/crypto/aead.blood](#std-crypto-aead-blood) | 5 |
+| [std/crypto/aes_gcm.blood](#std-crypto-aes-gcm-blood) | 21 |
+| [std/crypto/aes.blood](#std-crypto-aes-blood) | 3 |
+| [std/crypto/argon2.blood](#std-crypto-argon2-blood) | 23 |
+| [std/crypto/blake2b.blood](#std-crypto-blake2b-blood) | 22 |
+| [std/crypto/blake2s.blood](#std-crypto-blake2s-blood) | 22 |
+| [std/crypto/chacha20_poly1305.blood](#std-crypto-chacha20-poly1305-blood) | 13 |
+| [std/crypto/ct.blood](#std-crypto-ct-blood) | 13 |
+| [std/crypto/ed25519.blood](#std-crypto-ed25519-blood) | 11 |
+| [std/crypto/hkdf.blood](#std-crypto-hkdf-blood) | 17 |
+| [std/crypto/hmac.blood](#std-crypto-hmac-blood) | 43 |
+| [std/crypto/md5.blood](#std-crypto-md5-blood) | 3 |
+| [std/crypto/redacted.blood](#std-crypto-redacted-blood) | 6 |
+| [std/crypto/secret.blood](#std-crypto-secret-blood) | 22 |
+| [std/crypto/sha1.blood](#std-crypto-sha1-blood) | 11 |
+| [std/crypto/sha256.blood](#std-crypto-sha256-blood) | 11 |
+| [std/crypto/sha3.blood](#std-crypto-sha3-blood) | 91 |
+| [std/crypto/sha512.blood](#std-crypto-sha512-blood) | 22 |
+| [std/crypto/siphash.blood](#std-crypto-siphash-blood) | 8 |
+| [std/crypto/x25519.blood](#std-crypto-x25519-blood) | 6 |
+
+## std/crypto/aead.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-AeadError"><a class="ref-name" href="#std-crypto-AeadError">std.crypto.AeadError</a></div>
+
+```blood sig
+pub enum AeadError
+```
+
+Failure returned by `std.crypto` AEAD seal/open and ChaCha20 keystream operations that accept runtime-sized keys or nonces.
+
+<div class="ref-item" id="std-crypto-AeadOpenError"><a class="ref-name" href="#std-crypto-AeadOpenError">std.crypto.AeadOpenError</a></div>
+
+```blood sig
+pub enum AeadOpenError
+```
+
+Failure returned when opening an AEAD whose key and nonce sizes are fixed in the type.
+
+<div class="ref-item" id="std-crypto-AeadSealError"><a class="ref-name" href="#std-crypto-AeadSealError">std.crypto.AeadSealError</a></div>
+
+```blood sig
+pub enum AeadSealError
+```
+
+Failure returned when sealing with an AEAD whose key and nonce sizes are fixed in the type.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-AEAD_NONCE_LEN"><a class="ref-name" href="#std-crypto-AEAD_NONCE_LEN">std.crypto.AEAD_NONCE_LEN</a></div>
+
+```blood sig
+pub const AEAD_NONCE_LEN: u64
+```
+
+Required nonce (IV) length in bytes for RFC 8439 ChaCha20-Poly1305 and 96-bit AES-GCM.
+
+<div class="ref-item" id="std-crypto-AEAD_TAG_LEN"><a class="ref-name" href="#std-crypto-AEAD_TAG_LEN">std.crypto.AEAD_TAG_LEN</a></div>
+
+```blood sig
+pub const AEAD_TAG_LEN: u64
+```
+
+Authentication tag length in bytes for RFC 8439 ChaCha20-Poly1305 and 96-bit AES-GCM.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for AeadError</code> <code>std.Eq for AeadOpenError</code> <code>std.Eq for AeadSealError</code> <code>std.Show for AeadError</code> <code>std.Show for AeadOpenError</code> <code>std.Show for AeadSealError</code></p>
+
+
+## std/crypto/aes_gcm.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted"><a class="ref-name" href="#std-crypto-AesGcmHoisted">std.crypto.AesGcmHoisted</a></div>
+
+```blood sig
+pub struct AesGcmHoisted
+```
+
+One key's AES-GCM sealing state hoisted out of a multi-message loop: a copy of an `AesGcmKey`'s compact round keys and GHASH subkey, their 16-block bit-planes, and GHASH nibble tables for one `powers` (`1`, `4`, or `8`), bound together so a seal never pairs tables with another key or aggregation width.
+
+<div class="ref-item" id="std-crypto-AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey">std.crypto.AesGcmKey</a></div>
+
+```blood sig
+pub struct AesGcmKey
+```
+
+Precomputed AES-128-GCM or AES-256-GCM key schedule (compact FIPS 197 round keys plus GHASH subkey `H = E_K(0^128)`), zero heap allocations.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-AES_GCM_MAX_AAD"><a class="ref-name" href="#std-crypto-AES_GCM_MAX_AAD">std.crypto.AES_GCM_MAX_AAD</a></div>
+
+```blood sig
+pub const AES_GCM_MAX_AAD: u64
+```
+
+Maximum NIST SP 800-38D §5.2.1.1 AAD byte length: `2^61 - 1` bytes (`2^64 - 8` bits, so `aad.len << 3` never overflows `u64`).
+
+<div class="ref-item" id="std-crypto-AES_GCM_MAX_LEN"><a class="ref-name" href="#std-crypto-AES_GCM_MAX_LEN">std.crypto.AES_GCM_MAX_LEN</a></div>
+
+```blood sig
+pub const AES_GCM_MAX_LEN: u64
+```
+
+Maximum NIST SP 800-38D §5.2.1.1 plaintext/ciphertext length: `2^36 - 32` bytes (`2^32 - 2` 16-byte blocks; counter 1 is reserved for `J0`, counters `2..=2^32 - 1` encrypt).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-aes_gcm_open"><a class="ref-name" href="#std-crypto-aes_gcm_open">std.crypto.aes_gcm_open</a></div>
+
+```blood sig
+pub fn aes_gcm_open(key: [u8], nonce: [u8], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { AeadError }
+```
+
+One-shot AES-GCM (NIST SP 800-38D) open: `sealed` is ciphertext then 16-byte tag.
+
+<div class="ref-item" id="std-crypto-aes_gcm_seal"><a class="ref-name" href="#std-crypto-aes_gcm_seal">std.crypto.aes_gcm_seal</a></div>
+
+```blood sig
+pub fn aes_gcm_seal(key: [u8], nonce: [u8], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) fails { AeadError }
+```
+
+One-shot AES-GCM (NIST SP 800-38D) seal: appends the ciphertext, as long as `plain`, then the 16-byte tag.
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-new"><a class="ref-name" href="#std-crypto-AesGcmHoisted-new">std.crypto.AesGcmHoisted.new</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.new() -> AesGcmHoisted
+```
+
+A zeroized `AesGcmHoisted` ready for `AesGcmKey.prepare_hoisted`.
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-seal_spans"><a class="ref-name" href="#std-crypto-AesGcmHoisted-seal_spans">std.crypto.AesGcmHoisted.seal_spans</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.seal_spans(h: AesGcmHoisted, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires (h.key.rounds == 10u8 || h.key.rounds == 14u8) && (h.powers == 1 || h.powers == 4 || h.powers == 8)
+```
+
+Seals three logical plaintext spans `(s0, s1, s2)` under the key `h` was prepared from; on targets with AES instructions it seals from `h`'s compact round keys in hardware and leaves its bit-planes and GHASH tables unread.
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-zeroize"><a class="ref-name" href="#std-crypto-AesGcmHoisted-zeroize">std.crypto.AesGcmHoisted.zeroize</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.zeroize(mut h: AesGcmHoisted)
+```
+
+Volatile-zeroes `h`'s active bit-plane and GHASH table prefixes and its key copy in place.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-has_hw"><a class="ref-name" href="#std-crypto-AesGcmKey-has_hw">std.crypto.AesGcmKey.has_hw</a></div>
+
+```blood sig
+pub fn AesGcmKey.has_hw(k: AesGcmKey) -> bool requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Whether this target executes AES-CTR for `k` in hardware (so callers such as TLS may call `AesGcmKey.seal_spans` directly without allocating or zeroing hoisted software bit-plane and GHASH tables).
+
+<div class="ref-item" id="std-crypto-AesGcmKey-init_in_place"><a class="ref-name" href="#std-crypto-AesGcmKey-init_in_place">std.crypto.AesGcmKey.init_in_place</a></div>
+
+```blood sig
+pub fn AesGcmKey.init_in_place(mut k: AesGcmKey, key: [u8]) fails { AeadError }
+```
+
+Wipes `k`'s previous round keys and GHASH subkey in place, then expands `key` (16 or 32 bytes) directly into `k` with zero heap allocation and no return copy.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-is_wiped"><a class="ref-name" href="#std-crypto-AesGcmKey-is_wiped">std.crypto.AesGcmKey.is_wiped</a></div>
+
+```blood sig
+pub fn AesGcmKey.is_wiped(k: AesGcmKey) -> bool
+```
+
+Whether `k` is wiped: `rounds` and every byte of the round keys and GHASH subkey are zero, so clearing `rounds` alone never reads as wiped while key material remains.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-new"><a class="ref-name" href="#std-crypto-AesGcmKey-new">std.crypto.AesGcmKey.new</a></div>
+
+```blood sig
+pub fn AesGcmKey.new(key: [u8]) -> AesGcmKey fails { AeadError }
+```
+
+Expands a 16-byte (AES-128) or 32-byte (AES-256) `key` into a new `AesGcmKey`.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-open"><a class="ref-name" href="#std-crypto-AesGcmKey-open">std.crypto.AesGcmKey.open</a></div>
+
+```blood sig
+pub fn AesGcmKey.open(k: AesGcmKey, nonce: [u8], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { AeadError }
+```
+
+Opens `sealed` (ciphertext then 16-byte tag) under `k`, appending plaintext to `out`.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-planes_len"><a class="ref-name" href="#std-crypto-AesGcmKey-planes_len">std.crypto.AesGcmKey.planes_len</a></div>
+
+```blood sig
+pub fn AesGcmKey.planes_len(k: AesGcmKey) -> u64
+```
+
+Active prefix length in bytes of `AesGcmHoisted`'s 3840-byte bit-plane buffer filled by `AesGcmKey.prepare_hoisted` (`2816` for AES-128, `3840` for AES-256, or `0` when wiped).
+
+<div class="ref-item" id="std-crypto-AesGcmKey-prepare_hoisted"><a class="ref-name" href="#std-crypto-AesGcmKey-prepare_hoisted">std.crypto.AesGcmKey.prepare_hoisted</a></div>
+
+```blood sig
+pub fn AesGcmKey.prepare_hoisted(k: AesGcmKey, mut h: AesGcmHoisted, powers: u64) requires (k.rounds == 10u8 || k.rounds == 14u8) && (powers == 1 || powers == 4 || powers == 8)
+```
+
+Zeroizes `h`, then fills it in place from `k`: a copy of `k`'s compact round keys and GHASH subkey, and (when `AesGcmKey.has_hw` is false) their 16-block bit-planes and GHASH nibble tables for `powers` (`1`, `4`, or `8`), once before sealing multiple messages with `AesGcmHoisted.seal_spans`.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-rounds"><a class="ref-name" href="#std-crypto-AesGcmKey-rounds">std.crypto.AesGcmKey.rounds</a></div>
+
+```blood sig
+pub fn AesGcmKey.rounds(k: AesGcmKey) -> u8
+```
+
+Number of AES rounds (`10` for AES-128, `14` for AES-256, or `0` when wiped).
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal"><a class="ref-name" href="#std-crypto-AesGcmKey-seal">std.crypto.AesGcmKey.seal</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal(k: AesGcmKey, nonce: [u8], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Seals `plain` under `k`, appending ciphertext followed by the 16-byte tag.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal_into"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_into">std.crypto.AesGcmKey.seal_into</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal_into(k: AesGcmKey, nonce: [u8; 12], aad: [u8], plain: [u8], mut out: [u8]) fails { AeadError } requires (k.rounds == 10u8 || k.rounds == 14u8) && out.len >= 16 && out.len - 16 == plain.len
+```
+
+Seals `plain` under `k` into the caller-provided buffer `out` with zero heap allocation: writes the ciphertext into `out[0..plain.len]` and the 16-byte tag into `out[plain.len..plain.len + 16]`.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal_spans"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_spans">std.crypto.AesGcmKey.seal_spans</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal_spans(k: AesGcmKey, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Seals three logical plaintext spans `(s0, s1, s2)` under `k` without staging a contiguous plaintext copy.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-wipe"><a class="ref-name" href="#std-crypto-AesGcmKey-wipe">std.crypto.AesGcmKey.wipe</a></div>
+
+```blood sig
+pub fn AesGcmKey.wipe(mut k: AesGcmKey)
+```
+
+Overwrites `k`'s round keys and GHASH subkey in place via `std.mem.volatile_zero` and marks `k` as wiped.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Wipe for AesGcmKey</code></p>
+
+
+## std/crypto/aes.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-AES_BLOCK_LEN"><a class="ref-name" href="#std-crypto-AES_BLOCK_LEN">std.crypto.AES_BLOCK_LEN</a></div>
+
+```blood sig
+pub const AES_BLOCK_LEN: u64
+```
+
+AES block size in bytes (FIPS 197 §5).
+
+<div class="ref-item" id="std-crypto-AES128_KEY_LEN"><a class="ref-name" href="#std-crypto-AES128_KEY_LEN">std.crypto.AES128_KEY_LEN</a></div>
+
+```blood sig
+pub const AES128_KEY_LEN: u64
+```
+
+AES-128 key length in bytes (FIPS 197 §5).
+
+<div class="ref-item" id="std-crypto-AES256_KEY_LEN"><a class="ref-name" href="#std-crypto-AES256_KEY_LEN">std.crypto.AES256_KEY_LEN</a></div>
+
+```blood sig
+pub const AES256_KEY_LEN: u64
+```
+
+AES-256 key length in bytes (FIPS 197 §5).
+
+
+## std/crypto/argon2.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Argon2Params"><a class="ref-name" href="#std-crypto-Argon2Params">std.crypto.Argon2Params</a></div>
+
+```blood sig
+pub struct Argon2Params
+```
+
+Cost and variant parameters for RFC 9106 Argon2.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-Argon2Error"><a class="ref-name" href="#std-crypto-Argon2Error">std.crypto.Argon2Error</a></div>
+
+```blood sig
+pub enum Argon2Error
+```
+
+Failure returned when Argon2 parameters or input/output lengths violate RFC 9106 §3.1 or this API's `ARGON2_MIN_SALT_LEN` policy.
+
+<div class="ref-item" id="std-crypto-Argon2Variant"><a class="ref-name" href="#std-crypto-Argon2Variant">std.crypto.Argon2Variant</a></div>
+
+```blood sig
+pub enum Argon2Variant
+```
+
+Argon2 variant identifier `y` (RFC 9106 §3.1, §3.2).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-ARGON2_BLOCK_BYTES"><a class="ref-name" href="#std-crypto-ARGON2_BLOCK_BYTES">std.crypto.ARGON2_BLOCK_BYTES</a></div>
+
+```blood sig
+pub const ARGON2_BLOCK_BYTES: u64
+```
+
+Size of a single Argon2 memory block in bytes (1 KiB, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_BLOCK_WORDS"><a class="ref-name" href="#std-crypto-ARGON2_BLOCK_WORDS">std.crypto.ARGON2_BLOCK_WORDS</a></div>
+
+```blood sig
+pub const ARGON2_BLOCK_WORDS: u64
+```
+
+Size of a single Argon2 memory block in `u64` words (`128 * 8 = 1024` bytes).
+
+<div class="ref-item" id="std-crypto-ARGON2_DEFAULT_TAG_LEN"><a class="ref-name" href="#std-crypto-ARGON2_DEFAULT_TAG_LEN">std.crypto.ARGON2_DEFAULT_TAG_LEN</a></div>
+
+```blood sig
+pub const ARGON2_DEFAULT_TAG_LEN: u64
+```
+
+Recommended output tag length in bytes (256 bits, RFC 9106 §4).
+
+<div class="ref-item" id="std-crypto-ARGON2_MAX_INPUT_LEN"><a class="ref-name" href="#std-crypto-ARGON2_MAX_INPUT_LEN">std.crypto.ARGON2_MAX_INPUT_LEN</a></div>
+
+```blood sig
+pub const ARGON2_MAX_INPUT_LEN: u64
+```
+
+Maximum byte length of password, salt, secret, or associated data (`2^32 - 1`, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_MAX_PARALLELISM"><a class="ref-name" href="#std-crypto-ARGON2_MAX_PARALLELISM">std.crypto.ARGON2_MAX_PARALLELISM</a></div>
+
+```blood sig
+pub const ARGON2_MAX_PARALLELISM: u32
+```
+
+Maximum parallelism (lane count `p`, `2^24 - 1`, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_MAX_TAG_LEN"><a class="ref-name" href="#std-crypto-ARGON2_MAX_TAG_LEN">std.crypto.ARGON2_MAX_TAG_LEN</a></div>
+
+```blood sig
+pub const ARGON2_MAX_TAG_LEN: u64
+```
+
+Maximum output tag length in bytes (`2^32 - 1`, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_MIN_ITERATIONS"><a class="ref-name" href="#std-crypto-ARGON2_MIN_ITERATIONS">std.crypto.ARGON2_MIN_ITERATIONS</a></div>
+
+```blood sig
+pub const ARGON2_MIN_ITERATIONS: u32
+```
+
+Minimum number of passes (`t`, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_MIN_PARALLELISM"><a class="ref-name" href="#std-crypto-ARGON2_MIN_PARALLELISM">std.crypto.ARGON2_MIN_PARALLELISM</a></div>
+
+```blood sig
+pub const ARGON2_MIN_PARALLELISM: u32
+```
+
+Minimum parallelism (lane count `p`, RFC 9106 §3.1).
+
+<div class="ref-item" id="std-crypto-ARGON2_MIN_SALT_LEN"><a class="ref-name" href="#std-crypto-ARGON2_MIN_SALT_LEN">std.crypto.ARGON2_MIN_SALT_LEN</a></div>
+
+```blood sig
+pub const ARGON2_MIN_SALT_LEN: u64
+```
+
+Minimum salt length in bytes enforced by this API (RFC 9106 §3.1 permits `0..=2^32 - 1` bytes and recommends 16 bytes for password hashing, with 8 bytes as a typical minimum).
+
+<div class="ref-item" id="std-crypto-ARGON2_MIN_TAG_LEN"><a class="ref-name" href="#std-crypto-ARGON2_MIN_TAG_LEN">std.crypto.ARGON2_MIN_TAG_LEN</a></div>
+
+```blood sig
+pub const ARGON2_MIN_TAG_LEN: u64
+```
+
+Minimum output tag length in bytes (RFC 9106 §3.1; 32 bytes recommended).
+
+<div class="ref-item" id="std-crypto-ARGON2_SYNC_POINTS"><a class="ref-name" href="#std-crypto-ARGON2_SYNC_POINTS">std.crypto.ARGON2_SYNC_POINTS</a></div>
+
+```blood sig
+pub const ARGON2_SYNC_POINTS: u32
+```
+
+Number of synchronization slices per pass (RFC 9106 §3.1.2).
+
+<div class="ref-item" id="std-crypto-ARGON2_VERSION_13"><a class="ref-name" href="#std-crypto-ARGON2_VERSION_13">std.crypto.ARGON2_VERSION_13</a></div>
+
+```blood sig
+pub const ARGON2_VERSION_13: u32
+```
+
+Argon2 algorithm version number `0x13` (decimal 19, RFC 9106 §3.2).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-argon2"><a class="ref-name" href="#std-crypto-argon2">std.crypto.argon2</a></div>
+
+```blood sig
+pub fn argon2(password: [u8], salt: [u8], secret: [u8], associated_data: [u8], params: Argon2Params, out_len: u64) -> Vec<u8> fails { Argon2Error }
+```
+
+Derives an RFC 9106 Argon2 (v0x13) tag of length `out_len` (`4..=2^32 - 1`) into a newly allocated `Vec<u8>`.
+
+<div class="ref-item" id="std-crypto-argon2_into"><a class="ref-name" href="#std-crypto-argon2_into">std.crypto.argon2_into</a></div>
+
+```blood sig
+pub fn argon2_into(password: [u8], salt: [u8], secret: [u8], associated_data: [u8], params: Argon2Params, mut out: [u8]) fails { Argon2Error }
+```
+
+Derives an RFC 9106 Argon2 (v0x13) tag of length `out.len()` (`4..=2^32 - 1`) directly into `out`, supporting optional `secret` (`K`) and `associated_data` (`X`) and selecting the variant via `params.variant` (`Argon2d`, `Argon2i`, or `Argon2id`).
+
+<div class="ref-item" id="std-crypto-argon2id"><a class="ref-name" href="#std-crypto-argon2id">std.crypto.argon2id</a></div>
+
+```blood sig
+pub fn argon2id(password: [u8], salt: [u8], mem_kib: u32, iterations: u32, parallelism: u32, out_len: u64) -> Vec<u8> fails { Argon2Error }
+```
+
+Derives an RFC 9106 Argon2id (v0x13) tag with empty `secret` and `associated_data`, returning a newly allocated `Vec<u8>` of length `out_len` (`4..=2^32 - 1`).
+
+<div class="ref-item" id="std-crypto-argon2id_into"><a class="ref-name" href="#std-crypto-argon2id_into">std.crypto.argon2id_into</a></div>
+
+```blood sig
+pub fn argon2id_into(password: [u8], salt: [u8], mem_kib: u32, iterations: u32, parallelism: u32, mut out: [u8]) fails { Argon2Error }
+```
+
+Derives an RFC 9106 Argon2id (v0x13) tag with empty `secret` and `associated_data` directly into `out` (`4..=2^32 - 1` bytes).
+
+<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_first"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_first">std.crypto.Argon2Params.rfc9106_first</a></div>
+
+```blood sig
+pub fn Argon2Params.rfc9106_first() -> Argon2Params
+```
+
+RFC 9106 §4 first recommended option (uniformly safe): `Argon2id`, `2 GiB` (`2_097_152` KiB), `1` iteration, `4` lanes.
+
+<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_second"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_second">std.crypto.Argon2Params.rfc9106_second</a></div>
+
+```blood sig
+pub fn Argon2Params.rfc9106_second() -> Argon2Params
+```
+
+RFC 9106 §4 second recommended option (memory-constrained environments): `Argon2id`, `64 MiB` (`65_536` KiB), `3` iterations, `4` lanes.
+
+<div class="ref-item" id="std-crypto-Argon2Params-validate"><a class="ref-name" href="#std-crypto-Argon2Params-validate">std.crypto.Argon2Params.validate</a></div>
+
+```blood sig
+pub fn Argon2Params.validate(params: Argon2Params) fails { Argon2Error }
+```
+
+Validates `params` against RFC 9106 §3.1 bounds (`parallelism`, `iterations`, then `mem_kib`).
+
+<div class="ref-item" id="std-crypto-Argon2Variant-type_id"><a class="ref-name" href="#std-crypto-Argon2Variant-type_id">std.crypto.Argon2Variant.type_id</a></div>
+
+```blood sig
+pub fn Argon2Variant.type_id(variant: Argon2Variant) -> u32
+```
+
+Returns the RFC 9106 §3.2 numeric type identifier `y` (`0` = Argon2d, `1` = Argon2i, `2` = Argon2id).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for A2WriteMode</code> <code>std.Eq for Argon2Error</code> <code>std.Eq for Argon2Params</code> <code>std.Eq for Argon2Variant</code> <code>std.Show for Argon2Error</code> <code>std.Show for Argon2Params</code> <code>std.Show for Argon2Variant</code></p>
+
+
+## std/crypto/blake2b.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Blake2b"><a class="ref-name" href="#std-crypto-Blake2b">std.crypto.Blake2b</a></div>
+
+```blood sig
+pub struct Blake2b
+```
+
+A running RFC 7693 BLAKE2b digest (`1..=64`-byte output, optional `0..=64`-byte key).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-Blake2bError"><a class="ref-name" href="#std-crypto-Blake2bError">std.crypto.Blake2bError</a></div>
+
+```blood sig
+pub enum Blake2bError
+```
+
+Failure returned when constructing or calling BLAKE2b with an out-of-range key or digest length.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-BLAKE2B_BLOCK_LEN"><a class="ref-name" href="#std-crypto-BLAKE2B_BLOCK_LEN">std.crypto.BLAKE2B_BLOCK_LEN</a></div>
+
+```blood sig
+pub const BLAKE2B_BLOCK_LEN: u64
+```
+
+BLAKE2b input block size in bytes (RFC 7693 §2.1).
+
+<div class="ref-item" id="std-crypto-BLAKE2B_MAX_KEY_LEN"><a class="ref-name" href="#std-crypto-BLAKE2B_MAX_KEY_LEN">std.crypto.BLAKE2B_MAX_KEY_LEN</a></div>
+
+```blood sig
+pub const BLAKE2B_MAX_KEY_LEN: u64
+```
+
+Maximum BLAKE2b key length in bytes (RFC 7693 §2.1, `0..=64`).
+
+<div class="ref-item" id="std-crypto-BLAKE2B_OUT_LEN"><a class="ref-name" href="#std-crypto-BLAKE2B_OUT_LEN">std.crypto.BLAKE2B_OUT_LEN</a></div>
+
+```blood sig
+pub const BLAKE2B_OUT_LEN: u64
+```
+
+Default (BLAKE2b-512) and maximum BLAKE2b digest length in bytes (RFC 7693 §2.1, `1..=64`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-blake2b"><a class="ref-name" href="#std-crypto-blake2b">std.crypto.blake2b</a></div>
+
+```blood sig
+pub fn blake2b(data: [u8], out_len: u64) -> Vec<u8> fails { Blake2bError }
+```
+
+Computes unkeyed BLAKE2b(`data`) returning an owned `out_len`-byte (`1..=64`) digest.
+
+<div class="ref-item" id="std-crypto-blake2b_512"><a class="ref-name" href="#std-crypto-blake2b_512">std.crypto.blake2b_512</a></div>
+
+```blood sig
+pub fn blake2b_512(data: [u8]) -> [u8; 64]
+```
+
+Computes unkeyed BLAKE2b-512(`data`) in one call with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2b_512_keyed"><a class="ref-name" href="#std-crypto-blake2b_512_keyed">std.crypto.blake2b_512_keyed</a></div>
+
+```blood sig
+pub fn blake2b_512_keyed(key: [u8], data: [u8]) -> [u8; 64] fails { Blake2bError }
+```
+
+Computes keyed BLAKE2b-512(`key`, `data`) in one call with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2b_into"><a class="ref-name" href="#std-crypto-blake2b_into">std.crypto.blake2b_into</a></div>
+
+```blood sig
+pub fn blake2b_into(data: [u8], mut out: [u8]) fails { Blake2bError }
+```
+
+Computes unkeyed BLAKE2b(`data`) of length `out.len()` (`1..=64`) directly into `out` with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2b_keyed"><a class="ref-name" href="#std-crypto-blake2b_keyed">std.crypto.blake2b_keyed</a></div>
+
+```blood sig
+pub fn blake2b_keyed(key: [u8], data: [u8], out_len: u64) -> Vec<u8> fails { Blake2bError }
+```
+
+Computes keyed BLAKE2b(`key`, `data`) returning an owned `out_len`-byte (`1..=64`) digest.
+
+<div class="ref-item" id="std-crypto-blake2b_keyed_into"><a class="ref-name" href="#std-crypto-blake2b_keyed_into">std.crypto.blake2b_keyed_into</a></div>
+
+```blood sig
+pub fn blake2b_keyed_into(key: [u8], data: [u8], mut out: [u8]) fails { Blake2bError }
+```
+
+Computes keyed BLAKE2b(`key`, `data`) of length `out.len()` (`1..=64`) directly into `out` with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-Blake2b-finish"><a class="ref-name" href="#std-crypto-Blake2b-finish">std.crypto.Blake2b.finish</a></div>
+
+```blood sig
+pub fn Blake2b.finish(mut h: Blake2b) -> [u8; 64] requires !h.wiped && h.out_len == BLAKE2B_OUT_LEN
+```
+
+Finishes a 64-byte `Blake2b` in place, wipes `h`, and returns the 64-byte digest.
+
+<div class="ref-item" id="std-crypto-Blake2b-finish_into"><a class="ref-name" href="#std-crypto-Blake2b-finish_into">std.crypto.Blake2b.finish_into</a></div>
+
+```blood sig
+pub fn Blake2b.finish_into(h: Blake2b, mut out: [u8]) requires !h.wiped && out.len == h.out_len
+```
+
+Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving `h` usable and wiping temporary stack copies before returning.
+
+<div class="ref-item" id="std-crypto-Blake2b-finish_into_wipe"><a class="ref-name" href="#std-crypto-Blake2b-finish_into_wipe">std.crypto.Blake2b.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Blake2b.finish_into_wipe(mut h: Blake2b, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
+```
+
+Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Blake2b-fork"><a class="ref-name" href="#std-crypto-Blake2b-fork">std.crypto.Blake2b.fork</a></div>
+
+```blood sig
+pub fn Blake2b.fork(h: Blake2b) -> Blake2b
+```
+
+Explicitly copies a running `Blake2b` state; callers should wipe both copies when keyed or processing sensitive input.
+
+<div class="ref-item" id="std-crypto-Blake2b-is_wiped"><a class="ref-name" href="#std-crypto-Blake2b-is_wiped">std.crypto.Blake2b.is_wiped</a></div>
+
+```blood sig
+pub fn Blake2b.is_wiped(h: Blake2b) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Blake2b-new"><a class="ref-name" href="#std-crypto-Blake2b-new">std.crypto.Blake2b.new</a></div>
+
+```blood sig
+pub fn Blake2b.new() -> Blake2b
+```
+
+Starts an empty unkeyed BLAKE2b-512 digest (`64`-byte output).
+
+<div class="ref-item" id="std-crypto-Blake2b-new_keyed"><a class="ref-name" href="#std-crypto-Blake2b-new_keyed">std.crypto.Blake2b.new_keyed</a></div>
+
+```blood sig
+pub fn Blake2b.new_keyed(key: [u8], out_len: u64) -> Blake2b fails { Blake2bError }
+```
+
+Starts an empty keyed BLAKE2b digest using `key` (`0..=64` bytes) and producing `out_len` bytes (`1..=64`).
+
+<div class="ref-item" id="std-crypto-Blake2b-new_with_len"><a class="ref-name" href="#std-crypto-Blake2b-new_with_len">std.crypto.Blake2b.new_with_len</a></div>
+
+```blood sig
+pub fn Blake2b.new_with_len(out_len: u64) -> Blake2b fails { Blake2bError }
+```
+
+Starts an empty unkeyed BLAKE2b digest producing `out_len` bytes (`1..=64`).
+
+<div class="ref-item" id="std-crypto-Blake2b-out_len"><a class="ref-name" href="#std-crypto-Blake2b-out_len">std.crypto.Blake2b.out_len</a></div>
+
+```blood sig
+pub fn Blake2b.out_len(h: Blake2b) -> u64
+```
+
+Configured digest length in bytes (`1..=64`), or `0` after `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Blake2b-update"><a class="ref-name" href="#std-crypto-Blake2b-update">std.crypto.Blake2b.update</a></div>
+
+```blood sig
+pub fn Blake2b.update(mut h: Blake2b, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Blake2b-wipe"><a class="ref-name" href="#std-crypto-Blake2b-wipe">std.crypto.Blake2b.wipe</a></div>
+
+```blood sig
+pub fn Blake2b.wipe(mut h: Blake2b)
+```
+
+Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`, and marks `h` wiped.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for Blake2bError</code> <code>std.Show for Blake2bError</code> <code>Wipe for Blake2b</code></p>
+
+
+## std/crypto/blake2s.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Blake2s"><a class="ref-name" href="#std-crypto-Blake2s">std.crypto.Blake2s</a></div>
+
+```blood sig
+pub struct Blake2s
+```
+
+A running RFC 7693 BLAKE2s digest (`1..=32`-byte output, optional `0..=32`-byte key).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-Blake2sError"><a class="ref-name" href="#std-crypto-Blake2sError">std.crypto.Blake2sError</a></div>
+
+```blood sig
+pub enum Blake2sError
+```
+
+Failure returned when constructing or calling BLAKE2s with an out-of-range key or digest length.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-BLAKE2S_BLOCK_LEN"><a class="ref-name" href="#std-crypto-BLAKE2S_BLOCK_LEN">std.crypto.BLAKE2S_BLOCK_LEN</a></div>
+
+```blood sig
+pub const BLAKE2S_BLOCK_LEN: u64
+```
+
+BLAKE2s input block size in bytes (RFC 7693 §2.1).
+
+<div class="ref-item" id="std-crypto-BLAKE2S_MAX_KEY_LEN"><a class="ref-name" href="#std-crypto-BLAKE2S_MAX_KEY_LEN">std.crypto.BLAKE2S_MAX_KEY_LEN</a></div>
+
+```blood sig
+pub const BLAKE2S_MAX_KEY_LEN: u64
+```
+
+Maximum BLAKE2s key length in bytes (RFC 7693 §2.1, `0..=32`).
+
+<div class="ref-item" id="std-crypto-BLAKE2S_OUT_LEN"><a class="ref-name" href="#std-crypto-BLAKE2S_OUT_LEN">std.crypto.BLAKE2S_OUT_LEN</a></div>
+
+```blood sig
+pub const BLAKE2S_OUT_LEN: u64
+```
+
+Default (BLAKE2s-256) and maximum BLAKE2s digest length in bytes (RFC 7693 §2.1, `1..=32`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-blake2s"><a class="ref-name" href="#std-crypto-blake2s">std.crypto.blake2s</a></div>
+
+```blood sig
+pub fn blake2s(data: [u8], out_len: u64) -> Vec<u8> fails { Blake2sError }
+```
+
+Computes unkeyed BLAKE2s(`data`) returning an owned `out_len`-byte (`1..=32`) digest.
+
+<div class="ref-item" id="std-crypto-blake2s_256"><a class="ref-name" href="#std-crypto-blake2s_256">std.crypto.blake2s_256</a></div>
+
+```blood sig
+pub fn blake2s_256(data: [u8]) -> [u8; 32]
+```
+
+Computes unkeyed BLAKE2s-256(`data`) in one call with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2s_256_keyed"><a class="ref-name" href="#std-crypto-blake2s_256_keyed">std.crypto.blake2s_256_keyed</a></div>
+
+```blood sig
+pub fn blake2s_256_keyed(key: [u8], data: [u8]) -> [u8; 32] fails { Blake2sError }
+```
+
+Computes keyed BLAKE2s-256(`key`, `data`) in one call with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2s_into"><a class="ref-name" href="#std-crypto-blake2s_into">std.crypto.blake2s_into</a></div>
+
+```blood sig
+pub fn blake2s_into(data: [u8], mut out: [u8]) fails { Blake2sError }
+```
+
+Computes unkeyed BLAKE2s(`data`) of length `out.len()` (`1..=32`) directly into `out` with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-blake2s_keyed"><a class="ref-name" href="#std-crypto-blake2s_keyed">std.crypto.blake2s_keyed</a></div>
+
+```blood sig
+pub fn blake2s_keyed(key: [u8], data: [u8], out_len: u64) -> Vec<u8> fails { Blake2sError }
+```
+
+Computes keyed BLAKE2s(`key`, `data`) returning an owned `out_len`-byte (`1..=32`) digest.
+
+<div class="ref-item" id="std-crypto-blake2s_keyed_into"><a class="ref-name" href="#std-crypto-blake2s_keyed_into">std.crypto.blake2s_keyed_into</a></div>
+
+```blood sig
+pub fn blake2s_keyed_into(key: [u8], data: [u8], mut out: [u8]) fails { Blake2sError }
+```
+
+Computes keyed BLAKE2s(`key`, `data`) of length `out.len()` (`1..=32`) directly into `out` with zero heap allocations, wiping temporary stack state before returning.
+
+<div class="ref-item" id="std-crypto-Blake2s-finish"><a class="ref-name" href="#std-crypto-Blake2s-finish">std.crypto.Blake2s.finish</a></div>
+
+```blood sig
+pub fn Blake2s.finish(mut h: Blake2s) -> [u8; 32] requires !h.wiped && h.out_len == BLAKE2S_OUT_LEN
+```
+
+Finishes a 32-byte `Blake2s` in place, wipes `h`, and returns the 32-byte digest.
+
+<div class="ref-item" id="std-crypto-Blake2s-finish_into"><a class="ref-name" href="#std-crypto-Blake2s-finish_into">std.crypto.Blake2s.finish_into</a></div>
+
+```blood sig
+pub fn Blake2s.finish_into(h: Blake2s, mut out: [u8]) requires !h.wiped && out.len == h.out_len
+```
+
+Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving `h` usable and wiping temporary stack copies before returning.
+
+<div class="ref-item" id="std-crypto-Blake2s-finish_into_wipe"><a class="ref-name" href="#std-crypto-Blake2s-finish_into_wipe">std.crypto.Blake2s.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Blake2s.finish_into_wipe(mut h: Blake2s, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
+```
+
+Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Blake2s-fork"><a class="ref-name" href="#std-crypto-Blake2s-fork">std.crypto.Blake2s.fork</a></div>
+
+```blood sig
+pub fn Blake2s.fork(h: Blake2s) -> Blake2s
+```
+
+Explicitly copies a running `Blake2s` state; callers should wipe both copies when keyed or processing sensitive input.
+
+<div class="ref-item" id="std-crypto-Blake2s-is_wiped"><a class="ref-name" href="#std-crypto-Blake2s-is_wiped">std.crypto.Blake2s.is_wiped</a></div>
+
+```blood sig
+pub fn Blake2s.is_wiped(h: Blake2s) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Blake2s-new"><a class="ref-name" href="#std-crypto-Blake2s-new">std.crypto.Blake2s.new</a></div>
+
+```blood sig
+pub fn Blake2s.new() -> Blake2s
+```
+
+Starts an empty unkeyed BLAKE2s-256 digest (`32`-byte output).
+
+<div class="ref-item" id="std-crypto-Blake2s-new_keyed"><a class="ref-name" href="#std-crypto-Blake2s-new_keyed">std.crypto.Blake2s.new_keyed</a></div>
+
+```blood sig
+pub fn Blake2s.new_keyed(key: [u8], out_len: u64) -> Blake2s fails { Blake2sError }
+```
+
+Starts an empty keyed BLAKE2s digest using `key` (`0..=32` bytes) and producing `out_len` bytes (`1..=32`).
+
+<div class="ref-item" id="std-crypto-Blake2s-new_with_len"><a class="ref-name" href="#std-crypto-Blake2s-new_with_len">std.crypto.Blake2s.new_with_len</a></div>
+
+```blood sig
+pub fn Blake2s.new_with_len(out_len: u64) -> Blake2s fails { Blake2sError }
+```
+
+Starts an empty unkeyed BLAKE2s digest producing `out_len` bytes (`1..=32`).
+
+<div class="ref-item" id="std-crypto-Blake2s-out_len"><a class="ref-name" href="#std-crypto-Blake2s-out_len">std.crypto.Blake2s.out_len</a></div>
+
+```blood sig
+pub fn Blake2s.out_len(h: Blake2s) -> u64
+```
+
+Configured digest length in bytes (`1..=32`), or `0` after `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Blake2s-update"><a class="ref-name" href="#std-crypto-Blake2s-update">std.crypto.Blake2s.update</a></div>
+
+```blood sig
+pub fn Blake2s.update(mut h: Blake2s, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Blake2s-wipe"><a class="ref-name" href="#std-crypto-Blake2s-wipe">std.crypto.Blake2s.wipe</a></div>
+
+```blood sig
+pub fn Blake2s.wipe(mut h: Blake2s)
+```
+
+Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`, and marks `h` wiped.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for Blake2sError</code> <code>std.Show for Blake2sError</code> <code>Wipe for Blake2s</code></p>
+
+
+## std/crypto/chacha20_poly1305.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-CHACHA20_BLOCK_LEN"><a class="ref-name" href="#std-crypto-CHACHA20_BLOCK_LEN">std.crypto.CHACHA20_BLOCK_LEN</a></div>
+
+```blood sig
+pub const CHACHA20_BLOCK_LEN: u64
+```
+
+ChaCha20 block size in bytes (RFC 8439 §2.3).
+
+<div class="ref-item" id="std-crypto-CHACHA20_KEY_LEN"><a class="ref-name" href="#std-crypto-CHACHA20_KEY_LEN">std.crypto.CHACHA20_KEY_LEN</a></div>
+
+```blood sig
+pub const CHACHA20_KEY_LEN: u64
+```
+
+ChaCha20 and AEAD_CHACHA20_POLY1305 key length in bytes (RFC 8439 §2.3, §2.8).
+
+<div class="ref-item" id="std-crypto-CHACHA20_POLY1305_MAX_LEN"><a class="ref-name" href="#std-crypto-CHACHA20_POLY1305_MAX_LEN">std.crypto.CHACHA20_POLY1305_MAX_LEN</a></div>
+
+```blood sig
+pub const CHACHA20_POLY1305_MAX_LEN: u64
+```
+
+Maximum RFC 8439 §2.8 AEAD plaintext/ciphertext length: `(2^32 - 1) * 64` bytes (block 0 derives the one-time Poly1305 key; counters `1..=2^32 - 1` encrypt).
+
+<div class="ref-item" id="std-crypto-POLY1305_KEY_LEN"><a class="ref-name" href="#std-crypto-POLY1305_KEY_LEN">std.crypto.POLY1305_KEY_LEN</a></div>
+
+```blood sig
+pub const POLY1305_KEY_LEN: u64
+```
+
+Poly1305 one-time key length in bytes (RFC 8439 §2.5).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-chacha20_block"><a class="ref-name" href="#std-crypto-chacha20_block">std.crypto.chacha20_block</a></div>
+
+```blood sig
+pub fn chacha20_block(key: [u8; 32], counter: u32, nonce: [u8; 12], mut out: [u8]) requires out.len == 64
+```
+
+The ChaCha20 block function (RFC 8439 §2.3): the 64 keystream bytes of block `counter`.
+
+<div class="ref-item" id="std-crypto-chacha20_poly1305_open"><a class="ref-name" href="#std-crypto-chacha20_poly1305_open">std.crypto.chacha20_poly1305_open</a></div>
+
+```blood sig
+pub fn chacha20_poly1305_open(key: [u8; 32], nonce: [u8; 12], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { AeadOpenError }
+```
+
+AEAD_CHACHA20_POLY1305 decryption (RFC 8439 §2.8): `sealed` is ciphertext then 16-byte tag.
+
+<div class="ref-item" id="std-crypto-chacha20_poly1305_open_into"><a class="ref-name" href="#std-crypto-chacha20_poly1305_open_into">std.crypto.chacha20_poly1305_open_into</a></div>
+
+```blood sig
+pub fn chacha20_poly1305_open_into(key: [u8; 32], nonce: [u8; 12], aad: [u8], sealed: [u8], mut out: [u8]) fails { AeadOpenError } requires sealed.len >= 16 && out.len == sealed.len - 16
+```
+
+AEAD_CHACHA20_POLY1305 decryption into a caller-provided buffer with zero heap allocation (RFC 8439 §2.8).
+
+<div class="ref-item" id="std-crypto-chacha20_poly1305_seal"><a class="ref-name" href="#std-crypto-chacha20_poly1305_seal">std.crypto.chacha20_poly1305_seal</a></div>
+
+```blood sig
+pub fn chacha20_poly1305_seal(key: [u8; 32], nonce: [u8; 12], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) fails { AeadSealError }
+```
+
+AEAD_CHACHA20_POLY1305 encryption (RFC 8439 §2.8): appends the ciphertext, as long as `plain`, then the 16-byte tag.
+
+<div class="ref-item" id="std-crypto-chacha20_poly1305_seal_into"><a class="ref-name" href="#std-crypto-chacha20_poly1305_seal_into">std.crypto.chacha20_poly1305_seal_into</a></div>
+
+```blood sig
+pub fn chacha20_poly1305_seal_into(key: [u8; 32], nonce: [u8; 12], aad: [u8], plain: [u8], mut out: [u8]) fails { AeadSealError } requires out.len >= 16 && out.len - 16 == plain.len
+```
+
+AEAD_CHACHA20_POLY1305 encryption into a caller-provided buffer with zero heap allocation (RFC 8439 §2.8): writes the ciphertext into `out[0..plain.len]` and the 16-byte tag into `out[plain.len..plain.len + 16]`.
+
+<div class="ref-item" id="std-crypto-chacha20_poly1305_seal_spans"><a class="ref-name" href="#std-crypto-chacha20_poly1305_seal_spans">std.crypto.chacha20_poly1305_seal_spans</a></div>
+
+```blood sig
+pub fn chacha20_poly1305_seal_spans(key: [u8; 32], nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadSealError }
+```
+
+AEAD_CHACHA20_POLY1305 encryption (RFC 8439 §2.8) across three logical plaintext spans `(s0, s1, s2)` without staging them into a contiguous plaintext buffer.
+
+<div class="ref-item" id="std-crypto-chacha20_xor"><a class="ref-name" href="#std-crypto-chacha20_xor">std.crypto.chacha20_xor</a></div>
+
+```blood sig
+pub fn chacha20_xor(key: [u8; 32], counter: u32, nonce: [u8], data: [u8], mut out: std.bytes.Bytes) fails { AeadError }
+```
+
+ChaCha20 encryption (RFC 8439 §2.4): appends `data` XOR the keystream starting at block `counter`.
+
+<div class="ref-item" id="std-crypto-chacha20_xor_into"><a class="ref-name" href="#std-crypto-chacha20_xor_into">std.crypto.chacha20_xor_into</a></div>
+
+```blood sig
+pub fn chacha20_xor_into(key: [u8; 32], counter: u32, nonce: [u8; 12], data: [u8], mut out: [u8]) fails { AeadSealError } requires out.len == data.len
+```
+
+ChaCha20 encryption into a caller-provided buffer with zero heap allocation (RFC 8439 §2.4): writes `data` XOR the keystream starting at block `counter` into `out`, its own inverse.
+
+<div class="ref-item" id="std-crypto-poly1305_mac"><a class="ref-name" href="#std-crypto-poly1305_mac">std.crypto.poly1305_mac</a></div>
+
+```blood sig
+pub fn poly1305_mac(key: [u8; 32], msg: [u8], mut tag: [u8]) requires tag.len == 16
+```
+
+Poly1305 (§2.5): the tag of `msg` under the one-time key `key`.
+
+
+## std/crypto/ct.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-ct_add_carry_u64"><a class="ref-name" href="#std-crypto-ct_add_carry_u64">std.crypto.ct_add_carry_u64</a></div>
+
+```blood sig
+pub fn ct_add_carry_u64(a: u64, b: u64, carry: u64) -> (u64, u64)
+```
+
+Branchless `(low_sum, carry_out)` of `a + b + carry`, equal to `std.u64.add_carry` for a `carry` of `0` or `1`; callers must pass only `0` or `1` (nonzero `carry` is treated as `1` via `carry != 0u64`, with no runtime `requires` guard on a secret carry).
+
+<div class="ref-item" id="std-crypto-ct_add_wide"><a class="ref-name" href="#std-crypto-ct_add_wide">std.crypto.ct_add_wide</a></div>
+
+```blood sig
+pub fn ct_add_wide(a: std.u64.Wide, b: std.u64.Wide) -> std.u64.Wide
+```
+
+Low 128 bits of `a + b`, with a branchless carry between words.
+
+<div class="ref-item" id="std-crypto-ct_borrow_u64"><a class="ref-name" href="#std-crypto-ct_borrow_u64">std.crypto.ct_borrow_u64</a></div>
+
+```blood sig
+pub fn ct_borrow_u64(a: u64, b: u64, diff: u64) -> u64
+```
+
+Branchless borrow out (`0` or `1`) of unsigned `a - b` whose wrapped difference is `diff`.
+
+<div class="ref-item" id="std-crypto-ct_carry_u64"><a class="ref-name" href="#std-crypto-ct_carry_u64">std.crypto.ct_carry_u64</a></div>
+
+```blood sig
+pub fn ct_carry_u64(a: u64, b: u64, sum: u64) -> u64
+```
+
+Branchless carry out (`0` or `1`) of unsigned `a + b` whose wrapped sum is `sum`.
+
+<div class="ref-item" id="std-crypto-ct_copy_if"><a class="ref-name" href="#std-crypto-ct_copy_if">std.crypto.ct_copy_if</a></div>
+
+```blood sig
+pub fn ct_copy_if(bit: u8, mut dst: [u8], src: [u8]) requires dst.len == src.len
+```
+
+Copies `src` over `dst` when `bit` is `1` and leaves `dst` unchanged when `bit` is `0`, touching every byte either way; callers must pass only `0` or `1` for `bit` (no runtime `requires` guard, to avoid branching on a secret bit).
+
+<div class="ref-item" id="std-crypto-ct_eq"><a class="ref-name" href="#std-crypto-ct_eq">std.crypto.ct_eq</a></div>
+
+```blood sig
+pub fn ct_eq(a: [u8], b: [u8]) -> bool
+```
+
+Whether `a` and `b` hold the same bytes, with no early exit on content or length mismatch.
+
+<div class="ref-item" id="std-crypto-ct_eq_fixed"><a class="ref-name" href="#std-crypto-ct_eq_fixed">std.crypto.ct_eq_fixed</a></div>
+
+```blood sig
+pub fn ct_eq_fixed(a: [u8], b: [u8]) -> bool requires a.len == b.len
+```
+
+Whether equal-length slices `a` and `b` hold the same bytes, with no early exit and no secret-tainted index clamping (comparing 8-byte little-endian words plus any trailing bytes so every bounds-check branch depends solely on the public slice length, never on a `black_box` index or byte content).
+
+<div class="ref-item" id="std-crypto-ct_is_zero_u64"><a class="ref-name" href="#std-crypto-ct_is_zero_u64">std.crypto.ct_is_zero_u64</a></div>
+
+```blood sig
+pub fn ct_is_zero_u64(x: u64) -> u64
+```
+
+`1` when `x` is zero and `0` otherwise, with no branch.
+
+<div class="ref-item" id="std-crypto-ct_mask_u64"><a class="ref-name" href="#std-crypto-ct_mask_u64">std.crypto.ct_mask_u64</a></div>
+
+```blood sig
+pub fn ct_mask_u64(bit: u64) -> u64
+```
+
+Opaque all-ones mask when `bit` is `1` and all-zeros when `bit` is `0`; callers must pass only `0` or `1` (no runtime `requires` guard, to avoid branching on a secret bit).
+
+<div class="ref-item" id="std-crypto-ct_pick_u64"><a class="ref-name" href="#std-crypto-ct_pick_u64">std.crypto.ct_pick_u64</a></div>
+
+```blood sig
+pub fn ct_pick_u64(mask: u64, a: u64, b: u64) -> u64
+```
+
+Share one opaque mask from `ct_mask_u64` when selecting several words from the same bit.
+
+<div class="ref-item" id="std-crypto-ct_select_u32"><a class="ref-name" href="#std-crypto-ct_select_u32">std.crypto.ct_select_u32</a></div>
+
+```blood sig
+pub fn ct_select_u32(bit: u32, a: u32, b: u32) -> u32
+```
+
+`a` when `bit` is `1` and `b` when it is `0`; callers must pass only `0` or `1`.
+
+<div class="ref-item" id="std-crypto-ct_select_u64"><a class="ref-name" href="#std-crypto-ct_select_u64">std.crypto.ct_select_u64</a></div>
+
+```blood sig
+pub fn ct_select_u64(bit: u64, a: u64, b: u64) -> u64
+```
+
+`a` when `bit` is `1` and `b` when it is `0`; callers must pass only `0` or `1`.
+
+<div class="ref-item" id="std-crypto-ct_select_u8"><a class="ref-name" href="#std-crypto-ct_select_u8">std.crypto.ct_select_u8</a></div>
+
+```blood sig
+pub fn ct_select_u8(bit: u8, a: u8, b: u8) -> u8
+```
+
+`a` when `bit` is `1` and `b` when it is `0`; callers must pass only `0` or `1`.
+
+
+## std/crypto/ed25519.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-SignatureCheck"><a class="ref-name" href="#std-crypto-SignatureCheck">std.crypto.SignatureCheck</a></div>
+
+```blood sig
+pub enum SignatureCheck
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-ed_key_equal"><a class="ref-name" href="#std-crypto-ed_key_equal">std.crypto.ed_key_equal</a></div>
+
+```blood sig
+pub fn ed_key_equal(a: [u8; 32], b: [u8; 32]) -> bool
+```
+
+Constant-time 32-byte equality (no early exit).
+
+<div class="ref-item" id="std-crypto-ed25519_create_key_file"><a class="ref-name" href="#std-crypto-ed25519_create_key_file">std.crypto.ed25519_create_key_file</a></div>
+
+```blood sig
+pub fn ed25519_create_key_file(path: str) -> [u8; 32] needs { std.os.Libc, std.sys.Random } fails { std.os.Errno }
+```
+
+Create a new Ed25519 seed file at `path` using `O_CREAT | O_EXCL` with mode `0600`, syncing both the file and its parent directory, and returning the 32-byte public key.
+
+<div class="ref-item" id="std-crypto-ed25519_keygen"><a class="ref-name" href="#std-crypto-ed25519_keygen">std.crypto.ed25519_keygen</a></div>
+
+```blood sig
+pub fn ed25519_keygen() -> [u8; 32] needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Generate a fresh 32-byte Ed25519 seed from OS entropy (`std.sys.Random` / `getentropy`).
+
+<div class="ref-item" id="std-crypto-ed25519_public"><a class="ref-name" href="#std-crypto-ed25519_public">std.crypto.ed25519_public</a></div>
+
+```blood sig
+pub fn ed25519_public(seed: [u8; 32]) -> [u8; 32]
+```
+
+RFC 8032 Ed25519 public key derivation from a 32-byte secret seed; delegates to `ed25519_public_slice`.
+
+<div class="ref-item" id="std-crypto-ed25519_public_slice"><a class="ref-name" href="#std-crypto-ed25519_public_slice">std.crypto.ed25519_public_slice</a></div>
+
+```blood sig
+pub fn ed25519_public_slice(seed: [u8]) -> [u8; 32] requires seed.len == 32
+```
+
+RFC 8032 Ed25519 public key derivation from a borrowed 32-byte secret seed slice using constant-time scalar multiplication (`ed_scale_base_ct`).
+
+<div class="ref-item" id="std-crypto-ed25519_sign"><a class="ref-name" href="#std-crypto-ed25519_sign">std.crypto.ed25519_sign</a></div>
+
+```blood sig
+pub fn ed25519_sign(seed: [u8; 32], message: Vec<u8>) -> Vec<u8>
+```
+
+RFC 8032 Ed25519 deterministic signing returning an owned `Vec<u8>`; delegates to `ed25519_sign_bytes`.
+
+<div class="ref-item" id="std-crypto-ed25519_sign_bytes"><a class="ref-name" href="#std-crypto-ed25519_sign_bytes">std.crypto.ed25519_sign_bytes</a></div>
+
+```blood sig
+pub fn ed25519_sign_bytes(seed: [u8; 32], message: [u8]) -> [u8; 64]
+```
+
+Zero-allocation RFC 8032 Ed25519 deterministic signing from a 32-byte secret seed over a borrowed `[u8]` message slice; delegates to `ed25519_sign_slice`.
+
+<div class="ref-item" id="std-crypto-ed25519_sign_slice"><a class="ref-name" href="#std-crypto-ed25519_sign_slice">std.crypto.ed25519_sign_slice</a></div>
+
+```blood sig
+pub fn ed25519_sign_slice(seed: [u8], message: [u8]) -> [u8; 64] requires seed.len == 32
+```
+
+Zero-allocation RFC 8032 Ed25519 deterministic signing from a borrowed 32-byte secret seed slice over a borrowed `[u8]` message slice, returning a 64-byte stack signature (`R || S`).
+
+<div class="ref-item" id="std-crypto-ed25519_verify"><a class="ref-name" href="#std-crypto-ed25519_verify">std.crypto.ed25519_verify</a></div>
+
+```blood sig
+pub fn ed25519_verify(key: [u8; 32], message: Vec<u8>, signature: Vec<u8>) -> SignatureCheck
+```
+
+RFC 8032 Ed25519 verification over owned `Vec<u8>` buffers; delegates to `ed25519_verify_bytes`.
+
+<div class="ref-item" id="std-crypto-ed25519_verify_bytes"><a class="ref-name" href="#std-crypto-ed25519_verify_bytes">std.crypto.ed25519_verify_bytes</a></div>
+
+```blood sig
+pub fn ed25519_verify_bytes(key: [u8; 32], message: [u8], signature: [u8]) -> SignatureCheck
+```
+
+Zero-allocation RFC 8032 Ed25519 verification over borrowed byte slices (and coerced `[u8; 64]` signatures), enforcing canonical encodings, `S < L`, and a nonidentity prime-order key.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Eq for SignatureCheck</code></p>
+
+
+## std/crypto/hkdf.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-HkdfError"><a class="ref-name" href="#std-crypto-HkdfError">std.crypto.HkdfError</a></div>
+
+```blood sig
+pub enum HkdfError
+```
+
+Failure returned by HKDF-Expand when the requested output length exceeds `255 * HashLen` (RFC 5869 §2.3).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-HKDF_MAX_BLOCKS"><a class="ref-name" href="#std-crypto-HKDF_MAX_BLOCKS">std.crypto.HKDF_MAX_BLOCKS</a></div>
+
+```blood sig
+pub const HKDF_MAX_BLOCKS: u64
+```
+
+Maximum number of HKDF-Expand output blocks allowed by RFC 5869 §2.3 (`1..=255`).
+
+<div class="ref-item" id="std-crypto-HKDF_SHA256_MAX_LEN"><a class="ref-name" href="#std-crypto-HKDF_SHA256_MAX_LEN">std.crypto.HKDF_SHA256_MAX_LEN</a></div>
+
+```blood sig
+pub const HKDF_SHA256_MAX_LEN: u64
+```
+
+Maximum HKDF-SHA-256 output length in bytes (`255 * 32 = 8160`).
+
+<div class="ref-item" id="std-crypto-HKDF_SHA384_MAX_LEN"><a class="ref-name" href="#std-crypto-HKDF_SHA384_MAX_LEN">std.crypto.HKDF_SHA384_MAX_LEN</a></div>
+
+```blood sig
+pub const HKDF_SHA384_MAX_LEN: u64
+```
+
+Maximum HKDF-SHA-384 output length in bytes (`255 * 48 = 12240`).
+
+<div class="ref-item" id="std-crypto-HKDF_SHA512_MAX_LEN"><a class="ref-name" href="#std-crypto-HKDF_SHA512_MAX_LEN">std.crypto.HKDF_SHA512_MAX_LEN</a></div>
+
+```blood sig
+pub const HKDF_SHA512_MAX_LEN: u64
+```
+
+Maximum HKDF-SHA-512 output length in bytes (`255 * 64 = 16320`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-hkdf_sha256_expand"><a class="ref-name" href="#std-crypto-hkdf_sha256_expand">std.crypto.hkdf_sha256_expand</a></div>
+
+```blood sig
+pub fn hkdf_sha256_expand(prk: [u8], info: [u8], len: u64) -> Vec<u8> fails { HkdfError }
+```
+
+HKDF-Expand with SHA-256 (RFC 5869 §2.3), returning `len` output bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha256_expand_into"><a class="ref-name" href="#std-crypto-hkdf_sha256_expand_into">std.crypto.hkdf_sha256_expand_into</a></div>
+
+```blood sig
+pub fn hkdf_sha256_expand_into(prk: [u8], info: [u8], mut okm: [u8]) fails { HkdfError }
+```
+
+HKDF-Expand with SHA-256 (RFC 5869 §2.3): fills `okm` in place with zero heap allocations.
+
+<div class="ref-item" id="std-crypto-hkdf_sha256_extract"><a class="ref-name" href="#std-crypto-hkdf_sha256_extract">std.crypto.hkdf_sha256_extract</a></div>
+
+```blood sig
+pub fn hkdf_sha256_extract(salt: [u8], ikm: [u8]) -> [u8; 32]
+```
+
+HKDF-Extract with SHA-256 (RFC 5869 §2.2); an empty `salt` equals 32 zero bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha256_extract_into"><a class="ref-name" href="#std-crypto-hkdf_sha256_extract_into">std.crypto.hkdf_sha256_extract_into</a></div>
+
+```blood sig
+pub fn hkdf_sha256_extract_into(salt: [u8], ikm: [u8], mut prk: [u8]) requires prk.len == HMAC_SHA256_LEN
+```
+
+HKDF-Extract with SHA-256 (RFC 5869 §2.2): writes `PRK = HMAC-SHA-256(salt, ikm)` into `prk`.
+
+<div class="ref-item" id="std-crypto-hkdf_sha384_expand"><a class="ref-name" href="#std-crypto-hkdf_sha384_expand">std.crypto.hkdf_sha384_expand</a></div>
+
+```blood sig
+pub fn hkdf_sha384_expand(prk: [u8], info: [u8], len: u64) -> Vec<u8> fails { HkdfError }
+```
+
+HKDF-Expand with SHA-384 (RFC 5869 §2.3), returning `len` output bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha384_expand_into"><a class="ref-name" href="#std-crypto-hkdf_sha384_expand_into">std.crypto.hkdf_sha384_expand_into</a></div>
+
+```blood sig
+pub fn hkdf_sha384_expand_into(prk: [u8], info: [u8], mut okm: [u8]) fails { HkdfError }
+```
+
+HKDF-Expand with SHA-384 (RFC 5869 §2.3): fills `okm` in place with zero heap allocations.
+
+<div class="ref-item" id="std-crypto-hkdf_sha384_extract"><a class="ref-name" href="#std-crypto-hkdf_sha384_extract">std.crypto.hkdf_sha384_extract</a></div>
+
+```blood sig
+pub fn hkdf_sha384_extract(salt: [u8], ikm: [u8]) -> [u8; 48]
+```
+
+HKDF-Extract with SHA-384 (RFC 5869 §2.2); an empty `salt` equals 48 zero bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha384_extract_into"><a class="ref-name" href="#std-crypto-hkdf_sha384_extract_into">std.crypto.hkdf_sha384_extract_into</a></div>
+
+```blood sig
+pub fn hkdf_sha384_extract_into(salt: [u8], ikm: [u8], mut prk: [u8]) requires prk.len == HMAC_SHA384_LEN
+```
+
+HKDF-Extract with SHA-384 (RFC 5869 §2.2): writes `PRK = HMAC-SHA-384(salt, ikm)` into `prk`.
+
+<div class="ref-item" id="std-crypto-hkdf_sha512_expand"><a class="ref-name" href="#std-crypto-hkdf_sha512_expand">std.crypto.hkdf_sha512_expand</a></div>
+
+```blood sig
+pub fn hkdf_sha512_expand(prk: [u8], info: [u8], len: u64) -> Vec<u8> fails { HkdfError }
+```
+
+HKDF-Expand with SHA-512 (RFC 5869 §2.3), returning `len` output bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha512_expand_into"><a class="ref-name" href="#std-crypto-hkdf_sha512_expand_into">std.crypto.hkdf_sha512_expand_into</a></div>
+
+```blood sig
+pub fn hkdf_sha512_expand_into(prk: [u8], info: [u8], mut okm: [u8]) fails { HkdfError }
+```
+
+HKDF-Expand with SHA-512 (RFC 5869 §2.3): fills `okm` in place with zero heap allocations.
+
+<div class="ref-item" id="std-crypto-hkdf_sha512_extract"><a class="ref-name" href="#std-crypto-hkdf_sha512_extract">std.crypto.hkdf_sha512_extract</a></div>
+
+```blood sig
+pub fn hkdf_sha512_extract(salt: [u8], ikm: [u8]) -> [u8; 64]
+```
+
+HKDF-Extract with SHA-512 (RFC 5869 §2.2); an empty `salt` equals 64 zero bytes.
+
+<div class="ref-item" id="std-crypto-hkdf_sha512_extract_into"><a class="ref-name" href="#std-crypto-hkdf_sha512_extract_into">std.crypto.hkdf_sha512_extract_into</a></div>
+
+```blood sig
+pub fn hkdf_sha512_extract_into(salt: [u8], ikm: [u8], mut prk: [u8]) requires prk.len == HMAC_SHA512_LEN
+```
+
+HKDF-Extract with SHA-512 (RFC 5869 §2.2): writes `PRK = HMAC-SHA-512(salt, ikm)` into `prk`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for HkdfError</code> <code>std.Show for HkdfError</code></p>
+
+
+## std/crypto/hmac.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256">std.crypto.HmacSha256</a></div>
+
+```blood sig
+pub struct HmacSha256
+```
+
+A running RFC 2104 HMAC-SHA-256 state (`H((K ^ opad) || H((K ^ ipad) || text))`).
+
+<div class="ref-item" id="std-crypto-HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384">std.crypto.HmacSha384</a></div>
+
+```blood sig
+pub struct HmacSha384
+```
+
+A running RFC 2104 HMAC-SHA-384 state (48-byte tag, 128-byte key block); non-`Copy`, see `HmacSha256`.
+
+<div class="ref-item" id="std-crypto-HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512">std.crypto.HmacSha512</a></div>
+
+```blood sig
+pub struct HmacSha512
+```
+
+A running RFC 2104 HMAC-SHA-512 state (64-byte tag, 128-byte key block); non-`Copy`, see `HmacSha256`.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-HMAC_SHA1_LEN"><a class="ref-name" href="#std-crypto-HMAC_SHA1_LEN">std.crypto.HMAC_SHA1_LEN</a></div>
+
+```blood sig
+pub const HMAC_SHA1_LEN: u64
+```
+
+HMAC-SHA-1 tag length in bytes (RFC 2104 / FIPS 180-4).
+
+<div class="ref-item" id="std-crypto-HMAC_SHA256_LEN"><a class="ref-name" href="#std-crypto-HMAC_SHA256_LEN">std.crypto.HMAC_SHA256_LEN</a></div>
+
+```blood sig
+pub const HMAC_SHA256_LEN: u64
+```
+
+HMAC-SHA-256 tag length in bytes (RFC 2104 / FIPS 180-4).
+
+<div class="ref-item" id="std-crypto-HMAC_SHA384_LEN"><a class="ref-name" href="#std-crypto-HMAC_SHA384_LEN">std.crypto.HMAC_SHA384_LEN</a></div>
+
+```blood sig
+pub const HMAC_SHA384_LEN: u64
+```
+
+HMAC-SHA-384 tag length in bytes (RFC 2104 / FIPS 180-4).
+
+<div class="ref-item" id="std-crypto-HMAC_SHA512_LEN"><a class="ref-name" href="#std-crypto-HMAC_SHA512_LEN">std.crypto.HMAC_SHA512_LEN</a></div>
+
+```blood sig
+pub const HMAC_SHA512_LEN: u64
+```
+
+HMAC-SHA-512 tag length in bytes (RFC 2104 / FIPS 180-4).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-hmac_sha1"><a class="ref-name" href="#std-crypto-hmac_sha1">std.crypto.hmac_sha1</a></div>
+
+```blood sig
+pub fn hmac_sha1(key: [u8], data: [u8]) -> [u8; 20]
+```
+
+Computes HMAC-SHA-1(`key`, `data`) in one call, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha1_into"><a class="ref-name" href="#std-crypto-hmac_sha1_into">std.crypto.hmac_sha1_into</a></div>
+
+```blood sig
+pub fn hmac_sha1_into(key: [u8], data: [u8], mut out: [u8]) requires out.len == HMAC_SHA1_LEN
+```
+
+Computes HMAC-SHA-1(`key`, `data`) directly into `out`, wiping all temporary stack state (RFC 2104 / RFC 2202, for protocol requirements such as STUN/TURN `MESSAGE-INTEGRITY` in RFC 5389 / RFC 8489; prefer `hmac_sha256_into` for new designs).
+
+<div class="ref-item" id="std-crypto-hmac_sha1_verify"><a class="ref-name" href="#std-crypto-hmac_sha1_verify">std.crypto.hmac_sha1_verify</a></div>
+
+```blood sig
+pub fn hmac_sha1_verify(key: [u8], data: [u8], tag: [u8]) -> bool
+```
+
+Verifies `tag` against HMAC-SHA-1(`key`, `data`) in constant time via `ct_eq_fixed`, wiping the expected tag before returning.
+
+<div class="ref-item" id="std-crypto-hmac_sha256"><a class="ref-name" href="#std-crypto-hmac_sha256">std.crypto.hmac_sha256</a></div>
+
+```blood sig
+pub fn hmac_sha256(key: [u8], data: [u8]) -> [u8; 32]
+```
+
+Computes HMAC-SHA-256(`key`, `data`) in one call, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha256_into"><a class="ref-name" href="#std-crypto-hmac_sha256_into">std.crypto.hmac_sha256_into</a></div>
+
+```blood sig
+pub fn hmac_sha256_into(key: [u8], data: [u8], mut out: [u8]) requires out.len == HMAC_SHA256_LEN
+```
+
+Computes HMAC-SHA-256(`key`, `data`) directly into `out`, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha256_verify"><a class="ref-name" href="#std-crypto-hmac_sha256_verify">std.crypto.hmac_sha256_verify</a></div>
+
+```blood sig
+pub fn hmac_sha256_verify(key: [u8], data: [u8], tag: [u8]) -> bool
+```
+
+Verifies `tag` against HMAC-SHA-256(`key`, `data`) in constant time via `ct_eq_fixed`, wiping the expected tag before returning.
+
+<div class="ref-item" id="std-crypto-hmac_sha384"><a class="ref-name" href="#std-crypto-hmac_sha384">std.crypto.hmac_sha384</a></div>
+
+```blood sig
+pub fn hmac_sha384(key: [u8], data: [u8]) -> [u8; 48]
+```
+
+Computes HMAC-SHA-384(`key`, `data`) in one call, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha384_into"><a class="ref-name" href="#std-crypto-hmac_sha384_into">std.crypto.hmac_sha384_into</a></div>
+
+```blood sig
+pub fn hmac_sha384_into(key: [u8], data: [u8], mut out: [u8]) requires out.len == HMAC_SHA384_LEN
+```
+
+Computes HMAC-SHA-384(`key`, `data`) directly into `out`, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha384_verify"><a class="ref-name" href="#std-crypto-hmac_sha384_verify">std.crypto.hmac_sha384_verify</a></div>
+
+```blood sig
+pub fn hmac_sha384_verify(key: [u8], data: [u8], tag: [u8]) -> bool
+```
+
+Verifies `tag` against HMAC-SHA-384(`key`, `data`) in constant time via `ct_eq_fixed`, wiping the expected tag before returning.
+
+<div class="ref-item" id="std-crypto-hmac_sha512"><a class="ref-name" href="#std-crypto-hmac_sha512">std.crypto.hmac_sha512</a></div>
+
+```blood sig
+pub fn hmac_sha512(key: [u8], data: [u8]) -> [u8; 64]
+```
+
+Computes HMAC-SHA-512(`key`, `data`) in one call, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha512_into"><a class="ref-name" href="#std-crypto-hmac_sha512_into">std.crypto.hmac_sha512_into</a></div>
+
+```blood sig
+pub fn hmac_sha512_into(key: [u8], data: [u8], mut out: [u8]) requires out.len == HMAC_SHA512_LEN
+```
+
+Computes HMAC-SHA-512(`key`, `data`) directly into `out`, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-hmac_sha512_verify"><a class="ref-name" href="#std-crypto-hmac_sha512_verify">std.crypto.hmac_sha512_verify</a></div>
+
+```blood sig
+pub fn hmac_sha512_verify(key: [u8], data: [u8], tag: [u8]) -> bool
+```
+
+Verifies `tag` against HMAC-SHA-512(`key`, `data`) in constant time via `ct_eq_fixed`, wiping the expected tag before returning.
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish"><a class="ref-name" href="#std-crypto-HmacSha256-finish">std.crypto.HmacSha256.finish</a></div>
+
+```blood sig
+pub fn HmacSha256.finish(mut m: HmacSha256) -> [u8; 32] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 32-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish_into"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into">std.crypto.HmacSha256.finish_into</a></div>
+
+```blood sig
+pub fn HmacSha256.finish_into(m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA256_LEN
+```
+
+Writes the 32-byte MAC of everything absorbed so far into `out`, leaving `m` usable and wiping its temporary forked states.
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into_wipe">std.crypto.HmacSha256.finish_into_wipe</a></div>
+
+```blood sig
+pub fn HmacSha256.finish_into_wipe(mut m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA256_LEN
+```
+
+Writes the 32-byte MAC into `out[0..32]` and wipes `m` in place; any bytes at `out[32..]` are left untouched so callers may reuse a larger scratch buffer.
+
+<div class="ref-item" id="std-crypto-HmacSha256-fork"><a class="ref-name" href="#std-crypto-HmacSha256-fork">std.crypto.HmacSha256.fork</a></div>
+
+```blood sig
+pub fn HmacSha256.fork(m: HmacSha256) -> HmacSha256
+```
+
+Explicitly copies a running HMAC-SHA-256 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha256-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha256-is_wiped">std.crypto.HmacSha256.is_wiped</a></div>
+
+```blood sig
+pub fn HmacSha256.is_wiped(m: HmacSha256) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha256-new"><a class="ref-name" href="#std-crypto-HmacSha256-new">std.crypto.HmacSha256.new</a></div>
+
+```blood sig
+pub fn HmacSha256.new(key: [u8]) -> HmacSha256
+```
+
+Starts a streaming HMAC-SHA-256 keyed with `key` (empty keys are zero-padded; keys longer than 64 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha256-update"><a class="ref-name" href="#std-crypto-HmacSha256-update">std.crypto.HmacSha256.update</a></div>
+
+```blood sig
+pub fn HmacSha256.update(mut m: HmacSha256, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-256 state.
+
+<div class="ref-item" id="std-crypto-HmacSha256-wipe"><a class="ref-name" href="#std-crypto-HmacSha256-wipe">std.crypto.HmacSha256.wipe</a></div>
+
+```blood sig
+pub fn HmacSha256.wipe(mut m: HmacSha256)
+```
+
+Overwrites both key-derived SHA-256 states of `m` in place.
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish"><a class="ref-name" href="#std-crypto-HmacSha384-finish">std.crypto.HmacSha384.finish</a></div>
+
+```blood sig
+pub fn HmacSha384.finish(mut m: HmacSha384) -> [u8; 48] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 48-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish_into"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into">std.crypto.HmacSha384.finish_into</a></div>
+
+```blood sig
+pub fn HmacSha384.finish_into(m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA384_LEN
+```
+
+Writes the 48-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into_wipe">std.crypto.HmacSha384.finish_into_wipe</a></div>
+
+```blood sig
+pub fn HmacSha384.finish_into_wipe(mut m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA384_LEN
+```
+
+Writes the 48-byte MAC into `out[0..48]` and wipes `m` in place; bytes at `out[48..]` stay intact.
+
+<div class="ref-item" id="std-crypto-HmacSha384-fork"><a class="ref-name" href="#std-crypto-HmacSha384-fork">std.crypto.HmacSha384.fork</a></div>
+
+```blood sig
+pub fn HmacSha384.fork(m: HmacSha384) -> HmacSha384
+```
+
+Explicitly copies a running HMAC-SHA-384 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha384-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha384-is_wiped">std.crypto.HmacSha384.is_wiped</a></div>
+
+```blood sig
+pub fn HmacSha384.is_wiped(m: HmacSha384) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha384-new"><a class="ref-name" href="#std-crypto-HmacSha384-new">std.crypto.HmacSha384.new</a></div>
+
+```blood sig
+pub fn HmacSha384.new(key: [u8]) -> HmacSha384
+```
+
+Starts a streaming HMAC-SHA-384 keyed with `key` (empty keys are zero-padded; keys longer than 128 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha384-update"><a class="ref-name" href="#std-crypto-HmacSha384-update">std.crypto.HmacSha384.update</a></div>
+
+```blood sig
+pub fn HmacSha384.update(mut m: HmacSha384, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-384 state.
+
+<div class="ref-item" id="std-crypto-HmacSha384-wipe"><a class="ref-name" href="#std-crypto-HmacSha384-wipe">std.crypto.HmacSha384.wipe</a></div>
+
+```blood sig
+pub fn HmacSha384.wipe(mut m: HmacSha384)
+```
+
+Overwrites both key-derived SHA-384 states of `m` in place.
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish"><a class="ref-name" href="#std-crypto-HmacSha512-finish">std.crypto.HmacSha512.finish</a></div>
+
+```blood sig
+pub fn HmacSha512.finish(mut m: HmacSha512) -> [u8; 64] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 64-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish_into"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into">std.crypto.HmacSha512.finish_into</a></div>
+
+```blood sig
+pub fn HmacSha512.finish_into(m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA512_LEN
+```
+
+Writes the 64-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into_wipe">std.crypto.HmacSha512.finish_into_wipe</a></div>
+
+```blood sig
+pub fn HmacSha512.finish_into_wipe(mut m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA512_LEN
+```
+
+Writes the 64-byte MAC into `out[0..64]` and wipes `m` in place; bytes at `out[64..]` stay intact.
+
+<div class="ref-item" id="std-crypto-HmacSha512-fork"><a class="ref-name" href="#std-crypto-HmacSha512-fork">std.crypto.HmacSha512.fork</a></div>
+
+```blood sig
+pub fn HmacSha512.fork(m: HmacSha512) -> HmacSha512
+```
+
+Explicitly copies a running HMAC-SHA-512 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha512-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha512-is_wiped">std.crypto.HmacSha512.is_wiped</a></div>
+
+```blood sig
+pub fn HmacSha512.is_wiped(m: HmacSha512) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha512-new"><a class="ref-name" href="#std-crypto-HmacSha512-new">std.crypto.HmacSha512.new</a></div>
+
+```blood sig
+pub fn HmacSha512.new(key: [u8]) -> HmacSha512
+```
+
+Starts a streaming HMAC-SHA-512 keyed with `key` (empty keys are zero-padded; keys longer than 128 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha512-update"><a class="ref-name" href="#std-crypto-HmacSha512-update">std.crypto.HmacSha512.update</a></div>
+
+```blood sig
+pub fn HmacSha512.update(mut m: HmacSha512, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-512 state.
+
+<div class="ref-item" id="std-crypto-HmacSha512-wipe"><a class="ref-name" href="#std-crypto-HmacSha512-wipe">std.crypto.HmacSha512.wipe</a></div>
+
+```blood sig
+pub fn HmacSha512.wipe(mut m: HmacSha512)
+```
+
+Overwrites both key-derived SHA-512 states of `m` in place.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Wipe for HmacSha256</code> <code>Wipe for HmacSha384</code> <code>Wipe for HmacSha512</code></p>
+
+
+## std/crypto/md5.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-MD5_LEN"><a class="ref-name" href="#std-crypto-MD5_LEN">std.crypto.MD5_LEN</a></div>
+
+```blood sig
+pub const MD5_LEN: u64
+```
+
+MD5 digest length in bytes (RFC 1321).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-md5"><a class="ref-name" href="#std-crypto-md5">std.crypto.md5</a></div>
+
+```blood sig
+pub fn md5(data: [u8]) -> [u8; 16]
+```
+
+Computes RFC 1321 MD5(`data`) as its 16 little-endian digest bytes, wiping all temporary stack state.
+
+<div class="ref-item" id="std-crypto-md5_into"><a class="ref-name" href="#std-crypto-md5_into">std.crypto.md5_into</a></div>
+
+```blood sig
+pub fn md5_into(data: [u8], mut out: [u8]) requires out.len == MD5_LEN
+```
+
+Computes RFC 1321 MD5(`data`) directly into `out`, wiping all temporary stack state.
+
+
+## std/crypto/redacted.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-Redacted"><a class="ref-name" href="#std-Redacted">std.Redacted</a></div>
+
+```blood sig
+pub struct std.Redacted<T>
+```
+
+Wrapper holding a sensitive `T` whose [`std.Show`](std-core.html#std-Show) output is always `"<REDACTED>"`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Redacted-eq_bytes"><a class="ref-name" href="#std-Redacted-eq_bytes">std.Redacted.eq_bytes</a></div>
+
+```blood sig
+pub fn std.Redacted.eq_bytes<T: std.crypto.SecretBytes>(r: std.Redacted<T>, candidate: [u8]) -> bool
+```
+
+Whether the wrapped bytes equal `candidate` without early exit on content or length mismatch.
+
+<div class="ref-item" id="std-Redacted-eq_str"><a class="ref-name" href="#std-Redacted-eq_str">std.Redacted.eq_str</a></div>
+
+```blood sig
+pub fn std.Redacted.eq_str(r: std.Redacted<str>, candidate: str) -> bool
+```
+
+Whether the wrapped text equals `candidate` without early exit on content or length mismatch.
+
+<div class="ref-item" id="std-Redacted-expose"><a class="ref-name" href="#std-Redacted-expose">std.Redacted.expose</a></div>
+
+```blood sig
+pub fn std.Redacted.expose<T>(r: std.Redacted<T>) -> view T from { r }
+```
+
+Borrows the wrapped value in place without copying or removing the wrapper.
+
+<div class="ref-item" id="std-Redacted-into_inner"><a class="ref-name" href="#std-Redacted-into_inner">std.Redacted.into_inner</a></div>
+
+```blood sig
+pub fn std.Redacted.into_inner<T>(move r: std.Redacted<T>) -> T
+```
+
+Consumes `r` and returns the wrapped value.
+
+<div class="ref-item" id="std-Redacted-new"><a class="ref-name" href="#std-Redacted-new">std.Redacted.new</a></div>
+
+```blood sig
+pub fn std.Redacted.new<T>(move value: T) -> std.Redacted<T>
+```
+
+Wraps `value` in a `std.Redacted<T>` with no heap allocation.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T: ?Discard> std.Show for std.Redacted&lt;T></code></p>
+
+
+## std/crypto/secret.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-crypto-SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes">std.crypto.SecretBytes</a></div>
+
+```blood sig
+pub trait SecretBytes
+```
+
+Borrows secret byte material as a read-only `[u8]` slice without copying.
+
+<div class="ref-item" id="std-crypto-SecretStruct"><a class="ref-name" href="#std-crypto-SecretStruct">std.crypto.SecretStruct</a></div>
+
+```blood sig
+pub trait SecretStruct
+```
+
+Opt-in marker trait for user-defined secret structs that may be borrowed through `Secret.with_secret` and `Secret.with_secret_try`.
+
+<div class="ref-item" id="std-crypto-Wipe"><a class="ref-name" href="#std-crypto-Wipe">std.crypto.Wipe</a></div>
+
+```blood sig
+pub trait Wipe
+```
+
+Overwrites secret storage in place using DSE-proof volatile or opaque-barrier stores that the optimizer cannot eliminate as dead stores.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Secret"><a class="ref-name" href="#std-crypto-Secret">std.crypto.Secret</a></div>
+
+```blood sig
+pub linear struct Secret<T>
+```
+
+Linear wrapper guarding heap-boxed secret material until it is explicitly wiped and consumed.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_keygen"><a class="ref-name" href="#std-crypto-Secret-ed25519_keygen">std.crypto.Secret.ed25519_keygen</a></div>
+
+```blood sig
+pub fn Secret.ed25519_keygen() -> Secret<[u8; 32]> needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Generate a fresh 32-byte Ed25519 seed from OS entropy directly into a heap-boxed `Secret<[u8; 32]>`, wiping the temporary entropy buffer.
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_public"><a class="ref-name" href="#std-crypto-Secret-ed25519_public">std.crypto.Secret.ed25519_public</a></div>
+
+```blood sig
+pub fn Secret.ed25519_public(s: Secret<[u8; 32]>) -> [u8; 32]
+```
+
+Derive the Ed25519 public key from a `Secret<[u8; 32]>` seed without copying the seed out.
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_sign_bytes"><a class="ref-name" href="#std-crypto-Secret-ed25519_sign_bytes">std.crypto.Secret.ed25519_sign_bytes</a></div>
+
+```blood sig
+pub fn Secret.ed25519_sign_bytes(s: Secret<[u8; 32]>, message: [u8]) -> [u8; 64]
+```
+
+Deterministically sign `message` with a `Secret<[u8; 32]>` Ed25519 seed without copying the seed out.
+
+<div class="ref-item" id="std-crypto-Secret-expose_bytes"><a class="ref-name" href="#std-crypto-Secret-expose_bytes">std.crypto.Secret.expose_bytes</a></div>
+
+```blood sig
+pub fn Secret.expose_bytes<T: SecretBytes>(s: Secret<T>) -> [u8] from { s }
+```
+
+Borrow byte-backed secret material as a read-only `[u8]` slice tied to `s`.
+
+<div class="ref-item" id="std-crypto-Secret-from_mut"><a class="ref-name" href="#std-crypto-Secret-from_mut">std.crypto.Secret.from_mut</a></div>
+
+```blood sig
+pub fn Secret.from_mut<T: Wipe>(mut src: T) -> Secret<T>
+```
+
+Move a stack or owned secret into a heap-boxed `Secret<T>`, leaving `src` wiped or empty.
+
+<div class="ref-item" id="std-crypto-Secret-init_with"><a class="ref-name" href="#std-crypto-Secret-init_with">std.crypto.Secret.init_with</a></div>
+
+```blood sig
+pub fn Secret.init_with<T: Wipe>(move initial: T, init: |mut T| -> () from { init }) -> Secret<T>
+```
+
+Allocate the secret's heap slot with `initial` (typically zeros) and populate it directly in place via `init`, so secret bytes never touch the caller's stack frame.
+
+<div class="ref-item" id="std-crypto-Secret-new"><a class="ref-name" href="#std-crypto-Secret-new">std.crypto.Secret.new</a></div>
+
+```blood sig
+pub fn Secret.new<T: Wipe>(move value: T) -> Secret<T>
+```
+
+Wrap `value` in a heap-boxed linear `Secret<T>`.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash13"><a class="ref-name" href="#std-crypto-Secret-sip_hash13">std.crypto.Secret.sip_hash13</a></div>
+
+```blood sig
+pub fn Secret.sip_hash13(s: Secret<SipKey>, data: [u8]) -> u64
+```
+
+Compute SipHash-1-3 directly from a `Secret<SipKey>` without copying the key out.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash13_le"><a class="ref-name" href="#std-crypto-Secret-sip_hash13_le">std.crypto.Secret.sip_hash13_le</a></div>
+
+```blood sig
+pub fn Secret.sip_hash13_le(s: Secret<SipKey>, v: u64, n: u64) -> u64 requires n <= 8
+```
+
+Compute SipHash-1-3 over the low `n` (`0..=8`) little-endian bytes of `v` using `Secret<SipKey>`.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash24"><a class="ref-name" href="#std-crypto-Secret-sip_hash24">std.crypto.Secret.sip_hash24</a></div>
+
+```blood sig
+pub fn Secret.sip_hash24(s: Secret<SipKey>, data: [u8]) -> u64
+```
+
+Compute SipHash-2-4 directly from a `Secret<SipKey>` without copying the key out.
+
+<div class="ref-item" id="std-crypto-Secret-wipe"><a class="ref-name" href="#std-crypto-Secret-wipe">std.crypto.Secret.wipe</a></div>
+
+```blood sig
+pub fn Secret.wipe<T: Wipe>(move s: Secret<T>)
+```
+
+Overwrite the heap-boxed secret payload directly in place, free its slot, and consume the linear `Secret<T>`.
+
+<div class="ref-item" id="std-crypto-Secret-wipe_with"><a class="ref-name" href="#std-crypto-Secret-wipe_with">std.crypto.Secret.wipe_with</a></div>
+
+```blood sig
+pub fn Secret.wipe_with<T: Wipe>(move s: Secret<T>, f: |mut T| -> () from { f })
+```
+
+Run custom cleanup `f` on the heap-boxed secret payload in place, then unconditionally call `Wipe.wipe_in_place` before freeing the slot and consuming the linear `Secret<T>`.
+
+<div class="ref-item" id="std-crypto-Secret-with_bytes"><a class="ref-name" href="#std-crypto-Secret-with_bytes">std.crypto.Secret.with_bytes</a></div>
+
+```blood sig
+pub fn Secret.with_bytes<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f }) -> R
+```
+
+Run `f` with a borrowed `[u8]` slice of `s` without copying or disarming linearity.
+
+<div class="ref-item" id="std-crypto-Secret-with_bytes_try"><a class="ref-name" href="#std-crypto-Secret-with_bytes_try">std.crypto.Secret.with_bytes_try</a></div>
+
+```blood sig
+pub fn Secret.with_bytes_try<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f } fails E) -> R fails E
+```
+
+Fallible variant of `Secret.with_bytes`.
+
+<div class="ref-item" id="std-crypto-Secret-with_secret"><a class="ref-name" href="#std-crypto-Secret-with_secret">std.crypto.Secret.with_secret</a></div>
+
+```blood sig
+pub fn Secret.with_secret<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f }) -> R
+```
+
+Run `f` with a borrowed `view T` of a non-byte secret struct without disarming linearity.
+
+<div class="ref-item" id="std-crypto-Secret-with_secret_try"><a class="ref-name" href="#std-crypto-Secret-with_secret_try">std.crypto.Secret.with_secret_try</a></div>
+
+```blood sig
+pub fn Secret.with_secret_try<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f } fails E) -> R fails E
+```
+
+Fallible variant of `Secret.with_secret`.
+
+<div class="ref-item" id="std-crypto-Secret-zeroize"><a class="ref-name" href="#std-crypto-Secret-zeroize">std.crypto.Secret.zeroize</a></div>
+
+```blood sig
+pub fn Secret.zeroize<T: Wipe>(mut s: Secret<T>)
+```
+
+Overwrite the heap-boxed secret payload in place without consuming the linear wrapper.
+
+<div class="ref-item" id="std-rt-crypto_volatile_zero_vec_u8"><a class="ref-name" href="#std-rt-crypto_volatile_zero_vec_u8">std.rt.crypto_volatile_zero_vec_u8</a></div>
+
+```blood sig
+pub fn crypto_volatile_zero_vec_u8(mut v: Vec<u8>)
+```
+
+Overwrites the entire backing allocation `[0..cap)` of `v` (including spare tail bytes left behind by `pop`, `truncate`, or `clear`) via `std.mem.volatile_zero` with zero reallocation, then truncates `v` to length `0`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>SecretBytes for [u8; 12]</code> <code>SecretBytes for [u8; 16]</code> <code>SecretBytes for [u8; 32]</code> <code>SecretBytes for [u8; 48]</code> <code>SecretBytes for [u8; 64]</code> <code>SecretBytes for std.bytes.Bytes</code> <code>SecretBytes for Vec&lt;u8></code> <code>impl&lt;T: ?Discard> std.Show for Secret&lt;T></code> <code>Wipe for [u8; 12]</code> <code>Wipe for [u8; 16]</code> <code>Wipe for [u8; 32]</code> <code>Wipe for [u8; 48]</code> <code>Wipe for [u8; 64]</code> <code>Wipe for std.bytes.Bytes</code> <code>Wipe for Vec&lt;u8></code></p>
+
+
+## std/crypto/sha1.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Sha1"><a class="ref-name" href="#std-crypto-Sha1">std.crypto.Sha1</a></div>
+
+```blood sig
+pub struct Sha1
+```
+
+A running FIPS 180-4 SHA-1 digest keeping native 32-bit chaining words and a 64-byte partial block.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-sha1"><a class="ref-name" href="#std-crypto-sha1">std.crypto.sha1</a></div>
+
+```blood sig
+pub fn sha1(data: [u8]) -> [u8; 20] requires data.len < (1u64 << 61)
+```
+
+SHA-1 of `data` as its 20 big-endian digest bytes.
+
+<div class="ref-item" id="std-crypto-sha1_into"><a class="ref-name" href="#std-crypto-sha1_into">std.crypto.sha1_into</a></div>
+
+```blood sig
+pub fn sha1_into(data: [u8], mut out: [u8]) requires out.len == 20
+```
+
+Computes SHA-1(`data`) directly into `out` in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-Sha1-finish"><a class="ref-name" href="#std-crypto-Sha1-finish">std.crypto.Sha1.finish</a></div>
+
+```blood sig
+pub fn Sha1.finish(mut h: Sha1) -> [u8; 20] requires !h.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 20-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha1-finish_into"><a class="ref-name" href="#std-crypto-Sha1-finish_into">std.crypto.Sha1.finish_into</a></div>
+
+```blood sig
+pub fn Sha1.finish_into(h: Sha1, mut out: [u8]) requires !h.wiped && out.len == 20
+```
+
+Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha1-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha1-finish_into_wipe">std.crypto.Sha1.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha1.finish_into_wipe(mut h: Sha1, mut out: [u8]) requires !h.wiped && out.len >= 20
+```
+
+Pads `h` in place (FIPS 180-4 §5.1.1), writes the 20-byte big-endian digest into `out`, and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha1-is_wiped"><a class="ref-name" href="#std-crypto-Sha1-is_wiped">std.crypto.Sha1.is_wiped</a></div>
+
+```blood sig
+pub fn Sha1.is_wiped(h: Sha1) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha1.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha1-new"><a class="ref-name" href="#std-crypto-Sha1-new">std.crypto.Sha1.new</a></div>
+
+```blood sig
+pub fn Sha1.new() -> Sha1
+```
+
+Starts an empty SHA-1 digest.
+
+<div class="ref-item" id="std-crypto-Sha1-reset"><a class="ref-name" href="#std-crypto-Sha1-reset">std.crypto.Sha1.reset</a></div>
+
+```blood sig
+pub fn Sha1.reset(mut h: Sha1)
+```
+
+Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha1-update"><a class="ref-name" href="#std-crypto-Sha1-update">std.crypto.Sha1.update</a></div>
+
+```blood sig
+pub fn Sha1.update(mut h: Sha1, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length, compressing full 64-byte blocks directly (using the 2-block SIMD schedule whenever 128 or more aligned bytes remain) and wiping any temporary message schedule.
+
+<div class="ref-item" id="std-crypto-Sha1-wipe"><a class="ref-name" href="#std-crypto-Sha1-wipe">std.crypto.Sha1.wipe</a></div>
+
+```blood sig
+pub fn Sha1.wipe(mut h: Sha1)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks `h` wiped.
+
+
+## std/crypto/sha256.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Sha256"><a class="ref-name" href="#std-crypto-Sha256">std.crypto.Sha256</a></div>
+
+```blood sig
+pub struct Sha256
+```
+
+A running FIPS 180-4 SHA-256 digest keeping native 32-bit chaining words so `sha256_blocks` compresses directly in place.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-sha256"><a class="ref-name" href="#std-crypto-sha256">std.crypto.sha256</a></div>
+
+```blood sig
+pub fn sha256(data: [u8]) -> [u8; 32]
+```
+
+Computes SHA-256(`data`) in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-sha256_into"><a class="ref-name" href="#std-crypto-sha256_into">std.crypto.sha256_into</a></div>
+
+```blood sig
+pub fn sha256_into(data: [u8], mut out: [u8]) requires out.len == 32
+```
+
+Computes SHA-256(`data`) directly into `out` in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-Sha256-finish"><a class="ref-name" href="#std-crypto-Sha256-finish">std.crypto.Sha256.finish</a></div>
+
+```blood sig
+pub fn Sha256.finish(mut h: Sha256) -> [u8; 32] requires !h.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha256-finish_into"><a class="ref-name" href="#std-crypto-Sha256-finish_into">std.crypto.Sha256.finish_into</a></div>
+
+```blood sig
+pub fn Sha256.finish_into(h: Sha256, mut out: [u8]) requires !h.wiped && out.len == 32
+```
+
+Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha256-finish_into_wipe">std.crypto.Sha256.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha256.finish_into_wipe(mut h: Sha256, mut out: [u8]) requires !h.wiped && out.len >= 32
+```
+
+Pads `h` in place (FIPS 180-4 §5.1.1), writes the 32-byte big-endian digest into `out`, and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha256-is_wiped"><a class="ref-name" href="#std-crypto-Sha256-is_wiped">std.crypto.Sha256.is_wiped</a></div>
+
+```blood sig
+pub fn Sha256.is_wiped(h: Sha256) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha256.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha256-new"><a class="ref-name" href="#std-crypto-Sha256-new">std.crypto.Sha256.new</a></div>
+
+```blood sig
+pub fn Sha256.new() -> Sha256
+```
+
+Starts an empty SHA-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha256-reset"><a class="ref-name" href="#std-crypto-Sha256-reset">std.crypto.Sha256.reset</a></div>
+
+```blood sig
+pub fn Sha256.reset(mut h: Sha256)
+```
+
+Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha256-update"><a class="ref-name" href="#std-crypto-Sha256-update">std.crypto.Sha256.update</a></div>
+
+```blood sig
+pub fn Sha256.update(mut h: Sha256, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length, routing full 64-byte blocks directly to `sha256_blocks`.
+
+<div class="ref-item" id="std-crypto-Sha256-wipe"><a class="ref-name" href="#std-crypto-Sha256-wipe">std.crypto.Sha256.wipe</a></div>
+
+```blood sig
+pub fn Sha256.wipe(mut h: Sha256)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks `h` wiped.
+
+
+## std/crypto/sha3.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Keccak256"><a class="ref-name" href="#std-crypto-Keccak256">std.crypto.Keccak256</a></div>
+
+```blood sig
+pub struct Keccak256
+```
+
+A running legacy (pre-FIPS 202) Keccak-256 digest (`32`-byte output, `136`-byte rate, `0x01` `pad10*1` padding without the FIPS 202 `01` SHA-3 domain suffix).
+
+<div class="ref-item" id="std-crypto-Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224">std.crypto.Sha3_224</a></div>
+
+```blood sig
+pub struct Sha3_224
+```
+
+A running FIPS 202 SHA3-224 digest (`28`-byte output, `144`-byte rate).
+
+<div class="ref-item" id="std-crypto-Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256">std.crypto.Sha3_256</a></div>
+
+```blood sig
+pub struct Sha3_256
+```
+
+A running FIPS 202 SHA3-256 digest (`32`-byte output, `136`-byte rate).
+
+<div class="ref-item" id="std-crypto-Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384">std.crypto.Sha3_384</a></div>
+
+```blood sig
+pub struct Sha3_384
+```
+
+A running FIPS 202 SHA3-384 digest (`48`-byte output, `104`-byte rate).
+
+<div class="ref-item" id="std-crypto-Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512">std.crypto.Sha3_512</a></div>
+
+```blood sig
+pub struct Sha3_512
+```
+
+A running FIPS 202 SHA3-512 digest (`64`-byte output, `72`-byte rate).
+
+<div class="ref-item" id="std-crypto-Shake128"><a class="ref-name" href="#std-crypto-Shake128">std.crypto.Shake128</a></div>
+
+```blood sig
+pub struct Shake128
+```
+
+A running FIPS 202 SHAKE128 extendable-output function (`168`-byte rate, arbitrary output length).
+
+<div class="ref-item" id="std-crypto-Shake256"><a class="ref-name" href="#std-crypto-Shake256">std.crypto.Shake256</a></div>
+
+```blood sig
+pub struct Shake256
+```
+
+A running FIPS 202 SHAKE256 extendable-output function (`136`-byte rate, arbitrary output length).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-KECCAK256_LEN"><a class="ref-name" href="#std-crypto-KECCAK256_LEN">std.crypto.KECCAK256_LEN</a></div>
+
+```blood sig
+pub const KECCAK256_LEN: u64
+```
+
+Legacy Keccak-256 digest length in bytes (pre-FIPS 202 `Keccak[512]`).
+
+<div class="ref-item" id="std-crypto-KECCAK256_RATE"><a class="ref-name" href="#std-crypto-KECCAK256_RATE">std.crypto.KECCAK256_RATE</a></div>
+
+```blood sig
+pub const KECCAK256_RATE: u64
+```
+
+Legacy Keccak-256 sponge rate in bytes (`1088` bits, pre-FIPS 202 `Keccak[512]`).
+
+<div class="ref-item" id="std-crypto-SHA3_224_LEN"><a class="ref-name" href="#std-crypto-SHA3_224_LEN">std.crypto.SHA3_224_LEN</a></div>
+
+```blood sig
+pub const SHA3_224_LEN: u64
+```
+
+SHA3-224 digest length in bytes (FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_224_RATE"><a class="ref-name" href="#std-crypto-SHA3_224_RATE">std.crypto.SHA3_224_RATE</a></div>
+
+```blood sig
+pub const SHA3_224_RATE: u64
+```
+
+SHA3-224 sponge rate in bytes (`1152` bits, FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_256_LEN"><a class="ref-name" href="#std-crypto-SHA3_256_LEN">std.crypto.SHA3_256_LEN</a></div>
+
+```blood sig
+pub const SHA3_256_LEN: u64
+```
+
+SHA3-256 digest length in bytes (FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_256_RATE"><a class="ref-name" href="#std-crypto-SHA3_256_RATE">std.crypto.SHA3_256_RATE</a></div>
+
+```blood sig
+pub const SHA3_256_RATE: u64
+```
+
+SHA3-256 sponge rate in bytes (`1088` bits, FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_384_LEN"><a class="ref-name" href="#std-crypto-SHA3_384_LEN">std.crypto.SHA3_384_LEN</a></div>
+
+```blood sig
+pub const SHA3_384_LEN: u64
+```
+
+SHA3-384 digest length in bytes (FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_384_RATE"><a class="ref-name" href="#std-crypto-SHA3_384_RATE">std.crypto.SHA3_384_RATE</a></div>
+
+```blood sig
+pub const SHA3_384_RATE: u64
+```
+
+SHA3-384 sponge rate in bytes (`832` bits, FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_512_LEN"><a class="ref-name" href="#std-crypto-SHA3_512_LEN">std.crypto.SHA3_512_LEN</a></div>
+
+```blood sig
+pub const SHA3_512_LEN: u64
+```
+
+SHA3-512 digest length in bytes (FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHA3_512_RATE"><a class="ref-name" href="#std-crypto-SHA3_512_RATE">std.crypto.SHA3_512_RATE</a></div>
+
+```blood sig
+pub const SHA3_512_RATE: u64
+```
+
+SHA3-512 sponge rate in bytes (`576` bits, FIPS 202 §6.1).
+
+<div class="ref-item" id="std-crypto-SHAKE128_RATE"><a class="ref-name" href="#std-crypto-SHAKE128_RATE">std.crypto.SHAKE128_RATE</a></div>
+
+```blood sig
+pub const SHAKE128_RATE: u64
+```
+
+SHAKE128 sponge rate in bytes (`1344` bits, FIPS 202 §6.2).
+
+<div class="ref-item" id="std-crypto-SHAKE256_RATE"><a class="ref-name" href="#std-crypto-SHAKE256_RATE">std.crypto.SHAKE256_RATE</a></div>
+
+```blood sig
+pub const SHAKE256_RATE: u64
+```
+
+SHAKE256 sponge rate in bytes (`1088` bits, FIPS 202 §6.2).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-keccak256"><a class="ref-name" href="#std-crypto-keccak256">std.crypto.keccak256</a></div>
+
+```blood sig
+pub fn keccak256(data: [u8]) -> [u8; 32]
+```
+
+Computes legacy Keccak-256(`data`) in one call with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-keccak256_into"><a class="ref-name" href="#std-crypto-keccak256_into">std.crypto.keccak256_into</a></div>
+
+```blood sig
+pub fn keccak256_into(data: [u8], mut out: [u8]) requires out.len == KECCAK256_LEN
+```
+
+Computes legacy Keccak-256(`data`) directly into `out` with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-Keccak256-finish"><a class="ref-name" href="#std-crypto-Keccak256-finish">std.crypto.Keccak256.finish</a></div>
+
+```blood sig
+pub fn Keccak256.finish(mut h: Keccak256) -> [u8; 32] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte legacy Keccak-256 digest.
+
+<div class="ref-item" id="std-crypto-Keccak256-finish_into"><a class="ref-name" href="#std-crypto-Keccak256-finish_into">std.crypto.Keccak256.finish_into</a></div>
+
+```blood sig
+pub fn Keccak256.finish_into(h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len == KECCAK256_LEN
+```
+
+Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Keccak256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Keccak256-finish_into_wipe">std.crypto.Keccak256.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Keccak256.finish_into_wipe(mut h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len >= KECCAK256_LEN
+```
+
+Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Keccak256-fork"><a class="ref-name" href="#std-crypto-Keccak256-fork">std.crypto.Keccak256.fork</a></div>
+
+```blood sig
+pub fn Keccak256.fork(h: Keccak256) -> Keccak256 requires !h.inner.wiped
+```
+
+Explicitly copies a running legacy Keccak-256 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Keccak256-is_wiped"><a class="ref-name" href="#std-crypto-Keccak256-is_wiped">std.crypto.Keccak256.is_wiped</a></div>
+
+```blood sig
+pub fn Keccak256.is_wiped(h: Keccak256) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Keccak256-new"><a class="ref-name" href="#std-crypto-Keccak256-new">std.crypto.Keccak256.new</a></div>
+
+```blood sig
+pub fn Keccak256.new() -> Keccak256
+```
+
+Starts an empty legacy Keccak-256 digest.
+
+<div class="ref-item" id="std-crypto-Keccak256-update"><a class="ref-name" href="#std-crypto-Keccak256-update">std.crypto.Keccak256.update</a></div>
+
+```blood sig
+pub fn Keccak256.update(mut h: Keccak256, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Keccak256-wipe"><a class="ref-name" href="#std-crypto-Keccak256-wipe">std.crypto.Keccak256.wipe</a></div>
+
+```blood sig
+pub fn Keccak256.wipe(mut h: Keccak256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-sha3_224"><a class="ref-name" href="#std-crypto-sha3_224">std.crypto.sha3_224</a></div>
+
+```blood sig
+pub fn sha3_224(data: [u8]) -> [u8; 28]
+```
+
+Computes SHA3-224(`data`) in one call with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-sha3_224_into"><a class="ref-name" href="#std-crypto-sha3_224_into">std.crypto.sha3_224_into</a></div>
+
+```blood sig
+pub fn sha3_224_into(data: [u8], mut out: [u8]) requires out.len == SHA3_224_LEN
+```
+
+Computes SHA3-224(`data`) directly into `out` with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish"><a class="ref-name" href="#std-crypto-Sha3_224-finish">std.crypto.Sha3_224.finish</a></div>
+
+```blood sig
+pub fn Sha3_224.finish(mut h: Sha3_224) -> [u8; 28] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 28-byte SHA3-224 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish_into"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into">std.crypto.Sha3_224.finish_into</a></div>
+
+```blood sig
+pub fn Sha3_224.finish_into(h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_224_LEN
+```
+
+Writes the 28-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into_wipe">std.crypto.Sha3_224.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha3_224.finish_into_wipe(mut h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_224_LEN
+```
+
+Finalizes `h` in place, writes 28 bytes into `out[0..28]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_224-fork"><a class="ref-name" href="#std-crypto-Sha3_224-fork">std.crypto.Sha3_224.fork</a></div>
+
+```blood sig
+pub fn Sha3_224.fork(h: Sha3_224) -> Sha3_224 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-224 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_224-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_224-is_wiped">std.crypto.Sha3_224.is_wiped</a></div>
+
+```blood sig
+pub fn Sha3_224.is_wiped(h: Sha3_224) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_224-new"><a class="ref-name" href="#std-crypto-Sha3_224-new">std.crypto.Sha3_224.new</a></div>
+
+```blood sig
+pub fn Sha3_224.new() -> Sha3_224
+```
+
+Starts an empty SHA3-224 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_224-update"><a class="ref-name" href="#std-crypto-Sha3_224-update">std.crypto.Sha3_224.update</a></div>
+
+```blood sig
+pub fn Sha3_224.update(mut h: Sha3_224, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_224-wipe"><a class="ref-name" href="#std-crypto-Sha3_224-wipe">std.crypto.Sha3_224.wipe</a></div>
+
+```blood sig
+pub fn Sha3_224.wipe(mut h: Sha3_224)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-sha3_256"><a class="ref-name" href="#std-crypto-sha3_256">std.crypto.sha3_256</a></div>
+
+```blood sig
+pub fn sha3_256(data: [u8]) -> [u8; 32]
+```
+
+Computes SHA3-256(`data`) in one call with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-sha3_256_into"><a class="ref-name" href="#std-crypto-sha3_256_into">std.crypto.sha3_256_into</a></div>
+
+```blood sig
+pub fn sha3_256_into(data: [u8], mut out: [u8]) requires out.len == SHA3_256_LEN
+```
+
+Computes SHA3-256(`data`) directly into `out` with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish"><a class="ref-name" href="#std-crypto-Sha3_256-finish">std.crypto.Sha3_256.finish</a></div>
+
+```blood sig
+pub fn Sha3_256.finish(mut h: Sha3_256) -> [u8; 32] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte SHA3-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish_into"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into">std.crypto.Sha3_256.finish_into</a></div>
+
+```blood sig
+pub fn Sha3_256.finish_into(h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_256_LEN
+```
+
+Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into_wipe">std.crypto.Sha3_256.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha3_256.finish_into_wipe(mut h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_256_LEN
+```
+
+Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_256-fork"><a class="ref-name" href="#std-crypto-Sha3_256-fork">std.crypto.Sha3_256.fork</a></div>
+
+```blood sig
+pub fn Sha3_256.fork(h: Sha3_256) -> Sha3_256 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-256 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_256-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_256-is_wiped">std.crypto.Sha3_256.is_wiped</a></div>
+
+```blood sig
+pub fn Sha3_256.is_wiped(h: Sha3_256) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_256-new"><a class="ref-name" href="#std-crypto-Sha3_256-new">std.crypto.Sha3_256.new</a></div>
+
+```blood sig
+pub fn Sha3_256.new() -> Sha3_256
+```
+
+Starts an empty SHA3-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_256-update"><a class="ref-name" href="#std-crypto-Sha3_256-update">std.crypto.Sha3_256.update</a></div>
+
+```blood sig
+pub fn Sha3_256.update(mut h: Sha3_256, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_256-wipe"><a class="ref-name" href="#std-crypto-Sha3_256-wipe">std.crypto.Sha3_256.wipe</a></div>
+
+```blood sig
+pub fn Sha3_256.wipe(mut h: Sha3_256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-sha3_384"><a class="ref-name" href="#std-crypto-sha3_384">std.crypto.sha3_384</a></div>
+
+```blood sig
+pub fn sha3_384(data: [u8]) -> [u8; 48]
+```
+
+Computes SHA3-384(`data`) in one call with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-sha3_384_into"><a class="ref-name" href="#std-crypto-sha3_384_into">std.crypto.sha3_384_into</a></div>
+
+```blood sig
+pub fn sha3_384_into(data: [u8], mut out: [u8]) requires out.len == SHA3_384_LEN
+```
+
+Computes SHA3-384(`data`) directly into `out` with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish"><a class="ref-name" href="#std-crypto-Sha3_384-finish">std.crypto.Sha3_384.finish</a></div>
+
+```blood sig
+pub fn Sha3_384.finish(mut h: Sha3_384) -> [u8; 48] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 48-byte SHA3-384 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish_into"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into">std.crypto.Sha3_384.finish_into</a></div>
+
+```blood sig
+pub fn Sha3_384.finish_into(h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_384_LEN
+```
+
+Writes the 48-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into_wipe">std.crypto.Sha3_384.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha3_384.finish_into_wipe(mut h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_384_LEN
+```
+
+Finalizes `h` in place, writes 48 bytes into `out[0..48]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_384-fork"><a class="ref-name" href="#std-crypto-Sha3_384-fork">std.crypto.Sha3_384.fork</a></div>
+
+```blood sig
+pub fn Sha3_384.fork(h: Sha3_384) -> Sha3_384 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-384 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_384-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_384-is_wiped">std.crypto.Sha3_384.is_wiped</a></div>
+
+```blood sig
+pub fn Sha3_384.is_wiped(h: Sha3_384) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_384-new"><a class="ref-name" href="#std-crypto-Sha3_384-new">std.crypto.Sha3_384.new</a></div>
+
+```blood sig
+pub fn Sha3_384.new() -> Sha3_384
+```
+
+Starts an empty SHA3-384 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_384-update"><a class="ref-name" href="#std-crypto-Sha3_384-update">std.crypto.Sha3_384.update</a></div>
+
+```blood sig
+pub fn Sha3_384.update(mut h: Sha3_384, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_384-wipe"><a class="ref-name" href="#std-crypto-Sha3_384-wipe">std.crypto.Sha3_384.wipe</a></div>
+
+```blood sig
+pub fn Sha3_384.wipe(mut h: Sha3_384)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-sha3_512"><a class="ref-name" href="#std-crypto-sha3_512">std.crypto.sha3_512</a></div>
+
+```blood sig
+pub fn sha3_512(data: [u8]) -> [u8; 64]
+```
+
+Computes SHA3-512(`data`) in one call with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-sha3_512_into"><a class="ref-name" href="#std-crypto-sha3_512_into">std.crypto.sha3_512_into</a></div>
+
+```blood sig
+pub fn sha3_512_into(data: [u8], mut out: [u8]) requires out.len == SHA3_512_LEN
+```
+
+Computes SHA3-512(`data`) directly into `out` with zero heap allocations, wiping temporary state.
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish"><a class="ref-name" href="#std-crypto-Sha3_512-finish">std.crypto.Sha3_512.finish</a></div>
+
+```blood sig
+pub fn Sha3_512.finish(mut h: Sha3_512) -> [u8; 64] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 64-byte SHA3-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish_into"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into">std.crypto.Sha3_512.finish_into</a></div>
+
+```blood sig
+pub fn Sha3_512.finish_into(h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_512_LEN
+```
+
+Writes the 64-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into_wipe">std.crypto.Sha3_512.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha3_512.finish_into_wipe(mut h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_512_LEN
+```
+
+Finalizes `h` in place, writes 64 bytes into `out[0..64]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_512-fork"><a class="ref-name" href="#std-crypto-Sha3_512-fork">std.crypto.Sha3_512.fork</a></div>
+
+```blood sig
+pub fn Sha3_512.fork(h: Sha3_512) -> Sha3_512 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-512 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_512-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_512-is_wiped">std.crypto.Sha3_512.is_wiped</a></div>
+
+```blood sig
+pub fn Sha3_512.is_wiped(h: Sha3_512) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_512-new"><a class="ref-name" href="#std-crypto-Sha3_512-new">std.crypto.Sha3_512.new</a></div>
+
+```blood sig
+pub fn Sha3_512.new() -> Sha3_512
+```
+
+Starts an empty SHA3-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_512-update"><a class="ref-name" href="#std-crypto-Sha3_512-update">std.crypto.Sha3_512.update</a></div>
+
+```blood sig
+pub fn Sha3_512.update(mut h: Sha3_512, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_512-wipe"><a class="ref-name" href="#std-crypto-Sha3_512-wipe">std.crypto.Sha3_512.wipe</a></div>
+
+```blood sig
+pub fn Sha3_512.wipe(mut h: Sha3_512)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-shake128"><a class="ref-name" href="#std-crypto-shake128">std.crypto.shake128</a></div>
+
+```blood sig
+pub fn shake128(data: [u8], out_len: u64) -> Vec<u8>
+```
+
+Computes `out_len` bytes of SHAKE128(`data`) as an owned `Vec<u8>` (zero allocations when `out_len == 0`), wiping temporary state before returning.
+
+<div class="ref-item" id="std-crypto-shake128_into"><a class="ref-name" href="#std-crypto-shake128_into">std.crypto.shake128_into</a></div>
+
+```blood sig
+pub fn shake128_into(data: [u8], mut out: [u8])
+```
+
+Computes `out.len()` bytes of SHAKE128(`data`) directly into `out` with zero heap allocations, wiping temporary state before returning.
+
+<div class="ref-item" id="std-crypto-Shake128-finish_into"><a class="ref-name" href="#std-crypto-Shake128-finish_into">std.crypto.Shake128.finish_into</a></div>
+
+```blood sig
+pub fn Shake128.finish_into(h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
+
+<div class="ref-item" id="std-crypto-Shake128-finish_into_wipe"><a class="ref-name" href="#std-crypto-Shake128-finish_into_wipe">std.crypto.Shake128.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Shake128.finish_into_wipe(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Shake128-fork"><a class="ref-name" href="#std-crypto-Shake128-fork">std.crypto.Shake128.fork</a></div>
+
+```blood sig
+pub fn Shake128.fork(h: Shake128) -> Shake128 requires !h.inner.wiped
+```
+
+Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
+
+<div class="ref-item" id="std-crypto-Shake128-is_squeezing"><a class="ref-name" href="#std-crypto-Shake128-is_squeezing">std.crypto.Shake128.is_squeezing</a></div>
+
+```blood sig
+pub fn Shake128.is_squeezing(h: Shake128) -> bool
+```
+
+Whether `h` has transitioned from absorbing to squeezing.
+
+<div class="ref-item" id="std-crypto-Shake128-is_wiped"><a class="ref-name" href="#std-crypto-Shake128-is_wiped">std.crypto.Shake128.is_wiped</a></div>
+
+```blood sig
+pub fn Shake128.is_wiped(h: Shake128) -> bool
+```
+
+Whether `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Shake128-new"><a class="ref-name" href="#std-crypto-Shake128-new">std.crypto.Shake128.new</a></div>
+
+```blood sig
+pub fn Shake128.new() -> Shake128
+```
+
+Starts an empty SHAKE128 sponge in the absorbing phase.
+
+<div class="ref-item" id="std-crypto-Shake128-squeeze"><a class="ref-name" href="#std-crypto-Shake128-squeeze">std.crypto.Shake128.squeeze</a></div>
+
+```blood sig
+pub fn Shake128.squeeze(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes of SHAKE128 output into `out`, transitioning from absorbing to squeezing on the first call (even when `out` is empty).
+
+<div class="ref-item" id="std-crypto-Shake128-update"><a class="ref-name" href="#std-crypto-Shake128-update">std.crypto.Shake128.update</a></div>
+
+```blood sig
+pub fn Shake128.update(mut h: Shake128, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
+```
+
+Absorbs `data` into `h`.
+
+<div class="ref-item" id="std-crypto-Shake128-wipe"><a class="ref-name" href="#std-crypto-Shake128-wipe">std.crypto.Shake128.wipe</a></div>
+
+```blood sig
+pub fn Shake128.wipe(mut h: Shake128)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-shake256"><a class="ref-name" href="#std-crypto-shake256">std.crypto.shake256</a></div>
+
+```blood sig
+pub fn shake256(data: [u8], out_len: u64) -> Vec<u8>
+```
+
+Computes `out_len` bytes of SHAKE256(`data`) as an owned `Vec<u8>` (zero allocations when `out_len == 0`), wiping temporary state before returning.
+
+<div class="ref-item" id="std-crypto-shake256_into"><a class="ref-name" href="#std-crypto-shake256_into">std.crypto.shake256_into</a></div>
+
+```blood sig
+pub fn shake256_into(data: [u8], mut out: [u8])
+```
+
+Computes `out.len()` bytes of SHAKE256(`data`) directly into `out` with zero heap allocations, wiping temporary state before returning.
+
+<div class="ref-item" id="std-crypto-Shake256-finish_into"><a class="ref-name" href="#std-crypto-Shake256-finish_into">std.crypto.Shake256.finish_into</a></div>
+
+```blood sig
+pub fn Shake256.finish_into(h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
+
+<div class="ref-item" id="std-crypto-Shake256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Shake256-finish_into_wipe">std.crypto.Shake256.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Shake256.finish_into_wipe(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Shake256-fork"><a class="ref-name" href="#std-crypto-Shake256-fork">std.crypto.Shake256.fork</a></div>
+
+```blood sig
+pub fn Shake256.fork(h: Shake256) -> Shake256 requires !h.inner.wiped
+```
+
+Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
+
+<div class="ref-item" id="std-crypto-Shake256-is_squeezing"><a class="ref-name" href="#std-crypto-Shake256-is_squeezing">std.crypto.Shake256.is_squeezing</a></div>
+
+```blood sig
+pub fn Shake256.is_squeezing(h: Shake256) -> bool
+```
+
+Whether `h` has transitioned from absorbing to squeezing.
+
+<div class="ref-item" id="std-crypto-Shake256-is_wiped"><a class="ref-name" href="#std-crypto-Shake256-is_wiped">std.crypto.Shake256.is_wiped</a></div>
+
+```blood sig
+pub fn Shake256.is_wiped(h: Shake256) -> bool
+```
+
+Whether `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Shake256-new"><a class="ref-name" href="#std-crypto-Shake256-new">std.crypto.Shake256.new</a></div>
+
+```blood sig
+pub fn Shake256.new() -> Shake256
+```
+
+Starts an empty SHAKE256 sponge in the absorbing phase.
+
+<div class="ref-item" id="std-crypto-Shake256-squeeze"><a class="ref-name" href="#std-crypto-Shake256-squeeze">std.crypto.Shake256.squeeze</a></div>
+
+```blood sig
+pub fn Shake256.squeeze(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes of SHAKE256 output into `out`, transitioning from absorbing to squeezing on the first call (even when `out` is empty).
+
+<div class="ref-item" id="std-crypto-Shake256-update"><a class="ref-name" href="#std-crypto-Shake256-update">std.crypto.Shake256.update</a></div>
+
+```blood sig
+pub fn Shake256.update(mut h: Shake256, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
+```
+
+Absorbs `data` into `h`.
+
+<div class="ref-item" id="std-crypto-Shake256-wipe"><a class="ref-name" href="#std-crypto-Shake256-wipe">std.crypto.Shake256.wipe</a></div>
+
+```blood sig
+pub fn Shake256.wipe(mut h: Shake256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Wipe for Keccak256</code> <code>Wipe for Sha3_224</code> <code>Wipe for Sha3_256</code> <code>Wipe for Sha3_384</code> <code>Wipe for Sha3_512</code> <code>Wipe for Shake128</code> <code>Wipe for Shake256</code></p>
+
+
+## std/crypto/sha512.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-Sha384"><a class="ref-name" href="#std-crypto-Sha384">std.crypto.Sha384</a></div>
+
+```blood sig
+pub struct Sha384
+```
+
+A running FIPS 180-4 SHA-384 digest (48-byte output), distinct from `Sha512` so SHA-384 and SHA-512 IVs and output widths cannot be cross-called.
+
+<div class="ref-item" id="std-crypto-Sha512"><a class="ref-name" href="#std-crypto-Sha512">std.crypto.Sha512</a></div>
+
+```blood sig
+pub struct Sha512
+```
+
+A running FIPS 180-4 SHA-512 digest (64-byte output).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-sha384"><a class="ref-name" href="#std-crypto-sha384">std.crypto.sha384</a></div>
+
+```blood sig
+pub fn sha384(data: [u8]) -> [u8; 48]
+```
+
+Computes SHA-384(`data`) in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-sha384_into"><a class="ref-name" href="#std-crypto-sha384_into">std.crypto.sha384_into</a></div>
+
+```blood sig
+pub fn sha384_into(data: [u8], mut out: [u8]) requires out.len == 48
+```
+
+Computes SHA-384(`data`) directly into `out` in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-Sha384-finish"><a class="ref-name" href="#std-crypto-Sha384-finish">std.crypto.Sha384.finish</a></div>
+
+```blood sig
+pub fn Sha384.finish(mut h: Sha384) -> [u8; 48] requires !h.inner.wiped
+```
+
+Finishes a SHA-384 state in place, wipes `h`, and returns the 48-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha384-finish_into"><a class="ref-name" href="#std-crypto-Sha384-finish_into">std.crypto.Sha384.finish_into</a></div>
+
+```blood sig
+pub fn Sha384.finish_into(h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len == 48
+```
+
+Writes the SHA-384 digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha384-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha384-finish_into_wipe">std.crypto.Sha384.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha384.finish_into_wipe(mut h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len >= 48
+```
+
+Finishes a SHA-384 state in place into `out` and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha384-is_wiped"><a class="ref-name" href="#std-crypto-Sha384-is_wiped">std.crypto.Sha384.is_wiped</a></div>
+
+```blood sig
+pub fn Sha384.is_wiped(h: Sha384) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha384.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha384-new"><a class="ref-name" href="#std-crypto-Sha384-new">std.crypto.Sha384.new</a></div>
+
+```blood sig
+pub fn Sha384.new() -> Sha384
+```
+
+Starts an empty SHA-384 digest (SHA-512 compression with FIPS 180-4 §5.3.4 IV).
+
+<div class="ref-item" id="std-crypto-Sha384-reset"><a class="ref-name" href="#std-crypto-Sha384-reset">std.crypto.Sha384.reset</a></div>
+
+```blood sig
+pub fn Sha384.reset(mut h: Sha384)
+```
+
+Restarts `h` from the FIPS 180-4 SHA-384 initial hash value after wiping its old state, so a digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha384-update"><a class="ref-name" href="#std-crypto-Sha384-update">std.crypto.Sha384.update</a></div>
+
+```blood sig
+pub fn Sha384.update(mut h: Sha384, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length in 128-byte blocks.
+
+<div class="ref-item" id="std-crypto-Sha384-wipe"><a class="ref-name" href="#std-crypto-Sha384-wipe">std.crypto.Sha384.wipe</a></div>
+
+```blood sig
+pub fn Sha384.wipe(mut h: Sha384)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks `h` wiped.
+
+<div class="ref-item" id="std-crypto-sha512"><a class="ref-name" href="#std-crypto-sha512">std.crypto.sha512</a></div>
+
+```blood sig
+pub fn sha512(data: [u8]) -> [u8; 64]
+```
+
+Computes SHA-512(`data`) in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-sha512_into"><a class="ref-name" href="#std-crypto-sha512_into">std.crypto.sha512_into</a></div>
+
+```blood sig
+pub fn sha512_into(data: [u8], mut out: [u8]) requires out.len == 64
+```
+
+Computes SHA-512(`data`) directly into `out` in one call, wiping temporary stack state.
+
+<div class="ref-item" id="std-crypto-Sha512-finish"><a class="ref-name" href="#std-crypto-Sha512-finish">std.crypto.Sha512.finish</a></div>
+
+```blood sig
+pub fn Sha512.finish(mut h: Sha512) -> [u8; 64] requires !h.wiped
+```
+
+Finishes a SHA-512 state in place, wipes `h`, and returns the 64-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha512-finish_into"><a class="ref-name" href="#std-crypto-Sha512-finish_into">std.crypto.Sha512.finish_into</a></div>
+
+```blood sig
+pub fn Sha512.finish_into(h: Sha512, mut out: [u8]) requires !h.wiped && out.len == 64
+```
+
+Writes the SHA-512 digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha512-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha512-finish_into_wipe">std.crypto.Sha512.finish_into_wipe</a></div>
+
+```blood sig
+pub fn Sha512.finish_into_wipe(mut h: Sha512, mut out: [u8]) requires !h.wiped && out.len >= 64
+```
+
+Finishes a SHA-512 state in place into `out` and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha512-is_wiped"><a class="ref-name" href="#std-crypto-Sha512-is_wiped">std.crypto.Sha512.is_wiped</a></div>
+
+```blood sig
+pub fn Sha512.is_wiped(h: Sha512) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha512.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha512-new"><a class="ref-name" href="#std-crypto-Sha512-new">std.crypto.Sha512.new</a></div>
+
+```blood sig
+pub fn Sha512.new() -> Sha512
+```
+
+Starts an empty SHA-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha512-reset"><a class="ref-name" href="#std-crypto-Sha512-reset">std.crypto.Sha512.reset</a></div>
+
+```blood sig
+pub fn Sha512.reset(mut h: Sha512)
+```
+
+Restarts `h` from the FIPS 180-4 SHA-512 initial hash value after wiping its old state, so a digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha512-update"><a class="ref-name" href="#std-crypto-Sha512-update">std.crypto.Sha512.update</a></div>
+
+```blood sig
+pub fn Sha512.update(mut h: Sha512, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length in 128-byte blocks.
+
+<div class="ref-item" id="std-crypto-Sha512-wipe"><a class="ref-name" href="#std-crypto-Sha512-wipe">std.crypto.Sha512.wipe</a></div>
+
+```blood sig
+pub fn Sha512.wipe(mut h: Sha512)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks `h` wiped.
+
+
+## std/crypto/siphash.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-crypto-SipKey"><a class="ref-name" href="#std-crypto-SipKey">std.crypto.SipKey</a></div>
+
+```blood sig
+pub struct SipKey
+```
+
+A 128-bit secret key for keyed SipHash (`k0` low word, `k1` high word, little-endian).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-siphash13"><a class="ref-name" href="#std-crypto-siphash13">std.crypto.siphash13</a></div>
+
+```blood sig
+pub fn siphash13(k0: u64, k1: u64, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-1-3 digest of `data` under the 128-bit key `(k0, k1)`.
+
+<div class="ref-item" id="std-crypto-siphash24"><a class="ref-name" href="#std-crypto-siphash24">std.crypto.siphash24</a></div>
+
+```blood sig
+pub fn siphash24(k0: u64, k1: u64, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-2-4 digest of `data` under the 128-bit key `(k0, k1)`.
+
+<div class="ref-item" id="std-crypto-SipKey-from_bytes"><a class="ref-name" href="#std-crypto-SipKey-from_bytes">std.crypto.SipKey.from_bytes</a></div>
+
+```blood sig
+pub fn SipKey.from_bytes(key: [u8; 16]) -> SipKey
+```
+
+Construct a `SipKey` from 16 little-endian bytes (`key[0..8]` as `k0`, `key[8..16]` as `k1`).
+
+<div class="ref-item" id="std-crypto-SipKey-hash13"><a class="ref-name" href="#std-crypto-SipKey-hash13">std.crypto.SipKey.hash13</a></div>
+
+```blood sig
+pub fn SipKey.hash13(k: SipKey, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-1-3 digest of `data` under key `k`.
+
+<div class="ref-item" id="std-crypto-SipKey-hash13_le"><a class="ref-name" href="#std-crypto-SipKey-hash13_le">std.crypto.SipKey.hash13_le</a></div>
+
+```blood sig
+pub fn SipKey.hash13_le(k: SipKey, v: u64, n: u64) -> u64 requires n <= 8
+```
+
+Compute the 64-bit SipHash-1-3 digest of the low `n` (`0..=8`) little-endian bytes of `v`.
+
+<div class="ref-item" id="std-crypto-SipKey-hash24"><a class="ref-name" href="#std-crypto-SipKey-hash24">std.crypto.SipKey.hash24</a></div>
+
+```blood sig
+pub fn SipKey.hash24(k: SipKey, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-2-4 digest of `data` under key `k`.
+
+<div class="ref-item" id="std-crypto-SipKey-random"><a class="ref-name" href="#std-crypto-SipKey-random">std.crypto.SipKey.random</a></div>
+
+```blood sig
+pub fn SipKey.random() -> SipKey needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Draw a fresh 128-bit `SipKey` from OS entropy (`std.sys.Random`) and wipe the scratch buffer.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Wipe for SipKey</code></p>
+
+
+## std/crypto/x25519.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-crypto-X25519Error"><a class="ref-name" href="#std-crypto-X25519Error">std.crypto.X25519Error</a></div>
+
+```blood sig
+pub enum X25519Error
+```
+
+Failure returned by `x25519_shared` and `x25519_shared_into`.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-crypto-X25519_KEY_LEN"><a class="ref-name" href="#std-crypto-X25519_KEY_LEN">std.crypto.X25519_KEY_LEN</a></div>
+
+```blood sig
+pub const X25519_KEY_LEN: u64
+```
+
+X25519 scalar, public key, and shared-secret length in bytes (RFC 7748 §5).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-crypto-x25519"><a class="ref-name" href="#std-crypto-x25519">std.crypto.x25519</a></div>
+
+```blood sig
+pub fn x25519(k: [u8; 32], u: [u8; 32]) -> [u8; 32]
+```
+
+X25519(k, u) (RFC 7748 §5): `k` is clamped (decodeScalar25519) and the top bit of `u` is ignored (decodeUCoordinate), as §5 says.
+
+<div class="ref-item" id="std-crypto-x25519_public"><a class="ref-name" href="#std-crypto-x25519_public">std.crypto.x25519_public</a></div>
+
+```blood sig
+pub fn x25519_public(k: [u8; 32]) -> [u8; 32]
+```
+
+The public key X25519(k, 9) (§6.1), computed via the constant-time Ed25519 fixed-base comb (`[k]B`, valid since clamped `k < 2^255`) and the birational map `u = (Z + Y) / (Z - Y)`.
+
+<div class="ref-item" id="std-crypto-x25519_shared"><a class="ref-name" href="#std-crypto-x25519_shared">std.crypto.x25519_shared</a></div>
+
+```blood sig
+pub fn x25519_shared(k: [u8; 32], peer: [u8; 32]) -> [u8; 32] fails { X25519Error }
+```
+
+Computes the X25519(k, peer) shared secret, failing `X25519Error.LowOrderPoint` when the output is all zero (RFC 7748 §6.1).
+
+<div class="ref-item" id="std-crypto-x25519_shared_into"><a class="ref-name" href="#std-crypto-x25519_shared_into">std.crypto.x25519_shared_into</a></div>
+
+```blood sig
+pub fn x25519_shared_into(k: [u8; 32], peer: [u8; 32], mut out: [u8]) fails { X25519Error } requires out.len == X25519_KEY_LEN
+```
+
+Writes the X25519(k, peer) shared secret directly into `out`, failing `X25519Error.LowOrderPoint` when the output is all zero (RFC 7748 §6.1).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for X25519Error</code> <code>std.Show for X25519Error</code></p>
+

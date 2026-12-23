@@ -1,0 +1,337 @@
+---
+title: std/arena
+description: std.mem.Arena: scratch memory freed all at once when a provide block ends. 41 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/arena.blood](#std-arena-blood) | 41 |
+
+## std/arena.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-arena-Ordinal"><a class="ref-name" href="#std-arena-Ordinal">std.arena.Ordinal</a></div>
+
+```blood sig
+pub trait Ordinal
+```
+
+Dense table coordinate convertible to and from a zero-based `u64` index.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-arena-Arena"><a class="ref-name" href="#std-arena-Arena">std.arena.Arena</a></div>
+
+```blood sig
+pub struct Arena<Id, T>
+```
+
+Dense contiguous storage indexed strictly by a typed ordinal `Id`.
+
+<div class="ref-item" id="std-arena-SlabArena"><a class="ref-name" href="#std-arena-SlabArena">std.arena.SlabArena</a></div>
+
+```blood sig
+pub struct SlabArena
+```
+
+Chained 1 MiB slab bump allocator backed by `std.rt.slab_*`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-arena-Arena-alloc"><a class="ref-name" href="#std-arena-Arena-alloc">std.arena.Arena.alloc</a></div>
+
+```blood sig
+pub fn Arena.alloc<Id: Ordinal, T>(mut a: Arena<Id, T>, move value: T) -> Id
+```
+
+Appends `value` to `a` and returns its freshly assigned typed `Id`.
+
+<div class="ref-item" id="std-arena-Arena-at"><a class="ref-name" href="#std-arena-Arena-at">std.arena.Arena.at</a></div>
+
+```blood sig
+pub fn Arena.at<Id: Ordinal, T: std.Clone>(a: Arena<Id, T>, id: Id) -> T
+```
+
+Direct read of `id`; traps `bounds_check` if `id` is outside `0..a.len()`.
+
+<div class="ref-item" id="std-arena-Arena-at_view"><a class="ref-name" href="#std-arena-Arena-at_view">std.arena.Arena.at_view</a></div>
+
+```blood sig
+pub fn Arena.at_view<I: Ordinal, T>(a: Arena<I, T>, id: I) -> view T from { a }
+```
+
+Direct borrow of the entry at `id` in place as `view T` without copying; traps `bounds_check` if `id` is outside `0..a.len()`.
+
+<div class="ref-item" id="std-arena-Arena-clear"><a class="ref-name" href="#std-arena-Arena-clear">std.arena.Arena.clear</a></div>
+
+```blood sig
+pub fn Arena.clear<Id, T>(mut a: Arena<Id, T>)
+```
+
+Removes every entry from `a` and keeps the backing block, so an arena cleared and refilled each round allocates once (assign `Arena.new()` to release backing memory).
+
+<div class="ref-item" id="std-arena-Arena-contains"><a class="ref-name" href="#std-arena-Arena-contains">std.arena.Arena.contains</a></div>
+
+```blood sig
+pub fn Arena.contains<Id: Ordinal, T>(a: Arena<Id, T>, id: Id) -> bool
+```
+
+Whether `id` lies within `0..a.len()`.
+
+<div class="ref-item" id="std-arena-Arena-ensure_for"><a class="ref-name" href="#std-arena-Arena-ensure_for">std.arena.Arena.ensure_for</a></div>
+
+```blood sig
+pub fn Arena.ensure_for<Id: Ordinal, T: std.Clone>(mut a: Arena<Id, T>, id: Id, fill: T)
+```
+
+Grows `a` with copies of `fill` until `id` is in bounds (convenient for compiler side tables).
+
+<div class="ref-item" id="std-arena-Arena-filled"><a class="ref-name" href="#std-arena-Arena-filled">std.arena.Arena.filled</a></div>
+
+```blood sig
+pub fn Arena.filled<Id, T>(n: u64, move value: T) -> Arena<Id, T>
+```
+
+Creates an arena pre-filled with `n` copies of `value` (useful for side tables keyed by `Id`).
+
+<div class="ref-item" id="std-arena-Arena-first_id"><a class="ref-name" href="#std-arena-Arena-first_id">std.arena.Arena.first_id</a></div>
+
+```blood sig
+pub fn Arena.first_id<Id: Ordinal, T>(a: Arena<Id, T>) -> Option<Id>
+```
+
+The first valid `Id` (`Ordinal.of(0)`), or `None` if `a` is empty.
+
+<div class="ref-item" id="std-arena-Arena-from_vec"><a class="ref-name" href="#std-arena-Arena-from_vec">std.arena.Arena.from_vec</a></div>
+
+```blood sig
+pub fn Arena.from_vec<Id, T>(move vec: Vec<T>) -> Arena<Id, T>
+```
+
+Wraps an existing `std.Vec<T>` as a typed-ID arena without copying.
+
+<div class="ref-item" id="std-arena-Arena-get"><a class="ref-name" href="#std-arena-Arena-get">std.arena.Arena.get</a></div>
+
+```blood sig
+pub fn Arena.get<Id: Ordinal, T: std.Clone>(a: Arena<Id, T>, id: Id) -> Option<T>
+```
+
+Bounds-checked read of `id`, returning `None` when `id` is out of range.
+
+<div class="ref-item" id="std-arena-Arena-get_view"><a class="ref-name" href="#std-arena-Arena-get_view">std.arena.Arena.get_view</a></div>
+
+```blood sig
+pub fn Arena.get_view<Id: Ordinal, T>(a: Arena<Id, T>, id: Id) -> std.Option<view T>
+```
+
+Borrows the entry at `id` in place as `view T` without copying, or `None` when out of range.
+
+<div class="ref-item" id="std-arena-Arena-ids"><a class="ref-name" href="#std-arena-Arena-ids">std.arena.Arena.ids</a></div>
+
+```blood sig
+pub fn Arena.ids<Id: Ordinal, T>(a: Arena<Id, T>) -> Vec<Id>
+```
+
+Returns all valid `Id`s in `0..a.len()` in ascending ordinal order.
+
+<div class="ref-item" id="std-arena-Arena-is_empty"><a class="ref-name" href="#std-arena-Arena-is_empty">std.arena.Arena.is_empty</a></div>
+
+```blood sig
+pub fn Arena.is_empty<Id, T>(a: Arena<Id, T>) -> bool
+```
+
+Whether `a` contains no entries.
+
+<div class="ref-item" id="std-arena-Arena-last_id"><a class="ref-name" href="#std-arena-Arena-last_id">std.arena.Arena.last_id</a></div>
+
+```blood sig
+pub fn Arena.last_id<Id: Ordinal, T>(a: Arena<Id, T>) -> Option<Id>
+```
+
+The last valid `Id` (`Ordinal.of(len - 1)`), or `None` if `a` is empty.
+
+<div class="ref-item" id="std-arena-Arena-len"><a class="ref-name" href="#std-arena-Arena-len">std.arena.Arena.len</a></div>
+
+```blood sig
+pub fn Arena.len<Id, T>(a: Arena<Id, T>) -> u64
+```
+
+Number of entries currently stored in `a`.
+
+<div class="ref-item" id="std-arena-Arena-new"><a class="ref-name" href="#std-arena-Arena-new">std.arena.Arena.new</a></div>
+
+```blood sig
+pub fn Arena.new<Id, T>() -> Arena<Id, T>
+```
+
+Creates an empty arena whose first `alloc` returns `Ordinal.of(0)`.
+
+<div class="ref-item" id="std-arena-Arena-next_id"><a class="ref-name" href="#std-arena-Arena-next_id">std.arena.Arena.next_id</a></div>
+
+```blood sig
+pub fn Arena.next_id<Id: Ordinal, T>(a: Arena<Id, T>) -> Id
+```
+
+The `Id` that the next `alloc` call will return.
+
+<div class="ref-item" id="std-arena-Arena-set"><a class="ref-name" href="#std-arena-Arena-set">std.arena.Arena.set</a></div>
+
+```blood sig
+pub fn Arena.set<Id: Ordinal, T>(mut a: Arena<Id, T>, id: Id, move value: T) fails { NotFound }
+```
+
+Bounds-checked replacement of the entry at `id`; fails `std.NotFound` if out of range.
+
+<div class="ref-item" id="std-arena-Arena-set_at"><a class="ref-name" href="#std-arena-Arena-set_at">std.arena.Arena.set_at</a></div>
+
+```blood sig
+pub fn Arena.set_at<Id: Ordinal, T>(mut a: Arena<Id, T>, id: Id, move value: T)
+```
+
+Direct replacement of the entry at `id`; traps `bounds_check` if out of range.
+
+<div class="ref-item" id="std-arena-Arena-truncate"><a class="ref-name" href="#std-arena-Arena-truncate">std.arena.Arena.truncate</a></div>
+
+```blood sig
+pub fn Arena.truncate<Id, T>(mut a: Arena<Id, T>, len: u64)
+```
+
+Truncates `a` to at most `len` entries (no-op if `len >= a.len()`).
+
+<div class="ref-item" id="std-arena-Arena-update"><a class="ref-name" href="#std-arena-Arena-update">std.arena.Arena.update</a></div>
+
+```blood sig
+pub fn Arena.update<I: Ordinal, T>(mut a: Arena<I, T>, id: I, f: |mut T| -> () fails E) fails { NotFound, E }
+```
+
+Bounds-checked in-place update of the entry at `id` without cloning; fails `NotFound` if out of range.
+
+<div class="ref-item" id="std-arena-Arena-update_at"><a class="ref-name" href="#std-arena-Arena-update_at">std.arena.Arena.update_at</a></div>
+
+```blood sig
+pub fn Arena.update_at<I: Ordinal, T>(mut a: Arena<I, T>, id: I, f: |mut T| -> () fails E) fails E
+```
+
+Direct in-place update of the entry at `id` without cloning; traps `bounds_check` if out of range.
+
+<div class="ref-item" id="std-arena-Arena-values"><a class="ref-name" href="#std-arena-Arena-values">std.arena.Arena.values</a></div>
+
+```blood sig
+pub fn Arena.values<Id, T: std.Clone>(a: Arena<Id, T>) -> Vec<T>
+```
+
+Returns a `std.Vec<T>` view (COW-shared) of the entries in ordinal order.
+
+<div class="ref-item" id="std-arena-Arena-values_view"><a class="ref-name" href="#std-arena-Arena-values_view">std.arena.Arena.values_view</a></div>
+
+```blood sig
+pub fn Arena.values_view<I, T>(a: Arena<I, T>) -> [T]
+```
+
+Returns the entries in ordinal order as a borrowed slice with no copy, allocation, or `std.Clone` bound.
+
+<div class="ref-item" id="std-arena-Arena-with_capacity"><a class="ref-name" href="#std-arena-Arena-with_capacity">std.arena.Arena.with_capacity</a></div>
+
+```blood sig
+pub fn Arena.with_capacity<Id, T>(cap: u64) -> Arena<Id, T>
+```
+
+Creates an empty arena with space reserved for `cap` elements.
+
+<div class="ref-item" id="std-arena-check_ordinal_bound"><a class="ref-name" href="#std-arena-check_ordinal_bound">std.arena.check_ordinal_bound</a></div>
+
+```blood sig
+pub fn check_ordinal_bound(value: u64, count: u64) requires value < count
+```
+
+Traps `requires_violation` when `value >= count`; used by derived fieldless-enum `Ordinal.of`.
+
+<div class="ref-item" id="std-arena-narrow_u16"><a class="ref-name" href="#std-arena-narrow_u16">std.arena.narrow_u16</a></div>
+
+```blood sig
+pub fn narrow_u16(value: u64) -> u16 requires value <= 65535u64
+```
+
+Checked narrowing from a `u64` table length/index to `u16` for compact 2-byte IDs.
+
+<div class="ref-item" id="std-arena-narrow_u32"><a class="ref-name" href="#std-arena-narrow_u32">std.arena.narrow_u32</a></div>
+
+```blood sig
+pub fn narrow_u32(value: u64) -> u32 requires value <= std.u32.MAX_U64
+```
+
+Checked narrowing from a `u64` table length/index to `u32` for compact 4-byte IDs.
+
+<div class="ref-item" id="std-arena-narrow_u8"><a class="ref-name" href="#std-arena-narrow_u8">std.arena.narrow_u8</a></div>
+
+```blood sig
+pub fn narrow_u8(value: u64) -> u8 requires value <= 255u64
+```
+
+Checked narrowing from a `u64` table length/index to `u8` for compact 1-byte IDs.
+
+<div class="ref-item" id="std-arena-SlabArena-alloc_bytes"><a class="ref-name" href="#std-arena-SlabArena-alloc_bytes">std.arena.SlabArena.alloc_bytes</a></div>
+
+```blood sig
+pub fn SlabArena.alloc_bytes(mut s: SlabArena, bytes: u64, align: u64) -> u64
+```
+
+<div class="ref-item" id="std-arena-SlabArena-capacity"><a class="ref-name" href="#std-arena-SlabArena-capacity">std.arena.SlabArena.capacity</a></div>
+
+```blood sig
+pub fn SlabArena.capacity(s: SlabArena) -> u64
+```
+
+<div class="ref-item" id="std-arena-SlabArena-free"><a class="ref-name" href="#std-arena-SlabArena-free">std.arena.SlabArena.free</a></div>
+
+```blood sig
+pub fn SlabArena.free(move s: SlabArena)
+```
+
+Releases the whole chain, consuming the arena: a chain is freed exactly once.
+
+<div class="ref-item" id="std-arena-SlabArena-new"><a class="ref-name" href="#std-arena-SlabArena-new">std.arena.SlabArena.new</a></div>
+
+```blood sig
+pub fn SlabArena.new() -> SlabArena
+```
+
+<div class="ref-item" id="std-arena-SlabArena-reset"><a class="ref-name" href="#std-arena-SlabArena-reset">std.arena.SlabArena.reset</a></div>
+
+```blood sig
+pub fn SlabArena.reset(mut s: SlabArena)
+```
+
+<div class="ref-item" id="std-arena-SlabArena-segments"><a class="ref-name" href="#std-arena-SlabArena-segments">std.arena.SlabArena.segments</a></div>
+
+```blood sig
+pub fn SlabArena.segments(s: SlabArena) -> u64
+```
+
+<div class="ref-item" id="std-arena-SlabArena-used"><a class="ref-name" href="#std-arena-SlabArena-used">std.arena.SlabArena.used</a></div>
+
+```blood sig
+pub fn SlabArena.used(s: SlabArena) -> u64
+```
+
+<div class="ref-item" id="std-arena-SlabArena-with_min_bytes"><a class="ref-name" href="#std-arena-SlabArena-with_min_bytes">std.arena.SlabArena.with_min_bytes</a></div>
+
+```blood sig
+pub fn SlabArena.with_min_bytes(min_bytes: u64) -> SlabArena
+```
+
+<div class="ref-item" id="std-meta-derive_ordinal"><a class="ref-name" href="#std-meta-derive_ordinal">std.meta.derive_ordinal</a></div>
+
+```blood sig
+pub fn std.meta.derive_ordinal(s: std.meta.Schema) -> std.meta.DerivePlan
+```
+
+Deriver for `@derive(std.arena.Ordinal)`: emits `of` and `index` for a non-linear single-field unsigned integer struct (or a non-generic refinement of one) or a non-linear fieldless enum with at least one variant (phantom type parameters receive no `Ordinal` bound).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;Id, T: bind.Pack> bind.Pack for Arena&lt;Id, T></code> <code>impl&lt;Id, T: std.Eq> std.Eq for Arena&lt;Id, T></code></p>
+

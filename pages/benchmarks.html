@@ -1,0 +1,88 @@
+<main id="main" class="content bench-page">
+  <section class="bh">
+    <div class="page-head">
+      <div class="eyebrow">Benchmarks</div>
+      <div class="agent-actions" data-md="benchmarks.md" data-title="Benchmarks">
+        <button type="button" class="act" data-act="copy-md">Copy for agent</button>
+        <a class="act" href="benchmarks.md">.md</a>
+      </div>
+    </div>
+    <h1 class="bh-title">really fast</h1>
+    <div class="odo-wrap" aria-live="polite">
+      <div class="odo" aria-hidden="true"></div>
+      <p class="odo-text"></p>
+    </div>
+    <div class="odo-chips" role="tablist" aria-label="Headline results"></div>
+    <p class="bh-note">Blood against the best-known tool or library for each job, with identical output checked before any timing. Numbers come from Blood 0.0.17 receipts (size from 0.0.18), the same ones blood-lang.org shows. <a href="#method">How they were measured</a>.</p>
+  </section>
+
+  <section class="band" id="race">
+    <div class="band-head">
+      <h2>Race them</h2>
+      <p class="sub">Each pair of bars runs at the speed the two programs did, scaled so the slowest finishes in two seconds. Ties are marked; they're inside the noise.</p>
+    </div>
+    <div class="race-tabs" role="tablist" aria-label="Benchmark groups"></div>
+    <div class="race-board">
+      <div class="race-head"><span class="race-rows"></span><span class="race-legend"><i class="sw b"></i>Blood <i class="sw r"></i><span class="race-rival"></span></span></div>
+      <div class="race-list"></div>
+      <div class="race-foot"><button class="chip" data-replay-race>race again</button><span class="race-src"></span></div>
+    </div>
+  </section>
+
+  <section class="band" id="recheck">
+    <div class="band-head">
+      <h2>Edit, then check</h2>
+      <p class="sub">One function body changes in the middle of a 1.045-million-line workspace of 50 packages in a chain. These bars run in real time.</p>
+    </div>
+    <div class="rc">
+      <div class="rc-editor" aria-hidden="true">
+        <div class="rc-file">pkg_25/src/lib.blood</div>
+<pre class="rc-code"><span class="t-kw">pub fn</span> <span class="t-fn">step_25</span>(x: <span class="t-ty">u64</span>) -&gt; <span class="t-ty">u64</span> {
+    x * <span class="t-num rc-edit">3</span> + <span class="t-num">1</span>
+}</pre>
+      </div>
+      <div class="rc-tracks">
+        <div class="rc-track" data-ms="80.53"><span class="rc-name">blood check</span><div class="rc-bar"><div class="rc-fill"></div></div><span class="rc-time">0 ms</span></div>
+        <div class="rc-track rival" data-ms="7568"><span class="rc-name">cargo check --workspace</span><div class="rc-bar"><div class="rc-fill"></div></div><span class="rc-time">0 ms</span></div>
+        <div class="rc-verdict">&nbsp;</div>
+        <button class="chip" data-replay-recheck>edit again</button>
+      </div>
+    </div>
+    <div class="table-wrap rc-table"></div>
+    <p class="fine">Provisional: three sequential runs on a shared VM, not the bbench harness. The workspace is monomorphic <code>u64</code> functions in a linear chain, which makes Cargo check 26 crates in a row on a mid-chain edit, and the comparison is batch <code>cargo check</code>, not rust-analyzer. Blood's own compiler, 1.58 million lines, rechecks a body edit in a median of 143 ms.</p>
+  </section>
+
+  <section class="band" id="all">
+    <div class="band-head">
+      <h2>Every workload</h2>
+      <p class="sub">All 41 measured rows from the benchmark receipts, wins and losses. Right of the line, Blood is faster; left, it's slower. Log scale. Hover a bar for details.</p>
+    </div>
+    <div class="dv-filters" role="group" aria-label="Filter">
+      <button class="chip" data-f="all" aria-pressed="true">all 41</button>
+      <button class="chip" data-f="qualified">qualified only</button>
+      <button class="chip" data-f="loss">where Blood is slower</button>
+    </div>
+    <div class="dv" role="list"></div>
+    <div class="dv-tip" hidden></div>
+    <p class="fine"><b>Qualified</b> means the result held up against an A/A control run of Blood against itself. <b>Inconclusive</b> means the difference was inside the noise. <b>Provisional</b> rows used a simpler timer. Every row checked that both programs produced identical output first.</p>
+  </section>
+
+  <section class="band" id="size">
+    <div class="band-head">
+      <h2>Small WebAssembly</h2>
+      <p class="sub">One module with six workloads, compiled from Blood and from Rust, after gzip. Each square is one kilobyte.</p>
+    </div>
+    <div class="sz"></div>
+  </section>
+
+  <section class="band" id="method">
+    <div class="band-head"><h2>How they were measured</h2></div>
+    <div class="method">
+      <div><h3>Same output first</h3><p>Before any timing, both programs' output is hashed and compared, or pixels and volumes are compared exactly. A run that differs doesn't count. A pass with <code>BLOOD_RT_SCRUB=1</code> checks memory handling too.</p></div>
+      <div><h3>Matched settings</h3><p>Both sides build for the same CPU (<code>x86-64-v3</code>, no AVX-512), with the allocator named, overflow checks labeled and LTO tried both ways. Rivals are the fastest well-known library for the job, built with <code>-O3</code>.</p></div>
+      <div><h3>Interleaved runs</h3><p><code>bbench</code> alternates the two programs (ABBA), at least 10 runs each, only on a quiet machine. It records instruction counts from the CPU's counters, which noisy neighbours can't skew, as well as wall time and memory.</p></div>
+      <div><h3>Honest about noise</h3><p>The 0.0.17 receipts ran on a shared 8-vCPU cloud VM (AMD EPYC 9554P), so they're tagged exploratory, not bare-metal results. Verdicts come from each receipt's statistical judge, not a fixed cutoff.</p></div>
+    </div>
+    <p class="fine">Every receipt, harness script and implementation is in <a href="https://github.com/anomalyco/blood-benchmarks" target="_blank" rel="noopener">anomalyco/blood-benchmarks<span class="ext">↗</span></a>. The grep and tools groups time command-line tools written in Blood: <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep</a> against ripgrep, bjq against jq and jaq, and bawk against gawk and mawk. To measure your own code, see <a href="performance.html">Performance</a>.</p>
+  </section>
+</main>

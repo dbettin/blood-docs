@@ -1,0 +1,24 @@
+<main id="main" class="content play-page">
+  <div class="page-head"><div class="eyebrow">Start</div></div>
+  <h1>Playground</h1>
+  <p class="lede">Write a program, press Run. The docs server compiles it to WebAssembly with blood 0.0.19, and your browser runs it.</p>
+  <div class="play-bar">
+    <label>Example <select id="play-ex"></select></label>
+    <button class="btn primary" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
+    <span id="play-status" class="play-status" role="status"></span>
+  </div>
+  <div class="play-grid">
+    <div class="play-pane">
+      <div class="play-cap">main.blood</div>
+      <div class="play-editor"><pre class="play-hl" aria-hidden="true"><code id="play-hl"></code></pre><textarea id="play-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
+    </div>
+    <div class="play-pane">
+      <div class="play-cap">output <span id="play-meta"></span></div>
+      <pre class="play-out" id="play-out" aria-live="polite">Press Run.</pre>
+    </div>
+  </div>
+  <aside class="callout note"><div class="callout-label">How it runs</div>
+    <p>The program is compiled into a package with <code>caps: [.Stdio]</code> and no C symbols, so the compiler refuses anything that would touch files, the network or C. Try asking for <code>std.sys.Fs</code> and read the error. The module runs in a web worker with two imports, write and exit, and is stopped after 5 seconds. One program compiles at a time, so a run can wait behind someone else's.</p>
+    <p><code>main</code> must be <code>pub fn main()</code> with <code>needs { std.sys.Stdio }</code> if it prints. Tests don't run here; use <code>blood test</code> after you <a href="install.html">install Blood</a>.</p>
+  </aside>
+</main>

@@ -1,0 +1,107 @@
+---
+title: std/result
+description: Result<T, E>. 11 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/result.blood](#std-result-blood) | 11 |
+
+## std/result.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-Result"><a class="ref-name" href="#std-Result">std.Result</a></div>
+
+```blood sig
+pub enum std.Result<T, E>
+```
+
+An outcome kept as data (a job's result in a list).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Result-and_then"><a class="ref-name" href="#std-Result-and_then">std.Result.and_then</a></div>
+
+```blood sig
+pub fn std.Result.and_then<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result<T, X>, f: |move T| -> Result<U, X> fails E) -> Result<U, X> fails E
+```
+
+The result `f` returns for the value when `r` is `Ok`, or the unchanged `Err`.
+
+<div class="ref-item" id="std-Result-err"><a class="ref-name" href="#std-Result-err">std.Result.err</a></div>
+
+```blood sig
+pub fn std.Result.err<T, X: ?Discard>(move r: Result<T, X>) -> Option<X>
+```
+
+The error in `r`, or `None` when it is `Ok`.
+
+<div class="ref-item" id="std-Result-error"><a class="ref-name" href="#std-Result-error">std.Result.error</a></div>
+
+```blood sig
+pub fn std.Result.error<T: ?Discard, E: std.Clone>(r: Result<T, E>) -> E fails { NotFound }
+```
+
+<div class="ref-item" id="std-Result-is_ok"><a class="ref-name" href="#std-Result-is_ok">std.Result.is_ok</a></div>
+
+```blood sig
+pub fn std.Result.is_ok<T: ?Discard, E: ?Discard>(r: Result<T, E>) -> bool
+```
+
+Whether `r` is `Ok`.
+
+<div class="ref-item" id="std-Result-map"><a class="ref-name" href="#std-Result-map">std.Result.map</a></div>
+
+```blood sig
+pub fn std.Result.map<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result<T, X>, f: |move T| -> U fails E) -> Result<U, X> fails E
+```
+
+`Ok` of `f` on the value, or the unchanged `Err`.
+
+<div class="ref-item" id="std-Result-map_err"><a class="ref-name" href="#std-Result-map_err">std.Result.map_err</a></div>
+
+```blood sig
+pub fn std.Result.map_err<T: ?Discard, X: ?Discard, Y: ?Discard>(move r: Result<T, X>, f: |move X| -> Y fails E) -> Result<T, Y> fails E
+```
+
+`Err` of `f` on the error, or the unchanged `Ok`.
+
+<div class="ref-item" id="std-Result-ok"><a class="ref-name" href="#std-Result-ok">std.Result.ok</a></div>
+
+```blood sig
+pub fn std.Result.ok<T: ?Discard, E>(move r: Result<T, E>) -> Option<T>
+```
+
+The value in `r`, or `None` when it is `Err`: a kept failure read back as an absent value, so `(try f(..)).ok()` is the `std.Option` a caller that only wants the value can take.
+
+<div class="ref-item" id="std-Result-unwrap_or"><a class="ref-name" href="#std-Result-unwrap_or">std.Result.unwrap_or</a></div>
+
+```blood sig
+pub fn std.Result.unwrap_or<T, X>(move r: Result<T, X>, move fallback: T) -> T
+```
+
+The value in `r`, or `fallback` when it is `Err`.
+
+<div class="ref-item" id="std-Result-unwrap_or_else"><a class="ref-name" href="#std-Result-unwrap_or_else">std.Result.unwrap_or_else</a></div>
+
+```blood sig
+pub fn std.Result.unwrap_or_else<T: ?Discard, X: ?Discard>(move r: Result<T, X>, f: |move X| -> T fails E) -> T fails E
+```
+
+The value in `r`, or `f` on its error when it is `Err` (`f` runs only on `Err`).
+
+<div class="ref-item" id="std-Result-value"><a class="ref-name" href="#std-Result-value">std.Result.value</a></div>
+
+```blood sig
+pub fn std.Result.value<T: std.Clone, E: ?Discard>(r: Result<T, E>) -> T fails { NotFound }
+```
+
+The value in `r`, or `NotFound` when it is `Err`: `try { std.Result.value<u64, str>(r)?
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T, E> Eq for std.Result&lt;T, E></code> <code>impl&lt;T, E> Hash for std.Result&lt;T, E></code> <code>impl&lt;T, E> Ord for std.Result&lt;T, E></code> <code>impl&lt;T: std.Show + ?Discard, E: std.Show + ?Discard> std.Show for Result&lt;T, E></code></p>
+

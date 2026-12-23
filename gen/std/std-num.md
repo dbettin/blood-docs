@@ -1,0 +1,1849 @@
+---
+title: std/num
+description: Number parsing, conversions and the Eq, Ord, Hash and Default traits. 287 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/num.blood](#std-num-blood) | 287 |
+
+## std/num.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-Default"><a class="ref-name" href="#std-Default">std.Default</a></div>
+
+```blood sig
+pub trait Default
+```
+
+The starting value: zero, `false`, `""`, an empty container, `None`, for a derived struct each field's own default, and for a derived enum the single variant marked with `@std.Default(default)`.
+
+<div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a></div>
+
+```blood sig
+pub trait Eq
+```
+
+Field-by-field equality.
+
+<div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a></div>
+
+```blood sig
+pub trait Hash
+```
+
+A 64-bit FNV-1a hash of the fields in order (and an enum's variant position first).
+
+<div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a></div>
+
+```blood sig
+pub trait Ord
+```
+
+A total order: `cmp` answers `Equal` exactly when two values are the same, and reverses itself when the arguments swap, so a sorted `Vec<T>` searches and sorts the same everywhere.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-DefaultAttrs"><a class="ref-name" href="#std-DefaultAttrs">std.DefaultAttrs</a></div>
+
+```blood sig
+pub struct std.DefaultAttrs
+```
+
+What `@std.Default(..)` may set on an enum variant: `default` (short for `default: true`) chooses the single variant `@derive(std.Default)` returns.
+
+<div class="ref-item" id="std-DivByZero"><a class="ref-name" href="#std-DivByZero">std.DivByZero</a></div>
+
+```blood sig
+pub struct DivByZero
+```
+
+The error `checked_div` and `checked_rem` fail with when the divisor is zero.
+
+<div class="ref-item" id="std-Malformed"><a class="ref-name" href="#std-Malformed">std.Malformed</a></div>
+
+```blood sig
+pub struct Malformed
+```
+
+The error a parser or decoder fails with: `at` is the byte offset of the first input that doesn't fit (the input's length when it ends too soon).
+
+<div class="ref-item" id="std-NotFound"><a class="ref-name" href="#std-NotFound">std.NotFound</a></div>
+
+```blood sig
+pub struct NotFound
+```
+
+The error a lookup fails with when there is nothing to find (`std.text.find`).
+
+<div class="ref-item" id="std-Overflow"><a class="ref-name" href="#std-Overflow">std.Overflow</a></div>
+
+```blood sig
+pub struct Overflow
+```
+
+The error a `checked_*` operation fails with when the exact result doesn't fit its type.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-Ordering"><a class="ref-name" href="#std-Ordering">std.Ordering</a></div>
+
+```blood sig
+pub enum Ordering
+```
+
+What `std.Ord.cmp` answers.
+
+<p class="ref-kind">Refined types</p>
+
+<div class="ref-item" id="std-NonMaxU16"><a class="ref-name" href="#std-NonMaxU16">std.NonMaxU16</a></div>
+
+```blood sig
+pub type NonMaxU16 = u16 where self < std.u16.MAX
+```
+
+<div class="ref-item" id="std-NonMaxU32"><a class="ref-name" href="#std-NonMaxU32">std.NonMaxU32</a></div>
+
+```blood sig
+pub type NonMaxU32 = u32 where self < std.u32.MAX
+```
+
+<div class="ref-item" id="std-NonMaxU64"><a class="ref-name" href="#std-NonMaxU64">std.NonMaxU64</a></div>
+
+```blood sig
+pub type NonMaxU64 = u64 where self < std.u64.MAX
+```
+
+<div class="ref-item" id="std-NonMaxU8"><a class="ref-name" href="#std-NonMaxU8">std.NonMaxU8</a></div>
+
+```blood sig
+pub type NonMaxU8 = u8 where self < std.u8.MAX
+```
+
+<div class="ref-item" id="std-NonZeroU16"><a class="ref-name" href="#std-NonZeroU16">std.NonZeroU16</a></div>
+
+```blood sig
+pub type NonZeroU16 = u16 where self != 0
+```
+
+<div class="ref-item" id="std-NonZeroU32"><a class="ref-name" href="#std-NonZeroU32">std.NonZeroU32</a></div>
+
+```blood sig
+pub type NonZeroU32 = u32 where self != 0
+```
+
+<div class="ref-item" id="std-NonZeroU64"><a class="ref-name" href="#std-NonZeroU64">std.NonZeroU64</a></div>
+
+```blood sig
+pub type NonZeroU64 = u64 where self != 0
+```
+
+<div class="ref-item" id="std-NonZeroU8"><a class="ref-name" href="#std-NonZeroU8">std.NonZeroU8</a></div>
+
+```blood sig
+pub type NonZeroU8 = u8 where self != 0
+```
+
+Non-zero and non-maximum unsigned integers; each reserves one value for `Option<T>`.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-f32-EXP"><a class="ref-name" href="#std-f32-EXP">std.f32.EXP</a></div>
+
+```blood sig
+pub const std.f32.EXP: u32
+```
+
+<div class="ref-item" id="std-f32-INF"><a class="ref-name" href="#std-f32-INF">std.f32.INF</a></div>
+
+```blood sig
+pub const std.f32.INF: u32
+```
+
+<div class="ref-item" id="std-f32-MANTISSA"><a class="ref-name" href="#std-f32-MANTISSA">std.f32.MANTISSA</a></div>
+
+```blood sig
+pub const std.f32.MANTISSA: u32
+```
+
+<div class="ref-item" id="std-f32-SIGN"><a class="ref-name" href="#std-f32-SIGN">std.f32.SIGN</a></div>
+
+```blood sig
+pub const std.f32.SIGN: u32
+```
+
+`f32`'s layout: the sign bit (`SIGN`), the mantissa field's mask (`MANTISSA`), the exponent field's lowest bit (`EXP`, 2^23, the boundary the denormal test and the 24-bit mantissa extraction agree on), and the bits of infinity (`INF`).
+
+<div class="ref-item" id="std-f64-INF"><a class="ref-name" href="#std-f64-INF">std.f64.INF</a></div>
+
+```blood sig
+pub const std.f64.INF: u64
+```
+
+<div class="ref-item" id="std-f64-SIGN"><a class="ref-name" href="#std-f64-SIGN">std.f64.SIGN</a></div>
+
+```blood sig
+pub const std.f64.SIGN: u64
+```
+
+`f64`'s sign bit and the bits of its infinity: what canonical float hashing tests.
+
+<div class="ref-item" id="std-hash-FNV_BASIS"><a class="ref-name" href="#std-hash-FNV_BASIS">std.hash.FNV_BASIS</a></div>
+
+```blood sig
+pub const std.hash.FNV_BASIS: u64
+```
+
+<div class="ref-item" id="std-hash-FNV_PRIME"><a class="ref-name" href="#std-hash-FNV_PRIME">std.hash.FNV_PRIME</a></div>
+
+```blood sig
+pub const std.hash.FNV_PRIME: u64
+```
+
+<div class="ref-item" id="std-i16-MAX"><a class="ref-name" href="#std-i16-MAX">std.i16.MAX</a></div>
+
+```blood sig
+pub const std.i16.MAX: i16
+```
+
+<div class="ref-item" id="std-i16-MIN"><a class="ref-name" href="#std-i16-MIN">std.i16.MIN</a></div>
+
+```blood sig
+pub const std.i16.MIN: i16
+```
+
+<div class="ref-item" id="std-i32-MAX"><a class="ref-name" href="#std-i32-MAX">std.i32.MAX</a></div>
+
+```blood sig
+pub const std.i32.MAX: i32
+```
+
+<div class="ref-item" id="std-i32-MIN"><a class="ref-name" href="#std-i32-MIN">std.i32.MIN</a></div>
+
+```blood sig
+pub const std.i32.MIN: i32
+```
+
+<div class="ref-item" id="std-i64-MAX"><a class="ref-name" href="#std-i64-MAX">std.i64.MAX</a></div>
+
+```blood sig
+pub const std.i64.MAX: i64
+```
+
+<div class="ref-item" id="std-i64-MIN"><a class="ref-name" href="#std-i64-MIN">std.i64.MIN</a></div>
+
+```blood sig
+pub const std.i64.MIN: i64
+```
+
+<div class="ref-item" id="std-i8-MAX"><a class="ref-name" href="#std-i8-MAX">std.i8.MAX</a></div>
+
+```blood sig
+pub const std.i8.MAX: i8
+```
+
+<div class="ref-item" id="std-i8-MIN"><a class="ref-name" href="#std-i8-MIN">std.i8.MIN</a></div>
+
+```blood sig
+pub const std.i8.MIN: i8
+```
+
+<div class="ref-item" id="std-u16-MAX"><a class="ref-name" href="#std-u16-MAX">std.u16.MAX</a></div>
+
+```blood sig
+pub const std.u16.MAX: u16
+```
+
+<div class="ref-item" id="std-u16-MIN"><a class="ref-name" href="#std-u16-MIN">std.u16.MIN</a></div>
+
+```blood sig
+pub const std.u16.MIN: u16
+```
+
+<div class="ref-item" id="std-u32-MAX"><a class="ref-name" href="#std-u32-MAX">std.u32.MAX</a></div>
+
+```blood sig
+pub const std.u32.MAX: u32
+```
+
+<div class="ref-item" id="std-u32-MAX_U64"><a class="ref-name" href="#std-u32-MAX_U64">std.u32.MAX_U64</a></div>
+
+```blood sig
+pub const std.u32.MAX_U64: u64
+```
+
+The same bound as a u64, so a `requires` on a u64 value can name it (calls are not writable in a requires clause yet).
+
+<div class="ref-item" id="std-u32-MIN"><a class="ref-name" href="#std-u32-MIN">std.u32.MIN</a></div>
+
+```blood sig
+pub const std.u32.MIN: u32
+```
+
+<div class="ref-item" id="std-u64-MAX"><a class="ref-name" href="#std-u64-MAX">std.u64.MAX</a></div>
+
+```blood sig
+pub const std.u64.MAX: u64
+```
+
+<div class="ref-item" id="std-u64-MIN"><a class="ref-name" href="#std-u64-MIN">std.u64.MIN</a></div>
+
+```blood sig
+pub const std.u64.MIN: u64
+```
+
+<div class="ref-item" id="std-u8-MAX"><a class="ref-name" href="#std-u8-MAX">std.u8.MAX</a></div>
+
+```blood sig
+pub const std.u8.MAX: u8
+```
+
+<div class="ref-item" id="std-u8-MIN"><a class="ref-name" href="#std-u8-MIN">std.u8.MIN</a></div>
+
+```blood sig
+pub const std.u8.MIN: u8
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-bool-black_box"><a class="ref-name" href="#std-bool-black_box">std.bool.black_box</a></div>
+
+```blood sig
+pub fn std.bool.black_box(x: bool) -> bool = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-f16-black_box"><a class="ref-name" href="#std-f16-black_box">std.f16.black_box</a></div>
+
+```blood sig
+pub fn std.f16.black_box(x: f16) -> f16 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-f16-from_bits"><a class="ref-name" href="#std-f16-from_bits">std.f16.from_bits</a></div>
+
+```blood sig
+pub fn std.f16.from_bits(x: u16) -> f16 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f16-to_bits"><a class="ref-name" href="#std-f16-to_bits">std.f16.to_bits</a></div>
+
+```blood sig
+pub fn std.f16.to_bits(x: f16) -> u16 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f16-to_f32"><a class="ref-name" href="#std-f16-to_f32">std.f16.to_f32</a></div>
+
+```blood sig
+pub fn std.f16.to_f32(x: f16) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f16-to_f64"><a class="ref-name" href="#std-f16-to_f64">std.f16.to_f64</a></div>
+
+```blood sig
+pub fn std.f16.to_f64(x: f16) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-abs"><a class="ref-name" href="#std-f32-abs">std.f32.abs</a></div>
+
+```blood sig
+pub fn std.f32.abs(x: f32) -> f32 = @intrinsic("f32_abs")
+```
+
+<div class="ref-item" id="std-f32-black_box"><a class="ref-name" href="#std-f32-black_box">std.f32.black_box</a></div>
+
+```blood sig
+pub fn std.f32.black_box(x: f32) -> f32 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-f32-from_bits"><a class="ref-name" href="#std-f32-from_bits">std.f32.from_bits</a></div>
+
+```blood sig
+pub fn std.f32.from_bits(x: u32) -> f32 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f32-sqrt"><a class="ref-name" href="#std-f32-sqrt">std.f32.sqrt</a></div>
+
+```blood sig
+pub fn std.f32.sqrt(x: f32) -> f32 = @intrinsic("f32_sqrt")
+```
+
+<div class="ref-item" id="std-f32-to_bits"><a class="ref-name" href="#std-f32-to_bits">std.f32.to_bits</a></div>
+
+```blood sig
+pub fn std.f32.to_bits(x: f32) -> u32 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f32-to_f16"><a class="ref-name" href="#std-f32-to_f16">std.f32.to_f16</a></div>
+
+```blood sig
+pub fn std.f32.to_f16(x: f32) -> f16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_f64"><a class="ref-name" href="#std-f32-to_f64">std.f32.to_f64</a></div>
+
+```blood sig
+pub fn std.f32.to_f64(x: f32) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_i16"><a class="ref-name" href="#std-f32-to_i16">std.f32.to_i16</a></div>
+
+```blood sig
+pub fn std.f32.to_i16(x: f32) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_i32"><a class="ref-name" href="#std-f32-to_i32">std.f32.to_i32</a></div>
+
+```blood sig
+pub fn std.f32.to_i32(x: f32) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_i32_sat"><a class="ref-name" href="#std-f32-to_i32_sat">std.f32.to_i32_sat</a></div>
+
+```blood sig
+pub fn std.f32.to_i32_sat(x: f32) -> i32
+```
+
+Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`; any NaN yields `0`.
+
+<div class="ref-item" id="std-f32-to_i64"><a class="ref-name" href="#std-f32-to_i64">std.f32.to_i64</a></div>
+
+```blood sig
+pub fn std.f32.to_i64(x: f32) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_i8"><a class="ref-name" href="#std-f32-to_i8">std.f32.to_i8</a></div>
+
+```blood sig
+pub fn std.f32.to_i8(x: f32) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_u16"><a class="ref-name" href="#std-f32-to_u16">std.f32.to_u16</a></div>
+
+```blood sig
+pub fn std.f32.to_u16(x: f32) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_u32"><a class="ref-name" href="#std-f32-to_u32">std.f32.to_u32</a></div>
+
+```blood sig
+pub fn std.f32.to_u32(x: f32) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_u32_sat"><a class="ref-name" href="#std-f32-to_u32_sat">std.f32.to_u32_sat</a></div>
+
+```blood sig
+pub fn std.f32.to_u32_sat(x: f32) -> u32
+```
+
+Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`; negative values and any NaN yield `0`.
+
+<div class="ref-item" id="std-f32-to_u64"><a class="ref-name" href="#std-f32-to_u64">std.f32.to_u64</a></div>
+
+```blood sig
+pub fn std.f32.to_u64(x: f32) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f32-to_u8"><a class="ref-name" href="#std-f32-to_u8">std.f32.to_u8</a></div>
+
+```blood sig
+pub fn std.f32.to_u8(x: f32) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-abs"><a class="ref-name" href="#std-f64-abs">std.f64.abs</a></div>
+
+```blood sig
+pub fn std.f64.abs(x: f64) -> f64 = @intrinsic("f64_abs")
+```
+
+<div class="ref-item" id="std-f64-black_box"><a class="ref-name" href="#std-f64-black_box">std.f64.black_box</a></div>
+
+```blood sig
+pub fn std.f64.black_box(x: f64) -> f64 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-f64-from_bits"><a class="ref-name" href="#std-f64-from_bits">std.f64.from_bits</a></div>
+
+```blood sig
+pub fn std.f64.from_bits(x: u64) -> f64 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f64-sqrt"><a class="ref-name" href="#std-f64-sqrt">std.f64.sqrt</a></div>
+
+```blood sig
+pub fn std.f64.sqrt(x: f64) -> f64 = @intrinsic("f64_sqrt")
+```
+
+<div class="ref-item" id="std-f64-to_bits"><a class="ref-name" href="#std-f64-to_bits">std.f64.to_bits</a></div>
+
+```blood sig
+pub fn std.f64.to_bits(x: f64) -> u64 = @intrinsic("bitcast")
+```
+
+<div class="ref-item" id="std-f64-to_f16"><a class="ref-name" href="#std-f64-to_f16">std.f64.to_f16</a></div>
+
+```blood sig
+pub fn std.f64.to_f16(x: f64) -> f16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_f32"><a class="ref-name" href="#std-f64-to_f32">std.f64.to_f32</a></div>
+
+```blood sig
+pub fn std.f64.to_f32(x: f64) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_i16"><a class="ref-name" href="#std-f64-to_i16">std.f64.to_i16</a></div>
+
+```blood sig
+pub fn std.f64.to_i16(x: f64) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_i32"><a class="ref-name" href="#std-f64-to_i32">std.f64.to_i32</a></div>
+
+```blood sig
+pub fn std.f64.to_i32(x: f64) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_i32_sat"><a class="ref-name" href="#std-f64-to_i32_sat">std.f64.to_i32_sat</a></div>
+
+```blood sig
+pub fn std.f64.to_i32_sat(x: f64) -> i32
+```
+
+Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`; any NaN yields `0`.
+
+<div class="ref-item" id="std-f64-to_i64"><a class="ref-name" href="#std-f64-to_i64">std.f64.to_i64</a></div>
+
+```blood sig
+pub fn std.f64.to_i64(x: f64) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_i8"><a class="ref-name" href="#std-f64-to_i8">std.f64.to_i8</a></div>
+
+```blood sig
+pub fn std.f64.to_i8(x: f64) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_u16"><a class="ref-name" href="#std-f64-to_u16">std.f64.to_u16</a></div>
+
+```blood sig
+pub fn std.f64.to_u16(x: f64) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_u32"><a class="ref-name" href="#std-f64-to_u32">std.f64.to_u32</a></div>
+
+```blood sig
+pub fn std.f64.to_u32(x: f64) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_u32_sat"><a class="ref-name" href="#std-f64-to_u32_sat">std.f64.to_u32_sat</a></div>
+
+```blood sig
+pub fn std.f64.to_u32_sat(x: f64) -> u32
+```
+
+Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`; negative values and any NaN yield `0`.
+
+<div class="ref-item" id="std-f64-to_u64"><a class="ref-name" href="#std-f64-to_u64">std.f64.to_u64</a></div>
+
+```blood sig
+pub fn std.f64.to_u64(x: f64) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-f64-to_u8"><a class="ref-name" href="#std-f64-to_u8">std.f64.to_u8</a></div>
+
+```blood sig
+pub fn std.f64.to_u8(x: f64) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-abs"><a class="ref-name" href="#std-i16-abs">std.i16.abs</a></div>
+
+```blood sig
+pub fn std.i16.abs(x: i16) -> i16
+```
+
+<div class="ref-item" id="std-i16-black_box"><a class="ref-name" href="#std-i16-black_box">std.i16.black_box</a></div>
+
+```blood sig
+pub fn std.i16.black_box(x: i16) -> i16 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-i16-checked_add"><a class="ref-name" href="#std-i16-checked_add">std.i16.checked_add</a></div>
+
+```blood sig
+pub fn std.i16.checked_add(a: i16, b: i16) -> i16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i16-checked_div"><a class="ref-name" href="#std-i16-checked_div">std.i16.checked_div</a></div>
+
+```blood sig
+pub fn std.i16.checked_div(a: i16, b: i16) -> i16 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i16-checked_mul"><a class="ref-name" href="#std-i16-checked_mul">std.i16.checked_mul</a></div>
+
+```blood sig
+pub fn std.i16.checked_mul(a: i16, b: i16) -> i16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i16-checked_neg"><a class="ref-name" href="#std-i16-checked_neg">std.i16.checked_neg</a></div>
+
+```blood sig
+pub fn std.i16.checked_neg(a: i16) -> i16 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-i16-checked_rem"><a class="ref-name" href="#std-i16-checked_rem">std.i16.checked_rem</a></div>
+
+```blood sig
+pub fn std.i16.checked_rem(a: i16, b: i16) -> i16 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i16-checked_sub"><a class="ref-name" href="#std-i16-checked_sub">std.i16.checked_sub</a></div>
+
+```blood sig
+pub fn std.i16.checked_sub(a: i16, b: i16) -> i16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i16-saturating_add"><a class="ref-name" href="#std-i16-saturating_add">std.i16.saturating_add</a></div>
+
+```blood sig
+pub fn std.i16.saturating_add(lhs: i16, rhs: i16) -> i16
+```
+
+`lhs + rhs`, clamped to the range of `i16`.
+
+<div class="ref-item" id="std-i16-saturating_mul"><a class="ref-name" href="#std-i16-saturating_mul">std.i16.saturating_mul</a></div>
+
+```blood sig
+pub fn std.i16.saturating_mul(lhs: i16, rhs: i16) -> i16
+```
+
+`lhs * rhs`, clamped to the range of `i16`.
+
+<div class="ref-item" id="std-i16-to_f32"><a class="ref-name" href="#std-i16-to_f32">std.i16.to_f32</a></div>
+
+```blood sig
+pub fn std.i16.to_f32(x: i16) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_f64"><a class="ref-name" href="#std-i16-to_f64">std.i16.to_f64</a></div>
+
+```blood sig
+pub fn std.i16.to_f64(x: i16) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_i32"><a class="ref-name" href="#std-i16-to_i32">std.i16.to_i32</a></div>
+
+```blood sig
+pub fn std.i16.to_i32(x: i16) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_i64"><a class="ref-name" href="#std-i16-to_i64">std.i16.to_i64</a></div>
+
+```blood sig
+pub fn std.i16.to_i64(x: i16) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_i8"><a class="ref-name" href="#std-i16-to_i8">std.i16.to_i8</a></div>
+
+```blood sig
+pub fn std.i16.to_i8(x: i16) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_u16"><a class="ref-name" href="#std-i16-to_u16">std.i16.to_u16</a></div>
+
+```blood sig
+pub fn std.i16.to_u16(x: i16) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_u32"><a class="ref-name" href="#std-i16-to_u32">std.i16.to_u32</a></div>
+
+```blood sig
+pub fn std.i16.to_u32(x: i16) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_u64"><a class="ref-name" href="#std-i16-to_u64">std.i16.to_u64</a></div>
+
+```blood sig
+pub fn std.i16.to_u64(x: i16) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-to_u8"><a class="ref-name" href="#std-i16-to_u8">std.i16.to_u8</a></div>
+
+```blood sig
+pub fn std.i16.to_u8(x: i16) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i16-wrapping_add"><a class="ref-name" href="#std-i16-wrapping_add">std.i16.wrapping_add</a></div>
+
+```blood sig
+pub fn std.i16.wrapping_add(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-i16-wrapping_mul"><a class="ref-name" href="#std-i16-wrapping_mul">std.i16.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.i16.wrapping_mul(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-i16-wrapping_sub"><a class="ref-name" href="#std-i16-wrapping_sub">std.i16.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.i16.wrapping_sub(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-i32-abs"><a class="ref-name" href="#std-i32-abs">std.i32.abs</a></div>
+
+```blood sig
+pub fn std.i32.abs(x: i32) -> i32
+```
+
+<div class="ref-item" id="std-i32-black_box"><a class="ref-name" href="#std-i32-black_box">std.i32.black_box</a></div>
+
+```blood sig
+pub fn std.i32.black_box(x: i32) -> i32 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-i32-cast_unsigned"><a class="ref-name" href="#std-i32-cast_unsigned">std.i32.cast_unsigned</a></div>
+
+```blood sig
+pub fn std.i32.cast_unsigned(x: i32) -> u32
+```
+
+Reinterprets the 32 bits of `x` as an unsigned `u32` without changing width.
+
+<div class="ref-item" id="std-i32-checked_add"><a class="ref-name" href="#std-i32-checked_add">std.i32.checked_add</a></div>
+
+```blood sig
+pub fn std.i32.checked_add(a: i32, b: i32) -> i32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i32-checked_div"><a class="ref-name" href="#std-i32-checked_div">std.i32.checked_div</a></div>
+
+```blood sig
+pub fn std.i32.checked_div(a: i32, b: i32) -> i32 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i32-checked_mul"><a class="ref-name" href="#std-i32-checked_mul">std.i32.checked_mul</a></div>
+
+```blood sig
+pub fn std.i32.checked_mul(a: i32, b: i32) -> i32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i32-checked_neg"><a class="ref-name" href="#std-i32-checked_neg">std.i32.checked_neg</a></div>
+
+```blood sig
+pub fn std.i32.checked_neg(a: i32) -> i32 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-i32-checked_rem"><a class="ref-name" href="#std-i32-checked_rem">std.i32.checked_rem</a></div>
+
+```blood sig
+pub fn std.i32.checked_rem(a: i32, b: i32) -> i32 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i32-checked_sub"><a class="ref-name" href="#std-i32-checked_sub">std.i32.checked_sub</a></div>
+
+```blood sig
+pub fn std.i32.checked_sub(a: i32, b: i32) -> i32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i32-saturating_add"><a class="ref-name" href="#std-i32-saturating_add">std.i32.saturating_add</a></div>
+
+```blood sig
+pub fn std.i32.saturating_add(lhs: i32, rhs: i32) -> i32
+```
+
+`lhs + rhs`, clamped to the range of `i32`.
+
+<div class="ref-item" id="std-i32-saturating_mul"><a class="ref-name" href="#std-i32-saturating_mul">std.i32.saturating_mul</a></div>
+
+```blood sig
+pub fn std.i32.saturating_mul(lhs: i32, rhs: i32) -> i32
+```
+
+`lhs * rhs`, clamped to the range of `i32`.
+
+<div class="ref-item" id="std-i32-saturating_sub"><a class="ref-name" href="#std-i32-saturating_sub">std.i32.saturating_sub</a></div>
+
+```blood sig
+pub fn std.i32.saturating_sub(lhs: i32, rhs: i32) -> i32
+```
+
+`lhs - rhs`, clamped to the range of `i32`.
+
+<div class="ref-item" id="std-i32-to_f32"><a class="ref-name" href="#std-i32-to_f32">std.i32.to_f32</a></div>
+
+```blood sig
+pub fn std.i32.to_f32(x: i32) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_f64"><a class="ref-name" href="#std-i32-to_f64">std.i32.to_f64</a></div>
+
+```blood sig
+pub fn std.i32.to_f64(x: i32) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_i16"><a class="ref-name" href="#std-i32-to_i16">std.i32.to_i16</a></div>
+
+```blood sig
+pub fn std.i32.to_i16(x: i32) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_i64"><a class="ref-name" href="#std-i32-to_i64">std.i32.to_i64</a></div>
+
+```blood sig
+pub fn std.i32.to_i64(x: i32) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_i8"><a class="ref-name" href="#std-i32-to_i8">std.i32.to_i8</a></div>
+
+```blood sig
+pub fn std.i32.to_i8(x: i32) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_u16"><a class="ref-name" href="#std-i32-to_u16">std.i32.to_u16</a></div>
+
+```blood sig
+pub fn std.i32.to_u16(x: i32) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_u32"><a class="ref-name" href="#std-i32-to_u32">std.i32.to_u32</a></div>
+
+```blood sig
+pub fn std.i32.to_u32(x: i32) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_u64"><a class="ref-name" href="#std-i32-to_u64">std.i32.to_u64</a></div>
+
+```blood sig
+pub fn std.i32.to_u64(x: i32) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-to_u8"><a class="ref-name" href="#std-i32-to_u8">std.i32.to_u8</a></div>
+
+```blood sig
+pub fn std.i32.to_u8(x: i32) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i32-unsigned_abs"><a class="ref-name" href="#std-i32-unsigned_abs">std.i32.unsigned_abs</a></div>
+
+```blood sig
+pub fn std.i32.unsigned_abs(x: i32) -> u32
+```
+
+The magnitude of `x`, the most negative i32 exact: i32.MIN's is 2^31.
+
+<div class="ref-item" id="std-i32-wrapping_add"><a class="ref-name" href="#std-i32-wrapping_add">std.i32.wrapping_add</a></div>
+
+```blood sig
+pub fn std.i32.wrapping_add(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-i32-wrapping_mul"><a class="ref-name" href="#std-i32-wrapping_mul">std.i32.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.i32.wrapping_mul(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-i32-wrapping_sub"><a class="ref-name" href="#std-i32-wrapping_sub">std.i32.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.i32.wrapping_sub(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-i64-abs"><a class="ref-name" href="#std-i64-abs">std.i64.abs</a></div>
+
+```blood sig
+pub fn std.i64.abs(x: i64) -> i64
+```
+
+<div class="ref-item" id="std-i64-black_box"><a class="ref-name" href="#std-i64-black_box">std.i64.black_box</a></div>
+
+```blood sig
+pub fn std.i64.black_box(x: i64) -> i64 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-i64-cast_unsigned"><a class="ref-name" href="#std-i64-cast_unsigned">std.i64.cast_unsigned</a></div>
+
+```blood sig
+pub fn std.i64.cast_unsigned(x: i64) -> u64
+```
+
+Reinterprets the 64 bits of `x` as an unsigned `u64` without changing width.
+
+<div class="ref-item" id="std-i64-checked_add"><a class="ref-name" href="#std-i64-checked_add">std.i64.checked_add</a></div>
+
+```blood sig
+pub fn std.i64.checked_add(a: i64, b: i64) -> i64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i64-checked_div"><a class="ref-name" href="#std-i64-checked_div">std.i64.checked_div</a></div>
+
+```blood sig
+pub fn std.i64.checked_div(a: i64, b: i64) -> i64 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i64-checked_mul"><a class="ref-name" href="#std-i64-checked_mul">std.i64.checked_mul</a></div>
+
+```blood sig
+pub fn std.i64.checked_mul(a: i64, b: i64) -> i64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i64-checked_neg"><a class="ref-name" href="#std-i64-checked_neg">std.i64.checked_neg</a></div>
+
+```blood sig
+pub fn std.i64.checked_neg(a: i64) -> i64 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-i64-checked_rem"><a class="ref-name" href="#std-i64-checked_rem">std.i64.checked_rem</a></div>
+
+```blood sig
+pub fn std.i64.checked_rem(a: i64, b: i64) -> i64 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i64-checked_sub"><a class="ref-name" href="#std-i64-checked_sub">std.i64.checked_sub</a></div>
+
+```blood sig
+pub fn std.i64.checked_sub(a: i64, b: i64) -> i64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i64-div_floor"><a class="ref-name" href="#std-i64-div_floor">std.i64.div_floor</a></div>
+
+```blood sig
+pub fn std.i64.div_floor(a: i64, b: i64) -> i64
+```
+
+Division rounding down, where plain `/` truncates toward zero: `div_floor(-1, 2)` is -1.
+
+<div class="ref-item" id="std-i64-rem_floor"><a class="ref-name" href="#std-i64-rem_floor">std.i64.rem_floor</a></div>
+
+```blood sig
+pub fn std.i64.rem_floor(a: i64, b: i64) -> i64
+```
+
+The remainder `div_floor` leaves, with the sign of `b`: `rem_floor(-1, 2)` is 1.
+
+<div class="ref-item" id="std-i64-saturating_add"><a class="ref-name" href="#std-i64-saturating_add">std.i64.saturating_add</a></div>
+
+```blood sig
+pub fn std.i64.saturating_add(lhs: i64, rhs: i64) -> i64
+```
+
+`lhs + rhs`, clamped to the range of `i64`.
+
+<div class="ref-item" id="std-i64-saturating_mul"><a class="ref-name" href="#std-i64-saturating_mul">std.i64.saturating_mul</a></div>
+
+```blood sig
+pub fn std.i64.saturating_mul(lhs: i64, rhs: i64) -> i64
+```
+
+`lhs * rhs`, clamped to the range of `i64`.
+
+<div class="ref-item" id="std-i64-saturating_sub"><a class="ref-name" href="#std-i64-saturating_sub">std.i64.saturating_sub</a></div>
+
+```blood sig
+pub fn std.i64.saturating_sub(lhs: i64, rhs: i64) -> i64
+```
+
+`lhs - rhs`, clamped to the range of `i64`.
+
+<div class="ref-item" id="std-i64-to_f32"><a class="ref-name" href="#std-i64-to_f32">std.i64.to_f32</a></div>
+
+```blood sig
+pub fn std.i64.to_f32(x: i64) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_f64"><a class="ref-name" href="#std-i64-to_f64">std.i64.to_f64</a></div>
+
+```blood sig
+pub fn std.i64.to_f64(x: i64) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_i16"><a class="ref-name" href="#std-i64-to_i16">std.i64.to_i16</a></div>
+
+```blood sig
+pub fn std.i64.to_i16(x: i64) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_i32"><a class="ref-name" href="#std-i64-to_i32">std.i64.to_i32</a></div>
+
+```blood sig
+pub fn std.i64.to_i32(x: i64) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_i8"><a class="ref-name" href="#std-i64-to_i8">std.i64.to_i8</a></div>
+
+```blood sig
+pub fn std.i64.to_i8(x: i64) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_u16"><a class="ref-name" href="#std-i64-to_u16">std.i64.to_u16</a></div>
+
+```blood sig
+pub fn std.i64.to_u16(x: i64) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_u32"><a class="ref-name" href="#std-i64-to_u32">std.i64.to_u32</a></div>
+
+```blood sig
+pub fn std.i64.to_u32(x: i64) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_u64"><a class="ref-name" href="#std-i64-to_u64">std.i64.to_u64</a></div>
+
+```blood sig
+pub fn std.i64.to_u64(x: i64) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-to_u8"><a class="ref-name" href="#std-i64-to_u8">std.i64.to_u8</a></div>
+
+```blood sig
+pub fn std.i64.to_u8(x: i64) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i64-unsigned_abs"><a class="ref-name" href="#std-i64-unsigned_abs">std.i64.unsigned_abs</a></div>
+
+```blood sig
+pub fn std.i64.unsigned_abs(x: i64) -> u64
+```
+
+The magnitude of `x`, the most negative i64 exact: i64.MIN's is 2^63.
+
+<div class="ref-item" id="std-i64-wrapping_add"><a class="ref-name" href="#std-i64-wrapping_add">std.i64.wrapping_add</a></div>
+
+```blood sig
+pub fn std.i64.wrapping_add(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-i64-wrapping_mul"><a class="ref-name" href="#std-i64-wrapping_mul">std.i64.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.i64.wrapping_mul(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-i64-wrapping_sub"><a class="ref-name" href="#std-i64-wrapping_sub">std.i64.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.i64.wrapping_sub(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-i8-abs"><a class="ref-name" href="#std-i8-abs">std.i8.abs</a></div>
+
+```blood sig
+pub fn std.i8.abs(x: i8) -> i8
+```
+
+<div class="ref-item" id="std-i8-black_box"><a class="ref-name" href="#std-i8-black_box">std.i8.black_box</a></div>
+
+```blood sig
+pub fn std.i8.black_box(x: i8) -> i8 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-i8-checked_add"><a class="ref-name" href="#std-i8-checked_add">std.i8.checked_add</a></div>
+
+```blood sig
+pub fn std.i8.checked_add(a: i8, b: i8) -> i8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i8-checked_div"><a class="ref-name" href="#std-i8-checked_div">std.i8.checked_div</a></div>
+
+```blood sig
+pub fn std.i8.checked_div(a: i8, b: i8) -> i8 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i8-checked_mul"><a class="ref-name" href="#std-i8-checked_mul">std.i8.checked_mul</a></div>
+
+```blood sig
+pub fn std.i8.checked_mul(a: i8, b: i8) -> i8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i8-checked_neg"><a class="ref-name" href="#std-i8-checked_neg">std.i8.checked_neg</a></div>
+
+```blood sig
+pub fn std.i8.checked_neg(a: i8) -> i8 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-i8-checked_rem"><a class="ref-name" href="#std-i8-checked_rem">std.i8.checked_rem</a></div>
+
+```blood sig
+pub fn std.i8.checked_rem(a: i8, b: i8) -> i8 fails { std.DivByZero, std.Overflow }
+```
+
+<div class="ref-item" id="std-i8-checked_sub"><a class="ref-name" href="#std-i8-checked_sub">std.i8.checked_sub</a></div>
+
+```blood sig
+pub fn std.i8.checked_sub(a: i8, b: i8) -> i8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-i8-saturating_add"><a class="ref-name" href="#std-i8-saturating_add">std.i8.saturating_add</a></div>
+
+```blood sig
+pub fn std.i8.saturating_add(lhs: i8, rhs: i8) -> i8
+```
+
+`lhs + rhs`, clamped to the range of `i8`.
+
+<div class="ref-item" id="std-i8-saturating_mul"><a class="ref-name" href="#std-i8-saturating_mul">std.i8.saturating_mul</a></div>
+
+```blood sig
+pub fn std.i8.saturating_mul(lhs: i8, rhs: i8) -> i8
+```
+
+`lhs * rhs`, clamped to the range of `i8`.
+
+<div class="ref-item" id="std-i8-to_f32"><a class="ref-name" href="#std-i8-to_f32">std.i8.to_f32</a></div>
+
+```blood sig
+pub fn std.i8.to_f32(x: i8) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_f64"><a class="ref-name" href="#std-i8-to_f64">std.i8.to_f64</a></div>
+
+```blood sig
+pub fn std.i8.to_f64(x: i8) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_i16"><a class="ref-name" href="#std-i8-to_i16">std.i8.to_i16</a></div>
+
+```blood sig
+pub fn std.i8.to_i16(x: i8) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_i32"><a class="ref-name" href="#std-i8-to_i32">std.i8.to_i32</a></div>
+
+```blood sig
+pub fn std.i8.to_i32(x: i8) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_i64"><a class="ref-name" href="#std-i8-to_i64">std.i8.to_i64</a></div>
+
+```blood sig
+pub fn std.i8.to_i64(x: i8) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_u16"><a class="ref-name" href="#std-i8-to_u16">std.i8.to_u16</a></div>
+
+```blood sig
+pub fn std.i8.to_u16(x: i8) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_u32"><a class="ref-name" href="#std-i8-to_u32">std.i8.to_u32</a></div>
+
+```blood sig
+pub fn std.i8.to_u32(x: i8) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_u64"><a class="ref-name" href="#std-i8-to_u64">std.i8.to_u64</a></div>
+
+```blood sig
+pub fn std.i8.to_u64(x: i8) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-to_u8"><a class="ref-name" href="#std-i8-to_u8">std.i8.to_u8</a></div>
+
+```blood sig
+pub fn std.i8.to_u8(x: i8) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-i8-wrapping_add"><a class="ref-name" href="#std-i8-wrapping_add">std.i8.wrapping_add</a></div>
+
+```blood sig
+pub fn std.i8.wrapping_add(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-i8-wrapping_mul"><a class="ref-name" href="#std-i8-wrapping_mul">std.i8.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.i8.wrapping_mul(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-i8-wrapping_sub"><a class="ref-name" href="#std-i8-wrapping_sub">std.i8.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.i8.wrapping_sub(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-NonMaxU16-new"><a class="ref-name" href="#std-NonMaxU16-new">std.NonMaxU16.new</a></div>
+
+```blood sig
+pub fn std.NonMaxU16.new(v: u16) -> std.Option<std.NonMaxU16>
+```
+
+<div class="ref-item" id="std-NonMaxU32-new"><a class="ref-name" href="#std-NonMaxU32-new">std.NonMaxU32.new</a></div>
+
+```blood sig
+pub fn std.NonMaxU32.new(v: u32) -> std.Option<std.NonMaxU32>
+```
+
+<div class="ref-item" id="std-NonMaxU64-new"><a class="ref-name" href="#std-NonMaxU64-new">std.NonMaxU64.new</a></div>
+
+```blood sig
+pub fn std.NonMaxU64.new(v: u64) -> std.Option<std.NonMaxU64>
+```
+
+<div class="ref-item" id="std-NonMaxU8-new"><a class="ref-name" href="#std-NonMaxU8-new">std.NonMaxU8.new</a></div>
+
+```blood sig
+pub fn std.NonMaxU8.new(v: u8) -> std.Option<std.NonMaxU8>
+```
+
+Returns `.Some(v)` when `v < MAX`, or `.None` at `MAX`.
+
+<div class="ref-item" id="std-NonZeroU16-new"><a class="ref-name" href="#std-NonZeroU16-new">std.NonZeroU16.new</a></div>
+
+```blood sig
+pub fn std.NonZeroU16.new(v: u16) -> std.Option<std.NonZeroU16>
+```
+
+<div class="ref-item" id="std-NonZeroU32-new"><a class="ref-name" href="#std-NonZeroU32-new">std.NonZeroU32.new</a></div>
+
+```blood sig
+pub fn std.NonZeroU32.new(v: u32) -> std.Option<std.NonZeroU32>
+```
+
+<div class="ref-item" id="std-NonZeroU64-new"><a class="ref-name" href="#std-NonZeroU64-new">std.NonZeroU64.new</a></div>
+
+```blood sig
+pub fn std.NonZeroU64.new(v: u64) -> std.Option<std.NonZeroU64>
+```
+
+<div class="ref-item" id="std-NonZeroU8-new"><a class="ref-name" href="#std-NonZeroU8-new">std.NonZeroU8.new</a></div>
+
+```blood sig
+pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
+```
+
+Returns `.Some(v)` when `v != 0`, or `.None` when `v == 0`.
+
+<div class="ref-item" id="std-u16-black_box"><a class="ref-name" href="#std-u16-black_box">std.u16.black_box</a></div>
+
+```blood sig
+pub fn std.u16.black_box(x: u16) -> u16 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-u16-borrowing_sub"><a class="ref-name" href="#std-u16-borrowing_sub">std.u16.borrowing_sub</a></div>
+
+```blood sig
+pub fn std.u16.borrowing_sub(lhs: u16, rhs: u16, borrow: bool) -> (u16, bool) = @intrinsic("borrowing_sub")
+```
+
+<div class="ref-item" id="std-u16-carrying_add"><a class="ref-name" href="#std-u16-carrying_add">std.u16.carrying_add</a></div>
+
+```blood sig
+pub fn std.u16.carrying_add(lhs: u16, rhs: u16, carry: bool) -> (u16, bool) = @intrinsic("carrying_add")
+```
+
+<div class="ref-item" id="std-u16-checked_add"><a class="ref-name" href="#std-u16-checked_add">std.u16.checked_add</a></div>
+
+```blood sig
+pub fn std.u16.checked_add(a: u16, b: u16) -> u16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u16-checked_div"><a class="ref-name" href="#std-u16-checked_div">std.u16.checked_div</a></div>
+
+```blood sig
+pub fn std.u16.checked_div(a: u16, b: u16) -> u16 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u16-checked_mul"><a class="ref-name" href="#std-u16-checked_mul">std.u16.checked_mul</a></div>
+
+```blood sig
+pub fn std.u16.checked_mul(a: u16, b: u16) -> u16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u16-checked_neg"><a class="ref-name" href="#std-u16-checked_neg">std.u16.checked_neg</a></div>
+
+```blood sig
+pub fn std.u16.checked_neg(a: u16) -> u16 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-u16-checked_rem"><a class="ref-name" href="#std-u16-checked_rem">std.u16.checked_rem</a></div>
+
+```blood sig
+pub fn std.u16.checked_rem(a: u16, b: u16) -> u16 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u16-checked_sub"><a class="ref-name" href="#std-u16-checked_sub">std.u16.checked_sub</a></div>
+
+```blood sig
+pub fn std.u16.checked_sub(a: u16, b: u16) -> u16 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u16-isqrt"><a class="ref-name" href="#std-u16-isqrt">std.u16.isqrt</a></div>
+
+```blood sig
+pub fn std.u16.isqrt(n: u16) -> u16
+```
+
+<div class="ref-item" id="std-u16-saturating_add"><a class="ref-name" href="#std-u16-saturating_add">std.u16.saturating_add</a></div>
+
+```blood sig
+pub fn std.u16.saturating_add(lhs: u16, rhs: u16) -> u16
+```
+
+`lhs + rhs`, clamped to the range of `u16`.
+
+<div class="ref-item" id="std-u16-saturating_mul"><a class="ref-name" href="#std-u16-saturating_mul">std.u16.saturating_mul</a></div>
+
+```blood sig
+pub fn std.u16.saturating_mul(lhs: u16, rhs: u16) -> u16
+```
+
+`lhs * rhs`, clamped to the range of `u16`.
+
+<div class="ref-item" id="std-u16-to_f32"><a class="ref-name" href="#std-u16-to_f32">std.u16.to_f32</a></div>
+
+```blood sig
+pub fn std.u16.to_f32(x: u16) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_f64"><a class="ref-name" href="#std-u16-to_f64">std.u16.to_f64</a></div>
+
+```blood sig
+pub fn std.u16.to_f64(x: u16) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_i16"><a class="ref-name" href="#std-u16-to_i16">std.u16.to_i16</a></div>
+
+```blood sig
+pub fn std.u16.to_i16(x: u16) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_i32"><a class="ref-name" href="#std-u16-to_i32">std.u16.to_i32</a></div>
+
+```blood sig
+pub fn std.u16.to_i32(x: u16) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_i64"><a class="ref-name" href="#std-u16-to_i64">std.u16.to_i64</a></div>
+
+```blood sig
+pub fn std.u16.to_i64(x: u16) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_i8"><a class="ref-name" href="#std-u16-to_i8">std.u16.to_i8</a></div>
+
+```blood sig
+pub fn std.u16.to_i8(x: u16) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_u32"><a class="ref-name" href="#std-u16-to_u32">std.u16.to_u32</a></div>
+
+```blood sig
+pub fn std.u16.to_u32(x: u16) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_u64"><a class="ref-name" href="#std-u16-to_u64">std.u16.to_u64</a></div>
+
+```blood sig
+pub fn std.u16.to_u64(x: u16) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-to_u8"><a class="ref-name" href="#std-u16-to_u8">std.u16.to_u8</a></div>
+
+```blood sig
+pub fn std.u16.to_u8(x: u16) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u16-wrapping_add"><a class="ref-name" href="#std-u16-wrapping_add">std.u16.wrapping_add</a></div>
+
+```blood sig
+pub fn std.u16.wrapping_add(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-u16-wrapping_mul"><a class="ref-name" href="#std-u16-wrapping_mul">std.u16.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.u16.wrapping_mul(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-u16-wrapping_sub"><a class="ref-name" href="#std-u16-wrapping_sub">std.u16.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.u16.wrapping_sub(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-u32-black_box"><a class="ref-name" href="#std-u32-black_box">std.u32.black_box</a></div>
+
+```blood sig
+pub fn std.u32.black_box(x: u32) -> u32 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-u32-borrowing_sub"><a class="ref-name" href="#std-u32-borrowing_sub">std.u32.borrowing_sub</a></div>
+
+```blood sig
+pub fn std.u32.borrowing_sub(lhs: u32, rhs: u32, borrow: bool) -> (u32, bool) = @intrinsic("borrowing_sub")
+```
+
+<div class="ref-item" id="std-u32-carrying_add"><a class="ref-name" href="#std-u32-carrying_add">std.u32.carrying_add</a></div>
+
+```blood sig
+pub fn std.u32.carrying_add(lhs: u32, rhs: u32, carry: bool) -> (u32, bool) = @intrinsic("carrying_add")
+```
+
+<div class="ref-item" id="std-u32-cast_signed"><a class="ref-name" href="#std-u32-cast_signed">std.u32.cast_signed</a></div>
+
+```blood sig
+pub fn std.u32.cast_signed(x: u32) -> i32
+```
+
+Reinterprets the 32 bits of `x` as a two's-complement signed `i32` without changing width.
+
+<div class="ref-item" id="std-u32-checked_add"><a class="ref-name" href="#std-u32-checked_add">std.u32.checked_add</a></div>
+
+```blood sig
+pub fn std.u32.checked_add(a: u32, b: u32) -> u32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u32-checked_div"><a class="ref-name" href="#std-u32-checked_div">std.u32.checked_div</a></div>
+
+```blood sig
+pub fn std.u32.checked_div(a: u32, b: u32) -> u32 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u32-checked_mul"><a class="ref-name" href="#std-u32-checked_mul">std.u32.checked_mul</a></div>
+
+```blood sig
+pub fn std.u32.checked_mul(a: u32, b: u32) -> u32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u32-checked_neg"><a class="ref-name" href="#std-u32-checked_neg">std.u32.checked_neg</a></div>
+
+```blood sig
+pub fn std.u32.checked_neg(a: u32) -> u32 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-u32-checked_rem"><a class="ref-name" href="#std-u32-checked_rem">std.u32.checked_rem</a></div>
+
+```blood sig
+pub fn std.u32.checked_rem(a: u32, b: u32) -> u32 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u32-checked_sub"><a class="ref-name" href="#std-u32-checked_sub">std.u32.checked_sub</a></div>
+
+```blood sig
+pub fn std.u32.checked_sub(a: u32, b: u32) -> u32 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u32-isqrt"><a class="ref-name" href="#std-u32-isqrt">std.u32.isqrt</a></div>
+
+```blood sig
+pub fn std.u32.isqrt(n: u32) -> u32
+```
+
+<div class="ref-item" id="std-u32-saturating_add"><a class="ref-name" href="#std-u32-saturating_add">std.u32.saturating_add</a></div>
+
+```blood sig
+pub fn std.u32.saturating_add(lhs: u32, rhs: u32) -> u32
+```
+
+`lhs + rhs`, clamped to the range of `u32`.
+
+<div class="ref-item" id="std-u32-saturating_mul"><a class="ref-name" href="#std-u32-saturating_mul">std.u32.saturating_mul</a></div>
+
+```blood sig
+pub fn std.u32.saturating_mul(lhs: u32, rhs: u32) -> u32
+```
+
+`lhs * rhs`, clamped to the range of `u32`.
+
+<div class="ref-item" id="std-u32-saturating_sub"><a class="ref-name" href="#std-u32-saturating_sub">std.u32.saturating_sub</a></div>
+
+```blood sig
+pub fn std.u32.saturating_sub(lhs: u32, rhs: u32) -> u32
+```
+
+`lhs - rhs`, or `0` when `rhs` is the larger: [`std.u64.saturating_sub`](std-num.html#std-u64-saturating_sub) at `u32` width.
+
+<div class="ref-item" id="std-u32-to_f32"><a class="ref-name" href="#std-u32-to_f32">std.u32.to_f32</a></div>
+
+```blood sig
+pub fn std.u32.to_f32(x: u32) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_f64"><a class="ref-name" href="#std-u32-to_f64">std.u32.to_f64</a></div>
+
+```blood sig
+pub fn std.u32.to_f64(x: u32) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_i16"><a class="ref-name" href="#std-u32-to_i16">std.u32.to_i16</a></div>
+
+```blood sig
+pub fn std.u32.to_i16(x: u32) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_i32"><a class="ref-name" href="#std-u32-to_i32">std.u32.to_i32</a></div>
+
+```blood sig
+pub fn std.u32.to_i32(x: u32) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_i64"><a class="ref-name" href="#std-u32-to_i64">std.u32.to_i64</a></div>
+
+```blood sig
+pub fn std.u32.to_i64(x: u32) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_i8"><a class="ref-name" href="#std-u32-to_i8">std.u32.to_i8</a></div>
+
+```blood sig
+pub fn std.u32.to_i8(x: u32) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_u16"><a class="ref-name" href="#std-u32-to_u16">std.u32.to_u16</a></div>
+
+```blood sig
+pub fn std.u32.to_u16(x: u32) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_u64"><a class="ref-name" href="#std-u32-to_u64">std.u32.to_u64</a></div>
+
+```blood sig
+pub fn std.u32.to_u64(x: u32) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-to_u8"><a class="ref-name" href="#std-u32-to_u8">std.u32.to_u8</a></div>
+
+```blood sig
+pub fn std.u32.to_u8(x: u32) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u32-wrapping_add"><a class="ref-name" href="#std-u32-wrapping_add">std.u32.wrapping_add</a></div>
+
+```blood sig
+pub fn std.u32.wrapping_add(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-u32-wrapping_mul"><a class="ref-name" href="#std-u32-wrapping_mul">std.u32.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.u32.wrapping_mul(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-u32-wrapping_sub"><a class="ref-name" href="#std-u32-wrapping_sub">std.u32.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.u32.wrapping_sub(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-u64-black_box"><a class="ref-name" href="#std-u64-black_box">std.u64.black_box</a></div>
+
+```blood sig
+pub fn std.u64.black_box(x: u64) -> u64 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-u64-borrowing_sub"><a class="ref-name" href="#std-u64-borrowing_sub">std.u64.borrowing_sub</a></div>
+
+```blood sig
+pub fn std.u64.borrowing_sub(lhs: u64, rhs: u64, borrow: bool) -> (u64, bool) = @intrinsic("borrowing_sub")
+```
+
+<div class="ref-item" id="std-u64-carrying_add"><a class="ref-name" href="#std-u64-carrying_add">std.u64.carrying_add</a></div>
+
+```blood sig
+pub fn std.u64.carrying_add(lhs: u64, rhs: u64, carry: bool) -> (u64, bool) = @intrinsic("carrying_add")
+```
+
+<div class="ref-item" id="std-u64-cast_signed"><a class="ref-name" href="#std-u64-cast_signed">std.u64.cast_signed</a></div>
+
+```blood sig
+pub fn std.u64.cast_signed(x: u64) -> i64
+```
+
+Reinterprets the 64 bits of `x` as a two's-complement signed `i64` without changing width.
+
+<div class="ref-item" id="std-u64-checked_add"><a class="ref-name" href="#std-u64-checked_add">std.u64.checked_add</a></div>
+
+```blood sig
+pub fn std.u64.checked_add(a: u64, b: u64) -> u64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u64-checked_div"><a class="ref-name" href="#std-u64-checked_div">std.u64.checked_div</a></div>
+
+```blood sig
+pub fn std.u64.checked_div(a: u64, b: u64) -> u64 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u64-checked_mul"><a class="ref-name" href="#std-u64-checked_mul">std.u64.checked_mul</a></div>
+
+```blood sig
+pub fn std.u64.checked_mul(a: u64, b: u64) -> u64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u64-checked_neg"><a class="ref-name" href="#std-u64-checked_neg">std.u64.checked_neg</a></div>
+
+```blood sig
+pub fn std.u64.checked_neg(a: u64) -> u64 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-u64-checked_rem"><a class="ref-name" href="#std-u64-checked_rem">std.u64.checked_rem</a></div>
+
+```blood sig
+pub fn std.u64.checked_rem(a: u64, b: u64) -> u64 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u64-checked_sub"><a class="ref-name" href="#std-u64-checked_sub">std.u64.checked_sub</a></div>
+
+```blood sig
+pub fn std.u64.checked_sub(a: u64, b: u64) -> u64 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u64-isqrt"><a class="ref-name" href="#std-u64-isqrt">std.u64.isqrt</a></div>
+
+```blood sig
+pub fn std.u64.isqrt(n: u64) -> u64
+```
+
+Floor integer square root `floor(sqrt(n))`.
+
+<div class="ref-item" id="std-u64-saturating_add"><a class="ref-name" href="#std-u64-saturating_add">std.u64.saturating_add</a></div>
+
+```blood sig
+pub fn std.u64.saturating_add(lhs: u64, rhs: u64) -> u64
+```
+
+`lhs + rhs`, clamped to the range of `u64`.
+
+<div class="ref-item" id="std-u64-saturating_mul"><a class="ref-name" href="#std-u64-saturating_mul">std.u64.saturating_mul</a></div>
+
+```blood sig
+pub fn std.u64.saturating_mul(lhs: u64, rhs: u64) -> u64
+```
+
+`lhs * rhs`, clamped to the range of `u64`.
+
+<div class="ref-item" id="std-u64-saturating_sub"><a class="ref-name" href="#std-u64-saturating_sub">std.u64.saturating_sub</a></div>
+
+```blood sig
+pub fn std.u64.saturating_sub(lhs: u64, rhs: u64) -> u64
+```
+
+`lhs - rhs`, or `0` when `rhs` is the larger: saturating unsigned subtraction that cannot wrap.
+
+<div class="ref-item" id="std-u64-to_f32"><a class="ref-name" href="#std-u64-to_f32">std.u64.to_f32</a></div>
+
+```blood sig
+pub fn std.u64.to_f32(x: u64) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_f64"><a class="ref-name" href="#std-u64-to_f64">std.u64.to_f64</a></div>
+
+```blood sig
+pub fn std.u64.to_f64(x: u64) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_i16"><a class="ref-name" href="#std-u64-to_i16">std.u64.to_i16</a></div>
+
+```blood sig
+pub fn std.u64.to_i16(x: u64) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_i32"><a class="ref-name" href="#std-u64-to_i32">std.u64.to_i32</a></div>
+
+```blood sig
+pub fn std.u64.to_i32(x: u64) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_i64"><a class="ref-name" href="#std-u64-to_i64">std.u64.to_i64</a></div>
+
+```blood sig
+pub fn std.u64.to_i64(x: u64) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_i8"><a class="ref-name" href="#std-u64-to_i8">std.u64.to_i8</a></div>
+
+```blood sig
+pub fn std.u64.to_i8(x: u64) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_u16"><a class="ref-name" href="#std-u64-to_u16">std.u64.to_u16</a></div>
+
+```blood sig
+pub fn std.u64.to_u16(x: u64) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_u32"><a class="ref-name" href="#std-u64-to_u32">std.u64.to_u32</a></div>
+
+```blood sig
+pub fn std.u64.to_u32(x: u64) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-to_u8"><a class="ref-name" href="#std-u64-to_u8">std.u64.to_u8</a></div>
+
+```blood sig
+pub fn std.u64.to_u8(x: u64) -> u8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u64-wrapping_add"><a class="ref-name" href="#std-u64-wrapping_add">std.u64.wrapping_add</a></div>
+
+```blood sig
+pub fn std.u64.wrapping_add(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-u64-wrapping_mul"><a class="ref-name" href="#std-u64-wrapping_mul">std.u64.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.u64.wrapping_mul(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-u64-wrapping_sub"><a class="ref-name" href="#std-u64-wrapping_sub">std.u64.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.u64.wrapping_sub(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_sub")
+```
+
+<div class="ref-item" id="std-u8-black_box"><a class="ref-name" href="#std-u8-black_box">std.u8.black_box</a></div>
+
+```blood sig
+pub fn std.u8.black_box(x: u8) -> u8 = @intrinsic("black_box")
+```
+
+<div class="ref-item" id="std-u8-borrowing_sub"><a class="ref-name" href="#std-u8-borrowing_sub">std.u8.borrowing_sub</a></div>
+
+```blood sig
+pub fn std.u8.borrowing_sub(lhs: u8, rhs: u8, borrow: bool) -> (u8, bool) = @intrinsic("borrowing_sub")
+```
+
+<div class="ref-item" id="std-u8-carrying_add"><a class="ref-name" href="#std-u8-carrying_add">std.u8.carrying_add</a></div>
+
+```blood sig
+pub fn std.u8.carrying_add(lhs: u8, rhs: u8, carry: bool) -> (u8, bool) = @intrinsic("carrying_add")
+```
+
+<div class="ref-item" id="std-u8-checked_add"><a class="ref-name" href="#std-u8-checked_add">std.u8.checked_add</a></div>
+
+```blood sig
+pub fn std.u8.checked_add(a: u8, b: u8) -> u8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u8-checked_div"><a class="ref-name" href="#std-u8-checked_div">std.u8.checked_div</a></div>
+
+```blood sig
+pub fn std.u8.checked_div(a: u8, b: u8) -> u8 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u8-checked_mul"><a class="ref-name" href="#std-u8-checked_mul">std.u8.checked_mul</a></div>
+
+```blood sig
+pub fn std.u8.checked_mul(a: u8, b: u8) -> u8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u8-checked_neg"><a class="ref-name" href="#std-u8-checked_neg">std.u8.checked_neg</a></div>
+
+```blood sig
+pub fn std.u8.checked_neg(a: u8) -> u8 fails { std.Overflow }
+```
+
+<div class="ref-item" id="std-u8-checked_rem"><a class="ref-name" href="#std-u8-checked_rem">std.u8.checked_rem</a></div>
+
+```blood sig
+pub fn std.u8.checked_rem(a: u8, b: u8) -> u8 fails { std.DivByZero }
+```
+
+<div class="ref-item" id="std-u8-checked_sub"><a class="ref-name" href="#std-u8-checked_sub">std.u8.checked_sub</a></div>
+
+```blood sig
+pub fn std.u8.checked_sub(a: u8, b: u8) -> u8 fails { Overflow }
+```
+
+<div class="ref-item" id="std-u8-isqrt"><a class="ref-name" href="#std-u8-isqrt">std.u8.isqrt</a></div>
+
+```blood sig
+pub fn std.u8.isqrt(n: u8) -> u8
+```
+
+<div class="ref-item" id="std-u8-saturating_add"><a class="ref-name" href="#std-u8-saturating_add">std.u8.saturating_add</a></div>
+
+```blood sig
+pub fn std.u8.saturating_add(lhs: u8, rhs: u8) -> u8
+```
+
+`lhs + rhs`, clamped to the range of `u8`.
+
+<div class="ref-item" id="std-u8-saturating_mul"><a class="ref-name" href="#std-u8-saturating_mul">std.u8.saturating_mul</a></div>
+
+```blood sig
+pub fn std.u8.saturating_mul(lhs: u8, rhs: u8) -> u8
+```
+
+`lhs * rhs`, clamped to the range of `u8`.
+
+<div class="ref-item" id="std-u8-to_f32"><a class="ref-name" href="#std-u8-to_f32">std.u8.to_f32</a></div>
+
+```blood sig
+pub fn std.u8.to_f32(x: u8) -> f32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_f64"><a class="ref-name" href="#std-u8-to_f64">std.u8.to_f64</a></div>
+
+```blood sig
+pub fn std.u8.to_f64(x: u8) -> f64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_i16"><a class="ref-name" href="#std-u8-to_i16">std.u8.to_i16</a></div>
+
+```blood sig
+pub fn std.u8.to_i16(x: u8) -> i16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_i32"><a class="ref-name" href="#std-u8-to_i32">std.u8.to_i32</a></div>
+
+```blood sig
+pub fn std.u8.to_i32(x: u8) -> i32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_i64"><a class="ref-name" href="#std-u8-to_i64">std.u8.to_i64</a></div>
+
+```blood sig
+pub fn std.u8.to_i64(x: u8) -> i64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_i8"><a class="ref-name" href="#std-u8-to_i8">std.u8.to_i8</a></div>
+
+```blood sig
+pub fn std.u8.to_i8(x: u8) -> i8 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_u16"><a class="ref-name" href="#std-u8-to_u16">std.u8.to_u16</a></div>
+
+```blood sig
+pub fn std.u8.to_u16(x: u8) -> u16 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_u32"><a class="ref-name" href="#std-u8-to_u32">std.u8.to_u32</a></div>
+
+```blood sig
+pub fn std.u8.to_u32(x: u8) -> u32 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-to_u64"><a class="ref-name" href="#std-u8-to_u64">std.u8.to_u64</a></div>
+
+```blood sig
+pub fn std.u8.to_u64(x: u8) -> u64 = @intrinsic("cast")
+```
+
+<div class="ref-item" id="std-u8-wrapping_add"><a class="ref-name" href="#std-u8-wrapping_add">std.u8.wrapping_add</a></div>
+
+```blood sig
+pub fn std.u8.wrapping_add(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_add")
+```
+
+<div class="ref-item" id="std-u8-wrapping_mul"><a class="ref-name" href="#std-u8-wrapping_mul">std.u8.wrapping_mul</a></div>
+
+```blood sig
+pub fn std.u8.wrapping_mul(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_mul")
+```
+
+<div class="ref-item" id="std-u8-wrapping_sub"><a class="ref-name" href="#std-u8-wrapping_sub">std.u8.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.u8.wrapping_sub(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_sub")
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>Default for bool</code> <code>Default for f32</code> <code>Default for f64</code> <code>Default for i16</code> <code>Default for i32</code> <code>Default for i64</code> <code>Default for i8</code> <code>Default for str</code> <code>Default for u16</code> <code>Default for u32</code> <code>Default for u64</code> <code>Default for u8</code> <code>Eq for bool</code> <code>Eq for f32</code> <code>Eq for f64</code> <code>Eq for i16</code> <code>Eq for i32</code> <code>Eq for i64</code> <code>Eq for i8</code> <code>std.Eq for Malformed</code> <code>std.Eq for NotFound</code> <code>std.Eq for Overflow</code> <code>impl&lt;T: std.Eq> std.Eq for [T]</code> <code>Eq for str</code> <code>Eq for u16</code> <code>Eq for u32</code> <code>Eq for u64</code> <code>Eq for u8</code> <code>Hash for bool</code> <code>Hash for f32</code> <code>Hash for f64</code> <code>Hash for i16</code> <code>Hash for i32</code> <code>Hash for i64</code> <code>Hash for i8</code> <code>Hash for str</code> <code>Hash for u16</code> <code>Hash for u32</code> <code>Hash for u64</code> <code>Hash for u8</code> <code>Ord for bool</code> <code>Ord for f32</code> <code>Ord for f64</code> <code>Ord for i16</code> <code>Ord for i32</code> <code>Ord for i64</code> <code>Ord for i8</code> <code>Ord for str</code> <code>Ord for u16</code> <code>Ord for u32</code> <code>Ord for u64</code> <code>Ord for u8</code> <code>std.Show for Malformed</code> <code>std.Show for NotFound</code> <code>std.Show for Overflow</code></p>
+

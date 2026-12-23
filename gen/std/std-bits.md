@@ -1,0 +1,407 @@
+---
+title: std/bits
+description: Bit tricks on integers: counts, rotations, masks. 60 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/bits.blood](#std-bits-blood) | 60 |
+
+## std/bits.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-u16-Wide"><a class="ref-name" href="#std-u16-Wide">std.u16.Wide</a></div>
+
+```blood sig
+pub struct std.u16.Wide
+```
+
+<div class="ref-item" id="std-u32-Wide"><a class="ref-name" href="#std-u32-Wide">std.u32.Wide</a></div>
+
+```blood sig
+pub struct std.u32.Wide
+```
+
+<div class="ref-item" id="std-u64-Wide"><a class="ref-name" href="#std-u64-Wide">std.u64.Wide</a></div>
+
+```blood sig
+pub struct std.u64.Wide
+```
+
+A `u64`×`u64` product split into its high and low halves: `hi * 2^64 + lo` is the exact product, the closest the language has to a `u128`.
+
+<div class="ref-item" id="std-u8-Wide"><a class="ref-name" href="#std-u8-Wide">std.u8.Wide</a></div>
+
+```blood sig
+pub struct std.u8.Wide
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-i16-reverse_bits"><a class="ref-name" href="#std-i16-reverse_bits">std.i16.reverse_bits</a></div>
+
+```blood sig
+pub fn std.i16.reverse_bits(x: i16) -> i16
+```
+
+<div class="ref-item" id="std-i16-rotate_left"><a class="ref-name" href="#std-i16-rotate_left">std.i16.rotate_left</a></div>
+
+```blood sig
+pub fn std.i16.rotate_left(x: i16, n: i16) -> i16 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-i16-rotate_right"><a class="ref-name" href="#std-i16-rotate_right">std.i16.rotate_right</a></div>
+
+```blood sig
+pub fn std.i16.rotate_right(x: i16, n: i16) -> i16 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-i32-reverse_bits"><a class="ref-name" href="#std-i32-reverse_bits">std.i32.reverse_bits</a></div>
+
+```blood sig
+pub fn std.i32.reverse_bits(x: i32) -> i32
+```
+
+<div class="ref-item" id="std-i32-rotate_left"><a class="ref-name" href="#std-i32-rotate_left">std.i32.rotate_left</a></div>
+
+```blood sig
+pub fn std.i32.rotate_left(x: i32, n: i32) -> i32 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-i32-rotate_right"><a class="ref-name" href="#std-i32-rotate_right">std.i32.rotate_right</a></div>
+
+```blood sig
+pub fn std.i32.rotate_right(x: i32, n: i32) -> i32 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-i64-reverse_bits"><a class="ref-name" href="#std-i64-reverse_bits">std.i64.reverse_bits</a></div>
+
+```blood sig
+pub fn std.i64.reverse_bits(x: i64) -> i64
+```
+
+<div class="ref-item" id="std-i64-rotate_left"><a class="ref-name" href="#std-i64-rotate_left">std.i64.rotate_left</a></div>
+
+```blood sig
+pub fn std.i64.rotate_left(x: i64, n: i64) -> i64 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-i64-rotate_right"><a class="ref-name" href="#std-i64-rotate_right">std.i64.rotate_right</a></div>
+
+```blood sig
+pub fn std.i64.rotate_right(x: i64, n: i64) -> i64 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-i8-reverse_bits"><a class="ref-name" href="#std-i8-reverse_bits">std.i8.reverse_bits</a></div>
+
+```blood sig
+pub fn std.i8.reverse_bits(x: i8) -> i8
+```
+
+<div class="ref-item" id="std-i8-rotate_left"><a class="ref-name" href="#std-i8-rotate_left">std.i8.rotate_left</a></div>
+
+```blood sig
+pub fn std.i8.rotate_left(x: i8, n: i8) -> i8 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-i8-rotate_right"><a class="ref-name" href="#std-i8-rotate_right">std.i8.rotate_right</a></div>
+
+```blood sig
+pub fn std.i8.rotate_right(x: i8, n: i8) -> i8 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-u16-leading_zeros"><a class="ref-name" href="#std-u16-leading_zeros">std.u16.leading_zeros</a></div>
+
+```blood sig
+pub fn std.u16.leading_zeros(x: u16) -> u16 = @intrinsic("leading_zeros")
+```
+
+<div class="ref-item" id="std-u16-mul_hi"><a class="ref-name" href="#std-u16-mul_hi">std.u16.mul_hi</a></div>
+
+```blood sig
+pub fn std.u16.mul_hi(lhs: u16, rhs: u16) -> u16 = @intrinsic("mul_hi")
+```
+
+<div class="ref-item" id="std-u16-mul_wide"><a class="ref-name" href="#std-u16-mul_wide">std.u16.mul_wide</a></div>
+
+```blood sig
+pub fn std.u16.mul_wide(lhs: u16, rhs: u16) -> std.u16.Wide
+```
+
+<div class="ref-item" id="std-u16-popcount"><a class="ref-name" href="#std-u16-popcount">std.u16.popcount</a></div>
+
+```blood sig
+pub fn std.u16.popcount(x: u16) -> u16 = @intrinsic("popcount")
+```
+
+<div class="ref-item" id="std-u16-reverse_bits"><a class="ref-name" href="#std-u16-reverse_bits">std.u16.reverse_bits</a></div>
+
+```blood sig
+pub fn std.u16.reverse_bits(x: u16) -> u16
+```
+
+<div class="ref-item" id="std-u16-rotate_left"><a class="ref-name" href="#std-u16-rotate_left">std.u16.rotate_left</a></div>
+
+```blood sig
+pub fn std.u16.rotate_left(x: u16, n: u16) -> u16 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-u16-rotate_right"><a class="ref-name" href="#std-u16-rotate_right">std.u16.rotate_right</a></div>
+
+```blood sig
+pub fn std.u16.rotate_right(x: u16, n: u16) -> u16 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-u16-swap_bytes"><a class="ref-name" href="#std-u16-swap_bytes">std.u16.swap_bytes</a></div>
+
+```blood sig
+pub fn std.u16.swap_bytes(x: u16) -> u16 = @intrinsic("swap_bytes")
+```
+
+<div class="ref-item" id="std-u16-trailing_zeros"><a class="ref-name" href="#std-u16-trailing_zeros">std.u16.trailing_zeros</a></div>
+
+```blood sig
+pub fn std.u16.trailing_zeros(x: u16) -> u16 = @intrinsic("trailing_zeros")
+```
+
+<div class="ref-item" id="std-u32-leading_zeros"><a class="ref-name" href="#std-u32-leading_zeros">std.u32.leading_zeros</a></div>
+
+```blood sig
+pub fn std.u32.leading_zeros(x: u32) -> u32 = @intrinsic("leading_zeros")
+```
+
+<div class="ref-item" id="std-u32-mul_hi"><a class="ref-name" href="#std-u32-mul_hi">std.u32.mul_hi</a></div>
+
+```blood sig
+pub fn std.u32.mul_hi(lhs: u32, rhs: u32) -> u32 = @intrinsic("mul_hi")
+```
+
+<div class="ref-item" id="std-u32-mul_wide"><a class="ref-name" href="#std-u32-mul_wide">std.u32.mul_wide</a></div>
+
+```blood sig
+pub fn std.u32.mul_wide(lhs: u32, rhs: u32) -> std.u32.Wide
+```
+
+<div class="ref-item" id="std-u32-popcount"><a class="ref-name" href="#std-u32-popcount">std.u32.popcount</a></div>
+
+```blood sig
+pub fn std.u32.popcount(x: u32) -> u32 = @intrinsic("popcount")
+```
+
+<div class="ref-item" id="std-u32-reverse_bits"><a class="ref-name" href="#std-u32-reverse_bits">std.u32.reverse_bits</a></div>
+
+```blood sig
+pub fn std.u32.reverse_bits(x: u32) -> u32
+```
+
+<div class="ref-item" id="std-u32-rotate_left"><a class="ref-name" href="#std-u32-rotate_left">std.u32.rotate_left</a></div>
+
+```blood sig
+pub fn std.u32.rotate_left(x: u32, n: u32) -> u32 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-u32-rotate_right"><a class="ref-name" href="#std-u32-rotate_right">std.u32.rotate_right</a></div>
+
+```blood sig
+pub fn std.u32.rotate_right(x: u32, n: u32) -> u32 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-u32-swap_bytes"><a class="ref-name" href="#std-u32-swap_bytes">std.u32.swap_bytes</a></div>
+
+```blood sig
+pub fn std.u32.swap_bytes(x: u32) -> u32 = @intrinsic("swap_bytes")
+```
+
+<div class="ref-item" id="std-u32-trailing_zeros"><a class="ref-name" href="#std-u32-trailing_zeros">std.u32.trailing_zeros</a></div>
+
+```blood sig
+pub fn std.u32.trailing_zeros(x: u32) -> u32 = @intrinsic("trailing_zeros")
+```
+
+<div class="ref-item" id="std-u64-add_carry"><a class="ref-name" href="#std-u64-add_carry">std.u64.add_carry</a></div>
+
+```blood sig
+pub fn std.u64.add_carry(a: u64, b: u64, carry: u64) -> (u64, u64)
+```
+
+Adds `a`, `b`, and an incoming carry (`0` when `carry == 0`, else `1`), returning `(low_sum, carry_out)` where `carry_out` is always `0` or `1`.
+
+<div class="ref-item" id="std-u64-bit"><a class="ref-name" href="#std-u64-bit">std.u64.bit</a></div>
+
+```blood sig
+pub fn std.u64.bit(x: u64, i: u64) -> bool requires i < 64
+```
+
+Whether bit `i` (`0..64`, least significant 0) of `x` is set.
+
+<div class="ref-item" id="std-u64-clear_lowest"><a class="ref-name" href="#std-u64-clear_lowest">std.u64.clear_lowest</a></div>
+
+```blood sig
+pub fn std.u64.clear_lowest(x: u64) -> u64
+```
+
+`x` with its lowest set bit cleared (`blsr`); 0 stays 0, and needs no `@overflow(wrap)`.
+
+<div class="ref-item" id="std-u64-clmul"><a class="ref-name" href="#std-u64-clmul">std.u64.clmul</a></div>
+
+```blood sig
+pub fn std.u64.clmul(lhs: u64, rhs: u64) -> u64 = @intrinsic("clmul_u64")
+```
+
+The low 64 bits of the carry-less (GF(2)) product of `lhs` and `rhs`: partial products combine with XOR instead of add.
+
+<div class="ref-item" id="std-u64-div_rem_wide"><a class="ref-name" href="#std-u64-div_rem_wide">std.u64.div_rem_wide</a></div>
+
+```blood sig
+pub fn std.u64.div_rem_wide(w: std.u64.Wide, d: u64) -> (u64, u64) fails { std.DivByZero, std.Overflow }
+```
+
+Exact `(quotient, remainder)` of `(w.hi * 2^64 + w.lo) / d`, failing `std.DivByZero` when `d == 0` and `std.Overflow` when `w.hi >= d` (quotient would not fit in `u64`).
+
+<div class="ref-item" id="std-u64-leading_zeros"><a class="ref-name" href="#std-u64-leading_zeros">std.u64.leading_zeros</a></div>
+
+```blood sig
+pub fn std.u64.leading_zeros(x: u64) -> u64 = @intrinsic("leading_zeros")
+```
+
+<div class="ref-item" id="std-u64-mask_below"><a class="ref-name" href="#std-u64-mask_below">std.u64.mask_below</a></div>
+
+```blood sig
+pub fn std.u64.mask_below(n: u64) -> u64
+```
+
+A mask with bits `0..n` set, or all 64 bits when `n >= 64`.
+
+<div class="ref-item" id="std-u64-mul_hi"><a class="ref-name" href="#std-u64-mul_hi">std.u64.mul_hi</a></div>
+
+```blood sig
+pub fn std.u64.mul_hi(lhs: u64, rhs: u64) -> u64 = @intrinsic("mul_hi")
+```
+
+<div class="ref-item" id="std-u64-mul_wide"><a class="ref-name" href="#std-u64-mul_wide">std.u64.mul_wide</a></div>
+
+```blood sig
+pub fn std.u64.mul_wide(lhs: u64, rhs: u64) -> std.u64.Wide
+```
+
+<div class="ref-item" id="std-u64-popcount"><a class="ref-name" href="#std-u64-popcount">std.u64.popcount</a></div>
+
+```blood sig
+pub fn std.u64.popcount(x: u64) -> u64 = @intrinsic("popcount")
+```
+
+<div class="ref-item" id="std-u64-prefix_xor"><a class="ref-name" href="#std-u64-prefix_xor">std.u64.prefix_xor</a></div>
+
+```blood sig
+pub fn std.u64.prefix_xor(x: u64) -> u64
+```
+
+Cumulative XOR parity across bits `0..64`: bit `i` is the parity of bits `0..=i` in `x`, turning paired delimiter bits (such as quote masks) into interior region masks.
+
+<div class="ref-item" id="std-u64-reverse_bits"><a class="ref-name" href="#std-u64-reverse_bits">std.u64.reverse_bits</a></div>
+
+```blood sig
+pub fn std.u64.reverse_bits(x: u64) -> u64
+```
+
+<div class="ref-item" id="std-u64-rotate_left"><a class="ref-name" href="#std-u64-rotate_left">std.u64.rotate_left</a></div>
+
+```blood sig
+pub fn std.u64.rotate_left(x: u64, n: u64) -> u64 = @intrinsic("rotate_left")
+```
+
+<div class="ref-item" id="std-u64-rotate_right"><a class="ref-name" href="#std-u64-rotate_right">std.u64.rotate_right</a></div>
+
+```blood sig
+pub fn std.u64.rotate_right(x: u64, n: u64) -> u64 = @intrinsic("rotate_right")
+```
+
+<div class="ref-item" id="std-u64-sub_borrow"><a class="ref-name" href="#std-u64-sub_borrow">std.u64.sub_borrow</a></div>
+
+```blood sig
+pub fn std.u64.sub_borrow(a: u64, b: u64, borrow: u64) -> (u64, u64)
+```
+
+Subtracts `b` and an incoming borrow (`0` when `borrow == 0`, else `1`) from `a`, returning `(low_diff, borrow_out)` where `borrow_out` is always `0` or `1`.
+
+<div class="ref-item" id="std-u64-swap_bytes"><a class="ref-name" href="#std-u64-swap_bytes">std.u64.swap_bytes</a></div>
+
+```blood sig
+pub fn std.u64.swap_bytes(x: u64) -> u64 = @intrinsic("swap_bytes")
+```
+
+<div class="ref-item" id="std-u64-trailing_zeros"><a class="ref-name" href="#std-u64-trailing_zeros">std.u64.trailing_zeros</a></div>
+
+```blood sig
+pub fn std.u64.trailing_zeros(x: u64) -> u64 = @intrinsic("trailing_zeros")
+```
+
+<div class="ref-item" id="std-u8-leading_zeros"><a class="ref-name" href="#std-u8-leading_zeros">std.u8.leading_zeros</a></div>
+
+```blood sig
+pub fn std.u8.leading_zeros(x: u8) -> u8 = @intrinsic("leading_zeros")
+```
+
+High zero bits in `x`; the width when `x` is 0.
+
+<div class="ref-item" id="std-u8-mul_hi"><a class="ref-name" href="#std-u8-mul_hi">std.u8.mul_hi</a></div>
+
+```blood sig
+pub fn std.u8.mul_hi(lhs: u8, rhs: u8) -> u8 = @intrinsic("mul_hi")
+```
+
+The high half of the double-width product, `umulh` on arm64.
+
+<div class="ref-item" id="std-u8-mul_wide"><a class="ref-name" href="#std-u8-mul_wide">std.u8.mul_wide</a></div>
+
+```blood sig
+pub fn std.u8.mul_wide(lhs: u8, rhs: u8) -> std.u8.Wide
+```
+
+<div class="ref-item" id="std-u8-popcount"><a class="ref-name" href="#std-u8-popcount">std.u8.popcount</a></div>
+
+```blood sig
+pub fn std.u8.popcount(x: u8) -> u8 = @intrinsic("popcount")
+```
+
+<div class="ref-item" id="std-u8-reverse_bits"><a class="ref-name" href="#std-u8-reverse_bits">std.u8.reverse_bits</a></div>
+
+```blood sig
+pub fn std.u8.reverse_bits(x: u8) -> u8
+```
+
+The bits of `x` in reverse order (bit `0` swaps with bit `width - 1`).
+
+<div class="ref-item" id="std-u8-rotate_left"><a class="ref-name" href="#std-u8-rotate_left">std.u8.rotate_left</a></div>
+
+```blood sig
+pub fn std.u8.rotate_left(x: u8, n: u8) -> u8 = @intrinsic("rotate_left")
+```
+
+The bits of `x` rotated left by `n` places, the amount taken modulo the width, as `rotate_right` is.
+
+<div class="ref-item" id="std-u8-rotate_right"><a class="ref-name" href="#std-u8-rotate_right">std.u8.rotate_right</a></div>
+
+```blood sig
+pub fn std.u8.rotate_right(x: u8, n: u8) -> u8 = @intrinsic("rotate_right")
+```
+
+The bits of `x` rotated right by `n` places, the amount taken modulo the width: 0 and the width both give `x`, a signed negative `n` counts from the other end, and no amount traps.
+
+<div class="ref-item" id="std-u8-swap_bytes"><a class="ref-name" href="#std-u8-swap_bytes">std.u8.swap_bytes</a></div>
+
+```blood sig
+pub fn std.u8.swap_bytes(x: u8) -> u8 = @intrinsic("swap_bytes")
+```
+
+<div class="ref-item" id="std-u8-trailing_zeros"><a class="ref-name" href="#std-u8-trailing_zeros">std.u8.trailing_zeros</a></div>
+
+```blood sig
+pub fn std.u8.trailing_zeros(x: u8) -> u8 = @intrinsic("trailing_zeros")
+```
+
+Low zero bits in `x`; the width when `x` is 0.
+

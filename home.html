@@ -1,0 +1,255 @@
+<main id="main" class="content">
+  <section class="hero">
+    {{LOGO}}
+    <h1>a <span class="tag">stupidly fast</span> language for building anything.<br>
+      <span class="tag">memory-safe</span> with <span class="tag">typed effects</span> and <span class="tag">built-in verification</span>.<br>
+      no garbage collector. no lifetimes. compiles to native code and wasm.</h1>
+    <p class="warn unofficial-note"><b>unofficial docs.</b> a community project, not affiliated with or endorsed by the Blood language project. the official site is <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>.</p>
+    <p class="warn"><b>early pre-alpha.</b> no backward compatibility before 1.0. cryptography and TLS are unaudited.</p>
+    <div class="install">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="agent">Agent</button>
+        <button role="tab" aria-selected="false" data-tab="term">Terminal</button>
+      </div>
+      <div class="tab-panel" data-tab="term" hidden><pre>curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood new hello && cd hello && blood test</pre><button class="copy" type="button">copy</button></div>
+      <div class="tab-panel" data-tab="agent"><pre>Set up Blood from https://github.com/anomalyco/blood and read its skill.</pre><button class="copy" type="button">copy</button></div>
+    </div>
+    <div class="hero-links">
+      <a class="btn primary" href="tour.html">Take the tour →</a>
+      <a class="btn" href="playground.html">Try it in the browser</a>
+      <a class="btn" href="introduction.html">Read the docs</a>
+      <a class="btn" href="effects.html">How effects work</a>
+    </div>
+  </section>
+
+  <section class="band fast" id="bench" aria-labelledby="fast-h">
+    <div class="fast-rail">
+      <h2 id="fast-h">Really fast</h2>
+      <p class="fast-lead"><span class="stamp" id="fast-x">2.37×</span> <span id="fast-text">faster than ripgrep at a regex search through a 50 MB log.</span></p>
+      <a class="fast-more" href="benchmarks.html">full results ↗</a>
+    </div>
+    <div class="fast-body">
+      <div class="fast-tabs" role="tablist" aria-label="Benchmark"></div>
+      <div class="fast-chart" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <section class="band fast" id="verify" aria-labelledby="verify-h">
+    <div class="fast-rail">
+      <h2 id="verify-h">Model checking</h2>
+      <p class="fast-lead">the checker explores every state a model can reach. if a rule breaks, it shows the shortest path there.</p>
+      <a class="fast-more" href="model-checking.html#an-airlock">the airlock, in depth ↗</a>
+    </div>
+    <div class="fast-body">
+      <div class="fast-tabs" role="tablist" aria-label="Version">
+        <button role="tab" type="button" aria-selected="true" data-v="bug">bug</button>
+        <button role="tab" type="button" aria-selected="false" data-v="fixed">fixed</button>
+        <button type="button" class="replay" data-replay>replay</button>
+      </div>
+      <p class="demo-note">an airlock. its doors must never both be open. compare the two versions.</p>
+      <div class="lock">
+        <div class="lock-doors">
+          <div class="door" data-door="inner"><span class="door-name">inner</span><span class="door-panel"></span><span class="door-state">shut</span></div>
+          <div class="lock-room"></div>
+          <div class="door" data-door="outer"><span class="door-name">outer</span><span class="door-panel"></span><span class="door-state">shut</span></div>
+        </div>
+        <ol class="lock-steps"></ol>
+        <p class="lock-verdict" role="status"></p>
+      </div>
+<pre class="demo-src"><!--blood:fn advance(door: Door, other: Door, interlock: bool) -> Option<Door> {
+    match door {
+        Door.Shut => if other == Door.Open { .None } else { .Some(Door.Cleared) },
+        Door.Cleared => {
+            if interlock && other == Door.Open { return .None }
+            .Some(Door.Open)
+        },
+        Door.Open => .Some(Door.Shut),
+    }
+}
+
+test "both doors must never be open together" {
+    let lock = Airlock { interlock: false }
+    let model = verify.spec<Airlock, State, Action>(lock)
+    let report = model.try_explore(.{ name: "airlock" })
+    assert report.verdict is verify.Proof.Proved { .. }
+}--></pre>
+    </div>
+  </section>
+
+  <section class="band fast" id="shrinking" aria-labelledby="shrink-h">
+    <div class="fast-rail">
+      <h2 id="shrink-h">Property tests</h2>
+      <p class="fast-lead">tests run on random inputs. on failure, the runner looks for a smaller input that still fails.</p>
+      <a class="fast-more" href="property-testing.html#a-bank-vault">the vault, in depth ↗</a>
+    </div>
+    <div class="fast-body">
+      <div class="fast-tabs" role="tablist" aria-label="Input">
+        <button role="tab" type="button" aria-selected="true" data-v="fail">failure</button>
+        <button role="tab" type="button" aria-selected="false" data-v="min">minimal repro</button>
+        <button type="button" class="replay" data-replay>play</button>
+      </div>
+      <p class="demo-note">a bank vault. a locked balance must never decrease. press play.</p>
+      <div class="vault">
+        <ol class="vault-steps"></ol>
+        <p class="vault-verdict" role="status"></p>
+      </div>
+<pre class="demo-src"><!--blood:fn apply(mut v: Vault, action: Action) {
+    match action {
+        .Deposit(n) => { if !v.locked { v.balance += n.to_u64() } }
+        .Withdraw(n) => {
+            // missing: if v.locked { return }
+            let n = n.to_u64()
+            if v.balance >= n { v.balance -= n }
+        }
+        .Lock => { v.locked = true }
+    }
+}
+
+test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
+    let v = Vault { balance: 0, locked: false }
+    for _ in 0..random.pick(10) {
+        let before = v
+        apply(mut v, random.draw<Action>())
+        if !before.locked { continue }
+        assert v.balance >= before.balance
+    }
+}--></pre>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-head">
+      <h2>Every feature</h2>
+      <p class="sub">Each card opens the page that explains it, with examples that were compiled and tested when this site was built.</p>
+    </div>
+    <div class="features">
+      <a class="feature" href="effects.html"><span class="k">effects</span><h3>Typed effects</h3><p>Signatures list the services a function uses. Tests swap them with <code>provide</code>, resolved at compile time.</p><code class="mini">needs { std.sys.Fs } fails { IoError }</code></a>
+      <a class="feature" href="ownership.html"><span class="k">memory</span><h3>Ownership, no lifetimes</h3><p>One writer or many readers. The checker infers where each view points, so you never annotate a lifetime.</p><code class="mini">f(x)  f(mut x)  f(move x)</code></a>
+      <a class="feature" href="linear-types.html"><span class="k">memory</span><h3>Linear types</h3><p>Files, tasks and locks must be used up exactly once. Forgetting to close one is a compile error.</p><code class="mini">linear struct Fd { … }</code></a>
+      <a class="feature" href="memory.html"><span class="k">memory</span><h3>Zero hidden costs</h3><p>No GC, no hidden refcounts, no copy-on-write. Short strings live inline. Arenas for scratch memory.</p><code class="mini">provide { std.mem.Arena } { … }</code></a>
+      <a class="feature" href="refinement-contracts.html"><span class="k">types</span><h3>Refinement types</h3><p>Put a rule on a type. Literals are checked at compile time, and proved bounds drop their run-time checks.</p><code class="mini">type Percent = u64 where self &lt;= 100</code></a>
+      <a class="feature" href="errors.html"><span class="k">errors</span><h3>Typed failures</h3><p>No exceptions and no null. <code>?</code> passes a failure up, <code>??</code> gives a default, <code>catch</code> handles it.</p><code class="mini">try { f()? } catch { E { .. } =&gt; 0 }</code></a>
+      <a class="feature" href="structured-concurrency.html"><span class="k">concurrency</span><h3>Structured concurrency</h3><p><code>race</code>, <code>all</code>, <code>fork</code> and timeouts. A scope always waits for its tasks.</p><code class="mini">race { a(), b() }</code></a>
+      <a class="feature" href="parallelism.html"><span class="k">concurrency</span><h3>Data parallelism</h3><p>Ordered <code>par_map</code>, work stealing and disjoint mutable chunks across a thread pool.</p><code class="mini">std.tasks.par_map(items) { … }</code></a>
+      <a class="feature" href="property-testing.html"><span class="k">testing</span><h3>Property tests</h3><p>Generated input, automatic shrinking, fuzzing and replay tokens, built into <code>blood test</code>.</p><code class="mini">test "…" (seed: u64, mut t: std.Tape)</code></a>
+      <a class="feature" href="model-checking.html"><span class="k">testing</span><h3>Model checking</h3><p>Check a property in every reachable state of a model, or check that a real system matches it.</p><code class="mini">verify.spec(model).explore()</code></a>
+      <a class="feature" href="derive.html"><span class="k">compile time</span><h3>Derive anything</h3><p>JSON, CLI parsers, HTTP routers and clients, binary codecs and C headers, generated from one type.</p><code class="mini">@derive(std.Json, http.Api)</code></a>
+      <a class="feature" href="comptime.html"><span class="k">compile time</span><h3>Compile-time code</h3><p>Constants computed by running Blood at build time, with step and allocation budgets.</p><code class="mini">@budget(max_steps: 1000)</code></a>
+      <a class="feature" href="cli.html"><span class="k">tooling</span><h3>Millisecond rechecks</h3><p>Checks and tests are cached per function. Only work that could have changed runs again.</p><code class="mini">blood test  ·  blood check</code></a>
+      <a class="feature" href="capabilities.html"><span class="k">security</span><h3>Package permissions</h3><p>A fetched package gets no file, network or C access until your manifest grants it.</p><code class="mini">Dep { name: "http", caps: [.Net] }</code></a>
+      <a class="feature" href="targets.html"><span class="k">platforms</span><h3>Native and wasm</h3><p>macOS, Linux, Windows, iOS, Android and small WebAssembly, from one compiler.</p><code class="mini">blood build --target wasm32</code></a>
+      <a class="feature" href="ffi.html"><span class="k">platforms</span><h3>C interop</h3><p>Call C, export to C, generate headers and talk to Objective-C, with permissions for every symbol.</p><code class="mini">extern service Libc { … }</code></a>
+      <a class="feature" href="native-ui.html"><span class="k">libraries</span><h3>Native UI</h3><p>GPU-drawn windows with controls, layout and animation, plus a terminal UI library.</p><code class="mini">ui.app.run("Prefs", 320.0, 200.0, …)</code></a>
+      <a class="feature" href="tools.html"><span class="k">in production</span><h3>Tools built in Blood</h3><p>bgrep, bfd, bdu, bjq and bawk replace ripgrep, fd, du, jq and awk, with no <code>unsafe</code> and no C.</p><code class="mini">brew install anomalyco/tap/bgrep</code></a>
+      <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Batteries included</h3><p>HTTP, SQL, SQLite in Blood, gRPC, compression, regex, images and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-head">
+      <h2>See it work</h2>
+      <p class="sub">Three more ideas that make Blood different, small enough to try here.</p>
+    </div>
+
+    <div class="explainer">
+      <div>
+        <h3><span class="num">01</span>Swap a service</h3>
+        <p>This function says it reads files. Whoever calls it decides which file system that means. Pick a provider and see what <code>page_size()</code> returns.</p>
+        <p>The choice is made at compile time, so the real program pays nothing for it, and a test needs no temp folder.</p>
+        <a class="more" href="effects.html">Effects, in depth →</a>
+      </div>
+      <div class="demo" data-demo>
+        <div class="demo-bar">provide {
+          <button class="chip" data-key="mem">std.sys.MemFs</button>
+          <button class="chip" data-key="empty">std.sys.Fs.Empty</button>
+          <button class="chip" data-key="none">nothing</button> }</div>
+<pre><span data-hl="mem empty">  <!--blood:fn page_size() -> u64 needs { std.sys.Fs } {--></span>
+<span data-hl="mem empty">      <!--blood:let text = std.sys.Fs.read_text("page_size.txt") ?? ""--></span>
+      <!--blood:std.num.parse_u64(text.trim()) ?? 25-->
+  }</pre>
+        <div class="demo-out">
+          <div data-show="mem">MemFs holds <code>page_size.txt = "50\n"</code> → <span class="pass">page_size() == 50</span></div>
+          <div data-show="empty">Every read fails, so <code>??</code> falls back → <span class="pass">page_size() == 25</span></div>
+          <div data-show="none"><span class="fail">refused: service_wiring</span>. A test that calls <code>page_size()</code> must provide <code>std.sys.Fs</code>. Nothing reaches the disk by accident.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="explainer">
+      <div>
+        <h3><span class="num">02</span>Borrow without lifetimes</h3>
+        <p><code>w</code> is a view into <code>v</code>. The checker works out where it points and ends the loan at its last use, so you write no lifetime annotations.</p>
+        <p>Use <code>w</code> after the push, and the push is refused because it could move the memory <code>w</code> points into.</p>
+        <a class="more" href="ownership.html">Ownership, in depth →</a>
+      </div>
+      <div class="demo" data-demo>
+        <div class="demo-bar">
+          <button class="chip" data-key="ok">w not used after push</button>
+          <button class="chip" data-key="bad">w used after push</button></div>
+<pre>  <!--blood:let v: Vec<str> = ["a", "b"]-->
+  <!--blood:let w = v[0]          // a view of v[0]-->
+  <!--blood:let n = w.len()-->
+<span data-hl="bad">  <!--blood:v.push("x")-->
+</span><span data-show="bad">  <!--blood:assert w == "a"       // w is still live here--></span></pre>
+        <div class="demo-out">
+          <div data-show="ok"><span class="pass">accepted.</span> The loan on <code>v</code> ended at <code>w.len()</code>.</div>
+          <div data-show="bad"><span class="fail">refused: live_view.</span> <code>v.push</code> writes to <code>v</code> while the view <code>w</code> is still used.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="explainer">
+      <div>
+        <h3><span class="num">03</span>Race two requests</h3>
+        <p><code>race</code> takes the first result, cancels the other task and waits for it to stop before it returns. Nothing is left running.</p>
+        <p>Under <code>std.tasks.Tasks.Deterministic</code> the clock is simulated, so this test takes no real time and gives the same answer every run.</p>
+        <a class="more" href="structured-concurrency.html">Structured concurrency, in depth →</a>
+      </div>
+      <div class="demo">
+<pre><!--blood:let source = race {
+    { std.tasks.sleep(std.time.millis(40))?; "primary" },
+    { std.tasks.sleep(std.time.millis(10))?; "replica" },
+}--></pre>
+        <div class="race">
+          <div class="lane" data-ms="40" data-name="primary"><span>primary</span><div class="track"><div class="fill"></div></div><span class="st">40 ms</span></div>
+          <div class="lane" data-ms="10" data-name="replica"><span>replica</span><div class="track"><div class="fill"></div></div><span class="st">10 ms</span></div>
+          <div class="clock race-clock">0 ms</div>
+        </div>
+        <div class="demo-out"><span class="race-out">&nbsp;</span><br><button class="chip" data-run-race>run again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band agents-band">
+    <div class="band-head">
+      <h2>Built for agents</h2>
+      <p class="sub">Blood's compiler gives agents exact, fixable errors and per-function rechecks. These docs give them tested Markdown.</p>
+    </div>
+    <div class="agent-grid">
+      <div class="agent-card" data-md="llms.txt" data-title="all pages">
+        <span class="k">for your agent</span>
+        <p>Point any coding agent at the whole manual. Every page is also plain Markdown, and every example in it compiled.</p>
+        <div class="agent-actions">
+          <button type="button" class="act" data-act="copy-prompt">Copy prompt</button>
+          <a class="act" href="llms.txt">llms.txt</a>
+          <a class="act" href="llms-full.txt">llms-full.txt</a>
+        </div>
+      </div>
+      <a class="agent-card" href="with-agents.html#typed-holes"><span class="k">typed holes</span><p>Write <code>?1: u64</code> where code is missing. The checker answers with the type it needs and every local in scope.</p></a>
+      <a class="agent-card" href="with-agents.html#the-loop-that-works"><span class="k">fast loop</span><p><code>blood test</code> reruns only tests whose answers could change. <code>--json</code> for machines.</p></a>
+      <a class="agent-card" href="with-agents.html#why-effects-help-agents"><span class="k">bounded changes</span><p><code>needs</code> shows what code can touch, and package grants cap what a new dependency can do.</p></a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-head"><h2>Start here</h2></div>
+    <div class="features">
+      <a class="feature" href="install.html"><span class="k">1</span><h3>Install</h3><p>One script on macOS and Linux. Needs Clang 16 or newer.</p></a>
+      <a class="feature" href="first-project.html"><span class="k">2</span><h3>Your first project</h3><p><code>blood new</code>, the test loop, and a 100 KB binary.</p></a>
+      <a class="feature" href="tour.html"><span class="k">3</span><h3>The tour</h3><p>Most of the language on one page, every example tested.</p></a>
+      <a class="feature" href="std.html"><span class="k">4</span><h3>Standard library</h3><p>The everyday signatures on one page.</p></a>
+    </div>
+  </section>
+</main>

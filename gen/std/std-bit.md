@@ -1,0 +1,1475 @@
+---
+title: std/bit
+description: BitFlags: fieldless enums as bit masks, plus bit sets. 178 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/bit/bitflags.blood](#std-bit-bitflags-blood) | 101 |
+| [std/bit/bitmatrix.blood](#std-bit-bitmatrix-blood) | 44 |
+| [std/bit/bitset.blood](#std-bit-bitset-blood) | 33 |
+
+## std/bit/bitflags.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-BitFlags"><a class="ref-name" href="#std-BitFlags">std.BitFlags</a></div>
+
+```blood sig
+pub trait std.BitFlags
+```
+
+Maps each variant of a fieldless enum (up to 64 variants) to a distinct bit in a `u64` mask.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-Flags"><a class="ref-name" href="#std-Flags">std.Flags</a></div>
+
+```blood sig
+pub struct std.Flags<E>
+```
+
+A type-tagged `u64` bitmask of flags from enum `E`.
+
+<div class="ref-item" id="std-Flags16"><a class="ref-name" href="#std-Flags16">std.Flags16</a></div>
+
+```blood sig
+pub struct std.Flags16<E>
+```
+
+A compact 2-byte (`u16`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `16` bits (`<= 0xffff`).
+
+<div class="ref-item" id="std-Flags32"><a class="ref-name" href="#std-Flags32">std.Flags32</a></div>
+
+```blood sig
+pub struct std.Flags32<E>
+```
+
+A compact 4-byte (`u32`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `32` bits (`<= 0xffff_ffff`).
+
+<div class="ref-item" id="std-Flags8"><a class="ref-name" href="#std-Flags8">std.Flags8</a></div>
+
+```blood sig
+pub struct std.Flags8<E>
+```
+
+A compact 1-byte (`u8`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `8` bits (`<= 0xff`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Flags-all"><a class="ref-name" href="#std-Flags-all">std.Flags.all</a></div>
+
+```blood sig
+pub fn std.Flags.all<E: std.BitFlags>() -> std.Flags<E>
+```
+
+A flag set containing every valid flag of `E`.
+
+<div class="ref-item" id="std-Flags-bits"><a class="ref-name" href="#std-Flags-bits">std.Flags.bits</a></div>
+
+```blood sig
+pub fn std.Flags.bits<E>(f: std.Flags<E>) -> u64
+```
+
+The underlying raw `u64` bitmask (guaranteed to have no bits outside `all_mask()`).
+
+<div class="ref-item" id="std-Flags-clear"><a class="ref-name" href="#std-Flags-clear">std.Flags.clear</a></div>
+
+```blood sig
+pub fn std.Flags.clear<E>(mut f: std.Flags<E>)
+```
+
+Clears all flags from `f`.
+
+<div class="ref-item" id="std-Flags-complement"><a class="ref-name" href="#std-Flags-complement">std.Flags.complement</a></div>
+
+```blood sig
+pub fn std.Flags.complement<E: std.BitFlags>(f: std.Flags<E>) -> std.Flags<E>
+```
+
+Returns the bitwise complement of `f` masked to `std.BitFlags.all_mask<E>()`, keeping unused high bits clear.
+
+<div class="ref-item" id="std-Flags-contains"><a class="ref-name" href="#std-Flags-contains">std.Flags.contains</a></div>
+
+```blood sig
+pub fn std.Flags.contains<E: std.BitFlags>(f: std.Flags<E>, flag: E) -> bool
+```
+
+Whether `f` contains `flag`.
+
+<div class="ref-item" id="std-Flags-contains_all"><a class="ref-name" href="#std-Flags-contains_all">std.Flags.contains_all</a></div>
+
+```blood sig
+pub fn std.Flags.contains_all<E>(f: std.Flags<E>, other: std.Flags<E>) -> bool
+```
+
+Whether `f` contains every flag set in `other` (`other ⊆ f`).
+
+<div class="ref-item" id="std-Flags-count"><a class="ref-name" href="#std-Flags-count">std.Flags.count</a></div>
+
+```blood sig
+pub fn std.Flags.count<E>(f: std.Flags<E>) -> u64
+```
+
+The number of set bits in `f`.
+
+<div class="ref-item" id="std-Flags-difference"><a class="ref-name" href="#std-Flags-difference">std.Flags.difference</a></div>
+
+```blood sig
+pub fn std.Flags.difference<E>(a: std.Flags<E>, b: std.Flags<E>) -> std.Flags<E>
+```
+
+Returns the difference `a \ b` (`a & ~b`).
+
+<div class="ref-item" id="std-Flags-empty"><a class="ref-name" href="#std-Flags-empty">std.Flags.empty</a></div>
+
+```blood sig
+pub fn std.Flags.empty<E>() -> std.Flags<E>
+```
+
+An empty flag set with no bits set.
+
+<div class="ref-item" id="std-Flags-from_bits"><a class="ref-name" href="#std-Flags-from_bits">std.Flags.from_bits</a></div>
+
+```blood sig
+pub fn std.Flags.from_bits<E: std.BitFlags>(bits: u64) -> std.Option<std.Flags<E>>
+```
+
+Constructs a flag set from `bits` if every set bit belongs to `std.BitFlags.all_mask<E>()`, or `std.Option.None` if any unknown bit is set.
+
+<div class="ref-item" id="std-Flags-from_bits_truncate"><a class="ref-name" href="#std-Flags-from_bits_truncate">std.Flags.from_bits_truncate</a></div>
+
+```blood sig
+pub fn std.Flags.from_bits_truncate<E: std.BitFlags>(bits: u64) -> std.Flags<E>
+```
+
+Constructs a flag set from `bits`, discarding any unknown bits outside `all_mask()`.
+
+<div class="ref-item" id="std-Flags-insert"><a class="ref-name" href="#std-Flags-insert">std.Flags.insert</a></div>
+
+```blood sig
+pub fn std.Flags.insert<E: std.BitFlags>(mut f: std.Flags<E>, flag: E) -> bool
+```
+
+Inserts `flag` into `f` in place, returning `true` if `f` changed (was not already set).
+
+<div class="ref-item" id="std-Flags-intersection"><a class="ref-name" href="#std-Flags-intersection">std.Flags.intersection</a></div>
+
+```blood sig
+pub fn std.Flags.intersection<E>(a: std.Flags<E>, b: std.Flags<E>) -> std.Flags<E>
+```
+
+Returns the intersection of `a` and `b` (`a & b`).
+
+<div class="ref-item" id="std-Flags-intersects"><a class="ref-name" href="#std-Flags-intersects">std.Flags.intersects</a></div>
+
+```blood sig
+pub fn std.Flags.intersects<E>(f: std.Flags<E>, other: std.Flags<E>) -> bool
+```
+
+Whether `f` and `other` share at least one set flag.
+
+<div class="ref-item" id="std-Flags-is_all"><a class="ref-name" href="#std-Flags-is_all">std.Flags.is_all</a></div>
+
+```blood sig
+pub fn std.Flags.is_all<E: std.BitFlags>(f: std.Flags<E>) -> bool
+```
+
+Whether every valid flag of `E` is set in `f`.
+
+<div class="ref-item" id="std-Flags-is_empty"><a class="ref-name" href="#std-Flags-is_empty">std.Flags.is_empty</a></div>
+
+```blood sig
+pub fn std.Flags.is_empty<E>(f: std.Flags<E>) -> bool
+```
+
+Whether no flags are set in `f`.
+
+<div class="ref-item" id="std-Flags-of"><a class="ref-name" href="#std-Flags-of">std.Flags.of</a></div>
+
+```blood sig
+pub fn std.Flags.of<E: std.BitFlags>(flag: E) -> std.Flags<E>
+```
+
+A flag set containing only `flag` (masked to `std.BitFlags.all_mask<E>()`).
+
+<div class="ref-item" id="std-Flags-remove"><a class="ref-name" href="#std-Flags-remove">std.Flags.remove</a></div>
+
+```blood sig
+pub fn std.Flags.remove<E: std.BitFlags>(mut f: std.Flags<E>, flag: E) -> bool
+```
+
+Removes `flag` from `f` in place, returning `true` if `f` changed (was previously set).
+
+<div class="ref-item" id="std-Flags-symmetric_difference"><a class="ref-name" href="#std-Flags-symmetric_difference">std.Flags.symmetric_difference</a></div>
+
+```blood sig
+pub fn std.Flags.symmetric_difference<E>(a: std.Flags<E>, b: std.Flags<E>) -> std.Flags<E>
+```
+
+Returns the symmetric difference `a △ b` (`a ^ b`).
+
+<div class="ref-item" id="std-Flags-toggle"><a class="ref-name" href="#std-Flags-toggle">std.Flags.toggle</a></div>
+
+```blood sig
+pub fn std.Flags.toggle<E: std.BitFlags>(mut f: std.Flags<E>, flag: E) -> bool
+```
+
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+
+<div class="ref-item" id="std-Flags-union"><a class="ref-name" href="#std-Flags-union">std.Flags.union</a></div>
+
+```blood sig
+pub fn std.Flags.union<E>(a: std.Flags<E>, b: std.Flags<E>) -> std.Flags<E>
+```
+
+Returns the union of `a` and `b` (`a | b`).
+
+<div class="ref-item" id="std-Flags-with"><a class="ref-name" href="#std-Flags-with">std.Flags.with</a></div>
+
+```blood sig
+pub fn std.Flags.with<E: std.BitFlags>(f: std.Flags<E>, flag: E) -> std.Flags<E>
+```
+
+Returns a copy of `f` with `flag` set (masked to `std.BitFlags.all_mask<E>()`).
+
+<div class="ref-item" id="std-Flags-without"><a class="ref-name" href="#std-Flags-without">std.Flags.without</a></div>
+
+```blood sig
+pub fn std.Flags.without<E: std.BitFlags>(f: std.Flags<E>, flag: E) -> std.Flags<E>
+```
+
+Returns a copy of `f` with `flag` cleared (masked to `std.BitFlags.all_mask<E>()`).
+
+<div class="ref-item" id="std-Flags16-all"><a class="ref-name" href="#std-Flags16-all">std.Flags16.all</a></div>
+
+```blood sig
+pub fn std.Flags16.all<E: std.BitFlags>() -> std.Flags16<E>
+```
+
+A flag set containing every valid flag of `E`.
+
+<div class="ref-item" id="std-Flags16-bits"><a class="ref-name" href="#std-Flags16-bits">std.Flags16.bits</a></div>
+
+```blood sig
+pub fn std.Flags16.bits<E>(f: std.Flags16<E>) -> u16
+```
+
+The underlying raw `u16` bitmask (guaranteed to have no bits outside `all_mask()`).
+
+<div class="ref-item" id="std-Flags16-clear"><a class="ref-name" href="#std-Flags16-clear">std.Flags16.clear</a></div>
+
+```blood sig
+pub fn std.Flags16.clear<E>(mut f: std.Flags16<E>)
+```
+
+Clears all flags from `f`.
+
+<div class="ref-item" id="std-Flags16-complement"><a class="ref-name" href="#std-Flags16-complement">std.Flags16.complement</a></div>
+
+```blood sig
+pub fn std.Flags16.complement<E: std.BitFlags>(f: std.Flags16<E>) -> std.Flags16<E>
+```
+
+Returns the bitwise complement of `f` masked to `all_mask()`.
+
+<div class="ref-item" id="std-Flags16-contains"><a class="ref-name" href="#std-Flags16-contains">std.Flags16.contains</a></div>
+
+```blood sig
+pub fn std.Flags16.contains<E: std.BitFlags>(f: std.Flags16<E>, flag: E) -> bool
+```
+
+Whether `f` contains `flag` (always `false` when `flag` requires a bit at or above `16`).
+
+<div class="ref-item" id="std-Flags16-contains_all"><a class="ref-name" href="#std-Flags16-contains_all">std.Flags16.contains_all</a></div>
+
+```blood sig
+pub fn std.Flags16.contains_all<E>(f: std.Flags16<E>, other: std.Flags16<E>) -> bool
+```
+
+Whether `f` contains every flag set in `other` (`other ⊆ f`).
+
+<div class="ref-item" id="std-Flags16-count"><a class="ref-name" href="#std-Flags16-count">std.Flags16.count</a></div>
+
+```blood sig
+pub fn std.Flags16.count<E>(f: std.Flags16<E>) -> u64
+```
+
+The number of set bits in `f`.
+
+<div class="ref-item" id="std-Flags16-difference"><a class="ref-name" href="#std-Flags16-difference">std.Flags16.difference</a></div>
+
+```blood sig
+pub fn std.Flags16.difference<E>(a: std.Flags16<E>, b: std.Flags16<E>) -> std.Flags16<E>
+```
+
+Returns the difference `a \ b` (`a & ~b`).
+
+<div class="ref-item" id="std-Flags16-empty"><a class="ref-name" href="#std-Flags16-empty">std.Flags16.empty</a></div>
+
+```blood sig
+pub fn std.Flags16.empty<E>() -> std.Flags16<E>
+```
+
+An empty `16`-bit flag set with no bits set.
+
+<div class="ref-item" id="std-Flags16-from_bits"><a class="ref-name" href="#std-Flags16-from_bits">std.Flags16.from_bits</a></div>
+
+```blood sig
+pub fn std.Flags16.from_bits<E: std.BitFlags>(bits: u16) -> std.Option<std.Flags16<E>>
+```
+
+Constructs a flag set from `bits` if every set bit belongs to `all_mask()`, else `.None`.
+
+<div class="ref-item" id="std-Flags16-from_bits_truncate"><a class="ref-name" href="#std-Flags16-from_bits_truncate">std.Flags16.from_bits_truncate</a></div>
+
+```blood sig
+pub fn std.Flags16.from_bits_truncate<E: std.BitFlags>(bits: u16) -> std.Flags16<E>
+```
+
+Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
+
+<div class="ref-item" id="std-Flags16-insert"><a class="ref-name" href="#std-Flags16-insert">std.Flags16.insert</a></div>
+
+```blood sig
+pub fn std.Flags16.insert<E: std.BitFlags>(mut f: std.Flags16<E>, flag: E) -> bool
+```
+
+Inserts `flag` into `f` in place, returning `true` if `f` changed.
+
+<div class="ref-item" id="std-Flags16-intersection"><a class="ref-name" href="#std-Flags16-intersection">std.Flags16.intersection</a></div>
+
+```blood sig
+pub fn std.Flags16.intersection<E>(a: std.Flags16<E>, b: std.Flags16<E>) -> std.Flags16<E>
+```
+
+Returns the intersection of `a` and `b` (`a & b`).
+
+<div class="ref-item" id="std-Flags16-intersects"><a class="ref-name" href="#std-Flags16-intersects">std.Flags16.intersects</a></div>
+
+```blood sig
+pub fn std.Flags16.intersects<E>(f: std.Flags16<E>, other: std.Flags16<E>) -> bool
+```
+
+Whether `f` and `other` share at least one set flag.
+
+<div class="ref-item" id="std-Flags16-is_all"><a class="ref-name" href="#std-Flags16-is_all">std.Flags16.is_all</a></div>
+
+```blood sig
+pub fn std.Flags16.is_all<E: std.BitFlags>(f: std.Flags16<E>) -> bool
+```
+
+Whether every valid flag of `E` is set in `f` (always `false` if `all_mask()` exceeds `16` bits).
+
+<div class="ref-item" id="std-Flags16-is_empty"><a class="ref-name" href="#std-Flags16-is_empty">std.Flags16.is_empty</a></div>
+
+```blood sig
+pub fn std.Flags16.is_empty<E>(f: std.Flags16<E>) -> bool
+```
+
+Whether no flags are set in `f`.
+
+<div class="ref-item" id="std-Flags16-of"><a class="ref-name" href="#std-Flags16-of">std.Flags16.of</a></div>
+
+```blood sig
+pub fn std.Flags16.of<E: std.BitFlags>(flag: E) -> std.Flags16<E>
+```
+
+A flag set containing only `flag`.
+
+<div class="ref-item" id="std-Flags16-remove"><a class="ref-name" href="#std-Flags16-remove">std.Flags16.remove</a></div>
+
+```blood sig
+pub fn std.Flags16.remove<E: std.BitFlags>(mut f: std.Flags16<E>, flag: E) -> bool
+```
+
+Removes `flag` from `f` in place, returning `true` if `f` changed (was previously set).
+
+<div class="ref-item" id="std-Flags16-symmetric_difference"><a class="ref-name" href="#std-Flags16-symmetric_difference">std.Flags16.symmetric_difference</a></div>
+
+```blood sig
+pub fn std.Flags16.symmetric_difference<E>(a: std.Flags16<E>, b: std.Flags16<E>) -> std.Flags16<E>
+```
+
+Returns the symmetric difference `a △ b` (`a ^ b`).
+
+<div class="ref-item" id="std-Flags16-to_flags"><a class="ref-name" href="#std-Flags16-to_flags">std.Flags16.to_flags</a></div>
+
+```blood sig
+pub fn std.Flags16.to_flags<E>(f: std.Flags16<E>) -> std.Flags<E>
+```
+
+Widens `f` to a 64-bit `std.Flags<E>`.
+
+<div class="ref-item" id="std-Flags16-toggle"><a class="ref-name" href="#std-Flags16-toggle">std.Flags16.toggle</a></div>
+
+```blood sig
+pub fn std.Flags16.toggle<E: std.BitFlags>(mut f: std.Flags16<E>, flag: E) -> bool
+```
+
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+
+<div class="ref-item" id="std-Flags16-union"><a class="ref-name" href="#std-Flags16-union">std.Flags16.union</a></div>
+
+```blood sig
+pub fn std.Flags16.union<E>(a: std.Flags16<E>, b: std.Flags16<E>) -> std.Flags16<E>
+```
+
+Returns the union of `a` and `b` (`a | b`).
+
+<div class="ref-item" id="std-Flags16-with"><a class="ref-name" href="#std-Flags16-with">std.Flags16.with</a></div>
+
+```blood sig
+pub fn std.Flags16.with<E: std.BitFlags>(f: std.Flags16<E>, flag: E) -> std.Flags16<E>
+```
+
+Returns a copy of `f` with `flag` set.
+
+<div class="ref-item" id="std-Flags16-without"><a class="ref-name" href="#std-Flags16-without">std.Flags16.without</a></div>
+
+```blood sig
+pub fn std.Flags16.without<E: std.BitFlags>(f: std.Flags16<E>, flag: E) -> std.Flags16<E>
+```
+
+Returns a copy of `f` with `flag` cleared.
+
+<div class="ref-item" id="std-Flags32-all"><a class="ref-name" href="#std-Flags32-all">std.Flags32.all</a></div>
+
+```blood sig
+pub fn std.Flags32.all<E: std.BitFlags>() -> std.Flags32<E>
+```
+
+A flag set containing every valid flag of `E`.
+
+<div class="ref-item" id="std-Flags32-bits"><a class="ref-name" href="#std-Flags32-bits">std.Flags32.bits</a></div>
+
+```blood sig
+pub fn std.Flags32.bits<E>(f: std.Flags32<E>) -> u32
+```
+
+The underlying raw `u32` bitmask (guaranteed to have no bits outside `all_mask()`).
+
+<div class="ref-item" id="std-Flags32-clear"><a class="ref-name" href="#std-Flags32-clear">std.Flags32.clear</a></div>
+
+```blood sig
+pub fn std.Flags32.clear<E>(mut f: std.Flags32<E>)
+```
+
+Clears all flags from `f`.
+
+<div class="ref-item" id="std-Flags32-complement"><a class="ref-name" href="#std-Flags32-complement">std.Flags32.complement</a></div>
+
+```blood sig
+pub fn std.Flags32.complement<E: std.BitFlags>(f: std.Flags32<E>) -> std.Flags32<E>
+```
+
+Returns the bitwise complement of `f` masked to `all_mask()`.
+
+<div class="ref-item" id="std-Flags32-contains"><a class="ref-name" href="#std-Flags32-contains">std.Flags32.contains</a></div>
+
+```blood sig
+pub fn std.Flags32.contains<E: std.BitFlags>(f: std.Flags32<E>, flag: E) -> bool
+```
+
+Whether `f` contains `flag` (always `false` when `flag` requires a bit at or above `32`).
+
+<div class="ref-item" id="std-Flags32-contains_all"><a class="ref-name" href="#std-Flags32-contains_all">std.Flags32.contains_all</a></div>
+
+```blood sig
+pub fn std.Flags32.contains_all<E>(f: std.Flags32<E>, other: std.Flags32<E>) -> bool
+```
+
+Whether `f` contains every flag set in `other` (`other ⊆ f`).
+
+<div class="ref-item" id="std-Flags32-count"><a class="ref-name" href="#std-Flags32-count">std.Flags32.count</a></div>
+
+```blood sig
+pub fn std.Flags32.count<E>(f: std.Flags32<E>) -> u64
+```
+
+The number of set bits in `f`.
+
+<div class="ref-item" id="std-Flags32-difference"><a class="ref-name" href="#std-Flags32-difference">std.Flags32.difference</a></div>
+
+```blood sig
+pub fn std.Flags32.difference<E>(a: std.Flags32<E>, b: std.Flags32<E>) -> std.Flags32<E>
+```
+
+Returns the difference `a \ b` (`a & ~b`).
+
+<div class="ref-item" id="std-Flags32-empty"><a class="ref-name" href="#std-Flags32-empty">std.Flags32.empty</a></div>
+
+```blood sig
+pub fn std.Flags32.empty<E>() -> std.Flags32<E>
+```
+
+An empty `32`-bit flag set with no bits set.
+
+<div class="ref-item" id="std-Flags32-from_bits"><a class="ref-name" href="#std-Flags32-from_bits">std.Flags32.from_bits</a></div>
+
+```blood sig
+pub fn std.Flags32.from_bits<E: std.BitFlags>(bits: u32) -> std.Option<std.Flags32<E>>
+```
+
+Constructs a flag set from `bits` if every set bit belongs to `all_mask()`, else `.None`.
+
+<div class="ref-item" id="std-Flags32-from_bits_truncate"><a class="ref-name" href="#std-Flags32-from_bits_truncate">std.Flags32.from_bits_truncate</a></div>
+
+```blood sig
+pub fn std.Flags32.from_bits_truncate<E: std.BitFlags>(bits: u32) -> std.Flags32<E>
+```
+
+Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
+
+<div class="ref-item" id="std-Flags32-insert"><a class="ref-name" href="#std-Flags32-insert">std.Flags32.insert</a></div>
+
+```blood sig
+pub fn std.Flags32.insert<E: std.BitFlags>(mut f: std.Flags32<E>, flag: E) -> bool
+```
+
+Inserts `flag` into `f` in place, returning `true` if `f` changed.
+
+<div class="ref-item" id="std-Flags32-intersection"><a class="ref-name" href="#std-Flags32-intersection">std.Flags32.intersection</a></div>
+
+```blood sig
+pub fn std.Flags32.intersection<E>(a: std.Flags32<E>, b: std.Flags32<E>) -> std.Flags32<E>
+```
+
+Returns the intersection of `a` and `b` (`a & b`).
+
+<div class="ref-item" id="std-Flags32-intersects"><a class="ref-name" href="#std-Flags32-intersects">std.Flags32.intersects</a></div>
+
+```blood sig
+pub fn std.Flags32.intersects<E>(f: std.Flags32<E>, other: std.Flags32<E>) -> bool
+```
+
+Whether `f` and `other` share at least one set flag.
+
+<div class="ref-item" id="std-Flags32-is_all"><a class="ref-name" href="#std-Flags32-is_all">std.Flags32.is_all</a></div>
+
+```blood sig
+pub fn std.Flags32.is_all<E: std.BitFlags>(f: std.Flags32<E>) -> bool
+```
+
+Whether every valid flag of `E` is set in `f` (always `false` if `all_mask()` exceeds `32` bits).
+
+<div class="ref-item" id="std-Flags32-is_empty"><a class="ref-name" href="#std-Flags32-is_empty">std.Flags32.is_empty</a></div>
+
+```blood sig
+pub fn std.Flags32.is_empty<E>(f: std.Flags32<E>) -> bool
+```
+
+Whether no flags are set in `f`.
+
+<div class="ref-item" id="std-Flags32-of"><a class="ref-name" href="#std-Flags32-of">std.Flags32.of</a></div>
+
+```blood sig
+pub fn std.Flags32.of<E: std.BitFlags>(flag: E) -> std.Flags32<E>
+```
+
+A flag set containing only `flag`.
+
+<div class="ref-item" id="std-Flags32-remove"><a class="ref-name" href="#std-Flags32-remove">std.Flags32.remove</a></div>
+
+```blood sig
+pub fn std.Flags32.remove<E: std.BitFlags>(mut f: std.Flags32<E>, flag: E) -> bool
+```
+
+Removes `flag` from `f` in place, returning `true` if `f` changed (was previously set).
+
+<div class="ref-item" id="std-Flags32-symmetric_difference"><a class="ref-name" href="#std-Flags32-symmetric_difference">std.Flags32.symmetric_difference</a></div>
+
+```blood sig
+pub fn std.Flags32.symmetric_difference<E>(a: std.Flags32<E>, b: std.Flags32<E>) -> std.Flags32<E>
+```
+
+Returns the symmetric difference `a △ b` (`a ^ b`).
+
+<div class="ref-item" id="std-Flags32-to_flags"><a class="ref-name" href="#std-Flags32-to_flags">std.Flags32.to_flags</a></div>
+
+```blood sig
+pub fn std.Flags32.to_flags<E>(f: std.Flags32<E>) -> std.Flags<E>
+```
+
+Widens `f` to a 64-bit `std.Flags<E>`.
+
+<div class="ref-item" id="std-Flags32-toggle"><a class="ref-name" href="#std-Flags32-toggle">std.Flags32.toggle</a></div>
+
+```blood sig
+pub fn std.Flags32.toggle<E: std.BitFlags>(mut f: std.Flags32<E>, flag: E) -> bool
+```
+
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+
+<div class="ref-item" id="std-Flags32-union"><a class="ref-name" href="#std-Flags32-union">std.Flags32.union</a></div>
+
+```blood sig
+pub fn std.Flags32.union<E>(a: std.Flags32<E>, b: std.Flags32<E>) -> std.Flags32<E>
+```
+
+Returns the union of `a` and `b` (`a | b`).
+
+<div class="ref-item" id="std-Flags32-with"><a class="ref-name" href="#std-Flags32-with">std.Flags32.with</a></div>
+
+```blood sig
+pub fn std.Flags32.with<E: std.BitFlags>(f: std.Flags32<E>, flag: E) -> std.Flags32<E>
+```
+
+Returns a copy of `f` with `flag` set.
+
+<div class="ref-item" id="std-Flags32-without"><a class="ref-name" href="#std-Flags32-without">std.Flags32.without</a></div>
+
+```blood sig
+pub fn std.Flags32.without<E: std.BitFlags>(f: std.Flags32<E>, flag: E) -> std.Flags32<E>
+```
+
+Returns a copy of `f` with `flag` cleared.
+
+<div class="ref-item" id="std-Flags8-all"><a class="ref-name" href="#std-Flags8-all">std.Flags8.all</a></div>
+
+```blood sig
+pub fn std.Flags8.all<E: std.BitFlags>() -> std.Flags8<E>
+```
+
+A flag set containing every valid flag of `E`.
+
+<div class="ref-item" id="std-Flags8-bits"><a class="ref-name" href="#std-Flags8-bits">std.Flags8.bits</a></div>
+
+```blood sig
+pub fn std.Flags8.bits<E>(f: std.Flags8<E>) -> u8
+```
+
+The underlying raw `u8` bitmask (guaranteed to have no bits outside `all_mask()`).
+
+<div class="ref-item" id="std-Flags8-clear"><a class="ref-name" href="#std-Flags8-clear">std.Flags8.clear</a></div>
+
+```blood sig
+pub fn std.Flags8.clear<E>(mut f: std.Flags8<E>)
+```
+
+Clears all flags from `f`.
+
+<div class="ref-item" id="std-Flags8-complement"><a class="ref-name" href="#std-Flags8-complement">std.Flags8.complement</a></div>
+
+```blood sig
+pub fn std.Flags8.complement<E: std.BitFlags>(f: std.Flags8<E>) -> std.Flags8<E>
+```
+
+Returns the bitwise complement of `f` masked to `all_mask()`.
+
+<div class="ref-item" id="std-Flags8-contains"><a class="ref-name" href="#std-Flags8-contains">std.Flags8.contains</a></div>
+
+```blood sig
+pub fn std.Flags8.contains<E: std.BitFlags>(f: std.Flags8<E>, flag: E) -> bool
+```
+
+Whether `f` contains `flag` (always `false` when `flag` requires a bit at or above `8`).
+
+<div class="ref-item" id="std-Flags8-contains_all"><a class="ref-name" href="#std-Flags8-contains_all">std.Flags8.contains_all</a></div>
+
+```blood sig
+pub fn std.Flags8.contains_all<E>(f: std.Flags8<E>, other: std.Flags8<E>) -> bool
+```
+
+Whether `f` contains every flag set in `other` (`other ⊆ f`).
+
+<div class="ref-item" id="std-Flags8-count"><a class="ref-name" href="#std-Flags8-count">std.Flags8.count</a></div>
+
+```blood sig
+pub fn std.Flags8.count<E>(f: std.Flags8<E>) -> u64
+```
+
+The number of set bits in `f`.
+
+<div class="ref-item" id="std-Flags8-difference"><a class="ref-name" href="#std-Flags8-difference">std.Flags8.difference</a></div>
+
+```blood sig
+pub fn std.Flags8.difference<E>(a: std.Flags8<E>, b: std.Flags8<E>) -> std.Flags8<E>
+```
+
+Returns the difference `a \ b` (`a & ~b`).
+
+<div class="ref-item" id="std-Flags8-empty"><a class="ref-name" href="#std-Flags8-empty">std.Flags8.empty</a></div>
+
+```blood sig
+pub fn std.Flags8.empty<E>() -> std.Flags8<E>
+```
+
+An empty `8`-bit flag set with no bits set.
+
+<div class="ref-item" id="std-Flags8-from_bits"><a class="ref-name" href="#std-Flags8-from_bits">std.Flags8.from_bits</a></div>
+
+```blood sig
+pub fn std.Flags8.from_bits<E: std.BitFlags>(bits: u8) -> std.Option<std.Flags8<E>>
+```
+
+Constructs a flag set from `bits` if every set bit belongs to `all_mask()`, else `.None`.
+
+<div class="ref-item" id="std-Flags8-from_bits_truncate"><a class="ref-name" href="#std-Flags8-from_bits_truncate">std.Flags8.from_bits_truncate</a></div>
+
+```blood sig
+pub fn std.Flags8.from_bits_truncate<E: std.BitFlags>(bits: u8) -> std.Flags8<E>
+```
+
+Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
+
+<div class="ref-item" id="std-Flags8-insert"><a class="ref-name" href="#std-Flags8-insert">std.Flags8.insert</a></div>
+
+```blood sig
+pub fn std.Flags8.insert<E: std.BitFlags>(mut f: std.Flags8<E>, flag: E) -> bool
+```
+
+Inserts `flag` into `f` in place, returning `true` if `f` changed.
+
+<div class="ref-item" id="std-Flags8-intersection"><a class="ref-name" href="#std-Flags8-intersection">std.Flags8.intersection</a></div>
+
+```blood sig
+pub fn std.Flags8.intersection<E>(a: std.Flags8<E>, b: std.Flags8<E>) -> std.Flags8<E>
+```
+
+Returns the intersection of `a` and `b` (`a & b`).
+
+<div class="ref-item" id="std-Flags8-intersects"><a class="ref-name" href="#std-Flags8-intersects">std.Flags8.intersects</a></div>
+
+```blood sig
+pub fn std.Flags8.intersects<E>(f: std.Flags8<E>, other: std.Flags8<E>) -> bool
+```
+
+Whether `f` and `other` share at least one set flag.
+
+<div class="ref-item" id="std-Flags8-is_all"><a class="ref-name" href="#std-Flags8-is_all">std.Flags8.is_all</a></div>
+
+```blood sig
+pub fn std.Flags8.is_all<E: std.BitFlags>(f: std.Flags8<E>) -> bool
+```
+
+Whether every valid flag of `E` is set in `f` (always `false` if `all_mask()` exceeds `8` bits).
+
+<div class="ref-item" id="std-Flags8-is_empty"><a class="ref-name" href="#std-Flags8-is_empty">std.Flags8.is_empty</a></div>
+
+```blood sig
+pub fn std.Flags8.is_empty<E>(f: std.Flags8<E>) -> bool
+```
+
+Whether no flags are set in `f`.
+
+<div class="ref-item" id="std-Flags8-of"><a class="ref-name" href="#std-Flags8-of">std.Flags8.of</a></div>
+
+```blood sig
+pub fn std.Flags8.of<E: std.BitFlags>(flag: E) -> std.Flags8<E>
+```
+
+A flag set containing only `flag`.
+
+<div class="ref-item" id="std-Flags8-remove"><a class="ref-name" href="#std-Flags8-remove">std.Flags8.remove</a></div>
+
+```blood sig
+pub fn std.Flags8.remove<E: std.BitFlags>(mut f: std.Flags8<E>, flag: E) -> bool
+```
+
+Removes `flag` from `f` in place, returning `true` if `f` changed (was previously set).
+
+<div class="ref-item" id="std-Flags8-symmetric_difference"><a class="ref-name" href="#std-Flags8-symmetric_difference">std.Flags8.symmetric_difference</a></div>
+
+```blood sig
+pub fn std.Flags8.symmetric_difference<E>(a: std.Flags8<E>, b: std.Flags8<E>) -> std.Flags8<E>
+```
+
+Returns the symmetric difference `a △ b` (`a ^ b`).
+
+<div class="ref-item" id="std-Flags8-to_flags"><a class="ref-name" href="#std-Flags8-to_flags">std.Flags8.to_flags</a></div>
+
+```blood sig
+pub fn std.Flags8.to_flags<E>(f: std.Flags8<E>) -> std.Flags<E>
+```
+
+Widens `f` to a 64-bit `std.Flags<E>`.
+
+<div class="ref-item" id="std-Flags8-toggle"><a class="ref-name" href="#std-Flags8-toggle">std.Flags8.toggle</a></div>
+
+```blood sig
+pub fn std.Flags8.toggle<E: std.BitFlags>(mut f: std.Flags8<E>, flag: E) -> bool
+```
+
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+
+<div class="ref-item" id="std-Flags8-union"><a class="ref-name" href="#std-Flags8-union">std.Flags8.union</a></div>
+
+```blood sig
+pub fn std.Flags8.union<E>(a: std.Flags8<E>, b: std.Flags8<E>) -> std.Flags8<E>
+```
+
+Returns the union of `a` and `b` (`a | b`).
+
+<div class="ref-item" id="std-Flags8-with"><a class="ref-name" href="#std-Flags8-with">std.Flags8.with</a></div>
+
+```blood sig
+pub fn std.Flags8.with<E: std.BitFlags>(f: std.Flags8<E>, flag: E) -> std.Flags8<E>
+```
+
+Returns a copy of `f` with `flag` set.
+
+<div class="ref-item" id="std-Flags8-without"><a class="ref-name" href="#std-Flags8-without">std.Flags8.without</a></div>
+
+```blood sig
+pub fn std.Flags8.without<E: std.BitFlags>(f: std.Flags8<E>, flag: E) -> std.Flags8<E>
+```
+
+Returns a copy of `f` with `flag` cleared.
+
+<div class="ref-item" id="std-meta-derive_bitflags"><a class="ref-name" href="#std-meta-derive_bitflags">std.meta.derive_bitflags</a></div>
+
+```blood sig
+pub fn std.meta.derive_bitflags(s: std.meta.Schema) -> std.meta.DerivePlan
+```
+
+Deriver for `@derive(std.BitFlags)`: emits `to_mask` and `all_mask` for a non-linear fieldless enum with `0..=64` variants (phantom type parameters receive no `BitFlags` bound).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;E> std.Default for std.Flags&lt;E></code> <code>impl&lt;E> std.Default for std.Flags16&lt;E></code> <code>impl&lt;E> std.Default for std.Flags32&lt;E></code> <code>impl&lt;E> std.Default for std.Flags8&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags16&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags32&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags8&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags16&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags32&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags8&lt;E></code> <code>impl&lt;E> std.Show for std.Flags&lt;E></code> <code>impl&lt;E> std.Show for std.Flags16&lt;E></code> <code>impl&lt;E> std.Show for std.Flags32&lt;E></code> <code>impl&lt;E> std.Show for std.Flags8&lt;E></code></p>
+
+
+## std/bit/bitmatrix.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-BitMatrix"><a class="ref-name" href="#std-BitMatrix">std.BitMatrix</a></div>
+
+```blood sig
+pub struct std.BitMatrix
+```
+
+A fixed-size `rows * cols` bit matrix stored row-major in a single flat `std.Vec<u64>`.
+
+<div class="ref-item" id="std-BitSet128"><a class="ref-name" href="#std-BitSet128">std.BitSet128</a></div>
+
+```blood sig
+pub struct std.BitSet128
+```
+
+Inline zero-allocation bitset covering bit indices `0..128` across two `u64` words (`lo` holds bits `0..64`, `hi` holds bits `64..128`).
+
+<div class="ref-item" id="std-BitSet64"><a class="ref-name" href="#std-BitSet64">std.BitSet64</a></div>
+
+```blood sig
+pub struct std.BitSet64
+```
+
+Inline zero-allocation bitset covering bit indices `0..64` in a single `u64`.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-BitMatrix-MAX_WORDS"><a class="ref-name" href="#std-BitMatrix-MAX_WORDS">std.BitMatrix.MAX_WORDS</a></div>
+
+```blood sig
+pub const std.BitMatrix.MAX_WORDS: u64
+```
+
+Maximum number of `u64` backing words a `std.BitMatrix` may allocate (`16_777_216` = `128 MiB`), matching [`std.BitSet.MAX_WORDS`](std-bit.html#std-BitSet-MAX_WORDS).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-BitMatrix-clear"><a class="ref-name" href="#std-BitMatrix-clear">std.BitMatrix.clear</a></div>
+
+```blood sig
+pub fn std.BitMatrix.clear(mut m: std.BitMatrix, row: u64, col: u64) -> bool
+```
+
+Clears bit `(row, col)` in `m` (`O(1)`), matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+<div class="ref-item" id="std-BitMatrix-clear_all"><a class="ref-name" href="#std-BitMatrix-clear_all">std.BitMatrix.clear_all</a></div>
+
+```blood sig
+pub fn std.BitMatrix.clear_all(mut m: std.BitMatrix)
+```
+
+Clears every bit in `m` while preserving its dimensions and backing storage.
+
+<div class="ref-item" id="std-BitMatrix-cols"><a class="ref-name" href="#std-BitMatrix-cols">std.BitMatrix.cols</a></div>
+
+```blood sig
+pub fn std.BitMatrix.cols(m: std.BitMatrix) -> u64
+```
+
+The number of columns in `m`.
+
+<div class="ref-item" id="std-BitMatrix-get"><a class="ref-name" href="#std-BitMatrix-get">std.BitMatrix.get</a></div>
+
+```blood sig
+pub fn std.BitMatrix.get(m: std.BitMatrix, row: u64, col: u64) -> bool
+```
+
+Whether bit `(row, col)` is set in `m` (`O(1)`).
+
+<div class="ref-item" id="std-BitMatrix-new"><a class="ref-name" href="#std-BitMatrix-new">std.BitMatrix.new</a></div>
+
+```blood sig
+pub fn std.BitMatrix.new(rows: u64, cols: u64) -> std.BitMatrix
+```
+
+Creates a zero-filled `rows` by `cols` bit matrix (`O(rows * stride)`).
+
+<div class="ref-item" id="std-BitMatrix-row_clear"><a class="ref-name" href="#std-BitMatrix-row_clear">std.BitMatrix.row_clear</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_clear(mut m: std.BitMatrix, row: u64)
+```
+
+Clears every bit in `row` (`O(word_stride)`).
+
+<div class="ref-item" id="std-BitMatrix-row_copy"><a class="ref-name" href="#std-BitMatrix-row_copy">std.BitMatrix.row_copy</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_copy(mut m: std.BitMatrix, dst: u64, src: u64)
+```
+
+Copies all bits of `src` into `dst` (`O(word_stride)`).
+
+<div class="ref-item" id="std-BitMatrix-row_count_ones"><a class="ref-name" href="#std-BitMatrix-row_count_ones">std.BitMatrix.row_count_ones</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_count_ones(m: std.BitMatrix, row: u64) -> u64
+```
+
+Counts the set bits in `row` (`O(word_stride)`).
+
+<div class="ref-item" id="std-BitMatrix-row_for_each_set"><a class="ref-name" href="#std-BitMatrix-row_for_each_set">std.BitMatrix.row_for_each_set</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_for_each_set(m: std.BitMatrix, row: u64, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every set column index in `row` in ascending order.
+
+<div class="ref-item" id="std-BitMatrix-row_is_empty"><a class="ref-name" href="#std-BitMatrix-row_is_empty">std.BitMatrix.row_is_empty</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_is_empty(m: std.BitMatrix, row: u64) -> bool
+```
+
+Whether `row` contains zero set bits (`O(word_stride)`).
+
+<div class="ref-item" id="std-BitMatrix-row_union_changed"><a class="ref-name" href="#std-BitMatrix-row_union_changed">std.BitMatrix.row_union_changed</a></div>
+
+```blood sig
+pub fn std.BitMatrix.row_union_changed(mut m: std.BitMatrix, dst: u64, src: u64) -> bool
+```
+
+Replaces `dst` with `dst | src` (`O(word_stride)`), returning `true` iff at least one bit in `dst` flipped `0 -> 1`.
+
+<div class="ref-item" id="std-BitMatrix-rows"><a class="ref-name" href="#std-BitMatrix-rows">std.BitMatrix.rows</a></div>
+
+```blood sig
+pub fn std.BitMatrix.rows(m: std.BitMatrix) -> u64
+```
+
+The number of rows in `m`.
+
+<div class="ref-item" id="std-BitMatrix-set"><a class="ref-name" href="#std-BitMatrix-set">std.BitMatrix.set</a></div>
+
+```blood sig
+pub fn std.BitMatrix.set(mut m: std.BitMatrix, row: u64, col: u64) -> bool
+```
+
+Sets bit `(row, col)` in `m` (`O(1)`), matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
+
+<div class="ref-item" id="std-BitMatrix-word_stride"><a class="ref-name" href="#std-BitMatrix-word_stride">std.BitMatrix.word_stride</a></div>
+
+```blood sig
+pub fn std.BitMatrix.word_stride(m: std.BitMatrix) -> u64
+```
+
+The number of `u64` words stored per row (`0` when `cols == 0`).
+
+<div class="ref-item" id="std-BitSet128-bits"><a class="ref-name" href="#std-BitSet128-bits">std.BitSet128.bits</a></div>
+
+```blood sig
+pub fn std.BitSet128.bits(s: std.BitSet128) -> (u64, u64)
+```
+
+Returns the underlying `(lo, hi)` `u64` words of `s`.
+
+<div class="ref-item" id="std-BitSet128-clear"><a class="ref-name" href="#std-BitSet128-clear">std.BitSet128.clear</a></div>
+
+```blood sig
+pub fn std.BitSet128.clear(mut s: std.BitSet128, i: u64) -> bool
+```
+
+Clears bit `i` in `s`, matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+<div class="ref-item" id="std-BitSet128-count_ones"><a class="ref-name" href="#std-BitSet128-count_ones">std.BitSet128.count_ones</a></div>
+
+```blood sig
+pub fn std.BitSet128.count_ones(s: std.BitSet128) -> u64
+```
+
+The number of set bits in `s`.
+
+<div class="ref-item" id="std-BitSet128-difference"><a class="ref-name" href="#std-BitSet128-difference">std.BitSet128.difference</a></div>
+
+```blood sig
+pub fn std.BitSet128.difference(a: std.BitSet128, b: std.BitSet128) -> std.BitSet128
+```
+
+Returns the difference `a & ~b`.
+
+<div class="ref-item" id="std-BitSet128-empty"><a class="ref-name" href="#std-BitSet128-empty">std.BitSet128.empty</a></div>
+
+```blood sig
+pub fn std.BitSet128.empty() -> std.BitSet128
+```
+
+Returns an empty `std.BitSet128` with no bits set.
+
+<div class="ref-item" id="std-BitSet128-for_each_set"><a class="ref-name" href="#std-BitSet128-for_each_set">std.BitSet128.for_each_set</a></div>
+
+```blood sig
+pub fn std.BitSet128.for_each_set(s: std.BitSet128, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every set bit index in `s` in ascending order.
+
+<div class="ref-item" id="std-BitSet128-from_bits"><a class="ref-name" href="#std-BitSet128-from_bits">std.BitSet128.from_bits</a></div>
+
+```blood sig
+pub fn std.BitSet128.from_bits(lo: u64, hi: u64) -> std.BitSet128
+```
+
+Constructs a `std.BitSet128` from raw low (`0..64`) and high (`64..128`) `u64` words.
+
+<div class="ref-item" id="std-BitSet128-get"><a class="ref-name" href="#std-BitSet128-get">std.BitSet128.get</a></div>
+
+```blood sig
+pub fn std.BitSet128.get(s: std.BitSet128, i: u64) -> bool
+```
+
+Whether bit `i` is set in `s`.
+
+<div class="ref-item" id="std-BitSet128-intersection"><a class="ref-name" href="#std-BitSet128-intersection">std.BitSet128.intersection</a></div>
+
+```blood sig
+pub fn std.BitSet128.intersection(a: std.BitSet128, b: std.BitSet128) -> std.BitSet128
+```
+
+Returns the intersection `a & b`.
+
+<div class="ref-item" id="std-BitSet128-is_empty"><a class="ref-name" href="#std-BitSet128-is_empty">std.BitSet128.is_empty</a></div>
+
+```blood sig
+pub fn std.BitSet128.is_empty(s: std.BitSet128) -> bool
+```
+
+Whether `s` contains zero set bits.
+
+<div class="ref-item" id="std-BitSet128-set"><a class="ref-name" href="#std-BitSet128-set">std.BitSet128.set</a></div>
+
+```blood sig
+pub fn std.BitSet128.set(mut s: std.BitSet128, i: u64) -> bool
+```
+
+Sets bit `i` in `s`, matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
+
+<div class="ref-item" id="std-BitSet128-union"><a class="ref-name" href="#std-BitSet128-union">std.BitSet128.union</a></div>
+
+```blood sig
+pub fn std.BitSet128.union(a: std.BitSet128, b: std.BitSet128) -> std.BitSet128
+```
+
+Returns the union `a | b`.
+
+<div class="ref-item" id="std-BitSet128-union_changed"><a class="ref-name" href="#std-BitSet128-union_changed">std.BitSet128.union_changed</a></div>
+
+```blood sig
+pub fn std.BitSet128.union_changed(mut s: std.BitSet128, other: std.BitSet128) -> bool
+```
+
+Replaces `s` with `s | other`, returning `true` iff any bit flipped `0 -> 1`.
+
+<div class="ref-item" id="std-BitSet64-bits"><a class="ref-name" href="#std-BitSet64-bits">std.BitSet64.bits</a></div>
+
+```blood sig
+pub fn std.BitSet64.bits(s: std.BitSet64) -> u64
+```
+
+Returns the underlying `u64` bitmask of `s`.
+
+<div class="ref-item" id="std-BitSet64-clear"><a class="ref-name" href="#std-BitSet64-clear">std.BitSet64.clear</a></div>
+
+```blood sig
+pub fn std.BitSet64.clear(mut s: std.BitSet64, i: u64) -> bool
+```
+
+Clears bit `i` in `s`, matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+<div class="ref-item" id="std-BitSet64-count_ones"><a class="ref-name" href="#std-BitSet64-count_ones">std.BitSet64.count_ones</a></div>
+
+```blood sig
+pub fn std.BitSet64.count_ones(s: std.BitSet64) -> u64
+```
+
+The number of set bits in `s`.
+
+<div class="ref-item" id="std-BitSet64-difference"><a class="ref-name" href="#std-BitSet64-difference">std.BitSet64.difference</a></div>
+
+```blood sig
+pub fn std.BitSet64.difference(a: std.BitSet64, b: std.BitSet64) -> std.BitSet64
+```
+
+Returns the difference `a & ~b`.
+
+<div class="ref-item" id="std-BitSet64-empty"><a class="ref-name" href="#std-BitSet64-empty">std.BitSet64.empty</a></div>
+
+```blood sig
+pub fn std.BitSet64.empty() -> std.BitSet64
+```
+
+Returns an empty `std.BitSet64` with no bits set.
+
+<div class="ref-item" id="std-BitSet64-for_each_set"><a class="ref-name" href="#std-BitSet64-for_each_set">std.BitSet64.for_each_set</a></div>
+
+```blood sig
+pub fn std.BitSet64.for_each_set(s: std.BitSet64, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every set bit index in `s` in ascending order.
+
+<div class="ref-item" id="std-BitSet64-from_bits"><a class="ref-name" href="#std-BitSet64-from_bits">std.BitSet64.from_bits</a></div>
+
+```blood sig
+pub fn std.BitSet64.from_bits(bits: u64) -> std.BitSet64
+```
+
+Constructs a `std.BitSet64` directly from a raw `u64` bitmask (bit `0` is LSB).
+
+<div class="ref-item" id="std-BitSet64-get"><a class="ref-name" href="#std-BitSet64-get">std.BitSet64.get</a></div>
+
+```blood sig
+pub fn std.BitSet64.get(s: std.BitSet64, i: u64) -> bool
+```
+
+Whether bit `i` is set in `s`.
+
+<div class="ref-item" id="std-BitSet64-intersection"><a class="ref-name" href="#std-BitSet64-intersection">std.BitSet64.intersection</a></div>
+
+```blood sig
+pub fn std.BitSet64.intersection(a: std.BitSet64, b: std.BitSet64) -> std.BitSet64
+```
+
+Returns the intersection `a & b`.
+
+<div class="ref-item" id="std-BitSet64-is_empty"><a class="ref-name" href="#std-BitSet64-is_empty">std.BitSet64.is_empty</a></div>
+
+```blood sig
+pub fn std.BitSet64.is_empty(s: std.BitSet64) -> bool
+```
+
+Whether `s` contains zero set bits.
+
+<div class="ref-item" id="std-BitSet64-set"><a class="ref-name" href="#std-BitSet64-set">std.BitSet64.set</a></div>
+
+```blood sig
+pub fn std.BitSet64.set(mut s: std.BitSet64, i: u64) -> bool
+```
+
+Sets bit `i` in `s`, matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
+
+<div class="ref-item" id="std-BitSet64-union"><a class="ref-name" href="#std-BitSet64-union">std.BitSet64.union</a></div>
+
+```blood sig
+pub fn std.BitSet64.union(a: std.BitSet64, b: std.BitSet64) -> std.BitSet64
+```
+
+Returns the union `a | b`.
+
+<div class="ref-item" id="std-BitSet64-union_changed"><a class="ref-name" href="#std-BitSet64-union_changed">std.BitSet64.union_changed</a></div>
+
+```blood sig
+pub fn std.BitSet64.union_changed(mut s: std.BitSet64, other: std.BitSet64) -> bool
+```
+
+Replaces `s` with `s | other`, returning `true` iff any bit flipped `0 -> 1`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Default for std.BitMatrix</code> <code>std.Default for std.BitSet128</code> <code>std.Default for std.BitSet64</code> <code>std.Eq for std.BitMatrix</code> <code>std.Eq for std.BitSet128</code> <code>std.Eq for std.BitSet64</code> <code>std.Hash for std.BitMatrix</code> <code>std.Hash for std.BitSet128</code> <code>std.Hash for std.BitSet64</code></p>
+
+
+## std/bit/bitset.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-BitSet"><a class="ref-name" href="#std-BitSet">std.BitSet</a></div>
+
+```blood sig
+pub struct std.BitSet
+```
+
+A dynamically growing set of non-negative `u64` bit indices, packed 64 bits per `u64` word.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-BitSet-MAX_BITS"><a class="ref-name" href="#std-BitSet-MAX_BITS">std.BitSet.MAX_BITS</a></div>
+
+```blood sig
+pub const std.BitSet.MAX_BITS: u64
+```
+
+Exclusive upper bound on valid bit indices (`1_073_741_824` bits, `0..MAX_BITS`).
+
+<div class="ref-item" id="std-BitSet-MAX_WORDS"><a class="ref-name" href="#std-BitSet-MAX_WORDS">std.BitSet.MAX_WORDS</a></div>
+
+```blood sig
+pub const std.BitSet.MAX_WORDS: u64
+```
+
+Maximum number of `u64` words a `std.BitSet` may hold (`16_777_216` words = `128 MiB`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-BitSet-clear"><a class="ref-name" href="#std-BitSet-clear">std.BitSet.clear</a></div>
+
+```blood sig
+pub fn std.BitSet.clear(mut s: std.BitSet, i: u64) -> bool
+```
+
+Clears bit `i` in `s`, trimming trailing zero words if the highest word becomes zero.
+
+<div class="ref-item" id="std-BitSet-clear_all"><a class="ref-name" href="#std-BitSet-clear_all">std.BitSet.clear_all</a></div>
+
+```blood sig
+pub fn std.BitSet.clear_all(mut s: std.BitSet)
+```
+
+Clears every bit in `s` while keeping its allocated backing capacity for reuse.
+
+<div class="ref-item" id="std-BitSet-count_ones"><a class="ref-name" href="#std-BitSet-count_ones">std.BitSet.count_ones</a></div>
+
+```blood sig
+pub fn std.BitSet.count_ones(s: std.BitSet) -> u64
+```
+
+Counts the number of set bits in `s` in `O(words)` time using `std.u64.popcount`.
+
+<div class="ref-item" id="std-BitSet-difference"><a class="ref-name" href="#std-BitSet-difference">std.BitSet.difference</a></div>
+
+```blood sig
+pub fn std.BitSet.difference(a: std.BitSet, b: std.BitSet) -> std.BitSet
+```
+
+Returns the difference `a \ b` as a new `std.BitSet` (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-difference_changed"><a class="ref-name" href="#std-BitSet-difference_changed">std.BitSet.difference_changed</a></div>
+
+```blood sig
+pub fn std.BitSet.difference_changed(mut s: std.BitSet, other: std.BitSet) -> bool
+```
+
+Replaces `s` with the difference `s \ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+
+<div class="ref-item" id="std-BitSet-difference_with"><a class="ref-name" href="#std-BitSet-difference_with">std.BitSet.difference_with</a></div>
+
+```blood sig
+pub fn std.BitSet.difference_with(mut s: std.BitSet, other: std.BitSet)
+```
+
+Replaces `s` with the difference `s \ other` in place (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-first_set"><a class="ref-name" href="#std-BitSet-first_set">std.BitSet.first_set</a></div>
+
+```blood sig
+pub fn std.BitSet.first_set(s: std.BitSet) -> std.Option<u64>
+```
+
+The smallest set bit index in `s`, or `std.Option.None` when `s` is empty.
+
+<div class="ref-item" id="std-BitSet-for_each_set"><a class="ref-name" href="#std-BitSet-for_each_set">std.BitSet.for_each_set</a></div>
+
+```blood sig
+pub fn std.BitSet.for_each_set(s: std.BitSet, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every set bit index in `s` in ascending order.
+
+<div class="ref-item" id="std-BitSet-get"><a class="ref-name" href="#std-BitSet-get">std.BitSet.get</a></div>
+
+```blood sig
+pub fn std.BitSet.get(s: std.BitSet, i: u64) -> bool
+```
+
+Whether bit `i` is set in `s` (`O(1)`).
+
+<div class="ref-item" id="std-BitSet-intersection"><a class="ref-name" href="#std-BitSet-intersection">std.BitSet.intersection</a></div>
+
+```blood sig
+pub fn std.BitSet.intersection(a: std.BitSet, b: std.BitSet) -> std.BitSet
+```
+
+Returns the intersection `a ∩ b` as a new `std.BitSet` (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-intersection_changed"><a class="ref-name" href="#std-BitSet-intersection_changed">std.BitSet.intersection_changed</a></div>
+
+```blood sig
+pub fn std.BitSet.intersection_changed(mut s: std.BitSet, other: std.BitSet) -> bool
+```
+
+Replaces `s` with the intersection `s ∩ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+
+<div class="ref-item" id="std-BitSet-intersection_with"><a class="ref-name" href="#std-BitSet-intersection_with">std.BitSet.intersection_with</a></div>
+
+```blood sig
+pub fn std.BitSet.intersection_with(mut s: std.BitSet, other: std.BitSet)
+```
+
+Replaces `s` with the intersection `s ∩ other` in place (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-is_disjoint"><a class="ref-name" href="#std-BitSet-is_disjoint">std.BitSet.is_disjoint</a></div>
+
+```blood sig
+pub fn std.BitSet.is_disjoint(a: std.BitSet, b: std.BitSet) -> bool
+```
+
+Whether `a` and `b` share no set bits (`a ∩ b = ∅`, `O(words)`).
+
+<div class="ref-item" id="std-BitSet-is_empty"><a class="ref-name" href="#std-BitSet-is_empty">std.BitSet.is_empty</a></div>
+
+```blood sig
+pub fn std.BitSet.is_empty(s: std.BitSet) -> bool
+```
+
+Whether `s` contains zero set bits (`O(1)` under the canonical trimmed-word invariant).
+
+<div class="ref-item" id="std-BitSet-is_subset"><a class="ref-name" href="#std-BitSet-is_subset">std.BitSet.is_subset</a></div>
+
+```blood sig
+pub fn std.BitSet.is_subset(a: std.BitSet, b: std.BitSet) -> bool
+```
+
+Whether every bit set in `a` is also set in `b` (`a ⊆ b`, `O(words)`).
+
+<div class="ref-item" id="std-BitSet-last_set"><a class="ref-name" href="#std-BitSet-last_set">std.BitSet.last_set</a></div>
+
+```blood sig
+pub fn std.BitSet.last_set(s: std.BitSet) -> std.Option<u64>
+```
+
+The largest set bit index in `s`, or `std.Option.None` when `s` is empty.
+
+<div class="ref-item" id="std-BitSet-len"><a class="ref-name" href="#std-BitSet-len">std.BitSet.len</a></div>
+
+```blood sig
+pub fn std.BitSet.len(s: std.BitSet) -> u64
+```
+
+The number of set bits in `s` (alias of [`std.BitSet.count_ones`](std-bit.html#std-BitSet-count_ones)).
+
+<div class="ref-item" id="std-BitSet-new"><a class="ref-name" href="#std-BitSet-new">std.BitSet.new</a></div>
+
+```blood sig
+pub fn std.BitSet.new() -> std.BitSet
+```
+
+Creates an empty bitset without allocating.
+
+<div class="ref-item" id="std-BitSet-next_set"><a class="ref-name" href="#std-BitSet-next_set">std.BitSet.next_set</a></div>
+
+```blood sig
+pub fn std.BitSet.next_set(s: std.BitSet, from: u64) -> std.Option<u64>
+```
+
+The smallest set bit index `>= from` in `s`, or `std.Option.None` if none exists.
+
+<div class="ref-item" id="std-BitSet-set"><a class="ref-name" href="#std-BitSet-set">std.BitSet.set</a></div>
+
+```blood sig
+pub fn std.BitSet.set(mut s: std.BitSet, i: u64) -> bool
+```
+
+Sets bit `i` in `s`, growing `words` with zero words as needed (`O(1)` when already in range).
+
+<div class="ref-item" id="std-BitSet-shrink_to_fit"><a class="ref-name" href="#std-BitSet-shrink_to_fit">std.BitSet.shrink_to_fit</a></div>
+
+```blood sig
+pub fn std.BitSet.shrink_to_fit(mut s: std.BitSet)
+```
+
+Drops trailing zero words and reallocates the backing buffer tightly to the active words (releasing all heap storage when `s` is empty).
+
+<div class="ref-item" id="std-BitSet-symmetric_difference"><a class="ref-name" href="#std-BitSet-symmetric_difference">std.BitSet.symmetric_difference</a></div>
+
+```blood sig
+pub fn std.BitSet.symmetric_difference(a: std.BitSet, b: std.BitSet) -> std.BitSet
+```
+
+Returns the symmetric difference `a △ b` as a new `std.BitSet` (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-symmetric_difference_with"><a class="ref-name" href="#std-BitSet-symmetric_difference_with">std.BitSet.symmetric_difference_with</a></div>
+
+```blood sig
+pub fn std.BitSet.symmetric_difference_with(mut s: std.BitSet, other: std.BitSet)
+```
+
+Replaces `s` with the symmetric difference `s △ other` in place (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-to_vec"><a class="ref-name" href="#std-BitSet-to_vec">std.BitSet.to_vec</a></div>
+
+```blood sig
+pub fn std.BitSet.to_vec(s: std.BitSet) -> std.Vec<u64>
+```
+
+Collects every set bit index in `s` in ascending order into a newly allocated `std.Vec<u64>`.
+
+<div class="ref-item" id="std-BitSet-toggle"><a class="ref-name" href="#std-BitSet-toggle">std.BitSet.toggle</a></div>
+
+```blood sig
+pub fn std.BitSet.toggle(mut s: std.BitSet, i: u64) -> bool
+```
+
+Flips bit `i` in `s`, returning the bit's new state (`true` if now set, `false` if now clear).
+
+<div class="ref-item" id="std-BitSet-union"><a class="ref-name" href="#std-BitSet-union">std.BitSet.union</a></div>
+
+```blood sig
+pub fn std.BitSet.union(a: std.BitSet, b: std.BitSet) -> std.BitSet
+```
+
+Returns the union `a ∪ b` as a new `std.BitSet` (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-union_changed"><a class="ref-name" href="#std-BitSet-union_changed">std.BitSet.union_changed</a></div>
+
+```blood sig
+pub fn std.BitSet.union_changed(mut s: std.BitSet, other: std.BitSet) -> bool
+```
+
+Replaces `s` with the union `s ∪ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+
+<div class="ref-item" id="std-BitSet-union_with"><a class="ref-name" href="#std-BitSet-union_with">std.BitSet.union_with</a></div>
+
+```blood sig
+pub fn std.BitSet.union_with(mut s: std.BitSet, other: std.BitSet)
+```
+
+Replaces `s` with the union `s ∪ other` in place (`O(words)`).
+
+<div class="ref-item" id="std-BitSet-with_capacity"><a class="ref-name" href="#std-BitSet-with_capacity">std.BitSet.with_capacity</a></div>
+
+```blood sig
+pub fn std.BitSet.with_capacity(bits: u64) -> std.BitSet
+```
+
+Creates an empty bitset with capacity pre-reserved for at least `bits` bits.
+
+<div class="ref-item" id="std-BitSet-word_len"><a class="ref-name" href="#std-BitSet-word_len">std.BitSet.word_len</a></div>
+
+```blood sig
+pub fn std.BitSet.word_len(s: std.BitSet) -> u64
+```
+
+The number of active `u64` words stored in `s` (always `0` when empty).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Default for std.BitSet</code> <code>std.Eq for std.BitSet</code> <code>std.Hash for std.BitSet</code> <code>std.Show for std.BitSet</code></p>
+

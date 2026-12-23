@@ -1,0 +1,735 @@
+{
+ "headlines": [
+  {
+   "id": "grep",
+   "tab": "grep",
+   "rival": "ripgrep 14",
+   "rows": "search",
+   "headline": 0,
+   "text": "faster than ripgrep at a regex search through a 50 MB log."
+  },
+  {
+   "id": "tools",
+   "tab": "tools",
+   "rival": "other",
+   "rows": "task, tool",
+   "headline": 0,
+   "text": "faster than jq at filtering a 15 MB JSON file."
+  },
+  {
+   "id": "json",
+   "tab": "JSON",
+   "rival": "simdjson",
+   "rows": "file",
+   "headline": 0,
+   "text": "faster than simdjson on the gsoc JSON stream."
+  },
+  {
+   "id": "compression",
+   "tab": "zlib",
+   "rival": "libdeflate",
+   "rows": "level, file size",
+   "headline": 1,
+   "text": "faster than libdeflate at level 6. the file is 1.1% smaller."
+  },
+  {
+   "id": "numbers",
+   "tab": "floats",
+   "rival": "fast_float",
+   "rows": "file",
+   "headline": 0,
+   "text": "faster than fast_float at parsing map coordinates with identical results."
+  },
+  {
+   "id": "images",
+   "tab": "images",
+   "rival": "library",
+   "rows": "4K image, library",
+   "headline": 0,
+   "text": "faster than libjpeg-turbo at decoding a 4K JPEG with identical pixels."
+  },
+  {
+   "id": "size",
+   "tab": "size",
+   "rival": "Rust",
+   "rows": "WebAssembly, gzip",
+   "headline": 0,
+   "text": "smaller than Rust. one WebAssembly module with six workloads, after gzip."
+  }
+ ],
+ "tabs": {
+  "version": "0.0.17",
+  "grep": {
+   "rows": [
+    {
+     "label": "50 MB log, regex",
+     "blood": 36.347386,
+     "rival": 86.211362,
+     "tie": false
+    },
+    {
+     "label": "source code, words",
+     "blood": 34.755902999999996,
+     "rival": 72.73507699999999,
+     "tie": false
+    },
+    {
+     "label": "whole folder, count",
+     "blood": 14.1191595,
+     "rival": 21.04849,
+     "tie": false
+    },
+    {
+     "label": "code",
+     "blood": 13.508367,
+     "rival": 14.4548725,
+     "tie": true
+    },
+    {
+     "label": "name",
+     "blood": 11.374728000000001,
+     "rival": 12.619010999999999,
+     "tie": true
+    },
+    {
+     "label": "rare name",
+     "blood": 11.979807000000001,
+     "rival": 12.677012,
+     "tie": true
+    }
+   ]
+  },
+  "tools": {
+   "rows": [
+    {
+     "label": "filter JSON, jq",
+     "blood": 27.0372145,
+     "rival": 415.247211,
+     "tie": false
+    },
+    {
+     "label": "filter JSON, jaq",
+     "blood": 27.0372145,
+     "rival": 497.948367,
+     "tie": false
+    },
+    {
+     "label": "sum a column, gawk",
+     "blood": 30.4017045,
+     "rival": 135.2804765,
+     "tie": false
+    },
+    {
+     "label": "sum a column, mawk",
+     "blood": 30.4017045,
+     "rival": 93.7279305,
+     "tie": false
+    }
+   ]
+  },
+  "compression": {
+   "rows": [
+    {
+     "label": "level 1, +4.3%",
+     "blood": 685.200378,
+     "rival": 1205.997729,
+     "tie": false
+    },
+    {
+     "label": "level 6, \u22121.1%",
+     "blood": 1826.3613455,
+     "rival": 2516.8386705,
+     "tie": false
+    },
+    {
+     "label": "level 9, \u22122.3%",
+     "blood": 3994.9309569999996,
+     "rival": 5375.0841895,
+     "tie": false
+    },
+    {
+     "label": "decompress",
+     "blood": 315.2626026666666,
+     "rival": 401.3971056666667,
+     "tie": false
+    }
+   ]
+  },
+  "json": {
+   "rows": [
+    {
+     "label": "gsoc",
+     "blood": 0.8840289499999999,
+     "rival": 1.256815,
+     "tie": false
+    },
+    {
+     "label": "canada",
+     "blood": 3.3103962000000005,
+     "rival": 3.9595904000000006,
+     "tie": false
+    },
+    {
+     "label": "citm_catalog",
+     "blood": 0.9822590999999999,
+     "rival": 1.18526685,
+     "tie": false
+    },
+    {
+     "label": "twitter",
+     "blood": 0.35781630625000005,
+     "rival": 0.38758915,
+     "tie": true
+    }
+   ]
+  },
+  "numbers": {
+   "rows": [
+    {
+     "label": "map coordinates",
+     "blood": 1.457860175,
+     "rival": 2.0393847000000003,
+     "tie": false
+    },
+    {
+     "label": "long decimals",
+     "blood": 37.829688,
+     "rival": 60.2372117,
+     "tie": false
+    },
+    {
+     "label": "3D mesh",
+     "blood": 0.7050908,
+     "rival": 0.8618241000000001,
+     "tie": true
+    }
+   ]
+  },
+  "images": {
+   "rows": [
+    {
+     "label": "JPEG, libjpeg-turbo",
+     "blood": 25.761650549999995,
+     "rival": 31.62067595,
+     "tie": false
+    },
+    {
+     "label": "lossless WebP, libwebp",
+     "blood": 18.40053795,
+     "rival": 24.591542999999998,
+     "tie": false
+    },
+    {
+     "label": "WebP photo",
+     "blood": 79.5841059,
+     "rival": 79.7278103,
+     "tie": true
+    },
+    {
+     "label": "write a JPEG",
+     "blood": 25.94598395,
+     "rival": 34.7008447,
+     "tie": true
+    }
+   ]
+  },
+  "size": {
+   "version": "0.0.18",
+   "rows": [
+    {
+     "label": "built for speed",
+     "blood": 70195,
+     "rival": 95585,
+     "tie": false
+    },
+    {
+     "label": "built for size",
+     "blood": 56040,
+     "rival": 74777,
+     "tie": false
+    },
+    {
+     "label": "then wasm-opt",
+     "blood": 52093,
+     "rival": 71464,
+     "tie": false
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "suite": "compile-scale (warm no-op test)",
+   "workload": "1.045M LOC \u2014 warm no-op test (Cargo ran without --lib; 50 doctests)",
+   "tier": "Idiomatic safe",
+   "blood": "46.71 ms",
+   "rival": "14182 ms (cargo test --workspace)",
+   "rel": 304.0,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 10/1203 jiffies; Go 427.4 ms."
+  },
+  {
+   "suite": "compile-scale (mid body edit check)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm mid body edit check",
+   "tier": "Idiomatic safe",
+   "blood": "80.53 ms",
+   "rival": "7568 ms (cargo check --workspace)",
+   "rel": 94.0,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 1/171 jiffies."
+  },
+  {
+   "suite": "image (WebP VP8L enc 4K)",
+   "workload": "3840\u00d72160 raw RGBA8 \u00d7 5 \u2014 lossless WebP (2.44 vs 2.70 KB, -9.8%; fast vs default)",
+   "tier": "Idiomatic safe",
+   "blood": "84.70 ms",
+   "rival": "1208 ms (libwebp 1.3.2)",
+   "rel": 14.3,
+   "verdict": "qualified faster",
+   "notes": "412.0M vs 10.12B insns."
+  },
+  {
+   "suite": "image (PNG enc photo 4K)",
+   "workload": "3840\u00d72160 raw RGBA8 \u00d7 1 \u2014 PNG encode (10.02 vs 11.19 MB, -10.5%; default presets)",
+   "tier": "Idiomatic safe",
+   "blood": "305.6 ms",
+   "rival": "3870 ms (libpng 1.6.43)",
+   "rel": 12.7,
+   "verdict": "qualified faster",
+   "notes": "2.10B vs 14.57B insns."
+  },
+  {
+   "suite": "compile-scale (leaf body edit check)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm leaf body edit check",
+   "tier": "Idiomatic safe",
+   "blood": "77.84 ms",
+   "rival": "541.2 ms (cargo check --workspace)",
+   "rel": 6.95,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 0/20 jiffies."
+  },
+  {
+   "suite": "image (PNG dec UI 4K)",
+   "workload": "3840\u00d72160 UI PNG \u00d7 5 \u2014 decode",
+   "tier": "Idiomatic safe",
+   "blood": "124.1 ms",
+   "rival": "540.3 ms (libpng 1.6.43)",
+   "rel": 4.35,
+   "verdict": "qualified faster",
+   "notes": "348.8M vs 2.61B insns."
+  },
+  {
+   "suite": "image (PNG dec photo 4K)",
+   "workload": "3840\u00d72160 photo PNG \u00d7 5 \u2014 decode",
+   "tier": "Idiomatic safe",
+   "blood": "272.1 ms",
+   "rival": "882.2 ms (libpng 1.6.43)",
+   "rel": 3.24,
+   "verdict": "qualified faster",
+   "notes": "1.76B vs 5.15B insns."
+  },
+  {
+   "suite": "zlib (compress L1)",
+   "workload": "Silesia-12 (211.9 MB) \u2014 zlib compress L1 (76.70 vs 73.50 MB, +4.3%)",
+   "tier": "Idiomatic safe",
+   "blood": "685.2 ms",
+   "rival": "1206 ms (libdeflate (x86-64-v3))",
+   "rel": 1.76,
+   "verdict": "dir. faster (expl.)",
+   "notes": "3.72B vs 6.38B insns."
+  },
+  {
+   "suite": "json (stream gsoc)",
+   "workload": "gsoc-2018.json \u2014 stream tier (std.json.Pull vs simdjson OD)",
+   "tier": "Idiomatic safe",
+   "blood": "17.57 ms",
+   "rival": "25.14 ms (simdjson OD (reuse))",
+   "rel": 1.43,
+   "verdict": "qualified faster",
+   "notes": "13.6\u00d7 vs go-decoder, 1.01\u00d7 vs blood-pull-rel, RSS 5.11 vs 9.74 MiB (unadjusted); 142.8M vs 186.5M insns."
+  },
+  {
+   "suite": "zlib (compress L6)",
+   "workload": "Silesia-12 (211.9 MB) \u2014 zlib compress L6 (66.79 vs 67.51 MB, -1.1%)",
+   "tier": "Idiomatic safe",
+   "blood": "1826 ms",
+   "rival": "2517 ms (libdeflate (x86-64-v3))",
+   "rel": 1.38,
+   "verdict": "dir. faster (expl.)",
+   "notes": "14.68B vs 18.66B insns."
+  },
+  {
+   "suite": "json (typed canada)",
+   "workload": "canada.json \u2014 typed tier (@derive(std.Json) vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "37.04 ms",
+   "rival": "49.95 ms (yyjson extract (pool))",
+   "rel": 1.35,
+   "verdict": "inconclusive",
+   "notes": "9.91\u00d7 vs go-typed, 1.13\u00d7 vs blood-typed-rel; 544.5M vs 723.0M insns."
+  },
+  {
+   "suite": "zlib (compress L9)",
+   "workload": "Silesia-12 (211.9 MB) \u2014 zlib compress L9 (65.15 vs 66.72 MB, -2.3%)",
+   "tier": "Idiomatic safe",
+   "blood": "3995 ms",
+   "rival": "5375 ms (libdeflate (x86-64-v3))",
+   "rel": 1.35,
+   "verdict": "dir. faster (expl.)",
+   "notes": "28.26B vs 49.04B insns."
+  },
+  {
+   "suite": "image (JPEG 4:2:0 enc 4K)",
+   "workload": "3840\u00d72160 raw RGBA8 \u00d7 10 \u2014 JPEG 4:2:0 q85 (1.23 vs 1.23 MB, exact)",
+   "tier": "Idiomatic safe",
+   "blood": "259.5 ms",
+   "rival": "347.0 ms (libjpeg-turbo 2.1.5)",
+   "rel": 1.34,
+   "verdict": "inconclusive",
+   "notes": "1.82B vs 2.16B insns."
+  },
+  {
+   "suite": "image (WebP VP8L dec 4K)",
+   "workload": "3840\u00d72160 UI VP8L \u00d7 10 \u2014 decode",
+   "tier": "Idiomatic safe",
+   "blood": "184.0 ms",
+   "rival": "245.9 ms (libwebp 1.3.2)",
+   "rel": 1.34,
+   "verdict": "qualified faster",
+   "notes": "531.5M vs 1.57B insns."
+  },
+  {
+   "suite": "json (typed citm)",
+   "workload": "citm_catalog.json \u2014 typed tier (@derive(std.Json) vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "22.30 ms",
+   "rival": "28.55 ms (yyjson extract (pool))",
+   "rel": 1.28,
+   "verdict": "qualified faster",
+   "notes": "8.45\u00d7 vs go-typed, 1.03\u00d7 vs blood-typed-rel; 228.4M vs 325.6M insns."
+  },
+  {
+   "suite": "compile-scale (cold dev build)",
+   "workload": "1.045M LOC \u2014 cold dev build (Blood no DWARF vs Cargo debuginfo)",
+   "tier": "Idiomatic safe",
+   "blood": "37713 ms",
+   "rival": "48205 ms (cargo build --offline)",
+   "rel": 1.28,
+   "verdict": "provisional",
+   "notes": "n=2/2, steal 3629/2743 jiffies; Go 34195 ms."
+  },
+  {
+   "suite": "json (stream canada)",
+   "workload": "canada.json \u2014 stream tier (std.json.Pull vs simdjson OD)",
+   "tier": "Idiomatic safe",
+   "blood": "62.02 ms",
+   "rival": "79.19 ms (simdjson OD (reuse))",
+   "rel": 1.28,
+   "verdict": "qualified faster",
+   "notes": "6.82\u00d7 vs go-decoder, 1.07\u00d7 vs blood-pull-rel, RSS 4.16 vs 6.97 MiB (unadjusted); 714.2M vs 865.9M insns."
+  },
+  {
+   "suite": "zlib (decompress Silesia)",
+   "workload": "Silesia-12 (211.9 MB) \u00d7 3 \u2014 zlib decompress",
+   "tier": "Idiomatic safe",
+   "blood": "945.8 ms",
+   "rival": "1204 ms (libdeflate (x86-64-v3))",
+   "rel": 1.27,
+   "verdict": "dir. faster (expl.)",
+   "notes": "5.83B vs 5.75B insns."
+  },
+  {
+   "suite": "json (DOM gsoc)",
+   "workload": "gsoc-2018.json \u2014 DOM tier (std.json.Doc vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "23.32 ms",
+   "rival": "29.57 ms (yyjson (notrim))",
+   "rel": 1.27,
+   "verdict": "inconclusive",
+   "notes": "1.19\u00d7 vs simdjson-dom-reuse, 18.6\u00d7 vs go-json, 1.01\u00d7 vs blood-doc-rel; 175.2M vs 270.8M insns."
+  },
+  {
+   "suite": "compile-scale (mid sig-break check)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm mid breaking sig edit",
+   "tier": "Idiomatic safe",
+   "blood": "455.8 ms",
+   "rival": "573.7 ms (cargo check --workspace)",
+   "rel": 1.26,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 1/6 jiffies."
+  },
+  {
+   "suite": "image (JPEG 4:2:0 dec 4K)",
+   "workload": "3840\u00d72160 photo JPEG 4:2:0 \u00d7 10 \u2014 decode",
+   "tier": "Idiomatic safe",
+   "blood": "257.6 ms",
+   "rival": "316.2 ms (libjpeg-turbo 2.1.5)",
+   "rel": 1.23,
+   "verdict": "qualified faster",
+   "notes": "1.60B vs 2.31B insns."
+  },
+  {
+   "suite": "json (stream citm)",
+   "workload": "citm_catalog.json \u2014 stream tier (std.json.Pull vs simdjson OD)",
+   "tier": "Idiomatic safe",
+   "blood": "29.48 ms",
+   "rival": "35.56 ms (simdjson OD (reuse))",
+   "rel": 1.21,
+   "verdict": "qualified faster",
+   "notes": "7.11\u00d7 vs go-decoder, 1.00\u00d7 vs blood-pull-rel, RSS 3.72 vs 5.87 MiB (unadjusted); 272.4M vs 302.1M insns."
+  },
+  {
+   "suite": "json (DOM citm)",
+   "workload": "citm_catalog.json \u2014 DOM tier (std.json.Doc vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "30.17 ms",
+   "rival": "35.68 ms (yyjson (notrim))",
+   "rel": 1.18,
+   "verdict": "inconclusive",
+   "notes": "1.05\u00d7 vs simdjson-dom-reuse, 26.5\u00d7 vs go-json, 1.10\u00d7 vs blood-doc-rel; 284.1M vs 349.3M insns."
+  },
+  {
+   "suite": "json (DOM canada)",
+   "workload": "canada.json \u2014 DOM tier (std.json.Doc vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "50.51 ms",
+   "rival": "57.30 ms (yyjson (notrim))",
+   "rel": 1.13,
+   "verdict": "inconclusive",
+   "notes": "1.34\u00d7 vs simdjson-dom-reuse, 20.6\u00d7 vs go-json, 1.15\u00d7 vs blood-doc-rel; 693.4M vs 853.4M insns."
+  },
+  {
+   "suite": "binary-trees",
+   "workload": "N=16 (CLBG)",
+   "tier": "Strict 1:1",
+   "blood": "289.4 ms",
+   "rival": "315.9 ms (clang-23 c-o3)",
+   "rel": 1.09,
+   "verdict": "inconclusive",
+   "notes": "Direct recursive enum (24 B Node cell via std/rt_slab vs C 16 B raw malloc; 9.4 MiB vs 10.0 MiB RSS)."
+  },
+  {
+   "suite": "json (stream twitter)",
+   "workload": "twitter.json \u2014 stream tier (std.json.Pull vs simdjson OD)",
+   "tier": "Idiomatic safe",
+   "blood": "28.95 ms",
+   "rival": "31.01 ms (simdjson OD (reuse))",
+   "rel": 1.07,
+   "verdict": "inconclusive",
+   "notes": "11.3\u00d7 vs go-decoder, 0.99\u00d7 vs blood-pull-rel, RSS 2.66 vs 4.70 MiB (unadjusted); 277.4M vs 290.9M insns."
+  },
+  {
+   "suite": "fannkuch-redux",
+   "workload": "N=10 (CLBG)",
+   "tier": "Strict 1:1",
+   "blood": "222.0 ms",
+   "rival": "235.5 ms (clang-23 c-o3)",
+   "rel": 1.06,
+   "verdict": "inconclusive",
+   "notes": "Strict 1:1 permutation flips."
+  },
+  {
+   "suite": "json (DOM twitter)",
+   "workload": "twitter.json \u2014 DOM tier (std.json.Doc vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "30.55 ms",
+   "rival": "31.54 ms (yyjson (notrim))",
+   "rel": 1.03,
+   "verdict": "inconclusive",
+   "notes": "1.03\u00d7 vs simdjson-dom-reuse, 29.9\u00d7 vs go-json, 1.12\u00d7 vs blood-doc-rel; 276.7M vs 304.9M insns."
+  },
+  {
+   "suite": "mandelbrot",
+   "workload": "N=4,000 (CLBG)",
+   "tier": "Strict 1:1",
+   "blood": "1001 ms",
+   "rival": "1023 ms (clang-23 c-o3-nofma)",
+   "rel": 1.02,
+   "verdict": "inconclusive",
+   "notes": "C requires -ffp-contract=off to match IEEE-754 boundary pixels; byte-identical 2 MB PBM."
+  },
+  {
+   "suite": "lz4 (block compress)",
+   "workload": "Silesia-12 (211.9 MB) \u00d7 3 \u2014 raw block encode (100.88 vs 100.88 MB, exact)",
+   "tier": "Idiomatic safe",
+   "blood": "1328 ms",
+   "rival": "1343 ms (liblz4 1.10.0)",
+   "rel": 1.01,
+   "verdict": "inconclusive",
+   "notes": "8.41B vs 8.12B insns."
+  },
+  {
+   "suite": "image (WebP VP8 dec 4K)",
+   "workload": "3840\u00d72160 photo VP8 \u00d7 5 \u2014 decode",
+   "tier": "Idiomatic safe",
+   "blood": "397.9 ms",
+   "rival": "398.6 ms (libwebp 1.3.2)",
+   "rel": 1.0,
+   "verdict": "inconclusive",
+   "notes": "2.63B vs 3.04B insns."
+  },
+  {
+   "suite": "lz4 (frame decompress)",
+   "workload": "Silesia-12 (211.9 MB) \u00d7 5 \u2014 Frame v1.6.4 decode",
+   "tier": "Idiomatic safe",
+   "blood": "981.2 ms",
+   "rival": "938.9 ms (liblz4 1.10.0)",
+   "rel": 0.96,
+   "verdict": "inconclusive",
+   "notes": "3.89B vs 3.94B insns."
+  },
+  {
+   "suite": "lz4 (frame compress)",
+   "workload": "Silesia-12 (211.9 MB) \u00d7 2 \u2014 Frame v1.6.4 encode (100.93 vs 100.93 MB, +72 B)",
+   "tier": "Idiomatic safe",
+   "blood": "1190 ms",
+   "rival": "1128 ms (liblz4 1.10.0)",
+   "rel": 0.95,
+   "verdict": "inconclusive",
+   "notes": "5.83B vs 5.40B insns."
+  },
+  {
+   "suite": "lz4 (block decompress)",
+   "workload": "Silesia-12 (211.9 MB) \u00d7 10 \u2014 raw block decode",
+   "tier": "Idiomatic safe",
+   "blood": "1116 ms",
+   "rival": "1046 ms (liblz4 1.10.0)",
+   "rel": 0.94,
+   "verdict": "inconclusive",
+   "notes": "5.85B vs 5.97B insns."
+  },
+  {
+   "suite": "nbody",
+   "workload": "N=5,000,000 (CLBG)",
+   "tier": "Strict 1:1",
+   "blood": "198.6 ms",
+   "rival": "185.5 ms (clang-23 c-o3)",
+   "rel": 0.93,
+   "verdict": "inconclusive",
+   "notes": "SoA [f64; 5] in both; 0.934\u00d7 vs clang -O3 (0 vs 3 FMA)."
+  },
+  {
+   "suite": "spectral-norm",
+   "workload": "N=2,500 (CLBG)",
+   "tier": "Strict 1:1",
+   "blood": "394.5 ms",
+   "rival": "329.4 ms (clang-23 c-o3)",
+   "rel": 0.83,
+   "verdict": "dir. slower",
+   "notes": "Strict 1:1 eigenvalue power iteration (note: vs blood-release baseline, c-o3 is faster; blood-thin vs c-o3 is non-baseline)."
+  },
+  {
+   "suite": "json (typed twitter)",
+   "workload": "twitter.json \u2014 typed tier (@derive(std.Json) vs yyjson)",
+   "tier": "Idiomatic safe",
+   "blood": "48.35 ms",
+   "rival": "34.84 ms (yyjson extract (pool))",
+   "rel": 0.72,
+   "verdict": "inconclusive",
+   "notes": "5.81\u00d7 vs go-typed, 0.98\u00d7 vs blood-typed-rel; 342.6M vs 323.4M insns."
+  },
+  {
+   "suite": "compile-scale (cold release build)",
+   "workload": "1.045M LOC \u2014 cold release build",
+   "tier": "Idiomatic safe",
+   "blood": "62462 ms",
+   "rival": "41805 ms (cargo build --release)",
+   "rel": 0.67,
+   "verdict": "provisional",
+   "notes": "n=2/2, steal 10071/1781 jiffies."
+  },
+  {
+   "suite": "compile-scale (mid body edit dev build)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm mid dev build",
+   "tier": "Idiomatic safe",
+   "blood": "11258 ms",
+   "rival": "7374 ms (cargo build --offline)",
+   "rel": 0.65,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 880/705 jiffies; Go 2431 ms."
+  },
+  {
+   "suite": "compile-scale (leaf single test)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm leaf single test",
+   "tier": "Idiomatic safe",
+   "blood": "1056 ms",
+   "rival": "667.3 ms (cargo test -p pkg_49 --lib)",
+   "rel": 0.63,
+   "verdict": "provisional",
+   "notes": "n=3/3, steal 34/58 jiffies; Go 1246 ms."
+  },
+  {
+   "suite": "compile-scale (leaf body edit dev build)",
+   "workload": "1.045M LOC (50-pkg linear chain) \u2014 warm leaf dev build",
+   "tier": "Idiomatic safe",
+   "blood": "9480 ms",
+   "rival": "742.9 ms (cargo build --offline)",
+   "rel": 0.08,
+   "verdict": "provisional",
+   "notes": "n=2/3, steal 291/28 jiffies; Go 1458 ms."
+  }
+ ],
+ "compile": [
+  {
+   "label": "warm no-op test",
+   "blood": 46.71,
+   "rival": 14182,
+   "rivalName": "cargo test --workspace",
+   "note": "Cargo ran doctests"
+  },
+  {
+   "label": "edit a function body mid-chain, then check",
+   "blood": 80.53,
+   "rival": 7568,
+   "rivalName": "cargo check --workspace"
+  },
+  {
+   "label": "edit a leaf function body, then check",
+   "blood": 77.84,
+   "rival": 541.2,
+   "rivalName": "cargo check --workspace"
+  },
+  {
+   "label": "break a signature mid-chain, then check",
+   "blood": 455.8,
+   "rival": 573.7,
+   "rivalName": "cargo check --workspace"
+  },
+  {
+   "label": "cold dev build",
+   "blood": 37713,
+   "rival": 48205,
+   "rivalName": "cargo build",
+   "note": "Blood without debug info"
+  },
+  {
+   "label": "edit a leaf, run one test",
+   "blood": 1056,
+   "rival": 667.3,
+   "rivalName": "cargo test -p pkg_49 --lib"
+  },
+  {
+   "label": "cold release build",
+   "blood": 62462,
+   "rival": 41805,
+   "rivalName": "cargo build --release"
+  },
+  {
+   "label": "edit mid-chain, dev build",
+   "blood": 11258,
+   "rival": 7374,
+   "rivalName": "cargo build"
+  },
+  {
+   "label": "edit a leaf, dev build",
+   "blood": 9480,
+   "rival": 742.9,
+   "rivalName": "cargo build"
+  }
+ ],
+ "sources": {
+  "site": "https://blood-lang.org",
+  "receipts": "https://github.com/anomalyco/blood-benchmarks",
+  "wasm": "https://github.com/anomalyco/blood/blob/HEAD/bench/wasm/README.md#size"
+ }
+}

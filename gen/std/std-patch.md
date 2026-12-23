@@ -1,0 +1,93 @@
+---
+title: std/patch
+description: FieldPatch: leave, clear or replace a field in a partial update. 9 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/patch/field_patch.blood](#std-patch-field-patch-blood) | 9 |
+
+## std/patch/field_patch.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-FieldPatch"><a class="ref-name" href="#std-FieldPatch">std.FieldPatch</a></div>
+
+```blood sig
+pub enum FieldPatch<T>
+```
+
+A field in a partial update: leave unchanged, clear to empty/null, or replace with `value`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-FieldPatch-apply"><a class="ref-name" href="#std-FieldPatch-apply">std.FieldPatch.apply</a></div>
+
+```blood sig
+pub fn FieldPatch.apply<T>(move p: FieldPatch<T>, mut target: Option<T>)
+```
+
+Applies `p` to a nullable `target` in place: `.Unchanged` leaves it untouched, `.Clear` clears it to `.None`, and `.Set(v)` replaces it with `.Some(v)`.
+
+<div class="ref-item" id="std-FieldPatch-from_option"><a class="ref-name" href="#std-FieldPatch-from_option">std.FieldPatch.from_option</a></div>
+
+```blood sig
+pub fn FieldPatch.from_option<T: ?Discard>(move o: Option<T>) -> FieldPatch<T>
+```
+
+Converts a present nullable value into a `FieldPatch`: `.None` -> `.Clear`, `.Some(v)` -> `.Set(v)`.
+
+<div class="ref-item" id="std-FieldPatch-into_option"><a class="ref-name" href="#std-FieldPatch-into_option">std.FieldPatch.into_option</a></div>
+
+```blood sig
+pub fn FieldPatch.into_option<T: ?Discard>(move p: FieldPatch<T>) -> Option<Option<T>>
+```
+
+Converts `p` into a nested `Option`: `.Unchanged` -> `.None`, `.Clear` -> `.Some(.None)`, `.Set(v)` -> `.Some(.Some(v))`.
+
+<div class="ref-item" id="std-FieldPatch-is_clear"><a class="ref-name" href="#std-FieldPatch-is_clear">std.FieldPatch.is_clear</a></div>
+
+```blood sig
+pub fn FieldPatch.is_clear<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Clear`.
+
+<div class="ref-item" id="std-FieldPatch-is_set"><a class="ref-name" href="#std-FieldPatch-is_set">std.FieldPatch.is_set</a></div>
+
+```blood sig
+pub fn FieldPatch.is_set<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Set`.
+
+<div class="ref-item" id="std-FieldPatch-is_unchanged"><a class="ref-name" href="#std-FieldPatch-is_unchanged">std.FieldPatch.is_unchanged</a></div>
+
+```blood sig
+pub fn FieldPatch.is_unchanged<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Unchanged`.
+
+<div class="ref-item" id="std-FieldPatch-map"><a class="ref-name" href="#std-FieldPatch-map">std.FieldPatch.map</a></div>
+
+```blood sig
+pub fn FieldPatch.map<T: ?Discard, U: ?Discard>(move p: FieldPatch<T>, f: |move T| -> U fails E) -> FieldPatch<U> fails E
+```
+
+Transforms the payload of `.Set(v)` with `f`, preserving `.Unchanged` and `.Clear`.
+
+<div class="ref-item" id="std-FieldPatch-unwrap_or"><a class="ref-name" href="#std-FieldPatch-unwrap_or">std.FieldPatch.unwrap_or</a></div>
+
+```blood sig
+pub fn FieldPatch.unwrap_or<T>(move p: FieldPatch<T>, move fallback: T) -> T
+```
+
+Returns the inner value when `p` is `.Set(v)`, or `fallback` when `.Unchanged` or `.Clear`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T: ?Discard> Default for FieldPatch&lt;T></code> <code>impl&lt;T> Eq for FieldPatch&lt;T></code> <code>impl&lt;T> Show for FieldPatch&lt;T></code></p>
+

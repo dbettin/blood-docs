@@ -1,0 +1,157 @@
+---
+title: std/draw
+description: The Draw trait: values drawn from a std.Tape for property tests. 17 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/draw.blood](#std-draw-blood) | 17 |
+
+## std/draw.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="std-Draw"><a class="ref-name" href="#std-Draw">std.Draw</a></div>
+
+```blood sig
+pub trait Draw
+```
+
+Values that can be drawn deterministically from a `std.Tape` choice stream.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-draw-MAX_DEPTH"><a class="ref-name" href="#std-draw-MAX_DEPTH">std.draw.MAX_DEPTH</a></div>
+
+```blood sig
+pub const std.draw.MAX_DEPTH: u64
+```
+
+Maximum nesting depth for recursive `Option`, `Vec`, `buf`, and derived types before containers empty out and recursive enums clamp to their base variants.
+
+<div class="ref-item" id="std-draw-MAX_STR_LEN"><a class="ref-name" href="#std-draw-MAX_STR_LEN">std.draw.MAX_STR_LEN</a></div>
+
+```blood sig
+pub const std.draw.MAX_STR_LEN: u64
+```
+
+Maximum byte length drawn for a `str` (`0..=32`, with `0` = `""`).
+
+<div class="ref-item" id="std-draw-MAX_VEC_LEN"><a class="ref-name" href="#std-draw-MAX_VEC_LEN">std.draw.MAX_VEC_LEN</a></div>
+
+```blood sig
+pub const std.draw.MAX_VEC_LEN: u64
+```
+
+Maximum element count drawn for a `Vec<T>` or `buf<T>` (`0..=16`, with `0` = `[]`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-draw-ascii_str"><a class="ref-name" href="#std-draw-ascii_str">std.draw.ascii_str</a></div>
+
+```blood sig
+pub fn std.draw.ascii_str(mut tape: std.Tape, max: u64) -> str
+```
+
+Draws a printable-ASCII string of length `0..=max` ordered with `'a'` at choice `0` so minimal non-empty strings shrink to readable text (`"a"`, `"aa"`), marking each character as one span.
+
+<div class="ref-item" id="std-draw-bytes"><a class="ref-name" href="#std-draw-bytes">std.draw.bytes</a></div>
+
+```blood sig
+pub fn std.draw.bytes(mut tape: std.Tape, max: u64) -> Vec<u8>
+```
+
+Draws a byte vector of length `0..=max`, marking each byte as one span.
+
+<div class="ref-item" id="std-draw-bytes_biased"><a class="ref-name" href="#std-draw-bytes_biased">std.draw.bytes_biased</a></div>
+
+```blood sig
+pub fn std.draw.bytes_biased(mut tape: std.Tape, max: u64, palette: [u8], pct: u64) -> Vec<u8> requires pct <= 100u64
+```
+
+Draws a byte vector of length `0..=max` where each byte is chosen uniformly from `palette` with probability `pct%` and uniformly from `0..=255` otherwise.
+
+<div class="ref-item" id="std-draw-derive_draw"><a class="ref-name" href="#std-draw-derive_draw">std.draw.derive_draw</a></div>
+
+```blood sig
+pub fn std.draw.derive_draw(s: std.meta.Schema) -> std.meta.DerivePlan
+```
+
+<div class="ref-item" id="std-draw-pick_tag"><a class="ref-name" href="#std-draw-pick_tag">std.draw.pick_tag</a></div>
+
+```blood sig
+pub fn std.draw.pick_tag(mut tape: std.Tape, total: u64, base: u64) -> u64 requires total >= 1
+```
+
+Draws a variant tag in `0..total`, clamping to `0..base` once nesting reaches `std.draw.MAX_DEPTH` so recursive enums always terminate in a base variant.
+
+<div class="ref-item" id="std-draw-signed_i64"><a class="ref-name" href="#std-draw-signed_i64">std.draw.signed_i64</a></div>
+
+```blood sig
+pub fn std.draw.signed_i64(mut tape: std.Tape) -> i64
+```
+
+Draws any `i64` across `i64.MIN..=i64.MAX` as two draws (sign then magnitude), so choice `0` on both is `0`, `neg = true` maps `mag` via `-1 - mag` (reaching `i64.MIN` at `0x7FFF_FFFF_FFFF_FFFF` without `-0`), and monotone halving shrinks toward zero from either side without alternating sign on bit 0.
+
+<div class="ref-item" id="std-draw-utf8_str"><a class="ref-name" href="#std-draw-utf8_str">std.draw.utf8_str</a></div>
+
+```blood sig
+pub fn std.draw.utf8_str(mut tape: std.Tape, max: u64) -> str
+```
+
+Draws a valid UTF-8 string of `0..=max` Unicode scalars (1- to 4-byte encoded; surrogates `U+D800..=U+DFFF` map to `U+FFFD`), marking each scalar as one span.
+
+<div class="ref-item" id="std-draw-vec_of"><a class="ref-name" href="#std-draw-vec_of">std.draw.vec_of</a></div>
+
+```blood sig
+pub fn std.draw.vec_of<T>(mut tape: std.Tape, max: u64, elem: |mut std.Tape| -> T from {}) -> Vec<T>
+```
+
+Draws a `Vec` of `0..=max` elements using `elem`, marking each element's draws as one span.
+
+<div class="ref-item" id="std-Tape-ascii"><a class="ref-name" href="#std-Tape-ascii">std.Tape.ascii</a></div>
+
+```blood sig
+pub fn std.Tape.ascii(mut t: std.Tape, max: u64) -> str
+```
+
+Draws a printable-ASCII string of length `0..=max` from `t`, marking each character as one span.
+
+<div class="ref-item" id="std-Tape-bytes"><a class="ref-name" href="#std-Tape-bytes">std.Tape.bytes</a></div>
+
+```blood sig
+pub fn std.Tape.bytes(mut t: std.Tape, max: u64) -> Vec<u8>
+```
+
+Draws a byte vector of length `0..=max` from `t`, marking each byte as one span.
+
+<div class="ref-item" id="std-Tape-draw"><a class="ref-name" href="#std-Tape-draw">std.Tape.draw</a></div>
+
+```blood sig
+pub fn std.Tape.draw<T: std.Draw>(mut t: std.Tape) -> T
+```
+
+Draws a value of type `T` from `t` via `std.Draw.draw`.
+
+<div class="ref-item" id="std-Tape-utf8"><a class="ref-name" href="#std-Tape-utf8">std.Tape.utf8</a></div>
+
+```blood sig
+pub fn std.Tape.utf8(mut t: std.Tape, max: u64) -> str
+```
+
+Draws a valid UTF-8 string of `0..=max` Unicode scalars from `t`, marking each scalar as one span.
+
+<div class="ref-item" id="std-Tape-vec"><a class="ref-name" href="#std-Tape-vec">std.Tape.vec</a></div>
+
+```blood sig
+pub fn std.Tape.vec<T>(mut t: std.Tape, max: u64, elem: |mut std.Tape| -> T from {}) -> Vec<T>
+```
+
+Draws a `Vec` of `0..=max` elements from `t` using `elem`, marking each element as one span.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T: Draw> Draw for [T; 0]</code> <code>impl&lt;T: Draw> Draw for [T; 1]</code> <code>impl&lt;T: Draw> Draw for [T; 16]</code> <code>impl&lt;T: Draw> Draw for [T; 2]</code> <code>impl&lt;T: Draw> Draw for [T; 24]</code> <code>impl&lt;T: Draw> Draw for [T; 3]</code> <code>impl&lt;T: Draw> Draw for [T; 32]</code> <code>impl&lt;T: Draw> Draw for [T; 4]</code> <code>impl&lt;T: Draw> Draw for [T; 8]</code> <code>Draw for bool</code> <code>impl&lt;T: Draw> Draw for buf&lt;T></code> <code>Draw for f32</code> <code>Draw for f64</code> <code>Draw for i16</code> <code>Draw for i32</code> <code>Draw for i64</code> <code>Draw for i8</code> <code>impl&lt;T: Draw> Draw for Option&lt;T></code> <code>Draw for str</code> <code>impl&lt;A: Draw, B: Draw> Draw for (A, B)</code> <code>impl&lt;A: Draw, B: Draw, C: Draw> Draw for (A, B, C)</code> <code>impl&lt;A: Draw, B: Draw, C: Draw, D: Draw> Draw for (A, B, C, D)</code> <code>Draw for u16</code> <code>Draw for u32</code> <code>Draw for u64</code> <code>Draw for u8</code> <code>Draw for ()</code> <code>impl&lt;T: Draw> Draw for Vec&lt;T></code> <code>Eq for VariantTier</code></p>
+

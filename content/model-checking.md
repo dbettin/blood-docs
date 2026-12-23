@@ -1,0 +1,196 @@
+---
+title: Model checking
+description: Check a property in every reachable state of a model, check liveness under fairness, and check that real code matches the model.
+---
+
+## Every state, not just some
+
+A property test tries many inputs. A model checker tries every state a system can reach. The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package does this in plain Blood, inside `blood test`.
+
+A model has four parts:
+
+| Part | Says |
+|---|---|
+| `init` | The starting states |
+| `actions` | What can happen next from a state |
+| `step` | The state after an action, or `.None` if the action isn't allowed there |
+| `check` | The invariants every state must keep |
+
+## A lock
+
+Two clients share a lock. The invariant: never two clients inside at once. The `careless` flag plants a bug, letting a client in without checking who holds the lock.
+
+```blood
+@derive(Eq, Ord, Hash, Copy, Show)
+pub struct Lock { holder: u8, inside: u8 }
+
+@derive(Eq, Ord, Hash, Copy, Show)
+pub enum Act { Enter(u8), Leave(u8) }
+
+@derive(Copy)
+pub struct LockModel { careless: bool }
+
+impl verify.Named<Act> for LockModel {
+    fn action_name(_m: Self, a: Act) -> str {
+        match a {
+            .Enter(w) => "enter $w"
+            .Leave(w) => "leave $w"
+        }
+    }
+}
+
+impl verify.Model<Lock, Act> for LockModel {
+    fn init(m: Self, mut out: Vec<Lock>) { out.push(Lock { holder: 0, inside: 0 }) }
+
+    fn actions(m: Self, s: Lock, mut out: Vec<Act>) {
+        for w in 1..=2u8 {
+            out.push(.Enter(w))
+            out.push(.Leave(w))
+        }
+    }
+
+    fn step(m: Self, s: Lock, a: Act) -> Option<Lock> {
+        match a {
+            .Enter(w) => {
+                if s.holder != 0 && !m.careless { return .None }
+                .Some(Lock { holder: w, inside: s.inside + 1 })
+            }
+            .Leave(w) => {
+                if s.holder != w || s.inside == 0 { return .None }
+                .Some(Lock { holder: 0, inside: s.inside - 1 })
+            }
+        }
+    }
+
+    fn check(m: Self, s: Lock, mut broken: Vec<verify.FailureId>) {
+        if s.inside > 1 {
+            broken.push(verify.FailureId.invariant("mutex", .Custom("two inside")))
+        }
+    }
+}
+
+test "the lock lets one client in at a time" {
+    let sp = verify.spec<LockModel, Lock, Act>(LockModel { careless: false })
+    let _ = sp.explore(.{ name: "lock", deadlock: false })
+}
+
+test "the careless lock is caught" {
+    let sp = verify.spec<LockModel, Lock, Act>(LockModel { careless: true })
+    let found = sp.try_explore(.{ name: "lock", deadlock: false })
+    assert found.verdict is .Violated { .. }
+}
+```
+
+`explore` walks every reachable state breadth-first and fails the test if an invariant breaks, printing the shortest sequence of actions that breaks it. `try_explore` returns the verdict instead, which suits a test that expects a failure.
+
+## An airlock
+
+This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut. A door may only leave Shut while the other one isn't open. That rule looks enough, but it isn't: both doors can be cleared at the same time, and then each one opens.
+
+The `interlock` flag adds the missing rule, that a cleared door stays put while the other is open. With it on, the test proves the property over all 8 reachable states.
+
+```blood
+@derive(Copy, Eq, Ord, Hash)
+enum Door { Shut, Cleared, Open }
+
+@derive(Copy, Eq, Ord, Hash)
+struct State { inner: Door, outer: Door }
+
+@derive(Copy, Eq, Ord, Hash)
+enum Action { Inner, Outer }
+
+@derive(Copy)
+struct Airlock { interlock: bool }
+
+fn advance(door: Door, other: Door, interlock: bool) -> Option<Door> {
+    match door {
+        Door.Shut => if other == Door.Open { .None } else { .Some(Door.Cleared) },
+        Door.Cleared => {
+            if interlock && other == Door.Open { return .None }
+            .Some(Door.Open)
+        },
+        Door.Open => .Some(Door.Shut),
+    }
+}
+
+fn next(m: Airlock, s: State, a: Action) -> Option<State> {
+    if a == Action.Inner {
+        let .Some(d) = advance(s.inner, s.outer, m.interlock) else { return .None }
+        return .Some(State { inner: d, outer: s.outer })
+    }
+    let .Some(d) = advance(s.outer, s.inner, m.interlock) else { return .None }
+    .Some(State { inner: s.inner, outer: d })
+}
+
+impl verify.Named<Action> for Airlock {
+    fn action_name(_m: Self, a: Action) -> str {
+        if a == Action.Inner { "inner" } else { "outer" }
+    }
+}
+
+impl verify.Model<State, Action> for Airlock {
+    fn init(_m: Self, mut out: Vec<State>) {
+        out.push(State { inner: .Shut, outer: .Shut })
+    }
+    fn actions(m: Self, s: State, mut out: Vec<Action>) {
+        if next(m, s, .Inner) is .Some(_) { out.push(Action.Inner) }
+        if next(m, s, .Outer) is .Some(_) { out.push(Action.Outer) }
+    }
+    fn step(m: Self, s: State, a: Action) -> Option<State> { next(m, s, a) }
+    fn check(_m: Self, s: State, mut broken: Vec<verify.FailureId>) {
+        if s.inner == Door.Open && s.outer == Door.Open {
+            broken.push(verify.FailureId.invariant("airlock", verify.FailureKind.Custom("both open")))
+        }
+    }
+}
+
+test "both doors must never be open together" {
+    let lock = Airlock { interlock: true }
+    let model = verify.spec<Airlock, State, Action>(lock)
+    let report = model.try_explore(.{ name: "airlock" })
+    assert report.verdict is verify.Proof.Proved { .. }
+}
+```
+
+Set `interlock: false` and the test fails. The shortest path to both doors open has four steps:
+
+| Step | Inner | Outer |
+|---|---|---|
+| start | Shut | Shut |
+| inner | Cleared | Shut |
+| outer | Cleared | Cleared |
+| inner | Open | Cleared |
+| outer | Open | **Open** |
+
+A random test could easily miss this, since it needs one exact order of four moves. The checker finds it because it tries every order.
+
+## Verdicts
+
+| Verdict | Means |
+|---|---|
+| `Proved` | Every reachable state was checked |
+| `Bounded` | The search stopped at a state or depth limit. Not a proof. |
+| `Sampled` | Random trials passed. Evidence, not a proof. |
+| `Violated` | A counterexample, with a witness trace and a replay token |
+| `Unknown` | Nothing was checked, such as when every trial was rejected |
+
+The package keeps these separate on purpose. A run that stopped early never reports `Proved`.
+
+## What else it checks
+
+| Driver | Checks |
+|---|---|
+| `explore` | Invariants and deadlocks in every reachable state. `spec.fold()` merges symmetric states. |
+| `liveness` | That something eventually happens (`<>P`, `[]<>P`, `<>[]P`, `P ~> Q`), under weak or strong fairness |
+| `conform` | That real code (a `Sut`) behaves like the model on every edge of the explored graph |
+| `refine` | That real code's observable states map onto the model's, with stuttering |
+| `linearizable` | That a recorded concurrent history matches some sequential order |
+| `explore_dfs`, `explore_dpor` | Every thread interleaving of a small concurrent program |
+| `campaign`, `simulate` | Random walks, for models too big to explore fully |
+| `breaks` | That a planted bug is caught, so you know the check isn't passing vacuously |
+
+`@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram, and `Spec.format_proof` prints a failure as a step-by-step trace.
+
+## Why it lives in the test runner
+
+Models are Blood code, checked by the same compiler, run by `blood test` and cached like any test. A model stays next to the code it describes and fails CI when the two drift apart.

@@ -1,0 +1,120 @@
+---
+title: Layers in depth
+description: State, wrapping and middleware, cleanup, failures and how provide orders layers.
+---
+
+## State in a layer
+
+A layer can keep state in `let` fields. The state lives as long as the `provide` block that built it.
+
+```blood
+pub service Notes {
+    fn save(text: str) -> u64;
+    fn get(id: u64) -> str fails { NotFound };
+}
+
+pub layer Notes.Memory: Notes {
+    let items: Mutex<Vec<str>> = Mutex.new([])
+    fn save(text: str) -> u64 { save_in(items, text) }
+    fn get(id: u64) -> str fails { NotFound } { get_in(items, id)? }
+}
+
+priv fn save_in(items: Mutex<Vec<str>>, text: str) -> u64 {
+    items.with { mut v =>
+        v.push(text.clone())
+        v.len() - 1
+    }
+}
+
+priv fn get_in(items: Mutex<Vec<str>>, id: u64) -> str fails { NotFound } {
+    let found = items.with { mut v => v.get_cloned(id) }
+    let .Some(t) = found else { fail NotFound {} }
+    t
+}
+
+test "memory notes" {
+    provide { Notes.Memory } {
+        let id = Notes.save("buy milk")
+        assert Notes.get(id)? == "buy milk"
+        assert (Notes.get(99) ?? "none") == "none"
+    }
+}
+```
+
+Operations read layer state; to change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the work happens in small helper functions that take the state as a parameter.
+
+A layer can also take parameters, by `view` or `move`, and declare `fails` for errors while it's being built. `let` steps run in order when the `provide` block starts, and are dropped in reverse order when it ends. `defer` and `errdefer` steps register cleanup:
+
+```blood show
+pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
+    let pool: Pool = mem_pool_open(DEFAULT_BUSY_TIMEOUT_MS)?
+    defer mem_pool_close(move pool)
+    fn dialect() -> sql.Dialect { .Sqlite }
+    ...
+}
+```
+
+That's the in-memory SQLite layer from `pkg/sql`. A layer can't capture a `mut` borrow (`layer_captures_borrow`), because the layer could outlive what it borrowed.
+
+## Wrapping a layer
+
+A layer that needs the same service it provides wraps whatever is beneath it. Write the operations you change and `..` to pass the rest through:
+
+```blood
+pub service Log {
+    fn write(line: str) -> u64;
+    fn count() -> u64;
+}
+
+pub layer Log.Memory: Log {
+    let lines: Mutex<Vec<str>> = Mutex.new([])
+    fn write(line: str) -> u64 { push_line(lines, line) }
+    fn count() -> u64 { count_lines(lines) }
+}
+
+priv fn push_line(lines: Mutex<Vec<str>>, line: str) -> u64 {
+    lines.with { mut v =>
+        v.push(line.clone())
+        v.len()
+    }
+}
+
+priv fn count_lines(lines: Mutex<Vec<str>>) -> u64 {
+    lines.with { mut v => v.len() }
+}
+
+pub layer Log.Stamped: Log needs { Log, std.sys.Clock } {
+    fn write(line: str) -> u64 { Log.write("[${std.sys.Clock.now()}] $line") }
+    ..
+}
+
+pub layer Log.Upper: Log needs { Log } {
+    fn write(line: str) -> u64 { Log.write("> $line") }
+    ..
+}
+
+test "wrapping layers" {
+    provide { std.sys.Clock.Fixed, Log.Memory, Log.Stamped, Log.Upper } {
+        let n = Log.write("hello")
+        assert n == 1 && Log.count() == 1
+    }
+}
+```
+
+Wrapping layers stack left to right on top of the base layer, wherever the base sits in the list. In `provide { Log.Memory, Log.Stamped, Log.Upper }`, `Log.Upper` sits closest to the body: a write goes through `Upper`, then `Stamped`, then reaches `Memory`. That makes middleware stacks one line long.
+
+## How provide orders layers
+
+Within one `provide`, layers for different services can come in any order; Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
+
+To choose between layers that provide several services, write `Service = Layer`.
+
+## Who may provide what
+
+Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`. Otherwise the checker refuses it with `service_wiring`. This is what makes `needs` trustworthy: no function can quietly start using the disk by providing it to itself.
+
+`provide { std.mem.Arena }` is the exception that every function may use, because an arena only hands out memory. See [Memory](memory#arenas).
+
+## Services that cross threads
+
+A service marked `shareable` can be used from worker threads in a pool. Most `std.sys` services are. Data-parallel workers can only reach shareable services; see [Parallelism](parallelism).

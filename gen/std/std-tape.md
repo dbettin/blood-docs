@@ -1,0 +1,455 @@
+---
+title: std/tape
+description: std.Tape: recorded random input for property tests and replay. 54 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/tape.blood](#std-tape-blood) | 54 |
+
+## std/tape.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-Tape"><a class="ref-name" href="#std-Tape">std.Tape</a></div>
+
+```blood sig
+pub struct std.Tape
+```
+
+The choice stream a run draws from: the recorded draws, the spans elements marked while they were drawn, the read cursor, the nesting depth, the rejected mark, the fresh-draw stream, how the record is read, and the first drift a strict replay met.
+
+<div class="ref-item" id="std-tape-Drift"><a class="ref-name" href="#std-tape-Drift">std.tape.Drift</a></div>
+
+```blood sig
+pub struct std.tape.Drift
+```
+
+The first draw a strict replay could not honor: its slot and width (`0` when a draw ran past EOF).
+
+<div class="ref-item" id="std-tape-Note"><a class="ref-name" href="#std-tape-Note">std.tape.Note</a></div>
+
+```blood sig
+pub struct std.tape.Note
+```
+
+One named witness note recorded by `std.Tape.show` while `tracing` is enabled.
+
+<div class="ref-item" id="std-tape-PropSlot"><a class="ref-name" href="#std-tape-PropSlot">std.tape.PropSlot</a></div>
+
+```blood sig
+pub struct std.tape.PropSlot
+```
+
+One property-test progress record as stored in a 64-byte regular-file slot: its lifecycle kind, whether the zero-probe trial ran, the worker nonce, and the trial counters.
+
+<div class="ref-item" id="std-tape-Replay"><a class="ref-name" href="#std-tape-Replay">std.tape.Replay</a></div>
+
+```blood sig
+pub struct std.tape.Replay
+```
+
+What one `bt1_` replay token says: the suite, the seed that found the bug, and the tape that replays it.
+
+<div class="ref-item" id="std-tape-Span"><a class="ref-name" href="#std-tape-Span">std.tape.Span</a></div>
+
+```blood sig
+pub struct std.tape.Span
+```
+
+The draws of one collection element: slots `start..end` of the tape, counted by the length draw at `len_slot`, so a shrink pass can delete the element in a single try.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-tape-PropSlotKind"><a class="ref-name" href="#std-tape-PropSlotKind">std.tape.PropSlotKind</a></div>
+
+```blood sig
+pub enum std.tape.PropSlotKind
+```
+
+Lifecycle state of a progress slot: an active trial or a completed campaign.
+
+<div class="ref-item" id="std-tape-TapeMode"><a class="ref-name" href="#std-tape-TapeMode">std.tape.TapeMode</a></div>
+
+```blood sig
+pub enum std.tape.TapeMode
+```
+
+How a tape reads its record: a fresh run draws and records each choice; a shrink candidate replays a mutated prefix and clamps a draw past its width; a user's `bt1_` witness is strict.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-rt-PROP_TAPE_MODE_FRESH"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_FRESH">std.rt.PROP_TAPE_MODE_FRESH</a></div>
+
+```blood sig
+pub const std.rt.PROP_TAPE_MODE_FRESH: u8
+```
+
+Fresh uniform `Explore` tape.
+
+<div class="ref-item" id="std-rt-PROP_TAPE_MODE_FRESH_BIASED"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_FRESH_BIASED">std.rt.PROP_TAPE_MODE_FRESH_BIASED</a></div>
+
+```blood sig
+pub const std.rt.PROP_TAPE_MODE_FRESH_BIASED: u8
+```
+
+Fresh `Explore` tape with boundary bias enabled.
+
+<div class="ref-item" id="std-rt-PROP_TAPE_MODE_REPLAY"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_REPLAY">std.rt.PROP_TAPE_MODE_REPLAY</a></div>
+
+```blood sig
+pub const std.rt.PROP_TAPE_MODE_REPLAY: u8
+```
+
+Strict replay tape decoded from a `bt1_` token.
+
+<div class="ref-item" id="std-rt-PROP_TAPE_MODE_ZEROS"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_ZEROS">std.rt.PROP_TAPE_MODE_ZEROS</a></div>
+
+```blood sig
+pub const std.rt.PROP_TAPE_MODE_ZEROS: u8
+```
+
+Fresh `Explore` tape probing the all-zero choice tape.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_BYTES"><a class="ref-name" href="#std-tape-PROP_SLOT_BYTES">std.tape.PROP_SLOT_BYTES</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_BYTES: u64
+```
+
+Size in bytes of the little-endian progress-slot record.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_FLAG_ZERO_PROBE"><a class="ref-name" href="#std-tape-PROP_SLOT_FLAG_ZERO_PROBE">std.tape.PROP_SLOT_FLAG_ZERO_PROBE</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_FLAG_ZERO_PROBE: u8
+```
+
+Flag bit recording that the zero-probe trial ran.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_KIND_ACTIVE"><a class="ref-name" href="#std-tape-PROP_SLOT_KIND_ACTIVE">std.tape.PROP_SLOT_KIND_ACTIVE</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_KIND_ACTIVE: u8
+```
+
+Kind byte for an in-progress property trial.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_KIND_DONE"><a class="ref-name" href="#std-tape-PROP_SLOT_KIND_DONE">std.tape.PROP_SLOT_KIND_DONE</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_KIND_DONE: u8
+```
+
+Kind byte for a completed property campaign.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_MAGIC"><a class="ref-name" href="#std-tape-PROP_SLOT_MAGIC">std.tape.PROP_SLOT_MAGIC</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_MAGIC: u64
+```
+
+Magic word at byte 0 of a 64-byte property-test progress slot: little-endian encoding of ASCII `BLDPSLOT`.
+
+<div class="ref-item" id="std-tape-PROP_SLOT_VERSION"><a class="ref-name" href="#std-tape-PROP_SLOT_VERSION">std.tape.PROP_SLOT_VERSION</a></div>
+
+```blood sig
+pub const std.tape.PROP_SLOT_VERSION: u32
+```
+
+Format version stored in bits 32..64 of the meta word of a progress slot.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-parse_token_u64"><a class="ref-name" href="#std-parse_token_u64">std.parse_token_u64</a></div>
+
+```blood sig
+fn std.parse_token_u64(token: str, start: u64, end: u64) -> u64 fails { std.Malformed, std.Overflow }
+```
+
+Reads a `bt1_` replay token back: anything that is not a `bt1_` token, or not the payload's shape, or not decimal where a number must be, fails `std.Malformed` at the byte that betrayed it.
+
+<div class="ref-item" id="std-rt-prop_slot_close"><a class="ref-name" href="#std-rt-prop_slot_close">std.rt.prop_slot_close</a></div>
+
+```blood sig
+pub fn std.rt.prop_slot_close(handle: u64)
+```
+
+Closes the boxed descriptor at `handle`, frees its cell, and ignores close errors.
+
+<div class="ref-item" id="std-rt-prop_slot_open"><a class="ref-name" href="#std-rt-prop_slot_open">std.rt.prop_slot_open</a></div>
+
+```blood sig
+pub fn std.rt.prop_slot_open(path_cstr: u64) -> u64
+```
+
+Opens (creating or truncating) the progress-slot file named by the readable NUL-terminated C-string at `path_cstr`, returning an opaque heap-boxed `std.os.Fd` handle or `0u64` on any error.
+
+<div class="ref-item" id="std-rt-prop_slot_write"><a class="ref-name" href="#std-rt-prop_slot_write">std.rt.prop_slot_write</a></div>
+
+```blood sig
+pub fn std.rt.prop_slot_write(handle: u64, kind: u8, flags: u8, nonce: u64, trial: u64, seed: u64, accepted: u64, rejected: u64) -> u8
+```
+
+Writes one 64-byte `PropSlot` at offset `0` of the open slot `handle`.
+
+<div class="ref-item" id="std-rt-prop_tape_close"><a class="ref-name" href="#std-rt-prop_tape_close">std.rt.prop_tape_close</a></div>
+
+```blood sig
+pub fn std.rt.prop_tape_close(ptr: u64) -> u8
+```
+
+Moves the `std.Tape` out of its heap cell, reads its rejection mark, frees the cell, drops the tape, and returns `1u8` when the rejection mark was set else `0u8`.
+
+<div class="ref-item" id="std-rt-prop_tape_open"><a class="ref-name" href="#std-rt-prop_tape_open">std.rt.prop_tape_open</a></div>
+
+```blood sig
+pub fn std.rt.prop_tape_open(seed: u64, mode: u8, token_cstr: u64) -> u64
+```
+
+Allocates and initializes a `std.Tape` according to `mode`, returning its heap cell address, or `0u64` for an invalid mode, null/oversized/invalid-UTF-8 replay token, or malformed `bt1_` token.
+
+<div class="ref-item" id="std-Tape-assume"><a class="ref-name" href="#std-Tape-assume">std.Tape.assume</a></div>
+
+```blood sig
+pub fn std.Tape.assume(mut t: std.Tape, cond: bool)
+```
+
+Marks this run as rejected when `cond` is `false`.
+
+<div class="ref-item" id="std-Tape-bool"><a class="ref-name" href="#std-Tape-bool">std.Tape.bool</a></div>
+
+```blood sig
+pub fn std.Tape.bool(mut t: std.Tape) -> bool
+```
+
+Draws a boolean choice (`false` for `0`, `true` for `1`), matching `std.Draw for bool`.
+
+<div class="ref-item" id="std-tape-check_exact"><a class="ref-name" href="#std-tape-check_exact">std.tape.check_exact</a></div>
+
+```blood sig
+pub fn std.tape.check_exact(t: std.Tape) -> Option<str>
+```
+
+Why a strict replay no longer matches its witness, in one sentence; None when it read it exactly.
+
+<div class="ref-item" id="std-tape-decode_token"><a class="ref-name" href="#std-tape-decode_token">std.tape.decode_token</a></div>
+
+```blood sig
+pub fn std.tape.decode_token(token: str) -> std.tape.Replay fails { std.Malformed, std.Overflow }
+```
+
+<div class="ref-item" id="std-tape-delete_span"><a class="ref-name" href="#std-tape-delete_span">std.tape.delete_span</a></div>
+
+```blood sig
+pub fn std.tape.delete_span(draws: Vec<u64>, s: std.tape.Span) -> Vec<u64>
+```
+
+`draws` without the span `s`, with the length draw at `s.len_slot` stepped down by the one element removed: one shrink candidate.
+
+<div class="ref-item" id="std-Tape-draw_limit_hit"><a class="ref-name" href="#std-Tape-draw_limit_hit">std.Tape.draw_limit_hit</a></div>
+
+```blood sig
+pub fn std.Tape.draw_limit_hit(mut t: std.Tape) -> bool
+```
+
+Whether the next draw on `t` would reach or pass its configured draw limit.
+
+<div class="ref-item" id="std-Tape-drift"><a class="ref-name" href="#std-Tape-drift">std.Tape.drift</a></div>
+
+```blood sig
+pub fn std.Tape.drift(mut t: std.Tape, width: u64)
+```
+
+Notes the first draw a strict replay could not honor; a clamping tape notes nothing.
+
+<div class="ref-item" id="std-Tape-enter"><a class="ref-name" href="#std-Tape-enter">std.Tape.enter</a></div>
+
+```blood sig
+pub fn std.Tape.enter(mut t: std.Tape) -> bool
+```
+
+Draws whether to enter a nested value: choice `0` skips and `1` enters (stepping `depth` up; a `leave` steps it back).
+
+<div class="ref-item" id="std-tape-fresh"><a class="ref-name" href="#std-tape-fresh">std.tape.fresh</a></div>
+
+```blood sig
+pub fn std.tape.fresh(seed: u64) -> std.Tape
+```
+
+A fresh tape drawing from the seeded stream: every run with the same seed makes the same choices, so a found failure can be reproduced exactly.
+
+<div class="ref-item" id="std-tape-fresh_biased"><a class="ref-name" href="#std-tape-fresh_biased">std.tape.fresh_biased</a></div>
+
+```blood sig
+pub fn std.tape.fresh_biased(seed: u64) -> std.Tape
+```
+
+A fresh tape that adds opt-in boundary bias on fresh `Explore` span draws: `uint_span` and `int_span` snap to boundary edges one time in eight.
+
+<div class="ref-item" id="std-Tape-int_span"><a class="ref-name" href="#std-Tape-int_span">std.Tape.int_span</a></div>
+
+```blood sig
+pub fn std.Tape.int_span(mut t: std.Tape, lo: i64, hi: i64) -> i64 requires lo <= hi
+```
+
+A signed choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full `i64`).
+
+<div class="ref-item" id="std-Tape-leave"><a class="ref-name" href="#std-Tape-leave">std.Tape.leave</a></div>
+
+```blood sig
+pub fn std.Tape.leave(mut t: std.Tape)
+```
+
+Steps back out of a nested value; a leave without an enter stays at depth 0.
+
+<div class="ref-item" id="std-Tape-mark"><a class="ref-name" href="#std-Tape-mark">std.Tape.mark</a></div>
+
+```blood sig
+pub fn std.Tape.mark(mut t: std.Tape, len_slot: u64, start: u64)
+```
+
+Records that slots `start..(the tape's cursor)` are the draws of one element of the collection whose length was drawn at slot `len_slot`, so a later shrink can delete that element in one try and step the length down with it.
+
+<div class="ref-item" id="std-Tape-pick"><a class="ref-name" href="#std-Tape-pick">std.Tape.pick</a></div>
+
+```blood sig
+pub fn std.Tape.pick(mut t: std.Tape, n: u64) -> u64 requires n >= 1
+```
+
+One recorded choice among `0..n`: a recorded draw is replayed (a recorded draw past its width reads as choice `0`, the simplest), and a draw past the record is drawn uniformly from the stream and recorded — but a strict replay notes the drift and reads `0` instead of inventing a choice.
+
+<div class="ref-item" id="std-tape-prop_slot_decode"><a class="ref-name" href="#std-tape-prop_slot_decode">std.tape.prop_slot_decode</a></div>
+
+```blood sig
+pub fn std.tape.prop_slot_decode(bytes: [u8]) -> std.tape.PropSlot fails { std.Malformed }
+```
+
+Decodes one 64-byte progress slot, checking its length, magic, checksum, version, reserved bits, flags, and kind.
+
+<div class="ref-item" id="std-tape-prop_slot_encode"><a class="ref-name" href="#std-tape-prop_slot_encode">std.tape.prop_slot_encode</a></div>
+
+```blood sig
+pub fn std.tape.prop_slot_encode(slot: std.tape.PropSlot) -> [u8; 64]
+```
+
+Encodes `slot` as 64 little-endian bytes: magic, meta (version, flags, kind), nonce, trial, seed, accepted, rejected, and a `mix64(fnv1a(...))` checksum over the first 56 bytes.
+
+<div class="ref-item" id="std-Tape-reject"><a class="ref-name" href="#std-Tape-reject">std.Tape.reject</a></div>
+
+```blood sig
+pub fn std.Tape.reject(mut t: std.Tape)
+```
+
+Marks this run as rejected: the value being drawn came out too big to be worth reporting, so the runner treats the tape as not failing and saves nothing for it.
+
+<div class="ref-item" id="std-tape-replace_slot"><a class="ref-name" href="#std-tape-replace_slot">std.tape.replace_slot</a></div>
+
+```blood sig
+pub fn std.tape.replace_slot(draws: Vec<u64>, at: u64, v: u64) -> Vec<u64>
+```
+
+`draws` with slot `at` replaced by `v`: one shrink candidate.
+
+<div class="ref-item" id="std-tape-replay_token"><a class="ref-name" href="#std-tape-replay_token">std.tape.replay_token</a></div>
+
+```blood sig
+pub fn std.tape.replay_token(name: str, seed: u64, draws: Vec<u64>) -> str
+```
+
+The replay token for one found failure: `bt1_`, the suite's byte length, the suite, the seed that found the bug, and the tape's draws, all decimal with `_` between.
+
+<div class="ref-item" id="std-Tape-replaying"><a class="ref-name" href="#std-Tape-replaying">std.Tape.replaying</a></div>
+
+```blood sig
+pub fn std.Tape.replaying(draws: Vec<u64>) -> std.Tape
+```
+
+A tape that replays `draws` exactly: recorded draws are read in order, and any draw past the record comes from the seeded stream at seed 0, so a truncated tape still runs deterministically.
+
+<div class="ref-item" id="std-Tape-replaying_strict"><a class="ref-name" href="#std-Tape-replaying_strict">std.Tape.replaying_strict</a></div>
+
+```blood sig
+pub fn std.Tape.replaying_strict(draws: Vec<u64>) -> std.Tape
+```
+
+A tape that replays `draws` exactly: a draw past its width, a draw past the record, or a draw the run leaves unread is a drift `check_exact` names, so a `bt1_` witness that no longer matches the run is refused instead of silently taking another branch.
+
+<div class="ref-item" id="std-Tape-set_draw_limit"><a class="ref-name" href="#std-Tape-set_draw_limit">std.Tape.set_draw_limit</a></div>
+
+```blood sig
+pub fn std.Tape.set_draw_limit(mut t: std.Tape, limit: u64)
+```
+
+Sets an upper bound on EOF recording for `StrictReplay` (`0` disables the limit).
+
+<div class="ref-item" id="std-Tape-set_tracing"><a class="ref-name" href="#std-Tape-set_tracing">std.Tape.set_tracing</a></div>
+
+```blood sig
+pub fn std.Tape.set_tracing(mut t: std.Tape, enabled: bool)
+```
+
+Enables or disables `std.Tape.show` witness-note recording without clearing earlier notes.
+
+<div class="ref-item" id="std-tape-shortlex_lt"><a class="ref-name" href="#std-tape-shortlex_lt">std.tape.shortlex_lt</a></div>
+
+```blood sig
+pub fn std.tape.shortlex_lt(cand: Vec<u64>, best: Vec<u64>) -> bool
+```
+
+Strict ShortLex order on draw sequences: `cand` is strictly smaller than `best` when it is shorter, or equal length and lexicographically smaller at the first differing slot.
+
+<div class="ref-item" id="std-Tape-show"><a class="ref-name" href="#std-Tape-show">std.Tape.show</a></div>
+
+```blood sig
+pub fn std.Tape.show<T: std.Show>(mut t: std.Tape, name: str, value: T)
+```
+
+Records `(name, value)` as a witness note when `t.tracing` is `true`; does nothing and performs no formatting or allocation when `t.tracing` is `false`.
+
+<div class="ref-item" id="std-Tape-step_in"><a class="ref-name" href="#std-Tape-step_in">std.Tape.step_in</a></div>
+
+```blood sig
+pub fn std.Tape.step_in(mut t: std.Tape)
+```
+
+Steps the nesting depth up by one without drawing a choice, paired with `leave`.
+
+<div class="ref-item" id="std-Tape-trace"><a class="ref-name" href="#std-Tape-trace">std.Tape.trace</a></div>
+
+```blood sig
+pub fn std.Tape.trace(t: std.Tape) -> [std.tape.Note]
+```
+
+Returns a read-only slice of the witness notes recorded on `t` so far, in call order.
+
+<div class="ref-item" id="std-Tape-uint_span"><a class="ref-name" href="#std-Tape-uint_span">std.Tape.uint_span</a></div>
+
+```blood sig
+pub fn std.Tape.uint_span(mut t: std.Tape, lo: u64, hi: u64) -> u64 requires lo <= hi
+```
+
+A choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full `u64`).
+
+<div class="ref-item" id="std-Tape-used_draws"><a class="ref-name" href="#std-Tape-used_draws">std.Tape.used_draws</a></div>
+
+```blood sig
+pub fn std.Tape.used_draws(t: std.Tape) -> Vec<u64>
+```
+
+The draws the run actually read (`0..min(t.at, t.draws.len())`), so a witness never carries an unread tail.
+
+<div class="ref-item" id="std-tape-zeros"><a class="ref-name" href="#std-tape-zeros">std.tape.zeros</a></div>
+
+```blood sig
+pub fn std.tape.zeros() -> std.Tape
+```
+
+A fresh `Explore` tape whose fresh raw choice draws (`pick`, `pick_any`, and `pick_span_off`) record and return offset `0` (pre-populated `draws` entries follow normal replay rules (in-range values as stored; out-of-width entries in `pick` clamp to `0`, while `pick_any` accepts any `u64`)), probing an all-zero choice tape: `uint_span` yields `lo`, `int_span` yields the value in `lo..=hi` closest to `0`, and `bool`/`enter` yield `false`, so all-zero values are drawn only when `0` is in range.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>std.Eq for std.tape.Note</code> <code>std.Eq for std.tape.PropSlot</code> <code>std.Eq for std.tape.PropSlotKind</code> <code>std.Show for std.tape.Note</code> <code>std.Show for std.tape.PropSlot</code> <code>std.Show for std.tape.PropSlotKind</code></p>
+

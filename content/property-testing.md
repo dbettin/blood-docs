@@ -1,0 +1,151 @@
+---
+title: Property testing
+description: Generated input, shrinking to a small failing case, fuzzing and replay tokens, built into blood test.
+---
+
+## A test with generated input
+
+Give a test a `seed: u64` and a `mut random: std.Tape`, and `blood test` runs it with generated input. The tape is where the input comes from.
+
+```blood
+pub fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }
+
+test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows) * 25 >= rows
+}
+```
+
+By default it runs seeds 0 to 7. When an assertion fails, Blood shrinks the input. This is what it printed for the buggy version `rows / 25` while these docs were being built:
+
+```text
+probe.all rows fit on the pages (depth 0, Direct) vm
+  fail cases=1 seed=0: assertion_failed: 525 < 535
+  original: bt1_31_probe.all rows fit on the pages_0_535
+  shrink: 14/192 probes
+  reduced: bt1_31_probe.all rows fit on the pages_0_1
+  rerun: blood test --replay 'bt1_31_probe.all rows fit on the pages_0_535' --engine vm
+```
+
+It found the bug with 535 rows, then shrank it to 1 row: `page_count(1)` is 0. The `bt1_` token replays exactly that case.
+
+## Drawing values
+
+| Call | Gives |
+|---|---|
+| `t.pick(n)` | A number below `n` |
+| `t.draw<T>()` | Any value of `T`, for numbers and types that derive `std.Draw` |
+| `t.bool()` | `true` or `false` |
+| `t.uint_span(lo, hi)`, `t.int_span(lo, hi)` | A number in a range |
+| `t.bytes(max)`, `t.ascii(max)`, `t.utf8(max)` | Bytes or text up to `max` long |
+| `t.vec(max) { mut t => ... }` | A list built from drawn elements |
+| `t.assume(cond)` | Throws the case away if `cond` is false |
+
+`@derive(std.Draw)` teaches a type to draw itself:
+
+```blood
+@derive(std.Draw, Show)
+pub struct Order { qty: u8, price: u16 }
+
+pub fn total(o: Order) -> u64 { o.qty.to_u64() * o.price.to_u64() }
+
+test "halving the quantity never raises the total" (seed: u64, mut t: std.Tape) {
+    let o: Order = t.draw<Order>()
+    assert total(Order { qty: o.qty / 2, price: o.price }) <= total(o)
+}
+```
+
+Shrinking works on the tape, not on the value, so it works for any type you can draw, with no shrinker to write.
+
+## A bank vault
+
+Another example from blood-lang.org. A vault takes deposits and withdrawals, and once locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. This version is fixed: `Withdraw` returns early when the vault is locked.
+
+```blood
+@derive(Copy, std.Draw)
+enum Action { Deposit(u8), Withdraw(u8), Lock }
+
+@derive(Copy)
+struct Vault { balance: u64, locked: bool }
+
+fn apply(mut v: Vault, action: Action) {
+    match action {
+        .Deposit(n) => { if !v.locked { v.balance += n.to_u64() } }
+        .Withdraw(n) => {
+            if v.locked { return }
+            let n = n.to_u64()
+            if v.balance >= n { v.balance -= n }
+        }
+        .Lock => { v.locked = true }
+    }
+}
+
+test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
+    let v = Vault { balance: 0, locked: false }
+    for _ in 0..random.pick(10) {
+        let before = v
+        apply(mut v, random.draw<Action>())
+        if !before.locked { continue }
+        assert v.balance >= before.balance
+    }
+}
+```
+
+Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape and reported a three-action case instead:
+
+```text
+fail cases=1 seed=5: assertion_failed: 0 < 1
+original: bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1
+rerun: blood test --replay 'bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1' --engine vm
+```
+
+That is deposit 1, lock, withdraw 1. Nobody wrote a shrinker for `Action`; the runner shrinks the recorded draws.
+
+## More seeds, fuzzing and replay
+
+```sh
+blood test --seeds 1000            # seeds 0..999
+blood test --seeds 5000:100        # seeds 5000..5099
+blood test --seed 42               # one seed
+blood test --fuzz 30s              # search for 30 seconds
+blood test --fuzz 100000           # try 100,000 candidates
+blood test --replay 'bt1_...'      # rerun one exact case
+blood test --trace 'bt1_...'       # rerun it and print the last 256 events and the frames
+```
+
+Tests that take a `std.Tape` run in Blood's interpreter (`--engine vm`), which records every draw so it can shrink and replay. Natively, use `let t = std.tape.fresh(seed)` and replay by seed.
+
+## verify.property
+
+The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package runs a property as a closure with a fixed seed and trial count. It works in any test:
+
+```blood
+pub fn zigzag_encode(n: i64) -> u64 { ((n << 1) ^ (n >> 63)).to_u64() }
+pub fn zigzag_decode(z: u64) -> i64 { (z >> 1).to_i64() ^ -((z & 1).to_i64()) }
+
+test "zigzag round-trips" {
+    verify.property(seed: 494, trials: 200) { mut t =>
+        let n = t.draw<i64>()
+        zigzag_decode(zigzag_encode(n)) == n
+    }
+}
+```
+
+A failure prints a `replay token`, which you can pass back with `replay:` to rerun it, or `regress:` to keep it as a permanent regression case.
+
+### Differential testing
+
+`verify.compare` runs a fast implementation and a simple reference on the same drawn input and shrinks any disagreement:
+
+```blood show
+test "fast max matches the reference" (seed: u64) {
+    verify.compare<Vec<u64>, u64>(
+        .{ name: "fast_max", seed, trials: 64, shrink_replays: 512 },
+        { mut t: std.Tape => t.vec<u64>(16) { mut t => t.draw<u64>() } },
+        { xs: Vec<u64> => max_fast(xs) },
+        { xs: Vec<u64> => max_reference(xs) },
+    )
+}
+```
+
+This is how Blood's own SIMD kernels are tested against their plain versions.

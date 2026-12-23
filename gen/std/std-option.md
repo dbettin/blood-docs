@@ -1,0 +1,73 @@
+---
+title: std/option
+description: Option<T>. 7 public items, generated from blood's own signatures and doc comments.
+---
+
+Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+
+| File | Items |
+|---|---|
+| [std/option.blood](#std-option-blood) | 7 |
+
+## std/option.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="std-Option"><a class="ref-name" href="#std-Option">std.Option</a></div>
+
+```blood sig
+pub enum std.Option<T>
+```
+
+`None` orders before `Some`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-Option-get"><a class="ref-name" href="#std-Option-get">std.Option.get</a></div>
+
+```blood sig
+pub fn std.Option.get<T: ?Discard>(move o: Option<T>) -> T fails { NotFound }
+```
+
+<div class="ref-item" id="std-Option-is_none"><a class="ref-name" href="#std-Option-is_none">std.Option.is_none</a></div>
+
+```blood sig
+pub fn std.Option.is_none<T: ?Discard>(o: Option<T>) -> bool
+```
+
+Whether `o` holds nothing, the other half of `is_some`: `if bad.is_none() { ..
+
+<div class="ref-item" id="std-Option-is_some"><a class="ref-name" href="#std-Option-is_some">std.Option.is_some</a></div>
+
+```blood sig
+pub fn std.Option.is_some<T: ?Discard>(o: Option<T>) -> bool
+```
+
+<div class="ref-item" id="std-Option-take"><a class="ref-name" href="#std-Option-take">std.Option.take</a></div>
+
+```blood sig
+pub fn std.Option.take<T: std.Storable + ?Discard>(mut o: Option<T>) -> Option<T>
+```
+
+Replace `o` with `None` and return its previous value, leaving a linear slot empty.
+
+<div class="ref-item" id="std-Option-unwrap_or"><a class="ref-name" href="#std-Option-unwrap_or">std.Option.unwrap_or</a></div>
+
+```blood sig
+pub fn std.Option.unwrap_or<T>(move o: Option<T>, move fallback: T) -> T
+```
+
+The value in `o`, or `fallback` when it is `None`.
+
+<div class="ref-item" id="std-Option-unwrap_or_else"><a class="ref-name" href="#std-Option-unwrap_or_else">std.Option.unwrap_or_else</a></div>
+
+```blood sig
+pub fn std.Option.unwrap_or_else<T: ?Discard>(move o: Option<T>, f: || -> T) -> T
+```
+
+The value in `o`, or `f()` when it is `None` (`f` runs only when `o` is `None`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code>impl&lt;T: ?Discard> std.Default for Option&lt;T></code> <code>impl&lt;T: std.Eq> std.Eq for Option&lt;T></code> <code>impl&lt;T> Hash for std.Option&lt;T></code> <code>impl&lt;T> Ord for std.Option&lt;T></code> <code>impl&lt;T: std.Show + ?Discard> std.Show for Option&lt;T></code></p>
+

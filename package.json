@@ -1,0 +1,13 @@
+{
+  "name": "blood-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "verify": "node verify.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.0.0"
+  }
+}
