@@ -2,6 +2,8 @@
 Description=Unofficial Blood packages: find packages on GitHub again and rebuild the site
 After=network-online.target
 Wants=network-online.target
+# Without a token there is nothing to scan with, so skip the run, not fail it.
+ConditionPathExists=/etc/blood-packages/github.env
 
 [Service]
 Type=oneshot
