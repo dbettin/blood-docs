@@ -1,0 +1,166 @@
+namespace bookbuild
+
+// Reading the docs: each page's front matter, and the chapters the docs generate from data/.
+// The reading order and the custom pages' titles come from docslib.
+
+/// A page's front matter and body: `^---\n([\s\S]*?)\n---\n`, with `key: value` lines and
+/// quotes around a value dropped.
+pub fn frontmatter(src: str) -> (Map<str, str>, str) {
+    let meta: Map<str, str> = Map.new()
+    let s: [u8] = src
+    if !docslib.starts_at(s, 0, b"---\n") { return (meta, src.clone()) }
+    let close = docslib.find_from(s, 4, b"\n---\n")
+    if close >= s.len() { return (meta, src.clone()) }
+    let block = s[4..close]
+    let at: u64 = 0
+    loop {
+        let nl = std.bytes.find_byte(block, at, block.len(), '\n')
+        let line = block[at..nl]
+        // /^(\w+):\s*(.*)$/
+        let k: u64 = 0
+        while k < line.len() && docslib.is_word(line[k]) { k += 1 }
+        if k > 0 && k < line.len() && line[k] == ':' {
+            let v = k + 1
+            while docslib.space_len(line, v) > 0 { v += docslib.space_len(line, v) }
+            let value = line[v..]
+            if value.len() >= 2 && value[0] == '"' && value[value.len() - 1] == '"' { value = value[1..value.len() - 1] }
+            meta.insert(std.text.from_utf8_lossy(line[0..k]), std.text.from_utf8_lossy(value))
+        }
+        if nl >= block.len() { break }
+        at = nl + 1
+    }
+    (meta, std.text.from_utf8_lossy(s[close + 5..]))
+}
+
+priv fn head(title: str, description: str) -> str {
+    "---\ntitle: $title\ndescription: $description\n---\n\n"
+}
+
+/// A custom page's title and description, or `title` and none.
+priv fn custom_or(slug: str, title: str) -> (str, str) {
+    if docslib.custom(slug) is .Some(c) { (c.title, c.description) } else { (title.clone(), "") }
+}
+
+priv fn strings(c: std.json.Cursor, key: str, sep: str) -> str fails { std.json.Bad } {
+    let parts: Vec<str> = []
+    let all = c.field(key)?
+    while all.next_elem()? is .Some(p) { parts.push(p.as_str()?) }
+    std.text.join(parts, sep)
+}
+
+/// The interactive tour, set as a chapter of lessons with their printed output.
+pub fn tour_markdown(slug: str, lessons: str) -> str fails { std.json.Bad } {
+    let (title, description) = custom_or(slug, "Interactive tour")
+    let out = head(title, description)
+    out.push("Each lesson is a whole program. Press Run beside it to edit it and run it in your browser, or read on: what it prints is set below it.\n\n")
+    let all = std.json.Cursor.new(lessons)
+    let k: u64 = 0
+    while all.next_elem()? is .Some(l) {
+        k += 1
+        out.push("## Lesson $k. ${l.field("title")?.as_str()?}\n\n${strings(l, "text", "\n\n")?}\n\n```blood\n${strings(l, "code", "\n")?}\n```\n\n")
+        let expect = l.opt_str("expect")? ?? ""
+        if expect != "" {
+            let e = if expect.ends_with("\n") { expect[0..expect.len() - 1].clone() } else { expect }
+            out.push("It prints:\n\n```text\n$e\n```\n\n")
+        }
+        let doc = l.opt_str("doc")? ?? ""
+        if doc != "" { out.push("More in [${l.opt_str("docTitle")? ?? ""}]($doc).\n\n") }
+    }
+    out
+}
+
+/// The benchmark headlines; the docs site has the full tables and charts.
+pub fn bench_markdown(bench: str) -> str {
+    let (title, description) = custom_or("benchmarks", "Benchmarks")
+    let out = head(title, description)
+    let rows = try {
+        let b = std.json.Cursor.new(bench)
+        let md = "The headlines, from the project's published benchmark receipts. The docs site has the full tables and charts.\n\n| Against | Result |\n|---|---|\n"
+        if b.opt_field("headlines")? is .Some(found) {
+            let hs = found
+            while hs.next_elem()? is .Some(h) {
+                md.push("| ${h.field("rival")?.as_str()?} | ${h.field("text")?.as_str()?.replace("|", "\\|")} |\n")
+            }
+        }
+        md
+    } catch {
+        std.json.Bad { .. } => "The benchmark tables live on the docs site.\n",
+    }
+    out.push(rows)
+    out
+}
+
+/// The changelog, as the docs site generates it from data/releases.json: each release's notes,
+/// newest first, with their headings moved down a level under the release's own.
+pub fn changes_markdown(releases: str) -> str fails { std.json.Bad } {
+    let (title, _) = custom_or("changes", "Changelog")
+    let out = head(title, "What changed in each Blood release, newest first.")
+    let r = std.json.Cursor.new(releases)
+    if r.opt_field("unreleased")? is .Some(u) {
+        let total = if u.opt_field("total")? is .Some(n) { n.as_u64()? } else { 0 }
+        if total > 0 {
+            out.push("The next release is still being written: $total changes wait on the `${u.opt_str("branch")? ?? ""}` branch, and the docs site lists them.\n\n")
+        }
+    }
+    let all = r.field("releases")?
+    while all.next_elem()? is .Some(rel) {
+        let notes = demote(drop_title(rel.field("notes")?.as_str()?))
+        out.push("## Blood ${rel.field("version")?.as_str()?} (${rel.field("date")?.as_str()?})\n\n${docslib.trim_str(notes)}\n\n")
+    }
+    out
+}
+
+/// `.replace(/^# .*\n+/, "")`: the notes' own `# Blood x.y.z` line.
+priv fn drop_title(notes: str) -> str {
+    let s: [u8] = notes
+    if !docslib.starts_at(s, 0, b"# ") { return notes.clone() }
+    let nl = std.bytes.find_byte(s, 0, s.len(), '\n')
+    if nl >= s.len() { return notes.clone() }
+    let e = nl
+    while e < s.len() && s[e] == '\n' { e += 1 }
+    std.text.from_utf8_lossy(s[e..])
+}
+
+/// `.replace(/^(#{1,5}) /gm, "#$1 ")`.
+priv fn demote(notes: str) -> str {
+    let s: [u8] = notes
+    let out = std.bytes.Bytes.with_capacity(s.len() + 64)
+    let at: u64 = 0
+    loop {
+        let nl = std.bytes.find_byte(s, at, s.len(), '\n')
+        let n: u64 = 0
+        while at + n < nl && s[at + n] == '#' { n += 1 }
+        if n >= 1 && n <= 5 && at + n < nl && s[at + n] == ' ' { out.push_byte('#') }
+        out.push_bytes(s[at..nl])
+        if nl >= s.len() { break }
+        out.push_byte('\n')
+        at = nl + 1
+    }
+    to_text(out)
+}
+
+/// The Blood version the docs were checked with: `blood (\d+\.\d+\.\d+)` in `text`, or "".
+pub fn version_in(text: str) -> str {
+    let s: [u8] = text
+    let at: u64 = 0
+    loop {
+        let hit = docslib.find_from(s, at, b"blood ")
+        if hit >= s.len() { return "" }
+        let i = hit + 6
+        let dots: u64 = 0
+        let ok = true
+        let start = i
+        for part in 0..3 {
+            let d = i
+            while i < s.len() && s[i] >= '0' && s[i] <= '9' { i += 1 }
+            if i == d { ok = false; break }
+            if part < 2 {
+                if i >= s.len() || s[i] != '.' { ok = false; break }
+                i += 1
+                dots += 1
+            }
+        }
+        if ok && dots == 2 { return std.text.from_utf8_lossy(s[start..i]) }
+        at = hit + 1
+    }
+}

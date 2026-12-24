@@ -1,0 +1,26 @@
+namespace bookbuild
+
+test "a highlighted span over a line feed is closed and opened again on each line" {
+    let lines = split_lines("<span class=\"t-str\">\"\"\"a\n\nb\"\"\"</span> x")
+    assert lines.len() == 3
+    assert lines[0] == "<span class=\"t-str\">\"\"\"a</span>"
+    assert lines[1] == ""
+    assert lines[2] == "<span class=\"t-str\">b\"\"\"</span> x"
+}
+
+test "heading ids keep letters, digits and dashes, and blanks become dashes" {
+    assert slugify("Borrowing <code id=\"ix3\">through</code> a call") == "borrowing-through-a-call"
+    assert slugify("What&#39;s <em>new</em> in 0.0.22?") == "what39s-new-in-0022"
+    assert slugify("Tom &amp; Jerry") == "tom-jerry"
+    assert slugify("  Pre-alpha  notes ") == "pre-alpha-notes"
+}
+
+test "index terms are names, dotted paths, attributes and blood commands" {
+    assert is_term("std.sys.Fs")
+    assert is_term("@derive")
+    assert is_term("blood pkg")
+    assert !is_term("ab")
+    assert !is_term("std.")
+    assert !is_term("a + b")
+    assert !is_term("blood Pkg")
+}

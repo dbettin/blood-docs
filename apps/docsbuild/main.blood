@@ -96,15 +96,6 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
-    // The horror paperback, built outside site/ and linked in as `book`.
-    let book = std.path.join(root, "book")
-    // `exists` is true for a link whose target is missing, so look for a file inside it.
-    if std.sys.Fs.exists(std.path.join(book, "book.json"))? {
-        let to = std.path.join(dist, "book")
-        copy_tree(book, to)?
-        write_packed(std.path.join(to, "book.json"), read_text(std.path.join(book, "book.json"))?)?
-    }
-
     let bench = read_text(std.path.join(std.path.join(root, "data"), "benchmarks.json"))?
     let bench_data = bench_script(bench)?
     let lessons = read_text(std.path.join(std.path.join(root, "data"), "tour-lessons.json"))?

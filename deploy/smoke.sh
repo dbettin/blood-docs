@@ -1,6 +1,6 @@
 #!/bin/sh
-# usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild.
-# Starts the server and checks a page, a playground build and an MCP search.
+# usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild and
+# bookbuild. Starts the server and checks a page, the book, a playground build and an MCP search.
 set -eu
 port=${PORT:-4321}; u=http://localhost:$port; dir=$(mktemp -d)
 export PLAY_DIR="$dir/play" BLOOD="${BLOOD:-$(command -v blood)}"
@@ -18,6 +18,7 @@ trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
 curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
+curl -sf "$u/book/book.json" | grep -q 'Project conventions'; echo "book ok"
 curl -sf --data-binary "@$dir/main.blood" "$u/api/build" | head -c 4 | od -An -c | grep -q 'a   s   m'; echo "playground ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_docs' \

@@ -49,10 +49,12 @@ jobs:
         env:
           DOCS_VERIFY_DIR: ${{ runner.temp }}/verify
 
-      - name: Build the site
-        run: blood run docsbuild.main
+      - name: Build the site and the book
+        run: |
+          blood run docsbuild.main
+          blood run bookbuild.main
 
-      - name: Serve it and ask for a page, a playground build and an MCP search
+      - name: Serve it and ask for a page, the book, a playground build and an MCP search
         run: |
           blood build docsmcp.main -o "$RUNNER_TEMP/docsmcp"
           sh deploy/smoke.sh "$RUNNER_TEMP/docsmcp"
