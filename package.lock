@@ -31,9 +31,9 @@ Lock {
     LockedDep {
       name: "mcp"
       url: "https://github.com/dbettin/blood-mcp-sdk.git"
-      version: "0.3.0"
-      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
-      hash: "blake3:6ca8db5d3cda5a32842075659801cd8ddae203a2b47b63f4264d28b1592da2cb"
+      version: "0.1.0"
+      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
+      hash: "blake3:8b44202c9c0f7bcebc2808f116875cdd2b7e8218325394497e6730f290b5a173"
       path: "pkg/mcp"
       deps: ["jsonrpc"]
       caps: [.Clock, .Random, .Scheduler]
@@ -41,9 +41,9 @@ Lock {
     LockedDep {
       name: "mcp.http"
       url: "https://github.com/dbettin/blood-mcp-sdk.git"
-      version: "0.3.0"
-      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
-      hash: "blake3:e92d43bd96a8396e15753a4b3692deb6e8cba405d873ffae25e34591302245a4"
+      version: "0.1.0"
+      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
+      hash: "blake3:879e624384f49319451431205a545e9bb7b756ad5f68d405a661393b565a3bba"
       path: "pkg/mcp/http"
       deps: ["http", "jsonrpc", "mcp", "tls"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -51,9 +51,9 @@ Lock {
     LockedDep {
       name: "mcp.stdio"
       url: "https://github.com/dbettin/blood-mcp-sdk.git"
-      version: "0.3.0"
-      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
-      hash: "blake3:1d870b3bb5896acad7a2213794e366ebf619a86487d5760db2e685857420078d"
+      version: "0.1.0"
+      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
+      hash: "blake3:efdd7a8273cfddd852d05f18b0e9eac8185a5bf02f4e4220594b700345a48301"
       path: "pkg/mcp/stdio"
       deps: ["jsonrpc", "mcp"]
       caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
