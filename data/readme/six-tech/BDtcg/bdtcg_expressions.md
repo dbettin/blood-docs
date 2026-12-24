@@ -61,7 +61,7 @@ Blood `0.0.19` groups cross-repository `.Path` dependencies under a shared ances
 `workspace.blood`. Place `BDtcg` and `BJs` side by side and create `workspace.blood` in their
 parent directory:
 
-```blood
+```rust
 Workspace {
     members: [
         "BJs/bjs"
@@ -90,7 +90,7 @@ On Windows, prepend `BJs\boxc\native\target\release` to `PATH` before running te
 
 ### Resolve a token document
 
-```blood
+```rust
 let runtime = bdtcg.DtcgRuntime.from_json(
     "tokens.json",
     r#"{
@@ -121,7 +121,7 @@ provide { bdtcg.ExprHook.Disabled } {
 
 ### Switch themes with a resolver
 
-```blood
+```rust
 let resolver_json = r##"{
   "version": "2025.10",
   "sets": {
@@ -156,7 +156,7 @@ provide { bdtcg.ExprHook.Disabled } {
 
 ### Read typed values and compute color contrast
 
-```blood
+```rust
 let options = bdtcg.RuntimeOptions.default().with_extensions(bdtcg.ValueExtensions.all())
 let runtime = bdtcg.DtcgRuntime.from_json_with_options(
     "tokens.json",
@@ -176,7 +176,7 @@ provide { bdtcg.ExprHook.Disabled } {
 
 ### Evaluate computed tokens with `bdtcg_expressions`
 
-```blood
+```rust
 let expr_opts = bdtcg_expressions.ExpressionOptions.default()
 provide { bquickjs.QuickJs, boxc.TsCompiler.Oxc, bdtcg_expressions.NativeCallHook.None } {
     let .Ready(tokens) = bdtcg_expressions.resolve_with_expressions(runtime, [], expr_opts)? else {

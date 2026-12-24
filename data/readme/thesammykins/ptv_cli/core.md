@@ -160,9 +160,15 @@ ptv plan "Flinders Street" "Box Hill" --choice 2 --stops
 ```
 
 `plan` opens the best trip and gives one line to each other trip worth taking.
-`--choice 2` opens the second. When you're leaving within 3 hours and have an
-Open Data key, it follows live delays and drops trips that are cancelled or would
-miss a connection. When buses replace a train on the way, it says so first.
+`--choice 2` opens the second. The best trip gets there first with at least 2
+minutes to spare at every change. A sooner one with a tighter change is listed
+after it, with the time you'd have. The tight one opens first when it saves more
+than an hour, such as the last bus of the night.
+
+When you're leaving within 3 hours and have an Open Data key, `plan` follows live
+delays and drops trips that are cancelled or would miss a connection. When a trip
+is running late, it looks for one that now gets there sooner. When buses replace a
+train on the way, it says so first.
 
 It keeps walks between services under 15 minutes. A longer walk is offered only
 when nothing else works, or when a walk of up to 30 minutes saves more than 30.
@@ -188,6 +194,13 @@ departures from that stop and isn't in the coming ones.
 
 PTV publishes a new timetable about once a week, and each one covers a few
 months. `ptv gtfs update` downloads it and packs it into one file of about 27 MB.
+You only need to run it once.
+
+After that `ptv` keeps itself up to date. Once a day, the first command that uses
+the timetable asks PTV whether there's a newer one. If there is, `ptv` answers from
+the one you have and fetches the new one in the background, which is about 275 MB.
+If that fails, `ptv` says why and tries again a day later. `--no-update-check` stops
+a command from asking or fetching.
 
 ```sh
 ptv gtfs update
@@ -196,8 +209,7 @@ ptv gtfs check      # asks PTV whether there is a newer one
 ```
 
 A download that is damaged or incomplete is refused, and your current timetable
-stays. Once a day `plan` checks for a newer one and tells you. `--no-update-check`
-skips that. A date outside the timetable gets an error that says so.
+stays. A date outside the timetable gets an error that says so.
 
 `PTV_DATA_DIR` changes the folder, and `PTV_GTFS_STALE_DAYS` changes how many
 days pass before `ptv` calls the timetable old (7).
@@ -219,7 +231,7 @@ ptv next "Box Hill Station" --json | jq '.departures[] | {scheduled_departure, r
 the timetable, planner, place finder and API readers, which don't print anything
 and can be used by other programs. `cli/` holds the commands, one file each.
 
-You need Clang 16 or later and LLD.
+On Linux you need Clang 16 or later and LLD. On a Mac you need Xcode 16.4 or later.
 
 ```sh
 tools/install-blood.sh                 # the compiler version pinned in workspace.blood

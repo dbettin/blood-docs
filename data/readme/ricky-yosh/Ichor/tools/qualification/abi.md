@@ -3,7 +3,7 @@
 Ichor is a 2D and 3D game engine in development. People and agents build
 games in **Blood** using a local project service, a command line client
 and a native Rune editor. The service owns edits, history and permissions.
-It stores projects locally with Blood's bsqlite.
+It stores projects locally with [Blood's bsqlite](docs/decisions-made/native-storage-and-ui.md).
 
 ## Try the beta on Apple silicon
 
@@ -33,7 +33,9 @@ folder. [Open an editable project or install a game](docs/examples/editable-game
 
 ## Start from a terminal
 
-To try a smaller example, create the starter in a new directory.
+To try a smaller example, create the starter in a new directory. For
+[headless use](docs/getting-started.md#start-a-project), add `--headless`
+to `new` and `open` and skip the editor steps.
 
 ```sh
 build/ichor new "$HOME/Ichor Games/Lantern"
@@ -70,17 +72,19 @@ playing without the source tree, project recovery and the Debug CLI.
 
 ## Development
 
+Start with the [implementation queue](PROGRESS/queue.md). Find the exact
+contract ID in the [matrix](PROGRESS/matrix.md) and follow it to the owner's
+acceptance criteria. [Implementation references](PROGRESS/implementation.md)
+point to code, tests and gaps. The [work log](PROGRESS/work.md) records
+actual runs and their limits.
+
+For editor work, open the [UI mockups and interaction clips](docs/design/README.md)
+and follow the [UI acceptance guide](PROGRESS/evidence.md#ui-acceptance).
 The [creator guide](PROGRESS/creator-workflows.md) covers Point & Tell,
 playable previews before committing and composing music for games.
 
-The [implementation queue](PROGRESS/queue.md) and [local work ledger](PROGRESS/work.md)
-track implementation, reproducible checks and outstanding work across
-the [milestones](PROGRESS/milestones.md). See the decision on
-[Blood bsqlite for persistence and native Blood UI for the editor](docs/decisions-made/native-storage-and-ui.md).
-[Set up Blood and run its examples](docs/research/blood-setup.md)
-on Linux x86-64 or macOS on Apple Silicon. [Target qualification](docs/research/blood.md)
-and engine verification are still pending.
+[Build and test Ichor](docs/development.md) on Linux x86-64 or macOS on
+Apple silicon. [Target qualification](docs/research/blood.md) and engine
+verification are still pending.
 
-[Explore the engine design docs](docs/README.md)
-
-[Implementation progress and readiness tracking](PROGRESS/README.md)
+[Contributor guidance](AGENTS.md) · [Engine design](docs/README.md) · [Progress and evidence](PROGRESS/README.md)

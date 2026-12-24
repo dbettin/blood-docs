@@ -2,7 +2,10 @@
 
 An ORM for [Blood](https://github.com/anomalyco/blood), somewhere between Drizzle and Prisma: tables are structs, and so is everything you read from them and write to them. It runs on Blood's own `sql` package.
 
-Made with Blood 0.0.21, for SQLite so far.
+> [!WARNING]
+> **Don't rely on it in production yet.** Blood is pre-alpha, and its cryptography and TLS are unaudited.
+
+Made with Blood 0.0.21, for SQLite and [PostgreSQL](#postgresql).
 
 ## Adding it
 
@@ -10,14 +13,18 @@ In `package.blood`, and then `blood pkg lock`:
 
 ```blood
 deps: [
-    Dep { name: "normie", source: .Git { url: "https://github.com/fishyrene/normie", branch: "main" }, caps: [.Clock, .Env, .Fs, .Stdio] }
+    Dep { name: "normie", source: .Git { url: "https://github.com/fishyrene/normie", branch: "main" }, caps: [.Clock] }
     Dep { name: "sql", source: .Blood, caps: [.Clock] }
     Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }
 ]
 grants: [Grant { via: ["sql.sqlite", "bsqlite"], caps: [.Clock, .Fs, .Stdio] }]
 ```
 
-normie itself touches files and the terminal only in the command that writes [migrations](#migrations).
+There is also a command, `normie`, which writes [migrations](#migrations). Build it from a clone of this repository, into a folder of your `PATH`:
+
+```sh
+blood build normie.cli.main -o ~/.local/bin/normie
+```
 
 ## Tables
 
@@ -49,6 +56,7 @@ struct Post {
 | `unique: true` | No two rows share this value |
 | `unique_with: "guild_id"` | No two rows share this value and that of the other field. For more fields: `"guild_id, name"` |
 | `index: true` | Finding and sorting by it is fast. Keys, foreign keys and unique columns have that already |
+| `index_with: "guild_id"` | The same for finding by the other field and this one together. It takes several fields, too |
 | `given: true` | You always give this key yourself, such as an id from Discord. Otherwise the database picks a whole number when you leave it out |
 | `default: "CURRENT_TIMESTAMP"` | What the database puts in when you leave the column out, as SQL. A plain value goes on the field: `views: i64 = 0` |
 | `references: "users.id"` | A foreign key: the other table and its key |
@@ -63,19 +71,11 @@ An `Option` is a column that can be `NULL`. A type of your own works once it has
 
 normie writes the SQL that makes and changes your tables, you read it, and your program runs it.
 
-Start `main` with this line. It has all of your models, and a folder for the files, counted from where you run it:
-
-```blood
-if normie.migration_command([User.model(), Post.model()], "src/migrations") is .Some(status) { return status }
-```
-
-Now this writes `src/migrations/0001_start.blood`:
-
 ```sh
-blood run app.main -- migration
+normie migrate
 ```
 
-Next to it is `MIGRATIONS`, the list of all of them. Give it to `normie.migrate` where you open the database:
+Run it in your package. It finds the models by itself, and writes `src/migrations/0001_start.blood`. Next to that is `MIGRATIONS`, the list of all of them. Give it to `normie.migrate` where you open the database:
 
 ```blood
 let _ = normie.migrate(MIGRATIONS)?
@@ -83,7 +83,7 @@ let _ = normie.migrate(MIGRATIONS)?
 
 It runs what didn't run before, all of it or nothing, so call it each time the program starts.
 
-After a change in the models, run the command again. You can give the migration a name: `-- migration add slugs`. It asks what it can't know:
+After a change in the models, run the command again. You can name the migration, as in `normie migrate add slugs`. It asks what it can't know:
 
 ```
 posts.headline is new. Did it have another name before?
@@ -91,12 +91,78 @@ posts.headline is new. Did it have another name before?
   2  Yes, it was title
 ```
 
+| Command | What it does |
+|---|---|
+| `normie migrate [NAME]` | Writes the next migration |
+| `normie status` | Says what changed in the models since the last one, and writes nothing. It exits with 1 if anything did, so CI can notice a migration that somebody forgot |
+| `normie adopt DATABASE` | Starts from a database that something else made |
+| `normie generate` | Writes models for the tables that have none, as after `normie adopt` |
+
 - Read what it wrote. Where something gets deleted, a comment says so.
 - You can change the SQL until it ran somewhere that matters. A migration that changed after it ran fails with `MigrationMismatch`.
 - Keep the whole folder in Git, `schema.json` too: that is what the models are compared with. To take back the last migration, restore the folder and run the command again.
 - For a migration of your own, add a file like the others, and list it in `all.blood`.
 - Use `normie.migrate` and not `sql.migrate`. SQLite can't change most things about a column, so the table is made again and its rows are copied. With `sql.migrate`, rows of other tables that point at it would be deleted on the way.
-- normie can't take over tables that something else made yet.
+- The command asks `blood` what your models say. Mistakes inside your functions don't matter to it, but it stops at broken syntax and at names that mean nothing.
+
+### A database that is there already
+
+```sh
+normie adopt old.db    # or postgres://me@localhost/shop
+normie generate
+```
+
+`adopt` reads the tables, and changes nothing in that database. It writes a first migration that makes the same ones where they are missing, so your old database and a new one start out equal.
+
+`generate` writes a struct for each of them into `src/models.blood`, and says what the models can't. After that the file is yours: change names, types, or what can be empty, and `normie migrate` gets the tables there.
+
+There is nothing to generate from models. `Post.New` and `Post.c()` are there as soon as the struct is, because Blood makes them each time it compiles.
+
+Back the database up before your program runs this for the first time, as there is no way back. normie knows columns, keys, foreign keys and indexes. It lists what else it finds, such as triggers or a `CHECK`. On SQLite, a view stops a migration that makes its table again: put `DROP VIEW` at the start of that migration, and make the view again at the end.
+
+## PostgreSQL
+
+Everything on this page works there too. For PostgreSQL, `package.blood` needs these:
+
+```blood
+deps: [
+    Dep { name: "normie", source: .Git { url: "https://github.com/fishyrene/normie", branch: "main" }, caps: [.Clock] }
+    Dep { name: "sql", source: .Blood, caps: [.Clock] }
+    Dep { name: "sql.pg", source: .Blood, caps: [.Clock, .Fs, .Net, .Random] }
+]
+grants: [
+    Grant { via: ["sql.pg", "pg"], caps: [.Clock, .Fs, .Net, .Random] }
+    Grant { via: ["sql.pg", "tls"], caps: [.Fs] }
+    Grant { via: ["sql.pg", "pg", "tls.io"], caps: [.Fs, .Net] }
+]
+```
+
+There can be only one grant for each package at the end of a `via`. When you have one for `tls` or `tls.io` already, because of `http`, leave that one out here.
+
+`normie migrate` sees which of the two your package uses, and writes the SQL for it. In the program:
+
+```blood
+let pool = sql.pg.Pool.open_url("postgres://me@localhost/shop")?
+defer pool.close()
+provide { sql.pg.Pooled(pool) } {
+    let _ = normie.migrate(MIGRATIONS)?
+}
+```
+
+The connection is encrypted when the server can do that, and then its certificate has to be valid. `?sslmode=require` at the end of the address insists on it, and `?sslmode=disable` does without.
+
+Several programs can start at once: one of them runs the migrations, and the others wait for it. When a migration fails, `sql.pg.Pg.last_server_error()` says what PostgreSQL thinks of it.
+
+What is different from SQLite:
+
+- Numbers have sizes. An `i64` is a `BIGINT`, an `i32` an `INTEGER`, an `i16` a `SMALLINT`, and unsigned ones take the next bigger type. A sum that doesn't fit fails, and nothing is written.
+- For other types, use a `str` and say how it is `stored`: `"TIMESTAMPTZ"`, `"UUID"`, `"NUMERIC(10,2)"`, `"JSONB"`, `"TEXT[]"`, or an enum of your own. They arrive as text.
+- `like`, `contains` and `starts_with` care about upper and lower case. On SQLite they don't, for the letters A to Z.
+- Empty cells come last when you sort, and on SQLite first.
+- Rows that you create with a key of your own don't move the database's count. The next key it picks may be taken then, and `create` fails with `UniqueViolation`. Use `given` for keys that always come from you.
+- The names of tables and columns have 63 characters at most.
+
+`adopt` leaves some tables alone, and says which: those with a name that a struct can't have, those with a key of several columns that a foreign key points at, and those with partitions and no key of one column. Its migration makes them, but they get no models and normie never touches them. Views, triggers and functions aren't in the migration.
 
 ## Reading
 
@@ -241,7 +307,7 @@ sql.tx_write { mut tx => provide { sql.InTx(tx.id()) } {
 - A shape can't contain itself. For a tree, write a shape for each level.
 - Keys of more than one column aren't supported.
 - `Usage` means that a write makes no sense: nothing to `set`, a column set twice or from another table, or an empty filter.
-- SQLite turns a sum that doesn't fit in an `i64` into an `f64`. Where numbers may get that far, filter with `le`.
+- SQLite turns a sum that doesn't fit in an `i64` into an `f64`, and PostgreSQL fails. Where numbers may get that far, filter with `le`.
 
 ## Working on it
 
@@ -250,5 +316,10 @@ blood test
 blood check
 blood lint
 blood run blog.main
-blood run blog.main -- migration
+```
+
+The tests for PostgreSQL need a server, and do nothing without one. They work in schemas called `normie_...`, and drop those again:
+
+```sh
+NORMIE_POSTGRES=postgres://me@localhost/test blood test
 ```

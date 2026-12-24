@@ -35,7 +35,7 @@ These two steps write the site to `_site`. [Deploy](docs/deploy.md#github-pages)
 
 ```yaml
       - uses: actions/checkout@v7
-      - uses: rbobillot/hemadoc@v0.3.3
+      - uses: rbobillot/hemadoc@v0.5.0
 ```
 
 <!-- x-release-please-end -->
@@ -47,7 +47,7 @@ From the root of your repository. The site is in `_site`. For `check` or `conten
 <!-- x-release-please-start-version -->
 
 ```sh
-docker run --rm -v "$PWD:/repo" -u "$(id -u):$(id -g)" ghcr.io/rbobillot/hemadoc:0.3.3
+docker run --rm -v "$PWD:/repo" -u "$(id -u):$(id -g)" ghcr.io/rbobillot/hemadoc:0.5.0
 ```
 
 <!-- x-release-please-end -->
@@ -112,6 +112,7 @@ The build fails when the mapping no longer holds.
 | [Two presets, and your own theme in JavaScript, TypeScript or Blood](docs/themes.md) | Done |
 | [Check the docs against the code](docs/check.md), on their own or in CI | Done |
 | [Preview on your machine](docs/preview.md) that reloads while you edit | Done |
+| [Links by page name](docs/knowledge-base.md#links-by-page-name), `[[Set up]]`, for a wiki or an Obsidian vault you already have | Done |
 | [A skill](docs/agents.md) that teaches your agent to set up a site | Done |
 | [A graph of the docs, `llms.txt` and the Markdown of each page](docs/agents.md#files-an-agent-can-read), for agents | Done |
 | [Copy a page for your own agent](docs/agents.md#copy-a-page-for-your-agent) | Done |

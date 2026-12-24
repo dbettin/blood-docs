@@ -42,7 +42,7 @@ vendor's own program and never sees your login.
 
 ## Download
 
-[**Mac, Windows, Linux and Android**](https://github.com/nearbycoder/vampi/releases/latest). Open the
+[**Mac, Windows, Linux and Android**](https://github.com/nearbycoder/vampi/releases/latest). From 0.2.0 on, the app on a computer keeps itself up to date. Open the
 app and press **Use this computer**: Vampi runs in it, for as long as it is open. The Android app is a
 window on the Vampi of a computer. There is no iPhone app to download yet.
 Linux needs glibc 2.38 or newer, as in Ubuntu 24.04, and a Vulkan driver.

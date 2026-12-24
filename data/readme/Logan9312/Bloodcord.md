@@ -66,7 +66,9 @@ More examples, each a complete bot in one `main.blood`:
 - [`components`](examples/components/main.blood): buttons, a menu and a modal
 - [`context_menus`](examples/context_menus/main.blood): commands in the right-click menu of users and messages
 - [`embeds`](examples/embeds/main.blood): a reply with an embed and a file
-- [`events`](examples/events/main.blood): reacting to events and setting the bot's status
+- [`events`](examples/events/main.blood): reacting to events, setting the bot's status and stopping cleanly
+- [`replies`](examples/replies/main.blood): replying to a message
+- [`permissions`](examples/permissions/main.blood): checking what someone may do, using the cache
 
 Fields can also be an enum, which Discord shows as a list to pick from. Choices are named after their variants unless you describe them:
 
@@ -91,6 +93,12 @@ bloodcord.update_message(channel_id, message.id, bloodcord.MessageEdit { content
 
 In an edit, `.Set` changes a field, `.Clear` removes it, and fields you leave out stay as they are.
 
+`message.reply("Hi!")` answers a message, and Discord shows which one it answers. `message.respond` does the same with everything `create_message` can send:
+
+```rust
+let _ = message.respond(bloodcord.MessageCreate { embeds: [embed], allowed_mentions: .Some(bloodcord.AllowedMentions { replied_user: .Some(false) }) })?
+```
+
 IDs, permissions and dates have their own types, so passing a `UserId` where a `ChannelId` belongs won't compile:
 
 ```rust
@@ -110,6 +118,38 @@ fn events(mut on: bloodcord.Events) fails { bloodcord.ApiError } {
 
 Some intents have to be switched on in the Developer Portal first. Reading the text of every message also needs `intents: [.MessageContent]` in `Config`.
 
+## Stopping
+
+`bloodcord.run_until_stopped()` runs the bot until Ctrl+C or a `SIGTERM`. It then goes offline, lets handlers that already started finish, and returns, so a `defer` after it can close your database. A second Ctrl+C quits at once. On Linux, call it before starting tasks of your own with `fork`, or the first Ctrl+C quits at once too. Calling Discord first is fine.
+
+## Remembering servers
+
+Add `bloodcord.Cached` to keep servers, channels and roles in memory, so looking one up doesn't call Discord:
+
+```rust
+provide { bloodcord.Live(config) } {
+    provide { bloodcord.Cached, MyBot } {
+        bloodcord.run()?
+    }
+}
+```
+
+Handlers that need `bloodcord.Cache` can then look things up, or ask what a member may do in a channel:
+
+```rust
+let role = bloodcord.Cache.role(guild_id, role_id)
+let allowed = bloodcord.Cache.permissions(guild_id, channel_id, user_id, member)
+if allowed is .Some(permissions) && permissions.has(.PinMessages) { bloodcord.create_pin(channel_id, message_id)? }
+```
+
+The cache is up to date with an event before your handler gets it. It never calls Discord, so anything it doesn't know is `None`. Members, messages and threads aren't kept.
+
+## Sharding
+
+Discord makes bots in more than 2,500 servers split their servers over several connections, called shards. Bloodcord opens as many as Discord recommends, all in one process, so your code stays the same. Every shard shares the same rate limits, handlers and cache, and a status you set appears on all of them.
+
+`ready` runs once for each shard. To choose the number yourself, set `shards` in `Config`.
+
 ## Status
 
 Working:
@@ -121,12 +161,14 @@ Working:
 - Embeds, files, polls and Discord's newer message layouts
 - Setting the bot's status and sending the other gateway commands
 - Reconnecting by itself and resuming, so events sent during a short drop still arrive. The bot only stops for problems a retry can't fix, such as a wrong token or an intent you haven't enabled
+- Sharding, all in one process
 - Rate limits. Requests wait their turn instead of failing. If the wait would be longer than two minutes, the call fails with `RateLimited`, which says how long to wait. Change that with `longest_rate_limit_wait_ms` in `Config`
+- An optional cache of servers, channels and roles, which also works out a member's permissions
 - Handling events at the same time, so a slow handler doesn't hold up the others
 
 The API types are generated from Discord's published API, and a daily check reports when Discord changes it.
 
-Voice audio, caching and running one bot across several processes aren't planned for v0.1.
+Voice audio and running one bot across several processes aren't supported yet.
 
 ## Add it to a project
 
@@ -136,7 +178,7 @@ Copy the commit from the [latest release](https://github.com/Logan9312/Bloodcord
 Package {
     name: "mybot"
     entry: "mybot.main"
-    toolchain: "0.0.20"
+    toolchain: "0.0.22"
     deps: [
         Dep {
             name: "bloodcord"
@@ -178,7 +220,7 @@ Each example replaces every global command the application already has, so use a
 ```sh
 blood check
 blood test
-python3 tools/generate.py
+cd tools && blood run
 ```
 
 The last one rewrites `api/generated` from Discord's API.

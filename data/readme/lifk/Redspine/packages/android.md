@@ -98,14 +98,16 @@ Open <http://127.0.0.1:8080/admin/>. The first visit creates the owner account a
 **Web admin**
 
 - Modern near-black Blood Web library (inspired by Runefin, Grimmory and BookOrbit): ambient gradient surfaces, line icons, responsive sidebar/nav, home dashboard with Continue reading, cover-forward library grid with search, work detail hero/edition/copy/reading panels, polished Imports, Activity, Devices, sync-log and Options views.
-- Add books manually or via Open Library, Google Books, optional Hardcover, plus optional scraped Goodreads and Amazon providers, by title, author or ISBN. Candidate results preview title/subtitle, authors, description, cover, rating, publisher, publish date, language, pages, ISBN-10/13, series and genres; Use result fills the Add book form (core fields plus expandable publisher/date/pages/ISBN/series/genres/description fields) and creating the work stores publisher, date, language, pages, ISBNs, series and genres on its edition/work records. Ratings are shown on candidates (not persisted yet).
-- Options page to enable/configure IRC book requests in the browser (host, port, channel, search bot, nick, optional CA file and timeout), save optional Google Books API key and Hardcover API token, toggle the Goodreads and Amazon scraped providers, and inspect metadata-provider status. Settings and keys are stored in the database (never returned to the browser), with environment variables still supported as defaults/fallback.
+- Add books manually or via Open Library, Google Books, optional Hardcover, plus optional scraped Goodreads and Amazon providers, by title, author or ISBN. Candidate results preview title/subtitle, authors, description, cover, rating, publisher, publish date, language, pages, ISBN-10/13, series and genres; Use result fills the Add book form (core fields plus expandable publisher/date/pages/ISBN/series/genres/description fields) and creating the work stores publisher, date, language, pages, ISBNs, series and genres on its edition/work records. Provider ratings are persisted per work during metadata enrichment and exposed as rating filters/sort and score aggregates in catalog lists and detail.
+- Options page to enable/configure IRC book requests in the browser (host, port, channel, search bot, nick, optional CA file and timeout), save optional Google Books API key and Hardcover API token, toggle the Goodreads and Amazon scraped providers, and inspect metadata-provider status. Settings and keys are stored in the database (never returned to the browser), with environment variables still supported as defaults/fallback. The top **Server version** panel shows the running server version so you can see if it is behind.
 - Work detail **Import & update metadata** panel: search providers by optional title/author/ISBN (blank fields reuse the book's title and author), re-enrich, review per-field suggestions with confidence and source, accept claims, lock/unlock fields, and edit title/subtitle/authors/description directly.
+- **Personal libraries and shelves:** create/rename/delete personal libraries and curated shelves/collections, toggle work membership from work detail, and filter the catalog by library or shelf. Libraries/shelves stay private to the single owner (no sharing).
+- **Automatic classification and score filters:** catalog facets group books by author, series and genre (clickable filters); provider ratings from Goodreads/Amazon (and any provider score persisted on enrichment) feed minimum-rating filters (4.0+/4.5+) and rating sort. Combine text search, library/shelf, author, series, genre, rating and sort in the Web and Android catalogs. A quick **Files only** toggle hides catalog-only works that have no readable ebook asset.
 - Upload EPUB/PDF files through a chunked browser upload; background analysis extracts metadata, contents, text coordinates and embedded covers.
 - Staged Imports inbox with review/edit/approve/reject, duplicate detection, and an opt-in auto-approve toggle for complete EPUBs.
 - Rich work detail: editions, copies, assets, synced reading progress and annotations, metadata provenance claims with locks/accept/re-enrich, and interactive cover management.
 - Cover pipeline: provider fetch, embedded EPUB/PDF covers, allowlisted URL replace, local PNG/JPEG/WebP upload, authenticated content-addressed serving with ETag/304, and server-generated `thumb` (180×270 max) and `large` (720×1080 max) JPEG variants used by the Web cards and work detail.
-- Physical copy tracking: add physical copies and edit ownership, condition, location, notes and borrower (`lent_to`), with automatic borrower clearing when returned.
+- Physical copy tracking: add physical copies and edit ownership, condition, location, notes and borrower (`lent_to`), with automatic borrower clearing when returned. Works without an ebook asset can be marked **read** or **unread** from work detail; manual physical reads count toward the dashboard Finished and Unread totals.
 - Jobs screen for durable background jobs (metadata enrichment, cover fetch retries, ingest analysis, IRC acquisition) with run/cancel/retry controls.
 - IRC acquisition: request a book from the Imports screen; the background worker connects over verified TLS, runs the search, shows matching EPUB/PDF/CBZ results in a picker, downloads your selected result via DCC with sender/address/size policy, extracts it safely and stages it in Imports for review. Enable and configure it from the Options page (off by default).
 - Devices screen to create pairing codes, revoke paired Android readers, and inspect/compact the reading sync log (archived ops + snapshot baseline; older cursors resync from a fresh snapshot).
@@ -114,8 +116,9 @@ Open <http://127.0.0.1:8080/admin/>. The first visit creates the owner account a
 
 - Pair with the server using a single-use code; stores the token encrypted in Android Keystore.
 - Connects over HTTPS with platform certificate/hostname verification (optional explicit CA file for private CAs).
-- Renders the real catalog, downloads and reads reflowable EPUB 2/3 books offline: pagination, table of contents (nav/NCX/headings), in-book search, page bookmarks, highlights and notes.
-- Reads PDFs with on-device PDFium rasterization and a Vulkan image pass, plus outline contents, in-book text search, and zoom/pan controls (100–400%).
+- **Warm charcoal/burgundy UI** (matching the Web app, no blue chrome) and text wrapping that adapts to the measured phone width with ellipsis for clipped titles. **Library / Reading / Settings** bottom navigation: cover-forward 3-column library with real covers, search, filter sheet and Sort chips (Recent/Title/Author), plus a **Reading** tab with counts and a Continue reading hero/progress and a **Settings** tab showing the server version (so you can see if your server is behind), app version, device, sync status and reading preferences.
+- Downloads and reads reflowable EPUB 2/3 books offline with cover and inline illustrations, **immersive text-only reading by default** with **infinite vertical scrolling**, table of contents (nav/NCX/headings), in-book search, page bookmarks, highlights and notes. **Tap the text to open options** (Library, title, Marks, Aa, progress, Contents/Search/Highlight/Bookmark/Refresh) and tap again to hide them; the **Aa Display** panel adjusts font size, line spacing, margins, paragraph spacing, Dark/Sepia/Light theme and Scroll/Pages mode, persisted in app config.
+- Reads PDFs with on-device PDFium rasterization and a Vulkan image pass, plus outline contents, in-book text search, and zoom/pan controls (100–400%); PDF pages open page-first and tap to reveal controls.
 - Syncs reading truth: only content visible for a dwell window counts as read; resume positions are per-device; offline changes queue in a persistent outbox and sync when online.
 
 **Backup helper**
@@ -198,12 +201,27 @@ python3 scripts/calibre_import.py \
 
 ---
 
+## Import from Grimmory (BookLore)
+
+`scripts/grimmory_import.py` migrates a Grimmory / BookLore instance through its public HTTP API into Redspine's public API (read-only on the source; Python 3 standard library only):
+
+```bash
+python3 scripts/grimmory_import.py \
+  --grimmory-url https://booklore.home.luis.quest \
+  --grimmory-username lifk --grimmory-password 'your-grimmory-password' \
+  --base-url http://127.0.0.1:8080 --username owner --password 'your-redspine-password'
+```
+
+- Reads books, metadata, libraries, physical/read status, covers and primary EPUB/PDF files without writing to Grimmory.
+- Creates rich works (title, subtitle, authors, publisher, date, language, pages, validated ISBN-10/13, series/position, genres), physical copies, finished statuses, personal libraries mapped from Grimmory libraries, covers and imported EPUB/PDF assets.
+- Idempotent via a journal (`--journal`, default `~/.local/state/redspine/grimmory-import.json`); `--dry-run`, `--limit`, `--book-id`, `--skip-covers`, `--skip-files`, `--books-json` and `--force` are available.
+
 ## Current limits
 
 - **Personal prototype:** single-owner first, no production hardening or multi-user permissions yet. Do not expose it directly to the internet.
 - **PDF reader:** fixed-page reading with outline contents, in-book text search and button/preset zoom-pan (100–400%); PDF rotation, pinch/drag gestures and PDF highlights/notes are not implemented yet.
 - **EPUB reader:** reflowable works; fixed-layout EPUB and comic archives (CBZ/CBR) are not supported.
-- **Metadata providers:** Open Library, Google Books (optional API key), Hardcover (optional API token), and optional scraped Goodreads + Amazon providers (toggleable in Options, enabled by default with graceful fallback when blocked or layouts change), with automatic fallback between providers, expanded candidate fields (description, publisher, publish date, language, pages, ISBN-10/13, series, genres, rating) and offline test fixtures. Current gaps: edition fields are filled at Add book time and provider enrichment covers work-level fields + cover (edition-level re-enrichment is not exposed in the review UI yet); ratings are displayed on candidates but not persisted; paid ISBNdb, audiobook/comic specialists and custom external provider HTTP plugins are not implemented.
+- **Metadata providers:** Open Library, Google Books (optional API key), Hardcover (optional API token), and optional scraped Goodreads + Amazon providers (toggleable in Options, enabled by default with graceful fallback when blocked or layouts change), with automatic fallback between providers, expanded candidate fields (description, publisher, publish date, language, pages, ISBN-10/13, series, genres, rating) and offline test fixtures. Current gaps: edition fields are filled at Add book time and provider enrichment covers work-level fields + cover (edition-level re-enrichment is not exposed in the review UI yet); provider ratings are persisted but not merged into one cross-provider average; paid ISBNdb, audiobook/comic specialists and custom external provider HTTP plugins are not implemented.
 - **Acquisition:** IRC search/DCC acquisition is implemented and stages results in Imports for manual review; searches now return a multi-result picker for EPUB/PDF/CBZ matches before downloading the chosen item, and Options saves the server settings in the database (off by default). It still has no IRC SASL/auth options and is tested against a local mock TLS server rather than public IRC networks.
 - **Covers:** server generates thumbnail and large JPEG variants on demand; no client-side crop, additional sizes, or WebP/AVIF output yet.
 - **Android:** emulator-verified; no physical-device test suite yet, and soft-keyboard/IME polish is open.

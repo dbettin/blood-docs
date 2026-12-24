@@ -2,9 +2,30 @@
 
 A small terminal code editor for [Blood](https://github.com/anomalyco/blood), written in Blood. Its main purpose is a reusable code editor widget for Blood's `tui` package.
 
-**Status:** early, version 0.1. It works, but the widget's API may still change.
+**Status:** early, version 0.2. It works, but the widget's API may still change.
 
-You need Blood 0.0.20, Clang 16 or newer, and [just](https://just.systems).
+## Install
+
+[Releases](https://github.com/aoprisan/stafr/releases) have the program for Linux (Intel and ARM, glibc 2.34 or newer) and macOS 15 or newer (Apple chips). Set `platform` to `linux-x86_64`, `linux-arm64` or `macos-arm64`:
+
+```sh
+platform=linux-x86_64
+curl -fsSL "https://github.com/aoprisan/stafr/releases/download/v0.2.0/stafr-0.2.0-$platform.tar.gz" | tar -xz
+mkdir -p ~/.local/bin
+cp "stafr-0.2.0-$platform/stafr" ~/.local/bin/
+```
+
+Then run `stafr` in a project, or `stafr FILE`. It needs nothing else, except `blood` for the errors after saving.
+
+If your shell can't find `stafr`, add this line to its startup file (`~/.zshrc` on macOS, `~/.bashrc` on most Linux systems) and open a new terminal:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+## Build it yourself
+
+You need Blood 0.0.22, Clang 16 or newer, and [just](https://just.systems).
 
 ```sh
 just setup     # download the packages, once
@@ -89,11 +110,11 @@ What you can call on an `Editor`:
 - **Colours for a language:** implement `Highlighter`, as the example does. `line` gets one line and returns the state for the next one. [editor/colours.blood](editor/colours.blood) wraps Blood's own `syntax` package this way. For no colours, pass `stafr.Plain {}`.
 - **Theme:** the widget follows the terminal's light or dark ground. To choose, pass a `Palette` as the last argument of `stafr.editor`.
 
-To add it to your project, for Blood 0.0.20, put this in `package.blood` and run `blood pkg lock`:
+To add it to your project, for Blood 0.0.22, put this in `package.blood` and run `blood pkg lock`:
 
 ```
     deps: [
-        Dep { name: "stafr", source: .Git { url: "https://github.com/aoprisan/stafr.git", branch: "main", path: "stafr" }, caps: [.Env], allow_ffi: true },
+        Dep { name: "stafr", source: .Git { url: "https://github.com/aoprisan/stafr.git", tag: "v0.2.0", path: "stafr" }, caps: [.Env], allow_ffi: true },
         Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true },
         Dep { name: "terminal", source: .Blood, caps: [.Env], allow_ffi: true },
     ]
@@ -107,7 +128,8 @@ To add it to your project, for Blood 0.0.20, put this in `package.blood` and run
 | Ctrl-S | Save, then run `blood check` in the background. If the file changed on disk, asks whether to overwrite it or load it. |
 | Ctrl-L | Load the file from disk again. Undo brings your text back. |
 | Ctrl-Q | Quit. Asks first if there are unsaved changes. |
-| Ctrl-O | Open another file. Tab finishes the name. |
+| Ctrl-O | Open another file, or a folder. Tab finishes the name. |
+| Ctrl-T | Find a file in the project by typing parts of its name |
 | F8 or Ctrl-N | Next error. If this file has none, goes to the first one in another file. |
 | Shift-F8 or Ctrl-P | Previous error |
 | Shift with an arrow, Home, End or Page key | Select |
@@ -131,6 +153,14 @@ To add it to your project, for Blood 0.0.20, put this in `package.blood` and run
 
 Copying uses the terminal's clipboard (OSC 52), which also works over SSH. Not every terminal allows it, and tmux needs `set -g allow-passthrough on`. Ctrl-V pastes what you last copied in `stafr`. For text from other programs, use your terminal's own paste key.
 
+## Projects
+
+`stafr FOLDER` lists the files in a folder, and `stafr` alone those in the current one. Type parts of a name, such as `edapp` for `editor/app.blood`, and press Enter to open the first match. Ctrl-O opens any other path. Ctrl-T brings the list back.
+
+If you started with a file instead, Ctrl-T lists the Blood workspace or package around it, or else its Git repository, or else its folder.
+
+The list leaves out hidden files and those that Git ignores, and stops at 20,000 files. One file is open at a time.
+
 ## Errors
 
 After a save, lines with errors get a red `!` in the gutter, and the word or string at the error is red and underlined. The message for the current line shows above the status bar. The check covers the whole workspace, so the status bar also counts errors in other files. `blood` must be on your `PATH`.
@@ -142,3 +172,7 @@ After a save, lines with errors get a red `!` in the gutter, and the word or str
 - `example/`: the example above
 - [docs/DESIGN.md](docs/DESIGN.md): decisions and measurements
 - [docs/UPSTREAM.md](docs/UPSTREAM.md): problems found in Blood and `tui`
+
+## License
+
+[MIT](LICENSE). The program contains parts of Blood, whose notices are in [licenses/blood](licenses/blood).

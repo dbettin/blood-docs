@@ -15,10 +15,20 @@
   <a href="docs/architecture.md">Architecture</a>
 </p>
 
+**v0.2.0** supports 31 operations across five services. The checkout adds
+[two STS role operations](docs/services/sts.md#temporary-credentials-checkout). Use the same
+typed calls with libcurl, pure Blood or a scripted mock. Install only the
+service clients and backend your application needs.
+
+**Upgrading from v0.1.0?** The split clients have been combined and several
+fields have changed. Follow the [migration guide](docs/client-api.md#migrating-from-the-split-clients)
+and pin all SDK packages to the same tag.
+
 ## Quickstart
 
-From the SDK checkout, list Lambda functions using a scripted response. The demo
-needs no AWS credentials and makes no AWS calls.
+Use [Blood 0.0.21](docs/verification.md). From the SDK checkout,
+list Lambda functions using a scripted response. The demo needs no AWS
+credentials and makes no AWS calls.
 
 ```sh
 blood pkg fetch
@@ -51,6 +61,8 @@ Provide one `aws.Transport` layer at the application root. Backends never switch
 
 > [!WARNING]
 > Native TLS and cryptography are pre-alpha and unaudited. Keep `aws.native` out of production.
+> [S3 presigning](docs/presigning.md) also uses the experimental native signer,
+> even when curl handles HTTPS.
 
 <details>
 <summary><strong>Install Lambda and curl in your project</strong></summary>
@@ -59,7 +71,7 @@ Install libcurl development headers with AWS SigV4 support on the build machine.
 Run these commands beside your application's `package.blood`.
 
 ```sh
-sdk=github:hsyntax/blood-aws@v0.1.0
+sdk=github:hsyntax/blood-aws@v0.2.0
 blood pkg add "$sdk" --name aws --path aws/core
 blood pkg add "$sdk" --path aws/lambda
 blood pkg add "$sdk" --name aws.runtime --path aws/runtime --caps Env,Clock,Random,Scheduler
@@ -73,20 +85,59 @@ blood pkg lock
 
 ## Services
 
-The SDK supports **19 operations** across four services.
+Each service has one `Client` and one `Live()` layer. See the
+[client API and migration guide](docs/client-api.md) for breaking changes,
+typed errors, pagination and replay policies.
 
 | API reference | Operations | Highlights |
 | --- | ---: | --- |
-| [DynamoDB](docs/services/dynamodb.md) | 9 | Items, queries, scans, batches and transactions |
-| [S3](docs/services/s3.md) | 5 | Objects, byte ranges, listings and bulk deletes |
+| [DynamoDB](docs/services/dynamodb.md) | 10 | Items, queries, scans, batch reads and writes, transactions |
+| [S3](docs/services/s3.md) | 15 | Objects, versions, metadata, copies, multipart transfers and bulk deletes |
 | [EC2](docs/services/ec2.md) | 3 | Describe, launch and terminate instances |
 | [Lambda](docs/services/lambda.md) | 2 | Invoke and list functions |
+| [STS](docs/services/sts.md) | 3 | GetCallerIdentity, AssumeRole and AssumeRoleWithWebIdentity |
+
+The [Blood Smithy generator](docs/codegen.md) produces all 33 checkout operation
+bindings across the five services. Generated Blood sources
+ship with the SDK, so applications can build without running the generator.
+
+## Working with AWS
+
+- **Credentials.** Both live backends check environment credentials (including
+  temporary session tokens and Lambda execution roles), ECS task roles and
+  EC2 instance profiles via IMDSv2, in that order. The optional
+  [`aws.roles` package](docs/credentials.md#refreshing-sts-roles) adds explicit
+  AssumeRole and web identity layers with shared, on-demand refresh.
+- **Requests.** Both live backends pool connections and support regional
+  endpoints, endpoint overrides and deadlines. Every operation exposes a
+  [typed error classifier and replay policy](docs/client-api.md#errors-and-retries).
+  The [retry policy](docs/configuration.md#timeouts-and-retries) limits eligible
+  requests to three attempts by default.
+- **Response metadata (checkout).** Use [`aws.Capture` or a diagnostic hook](docs/client-api.md#response-metadata)
+  to read HTTP status, AWS request IDs, S3 extended IDs and server time
+  on successful calls and service errors across all five clients.
+- **Pagination.** All eight paginated operations offer
+  [`input.next_page(page)?`](docs/client-api.md#pagination). The helper keeps
+  filters and page size, rejects an immediately repeated cursor and returns
+  `.None` at the end.
+- **S3 transfers.** [Upload and download helpers](docs/services/s3.md#streaming-transfers)
+  process one span at a time using multipart uploads and version- or ETag-checked
+  range reads. Transfers are sequential. Use the client directly for resumable uploads.
+- **DynamoDB.** [Batch helpers](docs/services/dynamodb.md#pages-and-batches) retry
+  only unprocessed entries. [Transactional writes](docs/services/dynamodb.md#transactional-writes)
+  reuse the same request token on retries and report cancellation reasons in input order.
 
 ## Verification
 
-**109 tests** · **8 exhaustive models** · **39 AWS SDK for Go fixtures**
+Run `make test` for the offline SDK suite or `make models` for bounded
+verification. Use [`make properties`](docs/verification.md#property-tests)
+to sweep deterministic seeds across the SDK and Smithy generator.
 
-Run `blood test` for the offline suite or `make models` for the finite-state checks.
+Run `make check-generated` to check reproducibility and run the generator suite.
+Use `make parity` to compare generated requests and responses with the
+original wire contract and AWS SDK for Go fixtures.
+Run `make install-test` to exercise fresh consumers of the checkout or
+`make install-release-test` to check the published Git tag.
 
 [Verification and live tests](docs/verification.md) · [Benchmark chart and methodology](docs/benchmarks.md)
 

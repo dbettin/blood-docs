@@ -8,7 +8,6 @@ QUIC v1 (RFC 9000, 9001, 9002) in pure [Blood](https://github.com/anomalyco/bloo
 |---|---|---|
 | `bquic` | `pkg/bquic` | The engine. No sockets, clock or randomness |
 | `bquic.io` | `pkg/bquic/io` | A client and a server, over UDP |
-| `bquic.io.tune` | `pkg/bquic/io/tune` | Makes their sockets faster |
 
 [interop/](interop/README.md) tries both against quinn, ngtcp2 and aioquic.
 
@@ -17,18 +16,24 @@ QUIC v1 (RFC 9000, 9001, 9002) in pure [Blood](https://github.com/anomalyco/bloo
 ### A client
 
 ```blood
-let c = bquic.io.connect("example.com:443", .{ alpn: ["echo"] })?
-defer c.close()
-let reply = c.request("hello", 65536)?
+namespace app
+
+pub fn main()
+    needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, std.sys.Stdio }
+    fails { bquic.io.Error, std.sys.IoError } {
+    let c = provide { bquic.io.Native } { bquic.io.connect("example.com:443", .{ alpn: ["echo"] })? }
+    defer c.close()
+    std.sys.Stdio.write_out(c.request("hello", 65536)?)?
+}
 ```
 
-This opens a connection, checks the server's certificate against the system's roots, sends `hello` on a new stream and reads the reply, up to 64 KiB. [examples/client](examples/client/main.blood) is a whole program. The top of [client.blood](pkg/bquic/io/client.blood) shows how to use streams and events.
+This opens a connection, checks the server's certificate against the system's roots, sends `hello` on a new stream and reads the reply, up to 64 KiB. [examples/client](examples/client/main.blood) also says what went wrong if it fails. The top of [client.blood](pkg/bquic/io/client.blood) shows how to use streams and events.
 
 ### A server
 
 ```blood
 let identity = tls.ServerIdentity.from_pem(chain, key, [])?
-let server = bquic.io.listen(address, .{ identities: [move identity], alpn: ["echo"], limits: .{ uni_streams: 0 } })?
+let server = provide { bquic.io.Native } { bquic.io.listen(address, .{ identities: [move identity], alpn: ["echo"], limits: .{ uni_streams: 0 } })? }
 defer server.close()
 while server.next()? is .Some(e) {
     match e {
@@ -40,34 +45,30 @@ while server.next()? is .Some(e) {
 
 This serves any number of clients from one task. `chain` and `key` are the contents of PEM files, `address` is a `std.sys.SocketAddr`, and `echo` is a dozen lines of yours that read and write. It has no answer for a stream that only the client can write to, so the server allows none: [examples/server](examples/server/main.blood) has them. The top of [server.blood](pkg/bquic/io/server.blood) says what to know about events, and `bquic.ServerConfig` what can be set, such as how many clients there may be.
 
-### Speed
+### On the open internet
 
-`bquic.io.tune` gets more out of the socket: larger buffers, no splitting of datagrams by IP and, on Linux, many datagrams in one system call. There a download over loopback is twice as fast with it. It is one call, right after `listen` or `connect`:
+While half of the places for handshakes are taken, new clients are sent a Retry, and only those that come back with its token get one of the others. So a flood of packets with forged addresses doesn't keep real clients out. `ServerConfig.retry` can make that the rule or turn it off, and `Server.wants_retry` and `Server.retry_count` show whether it is in use.
 
-```blood
-provide { std.os.Libc } { bquic.io.tune.server(mut server) }   // or .client(mut c)
-```
+One machine can't take every place either. An address, which is an IPv4 address or an IPv6 /64, has at most 64 of the 1000 handshakes: `ServerConfig.max_handshakes_per_address`. Most of those are only for clients that have shown that they are where they say, so nobody is shut out because someone forges their address. If you lower the totals, lower this too. Handshakes that are complete no longer count there, so on a public server also set `max_connections_per_address`. It is off by default, because behind a proxy or load balancer all clients can have the same address. In that case raise the first limit too. `Server.turned_away_count` says how often a client was turned away for either.
 
-It never fails, and returns what the system granted. It has no C code, but Blood wants to be asked for access to the C library. So it is a package of its own, and your `package.blood` needs two more things:
+What is left needs something in front, such as a firewall:
 
-```blood
-ffi: Ffi {}
-deps: [
-    // next to bquic.io, with the same commit
-    Dep {
-        name: "bquic.io.tune"
-        source: .Git { url: "https://github.com/deepso7/bquic", rev: "<commit>", path: "pkg/bquic/io/tune" }
-        caps: [.Clock, .Fs, .Net, .Random]
-        allow_ffi: true
-    }
-]
-```
+- **Many addresses.** With the defaults 9 of them, and forged ones, can take every place for a handshake. A botnet has more than that, and so does anyone with an IPv6 /48, which is 65,536 times a /64.
+- **Plain volume.** More packets than the link, the socket or the CPU takes keep real clients out, whatever the server does with them.
 
-Only `main` can `provide { std.os.Libc }`. A function that it calls has `needs { std.os.Libc }` instead. For larger buffers than Linux allows, raise `net.core.rmem_max` and `net.core.wmem_max`.
+[PLAN.md](PLAN.md#limits-for-each-address) has the details.
+
+### The socket
+
+`listen` and `connect` get the most out of the socket: large buffers, no splitting of datagrams by IP and, on Linux, many datagrams in one system call. There a download over loopback is twice as fast with that. What the system refuses is done without, and `tuning`, on both a client and a server, says what it granted. For larger buffers than Linux allows, raise `net.core.rmem_max` and `net.core.wmem_max`.
+
+`std` can't set those options. So `bquic.io` calls two functions of the C library, `setsockopt` and `getsockopt`, and Blood wants `main` to agree to that with `provide { bquic.io.Native }`. Only `listen`, `connect` and `connect_addr` need it. A function that calls them for `main` has `needs { bquic.io.Native }`. There is no C code.
+
+In tests it is the same, also on a simulated network such as `std.sim.NetEnv`: the system is never asked about sockets that aren't its own.
 
 ### Datagram size
 
-Datagrams start at 1200 bytes and grow to 1452 if the path carries that. `max_datagram`, in both configs, changes the limit. Set it to 1200 if this machine reaches its peers through a VPN or another link that takes less than 1500 bytes: IP may split larger datagrams, which works but is slower. With `bquic.io.tune` it doesn't, and there is no need for that. Raise it, up to 8952, only on loopback or where every link carries jumbo frames. [PLAN.md](PLAN.md#datagram-size) says how the search works.
+Datagrams start at 1200 bytes and grow to 1452 if the path carries that. `max_datagram`, in both configs, changes the limit. Raise it, up to 8952, only on loopback or where every link carries jumbo frames. If the system doesn't promise to keep datagrams whole, they stay at 1200. [PLAN.md](PLAN.md#datagram-size) says how the search works.
 
 ### In your package
 
@@ -79,6 +80,7 @@ deps: [
         name: "bquic.io"
         source: .Git { url: "https://github.com/deepso7/bquic", rev: "<commit>", path: "pkg/bquic/io" }
         caps: [.Clock, .Fs, .Net, .Random]
+        allow_ffi: true
     }
 ]
 grants: [
@@ -87,7 +89,7 @@ grants: [
 ]
 ```
 
-Then run `blood pkg lock`. `.Net` is for sockets and DNS, `.Clock` for timers and to judge certificates by, `.Random` for keys, and `.Fs` only for the system's root certificates. To name `tls.TrustStore`, for `Config.roots`, or `tls.ServerIdentity`, add `Dep { name: "tls", source: .Blood, caps: [.Fs] }` and leave out the grant for it. Workspaces keep `grants` in `workspace.blood`.
+Then run `blood pkg lock`. `.Net` is for sockets and DNS, `.Clock` for timers and to judge certificates by, `.Random` for keys, and `.Fs` only for the system's root certificates. `allow_ffi` is for the two C functions behind `bquic.io.Native`. To name `tls.TrustStore`, for `Config.roots`, or `tls.ServerIdentity`, add `Dep { name: "tls", source: .Blood, caps: [.Fs] }` and leave out the grant for it. Workspaces keep `grants` in `workspace.blood`.
 
 ## Status
 

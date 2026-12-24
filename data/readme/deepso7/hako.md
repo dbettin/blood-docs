@@ -100,11 +100,14 @@ On the box, use the same `HAKO_HOME` for `inbox` and `back`. The folder must be 
 ## What to expect
 
 - **Retries are safe.** An item can be sent many times and is stored once. If contact is lost mid-transfer, run `hako sync` again.
+- **An item is for a device, not a name.** If you enrol another device under the same name, it never gets what you saved for the first one. Those items are "not enrolled" and `hako sync` exits `3`, until you enrol the first device again, under any name. If a different device answers and you have not enrolled it, nothing is sent and the exit code is `1`.
 - **Uncertainty is shown.** If a transfer fails after a file was offered, its state is "may have arrived" until the next sync settles it.
+- **One damaged item does not stop the others.** `hako` and `hako sync` name it and exit `1`. `hako peer add` still stops if the damaged item is for the device being enrolled.
+- **The desk is not told about a reply the box cannot read.** If the box's record or receipt for a reply is damaged, the box leaves that reply out and `hako sync` can still exit `0`. Run `hako` on the box to see it.
 - **Received files are inert.** They are never opened or run, and are saved without execute permission.
 - **One regular file per item, up to 100 MiB.** No folders yet.
 - **Nothing happens in the background.** Items move only when you run `send` or `sync`.
-- **Undelivered items expire after 7 days.** Your copy is kept.
+- **Undelivered items expire after 7 days.** Your copy is kept. `hako sync` says so once, after everything else it prints, and exits `1` that time. For a device that is not enrolled, it says so once the device is back. If Hako cannot save that it told you, `hako sync` still delivers and collects first, then prints the storage error and exits `1`. A later sync tells you.
 - **Nothing is cleaned up yet.** Each side keeps its own copy of every item, so disk use only grows.
 - **Slow links need patience.** Over SSH, Hako waits up to 5 minutes for the box to confirm a file after sending its last byte.
 - **Both machines must be awake together** at some point. An unreachable box means "waiting".
@@ -125,12 +128,70 @@ The longer timeout matters on macOS, where flushing to disk is slower and Blood'
 
 Build before testing: some tests run `build/hako`, or the program named by `$HAKO_BIN`. They also use `cat`, `pkill`, `sh`, `sleep` and `tail`, and need about 1 GB in `$TMPDIR`. A simulated disk covers write errors, a full disk and power cuts. The tests check the `ssh` command and run its remote half in a local shell, but they do not connect over SSH.
 
-| File in `src/` | Holds |
+The rules, the folder and the conversation are a library, `hako`, in `core/`. The command is a separate package, `hako.cli`, at the root. It adds the arguments, the text and the exit codes. The library never prints: it tells typed events, and `Stdio` is not among its permissions.
+
+| File in `core/src/` | Holds |
 |---|---|
 | `item.blood` | The item record and its checks |
 | `store.blood` | The folder layout, saving, and item state |
 | `wire.blood` | The messages between the two sides |
-| `box.blood` | The side that answers, run as `hako stdio` |
-| `link.blood` | How the other side is started: directly, or through `ssh` |
-| `desk.blood` | The side that connects, sends and collects |
-| `main.blood` | Commands and output |
+| `connection.blood` | What the answering side reads from and writes to |
+| `transport.blood` | What the connecting side opens, reads from and writes to, and the version that starts a program |
+| `box.blood` | The side that answers |
+| `link.blood` | The command that starts the other side: directly, or through `ssh` |
+| `desk.blood` | The side that connects, enrols, sends and collects |
+| `report.blood` | The events the desk tells while it works |
+| `outcome.blood` | What a call returns about each peer, item and reply |
+
+| File in `src/` | Holds |
+|---|---|
+| `stdio.blood` | The box's connection over standard input and output, for `hako stdio` |
+| `print.blood` | The line printed for each event |
+| `finish.blood` | News of expired items, told once, and the exit code |
+| `main.blood` | Commands and their output |
+
+Tests that run the built program are in `src/`; the library's own are in `core/src/`.
+
+Blood checks a package's permissions fully only when another project fetches it. `outside/` is such a project, so the commands above leave it out. It sends a file, collects a reply and replaces a device through the library alone, and prints nothing. It also does the first two over a connection of its own, without starting a process. To run it on the current commit, from this folder after a build:
+
+```sh
+hako=$PWD
+git tag outside-check
+cp -R outside /tmp/hako-outside && cd /tmp/hako-outside
+blood pkg add "file://$hako" --tag outside-check --path core --name hako --caps Clock,Fs,Process,Random
+blood check
+blood build outside.main -o build/outside
+HAKO_BIN=$hako/build/hako blood test
+git -C "$hako" tag -d outside-check
+```
+
+The library has no release yet, and its names can still change. These are the calls a program starts with:
+
+| Call | What it does |
+|---|---|
+| `init_home`, `open_home` | Sets up a Hako folder, or reads whose it is |
+| `probe` | Contacts a device and says who answered. Saves nothing, but tells the device this one's ID and name |
+| `enrol` | Remembers a probed device. Call it only after the user has agreed to the ID |
+| `save` | Saves a copy of a file for an enrolled device. Sends nothing |
+| `save_reply` | Saves a reply to a received item, for the other side to collect |
+| `deliver` | Delivers one saved item to its device, and does nothing else |
+| `sync_all` | Delivers what is unsettled and collects replies |
+| `probe_over`, `deliver_over`, `sync_all_over` | The same three over a connection of your own |
+| `serve` | Answers a desk over a connection of your own |
+| `list_entries`, `item_state` | Reads the items and their last known state |
+
+`probe`, `deliver` and `sync_all` need the path of a `hako` program, and tell events to a `Report`; `Report.Silent` ignores them.
+
+To reach a device without starting a program, provide a `Transport` and use the `_over` calls. They need no `Process`. The device's side provides a `Connection` and calls `serve`. Enrol the device with `Place.Other`, which records your own name for the transport and an address that only it reads. The protocol, the folder and the time limits stay the same. Three things are yours to get right:
+
+- **Prove who is on the other end, in both directions.** `serve` trusts the ID a desk gives, and the desk can only compare the box's ID with the enrolled one. Over SSH, the SSH login and host key prove the rest. Hako adds no encryption or sign-in to a connection of yours.
+- **Give up in time.** `open` limits its own wait, and reading and writing are told how long to wait. `Connection` is not told, so end it when the desk is gone.
+- **Sync such devices yourself.** The `hako` command and `sync_all` pass over them as records they cannot use, and `hako sync` exits `1`. In the same way, your transport's `check` decides which records it takes.
+
+`outside/src/memory.blood` is a small example, with both sides in one program.
+
+`deliver` and `sync_all` return a `SyncReport`: one outcome for each peer, item and reply that the call handled. A call that does not fail may still have delivered nothing, so read `sent`. For example, an item whose device is no longer enrolled is listed as `Waiting` or `Unknown`, with `NotEnrolled` as the reason. A report says what that call learned and `item_state` says what is known now, so the two can differ.
+
+Every report lists the expired items it met, again each time, so your program keeps its own record of what its user has seen. The command keeps its record in `notices/` in the Hako folder. The library never reads or writes that, so your program cannot use up the command's notices.
+
+A refusal is a `Problem` with a `text` to show and a `code` to act on. Trouble with a file or the disk is a `std.sys.IoError`. `outside/src/main.blood` shows most of this in use.

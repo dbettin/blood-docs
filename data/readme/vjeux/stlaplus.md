@@ -6,7 +6,7 @@ The reference is tlaplus commit [`7c00e6c4f`](https://github.com/tlaplus/tlaplus
 
 ## Use
 
-You need Linux on x86-64, Clang, LLD and Blood 0.0.19.
+You need Linux on x86-64 with the GNU C library, Clang, LLD and Blood 0.0.22. The program reserves 64 GB of addresses, not memory, so `ulimit -v` must not be lower.
 
 ```
 blood build --lto=thin -o stla
@@ -38,7 +38,7 @@ Try it: <https://vjeux.github.io/stlaplus/>
 - `jdk/` and `ext/` replace the parts of the Java library and of other libraries (Gson, LSP4J, JLine, JavaMail, prettier4j) that the tools use. They are written for this project, in Java, to behave like the originals. They are not ports of them. `lib/` has the Blood code made from them.
 - `gen/` has tables that the translator writes: classes, strings, calls that depend on the class, reflection.
 - `web/` has what the version for browsers needs instead of `runtime/native/`, and the page.
-- `translator/` is the translator, `tests/` the comparison with Java.
+- `translator/` is the translator, `tests/` the comparison with Java ([how to run it](tests/README.md)).
 - `ocaml/`, `cpp/` and `sml/` have the proof manager and its provers, see below.
 
 [DESIGN.md](DESIGN.md) says how it works. To write `src/`, `lib/` and `gen/` again, with a checkout of tlaplus beside this one and JDK 21:
@@ -50,15 +50,22 @@ java @translator/java.txt -cp /tmp/translator stla.Main @translator/tools.txt
 
 ## How it is checked
 
-`tests/compare` runs the Java tools and the port on the same input and compares everything they print, their exit codes, and every file they write, apart from times, process numbers and names of temporary directories. State of 2026-12-23:
+`tests/compare` runs the Java tools and the port on the same input and compares everything they print, their exit codes, and every file they write, apart from times, process numbers and names of temporary directories. State of 2026-12-24:
 
-- Parser: 1,242 of 1,242 files are the same. XML exporter, TLATeX with its `.dvi` files, and formatter: 1,242 of 1,242 each. PlusCal translator: 148 of 148.
-- Model checker on [tlaplus/Examples](https://github.com/tlaplus/Examples): 166 of 166 models are the same. Another 28 were left out because Java needs more than a minute for them.
-- Model checker on the test models of tlaplus: 429 of 431. The others: one is a race in TLC itself, one prints a shorter text for a NullPointerException.
+- Parser: 1,162 of 1,162 files are the same. XML exporter, TLATeX with its `.dvi` files, and formatter: 1,162 of 1,162 each. PlusCal translator: 148 of 148.
+- Model checker on [tlaplus/Examples](https://github.com/tlaplus/Examples): 167 of 167 models are the same. Another 27 were left out because Java needs more than a minute for them.
+- Model checker on the test models of tlaplus: 431 of 431, with one worker. With several, TLC itself prints other traces and depths from run to run.
+- Small specifications and command lines for as many error messages as possible, among them damaged checkpoints and wrong Java overrides: 532 and 309, all the same apart from what is random in Java too.
+- Inputs with mistakes, where the texts of errors have to be the same: about 4,800 copies of modules with one to three small mistakes in each, and the 384 modules in the tests of tlaplus, which have at least one for each error of the parser. All tools say the same about all of them.
+- Random specifications in the model checker: 5,499 of 5,499. Random expressions in its evaluator, with how each value is printed, compared and fingerprinted: more than 200,000, all the same.
+- Random calls of the Java library in `jdk/`, and random Java programs through the translator, against the JVM. What still differs in the library are details that no tool uses, mostly texts of exceptions for arguments that are `null`.
 - The test modules of the CommunityModules, with their Java overrides: 21 of 21.
 - The JUnit tests of tlaplus, translated too: 855 test classes ran, and all of them pass and fail like in Java. In another 68 classes no test runs, in Java neither: most are switched off by their authors.
 - Distributed TLC: server, workers and fingerprint servers speak the protocol of Java's remote method invocation. One model ran with all mixes of Java and port, for example a server in Java with a worker of the port, and each printed the same. TLC itself refuses this mode at the moment, because its fingerprint sets cannot be sent to workers any more since February 2026; the test uses a class that brings that back.
 - Serialization: about 100 kinds of objects give the same bytes.
+- Languages and encodings: a program that prints everything that depends on them (numbers, dates, small and capital letters, names of files, messages of the system) says the same, byte for byte, in all 885 locales of the C library. Of 20,000 random combinations of properties such as `user.language` and `stdout.encoding` one differs: dates of `zh_SG` together with the formats of another region (`u-rg`). All 173 character sets of Java read every sequence of up to three bytes and write every character as they do there.
+
+**A limit on the depth and several workers.** If a specification limits the search with `TLCGet("level")`, TLC can miss states within the limit, and so an error, when more than one worker runs ([tlaplus#1569](https://github.com/tlaplus/tlaplus/issues/1569)). The port follows TLC in this. Use `-workers 1` for such specifications.
 
 ## The proof manager and its provers
 
@@ -66,17 +73,18 @@ Each is a program of its own, translated from its original sources in the same w
 
 - [`ocaml/`](ocaml/README.md): tlapm, its translator for temporal logic, and Zenon.
 - [`cpp/`](cpp/README.md): Z3 and LS4.
-- [`sml/`](sml): the part of Isabelle that the TLA+ theory needs, with the theory itself. **Do not rely on what it proves yet:** about 45 checks of the original are missing in this version, some of them in its kernel, so it can accept a proof that Isabelle refuses. This was found on 2026-12-24 and is being fixed.
+- [`sml/`](sml): the part of Isabelle that the TLA+ theory needs, with the theory itself. Versions before commit `1f44ff01` lacked 46 checks of the original and could accept a proof that Isabelle refuses. They are back, and [its page](sml/README.md#whether-something-got-lost) says how the rest was searched for more of this kind. It is a translation that was compared with the original, not a verified program: for a result that matters, let Isabelle check it, too.
 
 They have been compared with the originals one by one, and all together: with only ported programs, tlapm proves the same obligations as the original installation in 577 of 579 modules. In the other two, 5 of 6,217 obligations reached a time limit that tlapm gives Z3. Z3 has become quicker since, and one of them is still close to its limit: the original needs 4.2 to 4.5 of the 5 seconds, the port 4.8 to 5.1 on a busy machine. Their pages say how, and what is open.
 
 ## What is missing
 
-- HTTPS, line editing in the REPL, stack traces, and the long texts of NullPointerExceptions.
+- HTTPS, line editing in the REPL, and stack traces.
+- For your own Java classes: names of languages and countries (`Locale.getDisplayLanguage`), currencies, and sorting by the rules of a language (`Collator`).
 - Speed: it starts faster than Java, but long runs of the model checker take two to three times as long.
 - The proof manager and its provers in the browser.
 - The Toolbox, which is an Eclipse application.
 
 ## License
 
-MIT, like the TLA+ tools. See [LICENSE](LICENSE).
+MIT, like the TLA+ tools. See [LICENSE](LICENSE). The words and patterns of other languages in `resources/tables` come from the Unicode CLDR project and have [its license](resources/tables/UNICODE-LICENSE.txt).

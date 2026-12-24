@@ -10,7 +10,7 @@ GIMP and Inkscape for AI agents.
 Both run warm and headless. No plug-ins, no arbitrary Python: agents write confined JavaScript, every round commits whole or rolls
 back exactly, and a cheap preview shows the result. Use it from the command line (`sumi`) or over MCP (`sumi mcp`).
 
-0.5.0 runs on Linux; 0.4.1 is the last version for macOS and Windows until further notice.
+sumi runs on Linux; 0.4.1 is the last version for macOS and Windows until further notice.
 
 It needs x86_64 with glibc 2.36 or newer, a CPU with AVX2 (x86-64-v3: Intel Haswell, AMD Excavator and later), and GIMP 3.2
 and Inkscape 1.4, which it does not install. On a CPU without AVX2, 0.4.1 is the last version: see [CHANGELOG.md](CHANGELOG.md).
@@ -141,6 +141,11 @@ experimental. It has not been tried in OpenCode's web client. What it reads from
 `sumi search <words>` print the same material from the binary.
 What changed for agents since 0.4.1 is in [CHANGELOG.md](CHANGELOG.md).
 
+## Extensions
+
+`sumi ext.install PATH` adds operations written by others or by you, which agents then run like any command. It shows what the package may do and
+asks first; agents cannot install. [docs/extensions.md](docs/extensions.md) covers installing, permissions and writing one.
+
 ## Containment
 
 Agent code is confined: scripts run in Psychoscript, a JavaScript engine with no network, processes or host modules; `fs`
@@ -150,7 +155,10 @@ reaches only the script root; GIMP procedures and Inkscape actions are allowlist
 
 - **Only `session.save` keeps work for good.** Undo (20 steps, no redo) lives in memory and ends with a crash or ten idle minutes; the
   document itself comes back.
-- If GIMP crashes, the last round or rounds can be lost; Inkscape crashes lose nothing. sumi says what was lost, except after a power cut.
+- A fault inside sumi (a bug that ends its process for the session) costs the round it happens in, the undo history and the named snapshots.
+  Earlier rounds, the files and the session stay, unless GIMP dies or hangs with it: then its last rounds can be lost too.
+- If GIMP crashes, the last round or rounds can be lost; Inkscape crashes lose no round. sumi says what was lost.
+- A power cut can cost the rounds of the last 10 s, and in GIMP those since its last checkpoint; sumi may not notice.
 - One document per session and one round at a time; `session.ping` answers while a round runs, with what is running. Use
   more sessions for more documents.
 - GIMP has no adjustment layers, and sumi cannot find objects in photos or fill in missing content.
@@ -162,12 +170,12 @@ reaches only the script root; GIMP procedures and Inkscape actions are allowlist
 
 ## Development
 
-sumi is a [Blood](https://github.com/anomalyco/blood) workspace in `blood/`. Building needs Blood 0.0.19 and Clang 16 or
+sumi is a [Blood](https://github.com/anomalyco/blood) workspace in `blood/`. Building needs Blood 0.0.22 and Clang 16 or
 newer:
 
 ```sh
-curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh
-blood toolchain install 0.0.19
+curl -fsSLO https://github.com/anomalyco/blood/raw/v0.0.22/tools/install/install.sh && sh install.sh --version 0.0.22
+export PATH="$HOME/.blood/bin:$PATH"
 ```
 
 Blood's own packages (`image`, `xml`, `regex` and the others) are fetched at the compiler's version and pinned by
@@ -182,14 +190,28 @@ blood build sumi.main -o ../target/sumi                             # the sumi b
 blood test sumi                                                     # unit tests
 SUMI_BIN=$PWD/../target/sumi e2e/run                                # end-to-end tests; need GIMP, Inkscape, potrace and ImageMagick
 SUMI_BIN=$PWD/../target/sumi ../scripts/check-docs.sh               # every example in the skill and guide
-blood build conform.main -o ../target/conform                       # the corpus tool, then the corpus against 0.4.1:
-../scripts/conform-pair.sh ../target/sumi ../target/conform         # both recorded here and compared
 ```
 
+CI runs the build, the unit tests and the end-to-end tests. Run these by hand: the first once per release, before the
+version is raised, the others after changing the engine or its patches.
+
+```sh
+blood build sumi.main --release -o ../target/sumi
+blood build conform.main --release -o ../target/conform
+../scripts/conform-pair.sh ../target/sumi ../target/conform         # answers against the last release's and Node's
+python3 -I ../scripts/gen-rooting-corpus.py --check                 # the generated cases match their entries
+../scripts/rooting-stress.sh ../target/sumi ../target/conform       # the generated cases, collecting at every allocation
+```
+
+`scripts/normalization-test.py` checks `normalize` against Unicode's conformance file, after a change to its tables.
+
 The guide and the error list are `blood/sumi/texts/`; after editing them run `python3 blood/sumi/gen_texts.py`. Every
-difference from 0.4.1 is listed in `blood/sumi/DIFFERENCES.md` and `blood/svgdom/DIFFERENCES.md`, and the conform corpus in
-`blood/conform/` compares the two builds' answers. Try things by hand with a temporary `SUMI_RUNTIME_DIR`, and end with
+difference from 0.4.1 is listed in `blood/sumi/DIFFERENCES.md` and `blood/svgdom/DIFFERENCES.md`. Try things by hand with a temporary `SUMI_RUNTIME_DIR`, and end with
 `sumi session.stop_all`. [DESIGN.md](DESIGN.md) is the design.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `fix(inkscape): open without a locale
+set`. Common scopes are `gimp`, `inkscape`, `script`, `mcp`, `cli`, `daemon`, `installer`, `panel` and `engine`. Mark a change
+that agents or users must adapt to with `!` and a `BREAKING CHANGE:` footer.
 
 ## Credits
 

@@ -1,10 +1,10 @@
-# Plathma
+![Plathma — The blood jet is poetry.](assets/banner.jpg)
 
-_To bleed or not to bleed, that is the question_
+# Plathma
 
 **Plathma** is a poetic language for AI agents, written in [Blood](https://github.com/anomalyco/blood). A program is a **Plathelet**. **Transmuse** compiles it into Blood and runs the native executable.
 
-The explicit goal is to be so easy any 600K-parameter youngling can learn it.
+Simple enough for any 600K-parameter youngling to learn.
 
 ## Your first Plathelet
 
@@ -19,6 +19,8 @@ Ode to Main:
   If parents plus children is three, as all can see:
     Sing "The press called it a family tree."
     Sing "The logs said fork. The child was fine."
+  Else, if the math should fail to shine:
+    Sing "The cloud crashed out and missed the line."
   End, and both went back online.
 ```
 
@@ -32,54 +34,58 @@ The logs said fork. The child was fine.
 
 ## Syntax and rules
 
-| Plathma                                            | Meaning                                                                             |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `Ode to Main:` / `End.`                            | Entry stanza and block closer (`#` comments, blank lines split stanzas)             |
-| `Let x be 3.` / `Let fickle x be 3.`               | Immutable vs mutable (`Set`, `mut`, `.push`/`.reverse` require `fickle`)            |
-| `Personification` / `Chorus` / `Metaphor`          | Structs, enums (generics, `Linear`), and type aliases / `where` refinements         |
-| `Covenant` / `Devotion` / `Method`                 | Traits, impls, and methods                                                          |
-| `If` / `Match` / `Refrain`                         | Branching (`If n is .Some(x)`), pattern matching, and loops                         |
+A Plathelet is made of **stanzas** separated by blank lines. Each stanza declares a type, trait, service, or function (`Ode to Name:`), and execution starts at `Ode to Main:`. Indentation is just for looks — nested blocks close with `End.` (or `Fin.`).
+
+Code reads like verse: numbers, types, comparisons, and patterns can be written as plain words (`naught`, `measure`, `grander than`, `the Inspired lines`) or standard symbols, and anything after a trailing comma is decorative prose you can use to hit a rhyme or beat. Transmuse compiles the whole poem straight to Blood (static types, ownership, and effects, no raw Blood escapes), then optionally checks its rhyme and meter (`--haiku`, `--couplets`, `--shakespeare`, etc.) against a pronunciation dictionary.
+
+| Plathma                                            | Meaning                                                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Ode to Main:` / `End.`                            | Entry stanza and block closer (`#` comments, blank lines split stanzas)                  |
+| `Let x be 3.` / `Let fickle x be 3.`               | Immutable vs mutable (`Set`, `mut`, `.push`/`.reverse` require `fickle`)                 |
+| `Personification` / `Chorus` / `Metaphor`          | Structs, enums (generics, `Linear`), and type aliases / `where` refinements              |
+| `Covenant` / `Devotion` / `Method`                 | Traits, impls, and methods                                                               |
+| `If` / `Match` / `Refrain`                         | Branching (`If n is .Some(x)`), pattern matching, and loops                              |
 | `Service` / `Stage` / `Ensemble` / `Provide`       | Effects, layers, bundles, and scoped handlers (`Fail`, `Try`/`Catch`, `Elegy`/`Tragedy`) |
-| `Scope` / `fork` / `all` / `race` / `with_timeout` | Structured concurrency                                                              |
+| `Scope` / `fork` / `all` / `race` / `with_timeout` | Structured concurrency                                                                   |
 
-Commas outside quotes usually start decorative prose. Functions compile pure unless they use services or failures (`Pure`, `needing`, `failing`). Non-`fickle` mutation, unclosed blocks, raw Blood escapes, and Blood type/ownership/effect errors fail to compile; prosody warns by default and errors under `--strict` or a form flag. Full reference in [LANGUAGE.md](LANGUAGE.md).
+Functions compile pure unless they use services or failures (`Pure`, `needing`, `failing`). Non-`fickle` mutation, unclosed blocks, raw Blood escapes, and Blood type/ownership/effect errors fail to compile. Full reference in [LANGUAGE.md](LANGUAGE.md).
 
-Example Plathelet (refinement type, named-payload enum, pure contract, guarded match, `is` check, interpolation):
+Example Plathelet ([examples/poetic.plth](examples/poetic.plth)) — refinement type, derived named-payload enum, pure contract, guarded match, `is` check, and interpolation, written without symbolic noise:
 
 ```text
-Metaphor Score is u64 where self <= 100u64.
+Metaphor Score is measure where self at most one hundred.
 
-@derive(Copy, Eq)
+Blessed with Copy and Eq,
 Chorus Mood:
-  Quiet
-  Inspired { lines: u64 }
+  Quiet,
+  Inspired holding lines of measure.
 
-Pure Ode to Double with n: u64 yielding u64 requiring n <= 50u64:
-  Give n times 2u64.
+Pure Ode to Double with n of measure yielding measure, requiring n at most fifty:
+  Give n times two.
 
 Ode to Main:
-  Let mood be a Mood of .Inspired { lines: 14u64 }.
-  Let total: u64 be Match mood:
-    When .Quiet:
-      Yield 0u64.
-    When .Inspired { lines } if lines > 0u64:
-      Yield Double(lines).
-    When .Inspired { .. }:
-      Yield 1u64.
+  Let mood be a Mood of the Inspired holding lines as fourteen.
+  Let total of measure be Match mood:
+    When the Quiet:
+      Yield naught.
+    When the Inspired lines, if lines grander than thou sixty four:
+      Yield Double with lines.
+    When any other Inspired:
+      Yield one.
   End.
-  If Score.check(total) is .Some(_):
-    Sing $"Valid score: $total"
+  If Score.check of total is something:
+    Sing whisper "Valid score: {total}"
   End.
 ```
 
-Spilled to Blood (`transmuse example.plth --spill --free-verse`):
+Spilled to Blood (`transmuse examples/poetic.plth --spill --free-verse`):
 
 ```rust
 // Generated by Transmuse from Plathma
 namespace recital
 
 // verse 1
-pub type Score = u64 where (self <= 100u64)
+pub type Score = u64 where (self <= 100)
 
 // verse 4
 @derive(Copy, Eq)
@@ -89,21 +95,21 @@ pub enum Mood {
 }
 
 // verse 8
-pub fn ode_double(v_n: u64) -> u64 requires (v_n <= 50u64) {
+pub fn ode_double(v_n: u64) -> u64 requires (v_n <= 50) {
     // verse 9
-    return (v_n * 2u64)
+    return (v_n * 2)
 }
 
 // verse 11
 priv fn perform_poem() needs { std.sys.Stdio } fails { std.sys.IoError } {
     // verse 12
-    let v_mood: Mood = .Inspired { lines: 14u64 }
+    let v_mood: Mood = .Inspired { lines: 14 }
     // verse 13
-    let v_total: u64 = match v_mood { .Quiet => { 0u64 }, .Inspired { lines: v_lines } if (v_lines > 0u64) => { ode_double(v_lines) }, .Inspired { .. } => { 1u64 } }
+    let v_total: u64 = match v_mood { .Quiet => { 0 }, .Inspired { lines: v_lines } if (v_lines > 0u64) => { ode_double(v_lines) }, .Inspired { .. } => { 1 } }
     // verse 21
     if (Score.check(v_total) is .Some(_)) {
         // verse 22
-        let song22 = "Valid score: $v_total"
+        let song22 = "Valid score: ${v_total}"
         std.sys.Stdio.write_out("$song22\n")?
     }
 }
@@ -134,17 +140,35 @@ To use bare `transmuse` in your current shell, run `export PATH="$PWD:$PATH"`.
 
 ## CLI
 
-| Command                                                     | Result                                                     |
-| ----------------------------------------------------------- | ---------------------------------------------------------- |
-| `transmuse examples/family.plth --free-verse`               | Run an imported ode. The family census returns 3.          |
-| `transmuse examples/process.plth --check --free-verse`      | Check Plathma and Blood without running the program.       |
-| `transmuse examples/rehearsal.plth --test --free-verse`     | Run `Rehearsal` tests through `blood test`.                |
-| `transmuse examples/divide.plth --spill`                    | Print generated Blood, including verse markers.            |
-| `transmuse examples/love.plth -o ./love`                    | Build an executable at a fresh path. Run it with `./love`. |
-| `transmuse examples/input.plth --free-verse -- rose violet` | Forward two arguments and read a line from stdin.          |
-| `transmuse --help`                                          | List flags, including strict poetic forms.                 |
+```sh
+transmuse <file.plth> [options] [-- args...]
+```
 
-The default checks neighboring rhymes and alternating quatrains, warning on unmatched endings. `--free-verse` turns those warnings off. `--strict` makes them errors and requires capitalization and punctuation. Additional forms include `--couplets`, `--abab`, `--strict-sonnet`, `--haiku`, `--iambic` and `--shakespeare`.
+By default, `transmuse` compiles and runs `<file.plth>`, forwards arguments after `--`, and warns on unmatched rhymes.
+
+**Actions** (choose at most one):
+
+| Flag          | Description                                            |
+| ------------- | ------------------------------------------------------ |
+| `--check`     | Type-check Plathma and generated Blood without running |
+| `--test`      | Run `Rehearsal` / `Test` declarations via `blood test` |
+| `--spill`     | Print generated Blood source (with verse line markers) |
+| `-o <path>`   | Build a native executable at `<path>`                  |
+| `--version`   | Print compiler version                                 |
+| `-h`/`--help` | Show usage                                             |
+
+**Prosody** (choose at most one form):
+
+| Flag              | Description                                                       |
+| ----------------- | ----------------------------------------------------------------- |
+| `--free-verse`    | Skip prosody checks                                               |
+| `--strict`        | Error on rhyme warnings, missing capitals, or missing punctuation |
+| `--couplets`      | Enforce AABB rhyming pairs                                        |
+| `--abab`          | Enforce alternating quatrains                                     |
+| `--strict-sonnet` | Enforce 14-line ABAB CDCD EFEF GG sonnet                          |
+| `--haiku`         | Enforce 5/7/5 syllable count                                      |
+| `--iambic`        | Enforce five iambs per line                                       |
+| `--shakespeare`   | Combine `--strict-sonnet` and `--iambic`                          |
 
 ## Poetic forms
 
@@ -163,13 +187,13 @@ Ode to Main:
 
 ## Ecosystem
 
-| Name        | Role                    | Status                    |
-| ----------- | ----------------------- | ------------------------- |
-| Plathma     | Language (`.plth`)      | 0.3.0                     |
-| Transmuse   | Compiler and CLI        | 0.3.0                     |
-| Hemophiliad | Standard library        | WIP (uses Blood std)      |
-| Hemostich   | Package manager         | WIP (local imports only)  |
-| Vamplyric   | Standalone linter       | WIP (handled by Transmuse)|
+| Name        | Role               | Status                     |
+| ----------- | ------------------ | -------------------------- |
+| Plathma     | Language (`.plth`) | 0.3.0                      |
+| Transmuse   | Compiler and CLI   | 0.3.0                      |
+| Hemophiliad | Standard library   | WIP (uses Blood std)       |
+| Hemostich   | Package manager    | WIP (local imports only)   |
+| Vamplyric   | Standalone linter  | WIP (handled by Transmuse) |
 
 REPL, formatter, LSP, editor highlighting and playground are also WIP. See [LANGUAGE.md](LANGUAGE.md) for syntax, examples, effects and known limits.
 

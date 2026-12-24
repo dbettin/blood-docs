@@ -1,7 +1,7 @@
 # Ichor
 
-A design system for native desktop apps written in [Blood](https://blood-lang.org/). It has 90 parts,
-from a button to a code review, one look in dark and light, and a public surface that an app cannot
+A design system for native desktop apps written in [Blood](https://blood-lang.org/). It has 221 parts,
+from a button to a whole app, one look in dark and light, and a public surface that an app cannot
 drift from: a colour, a size or a spring of your own does not compile.
 
 ![A review of a change, with a comment under a line](docs/images/review.png)
@@ -41,7 +41,7 @@ Let your app use the engine that Ichor draws with, in its `package.blood`:
 Then add the package:
 
 ```bash
-blood pkg add github:flazouh/ichor@v0.2.0 --path ichor --allow-ffi
+blood pkg add github:flazouh/ichor@v0.4.0 --path ichor --allow-ffi
 ```
 
 An app holds its state, says how each page looks and answers messages. This is all of
@@ -76,7 +76,7 @@ impl ichor.App<Msg> for State {
     fn writings(mut _s: State, _each: |mut ichor.Writing| -> ()) {}
 }
 
-pub fn main() -> u8 { provide { ui.WindowHost, ichor.SystemTheme } { ichor.run<State, Msg>("Plans", State {}) } }
+pub fn main() -> u8 { provide { ui.WindowHost, ichor.System } { ichor.run<State, Msg>("Plans", State {}) } }
 ```
 
 It is dark or light with the system. To let someone choose, keep an `ichor.Theme` in the state and add
@@ -90,15 +90,21 @@ It sends you an event, and you hand that to the value's `apply`.
 
 | Family | Parts |
 |---|---|
-| Actions and choices | button, toolbar, checkbox, radio group, choice card, switch, slider, tile grid |
-| Text fields | input, text area, search, secret, number, copy field, groups of fields |
-| Pickers and menus | select, combobox, autocomplete, calendar, date and colour pickers, dropdown, context menu, command menu |
-| Surfaces | card, sheet, dialog, tooltip, accordion, news, changelog |
-| Navigation | sidebar, tabs, breadcrumb, table of contents |
-| Content | table, data table, formatted text, code, avatar, badge |
-| Feedback | banner, toast, progress, tip |
-| Assistant | conversation, answer, thinking, tool calls, composer, questions, terminal, browser |
-| Code review | diff, review thread |
+| Actions and choices | button, status control, toolbar, checkbox, radio group, choice card, switch, slider, tile grid |
+| Text fields | input, text area, selectable text, touch selection, search, secret, number, copy field, groups of fields |
+| Pickers and menus | select, combobox, autocomplete, calendar, date and colour pickers, dropdown, context menu, menu bar, the system's own menus, command menu |
+| Surfaces | card, sheet, dialog, popover, hover card, tooltip, accordion, news, changelog |
+| Navigation | sidebar, tabs, breadcrumb, table of contents, steps, pagination, carousel |
+| Windows | several windows, one over other apps, title bar, status bar, panes, dock, window border, live region, inspector |
+| Content | table, data table, long list, formatted text, code, code editor, avatar, badge, tag |
+| Charts | columns, lines, areas, shares, amounts by name, prices, strengths, flows |
+| Feedback | banner, toast, progress, skeleton, empty state, tip |
+| Assistant | conversation, message scroller, answer, thinking, tool calls, composer, questions, permission, limits, terminal, browser |
+| Sessions | session list, card and view, app rail, details, agents, tasks and their board |
+| Code review | file tree, diff, review thread, pull request, checks, merge box, conflicts |
+| Settings | settings view, accounts, passkeys, connectors, machines, themes, shortcuts, licence |
+| Dictation | overlay, player, transcript, meetings, words, first run |
+| Whole views | setup window, first run, recent projects, open a project, session view, full app |
 
 [docs/architecture.md](docs/architecture.md) says where each one lives.
 
@@ -121,15 +127,12 @@ What stays open: what an app says, which part it picks for a job, and how it ord
 - [Checklist](docs/checklist.md): what each part does, against Fluid Functionalism
 - [Contributing](CONTRIBUTING.md)
 
-Next for code review: a file tree, and the header, checks, reviewers, timeline and merge box of a pull
-request.
-
 ## Credit
 
 The rules and much of the behaviour follow [Fluid Functionalism](https://www.fluidfunctionalism.com/)
 by Micka Touillaud (MIT). The code is written from scratch in Blood. The palette, glass, sky, motion
 and agent mark come from Glaze, a design system for desktop apps (Apache 2.0). The icons are from
-[Hugeicons](https://hugeicons.com/)' free set (MIT). [NOTICE](NOTICE) has the details.
+[Hugeicons](https://hugeicons.com/)' free set (MIT). The marks of languages and frameworks are drawn for Ichor. The logos of services belong to their owners. [NOTICE](NOTICE) has the details.
 
 ## Licence
 

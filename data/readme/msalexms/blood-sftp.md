@@ -1,0 +1,171 @@
+# blood-sftp
+
+**SFTP for Blood.** A SFTP (protocol version 3) client written in [Blood](https://github.com/anomalyco/blood), plus folder operations and safe remote path helpers. No dependencies.
+
+The protocol is pure Blood and goes over any connection. With [blood-ssh](https://github.com/msalexms/blood-ssh)
+everything down to the socket is Blood, with no other program. It can also use the OpenSSH that comes
+with the system, with your `ssh-agent` and `~/.ssh/config`. Both work on Linux and Windows.
+
+Requires Blood 0.0.19. Blood is pre-alpha, so expect this library to change with it.
+
+## Install
+
+In your `package.blood`:
+
+```blood
+deps: [
+    Dep { name: "sftp", source: .Git { url: "https://github.com/msalexms/blood-sftp", tag: "v0.9.0" }, caps: [.Env, .Fs], allow_ffi: true }
+]
+```
+
+Then run `blood pkg lock`. `.Fs` is only for `Batch`, which reads and writes local files.
+
+## Use
+
+Every call needs a `Stream`, the connection to the server's SFTP. With one in place:
+
+```blood
+fn copy(file: str, folder: str) needs { sftp.Stream, std.sys.Fs, std.sys.Stdio } fails { sftp.SftpError, std.sys.IoError } {
+    let data = std.sys.Fs.read(file)?
+    let server = sftp.Client.connect()?
+    let there = sftp.join(folder, "copy.bin")
+    server.write_file(there, data.view_of())?
+    for e in server.list_dir(folder)? { std.sys.Stdio.write_out(std.bytes.of_str("${e.name}\n"))? }
+    let back = server.read_file(there, data.len())?
+    std.sys.Fs.write("$file.back", back)?
+}
+```
+
+### Many files, without stopping
+
+A `Batch` works on files and whole folders in small steps, so a window can call `step` from its
+loop and keep answering:
+
+```blood
+fn move_in(mut server: sftp.Client) needs { sftp.Stream, std.sys.Fs, std.sys.Stdio } fails { sftp.SftpError } {
+    let batch = sftp.Batch.new([
+        sftp.Task.Upload { path: "photos", to_dir: "/home/me" },
+        sftp.Task.SetMode { path: "/home/me/photos", mode: 0o750, recursive: true },
+        sftp.Task.Copy { from: "/home/me/photos", to_dir: "/home/me/backup" },
+    ])
+    while !batch.step(mut server)? {
+        let p = batch.progress()
+        std.sys.Stdio.eprintln("${p.name}: ${p.items} of ${p.found}, ${p.moved} of ${p.total} bytes")
+    }
+    for line in batch.problems() { std.sys.Stdio.eprintln(line) }
+}
+```
+
+- An item that fails goes to `problems` and the rest goes on. `step` fails only when the connection
+  is lost: then, or to stop, call `cancel`, which removes the file that was half written.
+- `Copy`, `Download` and `Upload` never write over anything: a name already taken becomes `a copy.txt`.
+  For `Move` it is a problem.
+- Copies stay on the server when it has `copy-data`, as OpenSSH 9.0 and later do. Otherwise they go
+  through your program.
+
+### Over blood-ssh
+
+[examples/over_ssh](examples/over_ssh) is a whole program: it checks the server's key, logs in with
+yours and copies a file there and back. [link.blood](examples/over_ssh/link.blood) is the `Stream`;
+copy it into your program.
+
+```blood
+provide { OverSsh(socket, link) } {
+    copy("notes.txt", "/home/me")?
+}
+```
+
+### Over OpenSSH
+
+`Process.ssh` runs the system's `ssh -s <host> sftp`, on Windows and Linux. The service is called
+`WinPipeSys` on both:
+
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, sftp.WinPipeSys } {
+        try { list_home()? } catch {
+            _ => return 1,
+        }
+    }
+    0
+}
+
+fn list_home() needs { sftp.WinPipeSys, std.sys.Env, std.sys.Stdio } fails { sftp.SftpError, std.sys.IoError } {
+    let server = sftp.Process.ssh("user@example.com", 22)?
+    defer server.close()
+    provide { sftp.Stream.Process(server) } {
+        let c = sftp.Client.connect()?
+        for e in c.list_dir(c.realpath(".")?)? {
+            std.sys.Stdio.write_out(std.bytes.of_str("${e.name}\n"))?
+        }
+    }
+}
+```
+
+For this one, your own package also has to declare that it uses FFI, or `provide` is refused:
+
+```blood
+ffi: Ffi {}
+```
+
+## API
+
+| Area | API |
+| --- | --- |
+| Session | `Client.connect`, or `Client.begin` and `finish_connect` to not wait; `realpath` |
+| Files | `read_file`, `write_file`, `stat`, `lstat`, `rename`, `remove_file` |
+| Without waiting | `Client.download` and `Client.upload` (or `upload_with`), then `poll` from your loop and `finish` |
+| Attributes | `set_attrs`, `file_attrs`, `set_file_attrs`: size, owner, permissions and times |
+| Open files | `open` with `FXF_` flags, `read_at`, `write_at`, `close_file` |
+| Links | `read_link`, `make_link`, `hard_link` |
+| Extensions | `supports`, `replace` (rename over a file), `sync`, `space`, `copy_data`, `extended` |
+| Folders | `list_dir`, `make_dir`, `make_dir_with`, `remove_dir`, `remove_tree`, `tree_size` |
+| Many files, in steps | `Batch.new` with a list of `Task`, then `step`, `progress`, `problems` and `cancel` |
+| Paths | `join`, `parent`, `is_safe_name`, `is_safe_local_name`, `unique_name` |
+| Connection | the `Stream` service: [link.blood](examples/over_ssh/link.blood), your own layer, or `Process.ssh`, `Process.spawn` and `Stream.Process` |
+
+## Standards
+
+SFTP version 3, [draft-ietf-secsh-filexfer-02](https://datatracker.ietf.org/doc/html/draft-ietf-secsh-filexfer-02),
+the version OpenSSH speaks. `protocol_tests.blood` checks what the client does with servers that
+break it. SSH itself (RFC 4251 to 4254) is in blood-ssh.
+
+Every request of the draft is covered. Of [OpenSSH's extensions](https://github.com/openssh/openssh-portable/blob/master/PROTOCOL),
+`posix-rename`, `hardlink`, `fsync`, `statvfs` and `copy-data` have their own function, used only when the server
+announces them in the version known; `extended` sends any other. Links are made with the arguments
+in the order of the draft or in OpenSSH's, which is the opposite, depending on what the server is.
+
+## Limits
+
+- `Process` is for Windows and Linux; elsewhere it fails with a message. It can't ask for a password:
+  `ssh` runs with `BatchMode=yes`, so use a key or `ssh-agent`. On Linux it is `/usr/bin/ssh`.
+- With a `Process`, writing blocks when the child isn't reading, and a child that can't write its own
+  output stops reading. `Client` reads its answers in time; a program that uses `Stream` directly must
+  do so too.
+- `read_file` and `write_file` have one request in flight at a time, so they are slow over
+  high-latency links; `Download` and `Upload` keep several.
+- `read_file` and `write_file` hold the whole file in memory.
+- A `Batch` moves one file at a time and each small file costs several round trips, so thousands of
+  them over a distant server are slow. Listing a very large folder is a single step.
+- When no answer has arrived, `step` returns at once: don't call it in a tight loop.
+- A `Batch` doesn't keep dates, nor permissions between the server and your disk. Copies on the server
+  keep them, except the setuid, setgid and sticky bits of files.
+- A `Batch` doesn't follow links to folders: it reports them, `Remove` takes away the link, and a
+  recursive `SetMode` skips links. For a link to a file, it copies or transfers the file.
+- Names that Windows doesn't take (`a:b`, `nul`, `x.`) are not downloaded on any system, and are
+  reported. Names that aren't UTF-8 are reported too.
+- After `cancel`, folders and files already finished stay.
+- `Move` is a rename: the server refuses it between two of its disks.
+- The root package needs `ffi` approval for the system functions listed in `package.blood` (`Dep { allow_ffi: true }`).
+
+## Develop
+
+```sh
+blood test
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).

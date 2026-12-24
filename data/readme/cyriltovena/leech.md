@@ -1,28 +1,55 @@
 # Leech 🩸
 
-A native macOS disk explorer built with [Blood](https://github.com/anomalyco/blood) and Metal.
+A native disk explorer built with [Blood](https://github.com/anomalyco/blood). Leech uses Metal on macOS, Vulkan on Linux and Direct3D 12 on Windows.
+
+## Install with Homebrew
+
+On an Apple silicon Mac with macOS 15 or later, install Leech and scan your home folder.
+
+```sh
+brew install cyriltovena/tap/leech
+leech "$HOME"
+```
+
+Pass a folder to limit the scan. Use `leech /` for **This Mac**. macOS can restrict access to some folders. Leech reports skipped folders. Press **⌘R** to rescan.
+
+The [Homebrew formula](https://github.com/cyriltovena/homebrew-tap) installs a prebuilt command with an ad hoc signature. The binary has no Apple notarization.
+
+## Linux with Nix
+
+From this checkout, run the graphical explorer or print a scan summary:
+
+```sh
+nix run . -- "$HOME"
+nix run . -- "$HOME" --time
+```
+
+The flake supplies Blood 0.0.22, Clang, wgpu-native and the desktop tools. The graphical view needs a Vulkan driver and a Wayland or X11 session. On x86-64 the Blood compiler requires x86-64-v3. Tested on x86-64 NixOS with Wayland.
+
+Linux uses flat tiles. The liquid effects and 3D view require Metal. Scans count allocated blocks, skip mounted subdirectories and do not follow directory symlinks. Scan each mounted volume separately. Reflinks can count more than once. The desktop actions use xdg-open and GIO Trash.
+
+For local development with Blood 0.0.22 already installed, run `nix develop`, then `blood pkg fetch` and `blood test`.
+
+## Windows preview
+
+Use Windows 10 or 11 on a processor that supports x86-64-v3; AVX2 alone is not sufficient. Extract the Windows zip from [Releases](https://github.com/cyriltovena/leech/releases). Open **Leech.exe** to scan your user profile. The preview is unsigned. If Windows reports a missing VCRUNTIME140.dll, install the [Microsoft Visual C++ x64 runtime](https://aka.ms/vc14/vc_redist.x64.exe). You can also drag a folder onto the executable or use PowerShell.
+
+```powershell
+.\Leech.exe "D:\Projects"
+```
+
+The Windows preview includes the live flat map, search, filters, worktree inspection and **Show in File Explorer**. It skips reparse points and offline placeholders. The sizes are logical file lengths, so sparse files and hard links can inflate totals. Review files in Explorer. Leech does not delete files on Windows. The 3D view requires macOS.
+
+## Explore your disk
 
 Leech draws the disk as it scans. Larger tiles use more space. Red shows folders worth a closer look, such as build output, package caches and local model downloads. Switch to **3D** to follow a large file through its parent folders. Each layer has its own size scale.
 
 ![Leech showing the path from a sample workspace to node_modules](docs/leech.png)
 
-## Build and run
-
-Use an Apple silicon Mac with macOS 15 or later, Xcode Command Line Tools 16.3 or later and [Blood](https://blood-lang.org). The project pins Blood 0.0.20 and the UI library revision.
-
-```sh
-git clone https://github.com/cyriltovena/leech.git
-cd leech
-blood build leech.main --release -o leech
-./leech "$HOME"
-```
-
-Pass a folder to limit the scan. Use `./leech /` for **This Mac**. macOS can restrict access to some folders. Leech reports skipped folders. Press **⌘R** to rescan.
-
 ## Find and review folders
 
 - Search by path or category. Combine categories with size and age filters. **Matches only** resizes the map to show the results.
-- Click a folder to inspect it. Use **Reveal** to check it in Finder.
+- Click a folder to inspect it. On macOS, use **Open** (⌘O) to browse its contents in Finder, **Reveal** to select it in its parent folder, or **Copy Path** (⌥⌘C) to copy its full path. With no item selected, the shortcuts use the current map folder.
 - In **Cleanup**, check multiple folders across pages. In 3D, open **Review folders** first. Select **Review** to see the paths and combined size. Use **Back** to edit the selection.
 - Click **This Mac** to clear the file trace and return to the root. Drag the 3D map to turn it.
 
@@ -31,6 +58,43 @@ Pass a folder to limit the scan. Use `./leech /` for **This Mac**. macOS can res
 ## Git worktrees
 
 Worktrees and individual large files are for inspection only. Run Git checks only on repositories you trust. Local checks use cached remote information. The optional GitHub check uses an authenticated `gh` CLI to look up the commit and pull requests on GitHub. Leech does not fetch, push or remove worktrees.
+
+## Build for Windows
+
+Use Blood 0.0.22 on Linux or macOS to generate the Windows build files.
+
+```sh
+blood pkg fetch
+blood build leech.main --release --emit-ir --target x86_64-pc-windows-msvc -o ir-win
+```
+
+Copy the Blood distribution license and notices into that directory as shown in the [Windows workflow](.github/workflows/windows.yml). Transfer the directory and checkout to Windows. Run `./tools/windows.ps1` in PowerShell 7 with Clang, LLD and the Visual Studio C++ tools. The script builds the app and tests a scan and a Direct3D frame.
+
+## Build for macOS
+
+Use an Apple silicon Mac with macOS 15 or later, Xcode Command Line Tools 16.3 or later and [Blood](https://blood-lang.org). The project pins Blood 0.0.22 and the UI library revision.
+
+```sh
+git clone https://github.com/cyriltovena/leech.git
+cd leech
+blood pkg fetch
+blood build leech.main --release -o leech
+./leech "$HOME"
+```
+
+## Build a local macOS app
+
+With the prerequisites above, run these commands from the repository root.
+
+```sh
+./scripts/package-macos.sh
+mkdir -p "$HOME/Applications"
+mv -i dist/Leech.app "$HOME/Applications/"
+```
+
+For upgrades, quit Leech and replace the previous app in Finder. Press **⌘Space** and type **Leech** to open it. Launching without a folder starts the This Mac scan. To scope a scan, use `open -n "$HOME/Applications/Leech.app" --args "$HOME/Documents"`.
+
+Pass an existing arm64 release executable to the script to skip compilation, for example `./scripts/package-macos.sh ./leech`. The app is ad hoc signed for local use. Public distribution requires separate signing and notarization for normal Gatekeeper acceptance.
 
 ## Development
 

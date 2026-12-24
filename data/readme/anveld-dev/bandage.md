@@ -15,7 +15,7 @@ import cycles, repeated code and hard-to-follow functions.
 [Quickstart](#quickstart) · [What it finds](#what-it-finds) · [CI](#in-ci) · [Configure](#configure)
 
 [![CI](https://github.com/anveld-dev/bandage/actions/workflows/ci.yml/badge.svg)](https://github.com/anveld-dev/bandage/actions/workflows/ci.yml)
-![Blood 0.0.20](https://img.shields.io/badge/Blood-0.0.20-dc1f3a)
+![Blood 0.0.22](https://img.shields.io/badge/Blood-0.0.22-dc1f3a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-dc1f3a)](LICENSE)
 
 <br>
@@ -30,7 +30,7 @@ import cycles, repeated code and hard-to-follow functions.
 The project above passes `blood check`. It still has two unused functions, an unused dependency
 and an import cycle.
 
-- **Fast.** All 3.6 million lines of Blood's own repository in about 0.2 seconds, on a 16-core desktop.
+- **Fast.** All 3.9 million lines of Blood's own repository in about 0.2 seconds, on a 16-core desktop.
   There's no cache to warm up.
 - **No build required.** bandage works offline, even with type errors. If it can't read a file,
   it reports the problem and keeps going.
@@ -41,7 +41,19 @@ and an import cycle.
 
 ## Quickstart
 
-You need Blood 0.0.20, Clang 16 or newer and lld. Install Clang and lld with
+Download a [release](https://github.com/anveld-dev/bandage/releases) for `linux-x86_64`, `linux-arm64`
+or `macos-arm64`. It runs without Blood or Clang.
+
+```sh
+curl -fsSL https://github.com/anveld-dev/bandage/releases/latest/download/bandage-linux-x86_64.tar.gz | tar xz bandage
+```
+
+Linux needs glibc 2.34 or newer, as in Ubuntu 22.04, and an x86-64 processor needs AVX2.
+
+<details>
+<summary>Build it yourself</summary>
+
+You need Blood 0.0.22, Clang 16 or newer and lld. Install Clang and lld with
 `sudo apt install clang lld`. Set `BLOOD_CC` to select a different Clang.
 
 ```sh
@@ -49,6 +61,8 @@ git clone https://github.com/anveld-dev/bandage.git && cd bandage
 blood pkg fetch                # fetch dependencies from Blood's repository
 blood build --release          # writes ./bandage
 ```
+
+</details>
 
 Put `./bandage` on your `PATH`. From a Blood project, try any of these commands.
 
@@ -95,9 +109,9 @@ function shop.pricing.discount  src/pricing.blood:4
 and the compiler for occasional cleanups.
 
 If five functions are called `parse`, the compiler knows which one a call means. bandage mostly goes by
-name, so one live call can keep all five alive. On Blood's own repository at 0.0.20, the compiler listed 1,690
-dead definitions. bandage marked 105 as dead, flagged 239 more as unused exports or test-only,
-and missed 1,346. The compiler agreed on [all 1,165 definitions](#can-i-trust-it) that bandage
+name, so one live call can keep all five alive. On Blood's own repository at 0.0.22, the compiler listed 1,595
+dead definitions. bandage marked 99 as dead, flagged 242 more as unused exports or test-only,
+and missed 1,254. The compiler agreed on [all 1,438 definitions](#can-i-trust-it) that bandage
 marked dead or test-only.
 
 | | bandage | `blood lint --dead` |
@@ -157,14 +171,14 @@ pub fn on_load() { }
 
 ## Can I trust it?
 
-We checked bandage's findings against the compiler across Blood's 148 packages, 5,474 files
-and 3.6 million lines.
+We checked bandage's findings against the compiler across Blood's 149 packages, 5,677 files
+and 3.9 million lines.
 
 | Finding | Count | Compiler disagreed |
 | --- | ---: | ---: |
-| Dead function, type, const or service | 105 | **0** |
-| Only tests use it | 1,060 | **0** |
-| Export unused in the workspace (warning) | 2,429 | 18 |
+| Dead function, type, const or service | 99 | **0** |
+| Only tests use it | 1,339 | **0** |
+| Export unused in the workspace (warning) | 2,522 | 18 |
 
 The compiler generates code that uses those 18 exports. Check for generated code and callers outside
 your workspace before removing a public export.
@@ -181,9 +195,13 @@ tools/watch-test WORKSPACE              # `watch` against fresh runs
 tools/lexer WORKSPACE                   # the lexer against a slow, plain one
 ```
 
-To release, set the version in `package.blood` and `src/report.blood`, then push a tag such as `v0.2.0`.
-[The workflow](.github/workflows/release.yml) tests and publishes Linux (x86-64, arm64) and macOS (arm64)
-builds. Run it by hand to try all three without publishing.
+**When Blood has a new version,** run `tools/update-blood`. It moves the pin, runs every check and shows
+what changed on Blood's own source.
+
+**To release,** note what changed under `Unreleased` in [the changelog](CHANGELOG.md), run
+`tools/release 0.2.0`, then commit and push to `main`. [The workflow](.github/workflows/release.yml) tests
+all three platforms, then tags and publishes. If one fails, nothing is published, and the next push tries
+again.
 
 ## License
 

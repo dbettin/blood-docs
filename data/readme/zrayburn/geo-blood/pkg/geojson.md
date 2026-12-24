@@ -1,0 +1,112 @@
+# geo-blood
+
+Small geospatial packages for [Blood](https://github.com/anomalyco/blood): grid kernels, least-cost paths, GeoTIFF, GeoJSON
+masks, UTM and vector geometry. Pure Blood, no capabilities, no C. They also build to one WebAssembly module with no imports.
+
+**Early.** Blood is pre-alpha, and the interfaces here will change before 1.0. The compiler is pinned to 0.0.21.
+
+**Known problems.** Interfaces will still change before `v0.1.0`; see the
+[issues](https://github.com/zrayburn/geo-blood/issues). Malformed input no longer traps: every package rejects it
+with typed errors: `raster` fails with `raster.BadShape` (and accepts empty grids except an empty percentile sample),
+`costpath` with `costpath.Error`, `geotiff` with `geotiff.BadTiff`, `geojson` with `geojson.Error` (plus
+`std.json.Bad` for malformed JSON), `utm` with `utm.BadUtm`, `draw` with `draw.Error`, `morphology` with
+`morphology.BadInput`, `skeleton` with `skeleton.BadGrid`, and `vector` with `vector.BadInput`; `wasm` exports
+translate failures to error codes. Documented exceptional inputs (such as NaN coordinates in `utm`, `raster` and
+`morphology`, or `edt` with non-finite cell sizes) follow each kernel's doc comment.
+
+| Package | What it does | Checked against |
+| --- | --- | --- |
+| `raster` | Exact Euclidean distance transform with nearest-cell indices, 8-connected labels, box mean, Gaussian blur, bilinear sampling, percentiles | SciPy 1.17.1, NumPy 2.4.6 |
+| `costpath` | Least-cost path over a cost grid with metric cell sizes | scikit-image 0.26.0 `MCP_Geometric` |
+| `geotiff` | Reads uncompressed single-band classic TIFF, tiled or stripped, with sparse tiles as NoData | tifffile 2026.3.3 |
+| `geojson` | Burns (Multi)Polygons into a grid without building a tree | Shapely 2.2.0 |
+| `utm` | WGS84 longitude/latitude to and from UTM metres, plus zone lookup | PROJ through pyproj 3.7.2; zone lookup hand-worked |
+| `draw` | Integer-pixel polygon and line fill with Pillow's exact rules | Pillow 13.0.0 |
+| `morphology` | Binary dilate, erode, open, close and fill holes; rectangular min/max and grey opening | SciPy 1.17.1 |
+| `skeleton` | Binary-mask thinning to one-cell-wide lines | scikit-image 0.26.0 |
+| `vector` | Nearest line, Douglas-Peucker simplification and minimum-area rotated rectangle over coordinate slices | Shapely 2.2.0 (nearest and rectangle 1e-9, simplify 1e-12) |
+| `wasm` | WebAssembly exports for all of the above | |
+
+`geotiff.Tiff.position` distinguishes missing placement (`.Missing`), a north-up placement including one at
+`(0, 0)` (`.NorthUp`), and a rotated/sheared/degenerate ModelTransformation (`.NotNorthUp`). Both
+ModelTransformation (34264) and PixelScale+Tiepoint (including a tiepoint away from pixel 0,0) are read;
+ModelTransformation wins when both are present, and a file without a position still opens. PixelIsPoint versus
+PixelIsArea (`GTRasterTypeGeoKey`) is not interpreted: all files are treated as PixelIsArea. `geo_tiff_info` keeps the
+meanings of its first seven entries and writes the state to an eighth entry when the caller supplies one (0 missing,
+1 north-up, 2 not north-up).
+
+## Use a package
+
+Each package is separate. There is no registry, so you add one from a Git tag. Nothing is tagged yet; from `v0.1.0` on:
+
+```sh
+blood pkg add github:zrayburn/geo-blood@v0.1.0 --path pkg/raster --name raster
+```
+
+```blood
+// How far is each cell from the nearest zero, with 30 m rows and 20 m columns?
+let mask: Vec<u8> = [1u8, 1, 0, 1, 1, 1]
+let dist: Vec<f64> = Vec.filled(6, 0.0f64)
+let nearest: Vec<u32> = Vec.filled(6, 0u32)
+raster.edt(mask, 2, 3, 30.0, 20.0, mut dist, mut nearest)?
+```
+
+`edt`, `label8`, `uniform_filter`, `gaussian_filter` and `bilinear` fail with `raster.BadShape` when a buffer's
+length is not `rows * cols`, `rows * cols` overflows or exceeds `u32.MAX`, or a required size is out of range;
+empty grids with empty buffers return at once. With no zero cell, `edt` writes `+inf` distances and `raster.NONE`
+indices where SciPy 1.17.1 returns distances to an implicit cell at row -1, column 0.
+
+`gaussian_filter` takes an explicit `raster.Border.Reflect` or `raster.Border.Nearest` and matches
+`scipy.ndimage.gaussian_filter` with `mode="reflect"` or `mode="nearest"` at its default `truncate=4.0`,
+including kernels wider than the grid and one-row or one-column grids; the `geo_gaussian` WebAssembly export
+takes the border as `0` for reflect or `1` for nearest. `bilinear` matches
+`scipy.ndimage.map_coordinates(..., order=1)` at its default constant mode (`cval=0.0`), and
+`percentile`/`percentiles` match `numpy.percentile(..., method="linear")`. Recorded cases match within `1e-9`
+absolute for Gaussian blur and bilinear sampling, and `1e-12` absolute for percentiles. A sigma at or below
+`1e-15` skips its axis; negative or non-finite sigmas, a percentile `q` outside `0..=100`, and an empty percentile
+sample fail with `raster.BadShape`. Any NaN in percentile input returns NaN like `numpy.percentile` (not
+`nanpercentile`), and bilinear uses SciPy's constant border (`0.0` outside the grid or for non-finite
+coordinates, like `cval`; clamping coordinates first gives SciPy's `mode="nearest"`), while NaN or infinite cells
+propagate through zero-weight corners as NaN.
+
+Reading a window of a large GeoTIFF without loading the whole file: the caller fetches the header
+prefix, then only the byte ranges of the tiles the window touches.
+
+```blood
+// `head` is the first bytes of the file; fetch more if open_prefix asks.
+let opened = try { geotiff.Tiff.open_prefix(head)? } catch { e => return }
+match opened {
+    .NeedMore { bytes } => { /* fetch at least `bytes` bytes and retry */ }
+    .Ready(t) => {
+        let tiles = t.window_tiles(head, row, col, rows, cols)?
+        let out: Vec<f32> = Vec.filled(rows * cols, 0.0f32)
+        for tile in tiles {
+            if tile.sparse {
+                t.decode_tile(tile, [], row, col, rows, cols, -9999.0, mut out)?
+            } else {
+                // fetch file[tile.offset .. tile.offset + tile.length] into `bytes`
+                t.decode_tile(tile, bytes, row, col, rows, cols, -9999.0, mut out)?
+            }
+        }
+    }
+}
+```
+
+`geojson.geojson_mask` requires a FeatureCollection, burns only Polygon and MultiPolygon features (other geometry types are skipped), treats a cell centre exactly on a ring edge or vertex as outside, and implicitly closes unclosed rings. It fails with `geojson.Error` when `out` does not match the grid, grid bounds or spans are non-finite or not increasing west-to-east and south-to-north, a ring has fewer than three positions, the root is not a FeatureCollection, or `rows * cols` overflows; malformed JSON still fails `std.json.Bad`.
+
+## Develop
+
+```sh
+blood test
+blood check && blood lint
+```
+
+Library rules are in [AGENTS.md](AGENTS.md). Reference values come from [oracle/](oracle/): small cases recorded from the
+Python libraries above.
+
+## Contributing
+
+Issues and pull requests are limited to collaborators for now. Forks are welcome. Problems in the compiler itself belong in
+[Blood's issues](https://github.com/anomalyco/blood/issues); it takes reports but not outside pull requests.
+
+MIT licensed. Third-party notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

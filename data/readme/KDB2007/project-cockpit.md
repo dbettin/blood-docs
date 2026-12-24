@@ -8,8 +8,9 @@ Project Cockpit looks through one folder on your Mac and shows you all of them,
 so you can see where you stand and get back to work in one click.
 
 Everything stays on your Mac. There is no account, no sign-up and no tracking.
-The app only goes online when you ask it to, for example to send your work to
-GitHub.
+The app goes online when you ask it to, for example to send your work to
+GitHub. It also asks GitHub for the newest version number when it opens, without
+sending anything about your projects. You can turn that off under **Settings**.
 
 ## What you can do with it
 
@@ -68,7 +69,8 @@ xattr -dr com.apple.quarantine "/Applications/Project Cockpit.app"
 ## Getting started
 
 When you first open the app, press **Choose folder** and pick the folder where
-you keep your code. The app looks up to three folders deep inside it.
+you keep your code. The app looks up to three folders deep inside it. You can
+change that under **Settings**.
 
 You can choose a different folder later under **Settings**.
 
@@ -106,6 +108,11 @@ Where the project lives, what it is built with and when you last worked on it.
 From here you can open it, pin it, write a note, copy its location or visit its
 page on GitHub.
 
+### README
+
+Shows the project's own notes as plain text, so you can remember what it was
+for. Pictures and badges are left out.
+
 ### Git
 
 *Git* is the tool that keeps the history of your code. This tab appears for
@@ -116,12 +123,18 @@ that exist online but not on your Mac.
 
 | Button | What it does |
 |---|---|
-| Fetch | Checks online for anything new. Your files do not change. |
-| Pull | Brings the new work onto your Mac. |
+| Fetch | Downloads what is new on your branch. Your files do not change. |
+| Pull | Brings the new work onto your Mac. It only does so when it cannot cause a conflict. |
 | Push | Uploads your work. You press twice, so it cannot happen by accident. |
 | Refresh | Reads the project again after one of the above finishes. |
 
-These open a Terminal window so you can see what happens.
+**Fetch** and **Pull** run inside the app and tell you how it went. **Push**
+opens a Terminal window so you can see what happens.
+
+**Check online**, at the top of the project lists, asks which projects have
+something new, in a few seconds. It downloads nothing. Projects you have
+committed to are named; the others are counted. Press **Fetch** inside a project
+to get its new commits. It runs only when you press it.
 
 Sometimes your Mac and GitHub each have changes the other does not. The app
 then hides **Pull** and **Push** and tells you, because someone needs to decide
@@ -138,10 +151,13 @@ Press **Run** and it happens in a Terminal window.
 
 | Keys | What happens |
 |---|---|
-| ⌘K | Search |
-| ↑ ↓ | Move between projects |
-| Return | Open the selected project in Terminal |
-| Esc | Close the panel |
+| ⌘K | Search every project |
+| ↑ ↓ | Move between projects, or between search results |
+| Return | Open the highlighted search result. On the project lists, with nothing else open, open the selected project in Terminal |
+| Esc | Close the panel or search |
+
+Clicking outside the panel or search closes it too. Return does nothing while
+you are typing in a text box or while the project panel is open.
 
 ## Settings
 
@@ -150,21 +166,39 @@ Press **Run** and it happens in a Terminal window.
 - **Your commits:** the chart counts your own work, using the email Git knows
   you by. If you use other email addresses, add them here and press **Rescan**.
 
+## Free up space
+
+Old projects keep large folders that their tools can make again, such as
+installed packages and build output. Open **Free up space** and press **Look for
+space**. It lists them with their size and when you last worked on the project.
+
+- Press **Move to Bin** twice to remove one. Nothing is chosen for you.
+- They go to the Bin, so you can put them back. The space is freed when you
+  empty it.
+- A folder is only listed when the file needed to rebuild it is there, and never
+  when Git keeps a file inside it.
+- For Python environments, packages you installed by hand and did not write into
+  the project's requirements will not come back by themselves.
+
 ## Common questions
 
-**A project is missing.** It may be more than three folders deep, or the app may
+**A project is missing.** It may be deeper than the app looks (change that under
+**Settings**), or the app may
 not recognise what kind of project it is. Press **Rescan** after adding new
 ones.
 
-**The numbers look old.** When the app opens, it shows what it found last time
-and updates it a few seconds later. Press **Rescan** to read everything again. To check what is new online, use
-**Fetch** inside that project.
+**The numbers look old.** When the app opens, it shows what it found last time,
+then looks through your folder and asks Git again in the background. It also refreshes when you come back to the app. To check what is new online, press **Check online**.
+
+**How do I update?** When a newer version is out, a **Download** button appears
+at the bottom left. Download it and drag it onto **Applications**, replacing the
+old one. Your pins and notes are kept.
 
 **The chart is empty.** Git may not know your email yet. Add it under
 **Settings**, then press **Rescan**.
 
 **Does it change my projects?** No. It only reads them. Things change only when
-you press **Run**, **Resume**, **Pull** or **Push**, or open a project in another
+you press **Run**, **Resume**, **Pull**, **Push** or **Move to Bin**, or open a project in another
 app.
 
 **Where are my notes kept?** In one file on your Mac:
@@ -192,11 +226,11 @@ The trade-off is that Blood is young, so some things took extra work.
 
 | | |
 |---|---|
-| Download size (`.dmg`) | 1.9 MB |
-| Installed app | 2.9 MB |
+| Download size (`.dmg`) | 2.0 MB |
+| Installed app | 3.2 MB |
 | Outside packages | 3, all Blood's own interface packages |
-| App code | about 3,600 lines of Blood |
-| Automated tests | 70 |
+| App code | about 5,300 lines of Blood |
+| Automated tests | 103 |
 | Folder scan, 79 projects | under 0.2 seconds |
 | Git refresh, 40 repositories | a few seconds, in the background |
 
@@ -206,7 +240,7 @@ Timings are from one Apple silicon Mac and will vary with your projects.
 
 ## For developers
 
-The app is written in Blood 0.0.19 with its `ui` packages.
+The app is written in Blood 0.0.22 with its `ui` packages.
 
 ```sh
 ~/.blood/bin/blood build cockpit.main -o ./cockpit   # build
@@ -214,7 +248,13 @@ The app is written in Blood 0.0.19 with its `ui` packages.
 ~/.blood/bin/blood check                             # check types
 ~/.blood/bin/blood test                              # run tests
 sh packaging/package.sh                              # make the .app and .dmg in dist/
+sh packaging/release.sh                              # publish a new version on GitHub
 ```
+
+To publish a new version, raise the number in both `package.blood` and
+`update.blood`, commit, push, then run `release.sh`. It runs the checks, builds
+the `.dmg` and asks before publishing. Change `packaging/release-notes.md` if you
+want different text on the release page.
 
 ### How scanning works
 
@@ -245,3 +285,8 @@ sh packaging/package.sh                              # make the .app and .dmg in
 
 The app uses the Geist fonts in `fonts/`, under the SIL Open Font License (see
 `fonts/OFL.txt`).
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code as long as you keep the
+copyright notice. The fonts have their own licence, above.

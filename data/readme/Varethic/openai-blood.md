@@ -47,21 +47,25 @@ The SDK does not claim full parity with the Python SDK or production readiness.
 
 ## Development
 
-This repository uses Blood 0.0.20. Follow the upstream
+This repository uses Blood 0.0.21. Follow the upstream
 [installation guide](https://github.com/anomalyco/blood#get-started) for a
-supported machine and read the [Blood skill](https://raw.githubusercontent.com/anomalyco/blood/v0.0.20/skills/blood/SKILL.md).
-Native Windows support is experimental; use a supported development environment
-to run the toolchain if necessary.
+supported machine and read the [Blood skill](https://raw.githubusercontent.com/anomalyco/blood/v0.0.21/skills/blood/SKILL.md).
+The official Windows x86-64 compiler has verified minimal VM and native smokes;
+full native SDK execution on Windows remains unverified. See
+[the portable Windows probe](docs/Blood021WindowsProbe.md).
 
 From this repository's root:
 
 ```sh
-blood pkg lock
-blood test --all-reaching
+blood pkg fetch --offline
 blood check
 blood lint
+python tools/TestNativeShards.py --repo . --blood blood --report-dir ../openai-blood-native-gate --chunk 160
 ```
 
+The offline fetch assumes the exact locked dependencies are available locally;
+fetch the reviewed pinned packages first on a fresh machine. Choose a new report
+directory for each exact-name native gate to avoid large unfiltered discovery.
 Tests use in-memory HTTP stubs and known fixtures. No production API connection
 or real credentials are needed. Follow the offline example in
 [Responses.md](docs/Responses.md) to try the API without networking.
@@ -72,14 +76,15 @@ capability grants. The package can also be consumed in someone's own Blood
 workspace; see [Consumer.md](docs/Consumer.md) for a verified local dependency
 example.
 
-Verification (v0.14.0): Blood 0.0.20 on Linux x86-64 with Clang 19.1.7 passed
-4,522/4,522 native offline SDK tests (all fresh, exact-name discovery/execution
-shards) and 10/10 independent external consumer tests. Check and lint exited 0; lint reports 141 SDK and 28 dependency advice
+Verification (v0.23.0): Blood 0.0.21 on Linux x86-64 with Clang 19.1.7 passed
+9,062/9,062 native offline SDK tests (all fresh, exact-name discovery/execution
+shards) and 82/82 independent external consumer tests. Check and lint exited 0; lint reports 190 advice
 items, no warnings/errors. Type-specific fixtures and committed-source coverage
 are not live service compatibility tests. A one-off Responses smoke used an
 external certificate-validating HTTPS test adapter; this is not a shipped
 transport and does not verify native Blood TLS or other live API operations.
-Native Windows execution remains unverified. See [Compatibility.md](docs/Compatibility.md).
+Windows x86-64: portable compiler VM/native probes 1/1 each, isolated SDK source check and 2/2 native external codec/HTTP-stub consumer tests passed. Three additional independent public Common pull-reader, cursor and typed-tool tests passed natively on a reviewed v0.15.1-source Common overlay. Three additional exact isolated Response compatibility tests passed natively on the reviewed Windows portable toolchain. New isolated reviewed Windows subsets: Data61, Media87+7, Responses10 and Advanced9 native cases passed. Additional exact isolated Windows v0.19 subsets: Core17+45, Common67, Advanced36+39+19 and Media5+6. The complete Windows native SDK regression suite remains unverified.
+See [Compatibility.md](docs/Compatibility.md) and the [0.0.21 migration audit](docs/Blood021Upgrade.md).
 
 New typed [response metadata and query options](docs/ClientMetadata.md),
 [shared model types](docs/CommonSharedTypes.md), [Responses environment models](docs/ResponseTypedEnvironment.md),
@@ -97,6 +102,26 @@ provide rotation, scoped admin keys, and cancellation/callback options. [Strict 
 [structured Chat parsing](docs/ChatStructuredParsing.md), [managed Agents](docs/AdvancedManagedAgents.md),
 [Assistants streams](docs/AdvancedAssistantStreams.md), [exact data models](docs/DataExactModels.md),
 and [Azure client options](docs/AzureOptions.md) extend the stable typed/prepared surface.
+
+New [native Responses context graph](docs/ResponseTypedContext.md) and
+[event graph](docs/ResponseTypedEventGraph.md), [explicit schema composition](docs/OpenAIJsonSchema.md),
+[Common wire metadata audit](docs/CommonShapeAudit.md), [exact data workflows](docs/DataVerifiedWorkflows.md),
+[checked media requests](docs/MediaRequestValidation.md), and
+[protected pagination](docs/PageCursor.md), [shared rate limit budget](docs/RateLimitBudget.md)
+and [configured structured tasks](docs/ClientTasks.md) extend offline-tested behavior.
+- [Vertex and Bedrock provider clients](docs/CloudProviders.md), [SigV4 signing](docs/BedrockSigning.md), and [explicit workload identity](docs/WorkloadIdentity.md): origin-bound caller-provided credentials, signed or bearer requests, and bounded token exchange/cache via trusted transports.
+- [Advanced operation wire contracts](docs/AdvancedOperationValidation.md), [typed Agent schema](docs/AdvancedAgentSchemaTypes.md), [byte webhook payloads](docs/WebhookBytePayloads.md), [managed Responses lifecycle](docs/ResponseManagedLifecycle.md), and [typed Responses schemas and registered tools](docs/ResponseSchemaTraits.md).
+- [Typed Chat pull streams](docs/ChatPullStreams.md), [tool bindings](docs/ChatTypedToolBindings.md), [lazy Common item cursors](docs/CommonTypedItems.md), and [native Common codec audit](docs/CommonNativeShapeAudit.md).
+- [Checked media response contracts](docs/MediaResponseValidation.md), [bounded media SSE](docs/MediaPinnedEvents.md), [media item pagination](docs/MediaItemPagination.md), [adapted Azure Realtime](docs/AzureAdaptedRealtime.md), and [exact data upload](docs/DataExactUploads.md) / [verified prepared transport](docs/DataVerifiedPrepared.md).
+
+- [Pinned Core behavior](docs/PinnedCoreBehavior.md), [loose Responses projection](docs/ResponseCompatibility.md), [managed media polling](docs/MediaManagedPolling.md), [verified Data contracts](docs/DataContracts.md), [webhook behavior](docs/WebhookBehavior.md), and the explicit [embedding billing pause coordinator](docs/EmbeddingBilling.md) extend source-tested behavior without enabling live actions.
+- [Synthetic local native HTTPS/WSS test](docs/LocalTransportVerification.md): four freshly executed cases covering trusted localhost HTTPS, wrong-host/untrusted-root failure, native WSS event/frame/close, wrong WSS host before upgrade. No live provider or audited production cryptographic claim.
+- [Behavioral parity evidence](docs/BehaviorParity.md) and [scope partition](docs/BehaviorScopes.md): 5,364/6,422 reviewed; 4,086/6,404 complete equivalent or alternate (63.803873%). The SDK-facing candidate universe has 4,086/6,060 wholly verified (67.425743%) after separating examples/repository workflows and individually justified N/A. 669 SDK-facing partial. Generated resource test definitions: 3,793/3,793 (100% of the pinned finite inventory), zero partial; broader SDK behavior remains open. See the [durable 1:1 goal checklist](docs/ParityGoal.md). These are conservative whole-definition evidence floors, not an estimate of SDK functionality implemented. No route-name or partial-case credit is silently counted as full.
+- [Typed native Responses requests](docs/ResponseTypedRequestOperations.md), [explicit pure-function Responses runner](docs/ResponseFunctionRunner.md), [Live transcript grouping](docs/LiveTranscript.md), [Azure configuration inspection](docs/AzureInspection.md), [retry summaries](docs/RetrySummaries.md), [raw Chat snapshots](docs/ChatRawSnapshot.md) and [loose embedding wire](docs/LooseEmbeddingWire.md) describe the reviewed v0.19 behavior.
+- [Data exact generated behavior](docs/DataBehaviorVerification.md), [Media exact arguments](docs/MediaGeneratedBehavior.md), [bounded upload](docs/MediaClientUpload.md), [attachment extraction](docs/MediaAttachments.md), [native Response operations](docs/ResponseNativeOperations.md), [Common pinned behavior](docs/CommonPinnedBehavior.md), [fileless multipart](docs/EncodedMultipart.md) and [explicit attachment compatibility](docs/AttachmentCompatibility.md) document reviewed v0.18 corrections and fixtures.
+
+The complete source-qualified public index reconciliation has separate verified
+direct and alternate ledgers in [TypeCoverage.md](docs/TypeCoverage.md).
 
 ## Security and limitations
 
@@ -123,11 +148,15 @@ when needed. This SDK does not imply that API usage is free.
 - Model mapping: [advanced canonical models](docs/AdvancedModels.json),
   [Responses shapes](docs/ResponseShapeCatalog.md), and
   [common AI public type crosswalk](docs/CommonAITypeCoverage.md).
-  Counts measure mapped names/definitions, not field-level equivalence. The updated [type audit](docs/TypeCoverage.md) identifies 1,163 distinct direct named mappings, 70 documented alternate representations and 19 unreconciled references (not necessarily absent), from 1,252 pinned references. The exact direct mapping can be checked with `pwsh ./tools/CheckTypeBindings.ps1 -Ref HEAD`. The [alternate inventory](docs/AlternateTypeBindings.json) and offline `tools/CheckTypeCrosswalk.py` verify canonical pinned references and actual declaration/evidence.
+  Counts measure mapped names/definitions, not field-level equivalence. The updated [type audit](docs/TypeCoverage.md) identifies 1,216 distinct direct named mappings and 36 verified alternate representations across all 1,252 pinned references, with zero unreconciled names. This is complete index reconciliation, not 1:1 Python field or behavior parity. The exact direct mapping can be checked with `pwsh ./tools/CheckTypeBindings.ps1 -Ref HEAD`. The [alternate inventory](docs/AlternateTypeBindings.json) and offline `tools/CheckTypeCrosswalk.py` verify canonical pinned references and actual declaration/evidence.
 
-Remaining: exhaustive nested field/union presence and omission behavior, all
-Python-specific async/context-manager/reflection/stream lifecycle semantics,
-production-safe native TLS/WebSocket and cross-platform/live provider testing.
+Remaining: exhaustive nested shape and cross-field semantic parity; Python-specific
+reflection/model coercion, async/context-manager behavior, and complete
+stream lifecycle equivalence. Provider clients intentionally require explicit
+trusted credential/transport effects; automatic cloud credential discovery,
+native certificate provisioning and full legacy provider APIs are not
+claimed. Audited native TLS/WebSocket and broader Windows and live-provider
+testing remain unverified.
 Use the pinned [parity checklist](docs/Parity.md) for per-operation detail.
 
 ## Project documentation
@@ -147,7 +176,7 @@ for their API reference implementation. This project is independently written in
 Blood; it is neither the official SDK nor endorsed by OpenAI. OpenAI's names
 and marks are used to identify the API, not to claim affiliation.
 
-See [NOTICE](NOTICE). Blood v0.0.20 and its dependencies retain their own terms:
+See [NOTICE](NOTICE). Blood v0.0.21 and its dependencies retain their own terms:
 the [Blood MIT license](docs/Licenses/Blood/LICENSE),
 [third-party notices](docs/Licenses/Blood/THIRD-PARTY-NOTICES.md), and
 [Unicode license](docs/Licenses/Blood/UNICODE-LICENSE.txt) are preserved from

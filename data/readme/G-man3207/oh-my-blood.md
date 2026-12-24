@@ -15,6 +15,8 @@ One 6.6 MB file goes to `~/.local/bin`, after its checksum is verified. `omb upd
 
 To install a specific [release](https://github.com/G-man3207/oh-my-blood/releases) instead of the latest, set `OMB_VERSION` to its tag, including the `v`. To choose a folder, set `OMB_INSTALL_DIR`. For example, replace `| sh` above with `| OMB_VERSION=v0.1.5 OMB_INSTALL_DIR=./tools sh` to install v0.1.5 as `./tools/omb`.
 
+`omb update` and automatic updates ignore any `OMB_VERSION` you set. They install the release found by the update check and verify it with `omb --version` before reporting success.
+
 ## Small and fast
 
 <img src="bench/results.svg" alt="Oh My Blood compared with oh-my-pi: Program size 6.6 MB against 388 MB; Start 52 ms against 0.75 s; Memory 5.8 MB against 306 MB; Processor 7% against 45%; Per tool call 2.9 ms against 36 ms; Instructions 2.9k tokens against 12.0k tokens" width="880">
@@ -74,6 +76,8 @@ An API key can also come from the environment, such as `ANTHROPIC_API_KEY`.
 
 omb starts Claude Code to reach the model and does the rest itself, with its own tools; your Claude Code settings, hooks and MCP servers are not loaded. You sign in through Claude Code, and omb never sees that login. Anthropic's [rules](https://code.claude.com/docs/en/legal-and-compliance) let you use your plan in Claude Code but restrict what other apps may do with it, and they can change. An API key is the safe choice if that matters to you. While it runs, Claude Code adds about 190 MB of memory to omb's own.
 
+Between tool calls, omb reuses the conversation in memory instead of copying earlier messages and images. When it continues with the same Claude Code process, it sends only the new prompts and tool results.
+
 When omb starts a new Claude Code process mid-conversation, it quotes earlier messages and tool results separately from your new prompt. It escapes closing tags such as `</conversation>` in the quoted text, not in your saved session.
 
 | Key or command | Does |
@@ -105,6 +109,8 @@ When omb starts a new Claude Code process mid-conversation, it quotes earlier me
 <details>
 <summary>Terminal colors and contrast</summary>
 
+On 16-color and monochrome terminals, including when `NO_COLOR` is nonempty, omb uses ASCII for the prompt and menu pointer (`>`), spinner, ellipses and horizontal rules. Set `BLOOD_TERM_GLYPHS=ascii` to use these symbols without turning off color. Your messages and tool output keep their original characters.
+
 omb keeps your terminal's background. When the terminal reports a light or dark background, omb picks the matching palette. Without a reply, omb uses the terminal's default text color and skips text fades.
 
 In truecolor, every text color below meets the WCAG AA minimum of 4.5:1 on both backgrounds in its column, even while text fades in.
@@ -135,6 +141,8 @@ If you scroll up, streaming text won't move the transcript. When the agent asks 
 
 When you resume a session, resize the terminal or press Ctrl-O, omb formats only the entries on screen. It formats the rest as you scroll.
 
+While a tool runs, its latest output appears beside the command or path. The command or path stays in place as the output changes. When there's room, omb shows `Ctrl-O to expand` once per visible group of folded tools and thinking.
+
 After omb saves a conversation summary, you can still scroll back to see which tools ran and which failed. To free memory, omb drops their output and diffs from the transcript, so Ctrl-O can no longer expand those calls.
 
 omb ignores capitalization in provider error codes when deciding whether to retry. For rate limits and overloaded servers, it retries up to six times unless the provider asks it to wait more than five minutes.
@@ -159,7 +167,7 @@ The model can read, write, edit and search files, run commands in the foreground
 
 `write` and `edit` finish writing a temporary file before replacing the original. They keep its permissions and follow symbolic links without replacing the links. If the folder can't be synced to disk after a replacement, omb warns that the change may not survive a crash.
 
-Only `write` and `edit` can run a Bash command in `then`. It runs after a successful change, and its output comes back with the result. `read`, `grep` and `glob` ignore `then`.
+Only `write` and `edit` can run a Bash command in `then`. If `then` is present but isn't a string, omb rejects the change before writing any files. The command runs after a successful change, and its output comes back with the result. `read`, `grep` and `glob` ignore `then`.
 
 For long `bash` output, omb shows the start and end and saves up to 256 MiB in a temporary log. If a write fails, the result reports only the bytes omb knows it saved. If the first write fails, the result doesn't list a log file.
 
@@ -189,7 +197,7 @@ Before listing an agent or sending a message, omb makes `~/.omb/agents` private 
 
 ## Build from source
 
-You need Clang 16 or newer and [Blood 0.0.19](https://github.com/anomalyco/blood#get-started).
+You need Clang 16 or newer and [Blood 0.0.20](https://github.com/anomalyco/blood#get-started).
 
 ```sh
 blood pkg fetch
@@ -200,9 +208,13 @@ blood build omb.main -o ./omb
 
 Run `npx husky@9.1.7` once per clone from the repository root. Husky runs `blood check` and `blood lint` before each commit, then tests and builds omb before each push.
 
-For a cross-platform build, choose **Actions → build → Run workflow** on GitHub. Each platform runs `blood check`, `blood lint` and `blood test` before building. Pushing a `v*` tag also runs the build and publishes a release if the version matches. Manual runs never publish.
+On every branch push, including `main`, the `build` workflow runs `blood check`, `blood lint` and `blood test` on Linux x86-64.
 
-To check the website locally, use Node.js 26 and run `cd site && npm ci && npm run build && node --test`. The `site` workflow checks the exported page, link underlines and contrast, comparison labels, icon and preview image on branch pushes that change `site/`, `README.md`, `bench/results.json` or the workflow itself.
+For a cross-platform build, choose **Actions → build → Run workflow** on GitHub or push a `v*` tag. Both run the same checks before building for Linux x86-64, Linux arm64 and macOS arm64. Repository policy allows only the owner to trigger these runs. Only a tag push can publish a release, and the tag without its leading `v` must match both the version in `package.blood` and the one printed by `omb --version`.
+
+To check the website locally, use Node.js 26 and run `cd site && npm ci && npm run build && node --test`. The `site` workflow checks the exported page, icon and preview image, link underlines and contrast, and the benchmark chart's labels, bar contrast and legend colors. It runs on branch pushes that change `site/`, `README.md`, `bench/results.json` or the workflow itself.
+
+To check reduced motion, turn it on in your operating system and reload the site. The benchmark bars should appear at their final widths without animating.
 
 ## Settings
 
@@ -239,7 +251,7 @@ For Grok, set `model` to `xai/grok-4.7` for an API key or `xai-oauth/grok-4.7` f
 
 `effort` sets the model's reasoning effort. The values are case-sensitive: `Off`, `Minimal`, `Low`, `Medium`, `High`, `Xhigh` (the default) and `Max`.
 
-`motion` defaults to `true`. Set it to `false` to show new text without a fade and replace the animated drop with a steady dot while omb works.
+`motion` defaults to `true`. The drop falls once beside the welcome text. While omb works, it stays still as text arrives and falls again after a quarter second without new text. In truecolor, streamed text fades in, folded thinking dims and menu labels change color as you move the pointer. Set `"motion": false` for a steady dot and immediate color changes.
 
 `/context` saves either `compact_at_percent` (1–100) or `compact_at_tokens` (a positive integer). The percentage is of each model's full window. If a token limit is as large as a model's window or larger, omb uses 80% on that model to leave room for the summary.
 

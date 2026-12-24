@@ -3,7 +3,7 @@
 The proof manager of TLA+ starts other programs to do its proofs. Two of them are written in C++, and this directory has their ports to Blood:
 
 - `ls4/`: [LS4](https://github.com/quickbeam123/ls4) 1.0, for temporal logic, with the patch that tlapm applies. The proof manager runs `ptl_to_trp -i FILE | ls4`.
-- `z3/`: [Z3](https://github.com/Z3Prover/z3) 5.4.1, the parts that the proof manager uses. It runs `z3 -smt2 -v:0 AUTO_CONFIG=false smt.MBQI=true FILE`.
+- `z3/`: [Z3](https://github.com/Z3Prover/z3) 5.4.1, everything that a file of the proof manager can reach. It runs `z3 -smt2 -v:0 AUTO_CONFIG=false smt.MBQI=true FILE`.
 
 ## What is where
 
@@ -17,21 +17,21 @@ The proof manager of TLA+ starts other programs to do its proofs. Two of them ar
 - A function gets the memory as `mem`, and the end of the free stack as `sp`. `mem.u32(p, place)` reads a field of the object at `p`, `mem.set_u32(p, place, v)` writes it. Only locals whose address is needed lie on that stack (`fp`), all others are Blood variables. Functions that need neither do not get them.
 - Small classes that are nothing but one number, such as `Lit`, are that number outside of memory.
 - `x.f(y)` is `X.f(x, y, ...)`. Overloads have their parameter types in the name. Each instance of a template is a function of its own.
-- Destructors are `defer`. A C++ exception is the failure `Ex`; a function that cannot throw does not have it. `z3/translate.txt` names eight functions whose exceptions cannot come up in this program, for example when a vector gets longer than 4 GB. They stop it with a message instead, and more than half of all functions then cannot fail.
+- Destructors are `defer`. A C++ exception is the failure `Ex`; a function that cannot throw does not have it. `z3/translate.txt` names seven functions whose exceptions cannot come up in this program, for example when a vector gets longer than 4 GB. They stop it with a message instead, and more than half of all functions then cannot fail.
 - A virtual call is a `match` on the number in the object's table (`gen/dispatch.blood`).
-- Expressions are evaluated in the order that Clang uses.
-- `mut mem[..]` hands on a new slice of the whole memory. The function's own slice then stays its own, and the compiler reads its address and length only once.
+- C++ leaves it open in which order the arguments of a call are evaluated. The port does it like Clang, from left to right; GCC does it from right to left. Where two arguments both make something new, a program that GCC compiled can go another way (see below).
+- The memory goes from function to function as a slice by value, in two registers: `move mem` says that a function may write, `mem` that it only reads.
 
 ## Build
 
-You need Linux on x86-64, Clang, LLD and Blood 0.0.19.
+You need Linux on x86-64, Clang, LLD and Blood 0.0.22.
 
 ```
 cd cpp/ls4      # or cpp/z3, with z3 for ls4
 blood build --lto thin --pgo use=ls4.profdata -o ls4
 ```
 
-The file `ls4.profdata` says how often each function runs, so that the compiler knows what to make quick and what to make small. The program is a fifth quicker with it. It needs the version of Clang that wrote it (23) and has to be made again after changes:
+The file `ls4.profdata` says how often each function runs, so that the compiler knows what to make quick and what to make small. The program needs a quarter less time with it. It needs the version of Clang that wrote it (23) and has to be made again after changes, also of Blood's version; an old one fits only some of the functions, and with it Z3 needed 1.4 times the time of the original instead of 1.1:
 
 ```
 blood build --lto thin --pgo generate -o ls4
@@ -52,21 +52,101 @@ clang++ -std=c++17 -O1 -fno-rtti cpp/translator/*.cpp -lclang-cpp -lLLVM-23 -o /
 
 `tests/compare.cpp` runs an original and its port on the same files and compares everything they print, on both outputs, and their exit codes. For Z3 it adds `-st`, so that the statistics of the search are compared too; only times and memory are left out. The files for Z3 are those that the proof manager keeps with `--debug tempfiles`, from its own tests, examples and library, the TLA+ examples and the community modules.
 
-LS4: the same modules give 505 temporal formulas, 434 of them different, and all are the same. So are 599 random ones, four that take seconds, 71 broken inputs, 363 calls recorded from the proof manager, and 1,182 runs on random AIGER files, the other format that LS4 reads. The port needs 1.3 times the time of the original on long runs and less than the original on short ones. Compressed AIGER files are missing.
+LS4: the same modules give 505 temporal formulas, 434 of them different, and all are the same. So are 599 random ones, four that take seconds, 71 broken inputs, 363 calls recorded from the proof manager, and 1,182 runs on random AIGER files, the other format that LS4 reads. The port needs 1.25 times the time of the original on the 14 largest. Compressed AIGER files are missing.
 
-Z3: the proof manager writes 9,497 different files for these modules. The original had 10 seconds for each, the port 30.
+Z3: the proof manager writes 9,497 different files for these modules. With an `rlimit` of 12 million, which is a few seconds of work, every file but one comes to an end within ten minutes, and the port gives the same answer for each: 40 satisfiable, 288 unknown, 9,167 unsatisfiable. The statistics (conflicts, decisions, instantiations and the others) depend on the compiler of the original, because C++ leaves the order of arguments open:
 
-- 9,222 files: the same answer, and the same number in each of Z3's statistics (conflicts, decisions, instantiations, the count for `rlimit` and the others). So the search goes the same way.
-- 265 files: neither finishes. 10 files: only the port finishes, because it has more time. These 275 ran once more with an `rlimit` of 12 million, which is a few seconds of work. One needs more than five minutes for that in both programs. 273 are the same. In the last one a single number differs, the lazy instantiations: there Z3 depends on the addresses of its objects. The original, too, has one of two numbers when its memory starts a few bytes later, and the port has one of the same two.
+- original compiled with Clang: the same in 9,496 files, so the search goes the same way.
+- original compiled with GCC: the same in 9,490 files. In the other six the search goes another way.
 
-In 600 of the files a random `rlimit` stops the search early: the port stops at the same place, with the same statistics. Another 531 files with one of nine other logics instead of UFNIA (the option `--smt-logic` of the proof manager) are the same as well.
+Without any options, so that Z3 chooses its strategy itself, the answers are the same again: 40, 314 and 9,141.
+
+In 600 of the files a random `rlimit` stops the search early: the port stops at the same place, with the same statistics.
+
+The proof manager writes the logic UFNIA into its files, or the one after its option `--smt-logic`, and Z3 chooses its strategy by that name. Z3 knows 119 names. 330 files with each of them are 39,270 runs, with an `rlimit` of a million. With 118 of the names all have the same output, exit code and statistics. **Not with `QF_NIA`:** on an ordinary Linux, with the `malloc` of the GNU C library, the port does another amount of work (`rlimit-count`) in 184 of the 330 files; as many answers are "sat" and as many "unsat" as in the original. One tactic gives up above 20 MB, and the port counts its memory in larger steps. This page said before that all 119 are the same: that was measured with another `malloc`. It is being fixed. 60 percent of the answers are "unsat", the others "sat" or "unknown". Most files say "unknown" with HORN, because they are not Horn clauses.
+
+Broken obligations: `tests/broken.cpp` drops or negates an assumption, changes a number, flips a comparison, swaps arguments, writes `or` for `and`. Of 1,200 such files (with an `rlimit` of 3 million) 23 are satisfiable, for 415 Z3 does not know, 762 are still unsatisfiable, and the port says the same for each, with the same statistics as the original compiled with Clang. LS4 gets temporal formulas with `sometime` for `always`, without a `next`, with another name or a negation: of 1,009 it finds 589 satisfiable, and so does the port. The port never says "unsat" where the original does not.
 
 Recorded calls: 9,951 different calls of Z3 by the ported proof manager. For 9,540 the port prints the same as the original did, 378 take longer than the limit in both, and 33 did so only in the recording.
 
-On short runs the port needs as much time as the original, on long ones 1.15 times.
+Time: 99 of the files, one in 95, take 1.09 times as long as with the original compiled with GCC. The 88 that need less than 0.02 seconds are quicker with the port. The checks of every access are about 15 percent of the time.
 
-What is ported was found by a run of the original on all these files: each source file that it uses is ported whole, and others that close gaps in them, 415 files with the headers they need. A function outside of them stops the program with its name; there is no answer then. That is so for the other input formats, for the solver options `sat.smt=true`, `smt.threads` and `smt.arith.solver=2`, and for the time limit `-T:` (`-t:` and `timeout=` work).
+What is ported was found by a run of the original on all these files, with all logics: each source file that it uses is ported whole, and others that close gaps in them, 661 files with the headers they need. No file of the proof manager reaches the rest: optimization, the newer solver `sat.smt=true`, `smt.threads`, local search, the engines for Horn clauses besides Spacer and Datalog, input in other formats, and commands that ask for a tactic by its name (24 of the 123 tactics are not there, and the port calls their names unknown). A function outside of the ported files stops the program with its name; there is no answer then. In the generated code there are 71 such functions (`z3/gen/absent.blood`), and none of them does anything but that. A call through an object or a pointer for which there is no function stops as well. The time limit `-T:` is not ported; `-t:` and `timeout=` work.
 
-With the original proof manager: 159 modules with 8,353 proof obligations, once with the original provers and once with these two. 8,350 obligations have the same status. The other three take the original 4.4 to 6.4 seconds and the port a little more, and a prover gets about 5: when they are repeated, now one is in time and now the other.
+Z3's own regression tests use much of what the proof manager does not: 924 of 1,042 files are the same, 105 stop with the name of what is missing (84 of them optimization), 12 ask for one of the 24 tactics, and one is too long for both.
+
+With the original proof manager: 159 modules with 8,353 proof obligations, once with the original provers and once with these two. 8,350 obligations have the same status. The other three take the original 4.4 to 6.4 seconds and the port a little more, and a prover gets about 5: when they are repeated, now one is in time and now the other. That was with 413 files of Z3; 44 of the modules again with all 661: 2,266 obligations, all with the same status. With `--smt-logic` and one of QF_LIA, AUFLIA, ALL and QF_BV for eight modules each: 512 obligations, all the same.
+
+## Whether something got lost
+
+A program that gives the same answers can still lack a check that never fires on good input. So the translation itself is counted.
+
+**Where the counts begin.** There are two, and both begin at Clang, not at something that the translator has made first.
+
+The first one begins at the source files. `tests/audit.cpp` compares the Blood code with the code that Clang itself makes of the same files without optimization; the translator has no part in that. It goes function by function (84,145 in Z3, 665 in LS4) and prints every call, `throw`, handler or text that is there less often in Blood. Assignments and statements leave a mark in the text and have to arrive with it.
+
+| | LS4 | Z3 | in Blood |
+| --- | ---: | ---: | --- |
+| calls of functions | 3,412 | 490,389 | all but 600 in Z3: nobody uses their result, and Blood's compiler knows that these functions change nothing, because they get no memory that they could write to, and that no exception comes out of them |
+| calls through pointers and tables | 133 | 4,563 | all; 2 and 1,541 of them are direct, because only one function of the program can be meant |
+| `throw` | 18 | 2,235 | all |
+| handlers | 2 | 210 | all but 8, which stand around code that throws nothing |
+| calls that only a passing exception comes to, mostly destructors | 83 | 39,424 | all but 23 and 10,588, where none passes |
+| texts | 683 | 24,984 | all |
+| assignments, `++` and `--` | 1,824 | 187,122 | all but 3, which Clang says are never reached, and 2 in the handlers from above |
+| `if`, loops, `switch`, `goto`, `return`, `try` | 2,360 | 395,167 | all |
+
+The second one begins at the syntax tree as Clang's parser leaves it. `translator/audit.cpp`, which runs when `TRANSLATOR_AUDIT=1` is set, walks the tree with Clang's own visitor. For everything in it that can run, also what the source does not show, such as implicit conversions and default arguments, it asks whether the translation came to it. A number has to stand in the text of its function too, with the value that Clang computes. Functions of headers count in each file that uses them:
+
+| | LS4 | Z3 | |
+| --- | ---: | ---: | --- |
+| calls | 3,694 | 757,441 | all |
+| constructors | 592 | 119,043 | all |
+| `new` and `delete` | 47 | 14,424 | all |
+| temporaries with a destructor | 3 | 29,263 | all |
+| `throw` | 34 | 5,739 | all |
+| handlers | 2 | 248 | all |
+| implicit conversions | 1,489 | 369,775 | all |
+| conversions in the source | 533 | 101,360 | all |
+| reads of a place | 8,634 | 901,372 | all |
+| members and elements | 4,134 | 508,408 | all |
+| operators | 5,772 | 552,496 | all but 3 `++` of loops whose body always leaves |
+| default arguments, default values of members | 2 | 12,331 | all |
+| numbers | 3,149 | 337,390 | all, and their value is in the text |
+| other constants, such as texts | 1,030 | 208,957 | all |
+| labels of `case` | 7 | 10,717 | all but 3 that stand beside `default:` |
+
+**A loss on purpose.** `TRANSLATOR_LOSE=throw:3` makes the translator forget the third `throw` of each file at its first look at the tree, and there are 13 more kinds of losses: calls, assignments, `delete`, handlers, `if`, `return`, variables, constants, conversions, default arguments, operators, objects and places. Each of 638 such losses in LS4 was looked for:
+
+```
+TRANSLATOR_LOSE=throw:3 TRANSLATOR_AUDIT=1 /tmp/translator all cpp/ls4/translate.txt <LS4 sources> /tmp/units
+grep -h "LOST\|on purpose" /tmp/units/*.audit
+```
+
+633 are found. The other five forget the 0 of `while (0)`, and a lost number is replaced by 0, so nothing changes. The first try found only 590: the count took the initializers of constructors for code that never runs. That hid a mistake: when the initializer of an empty base class does something, as in `: Rule(f())`, it was left out. Neither Z3 nor LS4 has such a place, and the random programs below now have it.
+
+`UNREACHABLE()` and `VERIFY()` are among the calls. `SASSERT` is nothing in the release build of the original either.
+
+`tests/random.cpp` writes random programs in which nearly every operand, argument, index and condition prints something, changes something or throws. Clang with `-O0`, Clang with `-O2` and the port have to print the same:
+
+```
+clang++ -std=c++17 -O1 cpp/tests/random.cpp -o /tmp/random
+/tmp/random /tmp/T/src 100 1 cpp/runtime                 # 100 programs in one, with seed 1
+clang++ -std=gnu++20 -fwrapv -w /tmp/T/src/main.cpp /tmp/T/src/p{0..99}.cpp -o /tmp/T/original
+/tmp/translator all /tmp/T/src/translate.txt /tmp/T/src /tmp/T/units
+(cd /tmp/T/src/blood && blood build --dev -o ../../port)
+/tmp/T/original 7; /tmp/T/port 7                         # the program p7
+```
+
+1,840 programs with 3,359,000 lines of output are the same. Together with the counts they found twelve mistakes in the translator that no comparison of answers had shown, and one in the runtime (NaN as an unsigned 64-bit number): places and arguments that were evaluated twice, too early or not at all, and parts of half-built objects that were not destroyed when an exception came. Four of the thirteen occur in Z3: 87 places in which an index was looked up twice, small objects that were read before the next argument was evaluated, five half-built objects, and one call whose result nobody uses (`get_value(v).is_rational()`, where `is_rational` is static). The second kind occurs in LS4 too. The answers are the same with and without these mistakes, in all files.
 
 `runtime/tests/` has programs that print what the C++ language and its library do. They print the same when they are compiled with GCC's library and when they are translated to Blood.
+
+## What happens at the edges of the port
+
+A function that is not ported is there by name only. It calls `rt.absent`, which writes `not ported: ` and the name to the error output and ends the process at once, with exit code 134. That is not an exception, so no handler of Z3 can catch it and go on, and nothing is printed after it. Z3 prints the answer to a question after its search, so a question whose search comes to such a function gets no answer at all. The 71 functions can never turn into `unsat`, nor into `sat`. `tests/audit.cpp` checks that each of them has nothing but that call. A thread ends the program in the same way, with exit code 3.
+
+- 105 of Z3's regression tests come to such a function. In all 105, what the port printed until then is the beginning of what the original prints.
+- The proof manager takes such an end for a failure. With a program in Z3's place that prints this message and exits with 134, the original proof manager reports all 240 obligations of 13 modules that Z3 proves otherwise as failed, and none as proved.
+
+It also ends without an answer when a check of Blood fails, for example for an address outside of the memory, or when the memory runs out (`blood trap`, exit code 101), at a call through an object or a pointer for which there is no function, and at the exceptions of the seven functions in `z3/translate.txt` (134). A command that asks for one of the 24 missing tactics gets an error line instead of an answer.

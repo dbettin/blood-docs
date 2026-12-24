@@ -10,7 +10,7 @@ Add `jsonschema` to `package.blood`:
 Package {
     name: "my_app"
     deps: [
-        Dep { name: "jsonschema", source: .Git { url: "https://github.com/Hebilicious/jsonschema-blood.git", tag: "v0.1.0" } }
+        Dep { name: "jsonschema", source: .Git { url: "https://github.com/Hebilicious/jsonschema-blood.git", tag: "v0.1.1" } }
     ]
 }
 ```
@@ -74,7 +74,7 @@ let schema = jsonschema.Schema.compile_with(raw, jsonschema.CompileOptions {
 let res = schema.validate(std.json.Value.parse(r##"{"contact": "not-an-email"}"##)?)
 assert !res.valid
 // res.to_basic_json() emits Draft 2020-12 Basic output:
-// {"valid":false,"errors":[{"instanceLocation":"/contact","keywordLocation":"/$defs/email/format","error":"string does not match format email"}]}
+// {"valid":false,"errors":[{"instanceLocation":"/contact","keywordLocation":"/properties/contact/$ref/format","absoluteKeywordLocation":"https://example.com/common.json#/$defs/email/format","error":"string does not match format email"}]}
 ```
 
 ## Public API

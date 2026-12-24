@@ -1,0 +1,68 @@
+<p align="center">
+    <img src="docs/sbar-blood-banner.png" alt="sbar-blood" width="600">
+</p>
+
+# sbar-blood
+
+Experimental [Blood](https://blood-lang.org) port of [sbar](https://github.com/starkwm/sbar), the status bar for macOS. For everyday use, install sbar.
+
+This is a minimal version. It reads sbar's configuration format, but reports an error for any sbar setting it does not support yet.
+
+## Requirements
+
+- Apple silicon Mac with macOS 26 or later
+- Blood 0.0.20
+
+## Usage
+
+```sh
+blood pkg fetch
+make build
+./sbar --config example/config.json
+```
+
+In another terminal:
+
+```sh
+./sbar query --diagnostics --socket example/control.sock
+./sbar stop --socket example/control.sock
+```
+
+Without `--config`, it reads `~/.config/sbar/config.jsonc` or `config.json`, as sbar does. The control socket sits beside the configuration, so sbar and sbar-blood cannot both use the same one. Changes to the file reload automatically.
+
+## What works
+
+- **Bar:** top or bottom, height, margins, window level, and all, main or selected displays. It stays put during desktop transitions and hides on displays showing a full-screen app.
+- **Items:** `text`, `datetime`, `frontApplication`, `divider`, `spacer`, `popup`, `command`, `battery`, `volume`, `network`, `cpu`, `spaces` and nested `group`
+- **Text templates:** values, conditional sections and state comparisons in an item's `text`
+- **Spaces:** focused or per-display scope, names and icons, and `{{#workspaces}}` lists
+- **Overflow:** items that do not fit move into a popover behind a `…` button, lowest priority first
+- **Refresh:** `event`, `interval` and `manual` policies, named events and `trigger`
+- **Popovers:** `popup` text and `children`, including popovers inside popovers
+- **Styling:** theme and item styles, hover colors, SF Symbols and font glyphs
+- **Clicks:** `primaryAction` with `command`, `url` or `application`
+- **Commands:** `start`, `validate`, `query`, `trigger`, `reload` and `stop`
+
+## Differences from sbar
+
+- The overflow button uses the theme's item colors.
+- `query` returns the configuration as written, without filling in defaults.
+- `query --diagnostics` has no event history, and does not report a click command's exit status.
+- Click commands have no time limit.
+- `trigger` checks its optional JSON, but nothing uses it yet: there are no plugins or `subscribe`.
+- A `cpu` item with a `manual` or `interval` refresh takes its first reading once one is available, instead of staying at `CPU —`.
+- A `spacer` inside a `group` keeps its minimum width.
+
+## Development
+
+```sh
+make check
+make lint
+make test
+```
+
+`src/shim.m` holds the AppKit code, behind the `Bar` service in `src/bar.blood`. `src/shell.c` runs commands, behind the `Shell` service. `src/sensors.c` reads the battery, volume, network and CPU, behind the `Sensors` service. Tests use the in-memory fakes in `src/fake.blood`. The run loop, application changes, Space queries, file watching and control socket come from [stark-blood](https://github.com/starkwm/stark-blood).
+
+## License
+
+BSD 3-Clause. See [LICENSE](LICENSE).

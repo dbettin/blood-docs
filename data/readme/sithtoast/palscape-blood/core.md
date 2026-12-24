@@ -7,10 +7,20 @@ windows that look like the Mac app. They share everything but the drawing, and s
 ![The windows](docs/window.png)
 ![The terminal](docs/im.png)
 
-They do sign-on, a live buddy list, IMs (with offline delivery and typing), rooms and away messages.
+They do making an account, sign-on, a live buddy list with groups, [encrypted IMs](#encrypted-ims) (with offline delivery and typing), group chats, rooms,
+away messages, statuses, going idle, appearing offline, buzzes, profiles (and editing yours), finding people, Random Chat,
+blocking, warning and reporting people, and buddy requests. They work with accounts that have
+[sign-in codes](#sign-in-codes) and ones signed on in several places, and show Palscape's colors, sizes and
+`*bold*` text. The window has its sounds. Opening an IM brings back what was said in the last days. Right-click a buddy, a group or someone in a room for more.
 
 **Don't use them for anything that matters yet.** Blood is an early pre-alpha, and its authors say
-its crypto and TLS are unaudited and not for production.
+its crypto and TLS are unaudited and not for production. That goes for the encrypted IMs too.
+
+## Download
+
+The [releases page](https://github.com/sithtoast/palscape-blood/releases/latest) has a zip for Windows, with the
+window, and a `tar.gz` for 64-bit Linux, with the window and the terminal. Unpack the whole folder; its
+`README.txt` says what it needs.
 
 ## Build
 
@@ -21,10 +31,10 @@ over `/usr/local`, just for that command:
 ```bash
 tools/blood-ui-env blood test core terminal window
 tools/blood-ui-env blood build palscape.main -o ./palscape
-tools/blood-ui-env blood build palscape.window.main -o ./palscape-window
+tools/blood-ui-env blood build palscape.window.main -o ./palscape-blood
 ```
 
-`palscape-window` loads `lib/libwgpu_native.so`, its fonts and its emoji from `lib`, so keep `lib`
+`palscape-blood` loads `lib/libwgpu_native.so`, its fonts and its emoji from `lib`, so keep `lib`
 beside it. `pkg` holds copies of Blood's own packages; `./vendor.sh` fetches them again. Neither is for
 committing.
 
@@ -36,8 +46,18 @@ python3 tools/assets.py /tmp/palscape-assets
 cp ~/.local/blood-ui/local/lib/libwgpu_native.so lib/
 ```
 
-`tools/assets.py CACHE_DIR` makes the fonts, the emoji, the Linux icon and `window/widths.blood` again. It downloads
-Inter, Nunito and Noto Color Emoji, and needs Python with fonttools and a Pillow built with Raqm.
+`tools/assets.py CACHE_DIR` makes the fonts, the emoji, the Linux icon, `window/widths.blood` and
+`core/countries.blood` again. It downloads Inter, Nunito, Noto Color Emoji and Unicode's country names, and needs Python with fonttools and a Pillow built with Raqm.
+
+### For other Linux computers
+
+```bash
+tools/build-linux.sh
+```
+
+This makes the release's `tar.gz` in `dist`. It builds in an AlmaLinux 9 container, so the programs run on
+anything with glibc 2.34 or newer: a build made straight on a newer system only runs on systems as new. It needs
+Docker, and `pkg` and `lib` from the steps above.
 
 ### For Windows
 
@@ -47,39 +67,108 @@ Inter, Nunito and Noto Color Emoji, and needs Python with fonttools and a Pillow
 tools/build-windows.sh
 ```
 
-This runs from WSL and leaves `palscape-window.exe` and its `lib` in `src/palscape-blood/app` in your
+This runs from WSL and leaves `palscape-blood.exe` and its `lib` in `src/palscape-blood/app` in your
 Windows home folder, or in the folder you name. It uses Blood 0.0.21, the first release with a Windows
 compiler, while the Linux programs stay on 0.0.20, the only one `tools/ui-gpu.patch` fits. It needs
 Visual Studio's C++ Build Tools with a Windows SDK, and `lib` from the steps above; the script
-downloads the rest. `ui` draws with Direct3D 12 and DirectWrite there, on the primary display's card.
+downloads the rest. `tools/pack-windows.sh` then makes the release's zip from it. `ui` draws with Direct3D 12 and DirectWrite there, on the primary display's card.
 
 ## Run it
 
-The clients connect to palscape.chat over TLS 1.3 unless told otherwise: `./palscape-window --name <you>`.
+The clients connect to palscape.chat over TLS 1.3 unless told otherwise: `./palscape-blood --name <you>`.
 `--host <server>` picks another. A self-signed server also needs `--cert <its cert.pem>`.
 
 `./palscape` takes the same options and runs in the terminal. `/help` lists the commands in both.
 
-`./palscape-window --dark` starts in [dark mode](docs/window-dark.png); the menu under your name switches
-too. Closing an IM keeps its conversation, closing a room leaves it, and closing the buddy list quits.
+`./palscape-blood --dark` starts in [dark mode](docs/window-dark.png); the menu under your name switches
+too. Closing an IM or a group chat keeps its conversation, closing a room leaves it, and closing the buddy
+list quits.
+
+Your name, and in the window the server, dark mode and sounds, are remembered for next time, unless the command
+line named them. They're in `~/.config/palscape-blood/settings.json`, or `%APPDATA%\Palscape Blood\settings.json` on
+Windows. Your password is only kept if you [ask for that](#your-account).
+
+Where You're Signed On, in the menu under your name, lists your account's other devices and can sign one off. In
+the terminal it's `/devices`. IMs you send or read on one show up as such on the others.
+
+A link in a message asks before it opens your browser, unless it goes to the server you're on.
 
 [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+
+## Your account
+
+Get a Screen Name on the sign-on window, or Ctrl-N in the terminal, makes an account. palscape.chat takes an invite
+for that: paste the code or its whole link. Once you're on you get a recovery code. Save it somewhere: it's shown only
+once, and it's what gets you back in at Forgot your password? if you ever need that.
+
+Tick Save password to have it filled in next time, and Sign on at launch to go straight in. Both are off until you
+do. The password is kept beside your encryption keys and sealed the same way, so what's said of
+[those](#encrypted-ims) goes for it too: on Windows only your Windows account can read it, but on Linux any program
+you run can. It's only filled in for the name and server it was saved for. Taking the tick out deletes it, and so does
+Remove This Computer (`/forget`). It tries once each time it opens; `./palscape --ask` doesn't.
+
+## Sign-in codes
+
+If your account asks for a code from an authenticator app, the sign-on window asks for it after your password.
+The server then remembers this computer, so it won't ask again here. What it's remembered by is kept as your
+encryption keys are, and Remove This Computer (`/forget`) deletes it. Turning codes on or off, and the list of
+remembered computers, are in Palscape's own apps.
+
+## Encrypted IMs
+
+IMs are encrypted end to end when the other person's app can decrypt them: Palscape's own apps, or this one. The
+lock over an IM says so, and clicking it shows your safety number, to compare with theirs. In the terminal it's
+`/safety`. The design is Palscape's: X25519 with ML-KEM-768, Ed25519 with ML-DSA-65, and a double ratchet.
+
+**Don't rely on it.** Nobody outside the project has reviewed the design or this code, and most of the cryptography
+is Blood's own, which its authors say isn't for production.
+
+- **Signing on makes this computer a device on your account.** Your other devices and your buddies' apps say that
+  one was added, and your safety numbers change.
+- **When another device joins your account**, it asks whether that one's yours. Remove It takes it off, or `/device no`
+  in the terminal. Whoever knows your password can sign on and add it again, so change that too, in one of
+  Palscape's own apps.
+- **Done with this computer?** Remove This Computer, in the menu under your name, takes it off your account, deletes
+  its keys and the IMs kept here, and signs you off. In the terminal it's `/forget`. Otherwise the server keeps the
+  device until it hasn't signed on for 90 days. IMs wait for it meanwhile, for up to 30 days, and once 500 do,
+  people are told you have too many waiting.
+- **The keys stay on this computer**, in `~/.config/palscape-blood/keys`, or `%APPDATA%\Palscape Blood\Keys` on
+  Windows. Windows protects them so that only your Windows account can read them. On Linux only your user may open
+  them, but any program you run can. Don't just delete the folder: the old device would stay on your account.
+- **IMs from before this computer was added** come from your history on Palscape, if you have one: the encrypted
+  copy that "Keep my encrypted IMs on Palscape", in the settings of Palscape's own apps, keeps for your other devices.
+  This computer asks those devices for its key. Approve it on one of them, and the last week fills in here. Get IMs
+  from Other Devices in the menu under your name, or `/history` in the terminal, asks again or looks for more.
+- **It works the other way too.** If this computer was your account's first device, it made that key. When another
+  device asks for it, the buddy list asks you to approve it, or type `/approve yes` in the terminal. If a Palscape app
+  has been waiting since before 0.10.0 and no device has the key, use Remove This Computer here, sign that app off and
+  on, then sign back on here.
+- **Encrypted IMs you've read or sent are kept there for 7 days**, sealed, because the server can't give them back.
+- **It won't quietly go back to plain IMs.** If someone could decrypt and suddenly can't, your next IM to them
+  isn't sent, and the client asks you to send it again. IMs to people whose apps never could are plain, as before.
+- Group chats, rooms, buzzes, away messages and IMs to the server's own account aren't encrypted. The server always
+  knows who writes to whom, and when.
 
 ## What's where
 
 | Folder | |
 |---|---|
-| `core/` | The protocol (`wire`), the client's state (`model`, no I/O) and TCP and TLS (`net`) |
+| `core/` | The protocol (`wire`), the client's state (`model`), reconnecting (`link`), how others see you (`status`), your other devices, warnings and reports (`seats`) and text styles and links (`markup`), all without any I/O, encryption (`crypto`, a conversation's `session`, this `device`, the `vault` its keys are in, `sealed`, which decides what's sent, and `synced`, which reads the history your other devices keep), what's remembered (`settings`), country names (`countries`) and TCP and TLS (`net`) |
+| `pq/` | ML-KEM-768 and ML-DSA-65, which Blood doesn't have, from the C libraries [mlkem-native](https://github.com/pq-code-package/mlkem-native) and [mldsa-native](https://github.com/pq-code-package/mldsa-native), and Windows' protection for keys |
 | `terminal/` | The terminal client: drawing, and a loop that waits on the keyboard and the socket together |
-| `window/` | The windows, on Blood's `ui`: what's open (`app`), the buddy list and sign-on (`view`), IMs, rooms and the directory (`talk`), text with emoji (`text`), and the loop (`main`) |
+| `window/` | The windows, on Blood's `ui`: what's open (`app`), the buddy list and sign-on (`view`), IMs, group chats, rooms and the directory (`talk`), Find People (`find`), profiles (`info`), editing yours (`edit`) in a box for several lines (`note`), right-click menus (`menu`), the menu under your name and statuses (`status`), devices, warnings, reports and links (`safety`), text with emoji and styles (`text`), sounds (`sound`), the loop (`main`), and what `ui` can't do (`native.c`) |
 
 ## Not here
 
-- Making an account, group chats, profiles, props, making rooms, finding people, pictures, rich text
-  and the rest of the Mac app. Its controls for these are left out.
-- End-to-end encrypted IMs. The server's placeholder text shows instead.
-- Reconnecting. A dropped connection goes back to sign-on.
-- A responsive screen while connecting: it blocks for up to 8 seconds per address.
+- Changing your password, turning sign-in codes on or off, props, making rooms, pictures and
+  the rest of the Mac app. Its controls for these are left out.
+- Writing in colors and sizes: you see other people's, and `*bold*`, `_italic_`, `__underline__` and `~strike~`
+  work in what you write. The Mac app's fonts don't show, and in the terminal neither do sizes.
+- Pictures in encrypted IMs, which show as "[Picture…]".
+- Adding to your history on Palscape, or using a backup phrase. These clients only [read it](#encrypted-ims), so IMs
+  from when you had no other device aren't in it.
+- Taking an old phone off your encryption devices. You can take off the computer you're on, and a new one when it
+  joins. Where You're Signed On only signs devices off.
 - Asking about a new certificate's fingerprint, as the other clients do.
 
 On Windows:
@@ -102,6 +191,10 @@ In the window, on Linux:
 - A room with an uploaded backdrop shows a drawn one.
 - The buddy list, the directory, an IM and a room together take about 300 MB of memory on the GPU, and
   500 to 600 MB on the CPU.
+- You're idle when nobody has typed or clicked in Palscape for a while, even if you're busy in another program:
+  Wayland and WSL don't say. X11 does, if `libXss` is installed. The terminal client counts its own keys everywhere.
+- Sounds need PulseAudio, or PipeWire's stand-in for it (`libpulse-simple.so.0`). Without it there are none.
+- A buzz shakes what's in the window, not the window, since Wayland doesn't let a program move its own.
 - `ui` can't watch a socket, so the client checks it every 20 ms.
 - `ui` can't be a normal dependency, hence `pkg`: [blood#229](https://github.com/anomalyco/blood/issues/229).
 - `ui` only draws with Vulkan, which has no usable GPU driver under WSL. `tools/ui-gpu.patch`, which
@@ -117,3 +210,9 @@ The clients are under the [MIT License](LICENSE).
 
 The `tools/ui-*.patch` files change code from [Blood](https://github.com/anomalyco/blood), which is under the MIT
 License, Copyright (c) 2026 Anomaly. `vendor.sh` puts the license's full text in `pkg`.
+
+mlkem-native and mldsa-native are under the Apache License 2.0, the ISC License or the MIT License, whichever you
+choose. `vendor.sh` puts each one's text beside it in `pkg`.
+
+The country names in `core/countries.blood` are from Unicode's CLDR, under the
+[Unicode License v3](core/UNICODE-LICENSE.txt).

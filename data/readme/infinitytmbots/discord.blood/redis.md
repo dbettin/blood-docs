@@ -1,101 +1,134 @@
-# discord
+[![discord.blood: the agent-first library for modern Discord bots](docs/assets/banner.png)](https://discord.bloodpkgs.org/)
 
-**discord** is a strongly typed [Blood](https://blood-lang.org/) library for the Discord API.
+[![Current version](https://img.shields.io/github/v/tag/infinitytmbots/discord.blood?label=current&color=dc1f3a&labelColor=131211)](https://github.com/infinitytmbots/discord.blood/releases)
 
-The client handles gateway sessions, automatic sharding and REST rate limits. Start with a single process and [scale across machines](#scaling-a-bot) without rewriting your command handlers.
+**discord.blood** is a library for writing Discord bots in [Blood](https://blood-lang.org/). Commands, buttons and forms are enums, and one function answers them. The compiler refuses what Discord would refuse, and every command runs without a token, so an agent can check its own work.
 
-[Documentation](https://infinitytmbots.github.io/discord.blood/) · [Start a new project](docs/index.md#start-a-separate-project) · [Scaling](#scaling-a-bot) · [API reference](docs/reference/index.md)
+Tell your agent:
+
+```text
+Build a Discord bot with https://github.com/infinitytmbots/discord.blood and read its skill.
+```
+
+[Guide](https://discord.bloodpkgs.org/) · [Cheat sheet](https://discord.bloodpkgs.org/cheat-sheet.html) · [Something doesn't work](https://discord.bloodpkgs.org/troubleshooting.html) · [API reference](https://discord.bloodpkgs.org/reference/) · [Coming from discord.js, discord.py or poise](https://discord.bloodpkgs.org/coming-from.html)
 
 > [!WARNING]
-> **Not for production yet.** Blood 0.0.20 uses unaudited TLS and cryptography. Use a dedicated test bot. See [test coverage and limits](#limits).
+> **Not for production yet.** Blood 0.0.22 uses unaudited TLS and cryptography. Use a test bot. See [what has been tested](https://discord.bloodpkgs.org/security-and-limits.html#limits).
 
-## Get started
+![Code on the left, Discord on the right. A doc comment, a variant and a field of an enum become the command /hello with its description and its option, and the bot answers "Hello, ada!"](docs/assets/demo.gif)
 
-The [example bot](examples/ping/main.blood) replies to `/ping` with `Pong!`. The client runs the shards in separate tasks and passes events to `handle` one at a time.
+## Your first bot
+
+This is all of it. It adds `/since`, which shows since when someone has been on Discord.
 
 ```rust
-fn start(token: std.Redacted<str>) needs { discord.Io, std.sys.Stdio } fails { discord.model.Error } {
-    let client = discord.Client.new(token, discord.ClientOptions {})?
-    defer client.close()
-    client.run { event =>
-        if (try handle(client, event)) is .Err(e) { std.sys.Stdio.eprintln("$e") }
-    }?
+namespace mybot
+
+@derive(discord.Commands)
+enum Slash {
+    /// Shows since when someone has been on Discord
+    Since {
+        /// Whose account
+        who: discord.User,
+    },
 }
 
-fn handle(client: discord.Client, event: discord.model.Event) needs { discord.Io } fails { discord.model.Error } {
-    if event is .InteractionCreate(i) && i.data is .Command(cmd) && cmd.kind is .ChatInput && cmd.name == "ping" {
-        let _ = client.reply(i, "Pong!")?
+fn on_command(ctx: discord.Context, command: Slash) needs { discord.Io } fails { discord.Error } {
+    match command {
+        .Since { who } => ctx.reply("${who.display_name()} joined Discord on ${discord.time_mention(who.id.created_at(), .LongDate)}")?,
+    }
+}
+
+pub fn main() -> u8 {
+    provide { discord.Live } {
+        discord.run { ctx, command => try on_command(ctx, command) }
     }
 }
 ```
 
-Run the [example tests](examples/ping/main_tests.blood) from the repository root. They exercise the handler and command registration without a bot token.
+- `Slash` lists the commands. `Since` becomes `/since`, and `who` is what people fill in. The `///` comments are what they read in Discord.
+- `on_command` answers. If you forget a command here, the program doesn't compile.
+- `needs { discord.Io }` says that the function talks to Discord, and `fails { discord.Error }` that this can go wrong. The `?` after a call means: if it goes wrong, stop here. The library then tells the person that something went wrong, and prints the reason for you.
+- `main` starts the bot. `provide { discord.Live }` connects it to the real Discord. You can copy `main` as it is.
+
+## Run it
+
+You need Blood 0.0.22. The [setup guide](https://discord.bloodpkgs.org/setup.html) shows how to install it.
+
+**1. Make a project.** Run `blood new mybot`, and put the code above into `mybot/main.blood`. Replace `mybot/package.blood` with this. It says where the library is, and what it may use, such as the network.
+
+```rust
+Package {
+    name: "mybot"
+    entry: "mybot.main"
+    deps: [
+        Dep {
+            name: "discord"
+            source: .Git { url: "https://github.com/infinitytmbots/discord.blood", tag: "v0.3.0", path: "discord" }
+            caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
+        }
+    ]
+    grants: [
+        Grant { via: ["discord", "http"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Grant { via: ["discord", "http", "schedule"], caps: [.Clock] }
+        Grant { via: ["discord", "http", "tls"], caps: [.Fs] }
+        Grant { via: ["discord", "http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}
+```
+
+**2. Try it without Discord.** You need no account for this.
 
 ```sh
+cd mybot
 blood pkg lock
-blood test examples/ping
+blood run -- try /since who:500
 ```
 
-### Run it in a test server
+```text
+user500 joined Discord on <t:1420070400:D>
+```
 
-1. Create an application in the [Developer Portal](https://discord.com/developers/applications). Under **Installation**, add the `bot` scope and use the install link to invite it. The example needs no privileged intents.
-2. Set `DISCORD_TOKEN` from the **Bot** page and `DISCORD_GUILD_ID` to the test server's ID in your environment.
-3. [Register the command](examples/ping/register.blood) once, then start the bot.
+Discord shows `<t:..>` as a date in the reader's language.
+
+**3. Put it on Discord.** Create an app in the [Developer Portal](https://discord.com/developers/applications). Under **Installation**, add the `bot` scope and open the link to invite the bot to your server. Copy the token from the **Bot** page. It is the bot's password, so keep it out of your code. This asks for it without showing it:
 
 ```sh
-blood run ping.main -- register
-blood run ping.main
+read -rs DISCORD_TOKEN && export DISCORD_TOKEN
+blood run -- check
+blood run
 ```
 
-Try `/ping` in the test server. The registration step creates or updates only that server's `/ping` command. On later starts, run `blood run ping.main`.
+`check` tests the login and changes nothing. `blood run` starts the bot. Now type `/since` in your server. If it doesn't show up, restart the Discord app.
 
-## Scaling a bot
+## Next steps
 
-The default client asks Discord how many shards to start and runs them in one process. It keeps state in memory, so a small bot needs no external services beyond Discord.
+Each step is a small addition. What you have written stays.
 
-| Goal | What changes |
+| | |
 |---|---|
-| Handle a slow command without holding up other events | [Run several tasks](docs/scaling.md#handle-several-events-at-once) that each call `client.next_event()` and pass the event to the same handler. |
-| Spread gateway connections across machines | [Assign a shard range](docs/scaling.md#several-processes) to each process. A shared store coordinates logins and REST rate limits. |
-| Deploy new command logic without reconnecting shards | [Send events to Redis workers](docs/scaling.md#events-for-other-processes). The gateway stays connected while workers restart independently. |
+| [Options](https://discord.bloodpkgs.org/commands.html) | Numbers, choices, limits, subcommands, suggestions while typing |
+| [Replies](https://discord.bloodpkgs.org/messages.html) | Embeds, private answers, slow commands, files |
+| [Buttons and menus](https://discord.bloodpkgs.org/components.html), [forms](https://discord.bloodpkgs.org/forms.html) | Ask people something |
+| [Checks and errors](https://discord.bloodpkgs.org/errors.html) | Permissions, cooldowns, saying no |
+| [Messages and other events](https://discord.bloodpkgs.org/events.html) | React to more than commands |
+| [A database](https://discord.bloodpkgs.org/database.html), [tests](https://discord.bloodpkgs.org/testing.html), [a server](https://discord.bloodpkgs.org/hosting.html) | Remember things, and stay online |
 
-The client keeps sending heartbeats when its event queue fills. You can [choose what to cache](docs/scaling.md#the-cache) and [skip unused events](docs/scaling.md#event-queues) before decoding them.
+The [examples](examples) folder has whole bots, such as one for [moderation](https://discord.bloodpkgs.org/examples.html).
 
-## Examples
+## When the bot grows
 
-- [Read slash command options, handle a button or defer a reply](docs/examples.md)
-- [Add autocomplete and forms](docs/commands.md)
-- [Send embeds, attachments and webhooks](docs/messages.md)
-- [Test a handler offline](docs/testing.md) and [handle API errors](docs/errors.md)
-- [Receive interactions over HTTP](docs/http-interactions.md)
+You don't need any of this at first, and your commands stay the same:
 
-## Packages
+- [Split the commands over several files](https://discord.bloodpkgs.org/modules.html)
+- [Run in several processes, or behind Redis](https://discord.bloodpkgs.org/scaling.html)
+- [Receive commands over HTTP](https://discord.bloodpkgs.org/http-interactions.html)
+- [Use only the HTTP API or the gateway](https://discord.bloodpkgs.org/parts.html)
 
-Most bots only need `discord`. For a webhook sender or a single gateway connection, [install an individual package](docs/parts.md) using its folder as `path`.
+## About
 
-| Package | Folder | Use it for |
-|---|---|---|
-| `discord` | `discord` | Running a bot, managing shards and replying to events |
-| `discord.model` | `model` | Parsing events and building messages without I/O |
-| `discord.rest` | `rest` | HTTP requests, rate limits, retries and uploads |
-| `discord.gateway` | `gateway` | One shard's login, heartbeats and session |
-| `discord.store` | `store` | In-memory cache and coordination between tasks |
-| `discord.redis` | `redis` | Sharing state and handing events to workers across processes |
+Voice isn't supported. [Security and limits](https://discord.bloodpkgs.org/security-and-limits.html) says what the library checks for you and what has been tested. [Report a vulnerability privately](https://github.com/infinitytmbots/discord.blood/security/advisories/new).
 
-## Security
-
-The [ban example](docs/examples.md#commands-with-options) calls `client.can_ban_member(i, id)?` to check the caller's and bot's current permissions and role positions. A server admin can override a command's default permissions.
-
-If you receive [interactions over HTTP](docs/http-interactions.md), call `Verifier.verify_at` on the original request bytes before parsing JSON. The example uses `Store.set_if_absent` to reject repeated command IDs. Share that store across replicas.
-
-[Report a vulnerability privately](https://github.com/infinitytmbots/discord.blood/security/advisories/new).
-
-## Limits
-
-The [live Discord test](docs/security-and-limits.md#limits) covered connecting, registering a command in one server and answering two `/ping` interactions. [Multi-shard tests](discord/client_tests.blood) and [session recovery tests](gateway/shard_tests.blood) use a simulated gateway. [CI](.github/workflows/ci.yml) runs the store and worker tests against Redis 7.
-
-The client receives voice state events but can't join voice channels. Connections require IPv4. For JSON routes without a typed method, use `client.rest().request(..)`.
-
-[Security and limits](docs/security-and-limits.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/infinitytmbots/discord.blood/issues) · [MIT license](LICENSE)
+[Changelog](CHANGELOG.md) · [Moving from older versions](https://discord.bloodpkgs.org/migrating.html) · [Issues](https://github.com/infinitytmbots/discord.blood/issues) · [MIT license](LICENSE)
 
 Independent of Discord and the Blood team.

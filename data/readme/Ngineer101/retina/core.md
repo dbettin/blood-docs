@@ -14,7 +14,7 @@ On your Mac, in a clone of this repository:
 ./scripts/install-mac.sh
 ```
 
-That downloads the latest build and puts Retina in your Applications folder. You only do it once: **Retina updates itself after that**. When you open it, it checks for a newer build and restarts into it. If you're already working on a design, it offers a Restart button instead, and otherwise updates when you quit. Updates use the git access your Mac already has to this repository, so it can stay private.
+That downloads the latest build and puts Retina in your Applications folder. You only do it once: **Retina updates itself after that**. When you open it, it checks for a newer build and restarts into it. If you're already working on a design, it offers a Restart button instead, and otherwise updates when you quit. **Settings** (Cmd-,) shows the version you have and has a button to check for a newer one. Updates use the git access your Mac already has to this repository, so it can stay private.
 
 ## Release it
 
@@ -46,22 +46,74 @@ To open images from the terminal, pass their paths: `dist/Retina.app/Contents/Ma
 
 ## Use it
 
+Add PNG, JPEG, HEIC, WebP, GIF and BMP images. HEIC photos, as iPhones take them, are converted to high-quality JPEGs as they come in. Photos with a wider range of colors, such as Display P3 and Adobe RGB, are shown and exported in their true colors as sRGB; the original file is kept as it was.
+
 | Do this | Like this |
 | --- | --- |
 | Add an image, text, rectangle, ellipse | `I`, `T`, `R`, `O` |
 | Add a 3D object | `D` |
 | Rotate a 3D object | Double-click it, then drag |
 | Edit text | Double-click it, or press Return |
+| Crop or straighten a photo | Select it, then `C` |
+| Remove something from a photo | Select it, then `E` |
+| Hide part of a layer, or fade it out | Select it, then `M` |
 | Move a photo inside its frame | Double-click the photo, then drag |
 | Keep proportions, or free them | Hold Shift while resizing |
 | Turn in 15° steps | Hold Shift while turning |
 | Nudge by 1 or 10 | Arrow keys, with Shift for 10 |
 | Zoom, fit | Cmd-scroll, Cmd-0 |
 | Pan | Scroll, or hold Space and drag |
+| Select several layers | Shift-click them, hold Shift and drag a box around them, or Cmd-A |
+| Group, ungroup | Cmd-G, Shift-Cmd-G |
+| Edit a layer inside a group | Double-click it; Escape steps back out |
 | Raise, lower | Cmd-], Cmd-[ |
 | Duplicate, paste, export | Cmd-D, Cmd-V, Cmd-E |
 | Undo, redo | Cmd-Z, Shift-Cmd-Z |
 | History, layers | `H`, `L` |
+| Settings | Cmd-, |
+
+## Crop
+
+Select a photo and press `C`, or click the crop button beside its name. Drag the box or its handles, or choose a shape such as 4:5 or 9:16. Hold Shift to keep the box's proportions. Return finishes; Escape leaves everything as it was.
+
+**Photo and page** makes the page match the crop, which is what you want when the photo is the whole picture. **Photo** keeps the page the size it is.
+
+To level a horizon, drag **Straighten**, or drag anywhere outside the box to turn the photo. The box shrinks just enough that no empty corners show.
+
+Nothing is cut away. Crop again to bring back what was outside.
+
+## Clean up
+
+Select a photo and press `E`, or click the eraser beside its name. Brush over what you want to remove, or draw a line around it. Let go, and Retina fills the place with what surrounds it. This happens on your computer; nothing is sent anywhere.
+
+It works best on things that stand apart from their background: people in the distance, litter, wires, signs, spots. Take in the shadow too. Where a lot of detail is hidden behind the object, the filling is a guess; going over what looks wrong a second time often helps.
+
+The original is kept. Undo takes back one removal at a time, and **Restore original** takes back all of them, even after you close the design. Escape stops a removal that is still being worked out. `[` and `]` change the brush size.
+
+## Masks
+
+Select a photo, text, a shape or a 3D object and press `M`, or click the mask button beside its name. Nothing is erased: whatever you hide can be brought back later, and each stroke can be undone.
+
+- **Hide** paints parts away. **Bring back** paints them in again, and shows what is hidden faintly so you can see where. Hold Shift to do the opposite for one stroke, or press `X` to switch.
+- **Fade** blends the layer into what is behind it. Pick a side, or drag on the page to draw the fade yourself: it shows in full where you start and is gone where you stop. Hold Shift to keep it straight.
+
+`[` and `]` change the brush size. The brush stays the same size on your screen, so zoom in to paint fine details. On a photo the mask stays with what is pictured, so you can crop or straighten afterwards. Clicking a part that is hidden selects what is behind it.
+
+## Groups
+
+Select two or more layers and press `Cmd-G`. A group moves, resizes, turns, fades, hides, duplicates and deletes as one. Double-click a layer to work on it alone; from there, one click reaches the others in the group.
+
+In the layer list (`L`), drag layers to reorder them, or in and out of a group. Shift-click selects a range and Cmd-click adds one.
+
+## Blend modes
+
+**Blend**, above Opacity, sets how a layer or a group mixes with what is under it: Multiply for shadows and textures, Screen for light, Overlay for contrast, and so on. Move over the list, or press Up and Down, to see each one on the page; click or press Return to keep it, or Escape to leave things as they were.
+
+A group set to Normal lets its layers blend with the page. Any other mode blends the group as one picture.
+
+## Curves
+
+Select a photo and open **Curves**, under Light. Drag the line to brighten or darken that part of the light, for all colors or for red, green or blue alone. The photo's histogram is drawn behind it. To remove a point, double-click it or drag it out of the graph.
 
 ## 3D
 

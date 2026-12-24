@@ -12,7 +12,7 @@ Pure-[Blood](https://github.com/anomalyco/blood) (`caps: []`, zero runtime depen
 
 ## Installation
 
-Add `inet` to your Blood package (targets Blood `v0.0.21`):
+Add `inet` to your Blood package (targets Blood `v0.0.22`):
 
 ```sh
 blood pkg add --name inet github:adonm/blood-inet@v0.1.0

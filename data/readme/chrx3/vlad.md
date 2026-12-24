@@ -20,23 +20,37 @@ lives in a glass island fused with the notch, or floats wherever you leave it.
 
 ## What it does
 
-- **Unlimited history** of texts, images, links, colours and files, in a mosaic.
+- **Unlimited history** of texts, images, links, colours and files, in an even grid, with
+  the icon of the app each one came from.
 - **All from the keyboard:** Control + Option + V, type to search, Enter to copy.
 - **Drag a card** into another app, the Finder or a terminal.
 - **Preview** with the space bar, and copy the text inside an image.
 - **Pin** what you use all the time and **undo** a deletion.
+- **Find anything on your Mac** from the same search: apps, folders, files, what is
+  written inside documents, and system settings.
+- **Launch things** with Option + Space: apps, files, copies, sums, commands and the web,
+  in a single field.
+- **Take screenshots** with Control + Option + S, or just the text in them: they fly to the
+  notch, hang there for you to drag, and stay in the history.
+- **Notch or pill:** without a notch it draws one, and as a pill it hides until the pointer
+  goes up to it.
+- **Convert files** by dropping them on the island: images, documents, PDF, tables, audio
+  and video.
+- **Make it yours:** colour, strength, glass, text size and motion, seen as you change them.
+- **English and Spanish.**
 - **Private:** everything stays on your Mac. What password managers mark as secret is not
   kept, and you can ignore any app.
-- **Light:** 3 MB, and next to no processor use at rest.
+- **Light:** under 6 MB, and next to no processor use at rest.
 
 | Floating | Preview |
 |---|---|
-| ![Vlad as a floating panel](docs/assets/flotante.png) | ![A copied image, enlarged](docs/assets/vista.png) |
+| ![Vlad as a floating panel](site/media/float-en.webp) | ![A copied image, enlarged](site/media/peek-en.webp) |
+| **Find on your Mac** | **Convert** |
+| ![Files of the Mac that match a word](site/media/find-en.webp) | ![The formats an image can become](site/media/convert-en.webp) |
 
 ## Install
 
 It needs **macOS 26 or later** on **Apple Silicon**. There is no Windows version.
-The interface of 0.1.0 is in Spanish; English comes with the next release.
 
 **With Homebrew**
 
@@ -61,13 +75,18 @@ xattr -dr com.apple.quarantine /Applications/Vlad.app
 
 Vlad does not show in the Dock: look for it at the top edge of the screen. If it is
 already open and you open it again, it shows its panel. To start it with your Mac, turn on
-**Abrir al iniciar sesión** (open at login) in its settings; it comes turned off.
+**Open at Login** in its settings; it comes turned off.
 
 ## Shortcuts
 
 | Action | How |
 |---|---|
 | Open or close | Control + Option + V (⌃⌥V), or click the island |
+| See the last copy without opening | Rest the pointer on the docked island |
+| Hide the island until you need it | Settings → Appearance → Floating Pill; it comes out when the pointer goes up to it |
+| See the welcome tour again | Settings → General → Welcome Tour; it has sound, and M mutes it |
+| Take a screenshot | The camera at the top, or Control + Option + S (⌃⌥S); drag, or Space for a window. It hangs from the notch for a few seconds: drag it anywhere |
+| Open or close the launcher | Option + Space (⌥Space) |
 | Copy again | Click a card |
 | Delete a copy | ✕, when the pointer is over it; you have 6 s to undo |
 | Pin or unpin | The pin, when the pointer is over it, or right click |
@@ -98,11 +117,78 @@ click the search field. Closing gives it back, so ⌘V pastes where you were.
 | One step back, or close | Esc |
 | Close the panel (Vlad stays open) | ⌘W or ⌘Q |
 
+## The launcher
+
+Option + Space opens the island as a launcher, with your last used apps and the commands.
+Type and press Enter:
+
+| What you type | What Enter does |
+|---|---|
+| An app, a folder, a file or a system setting | Opens it; ⌘Enter shows it in the Finder |
+| A sum: `200+19%`, `(3+4)*2`, `2^10` | Copies the answer |
+| Something you copied | Copies it again |
+| A web address: `github.com` | Opens it in your browser |
+| Take a Screenshot, Take a Full Screenshot, Copy Text from Screen | Leaves it on the clipboard and in the history |
+| Lock Screen, Turn Off Display, Sleep, Clipboard History, Vlad Settings | Runs it |
+| Anything else | Searches it on Google, always the last row |
+
+↑ and ↓ (or Tab) choose, ⌘1 to ⌘9 open one of those in view, ⌘Y is Quick Look, ⌘⌥C copies
+the path and Esc clears the text and then closes. ⌃⌥V goes from the launcher to the
+history.
+
+It learns from you: what you choose after typing something comes first the next time.
+**Settings → General** forgets it all with one button, and there you also choose another
+shortcut: Space with ⌥, ⌥⇧, ⌃⌥ or ⌘, or none. If macOS or another app already uses it, it
+says so.
+
+## Find things on your Mac
+
+Type two letters or more. **All** shows your copies first and the best of your Mac below;
+the **Mac** filter shows the whole list, in groups. From the third letter it also looks
+inside documents.
+
+| With a result chosen | Key or gesture |
+|---|---|
+| Open | Enter, or click |
+| Quick Look | Space bar |
+| Show in the Finder | ⌘Enter |
+| Copy the file | ⌘C |
+| Copy its path | ⌘⌥C |
+| Take it to another app | Drag it |
+| All of the above | Right click |
+
+Vlad keeps no index of its own: it asks Spotlight, so it stays light, and it shares its
+limits. Hidden files, `/opt` (Homebrew), `/private` and the inside of apps are not there,
+nor what you exclude from Spotlight. If recent files are missing, `mdutil -s /` tells how
+the index is doing. macOS may ask before letting it see Desktop, Documents or Downloads.
+What you search here is neither kept nor sent anywhere. The launcher keeps, on your Mac,
+what you typed before opening something, and sends it out only if you choose the row that
+searches the web or opens an address.
+
+## Convert files
+
+Drop one or more files on the island and choose a format, or right click a card and go to
+**Convert to**.
+
+| From | To |
+|---|---|
+| PNG, JPG, HEIC, TIFF, GIF, BMP, WebP, AVIF, SVG, RAW, ICNS, ICO, PSD, TGA, EXR | PNG, JPG, HEIC, TIFF, GIF, BMP, PDF, ICNS, AVIF, JPEG 2000, PSD, ICO, TGA; several images into one PDF |
+| TXT, Markdown, RTF, RTFD, DOC, DOCX, ODT, HTML, webarchive | Each other, and PDF in pages |
+| PDF | TXT, PNG and JPG by page, DOCX and RTF (text only) |
+| CSV, TSV, JSON | Each other, and an HTML table |
+| Audio | M4A, WAV, AIFF, CAF |
+| Video | MOV, MP4, M4V, and its sound |
+
+What gets lost is written under each format. In DOC and DOCX, lists, links and tables end
+up as plain text. The result stays next to the original, or in Downloads when it cannot be
+written there, and nothing is ever overwritten. With `ffmpeg`, `pandoc` or LibreOffice
+installed, their formats show up too; Vlad installs nothing. It all happens on your Mac.
+
 ## Good to know
 
 - **Your data** is in `~/Library/Application Support/Vlad/`, readable only by your user and
   **not encrypted**. The error log is `~/Library/Logs/Vlad.log` (64 KB at most). Nothing
-  leaves your Mac.
+  leaves your Mac but what you choose to search or open on the web.
 - **Passwords** are skipped only when their app marks them as secret.
 - **Ignored apps:** what counts is the app in front when something is copied. Copies made by
   an app in the background cannot be told apart.
@@ -138,6 +224,7 @@ draws it again. Read [`DESIGN.md`](DESIGN.md) before touching the interface.
 | `VLAD_BOARD` | A private pasteboard with that name |
 | `VLAD_FLOAT` | Starts floating |
 | `VLAD_SHOTS` | Draws PNGs into that folder, without a window |
+| `VLAD_DOWNLOADS` | Another folder instead of Downloads for what is converted |
 
 ## License
 

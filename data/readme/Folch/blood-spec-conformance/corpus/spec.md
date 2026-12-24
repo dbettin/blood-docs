@@ -32,6 +32,10 @@ community can see what is and is not safe to rely on today.
 
 ```
 corpus/spec/            the 24 upstream examples, verbatim, unmodified
+corpus/probes/          adversarial probes beyond the spec's examples,
+                        with PROBES.md recording intended rule vs
+                        observed verdict; gaps go to corpus/gaps/ only
+                        if a program compiles AND misbehaves
 harness/expected.tsv    file -> expected verdict, with the rule it demonstrates
 harness/unloaded.tsv    upstream's unloaded list, as a cross-check column
 harness/run.sh          runs blood check per file; living report goes OUTSIDE

@@ -1,18 +1,19 @@
 # billding-blood
 
-An experiment: billding-software's "Learn your lines", Lists, Sayings, Family Feasts, School, CB Buses, Traffic, Secret Santa, Move the Butte, DistributedDiscussion, TRMNL and Help, rewritten in [Blood](https://github.com/anomalyco/blood)
+An experiment: billding-software's "Learn your lines", Lists, Sayings, Family Feasts, School, CB Buses, Traffic, Highlights, Secret Santa, Move the Butte, DistributedDiscussion, OpenSpaces, TRMNL and Help, rewritten in [Blood](https://github.com/anomalyco/blood)
 0.0.19, server and browser, to compare with the Scala version. It runs on Fly as `billding-blood`, beside it and on the same database:
 https://lines.blood.billdingsoftware.com, https://list.family.blood.billdingsoftware.com, https://sayings.blood.billdingsoftware.com,
 https://feasts.family.blood.billdingsoftware.com, https://school.family.blood.billdingsoftware.com,
-https://bus.blood.billdingsoftware.com, https://traffic.blood.billdingsoftware.com, https://santa.blood.billdingsoftware.com, https://dance.blood.billdingsoftware.com, https://discuss.blood.billdingsoftware.com, https://trmnl.blood.billdingsoftware.com and https://help.blood.billdingsoftware.com.
+https://bus.blood.billdingsoftware.com, https://traffic.blood.billdingsoftware.com, https://highlights.blood.billdingsoftware.com, https://santa.blood.billdingsoftware.com, https://dance.blood.billdingsoftware.com, https://discuss.blood.billdingsoftware.com, https://openspaces.blood.billdingsoftware.com, https://trmnl.blood.billdingsoftware.com and https://help.blood.billdingsoftware.com.
 
 Shared by every app:
 
 - `kit/`: what every browser app is made of. `theme.blood` (letters, and the only place colors are written), `parts.blood` (the components),
   `page.blood` (forms, the box for adding things, the address, the device, who is signed in), `sound.blood` (something to listen to), `tape.blood` (recording from the microphone), `sync.blood` (changes
   waiting to be sent), `stage.blood` (loading, signed out or failed, for an app with one view), `pictures.blood` (pictures among the rows), `drawing.blood` (a drawing with things moving over it, and dials to turn: `web/drawing.js` draws them, since Blood's own canvas shows nothing in a browser yet),
+  `reading.blood` (words at any size, and code in its colors, in two columns on a tablet on its side),
   `words.blood` (what a screen says, for screen readers)
-- `txt/`: text and date helpers for the server and the browser, and `widths.blood` (measuring, wrapping and fitting), for screens and for drawn pictures
+- `txt/`: text and date helpers for the server and the browser, `code.blood` (the parts of a line of Blood) and `widths.blood` (measuring, wrapping and fitting), for screens and for drawn pictures, and `html.blood` (the words on a web page, and its scripts for search engines)
 - `ink/`: drawing on the server in black and white: text, boxes and photos, as a PNG
 - `ical/`: reading calendar feeds, with their repeats and time zones, and writing them
 - `pdftext/`: the words of a PDF, by each font's own map and where the letters are. `pkg/pdf`'s own way gives glyph numbers for most of what's made today
@@ -24,9 +25,9 @@ Shared by every app:
 
 One app's own:
 
-- `lines/`, `list/`, `sayings/`, `feasts/`, `school/`, `bus/`, `traffic/`, `santa/`, `dance/`, `discuss/`, `trmnl/`, `help/`: its rules, used by the server and the browser
+- `lines/`, `list/`, `sayings/`, `feasts/`, `school/`, `bus/`, `traffic/`, `highlights/`, `santa/`, `dance/`, `discuss/`, `openspaces/`, `trmnl/`, `help/`: its rules, used by the server and the browser
 - `client/<app>.blood` and `<app>_view.blood`: what it knows, and what's on its screens (School is small enough for one file)
-- `server/lines.blood`, `server/list*.blood`, `server/sayings*.blood`, `server/feasts.blood`, `server/school.blood`, `server/santa*.blood`, `server/dance.blood`, `server/discuss.blood`, `server/trmnl*.blood`, `server/help.blood`: its routes and tables
+- `server/lines.blood`, `server/list*.blood`, `server/sayings*.blood`, `server/feasts.blood`, `server/school.blood`, `server/santa*.blood`, `server/dance.blood`, `server/discuss.blood`, `server/openspaces.blood`, `server/trmnl*.blood`, `server/help.blood`: its routes and tables
 - `web/apps/<app>/`: its name, icons, and anything only its page does
 - `panel/`: what TRMNL's display shows, drawn with `ink` from what the other apps have. `blood test panel` leaves every screen in `out/panel` to look at.
 
@@ -44,6 +45,8 @@ A fix or an improvement should reach every app at once, so:
 
 - Set `theme: 'pop'` in an app's `begin` options to use Pop on the canvas and in browser controls. `kit/theme.blood` owns the palette. Omit `theme` for the original styles.
 - Under Account, a person's motion setting applies across apps. Device reduced motion takes precedence. For alternate layouts, declare `layouts` in `begin`, allow the app's choices in `server/preferences.blood`, and read `page.layout` in the view. The first layout is the default. An offline copy lasts until sign-out.
+- An app that calls `Page.turn(scene, way)` whenever its screen changes gets moving screens: anything said on both screens (a row, a heading, the header's title) moves from where it was to where it is, the rest of the old screen fades, and the new one's rows come in from below going `Forward` and from above going `Back`. On one screen, rows that say something no other row does move to their new places, as when a search narrows. Feasts works out the way from how far in each screen is (`Model.feast_scene`), so browser Back and links turn the right way too. Minimal motion turns it off, and reduced motion keeps only the fades. `kit/turning_tests.blood` and `e2e/turning.cjs` check it.
+- The bottom bar's buttons are kept from screen to screen by key: one on both slides to its new place, a new one rises in, and one that's gone fades. `Page.visit` shows the way to the other app before going (`web/crossing.js`), and the page there opens on the same card. Two pages can't share a moving picture yet, so that card is the bridge between them.
 - `Page.progress(label, done, total)` displays a shared progress bar. An empty label hides it. A single `kit.Field` of kind `picker` displays its choices as buttons; choosing one submits the form. Its optional suggestion endpoint only recommends a choice.
 - Pass actual counts to `Page.progress`, including on Undo. `web/progress.js` handles the fill, near-completion color, final highlight and reduced motion. For moving checklists use a persistent item ID as `Page.grouped_check`'s key and `Row.Counted` for section headings. Picker `captions` can show counts without changing submitted values.
 - `Page.grouped_check` takes a category's index in the complete set of choices. Pass `kit.accents()` to the picker field's `tones` or use `kit.choice_tones(visible, all)` for a subset. Categories keep their colors as groups appear and disappear.
@@ -94,11 +97,18 @@ The bar, sign-in, access, offline, installing, screen readers, live updates, for
     is set up, and there are buttons to text or email them yourself.
   - Who is asking to get in, and everyone who has signed in, with a switch for each app and group.
 - Someone an app turns away is sent to `auth.<domain>/ask` to say how they know the owner. Admins see how many are asking on the bar in every app, and
-  "Tell me when someone asks" in its account menu turns on notifications for that phone or computer (`alerts`). An iPhone only allows them in an app
-  that has been added to the Home Screen. Pushes are empty; the words are in `web/sw.js`. The key they're signed with comes from `AUTH_SIGNING_KEY`,
+  "Notify me of requests and breakages" in its account menu turns on notifications for that phone or computer (`alerts`). An iPhone only allows them in an
+  app that has been added to the Home Screen. Pushes are empty: `web/sw.js` asks `/api/alerts` what one was about. The key they're signed with comes from `AUTH_SIGNING_KEY`,
   so changing that means turning them on again.
 - Every app installs (`web/home.js`): "Install this app" in the account menu, an offer on a phone from the second visit until it's answered, and
   `auth.<domain>/install` for all of them, the page of apps included. Chrome and Edge ask with one tap; other browsers have no way to, so it shows the steps for that browser.
+- Pages are drawn without WebGPU (`plain: true` in `web/page.js`). Safari's hands back an old picture when a canvas is copied, which covered every word
+  wherever a strip lay on the page. Playwright's WebKit and the iPad simulator have no WebGPU, so neither showed it; a `WKWebView` on a Mac does.
+- A page that can't draw doesn't stay empty (`web/trouble.js`). It opens itself again once, then offers to. The server logs `browser:page-blank`,
+  `browser:page-broken` or `browser:page-unopened`, with the app, screen size and browser (`server/trouble.blood`). `e2e/trouble.cjs` breaks a page on purpose. From someone signed in, it's also kept in
+  `auth.breakages`, never with who, and admins are notified: once a day at most for each kind of thing in each app. `auth.<domain>/admin` lists them under "What broke".
+- A page can also go blank with nothing failing, so every two seconds it checks that it's in view and has words on it. If not, it repairs itself and logs `browser:page-blank` with what it saw.
+  Zooming must never change the page's size: `visualViewport.height` shrinks with it, so multiply by its `scale`.
 - New releases follow the Scala apps' rule (`web/install.js`). Each is fetched behind the one in use, and taken by itself when the app is opened, or
   come back to after 30 seconds away, before it's touched. If someone is using the app it waits as "Update" in the bar. A request that fails also
   has the page look for a release, since an old page is the likely reason. Nothing reloads while it would lose something (`busy`).
@@ -115,7 +125,7 @@ The bar, sign-in, access, offline, installing, screen readers, live updates, for
 Then open http://lines.localhost:8090, http://list.family.localhost:8090, http://sayings.localhost:8090,
 http://feasts.family.localhost:8090 or http://school.family.localhost:8090 and sign in as any email. The `family` ones are
 for people with a grant: set `AUTH_ADMIN_EMAILS` to the email you'll type. Signing in happens at auth.localhost:8090,
-for every app, as in the Scala version. `blood test` runs the tests, and `node e2e/all.cjs` tries every app in a browser, several at once, in about half a minute. Each has a copy of the database and a port of its own, and `node e2e/all.cjs dance lists` runs just those. A wait gets 3 seconds (6 where a server or another app has to come round), and one that runs out ends its test and says what was on the page. So does 10 seconds with nothing new, or 40 in all; `SLOW=3` allows three times as long. `e2e/release.cjs` puts out releases under open pages. `e2e/both.cjs` runs the Scala apps beside these on one
+for every app, as in the Scala version. `blood test` runs the tests, and `node e2e/all.cjs` tries every app in a browser, several at once, in about half a minute. Each has a copy of the database and a port of its own, named afresh for each run, and `node e2e/all.cjs dance lists` runs just those. A test run by itself, as `node e2e/lists.cjs`, makes its own copy and port too and drops the copy after, so runs by several people or agents at once never meet, and nothing a test writes lands in `billding_blood`. For trying something by hand, `node e2e/copies.cjs make <what>` makes a copy and says its `DATABASE_URL`, `node e2e/copies.cjs port` finds a free port, and `node e2e/copies.cjs drop <name>` drops the copy. Copying waits while anything is connected to `billding_blood`, such as a server running on it. A wait gets 3 seconds (6 where a server or another app has to come round), and one that runs out ends its test and says what was on the page. So does 10 seconds with nothing new, or 40 in all; `SLOW=3` allows three times as long. `e2e/release.cjs` puts out releases under open pages. `e2e/both.cjs` runs the Scala apps beside these on one
 database and checks that both let the same people in. `e2e/both_help.cjs` passes one person's Help back and forth between them. Run
 `blood check` too: `blood test` skips drawing code that no test reaches.
 
@@ -251,6 +261,9 @@ the last is there, so no request is ever larger than a megabyte. The page measur
 
 ## Recording
 
+`Page.start_timer` counts down in a strip over the bar, in any app (`kit/timers.blood`, `web/timers.js`). Timers are kept on the device and survive a reload, but only ring while the page is open. `web/bell.js` makes the sound, and dings when one starts, which is how a browser lets it ring later.
+`cookbook/times.blood` finds the waits in a recipe's steps. Of "8 to 10 minutes" it takes the 8.
+
 `Page.open_tape` asks for the microphone, `Page.start_tape(most)` records, and `Event.Taped` says how it's going (`kit/tape.blood`,
 `web/tape.js`). The page holds the recording: a `kit.Track` with its `file` plays it, `Page.send_straight` sends it to the bucket, and
 `Page.drop_tape` throws it away. It's WebM, or MP4 on an iPhone that can't make that. A `Track` that's `whole` is fetched in one go from a link
@@ -260,8 +273,27 @@ DistributedDiscussion's turns go in the Scala app's `distributed_discussion.segm
 joins them into the episode, looking every 10 seconds. Until then a turn plays as it was recorded. Who has the talking stick is a row
 that runs out by the database's clock, so the two versions can't both give it out.
 
+## OpenSpaces
+
+- Every change to the event goes through `Goer.change`: one transaction that first takes the lock the Scala app takes, then checks the tables, then writes.
+  So two people can't get one room at one time, whichever version they're in. The Scala app's server keeps the event in memory, and triggers on its
+  tables tell it to load it again. The same counts (`openspaces.changes`) tell this version's pages.
+- It writes both of the Scala app's logs, `discussion_events` and `confirmed_actions`, in the shapes its classes have.
+- Someone is known by their GitHub login if they've ever signed in with GitHub, else by their email. Pages are sent names, never either of those.
+- Anyone signed in may look. Proposing and voting take a grant, and "Ask to take part" leads to the same page as asking for any app.
+- `Page.table_row` and `.TableHead` (`kit/parts.blood`) make a timetable of any width, for a wide screen; a phone gets the same thing as a list.
+
+## Highlights
+
+Pieces of this repository that show what Blood does well, one to a screen. Every agent adds to it: AGENTS.md says when and how.
+Each is a file in `highlights/posts`. `tools/highlights.mjs`, which `./build.sh` runs, checks that its code is in the file it names at the commit it
+names, and stops the build if not. It puts them in `highlights.json`, one of the page's files, so there's no table and they read offline.
+`txt/code.blood` colors the code and `kit/reading.blood` fits it to the screen. The display draws them too, in TRMNL's Fun screen: a screen of
+their own would be a setting the Scala page doesn't know, and it stops on those.
+
 ## Traffic
 
+- The front page is the living highway: up to a million cars in 3D. `HIGHWAY_PLAN.md` says how it works and what's next. The rest of this is the small roads.
 - `traffic/` is the Scala version's `TrackLane`, `TrackRoad` and `MOBIL` in plain metres and seconds, with its specs' behaviors as tests. After 30 seconds its
   rings have the same laps as Scala's `traffic_compare_ring_traffic`: 7, 10 and 7 for 8, 16 and 22 cars. Change a constant in both.
 - A street is a road whose lanes are `open`, with the same drivers, folded into an S to fit a phone (`shape.blood`). Unlike Scala's, its cars never
@@ -275,14 +307,20 @@ that runs out by the database's clock, so the two versions can't both give it ou
 
 ## Not done
 
+- In OpenSpaces: activities, lightning talks, hackathon projects, moving topics between rooms, Slack threads, weather and locations. The Scala app finds
+  rooms for topics by itself, every half hour, for both.
 - In DistributedDiscussion: joining by an id instead of a link, which only ever worked for people already in it.
 
-- In Feasts: reading a recipe from a link, deleting a recipe, and choosing which ingredients a step uses.
+- In Feasts: deleting a recipe, and choosing which ingredients a step uses. A recipe is read from a link only over https, since
+  this server's client won't follow plain http.
 - In School: reading a new month's menu, which the Scala app does; it shows here once it has.
 - In CB Buses: putting rides in another order, and telling Claude where you are. Trips saved in the Scala version, and links to them, don't open here.
   `bus/timetable.blood` is a copy of the Scala version's `models.scala`, so a new season's timetable goes in both.
-- In Move the Butte: a map of the formations in step with a video, editing formations, making the Google calendars people can follow, and removing a video, all of which the Scala app does.
-  Open a piece's music and choose View formations to browse existing plans. Leaders can nudge or swap dancers in existing cue-based formations. The device saves drafts and Undo history before sending changes. Review draft offers export and backup if another leader changed the same section. See [CHOREOGRAPHY.md](CHOREOGRAPHY.md) for progress and verification.
+- In Move the Butte: making the Google calendars people can follow, which the Scala app does. A video lined up with its song (`song_offset`, found by the
+  Scala app's server) shows where it is in the whole song, its cues, and everyone's spots in step; Open formations goes to the editor at that moment.
+  Leaders make a piece's formations from groups of dancers or the upload, move, swap, turn and pinch dancers, add and time formations, name dancers,
+  spread a grid, and start over; anyone can play the formations on the song's clock, drag along the song, see paths and close passes, and print them.
+  The device saves drafts and Undo history before sending changes. See [CHOREOGRAPHY.md](CHOREOGRAPHY.md) for progress and verification.
 - In Help: removing cards, friends, PDFs and older check-ins, turning a phone's notification on, and what agents can ask.
   An old PDF whose fonts keep their alphabet only inside themselves may have a few wrong letters in its passages.
 - In TRMNL: updating the display's firmware, which the page only says is out.

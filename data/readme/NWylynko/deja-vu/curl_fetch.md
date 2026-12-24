@@ -17,11 +17,48 @@ You need `dejavu.json` and a copy of `scripts/dejavu` in your repository, and yo
 **The action** installs the `dejavu` release it pins by version and checksum, for the steps after it. `suites` says which suites to ask about. Its output `answer` is `passed`, `run` or `failed`. **Skip a step only with `if: steps.dejavu.outputs.answer != 'passed'`**, so that anything unexpected runs the tests.
 
 - **It never holds up a pull request by itself.** If the download, the checksum, the login or the service fails, it says so and every test runs. It fails only for a recorded failure, and "Re-run jobs" runs that test again.
+- **A test that never finished isn't recorded:** it was killed, crashed, ran out of memory or reached its own time limit. The job fails, but the test runs again next time.
 - **The login** is GitHub's own, for one job, so there is no secret to store. The job needs `id-token: write`, and `contents: read` to check out.
 - **A job with that login runs the pull request's own code,** so anyone who can push a branch to your repository can record results for it, also false ones.
 - **Pull requests from forks** get no login, so all their tests run.
 - **Never use it in a `pull_request_target` workflow.** That runs with your repository's login, also for a stranger's code. The action warns and does nothing there, and the service refuses the login.
 - It needs a Linux x64 runner with glibc 2.36 or newer, such as `ubuntu-24.04`. Elsewhere, every test runs.
+
+## Vitest
+
+Vitest 4 and 5 need no change to your config. In `dejavu.json`, the suite's command is `["vitest", "run"]`, and the package script calls the safety net:
+
+```json
+{ "scripts": { "test": "scripts/dejavu run --suite unit -- vitest run" } }
+```
+
+- A file whose tests have all passed isn't loaded. In other files, only the tests that passed are skipped.
+- Vitest's default reporter is used, not the ones in your config.
+- If tests in a file need the ones before them, set `"one_result": true` for the suite.
+
+## Playwright
+
+Playwright 1.65 and newer 1.x need no change to your config. In `dejavu.json`, the suite's command is `["playwright", "test"]`, and the package script calls the safety net:
+
+```json
+{ "scripts": { "e2e": "scripts/dejavu run --suite e2e -- playwright test" } }
+```
+
+- Only the tests that passed are left out. Your own reporters still run, but show only the tests that ran.
+- **A `serial` group** is left out only when all its tests have passed.
+- **Setup projects, `globalSetup` and `webServer`** run again whenever a test needs them. When the whole suite has passed, nothing starts.
+- **Git has to ignore what a run writes,** such as `test-results/` and `playwright-report/`. Otherwise the code counts as changed, and nothing is recorded.
+
+**Every test runs and nothing is recorded** when a pass could mean less than it seems:
+
+- A server from your config was already running, and `reuseExistingServer` would use it. It can run other code, so stop it first.
+- `baseURL` is on another machine, such as a staging site, even in only one of the projects.
+- `baseURL` is set, but the config has no `webServer` and no `globalSetup`. Then nobody knows which code the server runs.
+- `ignoreSnapshots` is on, or `updateSnapshots` is anything but `none` or `default`.
+- A `test.only` was left behind.
+- With shards. To split the tests over several jobs, give each job a suite of its own, with a project or files instead of a shard.
+
+**What it can't see:** the browser's version, unless Playwright's own is used, and environment variables that your config or tests read. A `baseURL` that a test file sets with `test.use` goes unnoticed too. So does a build made before the tests, so let `webServer` make it: `npm run build && npm start`.
 
 ## Running the service
 

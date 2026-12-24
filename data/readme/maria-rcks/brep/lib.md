@@ -3,7 +3,9 @@
   <img src="logo/wordmark-light.svg" alt="brep" height="56">
 </picture>
 
-GNU grep and find for Linux, rewritten in [Blood](https://blood-lang.org): the same options, output, order and exit codes, in less time.
+GNU `grep` and `find` for Linux, rewritten in [Blood](https://blood-lang.org): the same options, output, order and exit codes, in less time.
+
+**Don't rely on `find -delete`, `-exec`, `-execdir` or `-ok` where there is no original.** There brep runs them itself, and an independent check of that isn't finished.
 
 ## How much faster
 
@@ -14,30 +16,19 @@ GNU grep and find for Linux, rewritten in [Blood](https://blood-lang.org): the s
 </picture>
 <!-- /picture -->
 
-Fastest in 34 of 56 tests, tied in 5, behind in 17. It is behind on listing large trees, where bfd leads, and in searching them with few cores, where bgrep does. brep always prints in GNU's order, and those two don't.
+Fastest in 34 of 56 tests, tied in 5, behind in 17. bfd leads in listing large trees, and bgrep in searching them with few cores. brep prints in GNU's order, and those two don't. [All numbers](docs/numbers.md)
 
-[All tests](docs/numbers.md)
+**Known faults:** `grep -r` can miss lines in `/proc` and on a failing disk, and both programs can follow a link that takes a folder's place meanwhile. [Which ones](docs/how-it-works.md#known-faults)
 
 ## Build
 
-You need Blood 0.0.20, clang 16 or newer, lld and musl-dev.
-
 ```sh
-./build        # makes dist/linux-x86_64/grep and find
+./build        # needs Blood 0.0.22, clang 16 or newer, lld and musl-dev; makes grep and find
 ```
 
-Put them in a folder that comes first on `PATH`. The originals have to stay in `/usr/bin`. It runs on x86-64 and is checked against GNU grep 3.11 and findutils 4.10 on Debian 13. Early work.
+Put them in a folder that comes first on `PATH`, and leave the originals in `/usr/bin`.
 
-## What it answers itself
-
-- **grep:** basic, extended and fixed patterns with `-n -i -v -o -c -l -L -q -r -x -h -H -s -a -I -Z -m -A -B -C -e -f`, `--color`, `--include`, `--exclude` and `--exclude-dir`, in the C, C.UTF-8 and en_US.UTF-8 locales.
-- **find:** `-name -iname -path -ipath -type -size -mtime -mmin -maxdepth -mindepth -prune -print -print0 -printf -quit` with `!`, `-o`, `-a` and parentheses.
-
-Everything else, such as `grep -P`, `grep -w` and `find -exec`, goes to the original before anything is read or written. Without an original, brep says so and ends with 127. [The full list, and the known differences](docs/how-it-works.md#what-the-originals-still-answer).
-
-**Don't rely on `find -delete`, `-exec`, `-execdir` or `-ok` where there is no original yet.** There brep runs them itself, which is new, and an independent check isn't finished. With the original in `/usr/bin`, that one gets these calls.
-
-GNU's own tests give the same results as with the originals. With `test/suites.sh` that is 92 passed and 33 skipped for grep, most of them for lack of other locales, and 507 passed and 2 skipped for findutils. Random calls and patterns, over half a million on this version, gave no difference.
+[In detail](docs/guide.md)
 
 ## License
 

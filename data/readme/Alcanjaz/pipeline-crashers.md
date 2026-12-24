@@ -1,6 +1,6 @@
 # Pipe Crashers
 
-![Lin, Enforce and Looker fighting glitchy red bugs, above the title Pipe Crashers](web/preview.jpg)
+![Lin swinging a sword, Enforce raising a shotgun and Looker holding a glowing staff, above the title Pipe Crashers](web/preview.jpg)
 
 A 3D hack and slash for the browser, set inside a CI pipeline that is losing. Smash endless slop waves before the CI times out.
 
@@ -52,7 +52,7 @@ The server also prints an address for phones on the same Wi-Fi. Add `?stats` to 
 
 ```sh
 blood test      # game rules and scene
-node --test     # touch input
+node --test     # touch input and the general's lines
 blood check
 blood lint
 ```
@@ -67,14 +67,17 @@ There are no model or sound files. Blood builds the models from simple shapes, a
 |---|---|
 | `src/sim.blood` | The rules: heroes, errors, waves, upgrades and the clock |
 | `src/fx.blood` | Chunks, sparks, camera shake and the short freeze on impact |
+| `src/symbols.blood` | The terminal symbols the heroes' moves throw |
 | `src/models.blood`, `src/mesh.blood` | The models and the shapes they are built from |
 | `src/room.blood` | The room |
 | `src/scene.blood` | Turns the game into one frame to draw |
 | `src/browser.blood` | The functions the page calls |
 | `web/game.js` | Loads the game, runs the loop and updates the menus and display |
 | `web/render.js`, `web/shaders.js` | WebGL2 drawing |
+| `web/bars.js` | Health bars |
 | `web/input.js` | Touch and keyboard |
 | `web/audio.js`, `web/sounds.js` | Playing and generating sound |
+| `web/general.js`, `web/voice.js` | What the general says between waves, and his voice |
 
 ## Deploy
 

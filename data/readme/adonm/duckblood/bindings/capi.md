@@ -2,9 +2,9 @@
 
 A vectorized columnar SQL OLAP & geospatial engine written **100% in [Blood](https://github.com/anomalyco/blood)** — combining DuckDB-style vectorized query execution (`DataChunk`, SIMD/SWAR kernels, morsel parallelism, Parquet/CSV/JSON/Arrow IPC), **compile-time embedded pure-Blood extensions** (**GeoParquet 2.0 / 1.1 / `parquet-geo-only` + `geoparquet.io` (`gpio`) CLI**, **native GDAL/GIS Tier 1 R/W drivers**, **CRS `ST_Transform`**, BM25 FTS, Apache Iceberg v2, DuckLake + PostgreSQL, AWS SigV4/S3/S3 Tables — zero C++ and zero dynamic `dlopen` plugins!), and a **[`pgvs3`](https://github.com/adonm/pgvs3)-inspired object caching data plane** (sharded S3-FIFO scan-resistant block cache, aligned range-chunk coalescing, singleflight `HEAD`/fill deduplication, cached Parquet footers & dictionaries, and zero-extraction archive virtual folders).
 
-> **Status (`0.17.0`, Blood `v0.0.21`):** 26-package **100% pure-Blood** workspace powered by Blood `v0.0.21`'s official built-in packages (`bsqlite`, `decimal`, `sketch`, `time`, `pg`, `http`, `csv`, `arrow`, `snappy`, `lz4`, `bitmap`, `xml`, `regex`, `verify`) — zero Python, zero C++/FFI in `pkg/*` — featuring a **pure-Blood dual-protocol HTTP/1.1 server (`--serve`) speaking BOTH [Chargewire 1.0](https://github.com/gizmodata/chargewire) (rich Arrow IPC streams incl. `Decimal128`/`MonthDayNanoInterval`/`List`/`Struct`/`Map` + LZ4/Zstd + Flight SQL metadata + partitioned bulk ingest + async cancel/timeout) AND [DuckDB Quack v3](https://github.com/duckdb/duckdb-quack) (`BinarySerializer` V2_0_0 RPC)** on the same port, verified live end-to-end against **official `duckdb v2.0.1` (`LOAD quack; ATTACH 'quack:...'`)**, **official `libadbc_driver_chargewire.so v2.5.2` + Python ADBC (89/89 + Go 35+)**, and **official `chargewire-conformance 2.7.1`** (**138/138 executable tests = 100%** across 10 core suites incl. `test_partitioned_ingest` 14/14, `test_ingest` 23/23, `test_prepared` 16/16, `test_control` 8/8, `test_sessions` 24/24, `test_metadata` 17/17, `test_openapi` 17/17)! **354/354** workspace tests passing (incl. **16 Blood `pkg/verify` PBT + exhaustive `verify.Model` suites**); **0** lint findings; **27/27 = 100%** built-in conformance; **124/124 = 100%** built-in SQLLogicTest assertions across 8 suites; **161/161 = 100%** pure-Blood differential conformance vs **official DuckDB v2.0.1** + **`gpio` 1.8.0**; **131,114 / 140,562 (93.28%)** real assertions passing across **ALL 82 official upstream `duckdb/duckdb/test/sql/` categories (6,156 `.test` files)** — **3,563 whole upstream files passing 100%** (+77 files / **+1,005 asserts** / **-1,036 fails** over `0.16.0`, **30 TO**, **0 crashes** — including **100%** `conjunction`, `connect` & `vector_types`, **99.3%** `match_recognize` & `parallelism`, **98.7%** `trigger` (**0 TO**), **98.5%** `peg_parser`, **98.3%** `cast`, **98.1%** `settings`, **98.0%** `upsert`, **97.5%** `export` (**0 TO**), **97.3%** `window` (**0 TO**), **97.2%** `parser`, **96.6%** `explain`, **96.4%** `alter` (**0 TO**), **96.2%** `multi_file` (**0 TO**), **96.1%** `update` (**0 TO**), **95.9%** `transactions` (**0 TO**), **95.5%** `extensions`, **95.4%** `sql_export`, **95.1%** `join` (1 TO), **95.0%** `delete` (**0 TO**) & `index`, **94.9%** `constraints`, **94.5%** `function` (**0 TO**) & `optimizer`, **94.3%** `pragma` & `progress`, **94.2%** `storage`, **93.8%** `topn`, **93.5%** `aggregate` (1 TO), **93.4%** `subquery` (**0 TO**) & `merge`, **93.1%** `secrets` (**0 TO**), **92.7%** `catalog` (**0 TO**), `cte` & `prepared`, **92.6%** `json` (1 TO), **92.5%** `insert`, **92.2%** `pg_catalog`, **92.0%** `filter`, **91.8%** `order`, **91.7%** `timezone`, **91.4%** `types` (2 TO), `setops` & `serialization`, **90.3%** `returning`, **89.6%** `attach` (**0 TO**), **88.3%** `copy`, **85.2%** `logging`, **84.2%** `collate`, **83.6%** `table_function` (**0 TO**), **80.4%** `binder`, **77.2%** `sample`); live **pure-Go `CGO_ENABLED=0` `database/sql` + binary `Appender`** tests passing (4/4); **zero-`unsafe` 29-export C-ABI v2 `libduckblood.so` + `duckblood.h`** cdylib; **12 reusable Apache-2.0 standalone `blood-*` ecosystem packages** (all upgraded to Blood `v0.0.21`) published on GitHub (`blood-inet`, `blood-geo`, `blood-aws`, `blood-s3fifo`, `blood-hnsw`, `blood-bm25`, `blood-xlsx`, `blood-pmtiles`, `blood-quack-wire`, `blood-geoio`, `blood-chargewire`, `blood-sqlparser`). Compiles to a **~29 MiB** native ELF on Linux `x86_64` linked **solely against `libc.so.6` + `libm.so.6`** (**2.57× smaller** than official DuckDB v2.0.1's 74.50 MiB core binary).
+> **Status (`0.22.0`, Blood `v0.0.22`):** 11-member **100% pure-Blood** workspace (`engine/{core,expr,sql}`, `adapters/{quack,chargewire,slt,sqlite_ext,bench}`, `app`, `bindings/capi` + `bindings/go`) backed by Blood `v0.0.22`'s official built-in packages (`bsqlite`, `decimal`, `sketch`, `time`, `pg`, `http`, `csv`, `arrow`, `snappy`, `lz4`, `bitmap`, `xml`, `regex`, `verify`) and **8 Apache-2.0 `blood-*` ecosystem repos** (3 domain monorepos: `blood-data`, `blood-geo`, `blood-sql`; 5 leaf primitives: `blood-inet`, `blood-aws`, `blood-hnsw`, `blood-bm25`, `blood-xlsx`) — zero Python, zero C++/FFI — featuring a **pure-Blood dual-protocol HTTP/1.1 server (`--serve`) speaking BOTH [Chargewire 1.0](https://github.com/gizmodata/chargewire) AND [DuckDB Quack v3](https://github.com/duckdb/duckdb-quack)** on the same port, verified live end-to-end against **official `duckdb v2.0.1` (`LOAD quack; ATTACH 'quack:...'`)**, **official `libadbc_driver_chargewire.so v2.5.2` + Python ADBC (89/89 + Go 35+)**, and **official `chargewire-conformance 2.7.1`** (**138/138 executable tests = 100%**)! **0** lint findings; **27/27 = 100%** built-in conformance; **124/124 = 100%** built-in SQLLogicTest assertions across 8 suites; **161/161 = 100%** pure-Blood differential conformance vs **official DuckDB v2.0.1** + **`gpio` 1.8.0**; **133,358 / 140,383 (95.00%)** real assertions passing across **ALL 82 official upstream `duckdb/duckdb/test/sql/` categories (6,156 `.test` files)** — **3,775 whole upstream files passing 100%** (+212 files / **+2,244 asserts** / **-2,423 fails** since `0.17.0`, **25 TO**, **0 crashes** — including **100%** `conjunction`, `connect`, `ordinality` & `vector_types`, **99.8%** `parallelism`, **99.5%** `trigger`, **99.1%** `settings` & `transactions`, **98.7%** `update`, **98.5%** `export` & `peg_parser`, **98.1%** `cast`, **97.8%** `upsert`, **97.7%** `window` (**0 TO**), **97.2%** `catalog`, **97.1%** `parser`, **96.9%** `explain`, **96.8%** `match_recognize` & `multi_file`, **96.6%** `aggregate`, `index`, `overflow` & `prepared`, **96.4%** `function` & `sql_export`, **96.3%** `merge`, **95.9%** `join` (**0 TO**) & `constraints`, **95.7%** `delete` (**0 TO**), **95.6%** `topn`, **95.5%** `insert` & `extensions`, **95.3%** `subquery` & `optimizer`, **95.2%** `sample`, **95.1%** `alter`, **94.6%** `attach`, **94.5%** `order` & `storage`, **93.8%** `types`, **93.7%** `cte`, **93.5%** `json`, **90.4%** `copy`); live **pure-Go `CGO_ENABLED=0` `database/sql` + binary `Appender`** tests passing (4/4); **zero-`unsafe` 29-export C-ABI v2 `libduckblood.so` + `duckblood.h`** cdylib. Compiles to a **~35 MiB** native ELF on Linux `x86_64` linked **solely against `libc.so.6` + `libm.so.6`** (**>2.1× smaller** than official DuckDB v2.0.1's 74.50 MiB core binary).
 
-> **Pre-alpha note:** Blood itself is pre-1.0 (`v0.0.21`), and Blood's `std.crypto` / `pkg/tls` / `pkg/http` / `pkg/pg` stack is unaudited. Treat DuckBlood as an experimental analytical/geospatial engine and object-caching benchmark platform, not a production database.
+> **Pre-alpha note:** Blood itself is pre-1.0 (`v0.0.22`), and Blood's `std.crypto` / `pkg/tls` / `pkg/http` / `pkg/pg` stack is unaudited. Treat DuckBlood as an experimental analytical/geospatial engine and object-caching benchmark platform, not a production database.
 
 ## Compile-Time Embedded Extensions (Max Performance, Smallest Binary)
 
@@ -62,15 +62,15 @@ See [`BENCHMARKS.md`](BENCHMARKS.md) for full reproduction steps, live `floci` A
 
 ## Quickstart
 
-Requires **[Blood](https://github.com/anomalyco/blood)** `0.0.21+` and **Clang 16+ / LLD**:
+Requires **[Blood](https://github.com/anomalyco/blood)** `0.0.22+` and **Clang 16+ / LLD**:
 
 ```sh
 # Fetch locked Blood packages (csv, snappy, arrow, bitmap, http, pg, bsqlite, xml, lz4, regex)
 blood pkg fetch
 
-# Verify types, 0 lint findings, and all 303 workspace tests
+# Verify types, 0 lint findings, and workspace tests
 blood check --all-errors
-blood lint pkg app bindings/capi
+blood lint engine adapters app bindings/capi
 blood test
 
 # Build the ~26 MiB all-in-one native binary & C-ABI v2 shared library
@@ -149,24 +149,37 @@ ln -sf "$(pwd)/.tmp/duckblood" .tmp/ogr2ogr   # BusyBox-style argv[0] multi-call
 "
 ```
 
-## Workspace Layout (14 Packages)
+## Workspace Layout (10 Internal Packages + 8 External Ecosystem Repos)
 
-| Path | Namespace | Role | External deps |
+### Internal Workspace (`workspace.blood`: `engine/*`, `adapters/*`, `app`, `bindings/*`)
+
+| Path | Package | Namespace | Role |
 |---|---|---|---|
-| `pkg/vfs` | `duckblood.vfs` | `Uri` + archive-split parser, `ByteRange`, `shareable service ObjectStore`, `ObjectStore.Memory`, ZIP32/ZIP64/TAR/Seekable-Zstd | None (`std` only) |
-| `pkg/objcache` | `duckblood.objcache` | 16-shard `CachePadded` S3-FIFO block cache, LRU baseline, aligned range coalescer, singleflight dedup, TTL/tombstone & aux cache | `duckblood_vfs` |
-| `pkg/vector` | `duckblood.vector` | `LogicalType`, `Value`, 2048-row `DataChunk`, packed `ValidityMask`, `SelectionVector`, `std.simd` `f64x4`/`i64` kernels | None (`std` only) |
-| `pkg/format` | `duckblood.format` | Ranged Thrift TCompactProtocol Parquet reader/writer (ZSTD/Snappy/Gzip/Uncompressed, KV metadata, nested `bbox` structs, V1/V2 def levels, zone-map & dict cache), CSV, NDJSON, Arrow IPC | `csv`, `snappy`, `arrow` |
-| `pkg/sql` | `duckblood.sql` | DuckDB-dialect SQL lexer/flat-arena Pratt parser (`FROM`-first, `::`, `* EXCLUDE`, `ATTACH`/`DETACH`, `CREATE SECRET`, `DELETE`, `AT (VERSION => N)`, `COPY` options, `PRAGMA`) | None (`std` only) |
-| `pkg/geo` | `duckblood.geo` | WKB/EWKB/WKT/GeoJSON, exact planar predicates, Haversine & spheroid area/perimeter, `f64x4` SIMD bbox filter, STR R-Tree, Hilbert/Quadkey/Geohash/STR indexing, pure-Blood CRS `ST_Transform` | `duckblood_vector` |
-| `pkg/geoio` | `duckblood.geoio` | GeoParquet 1.1 (`gpio` write/inspect/check), FlatGeobuf v3 (ranged Hilbert R-Tree), OGC GeoPackage (`bsqlite` MemFs), ESRI Shapefile (+ `.shp.zip`), GeoJSON/GeoJSONSeq, KML 2.2/GPX 1.1 (`xml`), COG GeoTIFF (ranged ZSTD/Deflate tiles) | `bsqlite`, `xml`, workspace pkgs |
-| `pkg/fts` | `duckblood.fts` | BM25 inverted index over `bitmap.Roaring` postings, Porter stemmer, stopwords, Zstd `.dfts` cache codec | `bitmap`, `duckblood_objcache`, `duckblood_vector` |
-| `pkg/aws` | `duckblood.aws` | Pure-Blood AWS SigV4 (`AWS4-HMAC-SHA256`), S3 `ListObjectsV2` XML, `S3Secret`, Amazon S3 Tables ARN & Control Plane / Iceberg REST builders | None (`std` only) |
-| `pkg/iceberg` | `duckblood.iceberg` | Pure-Blood Avro OCF reader/writer, Iceberg v1/v2 `metadata.json`, manifest bounds pruning, time travel, positional deletes | `snappy`, workspace pkgs |
-| `pkg/ducklake` | `duckblood.ducklake` | Official DuckLake snapshot/table/column/file/delete/stats catalog, file stats pruning, time travel, serverless JSON manifest | workspace pkgs |
-| `pkg/engine` | `duckblood.engine` | Optimizer (column + zone-map + GeoParquet bbox + Iceberg/DuckLake pruning), SIMD/Geo/FTS evaluator, `ST_Read` & GIS TVFs, multi-format `COPY TO`, HashJoin/Aggregate/Window, `service HostExt` | workspace pkgs |
-| `pkg/bench` | `duckblood.bench` | 27-case conformance scoreboard + 10-workload Speed-of-Light benchmark suite | workspace pkgs |
-| `app/` | `duckblood` | `LiveObjectStore` (`std.sys.Fs.read_exact_at` + SigV4 `pkg/http` Range/PUT/Multipart/DELETE/ListObjectsV2 + NVMe `disk_cache.blood`), `LiveHostExt` (S3 Tables + `pkg/pg` PostgreSQL DuckLake), SQL CLI, `duckblood geo` (`gpio`) CLI, **GDAL/OGR CLI (`gdal_cli.blood`: `ogr2ogr`, `ogrinfo`, `gdalinfo`, `gdal_translate`, `gdal` + `/vsi*` + `argv[0]` symlink dispatch)**, and pure-Blood HTTP/1.1 Range server + paired benchmark & differential conformance harnesses (`http_range_server.blood`, `bench_vs.blood`, `conformance_vs.blood`) | `http`, `pg`, workspace pkgs |
+| `engine/core` | `duckblood_engine_core` | `engine_core` | Engine types, error hierarchy, settings metadata, spill manager, geoio bridge |
+| `engine/expr` | `duckblood_engine_expr` | `engine_expr` | Scalar/aggregate/window expression evaluators, strict SQL types, timezone/date math, extended built-ins |
+| `engine/sql` | `duckblood_engine` | `duckblood.engine` | Optimizer, planner, catalog, TVFs, vectorized operators (HashJoin, STR R-Tree Spatial Join, HashAggregate, Window, `MATCH_RECOGNIZE`, `MERGE`/triggers), `service HostExt` |
+| `adapters/quack` | `duckblood_quack` | `duckblood.quack` | DuckDB Quack v3 RPC protocol adapter over `duckblood_engine` |
+| `adapters/chargewire` | `duckblood_chargewire` | `duckblood.chargewire` | Chargewire 1.0 HTTP/Arrow IPC SQL & ADBC server adapter over `duckblood_engine` |
+| `adapters/slt` | `duckblood_slt` | `duckblood.slt` | Upstream DuckDB SQLLogicTest runner wired to `duckblood_engine` |
+| `adapters/sqlite_ext` | `duckblood_sqlite_ext` | `duckblood.sqlite_ext` | Pure-Blood SQLite3 (`bsqlite`) table scanner & writer extension |
+| `adapters/bench` | `duckblood_bench` | `duckblood.bench` | 27-case conformance scoreboard + 10-workload Speed-of-Light benchmark suite |
+| `app/` | `duckblood` | `duckblood` | `LiveObjectStore` (`std.sys.Fs` + SigV4 `pkg/http` + NVMe `disk_cache.blood`), `LiveHostExt` (S3 Tables + `pkg/pg` PostgreSQL DuckLake), dual-protocol `--serve`, SQL CLI, `duckblood geo` (`gpio`) CLI, GDAL/OGR multi-call CLI (`gdal_cli.blood`), HTTP/1.1 Range server, paired benchmarks & conformance harnesses |
+| `bindings/capi` | `duckblood_capi` | `duckblood.capi` | Zero-`unsafe` C-ABI v2 shared library (`libduckblood.so` + `duckblood.h`) |
+
+### External Pure-Blood Ecosystem (3 Monorepos + 5 Standalone Leaf Primitives)
+
+| Repository | Packages | Role |
+|---|---|---|
+| **[`adonm/blood-data`](https://github.com/adonm/blood-data)** (`v0.1.0`) | `s3fifo`, `columnar`, `formats`, `iceberg`, `delta`, `ducklake`, `tpch`, `slt` | S3-FIFO object cache + archive VFS, columnar `DataChunk`/SIMD vectors, Parquet/CSV/JSON/Arrow IPC codecs, Iceberg v2, Delta Lake, DuckLake, TPC-H `dbgen`, SQLLogicTest parser |
+| **[`adonm/blood-geo`](https://github.com/adonm/blood-geo)** (`v0.3.0`) | `geo`, `geoio`, `pmtiles` | WKB/WKT/GeoJSON/MVT/H3/CRS `ST_Transform`/STR R-Tree, GeoParquet 2.0/1.1 + FlatGeobuf/GPKG/Shapefile/COG GeoTIFF, PMTiles v3 & MBTiles 1.3 |
+| **[`adonm/blood-sql`](https://github.com/adonm/blood-sql)** (`v0.1.0`) | `sqlparser`, `quack_wire`, `chargewire` | DuckDB-dialect SQL lexer/flat-arena Pratt parser, DuckDB Quack v3 binary wire codec, Chargewire 1.0 protocol state machine |
+| **[`adonm/blood-inet`](https://github.com/adonm/blood-inet)** (`v0.2.0`) | `inet` | IPv4/IPv6 CIDR & subnet math |
+| **[`adonm/blood-aws`](https://github.com/adonm/blood-aws)** (`v0.2.1`) | `aws` | AWS SigV4, S3 XML/multipart, Amazon S3 Tables ARN & REST builders |
+| **[`adonm/blood-hnsw`](https://github.com/adonm/blood-hnsw)** (`v0.2.2`) | `hnsw` | HNSW approximate nearest-neighbor vector search |
+| **[`adonm/blood-bm25`](https://github.com/adonm/blood-bm25)** (`v0.2.0`) | `bm25` | BM25 + Roaring bitmap full-text search index |
+| **[`adonm/blood-xlsx`](https://github.com/adonm/blood-xlsx)** (`v0.2.0`) | `xlsx` | Pure-Blood Excel `.xlsx` reader & writer |
+
+Cross-repo maintenance (status, verification, and Blood toolchain bumps across all 9 repos in topological order) is automated by [`scripts/ecosystem.sh`](scripts/ecosystem.sh).
 
 ## Documentation
 

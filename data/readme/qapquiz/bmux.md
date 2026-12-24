@@ -9,14 +9,38 @@ An **agent-aware, client-server terminal multiplexer** written in [Blood](https:
 - **Native OSC 7501 status tracking:** Built on Blood's `pkg/vt` parser (`idle`, `working` + `progress`, `blocked` + `kind=permission|question|auth`, `done`, `error`, `clear`, hierarchical `id` records, base64 `msg`/`title`).
 - **Automatic protocol lifecycle:** Replies to `OSC 7501 ; ?` capability queries automatically, clears transient `working`/`blocked` states on OSC 133 `PromptStart` or child process exit, and retains `done`/`error` until acknowledged.
 - **Attention queue & upward forwarding:** Prioritizes `blocked` > unacknowledged `error` > unacknowledged `done` (`Alt+n` jumps directly across workspaces), and forwards an aggregated OSC 7501 status upward to the outer host terminal (clearing with `state=clear` on detach).
-- **Client-server Unix-socket daemon:** Single-process `epoll` daemon over a `0600` Unix domain socket with same-UID `unix_peer` enforcement; sessions and panes survive client detach.
-- **Attachable TUI (`pkg/terminal`):** Left workspace/agent sidebar with live status badges, binary split-pane VT compositor, per-pane headers, copy/scrollback mode (`Ctrl+b [`) with search and OSC 52 clipboard yank, mouse support (click focus, wheel scroll, divider drag), inline workspace rename (`Ctrl+b ,`), and multi-client viewport negotiation.
+- **Client-server Unix-socket daemon:** Single-process `epoll` daemon over a `0600` Unix domain socket with same-UID `unix_peer` enforcement and multi-client viewport negotiation; sessions and panes survive client detach.
+- **Modern TUI & terminal protocol fidelity:** Left workspace/agent sidebar with live status badges, binary split-pane VT compositor, per-pane Kitty keyboard protocol (`CSI u`, preserving `Ctrl+Enter` / `Shift+Enter` / `Alt+Enter`), xterm `modifyOtherKeys`, DECCKM, bracketed paste, focus reporting, and child mouse/alt-screen forwarding for full-screen TUIs (Claude Code, `vim`/`nvim`, `htop`, `less`).
+- **Copy mode, pane-aware selection & clipboard:** Visible amber copy-mode cursor with keyboard visual selection across scrollback and search (`Ctrl+b [`), pane-clamped drag/double/triple-click selection, child `OSC 52` / Kitty `OSC 5522` clipboard passthrough, automatic `tmux`/`screen` DCS wrapping, and detached local clipboard sync (`wl-copy`, `xclip`, `xsel`, `pbcopy`, or custom `clipboard_cmd`).
+- **Themes & live light/dark sync:** 9 built-in presets + `auto` (`OSC 11` / `DEC 2031` live appearance tracking and child pane color-scheme propagation), custom theme files, live reload (`Ctrl+b r`), and live preset cycling (`Ctrl+b T`).
 - **Agent-ready CLI & JSON control plane:** Every spawned pane receives `BMUX_SOCKET`, `BMUX_SESSION`, and `BMUX_PANE`. Agents can inspect and orchestrate sibling panes via `--json` commands including blocking `bmux wait`.
 - **Zero external C sources:** Uses pure-Blood POSIX PTY and syscall bindings (`pty_posix.blood`).
 
-## Requirements & Build
+## Installation
 
-- **Blood toolchain:** `v0.0.19+` (`blood --version`)
+### Pre-built Binaries (Linux `x86_64` & `arm64`)
+
+Download the latest release archive from [GitHub Releases](https://github.com/qapquiz/bmux/releases/latest) (verified with `SHA256SUMS.txt`):
+
+```sh
+ARCH=$(uname -m)
+case "$ARCH" in
+  x86_64)  TARGET="linux-x86_64" ;;
+  aarch64) TARGET="linux-arm64" ;;
+  *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+esac
+
+VER="v0.1.2"
+curl -fsSLO "https://github.com/qapquiz/bmux/releases/download/${VER}/bmux-${VER}-${TARGET}.tar.gz"
+tar -xzf "bmux-${VER}-${TARGET}.tar.gz"
+install -m 755 "bmux-${VER}-${TARGET}/bmux" ~/.local/bin/bmux
+```
+
+Each release tarball includes the `bmux` binary, `README.md`, and the bundled agent skill at `skills/bmux/SKILL.md`.
+
+### Build from Source
+
+- **Blood toolchain:** `v0.0.22+` (`blood --version`)
 - **Platform:** Linux `x86_64` or `arm64` (Clang 16+, glibc 2.27+)
 
 ```sh
@@ -26,11 +50,6 @@ blood pkg fetch
 blood check
 blood test
 blood build -o ./bmux
-```
-
-Optionally install on your `PATH`:
-
-```sh
 install -m 755 ./bmux ~/.local/bin/bmux
 ```
 
@@ -39,7 +58,7 @@ install -m 755 ./bmux ~/.local/bin/bmux
 Start or attach to the default session (auto-starts the background daemon):
 
 ```sh
-./bmux
+bmux
 ```
 
 Inside a `bmux` pane, emit an OSC 7501 report to see live sidebar badges, pane tinting, and outer-terminal forwarding:
@@ -49,7 +68,7 @@ msg=$(printf 'Approve deploy to prod?' | base64 -w0)
 printf '\033]7501;state=blocked:kind=permission:app=claude:msg=%s\033\\' "$msg"
 ```
 
-Detach at any time with `Ctrl+b d` — your daemon and panes keep running in the background. Reattach with `./bmux` or inspect from another terminal with `./bmux ls`.
+Detach at any time with `Ctrl+b d` — your daemon and panes keep running in the background. Reattach with `bmux` or inspect from another terminal with `bmux ls`.
 
 ## Keybindings
 
@@ -72,6 +91,8 @@ Default prefix is **`Ctrl+b`** (customizable in `config.toml`, e.g. `prefix = "c
 | `Ctrl+b b` | Toggle sidebar |
 | `Ctrl+b a` | Jump to next attention pane |
 | `Ctrl+b d` | Detach from session |
+| `Ctrl+b r` | Reload `~/.config/bmux/config.toml` and theme live |
+| `Ctrl+b T` | Cycle built-in themes live |
 | `Ctrl+b Ctrl+b` | Send literal prefix byte (`0x02`) to focused pane |
 
 ### Direct Shortcuts (No Prefix)
@@ -87,18 +108,24 @@ Default prefix is **`Ctrl+b`** (customizable in `config.toml`, e.g. `prefix = "c
 
 | Key | Action |
 |---|---|
-| `k` / `Up`, `j` / `Down` | Scroll up / down one line |
+| `h` / `j` / `k` / `l` or Arrow keys | Move the amber block cursor (auto-scrolls at top/bottom edge) |
+| `w` / `e` / `b`, `W` / `E` / `B` | Vim word / WORD motions (next word, end of word, previous word; wraps across lines) |
+| `0`, `^`, `$` | Jump to column 0 / first non-blank / last non-blank character on line |
+| `H` / `M` / `L` | Jump cursor to top / middle / bottom of viewport |
 | `PgUp` / `Ctrl+u`, `PgDn` / `Ctrl+d` | Page up / down |
 | `g` / `Home`, `G` / `End` | Jump to top of scrollback / live bottom |
+| `v` / `Space`, `V` | Toggle character / full-line visual selection (even across scrollback) |
 | `/` then query + `Enter` | Case-insensitive search in scrollback |
-| `y` | Yank current viewport to clipboard via OSC 52 and exit |
-| `q` / `Esc` | Exit copy mode and return to live bottom |
+| `y` / `Enter` | Copy active selection (or whole viewport with `y`) to clipboard and exit |
+| `Esc` / `q` | Cancel visual selection first (`Esc`), or exit copy mode and return to live bottom |
 
-### Mouse
+### Mouse & Clipboard
 
 - **Click** any workspace or pane in the sidebar, or any split pane, to focus it.
-- **Scroll wheel** over any pane to scroll its history.
+- **Hold left-click + drag** inside a pane to select text strictly within that pane and copy on release (double-click = word, triple-click = full wrapped line).
+- **Mouse-tracking & alt-screen apps** (Claude Code, `vim`, `htop`, `less`): wheel and pointer events forward directly to the child PTY; hold **`Alt` + drag** (or enter `Ctrl+b [` copy mode) for `bmux` selection/scrollback, and **`Shift` + wheel** for `bmux` scrollback.
 - **Drag** any horizontal or vertical split divider to resize panes.
+- **Clipboard delivery:** Every copy — drag/click selection, copy-mode `y`/`Enter`, and child PTY `OSC 52` or Kitty `OSC 5522` writes (e.g. from `vim`/`nvim`) — is emitted via **OSC 52** (automatically DCS-wrapped inside `tmux`/`screen`) **and** mirrored to the local system clipboard (`wl-copy`, `xclip`, `xsel`, `pbcopy`, or a custom `clipboard_cmd`), showing a copied-text preview flash in the status bar.
 
 ## CLI & JSON Control Plane
 
@@ -128,6 +155,8 @@ bmux status set [--pane ID] --state <idle|working|blocked|done|error|clear> \
     [--kind permission|question|auth] [--progress 0..100] [--app NAME] [--msg TEXT] [--id ID]
 bmux wait [--pane ID] --state blocked,done,error [--timeout SEC] [--json]
 bmux attention [--json]
+bmux theme list [--json]
+bmux --version [--json]
 ```
 
 Every spawned pane automatically receives:
@@ -138,20 +167,34 @@ Every spawned pane automatically receives:
 
 `bmux wait` blocks efficiently on the daemon's `epoll` loop (zero polling) and exits `0` when the target pane reaches a requested state, or `124` on timeout.
 
-## Configuration
+## Configuration & Themes
 
-Create `~/.config/bmux/config.toml` (or point `$BMUX_CONFIG` to a custom file). Both flat keys and `[ui]`/`[keys]`/`[shell]` sections are supported:
+Create `~/.config/bmux/config.toml` (or point `$BMUX_CONFIG` to a custom file). Both flat keys and `[ui]`/`[keys]`/`[shell]`/`[theme]`/`[colors]` sections are supported:
 
 ```toml
 prefix = "ctrl-b"         # supports "ctrl-a", "C-a", "^a", or "a".."z"
 mouse = true
 shell = "/bin/bash"       # empty inherits $SHELL
+clipboard_cmd = ""        # optional custom command reading UTF-8 text from stdin (auto-detects wl-copy/xclip/xsel/pbcopy when empty)
 
 [ui]
 sidebar_visible = true
 sidebar_width = 26        # clamped to 16..48
-theme = "dark"            # "dark" or "light"
+theme = "auto"            # "auto", built-in preset, or custom file under ~/.config/bmux/themes/<name>.toml
+theme_dark = "tokyo-night"
+theme_light = "catppuccin-latte"
+
+# Optional per-token color overrides ("#RRGGBB", "#RGB", "default", "ansi:0..15", "palette:0..255")
+[colors]
+accent = "#7aa2f7"
+selection_bg = "#3460a8"
+copy_cursor_bg = "#facc15"
 ```
+
+**Built-in themes** (`bmux theme list`, cycle live with `Ctrl+b T`, reload config live with `Ctrl+b r`):
+`dark`, `light`, `ansi` (inherits your terminal emulator's palette), `tokyo-night`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `dracula`, and `auto` (live-tracks terminal light/dark changes via `OSC 11` / `DEC 2031` and forwards color-scheme reports to child panes).
+
+Custom themes can also be placed at `~/.config/bmux/themes/<name>.toml` with an optional `base = "<preset>"`, `light = true|false`, and any color token overrides.
 
 ## Agent Skill
 
@@ -166,8 +209,8 @@ ln -sfn "$PWD/skills/bmux" ~/.agents/skills/bmux
 See [PLAN.md](PLAN.md) for architecture notes, module map, and milestone history.
 
 ```sh
-blood check   # typecheck & ownership verification
-blood test    # 26 unit & live PTY/VT tests
-blood lint    # soundness, style, and dead-code lints
+blood check        # typecheck & ownership verification
+blood test         # 36 unit & live PTY/VT tests
+blood lint --dead  # soundness, style, and dead-code lints
 blood build -o ./bmux
 ```

@@ -6,9 +6,22 @@
 
 A monstrously fast fork of [Pi](https://pi.dev) v1.9.1, written in the [Blood](https://blood-lang.org/) programming language. On this night of the hunt, let us rewrite the web in Blood.
 
-The native port in [`blood/`](blood/README.md) builds to a single 8.6 MiB binary with no Node at run time. It passes 846 workspace tests across 11 packages plus a 14-scenario live PTY harness, and reads your existing `~/.pi/agent` profile and v3 JSONL sessions.
+The native port in [`blood/`](blood/README.md) builds to a single binary of about 9 MB with no Node at run time. It passes 870 workspace tests across 11 packages plus a 14-scenario live PTY harness, and reads your existing `~/.pi/agent` profile and v3 JSONL sessions.
 
 ## Quickstart
+
+Download the [latest release](https://github.com/sxnzs/bloodborne/releases/latest) for Linux on x64 or ARM64. It needs glibc 2.36 or newer (Debian 12, Ubuntu 24.04, Fedora 37), and on x64 a processor with AVX2.
+
+```bash
+case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; esac
+base=https://github.com/sxnzs/bloodborne/releases/latest/download
+curl -fLO "$base/bloodborne-linux-$arch.tar.gz" -fLO "$base/SHA256SUMS"
+sha256sum -c --ignore-missing SHA256SUMS
+tar -xzf "bloodborne-linux-$arch.tar.gz"
+./bloodborne-*-linux-$arch/bloodborne doctor
+```
+
+Or build it yourself, on Linux or macOS. macOS is untested.
 
 ```bash
 git clone https://github.com/sxnzs/bloodborne.git
@@ -19,7 +32,7 @@ blood build app --release -o out/bloodborne
 ./out/bloodborne
 ```
 
-You need the [Blood toolchain](https://blood-lang.org/) (built with v0.0.19). At run time, the binary calls `/usr/bin/curl` for model requests and looks for `bgrep`, `bfd`, `bdu`, `bjq`, and `bawk` in `~/.local/bin` or `BLOODBORNE_BIN_DIR`. See [`blood/README.md`](blood/README.md#what-the-binary-needs-at-run-time) for details.
+Building needs the [Blood toolchain](https://blood-lang.org/) (v0.0.19). At run time, the binary calls `/usr/bin/curl` for model requests and looks for `bgrep`, `bfd`, `bdu`, `bjq`, and `bawk` in `~/.local/bin` or `BLOODBORNE_BIN_DIR`. See [`blood/README.md`](blood/README.md#what-the-binary-needs-at-run-time) for details.
 
 Inside a session, run `/login` to connect a provider. Here are a few common commands:
 
@@ -43,7 +56,7 @@ Inside a session, run `/login` to connect a provider. Here are a few common comm
 - **Web tools & session todos:** Includes read-only `webfetch` (one http/https page up to 64 KiB, reporting redirects rather than following them) and `websearch` (DuckDuckGo HTML, disabled with `--offline`). `todowrite` and `todoread` render as a strip above the editor and persist as Pi-compatible `custom` session entries.
 - **Subscriptions:** Sign in with `/login` or `bloodborne auth login <provider>` using a ChatGPT, SuperGrok, X Premium, Kimi Code, or Meta Muse plan. Plan API keys work for OpenCode Go, Z.AI, Qwen Token Plan, and Xiaomi MiMo Token Plan, and `bloodborne claude-go` runs unmodified `claude` on your OpenCode Go plan without altering Claude Code settings. With Anthropic's `claude` installed and signed in, `/model` offers Claude models backed by your Claude plan. In Build mode, delegated tools (`claude`, `antigravity`, `copilot`, `gemini`, `codex`) hand whole tasks to those unmodified first-party CLIs using their own logins and permissions. [Which plans work](blood/README.md#using-a-subscription).
 - **MCP client:** Supports stdio and Streamable HTTP servers, `tool_search`, resources, `--no-mcp`, and `bloodborne mcp <list|add|remove>`.
-- **Plan and Build modes:** Plan mode restricts calls to read-only tools, while Build mode exposes every active tool. Start with `--plan` or `--agent <build|plan>`, and switch with `/plan`, `/build`, `/mode [build|plan]`, or `Tab`.
+- **Plan, Ask and Build modes:** Plan mode restricts calls to read-only tools, Ask mode waits for your yes before each edit, command, MCP call or hand-off, and Build mode runs every active tool. Start with `--plan`, `--ask` or `--agent <build|ask|plan>`, and switch with `/plan`, `/ask`, `/build` or `/mode`. `Tab` switches to Plan mode and back.
 - **Subagents:** The `task` tool delegates work to a bounded subagent for up to 15 turns with no recursion. `explore` is read-only; `general` inherits the current mode's tool permissions. Both `--tools` and `--exclude-tools` apply to `task`.
 - **Multi-client server, completions & diagnostics:** `bloodborne serve` exposes a live session over HTTP + SSE (`/health`, `/state`, `/events`, `/command`) with a self-contained Yharnam web UI at `/` featuring model and thinking selectors, a context gauge, and colorized edit diffs. It supports an optional bearer token (`--token` or `BLOODBORNE_SERVER_TOKEN`) and checks same-site origin and host headers when unauthenticated. `bloodborne attach <url>` connects a terminal, print, JSON, or RPC client without owning the session. `bloodborne completions <bash|zsh|fish>` prints shell completions, and `bloodborne doctor` checks runtime dependencies including `claude-go` readiness without starting an engine.
 - **Interfaces & themes:** The terminal UI opens with a welcome screen for empty sessions and places prompts, panels, and the editor on soft-edged surfaces. It adds tool cards beside a rail, a full-width half-cell context bar, a working row showing elapsed time, and a 2-row status dock, reserving color for what runs, fails, or needs attention. It also supports a dynamic terminal title, live-preview and persisted `/theme`, inline argument completion for `/theme`, `/thinking`, `/mode`, `/trust`, and `/model`, and built-in `blood` (default on dark terminals), `yharnam`, `clocktower`, `hunters-dream`, `dark`, and `light` themes. Print, JSON, and RPC modes are included, along with `/tree`, `/fork`, `/clone`, `/resume`, `/settings`, `/scoped-models`, `/login`, `/logout`, `/trust`, and `/share` (secret gist via `gh`).
@@ -60,7 +73,7 @@ Measured on Linux ARM64 (Apple M5, 10 cores), 10 runs, against stock Pi 1.11.0 i
 | `--help` | 0.64 ms (2.08 ms) | 145.45 ms (176.75 ms) | 227.3x |
 | `--list-models` | 21.90 ms (27.25 ms) | 147.29 ms (164.33 ms) | 6.7x |
 
-Standalone release binary: `8.64 MiB` (`9,061,488` bytes; `8.20 MiB` at the time of the v0.1.0 benchmark above). Verify the port with `scripts/verify-native.sh` (type check, 846 unit tests, release build, smoke checks, and 14-scenario live PTY harness) and package a tarball with `SHA256SUMS` via `scripts/build-blood-release.sh`.
+The table was measured with v0.1.0. Verify the port with `scripts/verify-native.sh` (type check, 870 unit tests, release build, smoke checks, and 14-scenario live PTY harness) and package a tarball with `SHA256SUMS` via `scripts/build-blood-release.sh`.
 
 ## Repository Layout
 
@@ -89,7 +102,7 @@ The native port in `blood/` includes web tools, session todos, `bloodborne serve
 scripts/build-blood-release.sh
 ```
 
-Archives are written to `blood/out/release/`. That directory is gitignored.
+Archives are written to `blood/out/release/`. That directory is gitignored. The published archives come from the `Verify native Blood port` workflow, which builds them on Ubuntu 24.04 so that they run on older systems than the one a release is made on.
 
 ## Open Source, Credits & Contributing
 

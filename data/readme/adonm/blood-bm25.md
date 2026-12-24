@@ -15,7 +15,7 @@ Only depends on Blood's first-party `bitmap` (`caps: []`) package at runtime —
 
 ## Installation
 
-Add `bm25` to your Blood package (targets Blood `v0.0.21`):
+Add `bm25` to your Blood package (targets Blood `v0.0.22`):
 
 ```sh
 blood pkg add --name bm25 github:adonm/blood-bm25@v0.1.0

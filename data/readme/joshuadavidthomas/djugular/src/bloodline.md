@@ -1,4 +1,4 @@
-![A weary camp counselor holding a mug of coffee, a bloody machete beside their slashed neck, the blood spraying out to spell djugular](assets/banner.webp)
+![A weary, bespectacled camp counselor peering in from the shadows at the left edge, a bloody machete against their shoulder, blood spraying from their neck to spell djugular](assets/banner.webp)
 
 # djugular
 
@@ -108,7 +108,7 @@ blood run -- runserver
 
 ## Try it
 
-[src/camp](src/camp) is a small Camp Redwater that uses only what's built: models, migrations, queries, templates, forms, views and logins. You need [Blood](https://blood-lang.org) 0.0.19. From the top of this repository:
+[src/camp](src/camp) is a small Camp Redwater that uses only what's built: models, migrations, queries, templates, forms, views and logins. You need [Blood](https://blood-lang.org) 0.0.21. From the top of this repository:
 
 ```sh
 blood run src/camp -- migrate

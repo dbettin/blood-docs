@@ -10,21 +10,31 @@
 
 ---
 
-Vein provides a small wrapper around `std.sys.Process` for executing external commands.
+Vein provides a simple interface for executing external commands
+using `std.sys.Process`.
 
-## Usage
+## Features
 
-### `run`
+- Process execution
+- stdout and stderr capture
+- Checked execution
+- Exit code inspection
 
-Executes a command and returns its output, including when the process exits with a nonzero status.
+## API
 
-### `run_checked`
+| Function | Description |
+|---|---|
+| `run` | Execute a command and capture its output. |
+| `run_checked` | Execute and reject nonzero exit codes. |
+| `output` | Return stdout directly. |
+| `succeeded` | Check whether execution succeeded. |
+| `exit_code` | Retrieve the process exit code. |
 
-Executes a command and returns an error if the process exits with a nonzero status.
+## Examples
 
-Both functions capture `stdout` and `stderr`.
+See the [examples](examples/) directory.
 
-## Tests
+## Development
 
 ```sh
 blood check

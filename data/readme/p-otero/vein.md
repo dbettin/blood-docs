@@ -36,6 +36,8 @@ Typing a search in 0.1.1 takes about 58 % less CPU than in 0.1.0, with the same 
 
 0.2.0 adds the screen recorder: the program grows to 1.68 MiB and the launcher uses the same memory. While it records, the separate process takes 170 MB for a small area and up to 290 MB for a whole 2560×1440 screen at 60 fps (RTX 5070 Ti, about 6.5 % of one core), all of it given back at the end.
 
+0.2.1 adds T3 threads, time tracking and one-click updates: 0.18 MiB more in the program (1.85 MiB) and up to 0.15 MB more private memory with the window open; idle CPU stays the same.
+
 ## Install
 
 Download one of these from [Releases](https://github.com/p-otero/vein/releases/latest):
@@ -58,13 +60,17 @@ The files are not signed yet, so Windows may show a blue **"Windows protected yo
 - **Screen capture & annotations** (area or window, HDR-aware) with arrows, boxes, freehand pen, text, redaction and notes.
 - **Scrolling screenshot**: select any scrollable region or window, automatically scroll and stitch newly revealed rows (handling sticky headers/footers and ignoring moving scrollbars; press `Esc` at any time to stop early and copy what was captured so far).
 - **Screen recording**: pick an area, a window or a whole screen and get an MP4 (H.264, up to 60 fps) with the pointer and the sound of the PC. Stop it with the same command or its hotkey, the clock on the screen or the tray icon; the file goes to `Videos\Vein` and to the clipboard, ready to paste. The recorder runs in a process of its own that ends with the recording. Limits: one screen at a time and not rotated, no microphone, and HDR content may look too bright.
+- **T3 Code**: write `t3 project message` and press `Enter` to start a thread in that project without leaving what you are doing (`Ctrl+Enter` also opens it). Threads that wait for an answer come first when Vein opens, and an annotated screenshot can go to a thread with the `T3` button. It only appears when T3 Code is on the PC, and works through its own `t3` command. The command takes no attachments, so the message carries the path of the picture, kept in `%LOCALAPPDATA%\Vein\t3` for 30 days.
+- **Time tracking**: `fichar project` or `track project` starts, switches or stops, and **Track Time** shows the day and the week by project, lets you correct today's times and copies a week as a table. When the PC was locked, asleep or off for more than 5 minutes, Vein asks whether to take that time out.
+- **Turn features on or off** with the settings button: one that is off leaves the search, frees its shortcuts and does no work in the background.
+- **Updates in one click**: Vein downloads the new version from GitHub Releases, checks its SHA-256 and restarts.
 - **File search** via Windows Search Index, **snippets** with inline editor, **web search**, **action menu** (`Ctrl+K`) and **Settings** (`Ctrl+,`).
 - **Accessibility** via native Windows UI Automation (`uiautomationcore`).
-- **Local-first**: all data stays in `%LOCALAPPDATA%\Vein\vein.db`. The only network request checks GitHub Releases for new versions and can be disabled in Settings.
+- **Local-first**: all data stays in `%LOCALAPPDATA%\Vein\vein.db`. The only network requests go to GitHub Releases: a daily check for new versions, which can be disabled in Settings, and the download when you ask to update.
 
 ## Project structure
 
-Everything is written in pure Blood (~10,000 lines, 0 lines of C):
+Everything is written in pure Blood (~13,000 lines, 0 lines of C):
 
 ```text
 vein/

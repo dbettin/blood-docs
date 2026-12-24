@@ -44,7 +44,11 @@ curl localhost:8787/increment
 | `--host ADDR` | 127.0.0.1 | The IPv4 address to serve on |
 | `--data DIR` | `APP/.blade` | |
 | `--cells N` | 4 | Processes that run the app, 1 to 16. May change between runs |
+| `--max-object-bytes N` | 10 GiB | What one object may keep. Then its writes fail with `SQLITE_FULL` |
+| `--max-data-bytes N` | 50 GiB | What all objects may keep, each cell an equal part of it |
 | `--allow-fetch HOST` | none | A host that programs may `fetch`, or `*.example.com`, or `*` for all public ones. Repeatable |
+| `--allow-connect HOST:PORT` | none | Where programs may open sockets, or `*.example.com:PORT`, `HOST:*`, or `*:*` for all public ones. Repeatable |
+| `--service DIR` | none | Another Worker that the app binds in `services`, by the `name` in its config. Repeatable |
 | `--bucket s3://NAME[/PREFIX]` | none | Keep all data in this bucket, and share it with every other node that uses it |
 | `--endpoint URL` | | Of the S3 server. Needed with `--bucket` |
 | `--region NAME` | `AWS_REGION`, or `auto` | |
@@ -77,9 +81,10 @@ npm install hono
 npm install -D esbuild
 ```
 
-Hono, Zod, Drizzle ORM and itty-router run as they come and are part of the tests. A package that needs `node:` modules
-does not. `BLADE_ESBUILD` names an esbuild that is somewhere else. It runs in a jail of its own: it can only read the
-project, which is the directory with the lock file, and has no network.
+Hono, Zod, Drizzle ORM, itty-router, GraphQL, jsonwebtoken, Marked and xml2js run as they come and are part of the
+tests. A package that needs `node:` modules wants `"compatibility_flags": ["nodejs_compat"]` or a recent date. `BLADE_ESBUILD` names an
+esbuild that is somewhere else. It runs in a jail of its own: it can only read the project, which is the directory with
+the lock file, and has no network.
 
 esbuild is not required. Any bundler will do that makes one ES module, for example
 [rolldown](https://rolldown.rs) with `transform: { target: "es2021" }` and `cloudflare:*` as external. Point `main` at
@@ -117,12 +122,14 @@ after a move); and deploying the app through the bucket.
 
 ## How it works
 
-- **Front process:** serves HTTP and WebSockets, routes, and kills any other process that is silent for 3 seconds. Runs
-  no program code.
-- **Cell processes:** each in a `bwrap` jail with no network, no capabilities, 2 GB of address space, no files but the
-  app and the data of its own objects, and a short list of system calls, any other of which ends it. A cell holds one VM
-  for the worker and one per object, and owns its share of the objects.
-- **Egress process:** outbound `fetch`, only if a host is allowed. It can't see the app or its data.
+- **`blade serve`** only starts and ends the others. Each gets a `bwrap` jail of its own: no capabilities, no files but
+  those named here, no network unless it needs one, and a short list of system calls, any other of which ends it.
+  With Ctrl-C or `SIGTERM` the objects in memory are saved first, for up to 12 seconds. When it is killed, all end at once.
+- **Front process:** serves HTTP and WebSockets, routes, and has any other process replaced that is silent for 3 seconds.
+  Runs no program code. It has no files, and can open no connection but to other nodes.
+- **Cell processes:** no network, 2 GB of address space, and only the app and the data of its own objects. A cell holds
+  one VM for the worker and one per object, and owns its share of the objects. A full object still reads and deletes.
+- **Egress process:** the outbound connections, only if a host is allowed. It can't see the app or its data.
 - **Fleet process:** only with a bucket. It has the credentials, and sees neither the app nor any program.
 - **Storage:** one SQLite file per object. What an event writes until its next `await` is one transaction, committed
   before any answer or call leaves. An event stopped by a limit leaves nothing it had not committed.
@@ -135,40 +142,57 @@ after a move); and deploying the app through the bucket.
 
 [docs/architecture.md](docs/architecture.md) has the rest, down to the protocol between the processes.
 
-A VM gets 1 second without an `await`, and 64 MB of memory. On a laptop: 0.2 ms for a call to an object that writes a
-row, 2 ms to create an object, 4 ms to wake one, 60 MB/s into R2. A cell takes 20 MB, and 1 MB more
-per object in memory. With Hono, Zod and Drizzle in the app that is 55 MB and 3 MB.
+A VM gets 1 second without an `await`, and 64 MB of memory. An SQL statement that takes 0.9 seconds and a regular
+expression that searches too long fail with an error that the program can catch. On a laptop: 0.2 ms for a call to an object that writes a
+row, 2 ms to create an object, 4 ms to wake one, 60 MB/s into R2. A cell takes 30 MB, and 1.2 MB more
+per object in memory, or 1.4 MB with `nodejs_compat`.
 
 ## Works
 
-- **Packages from npm** that don't need Node, with esbuild. TypeScript without it too.
-- **Workers:** `fetch`, `queue` and `scheduled` handlers, as an object or a `WorkerEntrypoint`; `waitUntil`, also after
-  the answer; streamed bodies both ways; WebSockets; timers; `fetch` with an allowlist; `crypto.subtle` (digests, HMAC, AES-GCM, HKDF, PBKDF2, ECDSA, Ed25519,
-  verifying RSA signatures); `FormData` and `Blob`; `structuredClone`.
+- **Packages from npm**, with esbuild. TypeScript without it too.
+- **WebAssembly:** `.wasm` files that the app or a package imports, also as `x.wasm?module`; all of WebAssembly 2.0,
+  and relaxed SIMD; memory, tables and globals survive hibernation. `@resvg/resvg-wasm`, `yoga-wasm-web`, `sql.js` and
+  `@silvia-odwyer/photon` run as they are. It is interpreted: 3 to 7 times slower than workerd.
+- **`node:` modules**, with `nodejs_compat` or a compatibility date from 2026-08-04 on: `assert`, `buffer`, `crypto`
+  (hashes, HMAC, PBKDF2, HKDF, random, secret keys), `events`, `net` and `tls` (clients), `os`, `path`, `process`,
+  `querystring`, `stream`, `string_decoder`, `timers`, `url`, `util`, `zlib` (gzip and deflate) and a few smaller ones,
+  with workerd's answers. `AsyncLocalStorage` with `nodejs_als` too. `pg`, `postgres`, `mysql2`, `ioredis` and `redis`
+  reach their servers.
+- **Workers:** `fetch`, `queue` and `scheduled` handlers, as an object or a `WorkerEntrypoint`; service bindings, with
+  `fetch` and RPC, to itself and to other Workers, also with `Symbol.dispose`; `waitUntil`, also after the answer;
+  streamed bodies both ways; `CompressionStream` and `DecompressionStream` (`gzip`, `deflate`, `deflate-raw`); WebSockets,
+  incoming, in pairs, and outgoing under the same allowlist as `fetch`; timers; `fetch` and `cloudflare:sockets`, each
+  with an allowlist; `crypto.subtle` (digests, HMAC, AES-GCM, HKDF, PBKDF2, ECDSA, Ed25519, verifying RSA signatures);
+  `FormData` and `Blob`; `structuredClone`; `reportError`; the whole `console`; `caches`, in the memory of one VM.
 - **Durable Objects:** RPC with everything a structured clone can carry; `sql.exec`, `kv` and async storage,
-  `transactionSync`; alarms; hibernating WebSockets with tags, attachments and automatic answers.
-- **KV:** metadata, expiry, listing by prefix. **R2:** ranges, conditions, multipart uploads. **D1:** `batch`, `exec`,
+  `transaction` and `transactionSync`; alarms; hibernating WebSockets with tags, attachments and automatic answers.
+- **KV:** metadata, expiry, listing by prefix. **R2:** ranges, conditions, multipart uploads, MD5. **D1:** `batch`, `exec`,
   sessions.
 - **Queues:** batches, delays, retries, dead letter queues. At least once.
 - **Cron triggers:** a run that was due while BLADE was down happens once, at the next start.
 
 ## Doesn't
 
-- `node:` modules, `Intl`, WebAssembly, top-level `await`, `eval`, and classes that extend `Function`. A
-  `FinalizationRegistry` never calls back.
-- SQL: `json_group_array`, `RIGHT JOIN`, `WITH RECURSIVE`, `GLOB`, and most subqueries that use the row around them. So
-  Drizzle's `with:`, which loads relations, fails; its joins work.
-- Outbound `fetch`: IPv6, Brotli (it arrives compressed), request bodies over 8 MiB, a `User-Agent` of your own.
+- `node:fs`, `http` and the other `node:` modules. A package may import them, and gets an error when it uses one. So do
+  `net.createServer` and `tls.createServer`. `node:zlib` has no Brotli, no Zstandard and no dictionaries, and every
+  `level` gives the same.
+- TLS older than 1.3 for sockets.
+- `Intl`, top-level `await`, and classes that extend `Function`. A `FinalizationRegistry` never calls back. `eval` and `new Function` throw, as they do on Cloudflare, so template
+  engines that make code from text need their precompiled form.
+- WebAssembly: threads, exceptions, `promising` and `Suspending`. Of `rules` only `CompiledWasm`. Compiling from
+  bytes throws, as on Cloudflare.
+- SQL: `RIGHT`, `FULL` and `NATURAL JOIN`, and `ORDER BY` inside a `WITH RECURSIVE`.
+- Outbound `fetch`: IPv6, Brotli (it arrives compressed), request bodies over 8 MiB.
 - Inbound: TLS and HTTP/2. Put a proxy in front.
 - RPC with functions, stubs or streams as arguments.
-- Config for anything else: service bindings, assets, AI, `rules`, `define`, environments, limits, Durable Objects of
-  another Worker, most compatibility flags.
-- `crypto.subtle`: AES-CBC, 192-bit keys, ECDH, signing with RSA.
-- R2's checksums; an `etag` is random, not the MD5 of the object.
+- Config for anything else: assets, AI, `define`, environments, limits, Durable Objects of
+  another Worker (`script_name`), `props` and cron triggers of a bound service, most compatibility flags.
+- `crypto.subtle`: AES-CBC, 192-bit keys, an AES-GCM `iv` that does not have 12 bytes, ECDH, signing with RSA.
+- R2's SHA checksums and `ssecKey`. `ignoreSearch` and `ignoreVary` of `caches`.
 
 ## Build
 
-With Blood 0.0.21, clang and git, and `musl-dev` for a binary that runs on any Linux:
+With Blood 0.0.22, clang and git, and `musl-dev` for a binary that runs on any Linux:
 
 ```sh
 ./scripts/build.sh [--static]            # makes bin/blade
@@ -179,7 +203,9 @@ npm --prefix tests/workerd ci --ignore-scripts && node tests/workerd/run.mjs    
 ```
 
 `tests/workerd/` runs the same programs on BLADE and on Cloudflare's workerd. The cases in `passing.txt` must give the
-same answers, and after a fix `run.mjs --update` adds those that now do.
+same answers, and after a fix `run.mjs --update` adds those that now do. `node tests/node/check.mjs` does it for the
+`node:` modules, with Node as the third, `tests/sql/run.py PORT SEED SEEDS` compares random queries
+with SQLite, and `tests/wasm/run.sh` runs the tests of the WebAssembly specification.
 
 `js/` is the part of the runtime that is not Blood: TypeScript that PsychoScript strips the types from when a cell
 starts. `npm ci && npm run check` checks them. `js/conform.ts` lists what does not have Cloudflare's types yet.
@@ -189,10 +215,11 @@ publishes.
 
 ## Contributors
 
-[@AmeinEskinder](https://github.com/AmeinEskinder) encrypted the links between nodes, keeps Blood up to date, and found that
-an app could read the data of every object when the data directory was inside the app.
+[@AmeinEskinder](https://github.com/AmeinEskinder) encrypted the links between nodes, wrote `CompressionStream` and the decoding
+of `fetch` answers, keeps Blood up to date, and found that an app could read the data of every object when the data
+directory was inside the app. Service bindings are his too.
 
 ## License
 
 [Apache-2.0](LICENSE). The build fetches PsychoScript (MIT) and Blood packages under their own licenses, and changes
-PsychoScript with [these patches](patches).
+PsychoScript and `bsqlite` with [these patches](patches).

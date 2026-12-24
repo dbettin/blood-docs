@@ -35,7 +35,7 @@ Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
 With Blood 0.0.19:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.2.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.5.0 --path parla
 blood pkg lock
 ```
 
@@ -69,13 +69,15 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 
 | Read                                         | Refused, for now                  |
 | -------------------------------------------- | --------------------------------- |
-| Text and variables                           | Dates, times, currencies, units   |
+| Text and variables                           | Dates, times, units               |
 | `select`                                     | Markup                            |
 | Cardinal, ordinal and exact plurals          | `offset`                          |
-| Integers (`i64`), grouped as the locale does | Decimals, and every number option |
-| Locales written with Latin digits            | Other digits, as Persian's        |
+| Integers (`i64`), grouped as the locale does | Plurals of decimals               |
+| Decimals, percentages, currencies (`f64`)    | Other number options              |
+| Each locale's own digits, as Persian's ۱۲۳   |                                   |
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
+- It is an `f64` where a text asks for decimals: `{weight, number, ::.00}`, `{done, number, percent}`, `{price, number, ::currency/EUR}`, or MF2's `{$price :currency currency=EUR}`.
 - A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
 - An `i64` is always grouped: write a year or an id as `{year}`, which is a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.

@@ -59,6 +59,8 @@ begins with the commands that set up a game of your own.
 | `examples/sand` | a billion grains of sand poured into a cube |
 | `examples/primordia` | a black cube in which life starts by itself and evolves bodies of basic shapes |
 | `examples/window` | the same world in a browser, by way of WebAssembly |
+| `examples/thalassa` | a sea of particles that form bodies, feed, hunt, learn and branch into species |
+| `examples/thalassa_window` | the same sea in a browser |
 | `bench/` | benchmarks: `blood bench`, and `blood run --release bench.main -- pictures` |
 
 ## How fast it is

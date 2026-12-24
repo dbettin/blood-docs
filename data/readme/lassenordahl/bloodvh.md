@@ -2,16 +2,14 @@
 
 [![A red artery that splits, with blood cells around it. A ray hits it, and thin boxes show the tree.](site/preview/card.png)](https://lassenordahl.github.io/bloodvh/)
 
-Fast raycasts, closest points and collision tests for triangle meshes, written in
-[Blood](https://blood-lang.org).
+A bounding volume hierarchy (BVH) library for triangle meshes, written in
+[Blood](https://blood-lang.org). It supports raycasts, closest-point queries and overlap tests, for
+uses such as mouse picking, collision detection, line of sight and ray tracing.
 
-Use it for mouse picking, collision, line of sight, ray tracing and measuring distances. It sorts
-your mesh into a tree of boxes, so a query can skip almost every triangle. That's a bounding volume
-hierarchy, or BVH.
+The feature set is modeled on [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh). The
+algorithms are from published papers, listed under [References](#references).
 
-The scene above is drawn by casting rays through bloodvh.
-**[Play with it in your browser](https://lassenordahl.github.io/bloodvh/)**, or read the
-[API reference](https://lassenordahl.github.io/bloodvh/docs/).
+[Demo](https://lassenordahl.github.io/bloodvh/) · [API reference](https://lassenordahl.github.io/bloodvh/docs/)
 
 ## Install
 
@@ -26,7 +24,7 @@ blood pkg add math
 namespace pick
 
 pub fn main() needs { std.sys.Host } fails { std.sys.IoError, bloodvh.Error } {
-    // A square made of two triangles, lying flat at height 0.
+    // A horizontal square at height 0, made of two triangles.
     let positions = [
         math.Vec3.new(0.0, 0.0, 0.0), math.Vec3.new(4.0, 0.0, 0.0)
         math.Vec3.new(4.0, 0.0, 4.0), math.Vec3.new(0.0, 0.0, 4.0)
@@ -34,7 +32,7 @@ pub fn main() needs { std.sys.Host } fails { std.sys.IoError, bloodvh.Error } {
     let indices = [0u32, 2, 1, 0, 3, 2]
     let bvh = bloodvh.Bvh.build(positions, indices)?
 
-    // Look straight down from 5 units up.
+    // A ray straight down from a height of 5.
     let ray = math.Ray.new(math.Vec3.new(3.0, 5.0, 1.0), math.Vec3.NEG_Y)
     if bvh.raycast(ray) is .Some(hit) {
         std.sys.Stdio.write_out("hit triangle ${hit.triangle}, ${hit.t} away\n")?
@@ -45,68 +43,65 @@ pub fn main() needs { std.sys.Host } fails { std.sys.IoError, bloodvh.Error } {
 }
 ```
 
-| To | Call |
+| Task | Call |
 |---|---|
-| Build the tree | `Bvh.build(positions, indices)?` |
-| Build it from any other layout | `Bvh.build_with(count) { triangle => ... }` |
-| Update after vertices move | `bvh.refit(positions, indices)?` |
-| Find what a ray hits first | `bvh.raycast(ray)` |
-| The same, but skip some hits | `bvh.raycast_where(ray) { hit => ... }` |
-| Ask if anything is in the way | `bvh.occluded(ray, bloodvh.RayOptions { max_t: 0.999 })` |
-| Visit everything a ray hits | `bvh.for_each_hit(ray) { hit => ... }` |
-| Find the nearest point on the mesh | `bvh.closest_point(point, max_distance)` |
-| Visit every triangle a ball or box touches | `bvh.for_each_in_sphere(center, radius) { c => ... }`, `bvh.for_each_in_box(box) { id, triangle => ... }` |
-| Visit where two meshes touch | `bvh.for_each_touching(other, placed) { mine, theirs => ... }` |
-| Save a built tree and load it again | `bvh.to_bytes()`, `Bvh.from_bytes(bytes, positions, indices)?` |
-| Turn a screen position into a ray | `bloodvh.screen_ray(inverse_view_projection, x, y)` |
+| Build a tree | `Bvh.build(positions, indices)?` |
+| Build a tree from another vertex layout | `Bvh.build_with(count) { triangle => ... }` |
+| Update the tree after vertices move | `bvh.refit(positions, indices)?` |
+| Find the nearest ray hit | `bvh.raycast(ray)` |
+| Find the nearest ray hit that passes a filter | `bvh.raycast_where(ray) { hit => ... }` |
+| Test if a ray hits anything | `bvh.occluded(ray, bloodvh.RayOptions { max_t: 0.999 })` |
+| Visit every ray hit | `bvh.for_each_hit(ray) { hit => ... }` |
+| Find the closest point on the mesh | `bvh.closest_point(point, max_distance)` |
+| Visit every triangle that touches a sphere or box | `bvh.for_each_in_sphere(center, radius) { c => ... }`, `bvh.for_each_in_box(box) { id, triangle => ... }` |
+| Visit every pair of touching triangles in two meshes | `bvh.for_each_touching(other, placed) { mine, theirs => ... }` |
+| Save and load a tree | `bvh.to_bytes()`, `Bvh.from_bytes(bytes, positions, indices)?` |
+| Convert a screen position to a ray | `bloodvh.screen_ray(inverse_view_projection, x, y)` |
 
 ### Many meshes
 
-`Scene.build(meshes, instances)?` places meshes in a world, each as often as you like. It has
-`raycast`, `occluded`, `closest_point` and `for_each_in_sphere`, and says which instance it found.
-When things move, call `set_instances`, every frame if you need to.
-[`examples/yard`](https://github.com/lassenordahl/bloodvh/blob/main/examples/yard/main.blood) uses
-one to click on objects and bounce a ball off them.
+`Scene.build(meshes, instances)?` places meshes in a world. A mesh can have any number of instances.
+`Scene` has `raycast`, `occluded`, `closest_point` and `for_each_in_sphere`, and results include the
+instance. Call `set_instances` when instances move; it is cheap enough to call every frame.
+[`examples/yard`](https://github.com/lassenordahl/bloodvh/blob/main/examples/yard/main.blood) uses a
+`Scene` for mouse picking and for a bouncing ball.
 
-### Your own queries
+### Custom queries
 
-- `bvh.search(overlaps) { id, triangle => ... }` looks for any shape: you say which boxes to open,
-  then test the triangles in them. Its docs show a capsule.
-- `bvh.nearest_by(to_box) { triangle => ... }` finds the nearest by any distance you like.
-- `Triangle` has the tests to use inside them, such as `closest_to_segment` and `touches_box`.
-- `BoxBvh` is the same tree over boxes, for objects, points or particles. Its `for_each_pair` finds
-  everything that might be colliding.
+- `bvh.search(overlaps) { id, triangle => ... }` visits the triangles in every box that `overlaps`
+  accepts. Its docs have a capsule example.
+- `bvh.nearest_by(to_box) { triangle => ... }` finds the nearest triangle by a custom distance.
+- `Triangle` has the individual tests, such as `closest_to_segment` and `touches_box`.
+- `BoxBvh` is a tree over bounding boxes instead of triangles, for objects, points or particles. Its
+  `for_each_pair` finds every overlapping pair (broad-phase collision detection).
 
-## Good to know
+## Notes
 
-- `positions` is a `math.Vec3` for each vertex, and `indices` is three vertex numbers for each triangle.
-- The tree keeps its own copy of the triangles. Your buffers aren't borrowed, changed or reordered.
-  After you move vertices, answers are out of date until you call `refit`.
-- Rays are in the mesh's own space. `t` counts in multiples of `ray.dir`, which can be any length.
+- `positions` contains one `math.Vec3` per vertex, and `indices` contains three vertex indices per
+  triangle.
+- The tree stores a copy of the triangles. It does not borrow, change or reorder your buffers. After
+  vertices move, call `refit`; until then, queries use the old positions.
+- Rays are in the mesh's local space. `t` is in multiples of `ray.dir`, which can have any length.
 - Rays hit both sides of a triangle, unless you set `RayOptions { only: .Some(.Front) }`.
-- Only building, refitting, loading and placing can fail. Queries can't, and they never allocate memory.
-- For a ray that starts on the mesh, set a small `min_t` so it doesn't hit where it starts.
-- Callbacks that visit things return `.Continue` or `.Stop`.
-- Overlap tests are about the surface: a ball wholly inside a closed mesh touches nothing.
-- A ray through a shared edge hits both triangles, so don't count hits to tell if a point is inside.
-- A triangle with a NaN or infinite corner is never found.
-- Ties go to the lowest triangle number, so the same question always gets the same answer.
+- Building, refitting, loading and placing instances can fail. Queries can't fail, and don't allocate.
+- For a ray that starts on the mesh, set a small `min_t` to skip the triangle it starts on.
+- Callbacks return `.Continue` or `.Stop`.
+- Overlap tests are against the surface: a sphere entirely inside a closed mesh does not touch it.
+- A ray through a shared edge hits both triangles, so counting hits is not a reliable
+  point-in-mesh test.
+- Triangles with a NaN or infinite vertex are never returned.
+- Ties go to the lowest triangle index, so results are deterministic.
 
 ## Related libraries
 
-These also work with shapes, maps and meshes in Blood:
-
-- [blood-earcut](https://lassenordahl.github.io/blood-earcut/) cuts polygons into triangles, flat
-  or in 3D, and pulls them up into solids. `Bvh.build` takes the mesh that `extrude` returns as it is.
-- [geo](https://github.com/adonm/blood-geo) reads GeoJSON, WKT and WKB, clips and joins polygons, and
-  converts between map projections.
-- [geoio](https://github.com/adonm/blood-geoio) reads and writes Shapefile, FlatGeobuf, GeoPackage and
-  other map files.
-- [pmtiles](https://github.com/adonm/blood-pmtiles) reads and writes PMTiles and MBTiles map tiles.
+- [blood-earcut](https://lassenordahl.github.io/blood-earcut/): polygon triangulation in 2D and 3D, and extrusion into solids
+- [geo](https://github.com/adonm/blood-geo): GeoJSON, WKT and WKB, polygon clipping and joining, map projections
+- [geoio](https://github.com/adonm/blood-geoio): Shapefile, FlatGeobuf, GeoPackage and other map files
+- [pmtiles](https://github.com/adonm/blood-pmtiles): PMTiles and MBTiles map tiles
 
 ## Coding agents
 
-Paste this into your project's `AGENTS.md`, so that agents use bloodvh and look its API up:
+To have coding agents use this package, add this to your project's `AGENTS.md`:
 
 ```text
 Use the bloodvh package for raycasts, picking, line of sight, closest points and overlap tests on
@@ -115,16 +110,13 @@ List its API with `blood map --sig 'bloodvh.*'`, and read `blood show --docs blo
 Build one Bvh and reuse it for many queries.
 ```
 
-Agents can also read [`llms.txt`](https://lassenordahl.github.io/bloodvh/llms.txt), or
-[all the docs as one Markdown file](https://lassenordahl.github.io/bloodvh/docs/index.md).
+There is also an [`llms.txt`](https://lassenordahl.github.io/bloodvh/llms.txt), and
+[the docs as one Markdown file](https://lassenordahl.github.io/bloodvh/docs/index.md).
 
 ## Speed
 
-The fastest of the three at everything timed here: 1.2 to 1.4 times as fast as parry3d, and 2.5 to
-5.4 times as fast as three-mesh-bvh.
-
-Each number is the milliseconds for the whole job in its row, on a mesh of 500,000 triangles. Lower
-is better. They're the best of several runs on one thread of an Intel i9-11900K under Linux.
+Times in milliseconds for the whole job, on a mesh of 500,000 triangles; lower is better. Best of
+several runs, single-threaded, on an Intel i9-11900K under Linux.
 
 | Job | bloodvh | [parry3d](https://parry.rs) 0.31.1 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) 0.10.1 |
 |---|---:|---:|---:|
@@ -133,27 +125,28 @@ is better. They're the best of several runs on one thread of an Intel i9-11900K 
 | Cast 500,000 rays | **482 ms** | 597 ms | 1777 ms |
 | Find the closest point 100,000 times | **1161 ms** | 1528 ms | 3263 ms |
 
-three-mesh-bvh ran in Node 22 with its SAH strategy. parry3d is Rust, with its default settings.
-All three count the same hits. It's one mesh on one machine, so run `bench/run.sh` on yours.
+three-mesh-bvh ran in Node 22 with its SAH strategy, and parry3d with its default settings. All three
+return the same number of hits. The benchmark uses one mesh on one machine; `bench/run.sh` runs it.
 
-### Size
+## References
 
-What a web page downloads to build a tree, cast a ray and find a closest point. It's the same small
-program each time, built for size, and all of them give the same answers.
-
-| | Compressed (gzip) | Uncompressed |
-|---|---:|---:|
-| bloodvh, as WebAssembly | **9 KB** | **21 KB** |
-| parry3d, as WebAssembly | 16 KB | 39 KB |
-| three-mesh-bvh, as JavaScript | 77 KB | 314 KB |
-| three-mesh-bvh, if you already load three.js | 16 KB | 48 KB |
-
-A KB is 1,000 bytes. Run `bench/size/run.sh` to measure it again.
+- Tree construction: surface area heuristic with 16 bins. Ingo Wald,
+  [On fast Construction of SAH-based Bounding Volume Hierarchies](https://doi.org/10.1109/RT.2007.4342588), 2007.
+- Ray-box test: slab method. Timothy Kay and James Kajiya,
+  [Ray Tracing Complex Scenes](https://doi.org/10.1145/15886.15916), 1986.
+- Ray-triangle test: Tomas Möller and Ben Trumbore,
+  [Fast, Minimum Storage Ray-Triangle Intersection](https://doi.org/10.1080/10867651.1997.10487468), 1997.
+- Closest point on a triangle: Christer Ericson,
+  [Real-Time Collision Detection](https://doi.org/10.1201/b14581), section 5.1.5.
+- Triangle-box test: separating axis test. Tomas Akenine-Möller,
+  [Fast 3D Triangle-Box Overlap Testing](https://doi.org/10.1080/10867651.2001.10487535), 2001.
+- Triangle-triangle test: [separating axis test](https://en.wikipedia.org/wiki/Hyperplane_separation_theorem).
+- Feature set: [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) by Garrett Johnson.
 
 ## Versions
 
-Tested with Blood 0.0.19. 0.1.x releases only add and fix; anything that breaks your code waits
-for 0.2.0. See the [changelog](https://github.com/lassenordahl/bloodvh/blob/main/CHANGELOG.md).
+Tested with Blood 0.0.19. 0.1.x releases have no breaking changes. See the
+[changelog](https://github.com/lassenordahl/bloodvh/blob/main/CHANGELOG.md).
 
 ## License
 
@@ -161,5 +154,5 @@ for 0.2.0. See the [changelog](https://github.com/lassenordahl/bloodvh/blob/main
 
 ## [Bilateral Vestibular Hypofunction](https://en.wikipedia.org/wiki/Bilateral_vestibular_hypofunction)
 
-The other BVH! It's when the balance organs in both inner ears work poorly, which makes it hard to
-stay steady and to see clearly while moving. bloodvh only helps with triangles.
+BVH is also the abbreviation of a medical condition: reduced or lost function of the balance organs in
+both inner ears. This library is unrelated to it.

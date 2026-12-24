@@ -5,13 +5,14 @@
 >
 > — H. P. Lovecraft, [*The Nameless City*](https://www.hplovecraft.com/writings/texts/fiction/nc.aspx)
 
-A Game Boy Advance emulator for macOS written in [Blood](https://github.com/anomalyco/blood).
-Play the built-in paddle game or load an external `.gba` file. No external ROMs or BIOS files are included.
+A Game Boy, Game Boy Advance, NES and Super Nintendo emulator for macOS and Linux written in [Blood](https://github.com/anomalyco/blood).
+Play the built-in paddle game or load an external `.gba`, `.nes` or `.sfc` file. No external ROMs or BIOS files are included.
 
 The [cartridge](src/paddle.blood) contains
 original ARM instructions for input, movement, collisions and drawing. The
 [Blood interpreter](src/machine.blood) executes them. The [AppKit binding](mac/window.m)
-handles window events, pacing and pixel presentation.
+handles window events, pacing and pixel presentation on macOS, and an
+[SDL3 one](sdl/player.c) does on Linux.
 
 ## Build and play
 
@@ -40,11 +41,15 @@ controls. The emulator maps the full keypad for other cartridges.
 | L / R | U / I |
 | Start / Select | Return / Shift |
 
-These are the defaults. See [Controls](#controls) to change them or use a gamepad.
+NES cartridges use the same keys without L and R. Super Nintendo cartridges
+also use H for X and L for Y. These are the defaults. See [Controls](#controls) to change them or use a gamepad.
 
 **M** toggles sound, **P** pauses or resumes, **N** advances a single paused frame, **R** resets
 and **Escape** closes the window. Switching away pauses execution and releases
-all buttons. Resize the window for integer scaling.
+all buttons. Resize the window for integer scaling, or press Control-Command-F for full screen.
+**Command-O** opens another cartridge after saving the current game's state.
+**View > Television Pixel Shape** shows NES and Super Nintendo games slightly
+wider, as a television did. It is on at first.
 
 To run the same game from a file, export the cartridge and supply its path.
 
@@ -53,9 +58,36 @@ To run the same game from a file, export the cartridge and supply its path.
 ./target/ectoplasm --play target/paddle.gba
 ```
 
+To get an application you can keep in the Dock and open cartridges with from
+Finder, build `target/Ectoplasm.app`. It is signed for your own Mac only.
+
+```sh
+sh mac/bundle.sh
+```
+
+### Linux
+
+The Linux player is new and uses [SDL3](https://libsdl.org). On Debian 13,
+install `clang`, `lld` and `libsdl3-dev`, then use the build commands above.
+Without the SDL3 development files the build still makes replays, but
+`--play` stops with a message.
+
+There is no menu bar. These shortcuts take its place, and dropping a cartridge
+file on the window opens it.
+
+| Keys | Action |
+|---|---|
+| Control-O | Open another cartridge |
+| Control-F | Full screen |
+| Control-T | Television pixel shape, until you quit |
+| Control-Q or Control-W | Quit |
+
+The open dialog needs a desktop portal or `zenity`.
+
 ## Controls
 
-Put your own choices in `~/Library/Application Support/Ectoplasm/controls.conf`,
+Put your own choices in `~/Library/Application Support/Ectoplasm/controls.conf`
+on macOS or `~/.config/ectoplasm/controls.conf` on Linux,
 or set `ECTOPLASM_CONTROLS` to another path. The file is read when the player
 starts. List only what you want to change. This prints the controls in use, in
 the same format.
@@ -79,20 +111,30 @@ The `arrows` preset uses the arrow keys, X/Z for A/B, A/S for L/R, Return for
 Start and Backspace for Select. The default preset is `wasd`. A preset replaces
 the choices above it, so put it first.
 
-- **Actions:** `up down left right a b l r start select mute pause step reset quit`.
+- **Actions:** `up down left right a b l r start select mute pause step reset quit
+  save_state load_state undo_load previous_slot next_slot
+  fast_forward fast_forward_lock fast_forward_speed rewind x y`. The second
+  player's are `p2.a p2.b p2.select p2.start p2.up p2.down p2.left p2.right p2.l
+  p2.r p2.x p2.y`.
 - **Keys:** any unshifted character, or `up down left right return tab space
   backspace escape shift control option` and `f1` to `f12`.
 - **Gamepad:** `pad.a b x y l1 r1 l2 r2 l3 r3 menu options up down left right`,
   each written with its own `pad.` prefix. The left stick also acts as the D-pad.
+  A second gamepad uses `pad2.` instead.
 
 Listing a key replaces an action's keys and keeps its gamepad buttons, and the
 reverse. Use `none` to clear both. Lines under a `[controller name]` apply only
 while that gamepad is the one used most recently. Comments start with `#` on
 their own line. The player refuses to start if a name is unknown or one input
-is bound to two actions. Command-Q and Command-W always close the player.
+is bound to two actions. Shortcuts with Command always belong to the menu.
 
 Gamepads use Apple's GameController framework. By default A, B, L1, R1, Menu
 and Options act as A, B, L, R, Start and Select. Replay letters never change.
+
+NES and Super Nintendo games can have two players. A second gamepad works at
+once. To share the keyboard, choose keys such as `p2.a = ;` that no other action
+uses. For NES light gun games, aim with the pointer and click to fire. The gun
+is plugged in by the first click.
 
 ## Headless mode
 
@@ -130,6 +172,96 @@ SDK markers select Flash (64 or 128 KiB) or serial EEPROM (8 KiB backing
 file for both sizes). The fallback is 32 KiB SRAM. Detection and protocol
 support are incomplete. Keep other emulators' saves separate.
 
+## Game Boy cartridges
+
+```sh
+./target/ectoplasm --play "$HOME/Downloads/game.gb"
+./target/ectoplasm --replay game.gbc 600:- 4:t 120:- > title.ppm
+```
+
+Game Boy and Game Boy Color games are recognized by their header. Games made
+for either console run as on a Color, and older ones appear in shades of gray.
+Boards without a mapper and MBC1, 2, 3 and 5 are supported. A cartridge clock
+counts only while the game is running here and is stored in the last five bytes
+of the save. There is no link cable, rumble or tilt sensor.
+
+## NES cartridges
+
+```sh
+./target/ectoplasm --play "$HOME/Downloads/game.nes"
+./target/ectoplasm --replay game.nes 600:- 4:t 120:- > title.ppm
+```
+
+The console is chosen from the file's iNES header, not its name. NTSC timing
+is used unless the header asks for PAL, which many files leave out.
+Boards 0–5, 7, 9–11, 19, 24, 26, 28, 34, 66, 69 and 71 are supported, with the extra sound channels some of them have, and the
+player names the board when it refuses another one. Battery saves, save states,
+fast forward and rewind work as they do for GBA games. `--probe` and
+`--diff-mgba` are for GBA only.
+
+## Super Nintendo cartridges
+
+```sh
+./target/ectoplasm --play "$HOME/Downloads/game.sfc"
+./target/ectoplasm --replay game.sfc 600:- 4:t 120:- > title.ppm
+```
+
+LoROM, HiROM and ExHiROM cartridges are recognized by their internal header,
+with or without the 512 bytes some copiers add. European cartridges run at PAL
+speed, 50 pictures a second.
+Super FX and SA-1 cartridges work too, though no commercial one has been tried. Those with another extra processor are refused with
+the name of the chip. In replays, `x` and `y` press X and Y.
+
+The picture is always 256×224. The high-resolution modes blend each pair of
+half-width pixels, interlaced pictures show one field at a time, and games
+that draw 239 lines show the middle 224.
+
+## Save states
+
+| Action | Default key |
+|---|---|
+| Save / load the current slot | T / G |
+| Undo the last load, or redo it | B |
+| Previous / next slot | [ / ] |
+
+A state stores the whole machine, so it resumes exactly where you left off.
+Slots 1 to 9 are yours. Slot 0 is written when you quit, and the one before it
+is kept with `.bak` added. States sit next to the ROM as
+`2048.gba.blood.state1` and so on. The built-in game has no file, so it has
+no states. The window title shows the slot and the result.
+
+Loading a state also restores the battery save from that moment. If the game
+has saved since then, the player first copies its newer save to
+`2048.gba.blood.sav.bak`. Undo is kept only until you quit.
+
+A state works only with the same ROM and state format version. The player
+rejects anything else, or a damaged file, and leaves the game running. Use the
+game's own saves for progress you want to keep across Ectoplasm updates.
+Each state includes its picture.
+
+```sh
+./target/ectoplasm --state-image 2048.gba.blood.state1 > target/state.ppm
+```
+
+## Fast forward and rewind
+
+| Action | Default key |
+|---|---|
+| Fast forward while held | Tab |
+| Lock fast forward on or off | F |
+| Choose 2x, 4x or maximum speed | V |
+| Rewind while held | ` (backquote) |
+
+Fast forward starts at 4x and is silent. A demanding game may run slower than
+the chosen speed. Rewind goes back at about three times normal speed, also
+silently, in steps of six frames. It crosses resets and loaded states, and
+play continues from wherever you let go. Battery saves are not written while
+rewinding. When play resumes, the save file goes back to match that moment.
+
+History uses up to 64 MB of memory, about two minutes in Skyland. Busier games
+get less. Set `ECTOPLASM_REWIND_MB` to change the limit, or to 0 to turn
+rewind off.
+
 ## Reproduce a game session
 
 Headless runs start with fresh cartridge storage and leave existing saves
@@ -144,8 +276,10 @@ DMA channels and the last 16 instruction addresses with current memory values.
 ```
 
 Each replay token holds the named keys for the given number of frames.
-Use lowercase WASD, J/K and U/I, with `t` for Start, `h` for Select and
-`-` for no buttons. For example, `18:dj` holds Right and A together.
+Use lowercase WASD, J/K and U/I, with `t` for Start, `h` for Select, `x` and
+`y` for X and Y, and `-` for no buttons. For example, `18:dj` holds Right and A together.
+Capitals are the second player's buttons. For the NES light gun, `10:-@120,80!`
+aims at a pixel and `!` holds the trigger.
 
 ## Compare with mGBA
 
@@ -171,9 +305,10 @@ cmake --build target/ref --target mgba_libretro
   > target/mismatch.ppm 2> target/compare.log
 ```
 
-A match returns zero and leaves the image empty. A difference returns one
-and writes the first differing frame as three panels showing Blood, mGBA and
-the changed pixels in red. The log gives a one-based frame number, zero-based
+A match returns zero and leaves the image empty. A difference returns one.
+mGBA blends colors at eight bits, so results can be one step off. The first
+frame with a larger difference is written as three panels showing Blood, mGBA
+and the changed pixels in red, and `beyond_rounding` counts such frames. The log gives a one-based frame number, zero-based
 coordinates, the two colors, the Blood CPU trace and total differing frames.
 Execution failures also return one. Invalid arguments or library errors return
 two. Use the log to distinguish failures. This is a video comparison. It does
@@ -183,17 +318,20 @@ not establish CPU, audio or save equivalence.
 
 The scheduler tracks Game Pak wait states, sequential fetches, branch refills,
 DMA stalls and timer overflows. It captures each scanline before HBlank DMA
-and presents completed frames at VBlank. Instructions still take effect at
-issue and DMA copies are immediate with a timing charge. Prefetch, bus
-contention, interrupts and BIOS timing remain approximate.
+and presents completed frames at VBlank, when the next input is also read.
+Instructions take effect after their fetch. The cartridge prefetch buffer,
+multiplies, shifts and block transfers have their own costs. DMA copies are
+immediate with a timing charge. Interrupt entry and BIOS calls take an
+approximate time, and video memory contention is not modelled.
 
-The Blood mixer routes timer-driven Direct Sound A/B FIFOs into a 32,768 Hz
-stereo stream. The macOS player queues it through Core Audio. Mute affects
-only playback. Headless diagnostics include stereo sample count and peak.
-The legacy square, wave and noise channels are missing. Some games will be
-silent or have incomplete mixes. Device latency and long-session drift need
-further testing.
+The Blood mixer combines timer-driven Direct Sound A/B FIFOs with the two
+square channels, wave channel and noise channel in a 32,768 Hz stereo stream.
+Length, volume envelope and pitch sweep are included. Tones are sampled once
+per output step, so very high notes can sound harsher than on hardware. The
+player queues the stream through Core Audio or SDL3 and changes speed by at most
+half a percent to keep the queue level steady. Mute affects only playback.
+Headless diagnostics include stereo sample count and peak.
 
-Tiled modes support windows, color effects and mosaic on regular backgrounds
-and sprites. Bitmap composition, affine effects, some BIOS calls and peripherals
-are incomplete. See the [test results and roadmap](ROADMAP.md).
+All six picture modes support sprites, windows, color effects, mosaic and
+scaling. The BIOS calls for music and multiplayer are missing. Most games carry
+their own music code. See the [test results and roadmap](ROADMAP.md).

@@ -4,8 +4,12 @@
 
 **A web framework for [Blood](https://blood-lang.org).** Write your API once. Get the rest: the server, OpenAPI, MCP tools, a CLI and typed clients. It follows [Hyper](https://hyperjs.ai) for Bun.
 
+**Thank you, [Depot CI](https://depot.dev/products/ci), for powering our builds and publishing.**
+
+[Site](https://hyper-blood.wgw.lol) - [Docs](https://hyper-blood.wgw.lol/docs) - [Glossary](docs/reference/glossary.md) - [Knowledge base](lat.md/lat.md)
+
 > [!WARNING]
-> **Do not use this in production.** Blood is a pre-alpha language, and its cryptography and TLS are unaudited. The sign-in parts of this library build on them. A runtime trap in a handler ends the whole server process.
+> **Do not use this in production.** Blood is a pre-alpha language, and its cryptography and TLS are unaudited. The sign-in parts of this library build on them. A runtime trap in a handler ends its process and every request that is open there. `serve` and `hyper.supervise` then [start the server again](docs/guide/server.md#when-an-operation-traps).
 
 ```rust
 /// A book on the shelf.
@@ -47,7 +51,7 @@ This one definition gives all of these, and none of them needs more code:
 
 ## Install
 
-You need Blood 0.0.19 and Clang 16 or newer. It is tested on Linux only. On NixOS, `nix develop github:tunnckoCoreHQ/hyper-blood` has both.
+You need Blood 0.0.22 and Clang 16 or newer. It is tested on Linux only. On NixOS, `nix develop github:tunnckoCoreHQ/hyper-blood` has both.
 
 1. Make a project with `blood new shelf`.
 2. Copy the `package.blood` from the page [Install](docs/guide/install.md). It pins a release, and it names each access that the library gets, because Blood gives a package from outside nothing by default.
@@ -55,7 +59,7 @@ You need Blood 0.0.19 and Clang 16 or newer. It is tested on Linux only. On NixO
 4. Put the example above into `main.blood`, below the line `namespace shelf`.
 5. Run `blood run shelf.main -- serve`.
 
-[`examples/shelf`](examples/shelf/main.blood) is a larger version with tests. On a laptop with 12 threads, its first build took 13 seconds with `--dev`, and a build after one change took 2 seconds. The release binary has 4.9 MB and uses 6.5 MB of memory while it serves.
+[`examples/shelf`](examples/shelf/main.blood) is a larger version with tests. On a laptop with 12 threads, its first build took 13 seconds with `--dev`, and a build after one change took 2 seconds. The release binary has 4.9 MB and uses 6.5 MB of memory while it serves. [`examples/shelf_file`](examples/shelf_file/main.blood) keeps the books in a file. In [`examples/shelf_mcp`](examples/shelf_mcp/README.md) an AI agent changes a draft of the shelf over MCP, and a person merges it.
 
 ## What is there
 
@@ -75,10 +79,6 @@ You need Blood 0.0.19 and Clang 16 or newer. It is tested on Linux only. On NixO
 ## Credit
 
 [Hyper](https://github.com/pontusab/hyper) by Pontus Abrahamsson and Midday Labs is the framework that this one follows: its features, its safe defaults and the behavior in its tests. This is an independent rebuild for another language, and it shares no code with it.
-
-**Thank you, [Depot CI](https://depot.dev/products/ci), for powering our builds and publishing.**
-
-[Site](https://hyper-blood.wgw.lol) - [Docs](https://hyper-blood.wgw.lol/docs) - [Glossary](docs/reference/glossary.md) - [Knowledge base](lat.md/lat.md)
 
 ## License
 

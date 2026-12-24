@@ -120,6 +120,14 @@ Matches are case-sensitive. A star matches within one path component. Paths cont
 
 ## Credentials and automation
 
+Run `sayan auth test-gui` to preview the masked dialog with dummy text. Sayan discards the input without accessing your credentials.
+
+For AI agents running on your desktop, add `--gui` to the command, for example `sayan --gui invoice list --json`. Enter secrets directly in the masked Sayan CLI dialog. The agent receives the command result. Only approve prompts you expect.
+
+The flag covers vault passphrases, API tokens and Pages deploy keys. An unlocked session or environment credentials can avoid a prompt. `--with-token` and `--with-key` still read stdin. Supply a project ID for `sayan --gui pages link PROJECT`. Other questions and destructive confirmations still require a terminal.
+
+Dialogs use Windows PowerShell, macOS `osascript`, or `/usr/bin/zenity` on Linux. Each prompt needs a desktop session. Cancellation, a five-minute timeout or a missing helper stops the command without a terminal fallback.
+
 By default, each command that needs saved credentials asks for the passphrase once. To share an unlock across terminals, run the following after login.
 
 ```sh
@@ -166,6 +174,65 @@ Public commands include `sayan status`, `sayan incidents`, `sayan catalog list` 
 
 ## Development
 
-[core](core/) contains reusable API, archive, configuration and storage operations. [cli](cli/) handles arguments, terminal presentation and prompts. Run `blood check`, `blood test` and `blood lint cli core`. The tests use HTTP stubs and isolated filesystems. They need no live account.
+[core](core/) contains reusable API, archive, configuration and storage operations. [cli](cli/) handles arguments, terminal presentation and prompts.
+
+### Test the CLI
+
+Run `blood check`, `blood lint cli core tests` and `blood test --timeout 150` from the repository root. The suite uses fixture credentials and stubbed Sayan responses. It needs the Blood compiler on PATH, native build tools and local loopback access. It never needs a Sayan account.
+
+- Blood's `verify` package generates arguments, Unicode ignore patterns and site archives. An independent matcher checks ignore rules. Archive tests unpack the ZIP and compare file contents.
+- The deployment tests cover 288 combinations of project selection, credentials, environment and dry run. They also inject failures at each HTTP step and check exactly which requests went out.
+- [The release test](tests/release_tests.blood) builds a fresh executable in a temporary directory. It runs separate processes for offline packaging, JSON errors, login, unlocking, linking, expiry and logout. It leaves the installed CLI and your profile alone.
+
+Before a release, run this in PowerShell 7 to bypass cached verdicts and stop on the first failed command. Blood 0.0.19 runs tape tests in the VM. The guarded native run excludes those tests, then the last two commands exercise them separately.
+
+```powershell
+$previous = $env:BLOOD_NO_VERDICT_CACHE
+try {
+    $env:BLOOD_NO_VERDICT_CACHE = '1'
+    blood test --release --guard --skip-tag vm --timeout 150 &&
+        blood test --tag vm --seeds 1024 &&
+        blood test --tag vm --fuzz 1000
+} finally {
+    $env:BLOOD_NO_VERDICT_CACHE = $previous
+}
+```
+
+To reproduce a tape failure, run the exact `blood test` command Blood prints with the seed or replay token. For a failing `verify.property`, use its replay token in the property's `replay` option. Keep the smallest failing case as a regression test.
+
+### Offline OpenAPI contracts
+
+Run `blood test --tag contract` to test responses from the [pinned snapshot](tests/sayan-responses.json). The regular suite includes these tests. No command in the test suite fetches the reference or contacts Sayan.
+
+The snapshot comes from the OpenAPI 3.0.3 document in [Sayan's API reference](https://docs.sayanserver.ir/). It covers 499 operations on 430 paths, 1,222 response entries and 529 referenced schemas. The [HTTP tests](tests/response_tests.blood) exercise 1,236 cases because some statuses support multiple media types.
+
+- For 974 JSON cases, the [fixture generator](tests/schema_tests.blood) builds representative values and exercises the CLI's JSON response handling. It selects one union branch, uses synthetic IDs and stops recursive arrays at an empty list.
+- For 26 binary cases, tests check byte preservation. The bytes are synthetic and do not represent valid images.
+- For 236 entries without a documented body schema, tests use an empty body and check status handling. The 40 `default` responses use HTTP 500 as a representative status.
+
+The [Pages tests](tests/pages_contract_tests.blood) send every declared success and error for the 11 `/api/pages` operations through the implementation. The [command tests](tests/command_contract_tests.blood) check text and JSON output for public, billing, instance and Docker commands. Routes the CLI does not implement receive HTTP coverage only. Generated examples cannot cover every valid payload, undocumented response or server-side behavior.
+
+To refresh the snapshot, save the public reference page as HTML or obtain its OpenAPI JSON. Run the standalone [Blood exporter](tools/snapshot.blood) from the repository root. For example, in PowerShell 7, run the following commands. Only the download step needs network access.
+
+```powershell
+$doc = New-TemporaryFile
+try {
+    Invoke-WebRequest https://docs.sayanserver.ir/ -OutFile $doc.FullName -ErrorAction Stop
+    blood run tools/snapshot.blood -- $doc.FullName
+} finally {
+    Remove-Item -LiteralPath $doc.FullName
+}
+```
+
+Review `git diff -- tests/sayan-responses.json`. Run `blood test --tag contract` with `BLOOD_NO_VERDICT_CACHE=1` after changing the snapshot. Investigate changes in the expected counts and model transitions before updating assertions.
+
+### Offline model checking
+
+Run `blood test --tag model` for just the model checks. The regular and guarded release suites include them. Neither suite needs a live site, account or API token.
+
+- [Key revocation](core/key_model_tests.blood) covers all 125 ways three folders can link to two projects by token or deploy key, including unlinked folders. Blood checks 2,125 transitions against an in-memory credential store. Revoking one project's keys must preserve token links, other projects and the account token.
+- [Pages publishing](core/publish_model_tests.blood) explores seven states and 44 transitions. The four Worker operations supply the response shapes and 26 error transitions. Blood checks that every modeled sequence of replies terminates. It replays each transition against the real publisher with stubbed HTTP for both preview and production. The test checks request order, revisions, activation target and receipts. A timeout, conflict, malformed response or mismatched response must stop the operation without another write.
+
+Both tests require Blood's `.Proved` verdict and assert the graph sizes. These guarantees apply to the modeled inputs and transitions. The tests cannot detect upstream API changes or establish what permissions a particular token has.
 
 See [API feasibility notes](docs/cli-feasibility.md) for the wider feature set and future MCP integration.

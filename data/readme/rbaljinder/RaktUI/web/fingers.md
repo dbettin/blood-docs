@@ -1,6 +1,6 @@
 # RaktUI
 
-A UI library for [Blood](https://github.com/anomalyco/blood). Over two hundred components, 12 looks and 15 palettes, light and
+A UI library for [Blood](https://github.com/anomalyco/blood). Over two hundred components, 23 looks and 15 palettes, light and
 dark, drawn by the GPU: in a native window, or on a canvas in the browser from the same source. Try it at
 [raktui.dev](https://raktui.dev).
 
@@ -34,7 +34,7 @@ Linux `tools/linux.sh` installs all of it on Ubuntu 24.04. Fetch what the librar
 
 **Both in a browser**, from the same source:
 
-    python3 web/build.py centre showcase
+    python3 web/build.py centre ask showcase
     python3 -m http.server --directory .artifacts/web 8765
 
 The sample app is then at <http://localhost:8765>, Bloodpanel at <http://localhost:8765/showcase.html>. They have to be served:
@@ -43,40 +43,33 @@ a browser does not run them from a file. On a Mac this build needs a clang that 
 
 Start them from this folder, where the looks and fonts are, or say where those are with `--assets DIR`.
 
-## Use it
+## Start your own app
 
-There is no version yet: name a commit where it says `rev`, or a `tag` once there is one. In the app's
-`package.blood`:
+From this folder, one command starts an app beside it:
 
-```blood
-Package {
-    name: "counter"
-    caps: [.Fs]
-    entry: "counter.main"
-    deps: [
-        Dep {
-            name: "rakt"
-            source: .Git { url: "https://github.com/rbaljinder/RaktUI", rev: "<commit>", path: "rakt" }
-            caps: [.Fs]
-            allow_ffi: true
-        }
-        Dep {
-            name: "ui"
-            source: .Git { url: "https://github.com/rbaljinder/RaktUI", rev: "<commit>", path: "pkg/ui" }
-            allow_ffi: true
-            allow_callbacks: ["blood_ui_live_relayout_cb"]
-        }
-    ]
-}
-```
+    python3 tools/start.py ../my-app
 
-Both come from here, because `pkg/ui` is Blood's toolkit with changes RaktUI needs. `allow_ffi` lets them run native code, which
-is how the toolkit opens a window. Then `blood pkg lock`, and from a checkout of this repository copy the looks the app wears,
-7 MB for one:
+It names the app after its folder, has it take RaktUI from GitHub at the commit you have here, and puts in the look it wears, 7 MB
+for one. Then:
 
-    python3 tools/pack.py ../counter/assets workshop
+    cd ../my-app
+    blood build my_app.main -o my_app
+    ./my_app
 
-The app itself, which is also `examples/counter`:
+| | |
+| --- | --- |
+| `--from counter` | a window, a button and a number; what you get without `--from` |
+| `--from list` | a list with undo, kept in a file, with tests that need no window |
+| `--from form` | a form worked by keyboard that says what is wrong with it |
+| `--look ichor --dark` | another look; `--palette` takes one of its palettes or a colour such as `'#2d4fd6'` |
+
+To add a look later: `python3 tools/pack.py ../my-app/assets lumen`. There is no version of RaktUI yet, so `package.blood` names a
+commit where it says `rev`; put a newer one there and run `blood pkg lock` to move on. The package was called `rakt` once: an
+app from then writes `raktui` in its place, in `package.blood` too. `raktui` and `ui` both come from here,
+because `pkg/ui` is Blood's toolkit with changes RaktUI needs, and `allow_ffi` lets them run native code, which is how the toolkit
+opens a window.
+
+The smallest app is all of this, `examples/counter`:
 
 ```blood
 /// The smallest app: a window, a button, and a number that the button raises.
@@ -85,14 +78,14 @@ namespace counter
 struct Counter { count: u64 }
 enum Msg { More }
 
-impl rakt.App<Msg> for Counter {
-    fn draw(s: Counter, t: rakt.Theme, mut v: ui.View<Msg>) {
+impl raktui.App<Msg> for Counter {
+    fn draw(s: Counter, t: raktui.Theme, mut v: ui.View<Msg>) {
         let ground = v.style(ui.Style { bg: .Some(t.ground()) })
         v.col("page", ui.Box { style: ground, w: .Fill, h: .Fill, align: .Center, justify: .Center }) { v =>
-            rakt.button(mut v, t, "more", "Pressed ${s.count} times", rakt.ButtonSpec { variant: .Primary }, .More)
+            raktui.button(mut v, t, "more", "Pressed ${s.count} times", raktui.ButtonSpec { variant: .Primary }, .More)
         }
     }
-    fn on(mut s: Counter, mut _t: rakt.Theme, _msg: Msg, mut _cmds: ui.Cmds<Msg>) { s.count += 1 }
+    fn on(mut s: Counter, mut _t: raktui.Theme, _msg: Msg, mut _cmds: ui.Cmds<Msg>) { s.count += 1 }
 }
 
 pub fn main() -> u8 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
@@ -100,8 +93,8 @@ pub fn main() -> u8 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed 
 }
 
 fn show() -> u8 needs { std.sys.Fs, ui.WindowHost } fails { std.sys.IoError, std.Malformed } {
-    let t = rakt.Theme.load("assets", "workshop", "cobalt", .Light)?
-    rakt.run("Counter", 480.0, 320.0, move t, Counter { count: 0 })
+    let t = raktui.Theme.load("assets", "workshop", "cobalt", .Light)?
+    raktui.run("Counter", 480.0, 320.0, move t, Counter { count: 0 })
 }
 ```
 
@@ -112,22 +105,27 @@ anew, and `t.density` makes everything in it larger or smaller.
 
 | | |
 | --- | --- |
-| `rakt/` | the library: `core` (theme, drawing, window loop), one file a component, `parts` (generated) |
-| `rakt/behaviors/` | dragging, resizing, arrows, editing in place, without a look: [building your own component](docs/building-blocks.md) |
-| `examples/` | `counter`, the smallest app; `list`, a shopping list with undo, kept in a file; `form`, one worked by keyboard that says what is wrong with it; `centre`, a blood donation centre and its drives, one short file a page; `records`, a table kept in SQLite, behind an API or in memory; `layouts`, five whole pages; `blocks`, two components of an app's own; `agent`, a window of a coding assistant, in a look of ours; `nightwatch`, one screen in the terminal look |
+| `raktui/` | the library: `core` (theme, drawing, window loop), one file a component, `parts` (generated) |
+| `raktui/behaviors/` | dragging, resizing, arrows, editing in place, without a look: [building your own component](docs/building-blocks.md) |
+| `examples/` | `counter`, the smallest app; `list`, a shopping list with undo, kept in a file; `form`, one worked by keyboard that says what is wrong with it; `centre`, a blood donation centre and its drives, one short file a page; `records`, a table kept in SQLite, behind an API or in memory; `layouts`, five whole pages; `blocks`, two components of an app's own; `agent`, a window of a coding assistant, in a look of ours; `ask`, an assistant whose answers are charts, tables and forms, written beforehand or by Claude with your own key; `taken`, such an answer as code; `nightwatch`, one screen in the terminal look |
 | `web/` | the build for the browser |
 | `gallery/` | every component on show, and the headless renderer the comparison uses |
 | `bloodpanel/` | a showcase window for any library built on Blood's `ui`; knows nothing of RaktUI |
 | `showcase/` | RaktUI in Bloodpanel: a story to play with for every component, and the specimens behind them |
-| `looks/` | looks written in Blood, `vein` among them: [theming](docs/theming.md), [Vein](docs/vein.md) |
+| `looks/` | looks written in Blood, `vein` to `delta`: [theming](docs/theming.md), [Vein](docs/vein.md) |
 | `assets/` | theme tables, fonts and icons, all generated |
 | `reference/` | the same specimens made with mistri's own components, for the browser |
-| `tools/` | `extract` (tables), `fonts`, `icons`, `inspect`, `compare`, `references`, `build`, `pack` (an app's assets), `vendor` |
+| `tools/` | `components` (writes `docs/components.json`), `extract` (tables), `fonts`, `icons`, `inspect`, `compare`, `references`, `build`, `start` (an app of your own), `pack` (an app's assets), `vendor` |
 | `pkg/` | Blood's UI toolkit, with the few changes in `pkg/PATCHES.md` |
 | `docs/layouts.md` | which layout for what, and five whole pages made of them |
+| `docs/drawn.md` | answers that are screens: what a model can make of the library's parts, and how to connect one |
 | `docs/state.md` | where state lives, and data from a database or an API |
 | `docs/theming.md` | a theme of your own |
+| `docs/languages.md` | messages in other languages, with their dates and numbers |
+| `docs/components.json` | every component as data: what it takes and tells, with types, defaults and icons, for editors, generators and coding agents |
 | `docs/porting.md` | how a component is made and measured |
+| `docs/parity.md` | every component of mistri, and what it is called here |
+| `docs/roadmap.md` | what comes next, in order |
 | `docs/status.md` | what is ported, how close it is, and what is not |
 
 ## Where it comes from

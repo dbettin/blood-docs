@@ -1,10 +1,12 @@
 # bloody-qmd
 
 A pure-Blood port of [qmd](https://github.com/bangedorrunt/qmd) v1.3.0 — a
-local-first knowledge-base search engine. No Rust, no C, no FFI: the library,
-CLI, verification harness, and GGUF inference engine core are all Blood.
+local-first knowledge-base search engine. No Rust, no C, no FFI except the
+`blood-metal` `metal` package (`metal/`, `allow_ffi: true`) for Apple Metal GPU
+acceleration: the library, CLI, verification harness, and GGUF inference engine
+core are all Blood.
 
-**Status: Phase 5 — parity audit, verification hardening, and final docs.**
+**Status: Phase 6 — Metal GPU backend, CHIE-42 parity fixes, and final docs.**
 The pure core, the SQLite-backed store, the remote LLM drivers (Ollama and
 OpenAI-compatible embed/chat, plus a llama.cpp-style `/rerank` client), the
 embedding/rerank/generation engine interfaces, the hybrid search pipeline, the
@@ -29,18 +31,27 @@ the built-in `pkg/walk` package), CSV output via `pkg/csv`, the
 ingest deactivation cliff guard warning, missing-embedding model errors for
 HTTP `qmd_query`/`qmd_vsearch`, FTS5 query errors for empty/punctuation/raw MCP searches, and
 two `pkg/verify` models (CLI parsing/help dispatch and MCP dispatch/health
-routing). The offline gates (`blood check`, `blood test`, `blood lint`,
+routing). The offline gates (`blood check`, `blood test` — 520 tests, `blood lint`,
 `blood build`) are green; the expanded differential CLI/MCP test against the
-Rust `qmd` binary and the gated real-model parity test pass. Protocol-level
-differences between blood-mcp's MCP 2025-11-25/2026-07-28 server and Rust
-qmd's minimal 2024-11-05 server are documented below.
+Rust `qmd` binary and the gated real-model parity test pass. The GGUF models
+run on the Apple Metal GPU through the `blood-metal` `metal` package (pure
+Blood MSL kernels in `src/gpu_msl.blood` / `src/gpu_model_msl.blood`, host
+layer in `src/gpu.blood`), with the CPU kernels as fallback. The CHIE-42
+parity audit findings are fixed (large-DB snapshot verification, YAML config
+round-trip, live context on reads, FTS sanitization, MCP Rust-compatible mode,
+etc.). Protocol-level differences between blood-mcp's MCP 2025-11-25/2026-07-28
+server and Rust qmd's minimal 2024-11-05 server are documented below; set
+`QMD_MCP_MODE=rust` to run a stateless JSON server that matches Rust's wire
+behavior.
 
 ## Requirements
 
-- Blood 0.0.19 (`export PATH="$HOME/.blood/bin:$PATH"`).
+- Blood 0.0.21 (`export PATH="$HOME/.blood/bin:$PATH"`).
 - No other runtime dependencies. `pkg/yaml`, `pkg/verify`, `pkg/bsqlite`,
-  `pkg/fuzzy`, `pkg/http`, `pkg/gguf`, `pkg/walk`, `pkg/csv`, and the `mcp`
-  package (blood-mcp, pinned Git dependency
+  `pkg/fuzzy`, `pkg/http`, `pkg/gguf`, `pkg/walk`, `pkg/csv`, `pkg/toml`, the
+  local workspace `metal` package (blood-metal, `allow_ffi: true`, macOS
+  Metal/Foundation shim in `metal/shim/`), and the `mcp` package (blood-mcp,
+  pinned Git dependency
   `github:jamesward/blood-mcp@c1156f21a7ea6545b9ad6497167c2f9b8931a1b5`) are
   resolved from the Blood package registry/Git (cached under `.blood/pkgs/`).
   `http` and `mcp` carry the network/process caps and grants declared in
@@ -58,7 +69,7 @@ qmd's minimal 2024-11-05 server are documented below.
 export PATH="$HOME/.blood/bin:$PATH"
 
 blood check          # type/ownership/effect check
-blood test           # 457 tests (unit, property, fixture, model conformance, mutation, CLI/MCP)
+blood test           # 520 tests (unit, property, fixture, model conformance, mutation, CLI/MCP, GPU)
 blood lint src cli/src   # 0 warnings (advice only)
 blood build          # builds ./qmd
 ./qmd --version      # qmd 1.3.0
@@ -67,6 +78,9 @@ blood test --release src/bench_par_tests.blood   # threading benchmark/correctne
 QMD_BENCH=1 blood test --release src/bench_embed_tests.blood   # 512-token embedding benchmark
 QMD_BENCH=1 blood test --release src/bench_rerank_tests.blood  # 20-candidate rerank benchmark
 QMD_BENCH=1 blood test --release src/bench_generate_tests.blood --timeout=600  # 300-token generation benchmark
+QMD_BENCH=1 blood test --release src/gpu_bench_tests.blood --timeout=180  # Metal GPU kernel/decode benchmark
+QMD_BENCH=1 blood test --release src/bench_load_tests.blood --timeout=300  # model load benchmark
+python3 scripts/quality_eval.py --blood ./qmd --rust ~/.cargo/bin/qmd  # search/get/rerank quality vs Rust on real index copies
 QMD_PARITY_FULL=1 blood test --release src/embed_graph_tests.blood -k 'embed_graph parity: full'   # full real-model parity
 QMD_PARITY_FULL=1 blood test --release src/rerank_graph_tests.blood -k 'rerank_graph parity: full' # full rerank parity
 QMD_PARITY_REAL=1 blood test --release src/generate_graph_tests.blood -k 'parity: real' --timeout=120  # generation parity subset
@@ -137,8 +151,10 @@ do not invent new behavior.
 | `src/doctor.blood` | `Level`, `Check`, `PathForm`, path classification, collection checks, model-pin check. |
 | `src/gguf_loader.blood` | GGUF header/KV/tensor-table parsing, `ModelMeta`, `Header`, `ModelFile`, tensor lookup, whole-file and row-range reads (`load_header_with`, `load_with`, `read_tensor_with`, `read_tensor_rows_with`). |
 | `src/dequant.blood` | GGML block/row dequantization for F32, F16, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q8_1, Q4_K, Q6_K; block layout helpers. |
-| `src/compute.blood` | `f32x8` dot, f32/quant matvec and matmul, RMSNorm/LayerNorm, GELU (tanh and exact erf)/SiLU/SwiGLU, softmax, NEOX RoPE, GQA attention with causal/SWA masks, mean pool, cls head, sigmoid. |
-| `src/compute_par.blood` | Row-parallel quantized matvec/matmul over `std.tasks.par_for_chunks_mut`. |
+| `src/compute.blood` | `f32x8` dot (4 accumulators), `axpy_f32`, f32/quant matvec and matmul, vectorized RMSNorm/LayerNorm, GELU (tanh and exact erf)/SiLU/SwiGLU, softmax, NEOX RoPE, GQA attention with causal/SWA masks, mean pool, cls head, sigmoid. |
+| `src/compute_par.blood` | Row-parallel quantized matvec/matmul over `std.tasks.par_for_chunks_mut`, plus query-position-parallel `attention_par` with vectorized `axpy`. |
+| `src/quant.blood` | Fused quantized kernels: Q8_0 activation quantization (single-pass and two-pass hi/lo), pre-converted Q8_0 f32 scales, Q4_K/Q6_K load-time unpack to int8 + per-group scales/mins (`FastWeight`), `sdot` dots with `f32x4` accumulation and precomputed min terms, row-split and 4-token-tiled token-split matmuls (`matmul_fast_par`/`matmul_fast_seq`), and the `prepare_weight` dispatcher. |
+| `src/quant_tests.blood` | Fused-kernel correctness tests (Q8_0 vs dequant, Q4_K/Q6_K unpacked vs dequant) and a gated (`QMD_BENCH=1`) Q8_0 matmul throughput benchmark. |
 | `src/tokenizer.blood` | GGUF vocab loading, token attributes (including EOG CONTROL override), special-token partitioning, GPT-2 byte map, detokenize, `qmd.chunk.Tokenizer` adapter. |
 | `src/tokenizer/spm.blood` | SentencePiece merge tokenizer (EmbeddingGemma). |
 | `src/tokenizer/ugm.blood` | UGM Viterbi tokenizer + XCDA charsmap normalizer (BGE reranker). |
@@ -151,6 +167,20 @@ do not invent new behavior.
 | `src/bench_rerank_tests.blood` | Gated (`QMD_BENCH=1`) 20-candidate rerank latency benchmark (sequential vs row-parallel). |
 | `src/generate_graph_tests.blood` | Qwen3 graph component tests (KV cache, causal attention, per-head RMSNorm, RoPE, context limit, EOG stop), tiny-model fixture parity, gated real-model parity vs Rust llama.cpp (`QMD_PARITY_REAL=1` subset, `QMD_PARITY_FULL=1` full corpus), loader/env tests, and GGUF generation service tests. |
 | `src/bench_generate_tests.blood` | Gated (`QMD_BENCH=1`) 300-token generation latency benchmark (sequential vs row-parallel) and end-to-end query expansion timing. |
+| `src/bench_load_tests.blood` | Gated (`QMD_BENCH=1`) model load timing for the embed, rerank, and generate GGUF models. |
+| `src/bench_run.blood` | Benchmark runner helper used by the gated bench tests. |
+| `src/gpu.blood` | Metal GPU host layer: device/queue/pipeline setup, weight upload, command encoding helpers (`dispatch_bound`), Qwen3 decode/prefill, Gemma embedding, BERT rerank, and the CPU fallback layer. |
+| `src/gpu_msl.blood` | Metal Shading Language source for quantized GEMV/GEMM, attention, norm, RoPE, SwiGLU, and fused decode kernels. |
+| `src/gpu_model_msl.blood` | Metal Shading Language source for the model graphs (quantized GEMM tiles, BERT/Gemma/Qwen3 batch kernels, MMA peak). |
+| `src/gpu_tests.blood` | GPU kernel correctness tests (quantized GEMV/GEMM vs CPU, attention, norms, graph parity). |
+| `src/gpu_bench_tests.blood` | Gated (`QMD_BENCH=1`) GPU kernel bandwidth, MMA peak, and decode timing benchmark. |
+| `metal/` | Workspace member `metal` (blood-metal): typed Apple Metal compute wrappers (`metal.blood`, `compute.blood`, `sys.blood`) and the Objective-C shim (`shim/metal_shim.{h,m}`); the only FFI exception (`allow_ffi: true`). |
+| `src/cli/mcp_compat.blood` | Rust-compatible MCP mode (`QMD_MCP_MODE=rust`): stateless JSON stdio/HTTP servers matching Rust qmd's wire behavior (no session id, GET/DELETE 405, `/health`, exact payloads). |
+| `src/cli/mcp_compat_tests.blood` | Tests for the Rust-compatible MCP mode (stdio byte-exact responses, HTTP statuses/headers/bodies, chunked/keep-alive, tools). |
+| `src/verify/migration_model.blood` | `pkg/verify` model of the Rust-index migration state machine (backup, row copy, vectors table, version). |
+| `scripts/quality_eval.py` | Quality comparison of Blood vs Rust on copies of a real index: search/vsearch/get/ls/status parity and labeled query/rerank MRR. |
+| `reports/quality-parity.md` | Recorded quality comparison results (search/vsearch/get/ls/status parity, rerank MRR evidence). |
+| `scripts/bench_vs_rust.py` | Interleaved Blood-vs-Rust benchmark suite (CLI commands, embed/rerank/generate engines, model loads) with medians and Markdown/JSON output. |
 | `src/engine_tests.blood` | Engine facade tests: model-name overrides, availability, pure plan selection, remote drivers, source builders, noop transport, and facade layers. |
 | `src/cli/help_tests.blood` | Fixture test: every `fixtures/cli/help/*.txt` path matches `help_text`, `usage_line`, `usage_required`, and version text. |
 | `src/store_tests.blood` | Store tests: CRUD/FTS/vectors/cache/snapshots/backups, `pkg/walk` scan integration (`.gitignore`, `.ignore`, nested ignores, negation, directory rules, `.git/info/exclude`, global git ignore, hidden files, symlinks, `EXCLUDE_DIRS`), and ingest cliff guard. |
@@ -325,9 +355,17 @@ implements its engine core in pure Blood:
   768×768 Q8_0 matvec.
 - **Upstream finding:** Rust qmd v1.3.0 `rerank.rs` uses a Qwen3 chat template
   and yes/no logits, but the cached model is a BERT cross-encoder with a
-  `cls.*` head. The pure-Blood rerank engine should implement the BERT
-  cls-head path and use llama.cpp server `/v1/rerank` (or HF) as the parity
-  target.
+  `cls.*` head. The pure-Blood rerank engine implements the BERT cls-head path
+  and uses llama.cpp server `/v1/rerank` (or HF) as the parity target.
+- **Intentional divergence (documented):** Blood keeps the correct BERT
+  cls-head reranker; Rust's Qwen3-template/yes-no scoring is buggy for this
+  model and compresses scores near 0.62. On copies of the real 9,698-doc index
+  with 10 labeled concept queries (`scripts/quality_eval.py`,
+  `reports/quality-parity.md`), vsearch candidate lists are identical 10/10,
+  while `qmd query` MRR@10 is **0.95 (top-1 9/10) for Blood vs 0.65 (top-1
+  4/10) for Rust**; Blood's scores separate the target doc (~0.99) from related
+  docs, Rust's cluster around 0.625. The reranker algorithm is therefore not
+  byte-compatible with Rust by design; ordering differs for arbitrary queries.
 
 ## EmbeddingGemma graph + GGUF embedding engine (Phase 3b)
 
@@ -659,7 +697,8 @@ runs, then fixed the real behavior gaps it found:
 
 - bsqlite exposes no SQLite error detail, so `database: not found` replaces
   Rust's `database: no such table: ...`.
-- Snapshot size/layout differs (`80.0 KB` vs `72.0 KB`).
+- Snapshot size/layout differs (Blood copies the checkpointed DB file; Rust
+  uses the SQLite backup API, so sizes differ slightly).
 - Last-digit float score formatting can differ
   (`1.6923048284072134e-6` vs `...37e-6`).
 - **MCP protocol envelope** (blood-mcp vs Rust qmd's minimal server):
@@ -694,9 +733,46 @@ runs, then fixed the real behavior gaps it found:
     top-level `file`/`title`). Payload text and field values match.
   - blood-mcp's stdio worker pool may answer requests out of order; clients
     correlate by `id`.
-- Embedding/vector scores differ slightly (~1e-4) from Rust's llama.cpp path;
-  query/deep rerank scores use the pure BERT cls-head path and can diverge
-  numerically while file ordering matches the audit corpus.
+- Embedding/vector scores differ slightly (~1e-4) from Rust's llama.cpp path
+  (vsearch file order is identical 10/10 on the real index copies; BM25 scores
+  can differ by up to ~6e-4, and one of 10 search queries flips a near-tie at
+  ranks 8-9 where the two scores differ by ~1e-5).
+- **Reranker (intentional divergence):** query/deep rerank scores use the pure
+  BERT cls-head path (correct for the cached BERT model) instead of Rust's
+  Qwen3-template/yes-no scoring; rankings differ for arbitrary queries and
+  Blood's are better on the labeled real-index evaluation (MRR@10 0.95 vs
+  0.65, top-1 9/10 vs 4/10; see `reports/quality-parity.md`).
+- **Equal-BM25 tie-break order:** Blood scans collections with `pkg/walk`
+  sorted paths, Rust's `ignore` walker uses readdir order, so documents with
+  identical BM25 scores can order differently (scores and result set match).
+- **FTS query sanitization:** Blood keeps non-ASCII punctuation and ASCII
+  lowercases; Rust keeps `is_alphanumeric() || '\''` and Unicode lowercases
+  (e.g. an em dash is kept by Blood, dropped by Rust). Raw queries that
+  sanitize to nothing: Rust passes them to FTS5 and errors, Blood tokenizes
+  and returns no results with a fallback note.
+- **Clap negative-number error text:** `search foo --min-score -0.5` reports
+  `unexpected argument '-0.5'` vs Rust's `'-0'`.
+- **Error text differences:** snapshot-to-directory, MCP HTTP port-in-use, and
+  `update --pull` git spawn failures use Blood's `io:` messages where Rust
+  surfaces the OS/SQLite error text; bsqlite SQL errors are generic
+  (`database: not found`, `database: SQL syntax error at byte N`) vs Rust's
+  detailed SQLite messages.
+- **Remote embedding (documented superset):** Blood wires remote embeddings
+  (`QMD_EMBED_MODE=remote`/`QMD_LLM_MODE=remote`) for `embed`/`vsearch`/`query`
+  and adds `QMD_RERANK_MODEL`/`QMD_GENERATE_MODEL`; Rust v1.3.0 only wires
+  remote mode for query expansion and ignores those model overrides.
+- **Vacuum cutoff:** Blood deletes `llm_cache` rows older than an exact 24h
+  RFC 3339 cutoff; Rust's `datetime('now','-1 day')` uses a space separator and
+  keeps ~25h-old entries (Blood is more correct).
+- **`QMD_MAX_TOKENS=0`:** both binaries now truncate to zero tokens and fail
+  like Rust (the embed tokenizer no longer silently ignores the limit).
+- **MCP Rust-compatible mode:** `QMD_MCP_MODE=rust` selects a stateless JSON
+  stdio/HTTP server matching Rust's wire behavior (no `Mcp-Session-Id`,
+  GET/DELETE `/` 405 with `allow: POST`, `/health` GET/HEAD, 7 HTTP / 4 stdio
+  tools with Rust payloads). The default remains blood-mcp's Streamable HTTP
+  (2025-11-25/2026-07-28) server. In compat mode, malformed-JSON parse error
+  detail text comes from Blood's parser and can differ from `serde_json` for
+  some inputs, and score floats can differ in the last digit.
 - `multi-get` glob mode returns files in walk order (Blood sorts entries;
   Rust's `ignore` walker uses OS readdir order); CSV list order matches.
 - `qmd embed` does not draw a progress bar; `qmd pull` HTTP error text differs
@@ -715,9 +791,10 @@ runs, then fixed the real behavior gaps it found:
   while Rust qmd's `escape_csv` quotes only on `,`, `"` or `\n`. A one-line
   guard in `qmd.formatter` keeps Rust's bytes for a field whose only special
   byte is `\r`; all other quoting/escaping goes through `csv.write_field`.
-- A database created by Rust's SQLite (with its virtual tables/extensions) is
-  not read by bsqlite ("unsupported SQLite feature"); each binary uses its
-  own index file.
+- Rust v1.3.0 uses a plain `vectors_vec` table (no sqlite-vec extension), and
+  Blood reads and migrates Rust-created index databases (backing up the
+  original as `index.sqlite.rust-backup-<ns>`). Each binary can use its own
+  index file; a migrated database works with both.
 
 ## Conventions
 
@@ -764,15 +841,17 @@ runs, then fixed the real behavior gaps it found:
   `mmap_size` is accepted but effective 0. `journal_mode=WAL`,
   `foreign_keys=ON`, `synchronous=NORMAL`, `cache_size=-16384`, and
   `busy_timeout` are applied.
-- **Vectors.** bsqlite has no sqlite-vec; embeddings live in the regular
-  `vectors_vec(hash_seq, embedding)` table plus `content_vectors` metadata, and
-  `search_vec` computes cosine similarity in Blood with the same dedup,
-  tie-break, and sort semantics as Rust. This is brute-force O(rows) per query;
-  suitable for local indexes, not large corpora.
+- **Vectors.** Embeddings live in the regular `vectors_vec(hash_seq, embedding)`
+  table plus `content_vectors` metadata (the same layout Rust v1.3.0 uses; no
+  sqlite-vec extension), and `search_vec` computes cosine similarity in Blood
+  with the same dedup, tie-break, and sort semantics as Rust. This is
+  brute-force O(rows) per query; suitable for local indexes, not large corpora.
 - **Snapshots/backups.** `snapshot` runs `PRAGMA wal_checkpoint(TRUNCATE)` and
-  copies the database file (no SQLite backup API); `verify_snapshot` opens
-  read-only and runs `PRAGMA integrity_check`. `backup_database` copies to
-  `{name}.bak-{YYYYMMDDTHHMMSSZ}` and prunes to five by sorted name.
+  copies the database file (no SQLite backup API); `verify_snapshot` opens the
+  snapshot read-write with a scratch directory and runs `PRAGMA
+  integrity_check` (bsqlite's read-only open cannot spool large sorts, so a
+  read-only integrity check fails on real-sized indexes). `backup_database`
+  copies to `{name}.bak-{YYYYMMDDTHHMMSSZ}` and prunes to five by sorted name.
 - **Cache/vacuum.** `cache_set` uses a deterministic SHA-256-based ~1% eviction
   trigger instead of `fastrand`; `vacuum` evicts cache older than one day using
   an RFC 3339 cutoff (Rust's SQL `datetime('now','-1 day')` uses a space
@@ -915,6 +994,74 @@ predicate; `src/cli/differential_tests.blood` adds a `QMD_DIFF=1` scan
 parity test against Rust qmd (including the documented `.rgignore`
 divergence). `src/gitignore.blood` and `src/gitignore_tests.blood` were
 removed.
+
+## Performance: Metal GPU kernels and benchmark suite (CHIE-36)
+
+The pure-Blood GGUF graphs run on the Apple Metal GPU through the
+`blood-metal` `metal` package (`src/gpu.blood`, `src/gpu_msl.blood`,
+`src/gpu_model_msl.blood`), with a pure-Blood CPU fallback for non-Apple or
+unsupported shapes. The CPU path also keeps the fused quantized kernels
+(`src/quant.blood`): Q8_0 `i8x16.sdot` dots, Q4_K/Q6_K unpacked once at load
+into int8 values plus per-group f32 scales, and row-split/token-tiled matmuls.
+
+GPU kernels:
+
+- **Qwen3 decode**: fused rmsnorm+gemv pairs (`gemv_q4k_pair_q6k_norm8` for
+  q+k+v in one kernel, `gemv_q4k_pair_norm16_swiglu` for gate+up with fused
+  SwiGLU and xsum), split-K down gemv with reduce, qk norm+rope+kv, 8-split
+  attention with combine (pos >= 32) and single-kernel attention (pos < 32),
+  and the Q6_K output gemv. Q4_K nibble dequantization uses a half2 bit trick
+  (`as_type<half2>(0x64006400 | packed) - half2(1024.0h)` then `float2`),
+  which is ~14% faster than the fp32 bit trick; Q6_K uses the exact IEEE bit
+  trick (`as_type<float>(0x4B000000 | byte) - 8388608.0f`).
+- **Qwen3 prefill**: fp16 `simdgroup_matrix<half>` mixed-precision GEMMs
+  (`gemm_q4k_f16_m32n64_k64`, `gemm_q6k_f16_m32n64_db`,
+  `gemm_q4k_f16_n64`) with fp32 accumulation, batched attention,
+  norm/rope/copy-kv, SwiGLU and residual add.
+- **Gemma embed**: f16 GEMM, batched attention, mean pool, gather.
+- **BERT rerank**: f32 GEMM, tiled attention, GELU, gather.
+- **Sampler**: the top-k scan is parallelized across the task pool
+  (`sample_token_par`); each worker keeps a local min-heap and the main thread
+  merges them with the same total order, so the sampled token matches the
+  sequential `sample_token` exactly. On the GPU decode path, `topk_max` and
+  `topk_collect` kernels run in the same command buffer as the output gemv
+  and return the logits within 12.0 of the max (typically 4-150 candidates),
+  which the CPU samples with the same heap/top-p chain.
+- Fixed threadgroup memory race in `attention_decode` and `attention_batch`
+  (missing barrier before `sh[]` reuse); generate bench max logit diff 0.0.
+
+`scripts/bench_vs_rust.py` runs the same corpus and cached GGUF models through
+both CLIs and the engines, alternating Rust and Blood samples and reporting
+medians. On the M4 Max (32-core GPU, 14 CPU cores, shared with other crew
+threads, load average 4-6), suite v19 interleaved medians were:
+
+| Benchmark | Rust qmd v1.3.0 | Blood | Blood/Rust | Winner |
+| --- | ---: | ---: | ---: | --- |
+| CLI startup (`--version`) | 5.20 ms | 3.82 ms | 0.74x | Blood |
+| CLI `status` | 7.75 ms | 5.94 ms | 0.77x | Blood |
+| CLI `get` | 6.60 ms | 5.30 ms | 0.80x | Blood |
+| CLI `ls` | 6.75 ms | 5.06 ms | 0.75x | Blood |
+| CLI `search` | 6.65 ms | 6.34 ms | 0.95x | Blood |
+| CLI `add` (200 docs, fresh index) | 91.97 ms | 49.41 ms | 0.54x | Blood |
+| CLI `update` (no-op) | 12.11 ms | 10.95 ms | 0.90x | Blood |
+| CLI `index` (no-op) | 12.55 ms | 11.68 ms | 0.93x | Blood |
+| CLI `embed` (200 docs) | 7658.10 ms | 4210.17 ms | 0.55x | Blood |
+| CLI `vsearch` (200 docs) | 238.18 ms | 213.22 ms | 0.90x | Blood |
+| CLI `query` (cached expansion) | 1255.41 ms | 1034.68 ms | 0.82x | Blood |
+| Engine embed, 512-token doc | 38.60 ms | 26.64 ms | 0.69x | Blood |
+| Engine embed, short query | 8.09 ms | 4.87 ms | 0.60x | Blood |
+| Engine rerank, 20 candidates | 473.08 ms | 103.38 ms | 0.22x | Blood |
+| Engine generate, 300 tokens | 1471.01 ms | 1423.27 ms | 0.97x | Blood |
+
+Blood wins all 15 benchmarks. `generate_300` is 0.97x: prefill is at parity
+(~28.5 ms for 55 tokens on both sides; Rust's `prefill_ms` of ~2.9 ms in the
+harness is the async CPU encode time, with the GPU wait appearing in the first
+sample), and decode is ~4.2 ms/token GPU time (~4.6 ms/token wall including
+the CPU encode, commit/wait latency and sampling). The decode is ALU-bound on
+dequantization (the Q6_K output gemv alone is ~0.67 ms/token at ~100% of the
+GPU's fp32 ALU peak), and each kernel dispatch in the command buffer adds
+~5 us of pipeline drain, which is why the q+k+v fusion and 8-split attention
+matter.
 
 ## Seams for next threads
 

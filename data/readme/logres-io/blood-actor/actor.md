@@ -13,17 +13,37 @@ Blood is a pre-alpha. This package is young too: do not trust it with anything y
 
 ## Add it to your project
 
-It needs Blood 0.0.20. Add it to `deps` in your `package.blood`, with the commit you want as `rev`:
+It needs Blood 0.0.22. Add it to `deps` in your `package.blood`, then run `blood pkg lock`:
 
 ```blood
 Dep {
     name: "actor"
-    source: .Git { url: "https://github.com/logres-io/blood-actor", rev: "COMMIT", path: "actor" }
+    source: .Git { url: "https://github.com/logres-io/blood-actor", tag: "v0.1.0", path: "actor" }
     caps: [.Clock]
 },
 ```
 
-You also need `sql`, and `sql.sqlite` or `sql.postgres` for your database. Both come with Blood.
+You also need `sql`, and `sql.sqlite` or `sql.pg` for your database. All of them come with Blood, and
+Blood asks you to approve what the database packages use. In the same `package.blood`:
+
+```blood
+deps: [
+    // ...
+    Dep { name: "sql", source: .Blood, caps: [.Clock] },
+    // SQLite:
+    Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] },
+    // or PostgreSQL:
+    Dep { name: "sql.pg", source: .Blood, caps: [.Clock, .Fs, .Net, .Random] },
+]
+grants: [
+    // SQLite:
+    Grant { via: ["sql.sqlite", "bsqlite"], caps: [.Clock, .Fs, .Stdio] },
+    // or PostgreSQL:
+    Grant { via: ["sql.pg", "pg"], caps: [.Clock, .Fs, .Net, .Random] },
+    Grant { via: ["sql.pg", "tls"], caps: [.Fs] },
+    Grant { via: ["sql.pg", "pg", "tls.io"], caps: [.Fs, .Net] },
+]
+```
 
 ## An order that waits for its payment
 

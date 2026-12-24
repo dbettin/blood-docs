@@ -1,5 +1,6 @@
 <p align="center"><img src="assets/icon/bludcord.svg" width="128" alt="bludcord's icon: a red drop with a face, shaped as a speech bubble"></p>
 <h1 align="center">bludcord</h1>
+<p align="center"><a href="https://binoverfl0w.github.io/bludcord/">binoverfl0w.github.io/bludcord</a></p>
 
 A Discord client for Linux, macOS and Windows, written in [Blood](https://github.com/anomalyco/blood): gateway, REST and
 window, one 14 MB program without a browser in it. Calls, films and voice messages are handled by a small C++ program beside it,
@@ -53,6 +54,13 @@ which looks nothing like Chrome's. After the first “401” it stops asking and
 The token goes to the system's keyring. Without one it goes to
 `~/.config/bludcord/token`, which only you can read. `BLUDCORD_TOKEN` in the environment is used instead when it is set.
 
+## Newer versions
+
+Once a day bludcord asks GitHub (`api.github.com`) which release is the last, and says so when it is newer than the one you
+have. GitHub sees your address and that bludcord asks; nothing of your Discord account goes along. **What is new** opens the
+release's page in your browser, and the rest is up to you: nothing is fetched or replaced by itself. **New versions** in the
+settings switches the asking off, and `--demo` never asks.
+
 ## What stays on the disk
 
 So that a start shows something at once, the open channel's last messages, the names in them and the lists beside them
@@ -68,7 +76,8 @@ both is worked out in `coat.blood` and lit in `liquid.blood`. **Calm** in the se
 
 ## What it does
 
-- servers, server folders, channels, threads, forums, private and group conversations, friends
+- servers and server folders, put in order with the mouse (one server on another makes a folder),
+  channels and categories, moved the same way where you may change them, threads, forums, private and group conversations, friends
 - sending, answering, forwarding, editing, deleting, reactions and who gave them (rest on one for the names, right
   click for everyone), pins, files (picked, pasted or dragged in), GIFs,
   stickers, polls, voice messages, typing, unread marks, the server tags people wear
@@ -92,6 +101,8 @@ both is worked out in `coat.blood` and lit in `liquid.blood`. **Calm** in the se
   mouse is there; `#123` leads to that issue, and code is coloured as Blood when it does not say what it is
 - Markdown, code with colours, embeds, Discord's own and the usual emoji
 - what is meant for you, a mention or an answer to you, stands on red
+- who wrote to you in private, or in a group, stands with their face above the servers until you have read it
+- spoilers, opened with a click; the preview of a hidden link is hidden with it
 - notifications, four looks after [blood-lang.org](https://blood-lang.org) and one after Microsoft Teams, with its own
   letters or the system's
 - it starts with the page you left, before Discord has answered
@@ -161,10 +172,12 @@ Windows.
 ### Releases
 
 `.github/workflows/build.yml` tests and builds for Linux on every push, and for macOS and Windows when asked to (Actions, Build,
-Run workflow), since in a private repository their minutes count twice and ten times. To release, set `VERSION` in `apps/bludcord/errands/wire.blood`,
-commit, and push a tag with that number:
+Run workflow), since in a private repository their minutes count twice and ten times. To release, set `VERSION` in `apps/bludcord/errands/wire.blood`
+and `version` in `apps/bludcord/package.blood`, give “Not released yet” in `CHANGELOG.md` that number as its title, merge
+that into `main`, and push a tag with it from there. The page of the release begins with that part of the changelog, and
+everybody's bludcord leads there within a day:
 
-    git tag v0.1.0 && git push origin v0.1.0
+    git tag v0.2.0 && git push origin v0.2.0
 
 The Linux build is made on Ubuntu 24.04 with everything linked in that a desktop may lack (`tools/release/linux-libs.sh`).
 

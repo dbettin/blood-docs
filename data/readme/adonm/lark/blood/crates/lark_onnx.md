@@ -39,16 +39,16 @@ systemd user session.
 ```
 
 Setup verifies and installs Silero VAD v6.3 and Smart Turn v3.2 FP32 ONNX
-models, downloads `deltachat-rpc-server`, compiles native Blood `larkd` and
-`lark` binaries, and installs and starts unified `lark.service`.
+models, compiles native Blood `larkd` (with built-in pure-Blood `blood-mail` /
+`blood-openpgp` Chatmail client and `blood-onnx` inference engine) and `lark`
+binaries, and installs and starts unified `lark.service`.
 
 Speech runs completely locally on the host:
 - **STT:** Hex (`hex service --embedded`, default model `parakeet_unified_en`),
   installed via `curl -fsSL https://anoma.ly/hex/install-linux.sh | sh` (or set
   `LARK_HEX_BIN`).
 - **TTS:** Gradium Phonon (`ptts-openai-server`, default `phonon-31m-en` Q8 on
-  CPU, default household voice `juniper`, 10 curated voices with optional
-  per-station override), installed into `~/.local/share/lark/bin/ptts-openai-server`
+  CPU, default household voice `edwin` (configurable household-wide via CLI or `/remote`), 16 curated voices), installed into `~/.local/share/lark/bin/ptts-openai-server`
   (or set `LARK_PHONON_BIN` / `LARK_PHONON_URL`).
 
 Optional overrides: `LARK_HEX_BIN`, `LARK_STT_MODEL` (`parakeet_unified_en`),
@@ -86,8 +86,13 @@ commit it or share the resulting binaries.
 ```
 
 Builds run the ESP-IDF 5.5 container through Podman or Docker, keep `ccache` in
-`~/.cache/lark-ccache`, and write `firmware/build/lark.bin`. An unchanged build
-prints `up to date`; `--force` rebuilds.
+`~/.cache/lark-ccache`, and write `firmware/build/lark.bin`. When the
+experimental `xtensa-esp32s3` Blood compiler (`blood-esp`) and `esp-clang` are
+present on the host, `./scripts/build.sh` automatically compiles
+`firmware/blood_fw` (`./scripts/build-fw-blood.sh`) to a native Xtensa LX7
+staticlib (`LARK_BLOOD_FW=1`) for the 60 FPS ticker compositor, 100 Hz audio VU
+DSP, and ESP-IDF HAL bridge; otherwise it builds the C fallback cleanly. An
+unchanged build prints `up to date`; `--force` rebuilds.
 
 The board sets its DHCP hostname to its terminal id (`vocat-…`). Check your
 router's lease table for the address.
@@ -124,10 +129,11 @@ Open or scan the link in Delta Chat on your phone. `/help` lists every command.
 ./scripts/check.sh
 ```
 
-The gate covers shell checks, the full 11-crate Blood workspace check, lint
+The gate covers shell checks, the full 8-crate Blood workspace check, lint
 (zero suppressed lints in `blood/blood-lint.json`), tests, and native builds,
-host C tests under ASan/UBSan, `pkg/xml` SVG diagram checks, doc-sync checks,
-and tracked-file hygiene. `--fast` runs only areas touched by the current diff.
+host C tests under ASan/UBSan, `pkg/xml` SVG diagram checks, doc-sync &
+external-dep parity checks, and tracked-file hygiene. `--fast` runs only areas
+touched by the current diff.
 See [docs/testing.md](docs/testing.md) and
 [docs/operations.md](docs/operations.md).
 
