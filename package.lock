@@ -9,6 +9,36 @@ Lock {
       path: "pkg/ansi"
     }
     LockedDep {
+      name: "bloody_mcp"
+      url: "https://github.com/dbettin/bloody-mcp.git"
+      version: "0.1.0"
+      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
+      hash: "blake3:105ac16d9071f1a179f0f06e82f1b96c1362a58a13aa38639a03e8c052202f03"
+      path: "pkg/bloody_mcp"
+      deps: ["jsonrpc"]
+      caps: [.Clock, .Random, .Scheduler]
+    }
+    LockedDep {
+      name: "bloody_mcp.http"
+      url: "https://github.com/dbettin/bloody-mcp.git"
+      version: "0.1.0"
+      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
+      hash: "blake3:4618c28a4cab42f2f53b587d5e9ed5f36fb1ab55ed5b82147bfa64942026541c"
+      path: "pkg/bloody_mcp/http"
+      deps: ["bloody_mcp", "http", "jsonrpc", "tls"]
+      caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
+    }
+    LockedDep {
+      name: "bloody_mcp.stdio"
+      url: "https://github.com/dbettin/bloody-mcp.git"
+      version: "0.1.0"
+      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
+      hash: "blake3:1915ba9ca074e4228c5302f1a49f685e65723954835c367c43ad6f0c5e2959fa"
+      path: "pkg/bloody_mcp/stdio"
+      deps: ["bloody_mcp", "jsonrpc"]
+      caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
+    }
+    LockedDep {
       name: "http"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
@@ -27,36 +57,6 @@ Lock {
       commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
       hash: "blake3:41d94d17797aa70591255e8350522f6fee84d15800afbc9c3104dd71a4692001"
       path: "pkg/jsonrpc"
-    }
-    LockedDep {
-      name: "mcp"
-      url: "https://github.com/dbettin/bloody-mcp.git"
-      version: "0.1.0"
-      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
-      hash: "blake3:8b44202c9c0f7bcebc2808f116875cdd2b7e8218325394497e6730f290b5a173"
-      path: "pkg/mcp"
-      deps: ["jsonrpc"]
-      caps: [.Clock, .Random, .Scheduler]
-    }
-    LockedDep {
-      name: "mcp.http"
-      url: "https://github.com/dbettin/bloody-mcp.git"
-      version: "0.1.0"
-      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
-      hash: "blake3:879e624384f49319451431205a545e9bb7b756ad5f68d405a661393b565a3bba"
-      path: "pkg/mcp/http"
-      deps: ["http", "jsonrpc", "mcp", "tls"]
-      caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
-    }
-    LockedDep {
-      name: "mcp.stdio"
-      url: "https://github.com/dbettin/bloody-mcp.git"
-      version: "0.1.0"
-      commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
-      hash: "blake3:efdd7a8273cfddd852d05f18b0e9eac8185a5bf02f4e4220594b700345a48301"
-      path: "pkg/mcp/stdio"
-      deps: ["jsonrpc", "mcp"]
-      caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
     }
     LockedDep {
       name: "md"

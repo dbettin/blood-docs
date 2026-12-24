@@ -108,4 +108,4 @@ A signature says what a function can touch. An agent asked to change pure parsin
 
 ## Build agent tools in Blood
 
-[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.
+[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `bloody_mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.

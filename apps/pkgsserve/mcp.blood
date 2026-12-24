@@ -41,7 +41,7 @@ pub fn load_entries(dist: str) -> Vec<Entry> needs { std.sys.Fs } fails { std.sy
 }
 
 /// How well `e` matches the lower-case words of a query: each word scores 8 for the whole name,
-/// 6 for a whole part of a dotted, dashed or underscored name (`stdio` in `mcp.stdio`), 4 for the
+/// 6 for a whole part of a dotted, dashed or underscored name (`stdio` in `bloody_mcp.stdio`), 4 for the
 /// start of the name, 2 for inside it and 1 for the description. A word that matches nothing
 /// makes the package not match.
 pub fn match_score(e: Entry, words: [str]) -> u64 {
@@ -119,21 +119,21 @@ pub fn source_path(src: str, page: str, inner: str) -> Option<str> {
     .Some(std.path.join(std.path.join(src, page), rel))
 }
 
-@derive(std.Json, mcp.Args)
+@derive(std.Json, bloody_mcp.Args)
 priv struct SearchArgs {
     /// Words to look for in package names and descriptions, such as "csv" or "http client".
     query: str
-    @mcp.Args(minimum: 1, maximum: 50)
+    @bloody_mcp.Args(minimum: 1, maximum: 50)
     limit: u64 = 10
 }
 
-@derive(std.Json, mcp.Args)
+@derive(std.Json, bloody_mcp.Args)
 priv struct PackageArgs {
     /// A package name such as "csv", or an id from search_packages.
     package: str
 }
 
-@derive(std.Json, mcp.Args)
+@derive(std.Json, bloody_mcp.Args)
 priv struct SourceArgs {
     /// A package name such as "csv", or an id from search_packages.
     package: str
@@ -142,48 +142,48 @@ priv struct SourceArgs {
 }
 
 /// The MCP tools over the built site and the source snapshot.
-pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str): mcp.Handler needs { std.sys.Fs } {
-    fn info() -> mcp.ServerInfo {
-        mcp.ServerInfo {
-            implementation: mcp.Implementation { name: "blood-packages", version: "0.1.0" },
-            capabilities: mcp.ServerCapabilities {}.with_tools(),
+pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str): bloody_mcp.Handler needs { std.sys.Fs } {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: "blood-packages", version: "0.1.0" },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
             instructions: .Some("An unofficial index of packages for the Blood programming language, not affiliated with the Blood project. Search for a package, read its page (how to add it, what it may use, its score and README), and read its source. Community packages are strangers' code: the index read them as text and never ran them."),
         }
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: mcp.Context) -> mcp.ListToolsResult fails { jsonrpc.RpcError } {
-        mcp.ListToolsResult { tools: [
-            mcp.Tool.of<SearchArgs>("search_packages", "Finds Blood packages by name or description. Each result has the package's id, its score out of 100, and the command that adds it to a project."),
-            mcp.Tool.of<PackageArgs>("get_package", "Reads a package's page as Markdown: the command to add it, the capabilities it asks for, its dependencies, how its score was worked out, and its README."),
-            mcp.Tool.of<SourceArgs>("list_source", "Lists the files and folders of a package's source at the commit the index read. Only .blood and Markdown files are kept."),
-            mcp.Tool.of<SourceArgs>("read_source", "Reads one file of a package's source, such as csv.blood."),
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
+        bloody_mcp.ListToolsResult { tools: [
+            bloody_mcp.Tool.of<SearchArgs>("search_packages", "Finds Blood packages by name or description. Each result has the package's id, its score out of 100, and the command that adds it to a project."),
+            bloody_mcp.Tool.of<PackageArgs>("get_package", "Reads a package's page as Markdown: the command to add it, the capabilities it asks for, its dependencies, how its score was worked out, and its README."),
+            bloody_mcp.Tool.of<SourceArgs>("list_source", "Lists the files and folders of a package's source at the commit the index read. Only .blood and Markdown files are kept."),
+            bloody_mcp.Tool.of<SourceArgs>("read_source", "Reads one file of a package's source, such as csv.blood."),
         ] }
     }
 
-    fn call_tool(params: mcp.CallToolParams, mut _ctx: mcp.Context) -> mcp.CallToolResult fails { jsonrpc.RpcError } {
+    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
         match params.name {
             "search_packages" => {
                 let args: SearchArgs = params.input<SearchArgs>()?
                 let found = search(entries, args.query, args.limit)
-                if found.is_empty() { return mcp.CallToolResult.text("No package matches \"${args.query}\". Try fewer or shorter words.") }
+                if found.is_empty() { return bloody_mcp.CallToolResult.text("No package matches \"${args.query}\". Try fewer or shorter words.") }
                 let out = std.bytes.Bytes.new()
                 for e in found { out.push_str(line(e)) }
-                mcp.CallToolResult.text(std.text.from_utf8_lossy(out.view_of()))
+                bloody_mcp.CallToolResult.text(std.text.from_utf8_lossy(out.view_of()))
             },
             "get_package" => {
                 let args: PackageArgs = params.input<PackageArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
                 let text = std.sys.Fs.read_text(std.path.join(dist, "${e.page}.md")) catch {
-                    std.sys.IoError { .. } => return mcp.CallToolResult.error("The page of ${e.id} is missing."),
-                    std.Malformed { .. } => return mcp.CallToolResult.error("The page of ${e.id} isn't text."),
+                    std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("The page of ${e.id} is missing."),
+                    std.Malformed { .. } => return bloody_mcp.CallToolResult.error("The page of ${e.id} isn't text."),
                 }
-                mcp.CallToolResult.text(text)
+                bloody_mcp.CallToolResult.text(text)
             },
             "list_source" => {
                 let args: SourceArgs = params.input<SourceArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(at) = source_path(src, e.page, args.path) else { return mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
-                let list = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return mcp.CallToolResult.error("${e.id} has no folder \"${args.path}\".") }
+                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(at) = source_path(src, e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let list = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no folder \"${args.path}\".") }
                 let dirs: Vec<str> = []
                 let files: Vec<str> = []
                 for x in list {
@@ -193,20 +193,20 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str): mcp.Ha
                 dirs.sort()
                 files.sort()
                 for f in files { dirs.push(f.clone()) }
-                if dirs.is_empty() { return mcp.CallToolResult.text("No source files here.") }
-                mcp.CallToolResult.text("${std.text.join(dirs, "\n")}\n")
+                if dirs.is_empty() { return bloody_mcp.CallToolResult.text("No source files here.") }
+                bloody_mcp.CallToolResult.text("${std.text.join(dirs, "\n")}\n")
             },
             "read_source" => {
                 let args: SourceArgs = params.input<SourceArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(at) = source_path(src, e.page, args.path) else { return mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(at) = source_path(src, e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
                 // lstat: the snapshot holds only regular files and folders.
-                let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
-                if !(st.kind is .File) { return mcp.CallToolResult.error("\"${args.path}\" is a folder; use list_source.") }
-                let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
-                mcp.CallToolResult.text(std.text.from_utf8_lossy(bytes.view_of()))
+                let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
+                if !(st.kind is .File) { return bloody_mcp.CallToolResult.error("\"${args.path}\" is a folder; use list_source.") }
+                let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
+                bloody_mcp.CallToolResult.text(std.text.from_utf8_lossy(bytes.view_of()))
             },
-            _ => fail mcp.unknown_tool(params.name),
+            _ => fail bloody_mcp.unknown_tool(params.name),
         }
     }
 }

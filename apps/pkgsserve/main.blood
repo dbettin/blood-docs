@@ -269,7 +269,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     for h in (std.sys.Env.var("MCP_HOSTS") ?? "").split(",") {
         if h.trim() != "" { hosts.push(h.trim()) }
     }
-    let mcp_options = mcp.http.Options { path: MCP_PATH, workers: 0, allowed_hosts: hosts }
+    let mcp_options = bloody_mcp.http.Options { path: MCP_PATH, workers: 0, allowed_hosts: hosts }
     let hits: Map<str, (u64, u64)> = Map.new()
     let fault: str = try {
         let signals = std.sys.Signals.open([.Int, .Term])?
@@ -282,12 +282,12 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             http.Ticker.None,
             http.PipeLane.None,
             Index(move entries, dist.clone(), src.clone()),
-            mcp.http.Hooks.None,
-            mcp.http.Tokens.None,
-            mcp.http.Fanout.None,
-            mcp.http.Listeners.Local,
-            mcp.http.Runner.Pool,
-            mcp.http.Endpoint(mcp_options),
+            bloody_mcp.http.Hooks.None,
+            bloody_mcp.http.Tokens.None,
+            bloody_mcp.http.Fanout.None,
+            bloody_mcp.http.Listeners.Local,
+            bloody_mcp.http.Runner.Pool,
+            bloody_mcp.http.Endpoint(mcp_options),
             Site(move dist, move src, srcview.Options { shell: move shell, title_suffix: " · Blood packages" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
             try {
                 let (srv, handle) = http.BoundServer.bind(config)?

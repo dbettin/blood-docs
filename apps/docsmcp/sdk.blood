@@ -48,27 +48,27 @@ priv struct PagesResult {
     sections: Vec<Section>
 }
 
-priv fn read_only(name: str, description: str, schema: str) -> mcp.Tool {
-    mcp.Tool {
+priv fn read_only(name: str, description: str, schema: str) -> bloody_mcp.Tool {
+    bloody_mcp.Tool {
         name: name.clone(),
         description: .Some(description.clone()),
         input_schema: schema.clone(),
-        annotations: .Some(mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), open_world_hint: .Some(false) }),
+        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), open_world_hint: .Some(false) }),
     }
 }
 
 /// The docs as an MCP server: four read-only tools, and each page plus llms.txt as a resource.
-pub layer DocsServer(move docs: Docs): mcp.Handler {
-    fn info() -> mcp.ServerInfo {
-        mcp.ServerInfo {
-            implementation: mcp.Implementation { name: SERVER_NAME, version: SERVER_VERSION, title: .Some("Blood docs (unofficial)") },
-            capabilities: mcp.ServerCapabilities {}.with_tools().with_resources(),
+pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: SERVER_NAME, version: SERVER_VERSION, title: .Some("Blood docs (unofficial)") },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools().with_resources(),
             instructions: .Some(INSTRUCTIONS),
         }
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: mcp.Context) -> mcp.ListToolsResult fails { jsonrpc.RpcError } {
-        mcp.ListToolsResult {
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
+        bloody_mcp.ListToolsResult {
             tools: [
                 read_only("search_docs", SEARCH_DESC, SEARCH_SCHEMA),
                 read_only("read_page", READ_DESC, READ_SCHEMA),
@@ -78,37 +78,37 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
         }
     }
 
-    fn call_tool(params: mcp.CallToolParams, mut _ctx: mcp.Context) -> mcp.CallToolResult fails { jsonrpc.RpcError } {
+    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
         match params.name {
             "search_docs" => {
                 let args: SearchArgs = params.args<SearchArgs>()?
-                if terms_of(args.query).is_empty() { return mcp.CallToolResult.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
+                if terms_of(args.query).is_empty() { return bloody_mcp.CallToolResult.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
                 let results = search(docs, args.query, args.limit ?? DEFAULT_LIMIT)
-                mcp.CallToolResult.json(SearchResult { query: args.query.clone(), results })
+                bloody_mcp.CallToolResult.json(SearchResult { query: args.query.clone(), results })
             },
             "read_page" => {
                 let args: ReadArgs = params.args<ReadArgs>()?
                 let .Some(slug) = page_slug(docs, args.slug) else {
-                    return mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` field of a search_docs result, e.g. \"effects\".")
+                    return bloody_mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` field of a search_docs result, e.g. \"effects\".")
                 }
-                let .Some(p) = page(docs, slug) else { return mcp.CallToolResult.error("no page '$slug'") }
-                mcp.CallToolResult.text(p.markdown.clone())
+                let .Some(p) = page(docs, slug) else { return bloody_mcp.CallToolResult.error("no page '$slug'") }
+                bloody_mcp.CallToolResult.text(p.markdown.clone())
             },
-            "list_pages" => mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
+            "list_pages" => bloody_mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
             "lookup_std" => {
                 let args: StdArgs = params.args<StdArgs>()?
                 let found = lookup_std(docs, args.name)
                 if found.is_empty() {
-                    return mcp.CallToolResult.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
+                    return bloody_mcp.CallToolResult.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
                 }
-                mcp.CallToolResult.text(found)
+                bloody_mcp.CallToolResult.text(found)
             },
-            _ => fail mcp.unknown_tool(params.name),
+            _ => fail bloody_mcp.unknown_tool(params.name),
         }
     }
 
-    fn list_resources(_cursor: Option<str>, mut _ctx: mcp.Context) -> mcp.ListResourcesResult fails { jsonrpc.RpcError } {
-        let resources: Vec<mcp.Resource> = [mcp.Resource {
+    fn list_resources(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListResourcesResult fails { jsonrpc.RpcError } {
+        let resources: Vec<bloody_mcp.Resource> = [bloody_mcp.Resource {
             uri: LLMS_URI,
             name: "llms.txt",
             title: .Some("Blood docs index (llms.txt)"),
@@ -117,7 +117,7 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
             size: .Some(docs.llms.len()),
         }]
         for p in docs.pages {
-            resources.push(mcp.Resource {
+            resources.push(bloody_mcp.Resource {
                 uri: "$URI_PREFIX${p.slug}",
                 name: p.slug.clone(),
                 title: .Some(p.title.clone()),
@@ -126,49 +126,49 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
                 size: .Some(p.markdown.len()),
             })
         }
-        mcp.ListResourcesResult { resources }
+        bloody_mcp.ListResourcesResult { resources }
     }
 
-    fn read_resource(params: mcp.ReadResourceParams, mut _ctx: mcp.Context) -> mcp.ReadResourceResult fails { jsonrpc.RpcError } {
-        if !params.uri.starts_with(URI_PREFIX) { fail mcp.resource_not_found(params.uri) }
+    fn read_resource(params: bloody_mcp.ReadResourceParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ReadResourceResult fails { jsonrpc.RpcError } {
+        if !params.uri.starts_with(URI_PREFIX) { fail bloody_mcp.resource_not_found(params.uri) }
         let text: str = if params.uri == LLMS_URI { docs.llms.clone() } else {
             let name = params.uri[URI_PREFIX.len()..params.uri.len()].clone()
             // Only a bare slug: `blood-docs://effects`, not `effects.md` or a path.
-            if !is_slug(name) { fail mcp.resource_not_found(params.uri) }
-            let .Some(p) = page(docs, name) else { fail mcp.resource_not_found(params.uri) }
+            if !is_slug(name) { fail bloody_mcp.resource_not_found(params.uri) }
+            let .Some(p) = page(docs, name) else { fail bloody_mcp.resource_not_found(params.uri) }
             p.markdown.clone()
         }
-        mcp.ReadResourceResult {
-            contents: [mcp.ResourceContents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
+        bloody_mcp.ReadResourceResult {
+            contents: [bloody_mcp.ResourceContents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
         }
     }
 }
 
 /// Serves `docs` over stdio until stdin closes.
 pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError } {
-    provide { DocsServer(move docs) } { mcp.stdio.serve()? }
+    provide { DocsServer(move docs) } { bloody_mcp.stdio.serve()? }
 }
 
 /// The endpoint's options. Handlers only read `docs`, so they run on the server thread. `hosts` are
 /// the public names clients use, which the SDK checks against the `Host` header.
-priv fn endpoint(hosts: [str]) -> mcp.http.Options {
-    mcp.http.Options { workers: 0, allowed_hosts: hosts.to_vec() }
+priv fn endpoint(hosts: [str]) -> bloody_mcp.http.Options {
+    bloody_mcp.http.Options { workers: 0, allowed_hosts: hosts.to_vec() }
 }
 
 /// Serves `docs` over Streamable HTTP at `/mcp` on every interface, mounting
-/// `mcp.http.Endpoint` on an `http` server as [[serve_site]] does.
+/// `bloody_mcp.http.Endpoint` on an `http` server as [[serve_site]] does.
 pub fn serve_http(move docs: Docs, port: u16, hosts: [str]) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
     provide {
         DocsServer(move docs),
-        mcp.http.Hooks.None,
-        mcp.http.Tokens.None,
-        mcp.http.Fanout.None,
-        mcp.http.Listeners.Local,
-        mcp.http.Runner.Pool,
+        bloody_mcp.http.Hooks.None,
+        bloody_mcp.http.Tokens.None,
+        bloody_mcp.http.Fanout.None,
+        bloody_mcp.http.Listeners.Local,
+        bloody_mcp.http.Runner.Pool,
         http.WorkerLane.None,
         http.PipeLane.None,
         http.Ticker.None,
-        mcp.http.Endpoint(endpoint(hosts)),
+        bloody_mcp.http.Endpoint(endpoint(hosts)),
     } {
         http.serve_exchange(port, http.ServeOptions { addr: http.ANY_ADDR })?
     }
@@ -187,12 +187,12 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move dist: str, move
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), mcp.http.Hooks.None, mcp.http.Tokens.None, mcp.http.Fanout.None, mcp.http.Listeners.Local, mcp.http.Runner.Pool } {
+        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
                     try {
                         srv.run_on_signals(signals)?
                         ""
