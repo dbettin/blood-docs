@@ -92,3 +92,37 @@ test "line counts and GitHub links" {
     let b = m.lookup("gh/a/b") ?? csv
     assert github_url(b, "src/a.blood", false) == "https://github.com/a/b/blob/r2/src/a.blood"
 }
+
+priv fn entry(id: str, name: str, kind: str, about: str, score: u64) -> Entry {
+    Entry { id: id.clone(), name: name.clone(), kind: kind.clone(), about: about.clone(), install: "", page: "p/$name", score, unaudited: false, native: false }
+}
+
+test "MCP source paths stay inside the package" {
+    assert source_path("/s", "p/csv", "") == .Some("/s/p/csv")
+    assert source_path("/s", "p/csv", "src/") == .Some("/s/p/csv/src")
+    assert source_path("/s", "p/csv", "src/csv.blood") == .Some("/s/p/csv/src/csv.blood")
+    assert source_path("/s", "p/csv", "..") == .None
+    assert source_path("/s", "p/csv", "src/../../x") == .None
+    assert source_path("/s", "p/csv", ".skipped") == .None
+    assert source_path("/s", "p/csv", "/etc/passwd") == .None
+    assert source_path("/s", "p/csv", "a//b") == .None
+}
+
+test "a shared package name picks Blood's own, then the highest score" {
+    let all = [entry("a/x/csv", "csv", "community", "", 99), entry("csv", "csv", "blood", "", 40), entry("b/y/json", "json", "community", "", 50), entry("c/z/json", "json", "community", "", 70)]
+    assert find_entry(all, "csv").map({ move e => e.id }) == .Some("csv")
+    assert find_entry(all, "a/x/csv").map({ move e => e.id }) == .Some("a/x/csv")
+    assert find_entry(all, "json").map({ move e => e.id }) == .Some("c/z/json")
+    assert find_entry(all, "p/json").map({ move e => e.id }) == .Some("b/y/json")
+    assert find_entry(all, "yaml") is .None
+}
+
+test "search ranks the whole name first and needs every word" {
+    let all = [entry("a", "csvkit", "community", "tools", 100), entry("b", "parse", "community", "reads csv files", 100), entry("c", "csv", "community", "", 10)]
+    let found = search(all, "CSV", 10)
+    assert found.len() == 3
+    assert found[0].id == "c" && found[1].id == "a" && found[2].id == "b"
+    assert search(all, "csv tools", 10).len() == 1
+    assert search(all, "  ", 10).is_empty()
+    assert search(all, "csv", 2).len() == 2
+}

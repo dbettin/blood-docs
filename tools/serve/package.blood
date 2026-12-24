@@ -9,5 +9,8 @@ Package {
     deps: [
         Dep { name: "pkglib", source: .Path { path: "../lib" } }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "mcp", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "jsonrpc", source: .Blood }
+        Dep { name: "mcp.http", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

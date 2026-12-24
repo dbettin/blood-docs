@@ -10,8 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.21" src="https://img.shields.io/badge/Blood-0.0.21-7f1d1d"></a>
+  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.22" src="https://img.shields.io/badge/Blood-0.0.22-7f1d1d"></a>
   <img alt="3,046 packages" src="https://img.shields.io/badge/packages-3%2C046-b91c1c">
+  <a href="#for-agents"><img alt="MCP 2026-07-28" src="https://img.shields.io/badge/MCP-2026--07--28-b91c1c"></a>
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
 </p>
@@ -35,6 +36,7 @@
 - **Search and filters** by name, category, kind, and whether a package uses native code or unaudited crypto. Press `/` to search from any page.
 - **A source browser** at `/src/`, with highlighted files and links to each line.
 - **A score you can check** line by line, and star ratings from visitors.
+- **An MCP server** at `/mcp`, so agents can search packages, read their pages and read their source.
 - **A daily job** that finds new packages on GitHub and rebuilds the site.
 
 Blood has no central registry, so this site doesn't host packages. It points at Git repositories and at Blood's own `pkg/` folder. Community packages are read as text and never compiled or run.
@@ -47,7 +49,7 @@ The **score** (0 to 100) adds up seven checks that anyone can repeat by reading 
 
 ## Build
 
-The tools are written in Blood 0.0.21. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
+The tools are written in Blood 0.0.22, and the site lists the packages that ship with Blood 0.0.21. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
 
 ```sh
 cd tools
@@ -78,11 +80,14 @@ Build the binaries with `blood build pkgsserve.main -o pkgsserve` in `tools/serv
 - **Serve** with `pkgsserve PORT DIST RATINGS SRC`. `$PORT` overrides the port. Keep `RATINGS` outside `dist/`.
 - **Ratings are limited** to 30 per client an hour. Set `RATE_LIMIT` (count) and `RATE_WINDOW` (seconds) to change that. The server counts a client by the last address in `X-Forwarded-For`, which exe.dev's proxy appends, so run it behind that proxy or another one that appends the visitor's address.
 - **Refresh** with `pkgsjob SITE CHECKOUT CACHE SRC DIST`, where `SITE` is a writable copy of this folder. It needs `git` and `gh` with a GitHub token. It builds everything next to the live folders and swaps each one in at once. When a scan finds more than a tenth fewer packages than the last one, it stops and leaves the site as it was. Restart `pkgsserve` afterwards, since it reads `DIST` when it starts.
+- **MCP** answers at `/mcp`. It refuses `Host` names other than loopback ones and those in `MCP_HOSTS`, a comma-separated list such as `blood-docs.exe.xyz`, so list the server's public name there.
 - **Link std items** in API pages to a docs site by setting `DOCS_URL` when building.
 
 [`deploy/`](deploy/) has the systemd units for an exe.dev VM: the server on port 8100, and a timer that runs the job every day at 04:00 UTC and then restarts the server. The job reads its token from `/etc/blood-packages/github.env`.
 
 ## For agents
+
+The server speaks [MCP](https://modelcontextprotocol.io) 2026-07-28 over Streamable HTTP at `/mcp`, built on [blood-mcp-sdk](https://github.com/dbettin/blood-mcp-sdk). Its tools are `search_packages`, `get_package`, `list_source` and `read_source`.
 
 `/llms.txt` lists every package with its score. Each page has a Markdown twin (`/p/csv.md`), which the server also sends to requests that accept `text/markdown`. `/packages.json` has every package's facts and score lines. `/src/p/csv/?raw` lists a package's files as plain text, and `/src/p/csv/csv.blood?raw` returns one.
 
