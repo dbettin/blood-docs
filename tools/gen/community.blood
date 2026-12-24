@@ -247,6 +247,12 @@ priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std
     if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.Fs.make_dir_all(std.path.parent(dir) ?? ".")?
     let _ = run_cmd("git", ["clone", "--quiet", "--depth", "1", "--single-branch", "--filter=blob:limit=4m", "https://github.com/$full.git", dir.clone()], "")?
+    // A push since GitHub reported `oid` moves the branch, so check out that commit itself: the
+    // listing's commit, tag and files must agree.
+    if run_cmd("git", ["rev-parse", "HEAD"], dir)?.trim() != oid {
+        let _ = run_cmd("git", ["fetch", "--quiet", "--depth", "1", "--filter=blob:limit=4m", "origin", oid.clone()], dir)?
+        let _ = run_cmd("git", ["checkout", "--quiet", "--detach", oid.clone()], dir)?
+    }
     let date = try { run_cmd("git", ["log", "-1", "--format=%cI"], dir)?.trim() } catch { _ => "" }
     slim_clone(dir)?
     std.sys.write_text(mark, "$oid\n$date\n")?
