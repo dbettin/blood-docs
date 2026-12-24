@@ -151,16 +151,16 @@ priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str
 }
 
 /// Renders a prose page from content/NAME.md.
-priv fn prose_page(root: str, dist: str, name: str, site: Site, logo: str, extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn prose_page(root: str, dist: str, base: str, name: str, site: Site, logo: str, extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
     let r = render(site, name, body)
     let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood packages</div></div><h1>${esc(title)}</h1><p class=\"lede\">${esc(description)}</p>\n${r.html}$extra"
-    write(std.path.join(dist, "$name.html"), shell(Shell { title: "$title · Blood packages", description: description.clone(), body: main_html(article, r.toc), md: "/$name.md", current: name.clone() }, logo))?
+    write(std.path.join(dist, "$name.html"), shell(Shell { title: "$title · Blood packages", description: description.clone(), body: main_html(article, r.toc), md: "$base/$name.md", current: name.clone(), base: base.clone() }, logo))?
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
 }
 
-priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let today = pkglib.day_number(std.time.format_rfc3339(std.sys.Clock.wall())) ?? 0
     let own = listings(std.path.join(root, "data/blood.json"))?
     let community = listings(std.path.join(root, "data/community.json"))?
@@ -172,12 +172,12 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, st
     // Where each dependency key leads on this site.
     let pages: Map<str, str> = Map.new()
     for l in all {
-        if l.page != "" { links.insert(l.page.clone(), href_of(l)) }
+        if l.page != "" { links.insert(l.page.clone(), href_of(base, l)) }
         if l.kind == "blood" {
-            pages.insert("blood:${l.name}", href_of(l))
-            for m in l.members { pages.insert("blood:$m", href_of(l)) }
+            pages.insert("blood:${l.name}", href_of(base, l))
+            for m in l.members { pages.insert("blood:$m", href_of(base, l)) }
         } else {
-            pages.insert("git:${l.id}", href_of(l))
+            pages.insert("git:${l.id}", href_of(base, l))
         }
     }
     let docs = std.sys.Env.var("DOCS_URL") ?? ""
@@ -202,8 +202,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, st
     let first = true
     for l in all {
         let s = pkglib.score(l, today)
-        let href = href_of(l)
-        let md = "/${pkglib.page_path(l)}.md"
+        let href = href_of(base, l)
+        let md = "$base/${pkglib.page_path(l)}.md"
         let body = ""
         let page_site = site.clone()
         if l.kind == "blood" {
@@ -219,13 +219,13 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, st
         let r = render(page_site, pkglib.page_path(l), body)
         let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
         let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
-        let article = "${package_head(l, s, md, pages)}$readme_note${fix_relative(r.html, l)}\n${score_table(s)}"
+        let article = "${package_head(base, l, s, md, pages)}$readme_note${fix_relative(r.html, l)}\n${score_table(base, s)}"
         let toc: Vec<TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }
         toc.push(TocEntry { depth: 2, id: "score", html: "Score" })
-        write_packed(std.path.join(dist, "${pkglib.page_path(l)}.html"), shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), body: main_html(article, toc), md: md.clone() }, logo))?
+        write_packed(std.path.join(dist, "${pkglib.page_path(l)}.html"), shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), body: main_html(article, toc), md: md.clone(), base: base.clone() }, logo))?
         write(std.path.join(dist, "${pkglib.page_path(l)}.md"), package_markdown(l, s, body))?
-        if l.kind == "blood" { cards_own.push_str(card(l, s)) } else { cards_community.push_str(card(l, s)) }
+        if l.kind == "blood" { cards_own.push_str(card(base, l, s)) } else { cards_community.push_str(card(base, l, s)) }
         push_entry(mut search, first, l.name, if l.kind == "blood" { "Blood's own" } else { "Community · ${l.repo}" }, href, l.about)
         first = false
         let line = "- [${l.name}]($md): ${if l.about == "" { "No description." } else { l.about.clone() }} Score ${s.total}/100."
@@ -266,20 +266,20 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, st
     for c in categories { cats.push_str("<option>${esc(c)}</option>") }
     let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{CATEGORIES}}", to_text(cats)).replace("{{OWN_CARDS}}", to_text(cards_own)).replace("{{COMMUNITY_CARDS}}", to_text(cards_community))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
-    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood packages (unofficial)", description, body, current: "browse", body_class: "home" }, logo))?
+    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood packages (unofficial)", description, body, current: "browse", body_class: "home", base: base.clone() }, logo))?
 
     // The server fills this in for source pages.
-    write(std.path.join(dist, "_shell.html"), shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body: "{{BODY}}" }, logo))?
+    write(std.path.join(dist, "_shell.html"), shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body: "{{BODY}}", base: base.clone() }, logo))?
     let n = all.len() + 1
-    n += prose_page(root, dist, "scoring", site, logo, "")?
-    n += prose_page(root, dist, "publish", site, logo, "")?
+    n += prose_page(root, dist, base, "scoring", site, logo, "")?
+    n += prose_page(root, dist, base, "publish", site, logo, "")?
 
     let llms = std.bytes.Bytes.new()
     llms.push_str("# Blood packages\n\n> Unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")
-    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every package's files can be read at /src/<page>/ (for example /src/p/csv/), and `?raw` returns plain text: a file list for a folder, the file for a file. Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work](/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
-    llms.push_str("Data: [/packages.json](/packages.json) has every package, its facts and its score.\n\n")
-    llms.push_str("MCP: an MCP server (protocol 2026-07-28, Streamable HTTP) answers at /mcp on this site, with the tools search_packages, get_package, list_source and read_source.\n\n")
-    llms.push_str("## Blood's own packages (v${pkglib.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work](/scoring.md)\n- [Publish a package](/publish.md)\n")
+    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every package's files can be read at $base/src/<page>/ (for example $base/src/p/csv/), and `?raw` returns plain text: a file list for a folder, the file for a file. Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work]($base/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
+    llms.push_str("Data: [$base/packages.json]($base/packages.json) has every package, its facts and its score.\n\n")
+    llms.push_str("MCP: an MCP server (protocol 2026-07-28, Streamable HTTP) answers at $base/mcp on this site, with the tools search_packages, get_package, list_source and read_source.\n\n")
+    llms.push_str("## Blood's own packages (v${pkglib.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n")
     write(std.path.join(dist, "llms.txt"), to_text(llms))?
     n
 }
@@ -303,12 +303,17 @@ pub fn fix_relative(html: str, l: pkglib.Listing) -> str {
 }
 
 /// Builds the site. `args` are the site root (default `.`) and the output folder (default
-/// `ROOT/dist`). Returns the exit status.
+/// `ROOT/dist`). Every link starts with `$BASE` (default "") so the site can sit under a path
+/// such as /packages/. Returns the exit status.
 pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
     let root = if args.len() > 0 { args[0].clone() } else { "." }
     let dist = if args.len() > 1 { args[1].clone() } else { std.path.join(root, "dist") }
+    let .Some(base) = pkglib.base_path(std.sys.Env.var("BASE") ?? "") else {
+        std.sys.Stdio.eprintln("pkgsbuild: BASE must be a path such as /packages")
+        return 2
+    }
     try {
-        let n = build(root, dist)?
+        let n = build(root, dist, base)?
         std.sys.Stdio.write_out("built $n pages into $dist/\n")?
         0
     } catch {

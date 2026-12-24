@@ -54,7 +54,7 @@ test "each client gets its own window of ratings" {
 }
 
 priv fn entry(id: str, name: str, kind: str, about: str, score: u64) -> Entry {
-    Entry { id: id.clone(), name: name.clone(), kind: kind.clone(), about: about.clone(), install: "", page: "p/$name", score, unaudited: false, native: false }
+    Entry { id: id.clone(), name: name.clone(), kind: kind.clone(), about: about.clone(), install: "", page: "p/$name", md: "/p/$name.md", score, unaudited: false, native: false }
 }
 
 test "MCP source paths stay inside the package" {
@@ -89,4 +89,23 @@ test "search ranks the whole name first and needs every word" {
     let mcps = [entry("x/mcp", "mcp", "community", "an stdio sdk", 92), entry("y/stdio", "bloody_mcp.stdio", "community", "", 80)]
     assert search(mcps, "mcp stdio", 1)[0].id == "y/stdio"
     assert search(mcps, "mcp", 1)[0].id == "x/mcp"
+}
+
+test "only paths under the base are served, with the base taken off" {
+    assert under_base("/packages/p/csv.html", "/packages") == .Some("/p/csv.html")
+    assert under_base("/packages/", "/packages") == .Some("/")
+    assert under_base("/packages", "/packages") == .Some("")
+    assert under_base("/packagesx/p/csv.html", "/packages") is .None
+    assert under_base("/docs/x.html", "/packages") is .None
+    assert under_base("/p/csv.html", "") == .Some("/p/csv.html")
+}
+
+test "BASE must be a plain path, which goes into links as it is" {
+    assert pkglib.base_path("/packages/") == .Some("/packages")
+    assert pkglib.base_path("") == .Some("")
+    assert pkglib.base_path("/") == .Some("")
+    assert pkglib.base_path("packages") is .None
+    assert pkglib.base_path("/a\"b") is .None
+    assert pkglib.base_path("//evil.example") is .None
+    assert pkglib.base_path("/a/../b") is .None
 }

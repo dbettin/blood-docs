@@ -79,13 +79,13 @@ blood test                                                          # every test
 
 Build the binaries with `blood build pkgsserve.main -o pkgsserve` in `apps/pkgsserve` and `blood build pkgsjob.main -o pkgsjob` in `apps/pkgsjob`.
 
-- **Serve** with `pkgsserve PORT DIST RATINGS SRC`. `$PORT` overrides the port. Keep `RATINGS` outside `dist/`.
+- **Serve** with `pkgsserve PORT DIST RATINGS SRC`. `$PORT` overrides the port. Keep `RATINGS` outside `dist/`. To serve the site under a path such as `/packages/`, set `BASE=/packages` for both the build and the server.
 - **Ratings are limited** to 30 per client an hour. Set `RATE_LIMIT` (count) and `RATE_WINDOW` (seconds) to change that. The server counts a client by the last address in `X-Forwarded-For`, which exe.dev's proxy appends, so run it behind that proxy or another one that appends the visitor's address.
 - **Refresh** with `pkgsjob SITE CHECKOUT CACHE SRC DIST`, where `SITE` is a writable copy of this folder. It needs `git` and `gh` with a GitHub token. It never commits: the data it writes stays on the host, and `packages/data/` in git changes only when someone commits a snapshot. It builds everything next to the live folders and swaps each one in at once. When a scan finds more than a tenth fewer packages than the last one, it stops and leaves the site as it was. Restart `pkgsserve` afterwards, since it reads `DIST` when it starts.
 - **MCP** answers at `/mcp`. It refuses `Host` names other than loopback ones and those in `MCP_HOSTS`, a comma-separated list such as `blood-docs.exe.xyz`, so list the server's public name there.
 - **Link std items** in API pages to a docs site by setting `DOCS_URL` when building.
 
-[`deploy/`](../deploy/) has the systemd units for an exe.dev VM: the server on port 8100, and a timer that runs the job every hour and then restarts the server. A run takes about ten minutes once the cache is full; the first one, which clones every repository, takes about half an hour, and the timer skips an hour while a run is still going. The job reads its token from `/etc/blood-packages/github.env`.
+[`deploy/`](../deploy/) has the systemd units for an exe.dev VM: the server on port 8100, under `/packages/` (`BASE=/packages`, which the build and the server must share) so the docs site can forward that path to it, and a timer that runs the job every hour and then restarts the server. A run takes about ten minutes once the cache is full; the first one, which clones every repository, takes about half an hour, and the timer skips an hour while a run is still going. The job reads its token from `/etc/blood-packages/github.env`.
 
 ## For agents
 

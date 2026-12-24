@@ -10,6 +10,8 @@ Type=oneshot
 User=bloodpkgs
 WorkingDirectory=/var/lib/blood-packages
 Environment=HOME=/var/lib/blood-packages
+# The docs server on :8000 forwards /packages/ here, so the site lives under it.
+Environment=BASE=/packages
 # GH_TOKEN=... for gh: a GitHub token that can read public repositories.
 EnvironmentFile=/etc/blood-packages/github.env
 ExecStart=/opt/blood-packages/pkgsjob /var/lib/blood-packages/site /var/lib/blood-packages/blood-src /var/lib/blood-packages/cache /var/lib/blood-packages/src /var/lib/blood-packages/dist

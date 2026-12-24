@@ -8,6 +8,8 @@ User=bloodpkgs
 WorkingDirectory=/var/lib/blood-packages
 # Host names the MCP endpoint at /mcp answers to, besides localhost.
 Environment=MCP_HOSTS=blood-docs.exe.xyz
+# The docs server on :8000 forwards /packages/ here, so the site lives under it.
+Environment=BASE=/packages
 ExecStart=/opt/blood-packages/pkgsserve 8100 /var/lib/blood-packages/dist /var/lib/blood-packages/ratings.json /var/lib/blood-packages/src
 Restart=always
 RestartSec=2
