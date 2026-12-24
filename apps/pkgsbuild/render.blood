@@ -54,7 +54,7 @@ priv fn push_link(mut out: std.bytes.Bytes, site: Site, href: [u8], title: Optio
     let url = std.bytes.Bytes.new()
     let e: u64 = 0
     while e < href.len() && ((href[e] >= 'a' && href[e] <= 'z') || (href[e] >= '0' && href[e] <= '9') || href[e] == '_' || href[e] == '-') { e += 1 }
-    let rest = if pkglib.starts_at(href, e, b".html") { e + 5 } else { e }
+    let rest = if docslib.starts_at(href, e, b".html") { e + 5 } else { e }
     let slug_like = e > 0 && (rest == href.len() || href[rest] == '#') && std.bytes.find_byte(href, e, href.len(), '\n') == href.len()
     let slug = std.text.from_utf8_lossy(href[0..e])
     if slug_like && site.links.lookup(slug.clone()) is .Some(to) {
@@ -71,7 +71,7 @@ priv fn push_link(mut out: std.bytes.Bytes, site: Site, href: [u8], title: Optio
         url.push_bytes(href)
     }
     let u = safe_url(url.view_of())
-    let ext = pkglib.starts_at(u, 0, b"http:") || pkglib.starts_at(u, 0, b"https:")
+    let ext = docslib.starts_at(u, 0, b"http:") || docslib.starts_at(u, 0, b"https:")
     out.push_str("<a href=\"")
     push_esc(mut out, u)
     out.push_byte('"')
@@ -100,7 +100,7 @@ pub fn safe_url(url: [u8]) -> [u8] {
         i += 1
     }
     let l = low.view_of()
-    if pkglib.starts_at(l, 0, b"javascript:") || pkglib.starts_at(l, 0, b"vbscript:") || pkglib.starts_at(l, 0, b"data:") { return b"#" }
+    if docslib.starts_at(l, 0, b"javascript:") || docslib.starts_at(l, 0, b"vbscript:") || docslib.starts_at(l, 0, b"data:") { return b"#" }
     url
 }
 
@@ -239,7 +239,7 @@ priv fn is_ascii_punct(c: u8) -> bool {
     (c >= '!' && c <= '/') || (c >= ':' && c <= '@') || (c >= '[' && c <= '`') || (c >= '{' && c <= '~')
 }
 
-priv fn code_label(info: pkglib.Info) -> str {
+priv fn code_label(info: docslib.Info) -> str {
     if info.title != "" { return info.title.clone() }
     match info.lang.clone() {
         "blood" => "blood",
@@ -255,16 +255,16 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
     let text = std.text.from_utf8_lossy(code_text(raw))
     if lang == "blood sig" {
         out.push_str("<pre class=\"ref-sig\"><code>")
-        pkglib.highlight_into(mut out, text, "blood")
+        docslib.highlight_into(mut out, text, "blood")
         out.push_str("</code></pre>\n")
         return
     }
-    let info = pkglib.parse_info(lang)
-    let shown = pkglib.visible(text)
+    let info = docslib.parse_info(lang)
+    let shown = docslib.visible(text)
     let badge = std.bytes.Bytes.new()
     let run = std.bytes.Bytes.new()
     if info.mode is .Check | .Refused {
-        let id = pkglib.snippet_id(slug, text)
+        let id = docslib.snippet_id(slug, text)
         let r = site.verified.lookup(id.clone())
         let ok = if r is .Some(v) { v.ok } else { false }
         let tests = if r is .Some(v) { v.tests } else { 0 }
@@ -280,7 +280,7 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
             badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood ${pkglib.BLOOD_VERSION}\">$word</span>")
         }
         if info.mode is .Check && site.runnable.contains(id) {
-            let code = pkglib.compiled(text)
+            let code = docslib.compiled(text)
             run.push_str("<a class=\"run\" href=\"/playground.html#code=")
             run.push_str(uri_component(code))
             run.push_str("\" title=\"Compile this program to WebAssembly and run it in your browser\">run ▸</a>")
@@ -295,7 +295,7 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
     out.push_bytes(badge.view_of())
     out.push_bytes(run.view_of())
     out.push_str("<button class=\"copy\" type=\"button\" aria-label=\"Copy code\">copy</button></figcaption><pre><code>")
-    pkglib.highlight_into(mut out, shown, if info.lang == "" { "text" } else { info.lang.clone() })
+    docslib.highlight_into(mut out, shown, if info.lang == "" { "text" } else { info.lang.clone() })
     out.push_str("</code></pre></figure>\n")
 }
 
@@ -305,14 +305,14 @@ priv fn blockquote(mut out: std.bytes.Bytes, html: [u8]) {
     let kinds: [str; 5] = ["NOTE", "TIP", "WARNING", "RUST", "COMING"]
     let labels: [str; 5] = ["Note", "Tip", "Careful", "Coming from Rust", "Not built yet"]
     let classes: [str; 5] = ["note", "tip", "warning", "rust", "coming"]
-    if pkglib.starts_at(html, 0, b"<p>[!") {
+    if docslib.starts_at(html, 0, b"<p>[!") {
         for k in 0..5 {
             let word: [u8] = kinds[k]
             let at: u64 = 5
-            if pkglib.starts_at(html, at, word) && at + word.len() < html.len() && html[at + word.len()] == ']' {
+            if docslib.starts_at(html, at, word) && at + word.len() < html.len() && html[at + word.len()] == ']' {
                 let e = at + word.len() + 1
                 loop {
-                    let n = pkglib.space_len(html, e)
+                    let n = docslib.space_len(html, e)
                     if n == 0 { break }
                     e += n
                 }

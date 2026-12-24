@@ -165,7 +165,7 @@ pub fn source_response(src: str, shell: str, pkgs: Map<str, SrcPkg>, req: http.R
     body.push_str("<p class=\"from\">$n lines</p><div class=\"src-view\"><pre class=\"ln\" aria-hidden=\"true\">")
     for i in 1..n + 1 { body.push_str("<a id=\"L$i\" href=\"#L$i\">$i</a>\n") }
     body.push_str("</pre><pre class=\"code\"><code>")
-    pkglib.highlight_into(mut body, text, if inner.ends_with(".blood") { "blood" } else { "text" })
+    docslib.highlight_into(mut body, text, if inner.ends_with(".blood") { "blood" } else { "text" })
     body.push_str("</code></pre></div>")
     page_reply(shell, title, std.text.from_utf8_lossy(body.view_of()))
 }

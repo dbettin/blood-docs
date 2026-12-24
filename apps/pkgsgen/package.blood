@@ -6,6 +6,6 @@ Package {
     src: "."
     entry: "pkgsgen.main"
     deps: [
-        Dep { name: "pkglib", source: .Path { path: "../lib" } }
+        Dep { name: "pkglib" }
     ]
 }

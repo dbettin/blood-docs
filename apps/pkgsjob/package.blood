@@ -6,8 +6,8 @@ Package {
     src: "."
     entry: "pkgsjob.main"
     deps: [
-        Dep { name: "pkglib", source: .Path { path: "../lib" } }
-        Dep { name: "pkgsgen", source: .Path { path: "../gen" } }
-        Dep { name: "pkgsbuild", source: .Path { path: "../build" } }
+        Dep { name: "pkglib" }
+        Dep { name: "pkgsgen" }
+        Dep { name: "pkgsbuild" }
     ]
 }

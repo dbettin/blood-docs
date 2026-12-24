@@ -221,7 +221,7 @@ pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str,
         out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. This site read it as text and never compiled or ran it. Read what it asks for before you add it.</p></aside>\n")
     }
     out.push_str("<figure class=\"code install\"><figcaption><span class=\"lang\">add it</span><button class=\"copy\" type=\"button\" aria-label=\"Copy command\">copy</button></figcaption><pre><code>")
-    pkglib.highlight_into(mut out, l.install, "sh")
+    docslib.highlight_into(mut out, l.install, "sh")
     out.push_str("</code></pre></figure>\n")
 
     // Score and ratings side by side.

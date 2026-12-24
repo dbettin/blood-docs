@@ -100,8 +100,8 @@ pub fn strip_links(html: [u8]) -> str {
     let out = std.bytes.Bytes.with_capacity(html.len())
     let i: u64 = 0
     while i < html.len() {
-        if pkglib.starts_at(html, i, b"</a>") { i += 4; continue }
-        if pkglib.starts_at(html, i, b"<a") {
+        if docslib.starts_at(html, i, b"</a>") { i += 4; continue }
+        if docslib.starts_at(html, i, b"<a") {
             let close = std.bytes.find_byte(html, i + 2, html.len(), '>')
             if close < html.len() { i = close + 1; continue }
         }
@@ -115,7 +115,7 @@ priv fn replace_all(s: [u8], from: [u8], to: [u8]) -> std.bytes.Bytes {
     let out = std.bytes.Bytes.with_capacity(s.len())
     let at: u64 = 0
     loop {
-        let hit = pkglib.find_from(s, at, from)
+        let hit = docslib.find_from(s, at, from)
         out.push_bytes(s[at..hit])
         if hit >= s.len() { break }
         out.push_bytes(to)
@@ -144,11 +144,11 @@ pub fn plain(html: [u8]) -> str {
     let out = std.bytes.Bytes.with_capacity(s.len())
     i = 0
     while i < s.len() {
-        let n = pkglib.space_len(s, i)
+        let n = docslib.space_len(s, i)
         if n > 0 {
             let k = i + n
             loop {
-                let m = pkglib.space_len(s, k)
+                let m = docslib.space_len(s, k)
                 if m == 0 { break }
                 k += m
             }
@@ -159,7 +159,7 @@ pub fn plain(html: [u8]) -> str {
         out.push_byte(s[i])
         i += 1
     }
-    std.text.from_utf8_lossy(pkglib.trim(out.view_of()))
+    std.text.from_utf8_lossy(docslib.trim(out.view_of()))
 }
 
 /// The first `units` UTF-16 code units of `s`, like JavaScript's `s.slice(0, units)`.
@@ -169,7 +169,7 @@ pub fn slice_units(s: str, units: u64) -> str {
     let at: u64 = 0
     let n: u64 = 0
     while at < b.len() && n < units {
-        let (c, len) = pkglib.char_at(b, at)
+        let (c, len) = docslib.char_at(b, at)
         n += if c > 0xffff { 2 } else { 1 }
         at += len
     }
@@ -181,7 +181,7 @@ pub fn uri_component(s: [u8]) -> str {
     let out = std.bytes.Bytes.with_capacity(s.len() * 2)
     let hex: [u8; 16] = b"0123456789ABCDEF"
     for b in s {
-        let keep = pkglib.is_word(b) || b == '-' || b == '.' || b == '!' || b == '~' || b == '*' || b == '\'' || b == '(' || b == ')'
+        let keep = docslib.is_word(b) || b == '-' || b == '.' || b == '!' || b == '~' || b == '*' || b == '\'' || b == '(' || b == ')'
         if keep {
             out.push_byte(b)
         } else {

@@ -28,6 +28,7 @@
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`.
+- **A package index** in [`packages/`](packages/): search, a page and a score for each of 3,046 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
 
 <p align="center">
