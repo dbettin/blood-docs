@@ -82,6 +82,11 @@
       group.setAttribute('aria-busy', 'true')
       try {
         const res = await fetch('/api/rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, stars: n, voter }) })
+        if (res.status === 429) {
+          const mins = Math.max(1, Math.ceil((Number(res.headers.get('retry-after')) || 60) / 60))
+          note.textContent = `That's a lot of ratings from here. Try again in ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`
+          return
+        }
         if (!res.ok) throw new Error(await res.text())
         store.set('rated:' + id, String(n))
         show(n)

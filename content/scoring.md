@@ -15,7 +15,7 @@ The score adds up seven checks. Each one reads the package's files at the commit
 | Doc comments | 30 | The share of public items with a `///` comment just above them, times 30, rounded. |
 | Tests | 20 | 10 for any `test "..."` block. 20 when there is at least one test for every ten public items. |
 | Example | 10 | An `examples` folder, or a `blood` code block in the README. |
-| Release tag | 10 | The repository has a version tag such as `v0.1.0`, so you can pin a release. Blood's own packages use the release tag. |
+| Release tag | 10 | The repository has a version tag such as `v0.1.0`. Blood's own packages use the release tag. When the newest tag is older than the code shown here, the install command pins the commit instead, so you get the code the page describes. |
 | License | 10 | GitHub recognises a license. |
 | Recent | 5 | The last commit is 180 days old or newer. |
 
@@ -38,9 +38,10 @@ Anyone can give a package one to five stars on its page. Ratings start empty: ev
 - One rating per package per browser. Rating again replaces your earlier rating.
 - The page shows the average and how many people rated. Below three ratings it shows the count only.
 - Ratings never change the score.
+- One address can send at most 30 ratings an hour.
 - They are stored on this site's server, with a random id your browser makes. No account and no cookie.
 
-This is an honor system. Someone who wants to can clear their browser storage and rate twice, so read a rating with a few votes as a hint, not a verdict.
+This is mostly an honor system. Someone who wants to can clear their browser storage and rate twice, within that limit, so read a rating with a few votes as a hint, not a verdict.
 
 ## Where the facts come from
 

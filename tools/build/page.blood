@@ -240,8 +240,8 @@ pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str,
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
     let repo_url = if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
-    fact(mut out, "Source", "<a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
-    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${esc(l.tag)}</code>" } else { "No release tag. The command above pins commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
+    fact(mut out, "Source", "<a href=\"/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
     fact(mut out, "License", if l.license != "" { esc(l.license) } else { "None that GitHub recognises" })
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
     if l.kind == "community" { fact(mut out, "GitHub stars", "${l.stars}") }

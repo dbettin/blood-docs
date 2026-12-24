@@ -120,7 +120,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     if l.early { out.push_str("**Early:** Blood's package list marks it early, the least tested and used.\n\n") }
     if l.kind == "community" { out.push_str("Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n") }
     out.push_str("- Source: https://github.com/${l.repo}${if l.path == "" { "" } else { "/tree/${l.rev}/${l.path}" }}\n")
-    out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else { "no tag, commit ${l.rev}" }}\n")
+    out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else if l.older_tag != "" { "commit ${l.rev} (newer than tag ${l.older_tag})" } else { "no tag, commit ${l.rev}" }}\n")
     out.push_str("- License: ${if l.license != "" { l.license.clone() } else { "none detected" }}\n")
     out.push_str("- Last change: ${if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "unknown" }}\n")
     let caps = if l.caps_open { "not limited by its manifest" } else if l.caps.is_empty() { "nothing (caps: [])" } else { std.text.join(l.caps, ", ") }
@@ -130,7 +130,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     if l.kind == "community" { out.push_str("- GitHub stars: ${l.stars}\n") }
     out.push_str("\n## Score: ${s.total} of 100\n\n")
     for p in s.parts { out.push_str("- ${p.label}: ${p.got}/${p.max}. ${p.detail}\n") }
-    out.push_str("\nHow scores work: /scoring.md\n\n---\n\n")
+    out.push_str("\nSource: /src/${pkglib.page_path(l)}/ (add ?raw for plain text)\n\nHow scores work: /scoring.md\n\n---\n\n")
     out.push_str(body.trim())
     out.push_byte('\n')
     to_text(out)
@@ -268,13 +268,15 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, st
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
     write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood packages (unofficial)", description, body, current: "browse", body_class: "home" }, logo))?
 
+    // The server fills this in for source pages.
+    write(std.path.join(dist, "_shell.html"), shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body: "{{BODY}}" }, logo))?
     let n = all.len() + 1
     n += prose_page(root, dist, "scoring", site, logo, "")?
     n += prose_page(root, dist, "publish", site, logo, "")?
 
     let llms = std.bytes.Bytes.new()
     llms.push_str("# Blood packages\n\n> Unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")
-    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work](/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
+    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every package's files can be read at /src/<page>/ (for example /src/p/csv/), and `?raw` returns plain text: a file list for a folder, the file for a file. Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work](/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
     llms.push_str("Data: [/packages.json](/packages.json) has every package, its facts and its score.\n\n")
     llms.push_str("## Blood's own packages (v${pkglib.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work](/scoring.md)\n- [Publish a package](/publish.md)\n")
     write(std.path.join(dist, "llms.txt"), to_text(llms))?

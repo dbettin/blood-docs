@@ -102,3 +102,29 @@
   .top-links .version { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Source browser. */
+.src-page { max-width: 1220px; margin: 0 auto; }
+.src-page article { max-width: none; }
+.src-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.src-crumbs { font: 500 20px/1.4 var(--mono); margin: 4px 0 14px; overflow-wrap: anywhere; }
+.src-crumbs span { color: var(--ink-3); }
+.src-crumbs a { color: var(--ink-2); }
+.src-list { list-style: none; padding: 0; margin: 10px 0 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.src-list li { border-top: 1px solid var(--line); }
+.src-list li:first-child { border-top: 0; }
+.src-list a { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; color: var(--ink); font-size: 14.5px; }
+.src-list a:hover { background: var(--red-soft); text-decoration: none; }
+.src-list li.dir a { color: var(--red-ink); }
+.src-list li.file a::before, .src-list li.dir a::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 0 50% 50% 50%; transform: rotate(45deg) translateY(-1px); background: var(--line-2); transition: background .15s, transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+.src-list li.dir a::before { background: var(--red); }
+.src-list a:hover::before { transform: rotate(45deg) scale(1.4); background: var(--red); }
+.src-list small { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+.src-list li.pkg small { color: var(--red-ink); border: 1px solid var(--red-line); border-radius: 3px; padding: 2px 6px; }
+.src-view { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.src-view pre { margin: 0; padding: 14px 0; font: 13.5px/1.6 var(--mono); border: 0; border-radius: 0; background: none; }
+.src-view .ln { padding: 14px 10px 14px 14px; text-align: right; color: var(--ink-3); user-select: none; border-right: 1px solid var(--line); background: var(--bg-2); }
+.src-view .ln a { color: inherit; }
+.src-view .ln a:target, .src-view .ln a:hover { color: var(--red-ink); text-decoration: none; }
+.src-view .code { overflow-x: auto; padding-left: 16px; padding-right: 16px; }
+.src-view .code code { background: none; border: 0; padding: 0; font: inherit; }

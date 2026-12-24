@@ -31,3 +31,64 @@ test "votes survive a round trip through the file format" {
     assert back.votes.len() == 2
     assert back.votes[0].id == "a/b/c" && back.votes[0].stars == 1
 }
+
+test "the limit counts the address exe.dev appends, not ones a visitor sends" {
+    assert client_key(.None) == "direct"
+    assert client_key(.Some("203.0.113.9")) == "203.0.113.9"
+    assert client_key(.Some("1.1.1.1, 203.0.113.9")) == "203.0.113.9"
+    assert client_key(.Some(" , ")) == "direct"
+}
+
+test "each client gets its own window of ratings" {
+    let hits: Map<str, (u64, u64)> = Map.new()
+    assert take_hit(mut hits, "a", 1000, 2, 60) == 0
+    assert take_hit(mut hits, "a", 1010, 2, 60) == 0
+    // The third in the window waits until 1000 + 60.
+    assert take_hit(mut hits, "a", 1030, 2, 60) == 30
+    assert take_hit(mut hits, "b", 1030, 2, 60) == 0
+    // A refused request doesn't move the window; a new window starts fresh.
+    assert take_hit(mut hits, "a", 1059, 2, 60) == 1
+    assert take_hit(mut hits, "a", 1060, 2, 60) == 0
+    assert take_hit(mut hits, "a", 1061, 2, 60) == 0
+    assert take_hit(mut hits, "a", 1062, 2, 60) == 58
+}
+
+priv fn src_pkgs() -> Map<str, SrcPkg> {
+    let m: Map<str, SrcPkg> = Map.new()
+    m.insert("p/csv", SrcPkg { name: "csv", kind: "blood", repo: "anomalyco/blood", path: "pkg/csv", rev: "r1" })
+    m.insert("gh/a/b", SrcPkg { name: "b", kind: "community", repo: "a/b", rev: "r2" })
+    m.insert("gh/a/b/pkg/x", SrcPkg { name: "x", kind: "community", repo: "a/b", path: "pkg/x", rev: "r2" })
+    m
+}
+
+test "source paths pick the longest matching package" {
+    let m = src_pkgs()
+    assert resolve("/src/p/csv/", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv/sub/a.blood", m) == .Some(("p/csv", "sub/a.blood"))
+    assert resolve("/src/gh/a/b/pkg/x/lib.blood", m) == .Some(("gh/a/b/pkg/x", "lib.blood"))
+    assert resolve("/src/gh/a/b/pkg/y.blood", m) == .Some(("gh/a/b", "pkg/y.blood"))
+    assert resolve("/src/p/nope/", m) is .None
+}
+
+test "source paths can't leave the snapshot or reach dot files" {
+    let m = src_pkgs()
+    assert resolve("/src/p/csv/../../etc/passwd", m) is .None
+    assert resolve("/src/p/csv/%2e%2e/x", m) is .None
+    assert resolve("/src/p/csv/.skipped", m) is .None
+    assert resolve("/src/p/csv/a%2F..%2F..%2Fx", m) is .None
+    assert resolve("/src/p/csv//a", m) is .None
+    assert resolve("/src/p/csv/a%00b", m) is .None
+}
+
+test "line counts and GitHub links" {
+    assert line_count("") == 0
+    assert line_count("a") == 1
+    assert line_count("a\n") == 1
+    assert line_count("a\n\nb") == 3
+    let m = src_pkgs()
+    let csv = m.lookup("p/csv") ?? SrcPkg { name: "", kind: "", repo: "" }
+    assert github_url(csv, "", true) == "https://github.com/anomalyco/blood/tree/r1/pkg/csv"
+    let b = m.lookup("gh/a/b") ?? csv
+    assert github_url(b, "src/a.blood", false) == "https://github.com/a/b/blob/r2/src/a.blood"
+}

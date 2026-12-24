@@ -25,6 +25,8 @@ pub struct Listing {
     pub path: str = ""
     /// The release tag the install command pins, or "" when the repository has none.
     pub tag: str = ""
+    /// The newest version tag when it is older than the scanned commit, so installs pin the commit.
+    pub older_tag: str = ""
     /// The commit that was scanned.
     pub rev: str = ""
     pub install: str = ""
@@ -138,9 +140,9 @@ pub fn score(l: Listing, today: i64) -> Score {
 
     parts.push(Part {
         label: "Release tag",
-        got: if l.tag != "" { 10 } else { 0 },
+        got: if l.tag != "" || l.older_tag != "" { 10 } else { 0 },
         max: 10,
-        detail: if l.tag != "" { "Installs from tag ${l.tag}" } else { "No version tag, so installs pin a commit" },
+        detail: if l.tag != "" { "Installs from tag ${l.tag}" } else if l.older_tag != "" { "Has tag ${l.older_tag}, but the code here is newer, so installs pin a commit" } else { "No version tag, so installs pin a commit" },
     })
 
     parts.push(Part {

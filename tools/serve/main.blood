@@ -1,14 +1,23 @@
-/// Serves the built package site and keeps its ratings: `pkgsserve [PORT [DIST [RATINGS]]]`.
+/// Serves the built package site, its source browser and its ratings:
+/// `pkgsserve [PORT [DIST [RATINGS [SRC]]]]`. See source.blood for /src/.
 ///
 /// GET /api/ratings answers `{"csv":{"n":3,"sum":12},...}` for every rated package. POST /api/rate
 /// takes `{"id":"csv","stars":4,"voter":"<16 to 64 of a-z0-9>"}`; a voter's later rating of the
 /// same package replaces the earlier one. Votes are kept in RATINGS, rewritten after each one.
+///
+/// Each client may POST at most `$RATE_LIMIT` ratings (default 30) per `$RATE_WINDOW` seconds
+/// (default 3600); past that it gets 429 with Retry-After. The client is the last address in
+/// X-Forwarded-For, which exe.dev's proxy appends, so earlier entries a visitor sends don't count.
 namespace pkgsserve
 
 const DEFAULT_PORT: u16 = 4322
 const MAX_BODY: u64 = 4096
 const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the packages</a></p>"
 const ROUTE_RATE: u32 = 1
+const DEFAULT_LIMIT: u64 = 30
+const DEFAULT_WINDOW: u64 = 3600
+/// Past this many tracked clients, those whose window has ended are forgotten.
+const MAX_TRACKED: u64 = 10000
 
 /// One person's rating of one package.
 @derive(std.Json)
@@ -39,6 +48,30 @@ pub fn valid_voter(v: str) -> bool {
         if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) { return false }
     }
     true
+}
+
+/// Who a request is for the rate limit: the last address in X-Forwarded-For, or "direct" when
+/// nothing forwarded it.
+pub fn client_key(forwarded: Option<str>) -> str {
+    let .Some(f) = forwarded else { return "direct" }
+    let parts = f.split(",")
+    let last = parts[parts.len() - 1].trim()
+    if last == "" { "direct" } else { last }
+}
+
+/// Counts one request from `key` at `now` seconds in its fixed window. 0 when it's allowed,
+/// otherwise the seconds until the window ends. `hits` holds each client's window start and count.
+pub fn take_hit(mut hits: Map<str, (u64, u64)>, key: str, now: u64, limit: u64, window: u64) -> u64 {
+    if hits.len() > MAX_TRACKED {
+        for (k, v) in hits.entries() {
+            if now >= v.0 + window { let _ = hits.remove(k) }
+        }
+    }
+    let (start, n) = hits.lookup(key.clone()) ?? (now, 0)
+    let (start, n) = if now >= start + window { (now, 0u64) } else { (start, n) }
+    if n >= limit { return start + window - now }
+    hits.insert(key.clone(), (start, n + 1))
+    0
 }
 
 /// Checks a rating against the packages the site lists; the error text when it's refused.
@@ -151,18 +184,27 @@ pub fn rate(body: [u8], ids: Set<str>, mut book: Map<str, u64>) -> (u16, str) {
 }
 
 /// The site, GET /api/ratings and POST /api/rate.
-pub layer Site(move dist: str, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>): http.Exchange needs { std.sys.Fs } {
+pub layer Site(move dist: str, move src: str, move shell: str, move pkgs: Map<str, SrcPkg>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<Map<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { std.sys.Fs, std.sys.Clock } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Post, "/api/rate", ROUTE_RATE)?
     }
 
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         let path = std.text.from_utf8_lossy(req.path())
+        if path.starts_with("/src/") { return .Reply(source_response(src, shell, pkgs, req)) }
+        // The builder's page template isn't a page.
+        if path.starts_with("/_") { return .Reply(not_found()) }
         if path == "/api/ratings" {
             return .Reply(json_reply(200, std.sync.Shared.with_mutex(book, { b => totals_json(b) })))
         }
         if path == "/api/rate" {
             if !(req.method() is .Post) { return .Reply(json_reply(405, "{\"error\":\"POST a rating\"}")) }
+            let key = client_key(req.header("x-forwarded-for"))
+            let now = std.sys.Clock.now() / 1_000_000_000
+            let wait = std.sync.Shared.with_mutex(hits, { mut h => take_hit(mut h, key, now, limit, window) })
+            if wait > 0 {
+                return .Reply(json_reply(429, "{\"error\":\"too many ratings, try again later\",\"retry_after\":$wait}").with_header("retry-after", "$wait"))
+            }
             let body = req.body_bytes()
             let (status, text, saved) = std.sync.Shared.with_mutex(book, { mut b =>
                 let (s, t) = rate(body, ids, mut b)
@@ -195,7 +237,8 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     }
     let dist = if args.len() > 1 { args[1].clone() } else { "dist" }
     let store = if args.len() > 2 { args[2].clone() } else { "ratings.json" }
-    let loaded = try { (load_ids(dist)?, load_book(store)?) } catch {
+    let src = if args.len() > 3 { args[3].clone() } else { "src" }
+    let loaded = try { (load_ids(dist)?, load_book(store)?, load_src(dist)?, std.sys.Fs.read_text(std.path.join(dist, "_shell.html"))?) } catch {
         std.sys.IoError { kind, path } => {
             std.sys.Stdio.eprintln("pkgsserve: cannot read $path (${std.text.show(kind)}); build the site first")
             return 1
@@ -209,15 +252,18 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             return 1
         }
     }
-    let (ids, book) = loaded
+    let (ids, book, pkgs, shell) = loaded
+    let limit = std.num.parse_u64(std.sys.Env.var("RATE_LIMIT") ?? "") ?? DEFAULT_LIMIT
+    let window = std.num.parse_u64(std.sys.Env.var("RATE_WINDOW") ?? "") ?? DEFAULT_WINDOW
+    let hits: Map<str, (u64, u64)> = Map.new()
     let fault: str = try {
         let signals = std.sys.Signals.open([.Int, .Term])?
         defer signals.close() ?? ()
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: MAX_BODY } }
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        std.sys.Stdio.eprintln("pkgsserve: serving $dist on :$port, ${ids.len()} packages, ratings in $store")
-        provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Site(move dist, move store, move ids, std.sync.Shared.new_mutex(move book)) } {
+        std.sys.Stdio.eprintln("pkgsserve: serving $dist on :$port, ${ids.len()} packages, source in $src, ratings in $store, at most $limit per client per ${window}s")
+        provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Site(move dist, move src, move shell, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
             try {
                 srv.run_on_signals(signals)?
                 ""

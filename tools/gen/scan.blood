@@ -101,7 +101,7 @@ priv fn scan_in(dir: str, whole: bool, in_tests: bool, mut s: Scan) needs { std.
             }
             if !whole && std.sys.Fs.exists(std.path.join(path, "package.blood"))? { continue }
             scan_in(path, whole, in_tests || e.name == "tests" || e.name.ends_with("_tests"), mut s)?
-        } else if e.name.ends_with(".blood") && e.name != "package.blood" && e.name != "workspace.blood" {
+        } else if e.kind is .File && e.name.ends_with(".blood") && e.name != "package.blood" && e.name != "workspace.blood" {
             // Bounded so one generated giant can't stall the run; text that isn't UTF-8 is skipped.
             let bytes = std.sys.Fs.read_regular_bounded(path, 8_000_000) catch { std.sys.IoError { .. } => continue }
             let text = std.text.from_utf8_lossy(bytes.view_of())

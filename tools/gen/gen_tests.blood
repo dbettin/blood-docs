@@ -56,3 +56,11 @@ test "github references and version tags" {
 test "plain text from Markdown keeps brackets that aren't links" {
     assert plain_markdown("Pure Blood (`caps: []`), see [the docs](https://x.y).") == "Pure Blood (caps: []), see the docs."
 }
+
+test "a tag pins installs only when it is the commit that was read" {
+    let tags: Vec<(str, str)> = [("latest", "c3"), ("v0.3.0", "c1"), ("v0.2.0", "c0")]
+    assert pick_tag(tags, "c1") == ("v0.3.0", "")
+    assert pick_tag(tags, "c2") == ("", "v0.3.0")
+    let none: Vec<(str, str)> = [("nightly", "c2")]
+    assert pick_tag(none, "c2") == ("", "")
+}

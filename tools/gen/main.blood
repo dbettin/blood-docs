@@ -2,9 +2,10 @@ namespace pkgsgen
 
 // Gathers the site's data. `blood ROOT CHECKOUT` lists Blood's own packages from a checkout of
 // its repository at the release tag; `community ROOT CACHE` finds packages on GitHub, clones them
-// into CACHE and scans them. ROOT is the site folder; both write into ROOT/data.
+// into CACHE and scans them. ROOT is the site folder; both write into ROOT/data. `source ROOT OUT
+// CHECKOUT CACHE` copies every listed package's files into OUT for the source browser.
 
-const USAGE: str = "usage: pkgsgen blood ROOT CHECKOUT | community ROOT CACHE [--only owner/repo]\n"
+const USAGE: str = "usage: pkgsgen blood ROOT CHECKOUT | community ROOT CACHE [--only owner/repo] | source ROOT OUT CHECKOUT CACHE\n"
 
 /// A command failed or printed something the generator can't read.
 @derive(std.Show)
@@ -54,6 +55,8 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
             gen_blood(root, args[2])?
         } else if what == "community" && (args.len() == 3 || (args.len() == 5 && args[3] == "--only")) {
             gen_community(root, args[2], if args.len() == 5 { args[4].clone() } else { "" })?
+        } else if what == "source" && args.len() == 5 {
+            gen_source(root, args[2], args[3], args[4])?
         } else {
             std.sys.Stdio.eprintln(USAGE)
             return 2

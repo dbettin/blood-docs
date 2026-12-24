@@ -61,11 +61,11 @@ priv fn capital(s: str) -> str {
 /// The packages in `dir` and the folders below it, parents first, with each one's folder.
 /// Example and test packages are left out.
 pub fn find_manifests(dir: str, mut out: Vec<(str, Manifest)>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
-    let manifest = std.path.join(dir, "package.blood")
-    if std.sys.Fs.exists(manifest)? {
-        if read_manifest(std.sys.Fs.read_text(manifest)?) is .Some(m) { out.push((dir.clone(), m)) }
-    }
     let entries = std.sys.Fs.list(dir)?
+    // Only a regular file counts: a symlink named package.blood could point anywhere on this machine.
+    if entries.any({ e => e.name == "package.blood" && e.kind is .File }) {
+        if read_manifest(std.sys.Fs.read_text(std.path.join(dir, "package.blood"))?) is .Some(m) { out.push((dir.clone(), m)) }
+    }
     entries.sort_by({ a, b => a.name.cmp(b.name) })
     for e in entries {
         if e.kind is .Dir && !skip_dir(e.name) { find_manifests(std.path.join(dir, e.name), mut out)? }
