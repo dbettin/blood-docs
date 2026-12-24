@@ -203,7 +203,7 @@ Both can recheck quickly after an edit. Blood does this by default, while in Zig
 
 Pick Zig if you want a say in every allocation, if you work closely with C code, or if you build for many platforms from one machine. It's also further along, with more users, more libraries, and large programs already built with it.
 
-Blood makes more sense if you'd like the compiler to catch your memory mistakes, or want to know what each function and package can touch. Read [Not here yet](not-yet) before you start.
+Blood makes more sense if you'd like the compiler to catch your memory mistakes, or want to know what each function and package can touch. Read [Missing features](not-yet) before you start.
 
 ## Zig to Blood
 

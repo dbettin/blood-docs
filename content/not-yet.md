@@ -1,5 +1,5 @@
 ---
-title: Not here yet
+title: Missing features
 description: Features Blood leaves out or doesn't have yet, and the mistakes people coming from Rust, Go or TypeScript make first.
 ---
 

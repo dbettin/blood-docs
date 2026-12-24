@@ -251,7 +251,7 @@ One module with six workloads is [25% to 27% smaller](webassembly#size-compared-
 
 Pick Rust for anything you have to ship or maintain. Its releases are stable, its cryptography libraries have been audited, editors support it well, and there is a crate for most jobs. It runs on far more platforms, and it has trait objects, stored closures and operator overloading, none of which Blood has yet.
 
-Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Not here yet](not-yet) before you start.
+Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Missing features](not-yet) before you start.
 
 ## Rust to Blood
 

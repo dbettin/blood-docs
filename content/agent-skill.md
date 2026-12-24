@@ -63,7 +63,7 @@ Next to it:
 |---|---|
 | `references/language.md` | The full syntax reference |
 | `references/errors.md` | Every diagnostic code with its fix. Generated from the compiler's code list, and shown on [Diagnostics](diagnostics) |
-| `references/traps.md` | Runtime traps, refusals, clone traps and what's missing. See [Not here yet](not-yet) |
+| `references/traps.md` | Runtime traps, refusals, clone traps and what's missing. See [Missing features](not-yet) |
 | `examples/` | Small programs that are compiled and tested with the skill |
 | `std.sig`, `pkg.sig` | Every public std and first-party package definition, one line each, for an agent to search with `rg`. Only in the copy shipped with the compiler |
 

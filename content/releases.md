@@ -41,7 +41,7 @@ test "copy before the call" {
 
 **A slice passed to a function that clones it.** `fn first(s: str) -> str { owned(s[..1]) }`, where `owned` returns `s.clone()`, is refused with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
 
-For others, search the [open issues](https://github.com/anomalyco/blood/issues). The [Not here yet](not-yet) page covers features that are missing by design or not built yet, which aren't bugs.
+For others, search the [open issues](https://github.com/anomalyco/blood/issues). The [Missing features](not-yet) page covers features that are missing by design or not built yet, which aren't bugs.
 
 ## Downloads
 
