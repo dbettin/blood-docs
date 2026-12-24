@@ -227,15 +227,52 @@ priv fn repo_facts(names: [str]) -> Vec<RepoFacts> needs { std.sys.Process, std.
     out
 }
 
-/// Clones `full` at its default branch into `dir`, unless that commit is already there.
-priv fn fetch_repo(full: str, oid: str, dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Failed } {
-    if std.sys.Fs.exists(dir)? {
-        let head = try { run_cmd("git", ["rev-parse", "HEAD"], dir)?.trim() } catch { _ => "" }
-        if head == oid { return }
-        std.sys.Fs.remove_tree(dir)?
+/// The file in a cached clone that records its commit and that commit's date, one per line.
+pub const CLONE_MARK: str = ".pkgsgen-commit"
+
+/// Clones `full` at its default branch into `dir`, unless that commit is already there, and
+/// returns the commit's date. The clone keeps only what the scan and the source browser read,
+/// `.blood` and `.md` files and the folders, so the cache stays near the size of the snapshot.
+priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Failed } {
+    let mark = std.path.join(dir, CLONE_MARK)
+    if std.sys.Fs.exists(mark)? {
+        // A marker that isn't text just means the clone is made again.
+        let text = try { std.sys.Fs.read_text(mark)? } catch {
+            std.Malformed { .. } => ""
+            std.sys.IoError { .. } => ""
+        }
+        let lines = text.lines()
+        if lines.len() >= 2 && lines[0] == oid { return lines[1].clone() }
     }
+    if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.Fs.make_dir_all(std.path.parent(dir) ?? ".")?
     let _ = run_cmd("git", ["clone", "--quiet", "--depth", "1", "--single-branch", "--filter=blob:limit=4m", "https://github.com/$full.git", dir.clone()], "")?
+    let date = try { run_cmd("git", ["log", "-1", "--format=%cI"], dir)?.trim() } catch { _ => "" }
+    slim_clone(dir)?
+    std.sys.write_text(mark, "$oid\n$date\n")?
+    date
+}
+
+/// Removes everything but folders and `.blood` and `.md` files, including `.git` and symlinks.
+pub fn slim_clone(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for e in std.sys.Fs.list(dir)? {
+        let path = std.path.join(dir, e.name)
+        if e.kind is .Dir {
+            if e.name == ".git" { std.sys.Fs.remove_tree(path)? } else { slim_clone(path)? }
+        } else if !(e.kind is .File && is_source_file(e.name)) {
+            std.sys.Fs.remove(path)?
+        }
+    }
+}
+
+/// Empties the clone of a repository that holds no package, keeping its marker so an unchanged
+/// repository isn't cloned again.
+priv fn empty_clone(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for e in std.sys.Fs.list(dir)? {
+        if e.name == CLONE_MARK { continue }
+        let path = std.path.join(dir, e.name)
+        if e.kind is .Dir { std.sys.Fs.remove_tree(path)? } else { std.sys.Fs.remove(path)? }
+    }
 }
 
 /// The README in `dir`, by any capitalisation of README.md, or "".
@@ -360,7 +397,7 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
         done += 1
         if f.skip { continue }
         let dir = std.path.join(cache, f.full)
-        try { fetch_repo(f.full, f.branch_oid, dir)? } catch {
+        let date = try { fetch_repo(f.full, f.branch_oid, dir)? } catch {
             Failed { why } => {
                 std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: $why")
                 continue
@@ -372,10 +409,12 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
         }
         let found: Vec<(str, Manifest)> = []
         find_manifests(dir, mut found)?
-        if found.is_empty() || found.len() > MAX_PER_REPO { continue }
+        if found.is_empty() || found.len() > MAX_PER_REPO {
+            empty_clone(dir)?
+            continue
+        }
         let _ = kept.push(f.full.clone())
         let (tag, older_tag) = pick_tag(f.tags, f.branch_oid)
-        let date = try { run_cmd("git", ["log", "-1", "--format=%cI"], dir)?.trim() } catch { _ => "" }
         // Folder of each package from the repository root, and ids by manifest name.
         let pkgs: Vec<Found> = []
         let members: Map<str, str> = Map.new()
