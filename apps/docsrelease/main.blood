@@ -13,7 +13,7 @@ namespace docsrelease
 //   3. rebuilds the site when anything changed and points STATE/dist at the new build.
 //
 // It uses git and plain downloads, because GitHub's API refuses busy addresses. The other docs
-// tools (docsbuild, docsgen, docsverify) are run from this binary's own folder.
+// tools (docsbuild, bookbuild, docsgen, docsverify) are run from this binary's own folder.
 
 const REPO: str = "https://github.com/anomalyco/blood"
 /// How many unreleased commits the changelog lists.
@@ -267,6 +267,8 @@ priv fn publish(site: str, state: str, tools: str) needs { std.sys.Fs, std.sys.P
     std.sys.Fs.make_dir_all(builds)?
     let name = "${std.time.wall_ns() / 1_000_000_000}"
     let _ = need(site, [std.path.join(tools, "docsbuild"), ".", std.path.join(builds, name)], [], 10)?
+    // The horror book goes into the same build, after docsbuild has written the folder.
+    let _ = need(site, [std.path.join(tools, "bookbuild"), ".", std.path.join(builds, name)], [], 10)?
     let newest_before = ""
     for e in std.sys.Fs.list(builds)? {
         if e.name != name && e.name > newest_before { newest_before = e.name.clone() }
