@@ -125,4 +125,8 @@ test "search ranks the whole name first and needs every word" {
     assert search(all, "csv tools", 10).len() == 1
     assert search(all, "  ", 10).is_empty()
     assert search(all, "csv", 2).len() == 2
+    // Both words naming parts of a dotted name beat one whole name plus a word in the description.
+    let mcps = [entry("x/mcp", "mcp", "community", "an stdio sdk", 92), entry("y/stdio", "mcp.stdio", "community", "", 80)]
+    assert search(mcps, "mcp stdio", 1)[0].id == "y/stdio"
+    assert search(mcps, "mcp", 1)[0].id == "x/mcp"
 }
