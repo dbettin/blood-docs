@@ -29,8 +29,8 @@ Parts of this site are copied from the Blood repository
 reference signatures and the release notes. That material is
 Copyright (c) 2026 Anomaly and is used under its MIT License.
 
-Hemo-chan, the blood drop character on the home page and in the tours, is
-also from that repository. assets/hemo.wasm is
+Hemo-chan, the blood drop character on the home page, in the tour and in
+the README, is also from that repository. assets/hemo.wasm is
 site/vendor/landing-base/public/wasm/blood_hemo_rig.wasm, unchanged, and
 assets/hemo.js is based on site/vendor/landing-base/src/landing/hemoCharacter.ts.
 Copyright (c) 2026 Anomaly, MIT License.

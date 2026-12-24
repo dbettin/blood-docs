@@ -1,8 +1,40 @@
-# Blood docs (unofficial)
+<p align="center">
+  <img src="docs/assets/hemo.png" width="170" alt="Hemo-chan, the blood drop character from Blood's website, waving">
+</p>
 
-Unofficial documentation for the [Blood](https://github.com/anomalyco/blood) programming language, in the style of [blood-lang.org](https://blood-lang.org). Not affiliated with or endorsed by the Blood team.
+<h1 align="center">Blood Docs</h1>
 
-Every Blood example on the site is compiled, and its tests run, with the newest Blood release before the site is built. The site also has standard library pages generated from the compiler, a tour with programs you can run, an animated benchmarks page, a changelog, a WebAssembly playground and an `llms.txt` for coding agents.
+<p align="center">
+  Unofficial documentation for the <a href="https://github.com/anomalyco/blood">Blood</a> programming language.<br>
+  Not affiliated with or endorsed by the Blood language project.
+</p>
+
+<p align="center">
+  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.22" src="https://img.shields.io/badge/Blood-0.0.22-7f1d1d"></a>
+  <a href="#build"><img alt="198 examples tested" src="https://img.shields.io/badge/examples-198%20tested-b91c1c"></a>
+  <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
+</p>
+
+<p align="center">
+  <a href="#build">Build</a> ·
+  <a href="#deploy">Deploy</a> ·
+  <a href="#keeping-up-with-blood">Keeping up with Blood</a> ·
+  <a href="#license">License</a>
+</p>
+
+- **Tested examples.** 198 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
+- **A tour you can run.** 17 short lessons, each with a program you can edit and run in the browser as WebAssembly. The playground works the same way.
+- **The whole standard library,** generated from the compiler and searchable down to single functions.
+- **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
+- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`.
+- **Built with Blood.** The tools that build, test, serve and update the site are written in it.
+
+<p align="center">
+  <img src="docs/assets/tour.jpg" width="820" alt="The ownership lesson in the tour, with its text on the left and a program to run on the right">
+</p>
+
+There's also a [horror novel edition](https://github.com/dbettin/blood-book).
 
 ## Build
 
@@ -15,8 +47,6 @@ blood test                                  # the tools' own tests
 (cd build  && blood run -- ../..)           # write the site to dist/
 (cd mcp && blood run -- site 4321 ../../dist) # serve the site, playground and MCP
 ```
-
-For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to v0.3.0. That release doesn't build with Blood 0.0.21, so `tools/mcp` is pinned to Blood 0.0.20.
 
 | Package | What it does |
 |---|---|
@@ -33,6 +63,12 @@ For a deployed server, build a binary once with `cd tools/mcp && blood build doc
 blood run -- std ../..                    # the std reference
 blood run -- guide ../..                  # the blood guide cards
 ```
+
+## Deploy
+
+For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to v0.3.0. That release doesn't build with Blood 0.0.21, so `tools/mcp` is pinned to Blood 0.0.20.
+
+To serve the [book](https://github.com/dbettin/blood-book) at `/book/`, copy its `dist/` here as `book/` before you build.
 
 ## Keeping up with Blood
 
