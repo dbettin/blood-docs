@@ -46,3 +46,43 @@ test "a tree can sit at the top of the prefix" {
     assert resolve("/code/sdk/a.blood", "/code/", m) == .Some(("sdk", "a.blood"))
     assert resolve("/src/sdk/a.blood", "/code/", m) is .None
 }
+
+priv layer Browse(move root: str, move trees: Map<str, Tree>): http.Exchange needs { std.sys.Fs } {
+    fn routes(mut _b: http.RouterBuilder) fails { http.RouteConflict } {}
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        .Reply(respond(root, Options {}, trees, req))
+    }
+}
+
+priv fn status_of(root: str, target: str) -> u16 needs { std.sys.Fs } {
+    let trees: Map<str, Tree> = Map.new()
+    trees.insert("t", Tree { name: "t" })
+    provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Browse(root.clone(), move trees) } {
+        http.call_exchange(http.TestReq.get(target).header("host", "localhost")).status
+    }
+}
+
+test "symlinks below the root are never followed, but the root may be one" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.new()?
+        defer tmp.close_quiet()
+        let root = tmp.join("root")?
+        let outside = tmp.join("outside")?
+        std.sys.Fs.make_dir_all(std.path.join(root, "t/sub"))?
+        std.sys.Fs.make_dir_all(outside)?
+        std.sys.write_text(std.path.join(root, "t/a.blood"), "fn a() {}\n")?
+        std.sys.write_text(std.path.join(root, "t/sub/b.blood"), "fn b() {}\n")?
+        std.sys.write_text(std.path.join(outside, "s.blood"), "secret\n")?
+        std.sys.Fs.symlink(outside, std.path.join(root, "t/link"))?
+        std.sys.Fs.symlink(std.path.join(outside, "s.blood"), std.path.join(root, "t/f.blood"))?
+        std.sys.Fs.symlink(root, tmp.join("via")?)?
+        assert status_of(root, "/src/t/") == 200
+        assert status_of(root, "/src/t/a.blood") == 200
+        assert status_of(root, "/src/t/sub/b.blood") == 200
+        assert status_of(root, "/src/t/link/") == 404
+        assert status_of(root, "/src/t/link/s.blood") == 404
+        assert status_of(root, "/src/t/link/s.blood?raw") == 404
+        assert status_of(root, "/src/t/f.blood") == 404
+        assert status_of(tmp.join("via")?, "/src/t/sub/b.blood") == 200
+    }
+}

@@ -79,7 +79,7 @@ pub fn search(entries: [Entry], query: str, limit: u64) -> Vec<Entry> {
     out
 }
 
-/// The package a tool argument names: an id such as `csv` or `dbettin/bloody-mcp/pkg/mcp`, a
+/// The package a tool argument names: an id such as `csv` or `dbettin/bloody-mcp/pkg/bloody_mcp`, a
 /// page path such as `p/csv`, or a name. A name several packages share picks Blood's own, then
 /// the highest score.
 pub fn find_entry(entries: [Entry], key: str) -> Option<Entry> {

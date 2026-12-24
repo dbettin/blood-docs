@@ -1,6 +1,6 @@
 # srcview
 
-A source code browser for Blood's `http` server. It serves folders of files under a URL prefix: a folder answers a listing, and a file answers its text, highlighted, with a link for every line (`#L12`). Add `?raw`, or send an `Accept` header without `text/html`, and you get plain text, which suits agents. It serves only regular files and folders and never a dot file, so a symlink or a `..` can't reach outside the folder.
+A source code browser for Blood's `http` server. It serves folders of files under a URL prefix: a folder answers a listing, and a file answers its text, highlighted, with a link for every line (`#L12`). Add `?raw`, or send an `Accept` header without `text/html`, and you get plain text, which suits agents. It serves only regular files and real folders and never a dot file. Every step below the folder you give it is checked, so a symlinked folder or file, or a `..`, can't reach outside it; the folder itself may be a symlink.
 
 The unofficial [Blood package site](../../packages/) uses it at `/src/`. It is not affiliated with the Blood language project.
 

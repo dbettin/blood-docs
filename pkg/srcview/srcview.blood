@@ -3,8 +3,8 @@ namespace srcview
 // A source browser for an `http` server. Each tree is a folder of files under one root, served
 // at PREFIX<key>/: a folder answers a listing, a file answers its text highlighted, with line
 // anchors (#L12). `?raw`, or an Accept header without text/html, answers plain text, for agents.
-// Only regular files and folders are served, and no path segment may start with a dot, so a
-// symlink or a `..` can't reach outside the root.
+// Only regular files and real folders are served: every step below the root is checked, so a
+// symlinked folder or file, or a `..`, can't reach outside it. The root itself may be a symlink.
 
 /// One browsable tree: the folder ROOT/<key> for the key it's listed under, such as `p/csv`.
 @derive(std.Json)
@@ -71,6 +71,23 @@ pub fn resolve(path: str, prefix: str, trees: Map<str, Tree>) -> Option<(str, st
     .None
 }
 
+/// The path of `rel` under `root` and what it is, or `.None` when any step below `root` is
+/// missing or is something other than a folder (before the last step) or a folder or regular file
+/// (the last). `lstat` on each step means no symlink below `root` is followed.
+pub fn walk(root: str, rel: str) -> Option<(str, std.sys.Stat)> needs { std.sys.Fs } {
+    let at = root.clone()
+    let parts = rel.split("/")
+    for i in 0..parts.len() {
+        if !safe_segment(parts[i]) { return .None }
+        at = std.path.join(at, parts[i])
+        let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return .None }
+        let last = i + 1 == parts.len()
+        if !(st.kind is .Dir) && !(last && st.kind is .File) { return .None }
+        if last { return .Some((at, st)) }
+    }
+    .None
+}
+
 priv fn esc(s: str) -> str {
     s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }
@@ -132,9 +149,7 @@ pub fn respond(root: str, o: Options, trees: Map<str, Tree>, req: http.Request) 
     let top = "${o.prefix}$key/"
     let accept = req.header("accept") ?? ""
     let raw = std.text.from_utf8_lossy(req.query()).split("&").contains("raw") || (accept != "" && !accept.contains("text/html") && !accept.contains("*/*"))
-    let at = if inner == "" { std.path.join(root, key) } else { std.path.join(std.path.join(root, key), inner) }
-    // lstat: only regular files and folders are served, so anything else is refused.
-    let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return missing }
+    let .Some((at, st)) = walk(root, if inner == "" { key.clone() } else { "$key/$inner" }) else { return missing }
     let title = if inner == "" { "${t.name} source" } else { "$inner · ${t.name}" }
     if st.kind is .Dir {
         let entries = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return missing }
