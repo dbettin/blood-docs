@@ -1,0 +1,195 @@
+# gd-tools in Blood
+
+Rebuilding [`gd-tools`](https://github.com/mansyar/gd-tools) and the parts of
+[`gdtoolkit`](https://github.com/godotengine/gdtoolkit) it depends on in
+[Blood](https://github.com/anomalyco/blood) — Anomaly's pre-alpha systems
+language.
+
+**Status:** active implementation (2026-12-23). The pure-Blood lossless
+GDScript lexer/parser (`gdscript`), the shared config/CLI/discovery slice
+(`gdtools`), the dev-only parser observation probe (`gdscriptprobe`) and
+runtime capability probes (`runtimeprobes`) are implemented and tested on Linux.
+The pinned Python/gdtoolkit compatibility harness under `compat/` verifies
+goldens and native parity for the parser (`compare-native-parser`) and CLI
+contract (`compare-native`). The linter, formatter, test runner, and coverage
+planner are the remaining product work; Windows validation is deferred (RM-18).
+
+Authoritative contracts: [`docs/parser-contract.md`](docs/parser-contract.md)
+(parser API, CST/trivia, diagnostics, recovery/limits, probe/comparator) and
+[`docs/cli-contract.md`](docs/cli-contract.md) (shared config/CLI contract).
+
+## Goal
+
+A full Blood replacement of:
+
+- the `gd-tools` Python CLI (~26.8k LOC across 87 files in `src/gd_tools`)
+- the `gdtoolkit` pieces `gd-tools` relies on: GDScript parser, linter and
+  formatter (~5.4k LOC + Lark grammar), so the result is a single native binary
+  with no Python runtime
+
+What stays as-is:
+
+- The in-Godot GDScript addons (`GdToolsTest`, coverage collector, editor
+  plugin) — these live inside the Godot project and keep running on GDScript.
+- `gd-tools`'s observable behaviour. The existing Python implementation and
+  its ~72k-line test suite are the compatibility oracle.
+
+## Scope (from the prior "Blood language for AI agents" thread)
+
+| Piece | Current size | Blood replacement? |
+|---|---:|---|
+| `gd-tools` Python CLI | ~26.8k LOC / 87 files | Yes |
+| `gdtoolkit` core | ~5.4k LOC + Lark grammar | Yes, for a pure-Blood binary |
+| — parser | ~353 Python LOC + ~326-line grammar | Yes — will be much larger once indentation, comments, spans and error recovery are included |
+| — formatter | ~3,474 LOC | Yes — highest risk (comment handling and safety checks) |
+| — linter | ~1,617 LOC, ~22 check families | Yes |
+| GDScript addons (`GdToolsTest`, coverage collector, editor plugin) | ~8k lines | No — stays GDScript |
+| Python test suite | ~72k LOC | Compatibility oracle, then ported |
+
+Working verdict from that thread: this is a **6–12 month small-team project**,
+with the **parser as the critical path** and the **formatter as the riskiest
+part**. The plan is to port incrementally and keep a Python sidecar (or
+`gdtoolkit`) until each native piece is proven.
+
+## Layout
+
+```
+gd-tools-in-blood/
+├── README.md        ← this brief
+├── AGENTS.md        ← notes for agents working in this repo
+├── blood/           ← Blood workspace (workspace.blood)
+│   ├── AGENTS.md
+│   ├── workspace.blood
+│   ├── packages/    ← gdscript, gdtoolkit, gdtools, gdscriptprobe, runtimeprobes
+│   └── README.md    ← package boundaries, commands, CI status
+├── compat/          ← dev/CI-only Python/gdtoolkit oracle (venv, corpus, goldens, CLI)
+├── docs/            ← parser-contract.md, cli-contract.md, runtime-capabilities.md
+├── conductor/       ← Conductor tracks, specs, plans, verification evidence
+├── .github/workflows/ci.yml  ← Linux Blood job + Python contract/parity job
+└── gd-tools/        ← upstream Python snapshot, unmodified reference
+```
+
+- `gd-tools/` is a **read-only reference snapshot** of
+  `mansyar/gd-tools@1d8cbac3a9b11d8de90f8b698a460575f3c0800d`
+  (2026-12-22, main). Its `.git` directory was removed so the whole project is
+  one repo; fetch upstream separately if you need newer history.
+- `blood/` is the Blood workspace. Product/package boundaries and commands are
+  documented in [`blood/README.md`](blood/README.md); the parser contract is in
+  [`docs/parser-contract.md`](docs/parser-contract.md); the compatibility
+  harness commands, comparator workflow, and limitations are in
+  [`compat/README.md`](compat/README.md).
+- `compat/` is development/CI-only. No product Blood package or shipped binary
+  depends on Python or `compat/`.
+
+## Environment on this machine (verified 2026-12-23)
+
+| Tool | State |
+|---|---|
+| Blood | **0.0.19** installed at `/root/.blood` (`blood` on PATH, default toolchain symlinked). Release archive SHA-256 verified. |
+| Clang / LLD | **18.1.8** (`/usr/local/bin/clang`, `clang++`, `lld`, `ld.lld`), installed from apt.llvm.org. Blood requires Clang 16+. |
+| Host | Ubuntu 22.04.5, kernel 5.15, x86-64, AMD EPYC with AVX2 + BMI2 (x86-64-v3), glibc 2.35, 4 cores |
+| Memory | 5.9 GB RAM + 4 GB swapfile (`vm.swappiness=10`). ~2.3 GB RAM available in practice — the box also runs 32 Docker/Coolify containers and the T3/opencode stack. |
+| Disk | ~66 GB free |
+
+Smoke test already passed on this machine: `blood check` (0.6 s),
+`blood run` (`hello from hello`, 0.6 s), `blood test` (1 passed, 1.3 s).
+
+### Blood resources
+
+- Skill and guides shipped with the toolchain:
+  - `/root/.blood/default/share/skill/SKILL.md`
+  - `/root/.blood/default/share/skill/references/language.md`
+  - `/root/.blood/default/share/skill/references/traps.md`
+  - `/root/.blood/default/share/skill/references/errors.md`
+  - `/root/.blood/default/share/skill/examples/` (hello, tour, idioms, cli, …)
+- CLI: `blood guide`, `blood guide std`, `blood guide list`, `blood <verb> -h`
+- Upstream repo (for docs/source reference when needed): <https://github.com/anomalyco/blood>
+- `llms-full.txt`: <https://blood-lang.org/llms-full.txt>
+
+### Constraints and cautions
+
+- **Memory is the scarce resource.** Prefer `blood check` / small package
+  builds. Do **not** clone the full ~3.67M-line Blood repo and build it here;
+  if a heavy command is unavoidable, cap it, e.g.
+  `systemd-run --scope -p MemoryHigh=2G -p MemoryMax=3G -- blood build …`.
+  Stopping a few idle containers frees 0.7–1 GB if needed.
+- **Blood is early pre-alpha (0.0.19):**
+  - no backward compatibility before 1.0; syntax, APIs and cache formats will
+    change; `blood update` pulls newer releases explicitly
+  - ownership checker has known gaps; safe Blood can call trusted native code
+    via `allow_ffi: true`
+  - known release-note bug: in `f(p, g(mut p))`, `f` may see `p` after `g`
+    mutates it — copy/clone first
+  - cryptography/TLS packages are unaudited (not relevant to this CLI, but note
+    it before adding HTTP/auth features)
+  - build caches under `.blood/` are disposable; delete untrusted ones
+- **CPU:** load is typically 2–3 on 4 cores from the containers, so
+  sub-second incremental checks are fine but long release builds contend.
+- Only this machine's toolchain is set up: `clang-18`/`lld-18` from apt.llvm.org
+  and `/usr/local/bin/blood -> /root/.blood/bin/blood`.
+
+## Working commands
+
+```bash
+# Blood workspace (from blood/)
+cd blood
+blood check                                                   # typecheck + ownership
+blood lint                                                    # lint findings
+blood test                                                    # parser/tooling/CLI tests
+blood build gdscriptprobe.main -o .blood/bin/gdscriptprobe    # dev-only parser probe
+blood build gdtools.main -o .blood/bin/gdtools                # standalone native CLI
+.blood/bin/gdtools --smoke                                    # hidden smoke marker
+
+# Compatibility/parity harness (from repository root, after bash compat/bootstrap.sh)
+compat/.venv/bin/python -m gdtools_oracle verify
+compat/.venv/bin/python -m gdtools_oracle compare-native-parser --binary blood/.blood/bin/gdscriptprobe
+compat/.venv/bin/python -m gdtools_oracle compare-native --binary blood/.blood/bin/gdtools
+compat/.venv/bin/python -m unittest discover -s compat/tests
+```
+
+Parser parity currently checks all 487 corpus files plus 12 declared edge inputs
+(461 corpus ok / 26 corpus errors; 5 edge ok / 7 edge errors). See
+[`docs/parser-contract.md`](docs/parser-contract.md) for the public API,
+grammar/trivia/CST model, spans/locations, diagnostic schema, recovery and
+limits, probe/comparator workflow, and documented divergences.
+
+## Open questions for the design thread
+
+_Most strategy questions below were resolved during foundation and parser
+tracks; kept as historical context. Current status and contracts are in
+`docs/parser-contract.md`, `docs/cli-contract.md`, `blood/README.md`, and
+`compat/README.md`._
+
+1. **Package layout** in `blood/workspace.blood`: single `gd-tools` package vs
+   split (`gdtoolkit`-equivalent parser/linter/formatter packages + `gd-tools`
+   CLI + shared config/JSON packages). What depends on what?
+2. **Migration order**: which `gd-tools` commands are pure orchestration (easy,
+   high value, no parser needed) vs which need the parser/linter/formatter?
+   (e.g. `doctor`, `version`, `config`, `clean`, `completion`, `addons` vs
+   `lint`, `format`, `coverage`, `check`.)
+3. **Parser strategy**: hand-written indentation-aware recursive-descent parser
+   vs porting the Lark grammar semantics directly. How to model spans, trivia
+   (comments/blank lines) and error recovery from day one so the formatter and
+   linter don't need a second parser?
+4. **Formatter strategy**: how to port the comment-handling and safety checks
+   without regressions; oracle tests against `gdtoolkit` output across the
+   existing corpus.
+5. **Compatibility oracle**: how to run the Python test suite (or a subset)
+   against the Blood binary — fixture files, golden outputs, exit-code and
+   JSON-envelope parity, `gd-tools.toml` schema compatibility.
+6. **Sidecar or big-bang**: keep `gdtoolkit` behind a subprocess boundary until
+   the native parser/linter/formatter is proven? What is the first vertical
+   slice that ends in a working native binary for real users?
+7. **Native runtime boundaries**: what still shells out to Godot and gdtoolkit,
+   and what does `gd-tools` need from the OS (process spawning, pipes, JSON,
+   TOML/YAML, file walking, watch mode)? Any Blood 0.0.19 gaps that force a
+   workaround or a design change?
+8. **Milestones and risks**: propose 3–5 concrete milestones starting from a
+   walking skeleton, with the first spike scoped to fit a few sessions on this
+   machine (~2.3 GB free RAM, 4 cores shared with containers).
+
+## Prior discussion
+
+Reference thread: **"Blood language for AI agents"**
+(`thread_caee0f09-7f56-4116-951b-a72ebc81a3de`) — contains the deep research
+report on Blood v0.0.19 and the scope discussion that led to this project.

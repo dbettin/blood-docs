@@ -1,0 +1,82 @@
+# sTLA+
+
+A port of the [TLA+ tools](https://github.com/tlaplus/tlaplus) from Java to [Blood](https://blood-lang.org/): one native program, no JVM.
+
+The reference is tlaplus commit [`7c00e6c4f`](https://github.com/tlaplus/tlaplus/commit/7c00e6c4f31e587b17fdd8a9a619ddd150d2bd6e) (TLC 2026.12.16). The goal is the same behavior for every tool in `tla2tools.jar`, and for the proof manager [tlapm](https://github.com/tlaplus/tlapm) with the provers it comes with. **It is not finished:** see [what is missing](#what-is-missing).
+
+## Use
+
+You need Linux on x86-64, Clang, LLD and Blood 0.0.19.
+
+```
+blood build --lto=thin -o stla
+./stla tlc MySpec          # model checker, same options as tlc2.TLC
+./stla sany MySpec.tla     # parser
+./stla pcal MySpec.tla     # PlusCal translator
+./stla tla2tex MySpec.tla  # typesetter
+./stla fmt MySpec.tla      # formatter
+./stla xml MySpec.tla      # XML exporter
+./stla repl
+```
+
+A class name works too: `./stla tlc2.TLC MySpec`. `-Dname=value`, `-Xmx<size>`, `-Xss<size>`, `-ea` and `-cp <directories and jars>` go before the tool, as with `java`.
+
+Without `--lto=thin` you do not need LLD, and the program is about 13% slower.
+
+Your own Java classes work: operators that a `.class` file beside the module or a jar in `-cp` overrides, and the Java part of the [CommunityModules](https://github.com/tlaplus/CommunityModules), for example. An interpreter for Java bytecode runs them. They can use the classes of the tools and the parts of the Java library that are in `jdk/`; for anything else you get a `NoClassDefFoundError` or `NoSuchMethodError`.
+
+## In the browser
+
+Try it: <https://vjeux.github.io/stlaplus/>
+
+`node web/build.mjs --serve` makes a page with the parser, the PlusCal translator and the model checker, as WebAssembly, and shows it on your machine. Its threads are real ones where the page may share memory between them. [`web/README.md`](web/README.md) has the details.
+
+## What is where
+
+- `src/` has one Blood file for each Java file of the TLA+ tools, with the same path, names, order and comments. A translator writes it from the syntax tree of the Java compiler, so to compare a file with its original, open both side by side.
+- `runtime/` is written by hand in Blood: memory and its collector, threads, monitors, files, sockets.
+- `jdk/` and `ext/` replace the parts of the Java library and of other libraries (Gson, LSP4J, JLine, JavaMail, prettier4j) that the tools use. They are written for this project, in Java, to behave like the originals. They are not ports of them. `lib/` has the Blood code made from them.
+- `gen/` has tables that the translator writes: classes, strings, calls that depend on the class, reflection.
+- `web/` has what the version for browsers needs instead of `runtime/native/`, and the page.
+- `translator/` is the translator, `tests/` the comparison with Java.
+- `ocaml/`, `cpp/` and `sml/` have the proof manager and its provers, see below.
+
+[DESIGN.md](DESIGN.md) says how it works. To write `src/`, `lib/` and `gen/` again, with a checkout of tlaplus beside this one and JDK 21:
+
+```
+javac $(grep add-exports translator/java.txt) -d /tmp/translator translator/src/stla/*.java
+java @translator/java.txt -cp /tmp/translator stla.Main @translator/tools.txt
+```
+
+## How it is checked
+
+`tests/compare` runs the Java tools and the port on the same input and compares everything they print, their exit codes, and every file they write, apart from times, process numbers and names of temporary directories. State of 2026-12-23:
+
+- Parser: 1,242 of 1,242 files are the same. XML exporter, TLATeX with its `.dvi` files, and formatter: 1,242 of 1,242 each. PlusCal translator: 148 of 148.
+- Model checker on [tlaplus/Examples](https://github.com/tlaplus/Examples): 166 of 166 models are the same. Another 28 were left out because Java needs more than a minute for them.
+- Model checker on the test models of tlaplus: 429 of 431. The others: one is a race in TLC itself, one prints a shorter text for a NullPointerException.
+- The test modules of the CommunityModules, with their Java overrides: 21 of 21.
+- The JUnit tests of tlaplus, translated too: 855 test classes ran, and all of them pass and fail like in Java. In another 68 classes no test runs, in Java neither: most are switched off by their authors.
+- Distributed TLC: server, workers and fingerprint servers speak the protocol of Java's remote method invocation. One model ran with all mixes of Java and port, for example a server in Java with a worker of the port, and each printed the same. TLC itself refuses this mode at the moment, because its fingerprint sets cannot be sent to workers any more since February 2026; the test uses a class that brings that back.
+- Serialization: about 100 kinds of objects give the same bytes.
+
+## The proof manager and its provers
+
+Each is a program of its own, translated from its original sources in the same way:
+
+- [`ocaml/`](ocaml/README.md): tlapm, its translator for temporal logic, and Zenon.
+- [`cpp/`](cpp/README.md): Z3 and LS4.
+- [`sml/`](sml): the part of Isabelle that the TLA+ theory needs, with the theory itself. **Do not rely on what it proves yet:** about 45 checks of the original are missing in this version, some of them in its kernel, so it can accept a proof that Isabelle refuses. This was found on 2026-12-24 and is being fixed.
+
+They have been compared with the originals one by one, and all together: with only ported programs, tlapm proves the same obligations as the original installation in 577 of 579 modules. In the other two, 5 of 6,217 obligations reached a time limit that tlapm gives Z3. Z3 has become quicker since, and one of them is still close to its limit: the original needs 4.2 to 4.5 of the 5 seconds, the port 4.8 to 5.1 on a busy machine. Their pages say how, and what is open.
+
+## What is missing
+
+- HTTPS, line editing in the REPL, stack traces, and the long texts of NullPointerExceptions.
+- Speed: it starts faster than Java, but long runs of the model checker take two to three times as long.
+- The proof manager and its provers in the browser.
+- The Toolbox, which is an Eclipse application.
+
+## License
+
+MIT, like the TLA+ tools. See [LICENSE](LICENSE).

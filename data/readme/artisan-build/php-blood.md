@@ -1,0 +1,591 @@
+# php-blood
+
+Can a language with one owner per value reproduce PHP's shared references, including the surprising ones? This experiment implements a small part of the PHP 8.5.7 value model in [Blood](https://blood-lang.org/). When intuition disagrees with PHP, PHP wins.
+
+**The executable can run a small subset of PHP source.** It has a [lexer and parser](source.blood) written in Blood and a separate instruction input for isolating runtime bugs. It never invokes PHP or Rust. The harness needs PHP only to establish what each program should do.
+
+For floating-point powers, Kin calls the host math library's `pow` through Blood's foreign function interface. This matches the pinned PHP CLI's rounding on Linux. See the [overflow example](EXPERIMENT.md#parentheses-change-the-type-of-2⁶³).
+
+## Start with a surprising copy
+
+```php
+$a = [7];
+$c =& $a[0];
+$b = $a;
+$b[0] = 123;
+var_dump($a[0], $b[0]);
+```
+
+Both values are `123`. Add `unset($c)` **before** copying and they become `7` and `123`. Move it **after** copying but before writing and the timing of separation matters. Try `C01`, `C02`, `C03` and `R13` in [the corpus](cases.py).
+
+The hardest control is `L01`, inspired by [PHP bug #69376](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/bug69376.phpt). A local array refers to itself. The caller receives it by value from a function declared to return by reference. After a copy, a write through one array changes both. [The duplication rule](heap.blood) keeps this self-reference shared even when the local binding disappears.
+
+## Reproduce the experiment
+
+Use x86-64 Linux with glibc, a Haswell or Zen CPU or newer, Python 3.13, GNU Make, a C build toolchain, pkg-config, curl, tar, xz, clang-19 and lld-19. The [Makefile](Makefile) downloads the pinned Linux Blood 0.0.19 release and PHP 8.5.7 source, verifies both archive hashes and builds a minimal PHP CLI locally under `.tools/`. It does not change your system PHP. Allow several minutes for the C build.
+
+```sh
+make setup
+make test                     # native checks, curated cases and selected Zend tests
+python3 harness.py L01        # one case
+python3 harness.py --php L01  # the same PHP source goes to both executables
+python3 harness.py order-0017 # one deterministic generated case
+make allocations              # check live bytes at each reset with AddressSanitizer
+make verify                   # all comparisons, allocation checks and RSS stress
+```
+
+Try the copy example with real PHP input. Delete the line containing the reference and compare the two runs.
+
+```sh
+./php_blood --php <<'PHP'
+<?php
+$basket = [7];
+$alias =& $basket[0];
+$copy = $basket;
+$copy[0] = 123;
+var_dump($basket[0], $copy[0]);
+PHP
+```
+
+For the same experiment without the PHP frontend, run:
+
+```sh
+printf 'stderr\narray a\nset a/i0 i7\nref c a/i0\ncopy b a\nset b/i0 i123\nshow a/i0\nshow b/i0\n' | ./php_blood
+```
+
+Expect `i3:123i3:123` with no trailing newline. Each record has a type tag, a decimal byte count, a colon and that many bytes. Floats use big-endian binary64. `keys` emits ordered key records followed by `;`. Input `s00ff` denotes two bytes, not Unicode text. The instruction format is internal and assumes trusted, well-formed test programs. Do not expose it to untrusted input.
+
+## How to read a result
+
+`make verify` runs two comparisons for each frozen case. The first isolates value semantics with the instruction format. The second sends **identical PHP source bytes** to both executables and uses `var_dump` for observation. Count these as two checks of one case.
+
+The PHP 8.5.7 archive contains 5,305 Zend tests. Kin checks 2,416 selected programs in two groups. This measures verified examples, not application compatibility.
+
+* [Literal tests](source_tests.py) compare 1,390 Zend programs, 337 standard extension tests (184 array, 114 string, four object, fourteen general functions, five math, three versioning, twelve serialization and one URL test), 20 SPL tests and eight core output tests against literal `--EXPECT--` bytes. They also generate 768 loop programs, 192 switch programs, 80 argument inspections, 48 variadic comparisons and 40 named calls.
+* [Formatted tests](formatted_tests.py) run 1,026 [selected Zend programs](formatted_cases.txt), 107 standard extension tests, seven SPL tests and five core output tests with `--EXPECTF--` or `--EXPECTREGEX--`.
+  Only PHP gets to use the patterns. First the runner checks PHP's inline output with fatal backtraces disabled, following the [upstream settings](https://github.com/php/php-src/blob/php-8.5.7/run-tests.php#L275). Then it runs the unchanged source twice in PHP in each diagnostic mode with ordinary backtraces. Kin must match the stable exit status, stdout and stderr byte for byte in both modes. A different line number fails even if `%d` would accept it.
+
+Run `python3 formatted_tests.py --survey attributes/override` to see a directory breakdown. Surveys return a nonzero status for exclusions or disagreements. The [oracle matcher](tests/phpt_match.php) uses PHP's PCRE for whole patterns and embedded `%r…%r` groups. `%a` requires at least one byte across lines; `%A` can match nothing.
+
+Both readers accept `CREDITS` and `DESCRIPTION` before `FILE`. An `INI` section qualifies only when every setting matches the PHP CLI defaults for `precision`, `serialize_precision`, `zend.assertions`, `assert.exception`, `zend.enable_gc` or `date.timezone`. The runner never applies fixture settings or executes setup, skip or cleanup sections.
+
+`EXTENSIONS` requires one lowercase module name per line, already loaded in the PHP CLI. The runner excludes Core and disabled OPcache and never loads modules from the fixture. This admits 204 more files for review, including 189 URI tests and nine Zend tests. It says nothing about Kin's extension support.
+
+A `SKIPIF` section qualifies only if it contains a single recognized `PHP_INT_SIZE` guard that cannot trigger on the verified 64-bit PHP 8.5.7 CLI. This admits 155 additional files for review, including 23 Zend tests. Only selected and verified programs count toward the total.
+
+Run `python3 coercion_tests.py` for 49 values in both operand positions across ten operators, plus 1,176 scalar calls, 2,352 union and literal type checks, casts and diagnostic controls. A PHP `TypeError` counts as a match only if Blood reproduces the exit status and both output streams, including the trace.
+
+Run `python3 object_tests.py` for 108 dispatch combinations, 72 method contracts and 48 destructor order comparisons. Targeted cases cover resurrection, magic properties, callable objects, debug views and string conversion. The allocation suite includes 100 requests where a destructor reads a missing property through a cycle and invokes `__get`.
+
+Run `python3 exception_tests.py` for 60 combinations of control flow, catch types and `finally` blocks. Separate cases check rethrows, destructor failures, suppressed warnings, handler return values and uncaught traces. The allocation suite checks 100 requests that chain an `Error` to an `Exception` across frames.
+
+[Output buffers](buffers.blood) nest across calls. `ob_flush()` sends the current bytes to the parent and keeps the buffer open. `ob_get_flush()` also returns those bytes and closes the buffer. Inline diagnostics enter the current buffer, while stderr bypasses it. Kin runs shutdown callbacks before draining open buffers. Handler callbacks and real-time streaming remain unsupported.
+
+`ob_start(null, 0, PHP_OUTPUT_HANDLER_REMOVABLE)` allows `ob_end_clean()` but denies `ob_clean()`. With no removal permission, `ob_get_clean()` still returns a snapshot, emits two notices and leaves the original buffer open.
+
+`ob_start(null, 3)` flushes all four bytes if two writes of two bytes cross the threshold. The parent can flush in turn. Kin accepts chunk sizes up to 1 MiB and checks thresholds at instruction boundaries.
+
+`ob_list_handlers()` and `ob_get_status(true)` list default buffers from outermost to innermost. Writing exactly 16,384 bytes doubles the reported capacity. Cleaning drops usage to zero but keeps the larger capacity. Kin tracks growth at instruction boundaries, so operations that PHP splits into multiple writes can report a different capacity.
+
+Run `python3 closure_tests.py` for 36 combinations of captures, aliases, clones and rebinding. Separate cases cover recursion, static locals, method scope, callback identity, errors and cleanup. The allocation suite runs 100 requests with a recursive closure and a shutdown callback that captures it.
+
+[`WeakReference::create`](weak.blood) reuses a live wrapper without keeping its target alive. A destructor can still fetch and save its own target. A generator keeps its factory closure alive even after the last yield, until the generator itself dies.
+
+[`gc_collect_cycles()`](cycles.blood) traces arrays and objects from live cells. A WeakMap value contributes a strong edge only when both map and key are reachable. Kin runs pending destructors and checks reachability again before cutting cycles. Collection is explicit. Suspended locals belong to the generator and can form collectible cycles. Counts can differ for internal storage or constant arrays.
+
+[`WeakMap`](weak_map.blood) stores object keys without owning them. Each clone drops its entry when the key dies. Direct `foreach` supports reference values. Replacing an entry detaches an existing reference: after `$m[$k]=10; $r=&$m[$k]; $m[$k]=20;`, `$r` is still 10. Explicit `getIterator()` and serialization remain outside this slice.
+
+[`SplObjectStorage`](object_storage.blood) retains its keys. Iteration yields the objects, and `getInfo()` reads their associated values. `isset($s[$o])` tests membership even when the value is null. Kin covers identity lookup, cloning, seeking and bulk operations. Custom hashes, serialization and reentrant bulk mutations remain outside this slice.
+
+To reproduce a tracker row, run `python3 source_tests.py` with its flag. Each file gets one verdict across `EXPECT`, `EXPECTF` and `EXPECTREGEX`. A match requires exact stdout, stderr and status in both diagnostic modes. A Blood failure includes unsupported PHP, a mismatch, a timeout or a crash. Excluded files need unsupported PHPT sections or settings. CLI disagreements include unstable PHP output and expectations PHP cannot reproduce on stdin.
+
+Across these eleven directories, 911 of 1,253 files matched, 173 failed in Kin, 18 had unsupported sections and 151 had CLI disagreements. Of the 911 matches, 730 also run in the selected regression suite. These directories cover specific features, so their results do not predict compatibility across PHP.
+
+| Survey | Matches | Blood failures | Unsupported PHPT sections | CLI disagreements |
+|---|---:|---:|---:|---:|
+| `--survey-unpack` | 12 | 0 | 0 | 1 |
+| `--survey-foreach` | 48 | 0 | 0 | 10 |
+| `--survey-closures` | 100 | 20 | 1 | 14 |
+| `--survey-named` | 28 | 4 | 0 | 1 |
+| `--survey-callables` | 46 | 10 | 0 | 9 |
+| `--survey-coalesce` | 11 | 0 | 0 | 2 |
+| `--survey-list` | 55 | 0 | 0 | 3 |
+| `--survey-traits` | 151 | 14 | 3 | 48 |
+| `--survey-types` (includes unions, intersections and DNF) | 370 | 102 | 7 | 17 |
+| `--survey-coercion` | 41 | 8 | 3 | 20 |
+| `--survey-exceptions` | 49 | 15 | 4 | 26 |
+
+The remaining rows are historical literal-only results. The same flags now survey all three formats. Some directories overlap, including the type subsets.
+
+| Survey | Matches | Blood failures | Unsupported PHPT sections | CLI disagreements |
+|---|---:|---:|---:|---:|
+| `--survey-constants` | 25 | 25 | 39 | 6 |
+| `--survey-enums` | 53 | 24 | 69 | 6 |
+| `--survey-hooks` | 96 | 17 | 94 | 4 |
+| `--survey-setters` | 20 | 1 | 18 | 0 |
+| `--survey-readonly` | 18 | 3 | 18 | 1 |
+| `--survey-readonly-classes` | 6 | 1 | 16 | 0 |
+| `--survey-switch` | 10 | 0 | 2 | 0 |
+| `--survey-indirect` | 2 | 5 | 7 | 0 |
+| `--survey-variadic` | 9 | 0 | 12 | 0 |
+| `--survey-args` | 12 | 0 | 2 | 0 |
+| `--survey-map` (standard extension) | 2 | 1 | 4 | 17 |
+| `--survey-unions` | 9 | 0 | 38 | 0 |
+| `--survey-intersections` | 11 | 3 | 44 | 0 |
+| `--survey-dnf` | 7 | 2 | 23 | 0 |
+| `--survey-nullable` | 7 | 0 | 4 | 0 |
+| `--survey-callbacks` | 2 | 6 | 11 | 0 |
+| `--survey-offsets` | 1 | 1 | 10 | 8 |
+| `--survey-class-name` | 2 | 3 | 10 | 0 |
+| `--survey-match` | 18 | 2 | 13 | 2 |
+| `--survey-nullsafe` | 19 | 2 | 26 | 0 |
+| `--survey-concat` | 4 | 3 | 6 | 1 |
+| `--survey-heredoc` | 9 | 0 | 35 | 21 |
+| `--survey-numbers` | 1 | 0 | 10 | 0 |
+| `--survey-statics` | 10 | 2 | 1 | 0 |
+| `--survey-steps` | 21 | 5 | 13 | 0 |
+| `--survey-arrows` | 3 | 1 | 5 | 0 |
+| `--survey-try` | 34 | 11 | 24 | 11 |
+| `--survey-anon` | 8 | 4 | 9 | 1 |
+| `--survey-magic` | 40 | 39 | 71 | 7 |
+| `--survey-inheritance` | 18 | 10 | 36 | 6 |
+| `--survey-generators` | 78 | 36 | 60 | 10 |
+| `--survey-pipe` | 13 | 6 | 12 | 0 |
+
+[The harness](harness.py) runs PHP twice with `-n`, all diagnostics, a fixed locale and timezone, then checks the Blood result against PHP. It compares raw stdout, stderr and exit status. Cases that produce diagnostics also run with errors displayed inline to check ordering. A PHP failure, unstable reference, crash, timeout or single differing byte fails the run. No skipped cases count as passes.
+
+The 100 curated programs cover keys, order, nested copies, references, loop aliases, binary strings, diagnostics and lifetime. The generator adds 2,500 distinct programs per family: order, copy, alias and loop. Seeds 0000–1999 are development cases; 2000–2499 were held out for the first evaluation. The harness checks both manifest digests. Distinct programs can still exercise the same behavior. These counts measure this corpus only, **not a percentage of PHP compatibility or official PHPT passes**.
+
+`results/` contains per-ID verdicts, tool hashes, PHP configuration and RSS samples. On failure, inspect the case directory for PHP source, Blood instructions, statuses, raw streams and the first differing byte offsets. Keep the failing seed, reduce it to a small example and add a regression before changing the runtime. Never fix a mismatch by normalizing output.
+
+## Where to learn from the failures
+
+- [heap.blood](heap.blood) separates array owners from references to cells. Blood owns the vectors. PHP variables and entries store indices, so cycles need no host pointer tricks.
+- [main.blood](main.blood) translates typed operands into writes and reads. PHP 8.5 deprecates a null offset on assignment but stays quiet on `unset`. Our first attempt missed that distinction.
+- [audit.blood](audit.blood) recounts all graph edges after each instruction. [stress.py](stress.py) exercises 12 mutual cycles per request in one process. It warms up for 1,000 requests, then samples RSS every 100 for 10,000 more. A rise above 8 MiB between the first and last ten-sample medians fails the check.
+- [Experiment notes](EXPERIMENT.md) record the initial mismatches and what changed. The [Rust port](https://github.com/francescotinti/php-rust) inspired the differential approach. PHP itself decides outcomes.
+
+## Try a function that changes its input
+
+```sh
+./php_blood --php <<'PHP'
+<?php
+function raiseOdd(&$items) {
+    foreach ($items as &$item) {
+        if ($item % 2 === 0) continue;
+        $item += 10;
+    }
+    return $items;
+}
+$items = [1, 2, 3];
+$before = $items;
+var_dump(raiseOdd($items), $before);
+PHP
+```
+
+The function returns `[11, 2, 13]`. The copy still holds `[1, 2, 3]`. The loop variable aliases the last element until the function returns, when the [interpreter](vm.blood) releases that local along with the other frame slots.
+
+## An object copy keeps the same counter
+
+```sh
+./php_blood --php <<'PHP'
+<?php
+class Counter {
+    function __construct(protected int $n) {}
+    function next(): int { return ++$this->n; }
+}
+class DoubleCounter extends Counter {
+    function next(): int { return 2 * parent::next(); }
+}
+$a = new DoubleCounter(3);
+$b = $a;
+$c = clone $a;
+var_dump($a->next(), $b->next(), $c->next());
+PHP
+```
+
+The first two calls return `8` and `10` because `$a` and `$b` share the same object. The clone starts with its own copy of `3`, so its call returns `8`. Nested objects and active references can still be shared after a shallow clone.
+
+PHP 8.5's [`clone($obj, $updates)`](clone.blood) runs `__clone` before applying the updates in array order. A nonempty list lets each readonly property accept one more write, subject to setter visibility. In PHP 8.5.7 an untouched property keeps that allowance even after the call returns. An empty list does not grant it. Kin supports direct calls, including named arguments, but not cloning via a first-class callable. Cloning a lazy proxy initializes it and clones its real instance. The clone hook runs once on that new instance.
+
+## Where this stops
+
+`PHP_VERSION`, its components and the numeric limit constants describe the pinned PHP 8.5.7 compatibility target. They do not certify language coverage. [`version_compare`](versions.blood) uses PHP's prefix ranking: `1.0preview` compares equal to `1.0pl`, above `1.0`. It does not implement semantic versioning.
+
+[Templates](source.blood) can alternate literal text, `<?php`, `<?=` and short `<?` tags. The pinned CLI enables short tags under `-n`. A closing tag consumes one following line break, even in a `//` comment. A second line break emits text and can make a later `declare(strict_types=1)` illegal. Colon forms of `if`, `foreach`, `for` and `while` work across tag boundaries.
+
+Each part of a `for` header accepts comma-separated expressions. Only the last condition decides whether the body runs. PHP accepts `(void)` anywhere else in the header. Kin checks `break` and `continue` levels before execution, including exits that would cross a `finally` boundary.
+
+`--php` accepts trusted UTF-8 snippets on stdin, up to 1 MiB. The [compiler](control.blood) supports top-level named functions, forward calls, recursion, positional parameters, scalar and array defaults, references and early returns. Each call has its own locals. The prototype allows 52 named variables per scope, 256 active calls and 100,000 instructions per program. These are prototype limits, not PHP rules.
+
+[Variable variables](symbols.blood) share locals with ordinary variables, including names first spelled later in the function. `$$name`, `${expr}`, `global $$name` and individual `$GLOBALS[$key]` entries support computed names. Nested writes and increments reach the original variable. `get_defined_vars()` snapshots the current scope, while `$GLOBALS` snapshots the outer scope. Both preserve reference groups and separate ordinary values. Kin only includes program variables in these views. Host superglobals, insertion order and some indirect reference arguments remain incomplete.
+
+[compact](compact.blood) reads positional names and nested arrays in the caller's scope. It copies values in first-seen order and rejects recursive input. Kin does not populate PHP's CLI superglobals.
+
+[extract](extract.blood) imports array entries into that scope with all seven collision modes. `EXTR_REFS` can link variables to elements of a named array. References through nested input paths and named arguments remain outside this slice.
+
+[Object views](objects.blood) distinguish `get_object_vars` (visible properties and getters) from `get_mangled_object_vars` (stored values with visibility encoded in keys). These cover single positional calls on user objects. Internal classes and mutations during a getter remain partial.
+
+Nested functions become globally callable when execution reaches their declaration. Alternatives with different signatures remain unsupported. `function_exists` recognizes user functions and a subset of built-ins. [Argument inspection](trace.blood) covers `func_num_args`, `func_get_args` and integer positions for `func_get_arg` on ordinary positional calls. Missing required arguments can throw `ArgumentCountError`.
+
+Functions, closures and methods can return typed references. PHP can coerce the original variable even when the caller takes a copy. Kin checks the return before `finally` and checks the reference again if cleanup changes it. An overriding method may add a reference return but cannot drop one.
+
+An offset write such as `$a->items[] = 2` can call `__get` instead of `__set`. An array returned by reference receives the change. An array returned by value stays unchanged and PHP emits a notice. Kin covers direct aliases, array writes and offset removal. Nested object chains and compound updates remain partial.
+
+Functions, closures and methods accept variadic parameters, including `int ...$args` and `&...$args`. Calls to user code can mix positional arguments, unpacked arrays or traversables and named arguments in that order. String keys bind by parameter name after numeric key conversion. Extra names retain their keys in variadic arrays. Property references through dynamic calls, named calls to built-ins and implicit callbacks remain incomplete or unsupported. `array_fill` accepts integer start and count, up to 65,536 elements.
+
+`__call` and `__callStatic` preserve named keys in the argument array. Even `name:` and `args:` go into that array when the method is declared as `__call($name, $args)`. Positional keys are renumbered. The same rule applies to a first-class callable for the missing method.
+
+Use `if`/`elseif`/`else`, short-circuit `&&` and `||`, `!`, `while`, `do…while`, `for` with one statement per clause, and array `foreach` with optional keys and by-reference values. `break` and `continue` accept a positive literal depth. Integer counters support `++`, `--`, `+=` and `-=`.
+
+`count` and `sizeof` accept arrays and `Countable` objects. `COUNT_RECURSIVE` follows nested arrays, counts shared children on each path and warns on cycles. Kin stops at 128 active arrays or a million combined array and slot visits. Counting the whole `$GLOBALS` symbol table remains unsupported.
+
+`foreach` assigns the value before evaluating the key destination. With `foreach ([3 => 4] as $o->k => $o->v)`, a magic setter sees `v` first. Array offsets and properties can also receive references that remain live after the loop.
+
+`foreach` calls [user-defined iterators](iterators.blood) through `Iterator` and `IteratorAggregate`. It skips `key()` in value-only loops and rejects by-reference iteration over a user-defined `Iterator`. Direct `iterator_count`, `iterator_to_array`, `var_dump(...$it)` and array literals such as `[...$it]` accept traversables. Passing an iterator item to a reference parameter via `...` warns and passes a copy. Full interface validation remains unsupported.
+
+[Generators](generators.blood) suspend local variables and exception handlers at `yield`. Functions, closures and methods can yield keys and values, accept `send` and `throw`, and expose a final result through `getReturn`. `yield from` forwards keys from arrays and traversables, and passes input and return values through nested generators. Early close runs pending `finally` blocks. An exhausted generator keeps its last yielded key and value alive even though `key()` and `current()` both return null. Deep delegation, some references and complex traces remain gaps.
+
+SPL's [ArrayIterator and ArrayObject](array_iterator.blood) support direct offsets, by-reference loops, `append`, counting, cloning and `getArrayCopy`. An iterator from `getIterator()` follows its `ArrayObject` through `exchangeArray()`. `ArrayIterator` also supports cursor methods and integer `seek`. Only arrays and these two SPL containers can supply storage. Nondefault flags, subclasses, sorting and serialization remain unsupported.
+
+For ordinary objects, `foreach` visits visible, initialized properties, including new properties added during iteration. By-reference loops preserve property types. Casting an array to `object` turns integer keys into string property names. Casting back to `array` restores canonical integer keys. For a key like `"\0A\0b"`, `foreach` reports `b`, `var_dump` labels it private to `A` and the array cast keeps all four bytes. Malformed visibility prefixes and invalid UTF-8 remain outside this conversion.
+
+`switch` uses loose comparison and supports fallthrough, `default` anywhere and `endswitch`. A `continue` targeting the switch warns even in unreachable code.
+
+[String offsets](strings.blood) support negative reads, repeated indexing and single-level writes below 1 MiB. Writes take one byte and pad gaps with spaces. For `$s = 'abc'`, `isset($s['1x'])` is false but `$s['1x'] ?? 'missing'` warns and returns `b`. Nested writes, nested quiet reads and mutations inside error handlers remain incomplete.
+
+[Coercion](coercion.blood) covers casts to `int`, `float`, `bool`, `string` and `array`, `is_numeric`, unary signs, arithmetic (`+`, `-`, `*`, `/`, `%`, `**`) and concatenation (`.`). Powers associate to the right and bind more tightly than unary signs. The expression parser supports `**=`; constant initializers still use a narrower grammar. [Comparisons](comparison.blood) include loose equality, identity, ordering and `<=>` for scalars, null and arrays. Functions accept those five declared types, nullable forms and `mixed` for parameters and by-value returns. A leading `declare(strict_types=1);` switches the snippet to strict checking.
+
+PHP rejects `(real)` while scanning tokens and `(unset)` during compilation. `false && (real) 1` fails to parse, but `false && (unset) 1` runs because the compiler drops the right operand. Kin recognizes literal short circuits. More complex constant folding remains incomplete.
+
+Classes, traits, interfaces and enums inside a branch or function become visible when the declaration runs. Catching a [missing trait error](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/traits/gh17959.phpt) leaves the class name free to try again. Kin still composes trait methods before it knows which branch supplied a trait.
+
+At the top level, `class_exists('A')` can see a later `class A {}`. Give A a `__toString()` method and the same call returns false: PHP must link the implicit Stringable interface first. Kin also delays enums, trait users, explicit interface implementations and subclasses whose parents have not bound yet.
+
+Kin checks 195 additional [reflection extension programs](https://github.com/php/php-src/tree/php-8.5.7/ext/reflection/tests) across the literal and formatted suites.
+
+[`ReflectionClass`](reflection.blood) accepts an object or a class name. `ReflectionObject` keeps the instance alive and sees dynamic fields added or removed after construction. Calling its constructor again replaces the inspected instance. `Error` and `Exception` both store the source line, but only `Exception` declares a default for it. Queries cover canonical names, namespaces, parents, modifiers, instantiability, cloning, instance and subclass checks, interfaces and direct trait imports and aliases. `newInstance()` and `newInstanceArgs()` call public user constructors, including inherited ones. The array form preserves named arguments and references. `newInstanceWithoutConstructor()` skips even private constructors on user classes. Promoted parameter defaults stay unapplied, but destructors still run. Autoloading and most internal constructors remain outside this slice.
+
+[`newLazyGhost()` and `newLazyProxy()`](lazy.blood) defer user callbacks until code touches stored properties, clones the object or calls `initializeLazyObject()`. A ghost keeps its identity; a proxy forwards property reads and writes to a separate object. A throwing ghost initializer retries with fresh defaults. A throwing proxy factory leaves its writes visible even while reflection calls those fields lazy. Reading another untouched field retries the factory. `markLazyObjectAsInitialized()` skips the callback entirely. A class with no stored fields never becomes lazy.
+
+`var_dump()` alone does not wake an object, but reading a field inside `__debugInfo()` can. Array casts and `get_mangled_object_vars()` expose only live values. `get_object_vars()`, `foreach` and `var_export()` can run the initializer. Comparing two distinct lazy objects of the same class with `==` initializes the right side first; `>` reverses that order and `===` initializes neither.
+
+`ReflectionClass::SKIP_INITIALIZATION_ON_SERIALIZE` lets `serialize()` use just the live fields. It doesn't suppress reads inside `__sleep()` or `__serialize()`, and it has no effect on `json_encode()`. Without the flag, `__sleep()` runs before initialization, then PHP fetches the fields it named. `__serialize()` can supply the entire payload without touching storage. Kin resumes nested encoders after callbacks without replaying earlier elements.
+
+`resetAsLazyGhost()` and `resetAsLazyProxy()` keep the object's identity, detach typed property references and remove dynamic fields. A direct reset normally calls the old destructor first. `SKIP_DESTRUCTOR` bypasses it. Calling `get_object_vars()` before reset can leave a stale count in the serialized header even when the body is empty. Kin preserves this PHP 8.5.7 behavior. Resets during active iteration, indirect destructor calls and some nested proxy operations remain incomplete.
+
+`ReflectionProperty::skipLazyInitialization()` exposes a field's default. `setRawValueWithoutLazyInitialization()` supplies a value instead. Skipping the last stored field cancels the initializer. Use `isLazy()` to inspect a field without waking the object. In PHP 8.5.7 a fresh reflector's `isInitialized()` can run the initializer. Reuse that reflector on another ghost of the same class and its [cached offset](https://github.com/php/php-src/blob/php-8.5.7/ext/reflection/php_reflection.c#L6339-L6351) can report `false` without running anything.
+
+Computed calls like `$p->$method()` and callbacks like `$p->getName(...)` use the same reflector queries as literal calls. Only the latter creates a visible closure. `get_class_methods()` lists PHP 8.5.7 methods on reflector classes, including methods Kin cannot yet execute. Dynamic `invokeArgs()` and builtin parameter signatures remain unsupported.
+
+[`getAttributes()`](reflection_attributes.blood) reads attributes on classes, user functions, concrete methods, closures, parameters, properties and constants. Name filters work even if the attribute class does not exist. `IS_INSTANCEOF` requires the filter type to exist. `getArguments()` resolves constants on demand. Rebinding a closure changes what `self::` means for attributes on the closure and its parameters. A custom attribute on a promoted parameter appears on both targets, but `SensitiveParameter` stays on the parameter. `newInstance()` validates user attribute flags, targets and repetition before calling the constructor. Kin also reflects the built-in attribute markers, including the one on `Attribute` itself and `AllowDynamicProperties` on `stdClass`.
+
+`#[DelayedTargetValidation]` lets an attribute appear on the wrong declaration. `#[NoDiscard]` on a class then fails only when reflection tries to construct the attribute. Repeating it still fails at compile time. Valid uses still take effect, including `#[Deprecated]` on property getters and setters. Hook attributes use the method target and are visible through `getHook()->getAttributes()`.
+
+Direct construction and `ReflectionAttribute::newInstance()` share the built-in attribute constructors. Calling `Deprecated::__construct()` twice fails even if its first call set `message` to null. `Attribute::$flags` stays writable. A type error during reflected construction points to the attribute declaration, with the `newInstance()` call one frame below it.
+
+PHP removed the `E_STRICT` error level but kept its constant. Reading it emits a deprecation notice. Reflection returns 2048 quietly and exposes `since` before `message` in the attribute arguments, the reverse of the object's property order.
+
+[`getParameters()`](reflection_parameters.blood) returns parameter reflectors for user functions, methods and closures. Each one keeps the closure alive. Queries cover names, positions, types, references and defaults. A variadic parameter is optional but has no default value. `new ReflectionParameter('f', 0)` looks up a position, while `'0'` looks up a name. Builtin signatures and `new` defaults remain outside this slice.
+
+`getDeclaringFunction()` returns a `ReflectionMethod` for a closure with class scope, even if the class does not list that method. On a first-class callable for a private method, this reflector reports both public and private visibility. The original method stays private.
+
+`new ReflectionMethod($f, '__invoke')` keeps the signature of a user closure without keeping `$f` alive. PHP reports an internal method. An optional parameter loses access to its default. `invokeArgs($g, ['x' => 3])` can use `$f`'s parameter name to run `$g`'s body. Kin handles fixed names here; variadic forwarding between different signatures is incomplete.
+
+`getDefaultValueConstantName()` reports the name before lookup. In namespace `Demo`, the default `PHP_INT_MAX` reports `Demo\PHP_INT_MAX` even if PHP uses the global value. Asking for the name of a missing constant also succeeds.
+
+The deprecated `ReflectionParameter` checks can give two positive answers for the same parameter. For `A|array`, `getClass()` returns a reflector for `A` and `isArray()` returns true. For `int|array`, `isArray()` returns false.
+
+For a missing method handled by `__callStatic`, `A::missing(...)` exposes `mixed ...$arguments` and accepts named arguments. `Closure::fromCallable('A::missing')` reports zero parameters and rejects named arguments. Both pass positional arguments to the same method.
+
+[`ReflectionFunction`](reflection_functions.blood) inspects user signatures, generator flags, closure bindings and captured variables. `getClosure()` keeps the original closure identity but creates a fresh closure for a function name. Even after `unset($x)`, reflection can write through a closure's `use (&$x)` capture. A dump of that same closure hides the reference when no other owner remains. Builtin metadata is partial.
+
+An anonymous closure has no namespace even when its name includes a qualified enclosing method. A first-class callable for a named function keeps that function's namespace. Binding a builtin like `strlen(...)` to an object changes the called class but leaves `getClosureThis()` null.
+
+`function_exists()` and reflection share the same builtin list. For those functions `getExtensionName()` reports Core, standard or SPL, and file and line queries return `false`. A user function has source locations instead. For a multiline arrow function the closing expression determines the end line and the location of a failed return type check.
+
+`getStaticVariables()` on a function or method shows `null` before a dynamic initializer runs. While the function holds a reference to its static, changing the returned array can change the live local. Once the static is the only remaining owner, a new query returns a copy.
+
+A `final static` property can still change. A subclass can write the inherited value, but redeclaring the field fails. Kin checks static and instance fields together for changes to visibility, storage and type.
+
+[`ReflectionProperty`](property_reflectors.blood) reports modifiers, mangled names, defaults and initialization state. It reads and writes ordinary instance and static fields. On a child class, `getProperty('ParentName::x')` can select a parent's private slot even if the child also declares `x`. The two slots can hold different values on the same object.
+
+`getHooks()` returns `ReflectionMethod` objects that `ReflectionClass::getMethods()` leaves out. A protected property's getter reports public visibility, while a private property's getter reports private visibility. `getHook(PropertyHookType::Get)` selects a specific implementation, so invoking a parent's getter on a child bypasses the child's override.
+
+`getValue()` and `setValue()` call the object's hooks. `getRawValue()` and `setRawValue()` bypass them. A virtual property reports initialized even though it has no backing storage. Raw access can put a hook in the error trace without executing its body. Kin supports `setRawValueWithoutLazyInitialization()` on ordinary objects. Lazy objects and most internal property metadata remain unsupported.
+
+`setValue()` can write a field on an unrelated object even though `getValue()` refuses to read it. PHP uses the destination's type, with weak conversion even under `strict_types=1`. Calling `setAccessible(false)` emits a deprecation in PHP 8.5 and leaves access unchanged.
+
+[`ReflectionMethod`](reflection_methods.blood) inspects user methods, including modifiers, declaring classes, reference returns, parameter counts and basic prototypes. A named lookup finds a parent's private method even when `getMethods()` omits it. Generated enum methods report internal status and a `UnitEnum` or `BackedEnum` prototype. Most other internal methods and complex prototype conflicts remain outside this slice.
+
+[`invoke()`](reflection_invoke.blood) calls user functions, closures and methods with positional arguments. For an inherited static method, `invoke(null)` uses the lookup class for `static::class`, while `getClosure()` binds the declaring class. `invokeArgs()` accepts positional and named array entries. A reference parameter can write back through an explicit reference in the array. For an integer enum, `invokeArgs(null, ['value' => '3'])` on `from` coerces the string even in a strict file. Calling the same method through `getClosure()` respects the caller's strictness.
+
+[`getDefaultProperties()`](reflection_properties.blood) returns declared values, while `getStaticProperties()` reads live cells. Reflected writes apply weak scalar conversion even in a strict file. `hasMethod()` sees a private method inherited from a parent, but `hasProperty()` hides the parent's private properties.
+
+[`class_implements`](reflection_interfaces.blood) and `getInterfaceNames()` preserve PHP's ordering. If a parent implements A and B, an empty subclass reports B then A. Explicitly implementing A again restores the parent's order. `class_parents()` walks from the nearest parent outward. `class_uses()` lists only traits used directly.
+
+[`ReflectionConstant`](reflection_constants.blood) keeps the spelling passed to its constructor in `name`. `getName()` returns the declared spelling without the leading backslash. `getValue()` reads deprecated constants quietly. A failed redeclaration leaves both the original value and its attributes intact. String formatting remains unsupported.
+
+[`ReflectionExtension`](reflection_extension.blood) describes the pinned PHP CLI's module names, versions, dependencies and registered classes. `Error` belongs to Core, but `AssertionError` belongs to standard. A listed class need not be executable in Kin. Module function lists, INI entries and `info()` remain unsupported. Kin recognizes JSON constants independently of the JSON codec.
+
+Kin recognizes the date extension's classes, interfaces and exception hierarchy. It rejects lazy creation for `DateTime` and its subclasses, even through multiple generations of user classes. `stdClass` is exempt from the internal class restriction.
+
+[`DateTime::createFromTimestamp` and its immutable counterpart](instants.blood) support signed seconds, fractional rounding, formatting, timestamp and microsecond reads, cloning, comparisons and debug output. Their timezone is a fixed offset (`+00:00`), so `format('T')` returns `GMT+0000`.
+
+Both [date constructors](date_input.blood) accept `@` timestamps and four-digit `YYYY-MM-DD` dates with optional time, up to six fractional digits and a numeric `±HH:MM` offset, `Z` or `UTC`. PHP keeps `Z`, `UTC` and `+00:00` distinct even when the dates compare equal. Relative dates, regional timezone rules, general parse diagnostics, subclass factories and date serialization remain unsupported.
+
+`date_create`, `date_create_immutable` and `strtotime` share this parser. It also reads `YYYY-MM`, ordinal dates like `2024.060`, and `MM/DD/YY` or `MM/DD/YYYY` with compact times like `0045`. `date_format`, `date_offset_get` and `date_timestamp_get` read either kind of object. `date_timestamp_set` takes only a mutable date.
+
+`createFromMutable`, `createFromImmutable` and `createFromInterface` copy the instant. `setTimestamp` clears microseconds, while `setMicrosecond` preserves the second. Both setters return the original `DateTime` or a new `DateTimeImmutable`. PHP 8.5 warns when an immutable result goes unused, even when the call then throws `DateRangeError`. An explicit `(void)` cast suppresses only the warning.
+
+The [UTC calendar](calendar.blood) supports `checkdate`, `date` and `gmdate` with explicit timestamps, and `mktime` and `gmmktime` with all six components supplied (each bounded to ±10¹²). Kin accepts only UTC as the default timezone and never reads the clock. Three upstream programs check timestamp construction and formatting. PHP can report a 29-day February in a non-leap year: `L` narrows the year to 32 bits, but `t` uses the full year.
+
+`getdate($t)` preserves the full timestamp at key `0`. `localtime($t)` counts years from 1900 and months from zero. `idate('U', $t)` returns a signed 32-bit integer even on 64-bit PHP. A result of −1 doubles as the error signal for an unknown format token, so both −1 and 4294967295 produce a warning and `false`.
+
+Three [date extension tests](https://github.com/php/php-src/tree/php-8.5.7/ext/date/tests) check the format constants on `DateTimeInterface`, `DateTime` and `DateTimeImmutable`. The RFC7231 format always prints the letters GMT, regardless of the timezone. PHP 8.5 deprecates it. Reading `DateTime::RFC7231` warns about `DateTimeInterface`, where PHP declared the constant. Reflection can inspect the value and its `Deprecated` attribute without producing the warning.
+
+[`ReflectionClassConstant`](reflection_constants.blood) exposes the declaring class, modifiers, enum case status, deprecation, type and value. `getConstants(0)` selects nothing but can still throw if an initializer fails. `getReflectionConstant('Good')->getValue()` can succeed on the same class because it resolves only the named constant. Doc comments and class constant reflector string formatting remain unsupported.
+
+`ReflectionEnum` lists cases in declaration order and excludes constants that alias them. A case reflector can return its singleton or backing value without validating the entire enum. Two cases can both return `1` through reflection before a direct case read rejects the duplicate. Enum reflector string formatting remains unsupported.
+
+[`ReflectionGenerator`](reflection_generator.blood) follows `yield from` to the executing child for `getExecutingGenerator()` and the innermost trace frame. `getFunction()` and `getExecutingLine()` describe the original generator. After it closes, PHP still accepts a new reflector and reports the function, but asking for the line throws. All seven upstream generator reflection programs match the pinned CLI directly. Four disagree with their file or whitespace expectations on stdin, so only three count above.
+
+[`ReflectionReference`](reflection_reference.blood) inspects the actual key. `$a['0']` can read integer key zero while `ReflectionReference::fromArrayElement($a, '0')` throws `Array key not found`. A wrapper keeps the alias alive. Its ID alone does not. Kin assigns each inspected reference 20 opaque bytes using `getentropy` on first `getId()` and compares identity and length against PHP, never the random bytes across processes.
+
+[`ReflectionType`](reflection_types.blood) describes property, setter, class constant and method return types. `?iterable` stays a named type, while `iterable|string` expands to `Traversable|array|string`. Two named type objects for `int` and `string` compare equal with `==`. Use `getName()` to tell them apart.
+
+Kin and PHP print the same bytes for `traits004`, `traits005`, `ReflectionClass_getDefaultProperties_001`, `ReflectionClass_hasMethod_001`, `ReflectionMethod_invokeArgs_error3`, `ReflectionProperty_constructor_error`, `ReflectionProperty_getValue_error` and `ReflectionProperty_setValue_error` in the reflection extension. Whitespace differs from the literal expectations, so none of these count toward the total.
+
+[Bitwise operators](bitwise.blood) include `&`, `|`, `^`, `~`, `<<`, `>>` and the binary operators' compound assignments as statements. `chr` and `ord` work on bytes. The tests cover every byte, negative shifts, counts at and beyond 64 bits, and PHP 8.5 deprecations.
+
+PHP 8.5 pipes (`|>`) evaluate stages left to right through the [callable dispatcher](closures.blood). A stage takes the previous value as its only argument. It cannot pass that argument by reference, even when the pipeline starts with a variable.
+
+Anonymous classes support constructor arguments, inheritance, interfaces and traits. Each declaration has one identity across repeated executions. `get_class` includes a NUL byte and a source suffix that `var_dump` hides. [Type checks](coercion.blood) such as `is_null`, `is_int`, `is_scalar` and `is_object` work directly and as first-class callables.
+
+Union declarations like `int|float` and `Text|string|null` prefer exact matches before weak conversions. Kin supports `true`, `false` and `null` as literal types. `A&B` requires both interfaces, while `(A&B)|null` also allows null. Parameters, returns and instance properties check these constraints. Invalid declarations and relative class names inside unions remain incomplete.
+
+[Shared references](typed_refs.blood) track which typed instance properties still point to the same cell. A write through an alias must satisfy all of them with the same value. Cloning an object can keep a restriction alive after the original object disappears. See [the differential tests](object_tests.py) for 54 combinations of types, binding order and write destination.
+
+Reading a fresh `public int $x;` throws even if the class defines `__get`. Calling `unset($o->x)` first lets `__get` run. PHP still checks the returned value against `int`. Kin compares both paths in weak and strict code, including after cloning. Direct writes to string properties can call `__toString`; coercion through nested offsets and references remains incomplete.
+
+[Constants](constants.blood) cover top-level `const`, `define`, `defined` and `constant`. [Initializers](defaults.blood) accept nested arrays, unpacking and scalar arithmetic. Multiplication, division and remainder bind before addition and subtraction, which bind before concatenation. A default of `6/0 + MISSING` throws for division by zero before looking up the constant. Supply the argument and PHP skips that calculation entirely.
+
+`public int &$x` in a constructor binds the property to the caller's variable. The property constrains writes through that variable until the last alias to the object goes away. A child can redeclare the property while inheriting the constructor: `isPromoted()` then reports true for the parameter and false for the property. Kin checks 17 of 18 [constructor promotion tests](https://github.com/php/php-src/tree/php-8.5.7/Zend/tests/ctor_promotion). Class reflector text still differs.
+
+An omitted parameter such as `public Item $item = new Item(3)` constructs a fresh object before promotion. Explicit `null` counts as supplied and still has to pass the type check. Kin handles nested constructor calls, named arguments and selected comparisons and concatenations in these defaults. A property or class constant initialized directly with `new` fails at compile time.
+
+Constructor parentheses change the meaning of `new Factory::$kind`. Without `()`, PHP uses the field as a class name. In `new Factory()::$kind`, PHP constructs a `Factory` and reads the field. The suite covers all 12 Zend tests in `new_without_parentheses`, including immediate offset probes on anonymous objects.
+
+Constant expressions can unpack arrays but reject traversable objects. In `const X = [...self::I]`, an earlier `const I = 1` stops compilation. Move `I` below `X` and reading `X` throws a catchable error instead. General constant expressions, forward dependencies and validation remain incomplete.
+
+[Typed class constants](class_constants.blood) check literal types before execution and named values on resolution. Subclasses can narrow a constant's type unless the declaration is `final`. Kin also checks visibility and selected conflicts between trait constants. Trait comparisons still use initializer spelling, so equivalent expressions can disagree.
+
+Computed names work in expressions and class defaults. With `$key = 'class'`, `Example::{$key}` returns the declared class name, but `Example::{'class'}` looks for an ordinary constant and throws. Kin recognizes quoted literals and their concatenations here, not every expression PHP can fold.
+
+[Enums](enums.blood) share case objects across direct reads, aliases, defaults, `cases()`, `from()` and `tryFrom()`. The case list is a fresh array each time. The object tests compare 72 weak and strict lookup combinations and check that invalid declarations fail. Reflection, serialization, general backing expressions and indirect calls to built-in enum methods remain incomplete.
+
+[Property hooks](hooks.blood) support block and arrow bodies, explicit setter parameters, inherited accessors, direct backing access and positional calls to parent hooks. Trait hooks use the consuming class's private scope. Promoted setters run in parameter order before the constructor body. Kin checks `final` on whole properties and individual accessors, and `#[Override]` on getters and setters only. The object tests check 42 combinations of reads, `isset` and `empty` on base and derived instances.
+
+For `$obj->items[] = 5`, a by-value getter returning an array blocks the append. A getter returning an `ArrayAccess` object lets `offsetSet(null, 5)` run without calling the property setter. Kin also handles direct offset reads on a method result and `unset` on an offset of the returned object.
+
+[Property contracts](contracts.blood) distinguish getter, setter and bidirectional requirements in interfaces and abstract classes. The tests check 44 declaration combinations, including cases that must fail. Sibling classes can share protected access through a common property declaration. Compound assignments such as `return $a->x += 1;` can use inherited getters.
+
+Reference getters (`&get`) can expose a backing slot or a separate private property to aliases, reference arguments and `foreach`. Iteration calls visible getters and skips virtual write-only properties. Nested indirect writes, chained reference getters and some multi-level contracts remain incomplete.
+
+[Property writes](readonly.blood) check `private(set)`, `protected(set)` and `public(set)` independently of read visibility. The object tests compare 54 combinations of setter scope, readonly status, caller and operation. Kin supports constructor promotion, implicit readonly slots in named and anonymous classes, nested writes, references and reinitialization during cloning. Reflection, serialization and some compound operations on objects remain outside this slice.
+
+The [class parser](classes.blood) accepts named classes, single inheritance, scalar and array constants, instance properties with defaults, promoted constructor parameters and methods. [Method lookup](dispatch.blood) distinguishes public, protected and private access, instance and static calls, `self`, `parent` and `static`. The [object runtime](objects.blood) supports `stdClass`, `instanceof`, class and interface type hints, `clone`, `__clone`, `get_class`, `get_parent_class`, `is_object` and `spl_object_id`.
+
+[Contracts](contracts.blood) cover multiple inherited interfaces, abstract methods, final classes and methods, and selected parameter and return type rules. [Trait composition](traits.blood) supports nested uses, aliases, visibility changes, `as final`, `insteadof`, instance properties and scalar constants. Declare traits before using them. Validation remains incomplete for conflicts, overrides, variance and references to typed properties. Most built-in interfaces and autoloading remain unsupported.
+
+[Override checks](contracts.blood) compare `#[Override]` on methods and properties, including promoted fields, with visible ancestor declarations. An abstract constructor counts, but an ordinary parent constructor doesn't. This is a targeted check, not general attribute or reflection support.
+
+PHP accepts `#[MissingTag(UNKNOWN)] class A {}` even when neither name exists. Instantiating `A` does not instantiate its attributes. Kin retains attributes for every property and class constant in a grouped declaration. A trait's imported members resolve `self::` in the consuming class. Inherited members keep the declaring class's scope.
+
+[`#[NoDiscard]`](discard.blood) warns on unused standalone calls to user functions, methods and closures. Assigning the result or explicitly discarding it with `(void)` suppresses the warning. Kin checks invalid declarations and routes warnings to `E_USER_WARNING` handlers. Native attributes, reflection and arbitrary attribute expressions remain incomplete.
+
+`#[Deprecated]` raises `E_USER_DEPRECATED` on supported calls, direct trait uses and reads of global constants, class constants and enum cases. Kin resolves message and version arguments at use time. A deprecation handler can prevent a second `NoDiscard` warning by throwing. Reflection, nested handler traces and initializer caching with active handlers remain incomplete.
+
+[Class relationships](relationships.blood) distinguish `is_a` from `is_subclass_of` for objects and names, including inherited interfaces. Only `is_subclass_of` accepts a class name by default. Built-in class coverage is partial and neither check invokes an autoloader.
+
+`class_alias` registers a second name at runtime. Construction, type checks, static calls and member inspection use the original class. `Alias::class` retains the source spelling. `get_declared_traits()` lists top-level traits with their declared spelling, then runtime trait aliases in lowercase. Alias resolution in inherited constants, trait composition and variance checks remains partial.
+
+[Class defaults](class_vars.blood) use declaration values even after writes to static properties. `get_class_vars` reports uninitialized typed properties as null and skips virtual properties without invoking getters.
+
+[Member inspection](member_exists.blood) distinguishes class names from objects in `method_exists`, checks declared and dynamic properties without running getters in `property_exists`, and filters `get_class_methods` by caller scope. Internal class metadata is partial. Kin doesn't autoload unknown names.
+
+`#[AllowDynamicProperties]` suppresses creation deprecations on named and anonymous classes, their descendants and clones. It does not suppress undefined-property warnings. A compound update can leave a new property set to `null` even when the arithmetic throws. General attribute reflection and delayed validation remain unsupported.
+
+Calls returning objects can be write targets. `pick($box)->items[] = 9` and `$box->get()->n++` evaluate the receiver once. A returned closure still rejects dynamic properties. Static property errors use the declared class spelling, including when a string names an internal class.
+
+[Static properties](static_properties.blood) share storage by declaration. Kin resolves `self`, `parent`, `static`, class strings and objects, including typed writes, quiet reads, nested offsets and asymmetric setters. A subclass that uses the same trait again gets separate static properties. Rebinding a typed static property transfers its constraint to the new variable. The old alias can now hold a different type. Default and redeclaration checks remain incomplete.
+
+At `PHP_INT_MAX`, incrementing a static `int` property with `++` reports an overflow. Using `+= 1` reports an attempted float assignment. Both leave the integer intact. Reference diagnostics show `class@anonymous` even though `get_class()` returns the full name including a NUL byte and source location.
+
+PHP counts fixed parameters when checking magic methods, including abstract and interface declarations. `__get(...$args)` fails at compile time, while `__get($name, ...$args)` receives an empty array after the name. The fixed parameter cannot be passed by reference.
+
+[Object lifetime](lifetime.blood) covers `__destruct` at last release and request shutdown, including selected cycles and resurrection. [Magic dispatch](magic.blood) handles `__get`, `__set`, `__isset`, `__unset`, `__call`, `__callStatic`, `__invoke`, `__toString`, `Stringable` and direct `__debugInfo` views in `var_dump` and `print_r`. Use `isset` and `empty` with a single variable path. Literal-key writes to `$GLOBALS` let hooks replace a global binding. Nested overloaded paths, debug views inside arrays, serialization and export hooks, and cleanup during exception unwinding remain incomplete or unsupported.
+
+The [expression parser](expressions.blood) accepts simple literals, nested arrays with explicit keys, references and unpacking, variable offsets, integer string offsets, parentheses, array union or integer addition (`+`), and strict comparisons (`===`, `!==`). Try `var_dump(array_keys([5 => 'a'] + [5 => 'b', 9 => 'c']));` and compare it with `var_dump(array_keys([...[5 => 'a'], ...[5 => 'b', 9 => 'c']]));`. Union keeps keys 5 and 9. Unpacking produces 0, 1 and 2. Other supported forms include `echo`, `print_r`, `array_values`, `array_reverse`, `__LINE__`, `PHP_EOL` and literal `hex2bin` calls.
+
+[Request termination](exit.blood) supports `exit` and `die` as statements, expressions and first-class callables. Integer statuses reach the CLI as a low byte. Strings print without changing the current status. Successful termination skips `finally` but still runs shutdown callbacks and destructors. Argument unpacking, custom error handlers during conversion and nested cleanup remain incomplete.
+
+[Labels](labels.blood) belong to the current function or script. A `goto` can enter a `catch` without binding its exception variable. The associated `finally` still runs. Jumps cannot enter a loop or switch, or cross a `finally` boundary directly.
+
+[Exceptions](exceptions.blood) support `throw` expressions, nested `try`, multiple catches, `catch (A|B)` without a variable, and `finally` across returns and loop exits. Kin distinguishes `Exception` from `Error`, catches both via `Throwable`, and preserves the original location and formatted trace across rethrows.
+
+Uncaught exceptions run an overridden `__toString()` before PHP reads the final location. With an empty filename and line −1, `ErrorException` shows `:-1` above the trace and `Unknown on line 4294967295` below it. The last line uses an unsigned 32-bit number. Lazy message objects and custom property hooks on exception fields remain incomplete.
+
+[Backtraces](backtrace.blood) expose frames through `debug_backtrace`, `debug_print_backtrace` and `Throwable::getTrace()`. A trace copies scalar argument values at capture time, even for references, but retains object identity. Direct debug calls accept positional options and a depth limit. `#[SensitiveParameter]` wraps trace arguments, including variadics, in `SensitiveParameterValue`. Debug output hides the payload, but `getValue()` and `get_mangled_object_vars()` can retrieve it. Some built-in errors still store only formatted text, so `getTrace()` on those errors is unsupported. Exact exception dumps remain incomplete.
+
+Masking belongs to one call frame. If a function passes a sensitive array to `array_chunk($data, 0)`, the `ValueError` trace contains the original array in the `array_chunk` frame and a wrapper in the caller. Even the presence of a frame can depend on syntax: `count(9)` throws without a `count` frame, while `count(value: 9)` includes one.
+
+[Assertions](assertions.blood) run with the pinned CLI's enabled assertions. A direct `assert(false)` generates a description. Calling `$check = assert(...); $check(false);` leaves the message empty. Kin follows operator precedence and folds literal concatenation even in skipped branches: `assert(false && (1 . 2))` reports `assert(false && '12')`. It formats tokens, so interpolated strings and complex declarations can differ from PHP's syntax tree printer. Passing a throwable as the description preserves its identity and original trace.
+
+`intdiv` divides signed integers directly. On the pinned 64-bit CLI, `intdiv(PHP_INT_MAX, 3)` is 170 larger than `(int)(PHP_INT_MAX / 3)` because `/` rounds the quotient to a float before the cast.
+
+[Minimum and maximum](comparison.blood) preserve the winning value's type. PHP's direct `min(1, 1.0)` returns the second argument, a float. `min([1, 1.0])`, `min(...[1, 1.0])` and a first-class callable keep the integer. Arrays and variadic calls also compare operands in opposite orders, which matters for arrays with different keys. Kin supports positional array unpacking here, but not unpacked named arguments or iterators.
+
+[Scalar math](math.blood) covers `abs`, `ceil`, `floor`, finite and NaN checks, trigonometry, exponentials, logarithms, `sqrt`, `hypot`, `fmod` and `fpow`. Kin uses the host math library for the same floating-point rounding as the pinned CLI. `fpow(0, -2)` returns infinity without the deprecation that `pow(0, -2)` emits. The upstream `fpow` test also exercises [byte padding](byte_transform.blood): `str_pad` repeats the pattern independently on each side and puts the odd byte on the right. Kin caps padded output at 1 MiB.
+
+[Error handling](errors.blood) covers selected engine diagnostics, `trigger_error`, `error_reporting`, `@`, `error_get_last`, `error_clear_last`, and setting, getting and restoring error and exception handlers. Handlers can retain captured variables and object-method pairs. Shutdown callbacks take no arguments here. Some diagnostic ordering still differs from PHP.
+
+[Closures](closures.blood) support `use`, `use (&$x)`, arrow functions, `Closure::getCurrent()`, selected forms of `bind`, `bindTo` and `call`, and first-class callables such as `$object->method(...)` and `$class::$method(...)`. Try `$x = 1; $f = fn() => [$x, $GLOBALS['x']]; $x = 9; var_dump($f());`. The arrow captures `1` but reads `9` from the global table. `global $x, $y` binds local names to global cells. `$GLOBALS` reads and writes require literal keys. `unset($GLOBALS[$key])` also accepts computed strings.
+
+PHP checks a closure's `use` list for duplicate names, `$this` and auto-globals before checking for collisions with parameters. Even `isset($this)` prevents a bound closure from dropping its receiver with `bindTo(null)`. A reference to `$this` inside a nested closure alone does not.
+
+PHP 8.5 accepts `static function () { ... }` as a [property initializer](defaults.blood), class constant or parameter default. A property default shares the same closure across instances, including its static locals. Each omitted argument creates a fresh closure. A direct constant initializer rejects a `use` list, a non-static closure or even a static arrow function. Nested initializers and attributes remain partial.
+
+First-class callables such as `strlen(...)` and `self::method(...)` follow the same identity rules. Two properties declared with `strlen(...)` get different closures, even though each property shares its closure across instances. PHP accepts `const F = ('strlen')(...);` but rejects `const N = 'strlen'; const F = (N)(...);` before executing any statements. Kin checks the expression form before lookup and resolves private methods in the declaring class. Autoloading remains unsupported.
+
+`is_callable($v, true, $name)` accepts even an empty string as callable syntax. An ordinary object still needs an invocation method. PHP writes a name even on failure: a plain `stdClass` gives `stdClass::__invoke`, and a malformed array gives `Array`. Kin checks actual callability against its supported callback targets when syntax-only mode is off.
+
+PHP rejects `$x?->foo->bar(...)` before running the program. The nullsafe operator is on the receiver of the callable. In `$x?->foo($x->bar(...))`, the callable is an argument instead. When `$x` is null, PHP skips the entire argument and returns null.
+
+With `declare(strict_types=1); $f=fn(int $x)=>$x;`, `$f('2')` throws but `$f->__invoke('2')` returns the integer `2`. The explicit method adds an internal caller. Its backtrace shows the original string while the closure frame shows the converted integer. Kin masks sensitive parameters in both frames.
+
+An anonymous function can declare `self` and `parent` outside a class. Kin resolves these types against the closure's bound scope when checking arguments and results. For example, `$f = function(): self { return $this; };` can run as `$f->call(new A)` and then `$f->call(new B)` for unrelated user classes.
+
+Static locals accept runtime expressions. A failed initializer can retry, and recursive calls keep the first completed value. Trait aliases have independent cells. Closure cloning and debug views of complex initializers remain partial. Static locals are distinct from [static class properties](static_properties.blood).
+
+[Increment and decrement](strings.blood) distinguish numeric strings from byte strings, preserve postfix values and report PHP 8.5 warnings and deprecations. `str_increment` and `str_decrement` accept ASCII letters and digits. Overloaded properties and writes during error handlers remain incomplete.
+
+Keyword `and`, `xor` and `or` bind below assignment and `print`. Only `xor` always evaluates both operands. `bin2hex` encodes arbitrary bytes.
+
+Each [array](arrays.blood) has an internal pointer independent of `foreach`. `key`, `current` and `pos` read it. `reset`, `end`, `prev` and `next` move it. `array_shift` and `array_pop` remove a value and reset the pointer. `array_first`, `array_last`, `array_key_first` and `array_key_last` read endpoints without moving it. Deprecated object arguments, complex by-reference expressions and some mutations during iteration remain unsupported.
+
+[Array insertion](insertion.blood) distinguishes appending from rebuilding. `array_push` keeps earlier appends if a later one hits an occupied key. `array_unshift` renumbers integer keys and rewinds even with no values to insert. `array_splice` keeps string keys on both sides of the cut but discards replacement keys. Direct calls can unpack positional arrays after the destination. Traversable and named unpacking remain unsupported here.
+
+`array_multisort` uses each column to break ties in the columns before it. It keeps string keys and renumbers integer keys from zero. Afterward, an append uses the total row count, even if only one key is an integer. Column values can come from unpacked arrays or explicit references in `call_user_func_array`.
+
+`array_walk` and `array_walk_recursive` visit live slots. A callback can change an element through its first reference parameter. The recursive walk descends into arrays, passes nested objects as leaves and detects cycles on the active path. Walking an ordinary object directly exposes its stored properties, including private and protected names with NUL prefixes. PHP 8.5.7 even lets the callback increment an initialized readonly integer through that reference. Property types still apply, but getters and setters do not run.
+
+The first argument also depends on how the caller produced it. `array_walk([1, 2], $callback)` throws, while `array_walk(range(1, 2), $callback)` emits a notice and visits both values. A function returning by reference lets the callback change the original array without a notice.
+
+[Sorting](sorting.blood) covers `sort`, `rsort`, `asort`, `arsort`, `ksort`, `krsort`, `natsort` and `natcasesort`. Ties keep insertion order in either direction. PHP can report `5 < "11"`, `"11" < "2a"` and `"2a" < 5` at the same time, so which pairs the algorithm compares matters. Large mixed inputs can still diverge. String keys for comparison are computed once per item, so repeated conversion warnings and user-defined conversions during sorting are incomplete. Locale comparisons assume the C locale.
+
+`array_is_list` checks the order of live keys. `array_key_exists` and `key_exists` distinguish absent entries from stored nulls. `array_search` and `in_array` use the runtime's strict and loose comparisons. The four lookup functions accept named arguments in direct calls. Unpacking, named callback arguments and objects that run user code during comparison remain incomplete.
+
+`array_sum` and `array_product` use the arithmetic operators' numeric conversions and overflow behavior. They accept numeric prefixes with a warning. Extension objects with custom numeric conversions are outside the prototype.
+
+[`array_column`](columns.blood) reads arrays, visible properties, getters and overloaded fields. It skips missing columns, keeps null values and appends rows with missing index keys. Direct named calls work. Unpacking and conversion of `array_column` itself to a callable remain unsupported.
+
+[`array_slice`, `array_chunk` and `array_reverse`](windows.blood) count live entries and support `preserve_keys`. `array_keys` accepts loose and strict filters. These functions and `array_values` work in direct calls, first-class callables and `array_map`. Reading the entire `$GLOBALS` table is still unsupported.
+
+[Array operations](array_sets.blood) support `array_merge`, `array_replace`, `array_diff` and `array_intersect`, including the `_key` and `_assoc` variants. Value comparisons use string spellings, so `false` matches null but not zero. Custom comparators and conversion through `__toString` inside these operations remain unsupported.
+
+`array_merge_recursive` appends numeric keys and collects colliding string values. `array_replace_recursive` descends only when both values are arrays. With `$x = [1]; $a = ['k' => &$x];`, PHP 8.5.7 throws `Recursion detected` for `array_replace_recursive($a, $a)` even though the input has no cycle. Adding `$y =& $x` makes the same call succeed. Kin reproduces that alternating behavior for shared references. It limits recursive work to 65,536 visited or copied entries and 128 active table IDs.
+
+[Duplicate removal](sorting.blood) keeps the first key for each distinct value. With `[5 => 'A', 6 => 'a', 20 => 'a']`, `array_unique` and `array_unique` with `SORT_REGULAR` both keep keys 5 and 6. Append another item and the new keys differ: 7 for the default string comparison, 21 for regular comparison. The former builds a new array while the latter removes duplicates from a copy. Object string conversion is supported on the default path only.
+
+[Building keys from values](rekey.blood) follows two rules. `array_flip` and `array_count_values` warn and skip anything except integers and strings. `array_combine` and `array_fill_keys` stringify non-integers, including objects with `__toString`. `false` becomes the empty string here, although `$a[false]` writes key zero. Nested conversions inside `array_map` remain unsupported.
+
+[Padding and filling](padding.blood) add at most 65,536 elements per call. `array_pad` renumbers integer keys only when it adds elements. `array_change_key_case` keeps the first position and the last value when two keys collide. Appending past an occupied `PHP_INT_MAX` key throws an `Error`.
+
+[Reference assignments](typed_refs.blood) can produce values inside expressions. In `$a[] =& f()`, a function returning by value runs even if the append fails. Only a successful destination lookup produces the notice about assigning by reference. PHP then writes through an existing alias instead of detaching it.
+
+`substr` uses the same bounds as `array_slice` but counts bytes, even inside a UTF-8 character. `isset($a, $b[$i++],)` skips the increment if `$a` is missing or null. PHP accepts that trailing comma in `isset` and `unset` but rejects it in `empty` before running the script.
+
+[Byte searches](byte_search.blood) cover `strpos`, `stripos`, `strrpos`, `strripos`, `strstr`, `stristr`, `strchr`, `strrchr`, `substr_count` and the three `str_*` containment, prefix and suffix checks. On our x86-64 PHP build, `strripos("\xffA", "\xff")` returns false while `strripos("\xffA", "\xffa")` returns 0. [PHP's one-byte shortcut](https://github.com/php/php-src/blob/php-8.5.7/ext/standard/string.c#L2056-L2083) stores the folded needle in a signed `char`. We check the one- and two-byte paths with all 256 initial bytes.
+
+[String comparisons](byte_comparison.blood) cover `strcmp`, `strncmp`, `strnatcmp` and their case-insensitive counterparts. Natural order treats `02` and `2` as equal but puts `v02` before `v2`. The [base conversions](bitwise.blood) `decbin`, `decoct` and `dechex` render negative integers as unsigned 64-bit patterns.
+
+[Splitting and joining](string_parts.blood) operate on bytes. `explode` retains empty fields and accepts negative limits. Kin caps results at 100,000 fields or 1 MiB of joined text. `implode` and `join` convert each element in order, including objects with `__toString` even under strict types. Weak string parameters, including separators, can also invoke `__toString`. Conversion of objects inside an `array_map` builtin callback and named arguments through a variable callable remain outside this slice.
+
+[Byte transforms](byte_transform.blood) cover `str_split`, `chunk_split`, `str_repeat`, `strrev`, `trim`, `ltrim`, `rtrim` and `chop`. An empty input gives `str_split` zero fields but `chunk_split` one separator. The tests check all 256 byte values against trim masks, `str_rot13`, `ucfirst`, `lcfirst` and `ucwords`. PHP checks the previous **output** byte for word boundaries. `ucwords('aaaa', 'a')` returns `AaAa`, while `ucwords('aaaa', 'A')` returns `AAAA`.
+
+[Slash functions](slashes.blood) include `addslashes`, `stripslashes`, `addcslashes`, `stripcslashes` and `quotemeta`. `stripcslashes(addcslashes('n', 'n'))` produces a newline. PHP escapes the letter as `\n`, then reads it as a control character. A trailing backslash survives `stripcslashes` but disappears in `stripslashes`. Kin caps escaped output at 1 MiB.
+
+[`array_map`](map.blood) accepts user callbacks, selected built-ins and null. A single input keeps its keys. Multiple arrays pair by position and pad shorter inputs with null. The prototype limits the number of input columns times the longest column's slot count to one million for mapped rows. [Array scans](scan.blood) support `array_filter` with either key mode, `array_reduce` with an optional initial value, and early exits for `array_find`, `array_find_key`, `array_any` and `array_all`. Direct calls accept named inputs. Invalid method diagnostics and internal callbacks remain incomplete.
+
+[Quoted strings](quoted.blood) support multiline literals, single- and double-quote escapes, octal and hexadecimal bytes, Unicode code point escapes and `.=`. Double quotes interpolate `$a[key]`, `$o->x` and braced paths like `{$a['nested']['key']}`. The legacy `${name}` syntax emits a deprecation before execution. Arbitrary expressions remain unsupported.
+
+[Heredoc and nowdoc](heredoc.blood) use the closing marker to strip indentation. Heredocs interpolate variables and decode escapes. Nowdocs preserve both literally. The tests cover LF and CRLF, ASCII labels, indentation errors and unterminated strings. Nested documents and complex interpolation remain unsupported.
+
+[Numeric literals](numbers.blood) support binary, octal (both `077` and `0o77`), decimal and hexadecimal integers, decimal fractions and exponents, and underscores between digits. The scanner treats `09` as invalid octal but `09e0` as decimal. Diagnostics for malformed prefixes and separators depend on context and remain partial.
+
+When a function takes a reference, passing a [method that returns a reference](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/bug39944.phpt) lets it edit the original property. A value-returning user function supplies a detached copy with a notice. Calling through `call_user_func` instead passes values and warns, even for variables that already have aliases. After a positional user callback, Kin accepts named and unpacked arguments. Even `call_user_func('change', ...['b' => &$v])` leaves `$v` alone.
+
+`forward_static_call` keeps the caller's late-bound class when forwarding to an ancestor. The positional form requires class scope, while `forward_static_call_array` works at top level too. Both array forwarders renumber integer keys before `__call` and preserve explicit references. Kin does not yet accept unpacked or named arguments to the non-array form.
+
+PHP evaluates `side()` in `strlen(text: side())` before rejecting the unknown name. Kin checks names after evaluating each argument for selected direct builtins. `class_exists`, `interface_exists`, `trait_exists` and `enum_exists` accept named arguments and validate `autoload`, but only inspect loaded definitions. Kin does not run autoloaders.
+
+[`call_user_func_array`](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/named_params/call_user_func_array.phpt) treats integer keys as positional arguments in insertion order and string keys as names. A reference parameter can write back through an explicit alias in the array. Without one, PHP warns and passes a copy. The similar-looking `f(...$args)` can create an alias itself. Kin covers user functions, methods, closures, magic dispatch and selected internal functions.
+
+Dynamic calls support user functions and selected forms of `call_user_func`, `strlen`, `count`, `strtolower` and `strtoupper`. A null receiver in a `?->` chain skips argument evaluation. Direct [closure dumps](closure_debug.blood) show parameters, captures, receivers and static locals. `is_callable` accepts `callable_name: $name` for closures and strings. Reflection, nested debug views, most internal callbacks, binding restrictions and invalid argument diagnostics remain incomplete.
+
+[Branch expressions](branches.blood) include strict `match`, grouped arms, `UnhandledMatchError`, ternaries, `??` and `??=`. In `A::$$s ??= ($s='b')`, PHP can check `$a` and write `$b` when `$s` starts as `'a'`. Braces alone keep the variable live. A function call inside the braces runs once and saves its result. Nested `ArrayAccess` writes fetch intermediate receivers again after the right side runs. Kin limits nested offset assignments with `??=` to 64 levels.
+
+On stdin, `__FILE__` is `Standard input code`, but `__DIR__` is the physical working directory. Kin reads the path bytes with `getcwd` at compilation and rejects `__DIR__` if the directory cannot be resolved in 4,096 bytes. Magic constant names ignore ASCII case.
+
+The CLI skips a leading `#!` line but counts its bytes in `__COMPILER_HALT_OFFSET__`. A top-level `__halt_compiler();` ends the UTF-8 source. The ignored trailer can contain arbitrary bytes within the same 1 MiB input limit. In global scope PHP's optimized `defined('__COMPILER_HALT_OFFSET__')` returns false even when `defined($name)` with that same string returns true. Kin distinguishes direct literals from variables, but does not fold all constant expressions into literals.
+
+[`define`, `defined` and `constant`](constants.blood) accept named arguments, first-class calls and weak `Stringable` conversions. The third argument to `define` still accepts a boolean, but passing true warns and leaves names case-sensitive. Even with `strict_types=1`, a direct `defined(1)` in global scope looks for the string `"1"`. Passing the same integer in a variable throws `TypeError`.
+
+[Destructuring](destructure.blood) evaluates the source before computed keys and destinations, reads each nested parent once and calls `ArrayAccess::offsetGet` with the original key. If `replace` expects a reference, `replace(list($x) = $a)` fails after assigning `$x`. Adding `&` in `list(&$x)` lets `replace` overwrite the entire source array.
+
+[`pack` and `unpack`](packing.blood) handle integer and floating-point byte order, padded strings, hex digits and cursor movement on the pinned little-endian platform. `unpack('C/C', 'AB')` returns only `[1 => 66]`: each slash starts numbering again. `C2` keeps both bytes. Kin limits output to 1 MiB of string data and 4,096 unpacked fields. String conversion hooks for packed values remain unsupported.
+
+[`hex2bin`](byte_transform.blood) evaluates computed arguments at runtime. Odd length takes precedence over invalid characters: `hex2bin('z')` warns about length, while `hex2bin('zz')` warns about the digits. Both return false.
+
+`get_html_translation_table()` returns five entries by default. For HTML 4.01 with both quotes enabled, a nonzero table selector returns 253 entries in UTF-8 and 101 in ISO-8859-1. Kin uses the encoder's character names in Unicode order.
+
+With `ENT_QUOTES | ENT_XHTML`, [`htmlspecialchars`](html.blood) writes `&apos;` for an apostrophe but `htmlentities` writes `&#039;`. Kin covers HTML 4.01, XML and XHTML references, UTF-8 and ISO-8859-1, including single-pass decoding and malformed UTF-8 substitution. The full HTML5 entity table, `ENT_DISALLOWED` encoding and other character sets remain unsupported.
+
+[`file_get_contents`](data_urls.blood) reads only inline `data:` URLs. It decodes percent escapes or Base64 before applying offsets and lengths. An unescaped `+` becomes a space in plain data. Kin rejects filesystem paths, network URLs and other stream wrappers without opening them.
+
+Kin models `STDIN`, `STDOUT` and `STDERR` as resource values, without opening or closing host streams. An explicit cast to string produces `Resource id #2` for `STDOUT`, but passing it to `strlen` throws. `serialize` writes integer zero and `var_export` writes `NULL`.
+
+PHP rejects writes through `?->` before execution, even inside `if (false)`. Passing the result to a reference parameter instead raises a catchable `Error` at the call. And [iterating by reference](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/nullsafe_operator/023.phpt) is legal: `foreach ($o?->items as &$v)` works on a copy of the array, but entries already shared by reference still point to their original cells.
+
+[`range`](ranges.blood) accepts integer, floating-point and byte endpoints, optional steps and named arguments. The prototype stops at 4,096 elements. `str_repeat` limits its output to 1 MiB. Direct `pow` calls use the exponentiation operator and `gettype` reports PHP's legacy type names.
+
+[Conversions](conversions.blood) include `get_debug_type`, `boolval`, `strval`, `floatval`, `doubleval`, `intval` with an optional base, and `settype` through references. `fdiv(0, 0)` produces `NAN`. When a [warning handler replaces that number with null](https://github.com/php/php-src/blob/php-8.5.7/Zend/tests/type_coercion/settype/settype_array_nan_with_error_handler.phpt), `settype($v, 'array')` wraps the replacement as `[null]`. A string conversion instead finishes with the original number and produces `"NAN"`.
+
+[`printf`, `sprintf`, `vprintf` and `vsprintf`](format.blood) handle strings, bytes, integers and [floating-point fields](decimal_fields.blood), including numbered widths and precisions. Kin rounds the exact binary value to at most 53 decimal places. `sprintf('%.2x', 31)` produces an empty string, while `sprintf('%.2d', 31)` produces `31`. Zero padding with a plus sign turns positive infinity into `+NF` for `%+08f`. Output is capped at 1 MiB.
+
+`%s` invokes `__toString` for each occurrence. If that method increments `$x` from 1 to 2 and returns `T`, `sprintf('%s:%d', $obj, $x)` gives `T:2`. Putting the same format in a variable gives `T:1`. Kin models the direct shortcut for simple literal `%s`, `%d` and `%%` formats with exactly the expected arguments.
+
+[`str_replace` and `str_ireplace`](replacement.blood) preserve subject keys and count replacements across successive passes. Replacing `a` with `b` and then `b` with `c` in `aba` gives `ccc` and a count of five. The prototype caps intermediate strings and total output at 1 MiB. Dynamic named calls remain incomplete.
+
+[`print_r`](dump.blood) returns `true` after printing or a byte string when asked to capture the display. Output from a top-level `__debugInfo` method stays outside that string. Even discarding the string can change later comparisons: PHP builds a property table when it inspects an object, changing how it orders uninitialized fields.
+
+[`var_export`](export.blood) prints or returns PHP source for scalars, arrays, objects and enum cases. It runs getters on the outer object and warns on recursive references. Nested getters remain unsupported. The export limit is 1 MiB and 256 levels. An export can contain two identical keys when a parent and child each declare a private property with the same name.
+
+[`json_encode`](json.blood) covers scalars, arrays, public properties, enum cases, UTF-8 handling, numeric strings and pretty printing. `JSON_THROW_ON_ERROR` leaves `json_last_error()` unchanged even on success. `JSON_PARTIAL_OUTPUT_ON_ERROR` takes priority and updates the error instead. A `JsonSerializable` callback can return `$this` to select public fields, but `[$this]` causes recursion. Direct calls run nested property getters. JSON, `get_object_vars` and `var_export` show an uninitialized backed setter as `null`, while an array cast skips it. Custom serialization and getters through `array_map` remain unsupported.
+
+[`json_decode` and `json_validate`](json_reader.blood) share a parser bounded to 1 MiB and 256 nested containers. Validation skips object construction. A key beginning with `\u0000` passes validation and works in an associative array, but decoding it as a `stdClass` property fails. Kin checks 66 [JSON extension programs](https://github.com/php/php-src/tree/php-8.5.7/ext/json/tests).
+
+[`serialize`](serialize.blood) encodes scalars, binary strings, arrays, ordinary stored properties and enum cases. Repeated objects use `r` and take a position in the stream. References use `R` and do not advance that counter. A direct call runs nested `__serialize()` hooks once per object, including when a hook returns the object itself inside its data. Without that hook, `__sleep()` can select properties. An inherited `__sleep()` resolves private names against the runtime class. Hooks through `array_map` and SPL storage are outside this slice.
+
+[`unserialize`](unserialize.blood) reads scalars, binary strings, arrays, ordinary objects, enum cases and both reference forms. A reference to an overwritten key sees its replacement. Even a child of the discarded value can still be referenced later in the stream. PHP resolves enum cases even with `allowed_classes` set to `false`. The decoder checks byte offsets and `max_depth`. Both directions are bounded to 1 MiB and 256 levels. Use trusted examples only.
+
+Object restoration skips the constructor. `__unserialize()` receives an array instead of automatic property writes and takes precedence over `__wakeup()`. Nested hooks run inside out. PHP queues a hook after the last declared value, even if the closing brace is missing and `unserialize()` returns `false`. Hooks through `array_map`, legacy `Serializable` payloads and SPL storage are outside this slice.
+
+For ordinary objects, a stream can replace a readonly field twice, but property types still constrain later writes through references. Unknown or filtered classes become `__PHP_Incomplete_Class` objects. A cast reveals the original class name and stored fields, even though direct property access warns. Serializing the placeholder puts the original name back in the header.
+
+Syntax outside this grammar can produce an experimental error (exit 2). Unsupported runtime combinations can still trap or return incorrect results. There is no extension loading, automatic cycle collection, resource support or complete number formatting. Dead slot indices remain allocated until the request ends. Do not run applications or untrusted scripts with this prototype.
+
+## License
+
+[MIT](LICENSE) covers the original code and documentation in this repository. This is an independent project, unaffiliated with the PHP Group or Anomaly. We do not redistribute the PHP source, upstream tests, Rust implementation or compiler binaries. The separate [PHP](https://github.com/php/php-src/blob/php-8.5.7/LICENSE) and [Blood](https://github.com/anomalyco/blood/blob/v0.0.19/LICENSE) downloads retain their own licenses.

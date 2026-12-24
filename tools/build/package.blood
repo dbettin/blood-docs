@@ -1,0 +1,12 @@
+/// `pkgsbuild`: builds the package site into an output folder.
+/// `blood run -- [SITE_ROOT [OUT_DIR]]`; the output defaults to SITE_ROOT/dist. Set `DOCS_URL`
+/// to link std items to a docs site.
+Package {
+    name: "pkgsbuild"
+    src: "."
+    entry: "pkgsbuild.main"
+    deps: [
+        Dep { name: "pkglib", source: .Path { path: "../lib" } }
+        Dep { name: "md", source: .Blood }
+    ]
+}

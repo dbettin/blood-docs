@@ -1,0 +1,247 @@
+# Project Cockpit
+
+**All your coding projects in one window.**
+
+If you have dozens of project folders, it is easy to forget what each one is,
+which one you were working on, and whether you ever saved your latest changes.
+Project Cockpit looks through one folder on your Mac and shows you all of them,
+so you can see where you stand and get back to work in one click.
+
+Everything stays on your Mac. There is no account, no sign-up and no tracking.
+The app only goes online when you ask it to, for example to send your work to
+GitHub.
+
+## What you can do with it
+
+- **See every project** and what it is built with.
+- **Pick up where you left off.** The app shows the project you worked on last
+  and reopens it with one button.
+- **Find unsaved work** before you lose it.
+- **See how much you have been coding** on a simple chart.
+- **Open a project** in your code editor, in Terminal or in Finder.
+- **Start a project** without remembering the command for it.
+- **Keep notes** on a project and pin the ones you care about.
+
+## Install
+
+You need a Mac with an Apple chip (M1 or newer) running macOS 15 or later. To
+check, open the Apple menu and choose **About This Mac**.
+
+1. Download the file ending in `.dmg` from the
+   [latest release](https://github.com/KDB2007/project-cockpit/releases/latest).
+2. Open the downloaded file.
+3. Drag **Project Cockpit** onto the **Applications** folder.
+
+### Opening it the first time
+
+macOS will warn you that it cannot check the app. This happens because the app
+is not registered with Apple, which costs money every year. You only need to do
+this once:
+
+1. Open **Project Cockpit**. When the warning appears, press **Done**. Do not
+   press **Move to Bin**.
+2. Open **System Settings** and choose **Privacy & Security**.
+3. Scroll down until you see a message about Project Cockpit, and press
+   **Open Anyway**.
+4. Type your Mac password to confirm.
+
+<details>
+<summary>There is no "Open Anyway" button</summary>
+
+Open the **Terminal** app, paste this line, press Return, then open Project
+Cockpit again:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Project Cockpit.app"
+```
+
+</details>
+
+### Questions your Mac may ask
+
+| The question | Why it asks | What to answer |
+|---|---|---|
+| Can Project Cockpit access a folder? | To find your projects | Allow |
+| Can Project Cockpit control Terminal? | To start your projects for you | Allow |
+| Install the command line developer tools? | These include Git, which tracks your changes | Install |
+
+## Getting started
+
+When you first open the app, press **Choose folder** and pick the folder where
+you keep your code. The app looks up to three folders deep inside it.
+
+You can choose a different folder later under **Settings**.
+
+## The home screen
+
+**The four numbers at the top**
+
+| Number | What it means |
+|---|---|
+| Projects | How many projects were found |
+| Active in 30 days | How many you worked on in the last month |
+| With run commands | How many the app knows how to start |
+| Unsaved work | How many have changes that are not saved or not uploaded. Click it to see them. |
+
+**Pick up where you left off** shows your most recent project, with the last
+thing you saved and your note. **Resume** opens it in your editor and starts it.
+The line under the button tells you exactly what it will do.
+
+**Your projects** lists four of them, with pinned ones first. Click one to see
+more, or **View all** for the full list.
+
+**Your commits** is a chart of your progress. A *commit* is one saved step in
+your work. Each bar is a slice of time, and the newest is white. Use **1D** to
+**1Y** to look back a day, a week, a month, three months or a year.
+
+> Orange always means one thing: there is work here that could be lost.
+
+## Looking inside a project
+
+Click any project to open a panel with three tabs.
+
+### Overview
+
+Where the project lives, what it is built with and when you last worked on it.
+From here you can open it, pin it, write a note, copy its location or visit its
+page on GitHub.
+
+### Git
+
+*Git* is the tool that keeps the history of your code. This tab appears for
+projects that use it.
+
+You can see which files you have changed, your last five saved steps, and any
+that exist online but not on your Mac.
+
+| Button | What it does |
+|---|---|
+| Fetch | Checks online for anything new. Your files do not change. |
+| Pull | Brings the new work onto your Mac. |
+| Push | Uploads your work. You press twice, so it cannot happen by accident. |
+| Refresh | Reads the project again after one of the above finishes. |
+
+These open a Terminal window so you can see what happens.
+
+Sometimes your Mac and GitHub each have changes the other does not. The app
+then hides **Pull** and **Push** and tells you, because someone needs to decide
+how to combine them.
+
+### Run
+
+The commands found in the project, such as starting, building or testing it.
+Press **Run** and it happens in a Terminal window.
+
+> Running a project runs its code. Only run projects you trust.
+
+## Keyboard shortcuts
+
+| Keys | What happens |
+|---|---|
+| ⌘K | Search |
+| ↑ ↓ | Move between projects |
+| Return | Open the selected project in Terminal |
+| Esc | Close the panel |
+
+## Settings
+
+- **Scan root:** the folder the app looks in.
+- **Editor:** which app opens your code, such as VS Code or Cursor.
+- **Your commits:** the chart counts your own work, using the email Git knows
+  you by. If you use other email addresses, add them here and press **Rescan**.
+
+## Common questions
+
+**A project is missing.** It may be more than three folders deep, or the app may
+not recognise what kind of project it is. Press **Rescan** after adding new
+ones.
+
+**The numbers look old.** When the app opens, it shows what it found last time
+and updates it a few seconds later. Press **Rescan** to read everything again. To check what is new online, use
+**Fetch** inside that project.
+
+**The chart is empty.** Git may not know your email yet. Add it under
+**Settings**, then press **Rescan**.
+
+**Does it change my projects?** No. It only reads them. Things change only when
+you press **Run**, **Resume**, **Pull** or **Push**, or open a project in another
+app.
+
+**Where are my notes kept?** In one file on your Mac:
+`~/Library/Application Support/ProjectCockpit/cockpit.json`. Keep a copy of it
+if your notes matter to you. If the file is ever damaged, the app saves a copy
+of it ending in `.bad` before starting a new one.
+
+**Is there a Windows version?** Not yet. It is planned.
+
+## Why Blood?
+
+Project Cockpit is written in Blood, a new programming language. It gave me:
+
+- **Clear limits:** each function declares whether it can touch files or run
+  other programs, and the compiler enforces it.
+- **Safe testing:** tests can use a pretend file system, so your real files are
+  not touched.
+- **Early warnings:** mistakes such as forgetting to close something stop the
+  build.
+- **A small app:** one native program with no web browser packed inside.
+
+The trade-off is that Blood is young, so some things took extra work.
+
+### By the numbers
+
+| | |
+|---|---|
+| Download size (`.dmg`) | 1.9 MB |
+| Installed app | 2.9 MB |
+| Outside packages | 3, all Blood's own interface packages |
+| App code | about 3,600 lines of Blood |
+| Automated tests | 70 |
+| Folder scan, 79 projects | under 0.2 seconds |
+| Git refresh, 40 repositories | a few seconds, in the background |
+
+Timings are from one Apple silicon Mac and will vary with your projects.
+
+---
+
+## For developers
+
+The app is written in Blood 0.0.19 with its `ui` packages.
+
+```sh
+~/.blood/bin/blood build cockpit.main -o ./cockpit   # build
+./cockpit                                            # run
+~/.blood/bin/blood check                             # check types
+~/.blood/bin/blood test                              # run tests
+sh packaging/package.sh                              # make the .app and .dmg in dist/
+```
+
+### How scanning works
+
+- A folder counts as a project when it has `.git`, `package.json`, `Cargo.toml`,
+  `go.mod`, `package.blood`, `pyproject.toml`, `requirements.txt`, `setup.py`,
+  `Package.swift`, `*.xcodeproj`, `deno.json` or `bun.lockb`.
+- These folders are never searched: `node_modules`, `.git`, `target`, `build`,
+  `dist`, `.next`, `.venv`, `venv`, `Pods`, `DerivedData`.
+- It stops at 500 projects, and counts folders it cannot read as skipped.
+- "Last worked on" is your latest commit or unsaved edit, or else the newest
+  file.
+
+### Files
+
+| File | What it holds |
+|---|---|
+| `main.blood` | starts the app and runs the window |
+| `app.blood` | the app's state and what each action does |
+| `draw.blood`, `art.blood` | how the screens look |
+| `scan.blood` | finds projects and their commands |
+| `store.blood` | saves and loads your data |
+| `git.blood`, `repo.blood`, `commits.blood` | everything read from Git |
+| `activity.blood` | when you last worked on each project |
+| `worker.blood`, `cache.blood` | reading Git in the background and remembering it |
+| `actions.blood`, `launch.blood` | Finder, Terminal, editors and running commands |
+| `fonts.blood`, `insights.blood`, `screen.blood`, `model.blood` | smaller helpers |
+| `*_tests.blood` | tests |
+
+The app uses the Geist fonts in `fonts/`, under the SIL Open Font License (see
+`fonts/OFL.txt`).

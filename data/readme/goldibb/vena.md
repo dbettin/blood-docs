@@ -1,0 +1,128 @@
+<div align="center">
+
+<h1><img src="assets/vena.svg" width="300" alt="Vena"></h1>
+
+**Follow the flow of code.**
+
+[Quick start](#quick-start) · [Worktrees](#one-index-per-worktree) · [MCP](#connect-an-agent) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+
+</div>
+
+Vena is a local code intelligence tool for developers and AI agents, written in [Blood](https://blood-lang.org/). It parses Go, TypeScript and TSX with Tree-sitter and returns file paths, line numbers and enclosing functions. Once built, it runs offline without an LLM, API key or background service.
+
+> [!NOTE]
+> **Experimental · macOS on Apple Silicon.** Choose a checkout or supply individual files. Results are syntax-based candidates. An empty result doesn't prove a function is unused.
+
+Scoped indexes now persist an internal syntax graph. Search and symbol lookup are [planned](docs/SEARCH_SYMBOL_PLAN.md). The [Blood parser experiment](experiments/blood-parser/README.md) runs separately.
+
+## Quick start
+
+From the checkout root, with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19), Git and Clang installed, fetch the [pinned dependencies](native/README.md) and build the CLI.
+
+```sh
+export BLOOD_DB="$PWD/.blood/store"
+sh native/prepare.sh
+blood pkg fetch
+blood build -o vena
+```
+
+Try the included React example. Where is `createProject` called?
+
+```sh
+./vena callers createProject fixtures/web/*.ts fixtures/web/*.tsx
+```
+
+```text
+fixtures/web/ProjectForm.tsx:4 ProjectForm
+fixtures/web/api.ts:5 createDemo
+```
+
+The first match is easy to miss in a text search. [ProjectForm](fixtures/web/ProjectForm.tsx#L4) imports `createProject` as `save` and calls it inside a click handler. [createDemo](fixtures/web/api.ts#L5) calls it by its original name.
+
+<details>
+<summary>Try Go and JSX component references</summary>
+
+```sh
+./vena callers CreateProject fixtures/go/*.go
+# fixtures/go/handler.go:6 HandleCreate
+# fixtures/go/handler.go:9 Retry
+
+./vena callers ProjectForm fixtures/web/*.tsx
+# fixtures/web/App.tsx:4 App
+```
+
+The Go query covers a single package in one directory. The TSX query finds a JSX component reference. See the [Go](docs/GO_PROBE.md) and [TypeScript/TSX](docs/WEB_PROBE.md) guides for supported syntax and known gaps.
+
+</details>
+
+## One index per worktree
+
+For repeated queries, keep a local [bsqlite index](docs/INDEX_PROBE.md). Run these commands from the worktree root. Use the same private cache directory across worktrees. Vena selects a separate database for each root.
+
+```sh
+cache="$(mktemp -d)"
+./vena index --cache "$cache" fixtures/go/*.go fixtures/web/*.ts fixtures/web/*.tsx
+./vena callers CreateProject --cache "$cache"
+```
+
+To discover Go, TypeScript and TSX files from the current directory, run `./vena index --cache "$cache" --discover --explain`. Repeat it to refresh. Read the [discovery policy and limits](docs/DISCOVERY.md) before scanning a checkout.
+
+In explicit mode, refresh with the **complete file list**. Vena reuses unchanged parser results and removes omitted files. Readers can use the previous index while a writer prepares the next one. Each refresh currently copies the database. See [concurrent reads and recovery](docs/CONCURRENCY_PROBE.md).
+
+## Connect an agent
+
+Start the local stdio server from the same directory, using the cache from above.
+
+```sh
+./vena mcp --cache "$cache"
+```
+
+An MCP client can now call the read-only tool **`vena_callers`** with `{"target":"CreateProject"}`. Each successful response includes a snapshot token. Pass it back as `snapshot` on a later call to detect changes.
+
+| Response | What to do |
+| --- | --- |
+| `STALE_INDEX` | Check the worktree and repeat the indexing command. |
+| `STALE_CONTEXT` | The index changed. Query again without the old token and review the new results. |
+| `INDEX_BUSY` | Retry after the competing operation finishes. |
+
+MCP checks the contents of indexed files on every call. Cached CLI queries skip that check. For a discovery snapshot, MCP also checks for new eligible files. See the [MCP protocol and limits](docs/MCP.md).
+
+## Development
+
+Use [local diagnostics](docs/DIAGNOSTICS.md) to investigate results with a trailing `--explain`. Persistent traces are off by default.
+
+<details>
+<summary>Run the checks locally</summary>
+
+The integration tests also require Python 3 and the SQLite CLI. Run them after building Vena.
+
+```sh
+blood test
+blood test --engine native
+blood check
+blood lint
+sh tests/callers.sh
+sh tests/web.sh
+sh tests/paths.sh
+sh tests/prepare.sh
+sh tests/index.sh
+python3 tests/mcp.py ./vena
+python3 tests/trace.py
+python3 tests/reasons.py ./vena
+python3 tests/diagnostics.py ./vena
+python3 tests/regressions.py ./vena
+python3 tests/publish.py
+python3 tests/worktree.py ./vena
+python3 tests/concurrency.py ./vena
+python3 tests/discovery.py ./vena
+python3 tests/graph.py ./vena
+```
+
+</details>
+
+- **Design** · [Vision](docs/VISION.md) · [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) · [Proposed CLI](docs/CLI.md)
+- **Decisions** · [Parsers](docs/decisions/0001-core.md) · [Storage](docs/decisions/0002-storage.md) · [Evidence](docs/decisions/0003-evidence.md)
+- **Research** · [Dependencies and licenses](docs/RESEARCH.md) · [Related tools](docs/COMPETITORS.md) · [Risks](docs/TECHNICAL_RISKS.md) · [Feasibility plan](docs/PROOF_OF_CONCEPT.md)
+- **Contributing** · [Setup](CONTRIBUTING.md) · [Testing](docs/TESTING.md) · [Reviews](docs/REVIEW.md) · [Agent instructions](AGENTS.md)
+
+Vena is an independent project. A license for its source code has not been selected yet.

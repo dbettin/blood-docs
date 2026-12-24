@@ -1,0 +1,329 @@
+namespace pkgsbuild
+
+// Builds the package site into an output folder: a page and a Markdown twin per package, the
+// browse page, the scoring and publishing pages, search indexes, packages.json and llms.txt.
+
+/// One code block's check result. This site compiles no examples, so there are none.
+@derive(Copy)
+pub struct Verdict {
+    pub ok: bool
+    pub tests: u64
+}
+
+/// What rendering a page needs to know.
+pub struct Site {
+    /// Page names such as `pkg-http` and where they live here, `/p/http.html`.
+    pub links: Map<str, str>
+    /// The docs site that std links go to, without a trailing slash; "" leaves them as text.
+    pub docs: str
+    /// Keep raw HTML from the Markdown. Only for text this repository holds.
+    pub raw_html: bool
+    pub verified: Map<str, Verdict>
+    pub runnable: Set<str>
+}
+
+priv fn read_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?
+}
+
+priv fn write(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(std.path.parent(path) ?? ".")?
+    std.sys.write_text(path, text)?
+}
+
+/// Writes `text`, and a gzip copy beside it when it's large, which the server sends when it can.
+priv fn write_packed(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    write(path, text)?
+    if text.len() > 200000 { std.sys.Fs.write("$path.gz", std.compress.gzip.compress(std.bytes.of_str(text)))? }
+}
+
+/// Copies the folder `from` into `to`, recursively.
+priv fn copy_tree(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(to)?
+    for e in std.sys.Fs.list(from)? {
+        let src = std.path.join(from, e.name)
+        let dst = std.path.join(to, e.name)
+        if e.kind is .Dir { copy_tree(src, dst)? } else { let _ = std.sys.Fs.copy_file(src, dst)? }
+    }
+}
+
+/// The body of a Markdown file after its `---` front matter, and its title and description.
+pub fn front(src: str) -> (str, str, str) {
+    if !src.starts_with("---\n") { return ("", "", src.clone()) }
+    let close = src.find_from("\n---\n", 3) catch { NotFound => return ("", "", src.clone()) }
+    let title = ""
+    let description = ""
+    for line in src[4..close].lines() {
+        if line.starts_with("title:") { title = line[6..line.len()].trim() }
+        if line.starts_with("description:") { description = line[12..line.len()].trim() }
+    }
+    (title, description, src[close + 5..src.len()].clone())
+}
+
+/// A generated reference page without its first `blood pkg add` block, which the header shows.
+pub fn drop_install(body: str) -> str {
+    let b = body.trim()
+    if !b.starts_with("```sh\nblood pkg add") { return body.clone() }
+    let end = b.find_from("```\n", 6) catch { NotFound => return body.clone() }
+    b[end + 4..b.len()].trim()
+}
+
+priv fn listings(path: str) -> Vec<pkglib.Listing> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    if !(std.sys.Fs.exists(path)?) { return [] }
+    let all: pkglib.Listings = std.json.decode(read_text(path)?)?
+    all.packages
+}
+
+/// One package with its score, as packages.json lists it.
+@derive(std.Json)
+pub struct Published {
+    pub url: str
+    pub markdown: str
+    pub score: pkglib.Score
+    pub package: pkglib.Listing
+}
+
+@derive(std.Json)
+pub struct Catalog {
+    pub note: str
+    pub blood: str
+    pub made: str
+    pub packages: Vec<Published>
+}
+
+/// The `<main>` of a page with an article and an optional table of contents.
+priv fn main_html(article: str, toc: [TocEntry]) -> str {
+    let out = std.bytes.Bytes.with_capacity(article.len() + 4096)
+    out.push_str("<div class=\"pk-layout\"><main id=\"main\" class=\"content\"><article>\n")
+    out.push_str(article)
+    out.push_str("\n</article></main>")
+    let shown: Vec<TocEntry> = []
+    for t in toc { if t.depth == 2 { shown.push(t.clone()) } }
+    if shown.len() > 1 && shown.len() <= 60 {
+        out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
+        for t in shown { out.push_str("<li class=\"d2\"><a href=\"#${t.id}\">${strip_links(t.html)}</a></li>") }
+        out.push_str("</ul></nav>")
+    } else {
+        out.push_str("<nav class=\"toc\"></nav>")
+    }
+    out.push_str("</div>")
+    to_text(out)
+}
+
+/// A package's Markdown twin: what the page says, for agents.
+priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# ${l.name}\n\n")
+    if l.about != "" { out.push_str("> ${l.about}\n\n") }
+    out.push_str("_${UNOFFICIAL}_\n\n```sh\n${l.install}\n```\n\n")
+    if l.unaudited { out.push_str("**Careful:** this package is, or builds on, Blood's unaudited cryptography or TLS. Don't use it in production.\n\n") }
+    if l.early { out.push_str("**Early:** Blood's package list marks it early, the least tested and used.\n\n") }
+    if l.kind == "community" { out.push_str("Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n") }
+    out.push_str("- Source: https://github.com/${l.repo}${if l.path == "" { "" } else { "/tree/${l.rev}/${l.path}" }}\n")
+    out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else { "no tag, commit ${l.rev}" }}\n")
+    out.push_str("- License: ${if l.license != "" { l.license.clone() } else { "none detected" }}\n")
+    out.push_str("- Last change: ${if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "unknown" }}\n")
+    let caps = if l.caps_open { "not limited by its manifest" } else if l.caps.is_empty() { "nothing (caps: [])" } else { std.text.join(l.caps, ", ") }
+    out.push_str("- Can use: $caps\n")
+    out.push_str("- Depends on: ${if l.deps.is_empty() { "nothing" } else { std.text.join(l.deps, ", ") }}\n")
+    if l.native { out.push_str("- Links C code: add with --allow-ffi\n") }
+    if l.kind == "community" { out.push_str("- GitHub stars: ${l.stars}\n") }
+    out.push_str("\n## Score: ${s.total} of 100\n\n")
+    for p in s.parts { out.push_str("- ${p.label}: ${p.got}/${p.max}. ${p.detail}\n") }
+    out.push_str("\nHow scores work: /scoring.md\n\n---\n\n")
+    out.push_str(body.trim())
+    out.push_byte('\n')
+    to_text(out)
+}
+
+/// A search entry: title, section, URL and text.
+priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str, x: str) {
+    if !first { out.push_byte(',') }
+    out.push_str("{\"t\":")
+    push_json_str(mut out, t)
+    out.push_str(",\"s\":")
+    push_json_str(mut out, s)
+    out.push_str(",\"u\":")
+    push_json_str(mut out, u)
+    out.push_str(",\"x\":")
+    push_json_str(mut out, x)
+    out.push_byte('}')
+}
+
+/// Renders a prose page from content/NAME.md.
+priv fn prose_page(root: str, dist: str, name: str, site: Site, logo: str, extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
+    let r = render(site, name, body)
+    let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood packages</div></div><h1>${esc(title)}</h1><p class=\"lede\">${esc(description)}</p>\n${r.html}$extra"
+    write(std.path.join(dist, "$name.html"), shell(Shell { title: "$title · Blood packages", description: description.clone(), body: main_html(article, r.toc), md: "/$name.md", current: name.clone() }, logo))?
+    write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
+    1
+}
+
+priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let today = pkglib.day_number(std.time.format_rfc3339(std.sys.Clock.wall())) ?? 0
+    let own = listings(std.path.join(root, "data/blood.json"))?
+    let community = listings(std.path.join(root, "data/community.json"))?
+    let all: Vec<pkglib.Listing> = []
+    for l in own { all.push(l.clone()) }
+    for l in community { all.push(l.clone()) }
+
+    let links: Map<str, str> = Map.new()
+    // Where each dependency key leads on this site.
+    let pages: Map<str, str> = Map.new()
+    for l in all {
+        if l.page != "" { links.insert(l.page.clone(), href_of(l)) }
+        if l.kind == "blood" {
+            pages.insert("blood:${l.name}", href_of(l))
+            for m in l.members { pages.insert("blood:$m", href_of(l)) }
+        } else {
+            pages.insert("git:${l.id}", href_of(l))
+        }
+    }
+    let docs = std.sys.Env.var("DOCS_URL") ?? ""
+    let site = Site { links, docs, raw_html: true, verified: Map.new(), runnable: Set.new() }
+
+    let logo = read_text(std.path.join(root, "assets/blood.svg"))?
+    let cut = logo.find("<svg ") ?? logo.len()
+    if cut < logo.len() { logo = "${logo[0..cut]}<svg class=\"wordmark\" aria-label=\"Blood\" ${logo[cut + 5..logo.len()]}" }
+
+    if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
+    std.sys.Fs.make_dir_all(dist)?
+    copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
+
+    let cards_own = std.bytes.Bytes.new()
+    let cards_community = std.bytes.Bytes.new()
+    let search = std.bytes.Bytes.new()
+    search.push_byte('[')
+    let published: Vec<Published> = []
+    let llms_own: Vec<str> = []
+    let llms_community: Vec<str> = []
+    let categories: Vec<str> = []
+    let first = true
+    for l in all {
+        let s = pkglib.score(l, today)
+        let href = href_of(l)
+        let md = "/${pkglib.page_path(l)}.md"
+        let body = ""
+        let page_site = site.clone()
+        if l.kind == "blood" {
+            let (_, _, b) = front(read_text(std.path.join(root, "gen/pkg/${l.page}.md"))?)
+            body = drop_install(b)
+            if l.category != "" && !categories.contains(l.category) { categories.push(l.category.clone()) }
+        } else {
+            let readme = std.path.join(root, "data/readme/${l.id}.md")
+            body = if std.sys.Fs.exists(readme)? { read_text(readme)? } else { "This package has no README." }
+            // Nobody here reviewed this README, so its raw HTML is dropped.
+            page_site.raw_html = false
+        }
+        let r = render(page_site, pkglib.page_path(l), body)
+        let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
+        let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
+        let article = "${package_head(l, s, md, pages)}$readme_note${fix_relative(r.html, l)}\n${score_table(s)}"
+        let toc: Vec<TocEntry> = []
+        for t in r.toc { toc.push(t.clone()) }
+        toc.push(TocEntry { depth: 2, id: "score", html: "Score" })
+        write_packed(std.path.join(dist, "${pkglib.page_path(l)}.html"), shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), body: main_html(article, toc), md: md.clone() }, logo))?
+        write(std.path.join(dist, "${pkglib.page_path(l)}.md"), package_markdown(l, s, body))?
+        if l.kind == "blood" { cards_own.push_str(card(l, s)) } else { cards_community.push_str(card(l, s)) }
+        push_entry(mut search, first, l.name, if l.kind == "blood" { "Blood's own" } else { "Community · ${l.repo}" }, href, l.about)
+        first = false
+        let line = "- [${l.name}]($md): ${if l.about == "" { "No description." } else { l.about.clone() }} Score ${s.total}/100."
+        if l.kind == "blood" { llms_own.push(line) } else { llms_community.push(line) }
+        published.push(Published { url: href, markdown: md, score: s, package: l.clone() })
+    }
+    search.push_byte(']')
+    write(std.path.join(dist, "assets/search.json"), to_text(search))?
+
+    // API items of Blood's own packages, from the generated reference.
+    let items = std.bytes.Bytes.new()
+    items.push_byte('[')
+    let idx_path = std.path.join(root, "gen/pkg/index.json")
+    if std.sys.Fs.exists(idx_path)? {
+        let c = std.json.Cursor.new(read_text(idx_path)?).field("items")?
+        let n: u64 = 0
+        while c.next_elem()? is .Some(x) {
+            let url = x.index(1)?.as_str()?
+            let hash = url.find("#") ?? url.len()
+            let page = url[0..hash].clone().replace(".html", "")
+            let .Some(to) = site.links.lookup(page) else { continue }
+            let name = x.index(0)?.as_str()?
+            let dot = name.find(".") ?? name.len()
+            push_entry(mut items, n == 0, name.clone(), "${name[0..dot]} API", "$to${url[hash..url.len()]}", x.index(2)?.as_str()?)
+            n += 1
+        }
+    }
+    items.push_byte(']')
+    write_packed(std.path.join(dist, "assets/search-items.json"), to_text(items))?
+
+    let made = std.time.format_rfc3339(std.sys.Clock.wall())
+    let catalog = Catalog { note: UNOFFICIAL, blood: pkglib.BLOOD_VERSION, made: made.clone(), packages: published }
+    write_packed(std.path.join(dist, "packages.json"), std.json.encode(catalog))?
+
+    // Browse page.
+    let home = read_text(std.path.join(root, "home.html"))?
+    let cats = std.bytes.Bytes.new()
+    for c in categories { cats.push_str("<option>${esc(c)}</option>") }
+    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{CATEGORIES}}", to_text(cats)).replace("{{OWN_CARDS}}", to_text(cards_own)).replace("{{COMMUNITY_CARDS}}", to_text(cards_community))
+    let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
+    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood packages (unofficial)", description, body, current: "browse", body_class: "home" }, logo))?
+
+    let n = all.len() + 1
+    n += prose_page(root, dist, "scoring", site, logo, "")?
+    n += prose_page(root, dist, "publish", site, logo, "")?
+
+    let llms = std.bytes.Bytes.new()
+    llms.push_str("# Blood packages\n\n> Unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")
+    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work](/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
+    llms.push_str("Data: [/packages.json](/packages.json) has every package, its facts and its score.\n\n")
+    llms.push_str("## Blood's own packages (v${pkglib.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work](/scoring.md)\n- [Publish a package](/publish.md)\n")
+    write(std.path.join(dist, "llms.txt"), to_text(llms))?
+    n
+}
+
+/// Relative links in a community README point into its repository at the scanned commit.
+pub fn fix_relative(html: str, l: pkglib.Listing) -> str {
+    if l.kind != "community" { return html.clone() }
+    let base = "https://github.com/${l.repo}/blob/${l.rev}/${if l.path == "" || l.readme_from_root { "" } else { "${l.path}/" }}"
+    let out = std.bytes.Bytes.with_capacity(html.len())
+    let at: u64 = 0
+    loop {
+        let hit = html.find_from("<a href=\"", at) catch { NotFound => break }
+        let v = hit + 9
+        out.push_str(html[at..v])
+        let rel = !(html[v..html.len()].starts_with("http") || html[v..html.len()].starts_with("#") || html[v..html.len()].starts_with("/") || html[v..html.len()].starts_with("mailto:"))
+        if rel { out.push_str(base) }
+        at = v
+    }
+    out.push_str(html[at..html.len()])
+    to_text(out)
+}
+
+/// Builds the site. `args` are the site root (default `.`) and the output folder (default
+/// `ROOT/dist`). Returns the exit status.
+pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
+    let root = if args.len() > 0 { args[0].clone() } else { "." }
+    let dist = if args.len() > 1 { args[1].clone() } else { std.path.join(root, "dist") }
+    try {
+        let n = build(root, dist)?
+        std.sys.Stdio.write_out("built $n pages into $dist/\n")?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("pkgsbuild: ${std.text.show(kind)}: $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("pkgsbuild: a source file is not valid UTF-8")
+            1
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("pkgsbuild: bad JSON at byte $at: expected $expected")
+            1
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
+    run(std.os.args())
+}

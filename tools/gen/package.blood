@@ -1,0 +1,11 @@
+/// `pkgsgen`: gathers the package site's data into data/. `blood run -- blood ROOT CHECKOUT` or
+/// `blood run -- community ROOT CACHE`. It runs `git` and `gh`, and never compiles or runs the
+/// packages it reads.
+Package {
+    name: "pkgsgen"
+    src: "."
+    entry: "pkgsgen.main"
+    deps: [
+        Dep { name: "pkglib", source: .Path { path: "../lib" } }
+    ]
+}

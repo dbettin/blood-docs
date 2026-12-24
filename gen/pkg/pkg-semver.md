@@ -1,0 +1,538 @@
+---
+title: semver
+description: Early. Semantic versions and version requirements. 49 public items.
+---
+
+```sh
+blood pkg add semver
+```
+
+This page has the README from [pkg/semver](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/semver) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Strict SemVer 2.0.0 parsing, ordering, formatting, and Cargo-dialect version requirements. Pure Blood: `caps: []`, no FFI, no `unsafe`, no dependencies beyond `std`.
+
+## Example
+
+```blood show
+let req = semver.VersionReq.parse(">=1.2.3, <1.8.0")?
+let pre = semver.Version.parse("1.2.3-alpha.1")?
+let rel = semver.Version.parse("1.3.0+sha.5114f85")?
+assert !req.matches(pre)
+assert req.matches(rel)
+assert pre.cmp_precedence(rel) == .Less
+```
+
+## API
+
+- `Version` (`major`, `minor`, `patch`, `pre`, `build`): `Eq`, `Ord`, `Hash`, `Default`, `Show`.
+- `Prerelease` (no leading `-`) and `BuildMetadata` (no leading `+`): `Eq`, `Ord`, `Hash`, `Default`, `Show`.
+- `Op`: `Exact`, `Greater`, `GreaterEq`, `Less`, `LessEq`, `Tilde`, `Caret`, `Wildcard`; `Copy`, `Eq`, `Hash`, `Show`.
+- `Comparator`: single partial comparator; `Eq`, `Hash`, `Show`.
+- `VersionReq`: AND of `0..=32` comparators; `Eq`, `Hash`, `Default`, `Show`.
+- `Error` (`kind: ErrorKind`, `position: Position`, `at: u64`): `Copy`, `Eq`, `Hash`, `Show`.
+
+- **Parse:** `.parse`/`.parse_bytes` on `Version`, `Prerelease`, `BuildMetadata`, `Comparator`, `VersionReq`.
+- **Order:** `Version.cmp_precedence(a, b)` / `Version.eq_precedence(a, b)` use SemVer 2.0.0 §11 precedence, ignoring `build`; numeric pre-release identifiers compare numerically at arbitrary length without `u64` overflow. `std.Eq`/`Ord`/`Hash` include `build`, keeping `Map`, `Set`, sorted slices consistent.
+- **Format:** `Version.to_str`, `push_to`, `formatted_len`, `format_into` (caller buffer); `Comparator.to_str`/`push_to`; `VersionReq.to_str`/`push_to`; `std.Show` for all public types.
+- **Match:** `VersionReq.matches(ver)`, `Comparator.matches(ver)`.
+
+## SemVer 2.0.0
+
+`Version.parse` requires unsigned decimal `MAJOR.MINOR.PATCH` in `0..=u64.MAX`, no leading zeros except `0`, no signs/`v`/`V` prefix/surrounding whitespace. `-PRERELEASE` is dot-separated `[0-9A-Za-z-]+`; numeric identifiers have no leading zeros and compare numerically at arbitrary length. `+BUILD` is dot-separated `[0-9A-Za-z-]+`; leading zeros allowed.
+
+## Requirement Dialect
+
+- `*`/`x`/`X` → `VersionReq.STAR`: matches any non-prerelease version; must be the sole comparator.
+- `=`/`>`/`>=`/`<`/`<=` + `M[.m[.p[-pre]]]` → `Op.Exact`/`Greater`/`GreaterEq`/`Less`/`LessEq`: exact on listed components (and pre if `p` present); `>`/`<` strict to partial (`>1` means `major > 1`, `<2` means `major < 2`); `>=`/`<=` include equality.
+- `~M`, `~M.m`, `~M.m.p[-pre]` → `Op.Tilde`: `~1.2.3` = `>=1.2.3, <1.3.0`; `~1.2` = `>=1.2.0, <1.3.0`; `~1` = `>=1.0.0, <2.0.0`.
+- `^M`, `^M.m`, `^M.m.p[-pre]`, bare `M.m.p` → `Op.Caret` (default): left-most non-zero SemVer-compatible updates (`^1.2.3` → `<2.0.0`; `^0.2.3` → `<0.3.0`; `^0.0.3` → `=0.0.3`; `^0.2` → `0.2.x`; `^0` → `0.x.y`).
+- `M.*`, `M.m.*`, `M.*.*` (`*`/`x`/`X`) → `Op.Wildcard`: wildcard on omitted minor/patch when no explicit operator (`=1.*` keeps `Op.Exact` with `minor = None`).
+
+**Rules:** conjunction only, comma-separated `1..=32` comparators (`MAX_COMPARATORS`); a 33rd fails with `ErrorKind.ExcessiveComparators`. Only ASCII space around operators, commas, and requirement ends; tabs/newlines rejected. Pre-release opt-in: non-empty `pre` matches only if every comparator matches and one specifies the same `major.minor.patch` with non-empty `pre`. Comparator build metadata is allowed only with `patch`, validated, and ignored for matching/formatting. Not supported: `||`, hyphen ranges (`1.0.0 - 2.0.0`), `v`, `!=`/`==`, comma-less comparator lists.
+
+## Allocation & Limitations
+
+Empty `Prerelease`/`BuildMetadata` tags have no runtime construction/drop; non-empty tags up to 23 bytes stay inline in SSO `str`; `VersionReq` stores 0/1/2 compact comparators inline, spilling to `Vec` at `3..=32` and caching `has_pre: bool` for O(1) pre-release rejection. Zero heap allocation is tested for plain/SSO `Version.parse`, `Version.cmp_precedence`, `Version.format_into`, short `Version.to_str`, 0/1/2-comparator `VersionReq.parse`, and `VersionReq.matches`.
+
+- `major`/`minor`/`patch` are `u64`; overflow fails with `ErrorKind.Overflow`; numeric pre-release identifiers are unbounded.
+- Only the Cargo dialect is supported (no npm `||`/hyphen ranges or PEP 440).
+- `Version` is 72 bytes (`3 * u64` + two 24-byte `Option<str>`), trading wider cache stride on dense numeric comparison/sort arrays for zero-allocation 8–23 byte pre-release/build tags and zero `unsafe`.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/semver/error.blood](#pkg-semver-error-blood) | 3 |
+| [pkg/semver/ident.blood](#pkg-semver-ident-blood) | 14 |
+| [pkg/semver/req.blood](#pkg-semver-req-blood) | 20 |
+| [pkg/semver/version.blood](#pkg-semver-version-blood) | 12 |
+
+## pkg/semver/error.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="semver-Error"><a class="ref-name" href="#semver-Error">semver.Error</a></div>
+
+```blood sig
+pub struct Error { kind: ErrorKind, position: Position, at: u64 }
+```
+
+Error returned when parsing a `Version`, `Prerelease`, `BuildMetadata`, `Comparator`,
+or `VersionReq` fails. `at` is the 0-based byte offset in the input where failure occurred.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="semver-ErrorKind"><a class="ref-name" href="#semver-ErrorKind">semver.ErrorKind</a></div>
+
+```blood sig
+pub enum ErrorKind { Empty, UnexpectedEnd, UnexpectedChar, LeadingZero, Overflow, EmptySegment, IllegalCharacter, ExpectedComma, WildcardNotAlone, UnexpectedAfterWildcard, ExcessiveComparators }
+```
+
+Classification of a SemVer 2.0.0 or Cargo-dialect requirement parse error.
+
+<div class="ref-item" id="semver-Position"><a class="ref-name" href="#semver-Position">semver.Position</a></div>
+
+```blood sig
+pub enum Position { Major, Minor, Patch, Pre, Build, Op, Req }
+```
+
+Position within a version or requirement string where parsing failed.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="semver-Eq_for_Error">Eq for semver.Error</code> <code id="semver-Eq_for_ErrorKind">Eq for semver.ErrorKind</code> <code id="semver-Eq_for_Position">Eq for semver.Position</code> <code id="semver-Hash_for_Error">Hash for semver.Error</code> <code id="semver-Hash_for_ErrorKind">Hash for semver.ErrorKind</code> <code id="semver-Hash_for_Position">Hash for semver.Position</code> <code id="semver-Show_for_Error">std.Show for semver.Error</code> <code id="semver-Show_for_ErrorKind">std.Show for semver.ErrorKind</code> <code id="semver-Show_for_Position">std.Show for semver.Position</code></p>
+
+
+## pkg/semver/ident.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="semver-BuildMetadata"><a class="ref-name" href="#semver-BuildMetadata">semver.BuildMetadata</a></div>
+
+```blood sig
+pub struct BuildMetadata
+```
+
+Validated SemVer 2.0.0 build metadata tag (the part after `+`, without the leading `+`).
+
+Empty when absent (`BuildMetadata.EMPTY`). Non-empty values consist of one or more
+dot-separated `[0-9A-Za-z-]+` identifiers; leading zeros are permitted.
+Stored as payload-niche `Option<str>` (24 bytes): `.None` constructs and drops with zero
+runtime calls, and non-empty tags up to 23 bytes stay inline in `str` SSO with zero heap
+allocations.
+
+<div class="ref-item" id="semver-Prerelease"><a class="ref-name" href="#semver-Prerelease">semver.Prerelease</a></div>
+
+```blood sig
+pub struct Prerelease
+```
+
+Validated SemVer 2.0.0 pre-release tag (the part after `-`, without the leading `-`).
+
+Empty for a normal release (`Prerelease.EMPTY`). Non-empty values consist of one or more
+dot-separated `[0-9A-Za-z-]+` identifiers where purely numeric identifiers have no leading zero.
+Stored as payload-niche `Option<str>` (24 bytes): `.None` constructs and drops with zero
+runtime calls, and non-empty tags up to 23 bytes stay inline in `str` SSO with zero heap
+allocations.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="semver-BuildMetadata-EMPTY"><a class="ref-name" href="#semver-BuildMetadata-EMPTY">semver.BuildMetadata.EMPTY</a></div>
+
+```blood sig
+pub const BuildMetadata.EMPTY: BuildMetadata
+```
+
+The empty build metadata tag.
+
+<div class="ref-item" id="semver-Prerelease-EMPTY"><a class="ref-name" href="#semver-Prerelease-EMPTY">semver.Prerelease.EMPTY</a></div>
+
+```blood sig
+pub const Prerelease.EMPTY: Prerelease
+```
+
+The empty pre-release tag representing a normal (non-prerelease) version.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="semver-BuildMetadata-as_str"><a class="ref-name" href="#semver-BuildMetadata-as_str">semver.BuildMetadata.as_str</a></div>
+
+```blood sig
+pub fn BuildMetadata.as_str(b: BuildMetadata) -> view str
+```
+
+Returns the validated build metadata text without any leading `+` (`""` when empty).
+
+<div class="ref-item" id="semver-BuildMetadata-is_empty"><a class="ref-name" href="#semver-BuildMetadata-is_empty">semver.BuildMetadata.is_empty</a></div>
+
+```blood sig
+pub fn BuildMetadata.is_empty(b: BuildMetadata) -> bool
+```
+
+Whether this build metadata tag is empty.
+
+<div class="ref-item" id="semver-BuildMetadata-len"><a class="ref-name" href="#semver-BuildMetadata-len">semver.BuildMetadata.len</a></div>
+
+```blood sig
+pub fn BuildMetadata.len(b: BuildMetadata) -> u64
+```
+
+Byte length of the build metadata tag (0 when empty).
+
+<div class="ref-item" id="semver-BuildMetadata-parse"><a class="ref-name" href="#semver-BuildMetadata-parse">semver.BuildMetadata.parse</a></div>
+
+```blood sig
+pub fn BuildMetadata.parse(input: str) -> BuildMetadata fails { Error }
+```
+
+Parses a `BuildMetadata` from `input`. An empty string returns `BuildMetadata.EMPTY`.
+
+<div class="ref-item" id="semver-BuildMetadata-parse_bytes"><a class="ref-name" href="#semver-BuildMetadata-parse_bytes">semver.BuildMetadata.parse_bytes</a></div>
+
+```blood sig
+pub fn BuildMetadata.parse_bytes(bytes: [u8]) -> BuildMetadata fails { Error }
+```
+
+Parses a `BuildMetadata` from raw ASCII bytes. An empty slice returns `BuildMetadata.EMPTY`.
+
+<div class="ref-item" id="semver-Prerelease-as_str"><a class="ref-name" href="#semver-Prerelease-as_str">semver.Prerelease.as_str</a></div>
+
+```blood sig
+pub fn Prerelease.as_str(p: Prerelease) -> view str
+```
+
+Returns the validated pre-release text without any leading `-` (`""` when empty).
+
+<div class="ref-item" id="semver-Prerelease-is_empty"><a class="ref-name" href="#semver-Prerelease-is_empty">semver.Prerelease.is_empty</a></div>
+
+```blood sig
+pub fn Prerelease.is_empty(p: Prerelease) -> bool
+```
+
+Whether this pre-release tag is empty (normal release).
+
+<div class="ref-item" id="semver-Prerelease-len"><a class="ref-name" href="#semver-Prerelease-len">semver.Prerelease.len</a></div>
+
+```blood sig
+pub fn Prerelease.len(p: Prerelease) -> u64
+```
+
+Byte length of the pre-release tag (0 when empty).
+
+<div class="ref-item" id="semver-Prerelease-parse"><a class="ref-name" href="#semver-Prerelease-parse">semver.Prerelease.parse</a></div>
+
+```blood sig
+pub fn Prerelease.parse(input: str) -> Prerelease fails { Error }
+```
+
+Parses a `Prerelease` from `input`. An empty string returns `Prerelease.EMPTY`.
+
+<div class="ref-item" id="semver-Prerelease-parse_bytes"><a class="ref-name" href="#semver-Prerelease-parse_bytes">semver.Prerelease.parse_bytes</a></div>
+
+```blood sig
+pub fn Prerelease.parse_bytes(bytes: [u8]) -> Prerelease fails { Error }
+```
+
+Parses a `Prerelease` from raw ASCII bytes. An empty slice returns `Prerelease.EMPTY`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="semver-Default_for_BuildMetadata">std.Default for semver.BuildMetadata</code> <code id="semver-Default_for_Prerelease">std.Default for semver.Prerelease</code> <code id="semver-Eq_for_BuildMetadata">std.Eq for semver.BuildMetadata</code> <code id="semver-Eq_for_Prerelease">std.Eq for semver.Prerelease</code> <code id="semver-Hash_for_BuildMetadata">std.Hash for semver.BuildMetadata</code> <code id="semver-Hash_for_Prerelease">std.Hash for semver.Prerelease</code> <code id="semver-Ord_for_BuildMetadata">std.Ord for semver.BuildMetadata</code> <code id="semver-Ord_for_Prerelease">std.Ord for semver.Prerelease</code> <code id="semver-Show_for_BuildMetadata">std.Show for semver.BuildMetadata</code> <code id="semver-Show_for_Prerelease">std.Show for semver.Prerelease</code></p>
+
+
+## pkg/semver/req.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="semver-Comparator"><a class="ref-name" href="#semver-Comparator">semver.Comparator</a></div>
+
+```blood sig
+pub struct Comparator { op: Op, major: u64, minor: std.Option<u64>, patch: std.Option<u64>, pre: Prerelease }
+```
+
+One comparator inside a `VersionReq`, such as `>=1.2.3`, `^1.2`, `~0.4.0`, or `1.2.*`.
+
+<div class="ref-item" id="semver-VersionReq"><a class="ref-name" href="#semver-VersionReq">semver.VersionReq</a></div>
+
+```blood sig
+pub struct VersionReq
+```
+
+A parsed SemVer version requirement (logical AND of 0..=32 comparators).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="semver-Op"><a class="ref-name" href="#semver-Op">semver.Op</a></div>
+
+```blood sig
+pub enum Op { Exact, Greater, GreaterEq, Less, LessEq, Tilde, Caret, Wildcard }
+```
+
+Version requirement comparison operator.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="semver-MAX_COMPARATORS"><a class="ref-name" href="#semver-MAX_COMPARATORS">semver.MAX_COMPARATORS</a></div>
+
+```blood sig
+pub const MAX_COMPARATORS: u64
+```
+
+Maximum number of comma-separated comparators accepted by `VersionReq.parse`.
+
+<div class="ref-item" id="semver-VersionReq-STAR"><a class="ref-name" href="#semver-VersionReq-STAR">semver.VersionReq.STAR</a></div>
+
+```blood sig
+pub const VersionReq.STAR: VersionReq
+```
+
+The wildcard requirement `*` matching any non-prerelease version.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="semver-Comparator-matches"><a class="ref-name" href="#semver-Comparator-matches">semver.Comparator.matches</a></div>
+
+```blood sig
+pub fn Comparator.matches(cmp: Comparator, ver: Version) -> bool
+```
+
+Evaluates whether `ver` satisfies this single `Comparator`, enforcing the Cargo pre-release
+opt-in rule with zero clones and zero heap allocations.
+
+<div class="ref-item" id="semver-Comparator-parse"><a class="ref-name" href="#semver-Comparator-parse">semver.Comparator.parse</a></div>
+
+```blood sig
+pub fn Comparator.parse(input: str) -> Comparator fails { Error }
+```
+
+Parses a single `Comparator` from `input`.
+
+<div class="ref-item" id="semver-Comparator-parse_bytes"><a class="ref-name" href="#semver-Comparator-parse_bytes">semver.Comparator.parse_bytes</a></div>
+
+```blood sig
+pub fn Comparator.parse_bytes(bytes: [u8]) -> Comparator fails { Error }
+```
+
+Parses a single `Comparator` from raw ASCII bytes.
+
+<div class="ref-item" id="semver-Comparator-push_to"><a class="ref-name" href="#semver-Comparator-push_to">semver.Comparator.push_to</a></div>
+
+```blood sig
+pub fn Comparator.push_to(cmp: Comparator, mut s: str)
+```
+
+Appends the canonical textual form of `cmp` onto `s`.
+
+<div class="ref-item" id="semver-Comparator-to_str"><a class="ref-name" href="#semver-Comparator-to_str">semver.Comparator.to_str</a></div>
+
+```blood sig
+pub fn Comparator.to_str(cmp: Comparator) -> str
+```
+
+Formats `cmp` into an owned `str`.
+
+<div class="ref-item" id="semver-VersionReq-comparator_cloned"><a class="ref-name" href="#semver-VersionReq-comparator_cloned">semver.VersionReq.comparator_cloned</a></div>
+
+```blood sig
+pub fn VersionReq.comparator_cloned(req: VersionReq, index: u64) -> Option<Comparator>
+```
+
+Returns a clone of the `index`-th comparator, or `.None` if out of bounds.
+
+<div class="ref-item" id="semver-VersionReq-comparators"><a class="ref-name" href="#semver-VersionReq-comparators">semver.VersionReq.comparators</a></div>
+
+```blood sig
+pub fn VersionReq.comparators(req: VersionReq) -> Vec<Comparator>
+```
+
+Returns all comparators as an owned `Vec<Comparator>`.
+
+<div class="ref-item" id="semver-VersionReq-from_comparators"><a class="ref-name" href="#semver-VersionReq-from_comparators">semver.VersionReq.from_comparators</a></div>
+
+```blood sig
+pub fn VersionReq.from_comparators(move comparators: Vec<Comparator>) -> VersionReq
+```
+
+Builds a `VersionReq` from a list of comparators (empty list produces `VersionReq.STAR`).
+
+<div class="ref-item" id="semver-VersionReq-is_any"><a class="ref-name" href="#semver-VersionReq-is_any">semver.VersionReq.is_any</a></div>
+
+```blood sig
+pub fn VersionReq.is_any(req: VersionReq) -> bool
+```
+
+Whether `req` is the empty/wildcard requirement `*`.
+
+<div class="ref-item" id="semver-VersionReq-len"><a class="ref-name" href="#semver-VersionReq-len">semver.VersionReq.len</a></div>
+
+```blood sig
+pub fn VersionReq.len(req: VersionReq) -> u64
+```
+
+Number of comparators in `req` (`0` for `*`).
+
+<div class="ref-item" id="semver-VersionReq-matches"><a class="ref-name" href="#semver-VersionReq-matches">semver.VersionReq.matches</a></div>
+
+```blood sig
+pub fn VersionReq.matches(req: VersionReq, ver: Version) -> bool
+```
+
+Evaluates whether `ver` satisfies `req` under Cargo-dialect SemVer semantics.
+
+<div class="ref-item" id="semver-VersionReq-parse"><a class="ref-name" href="#semver-VersionReq-parse">semver.VersionReq.parse</a></div>
+
+```blood sig
+pub fn VersionReq.parse(input: str) -> VersionReq fails { Error }
+```
+
+Parses a Cargo-dialect `VersionReq` from `input`.
+
+<div class="ref-item" id="semver-VersionReq-parse_bytes"><a class="ref-name" href="#semver-VersionReq-parse_bytes">semver.VersionReq.parse_bytes</a></div>
+
+```blood sig
+pub fn VersionReq.parse_bytes(bytes: [u8]) -> VersionReq fails { Error }
+```
+
+Parses a Cargo-dialect `VersionReq` from raw ASCII bytes.
+
+<div class="ref-item" id="semver-VersionReq-push_to"><a class="ref-name" href="#semver-VersionReq-push_to">semver.VersionReq.push_to</a></div>
+
+```blood sig
+pub fn VersionReq.push_to(req: VersionReq, mut s: str)
+```
+
+Appends the canonical textual form of `req` onto `s` (`"*"` when empty).
+
+<div class="ref-item" id="semver-VersionReq-to_str"><a class="ref-name" href="#semver-VersionReq-to_str">semver.VersionReq.to_str</a></div>
+
+```blood sig
+pub fn VersionReq.to_str(req: VersionReq) -> str
+```
+
+Formats `req` into an owned `str`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="semver-Default_for_VersionReq">std.Default for semver.VersionReq</code> <code id="semver-Eq_for_Comparator">std.Eq for semver.Comparator</code> <code id="semver-Eq_for_Op">Eq for semver.Op</code> <code id="semver-Eq_for_VersionReq">std.Eq for semver.VersionReq</code> <code id="semver-Hash_for_Comparator">std.Hash for semver.Comparator</code> <code id="semver-Hash_for_Op">Hash for semver.Op</code> <code id="semver-Hash_for_VersionReq">std.Hash for semver.VersionReq</code> <code id="semver-Show_for_Comparator">std.Show for semver.Comparator</code> <code id="semver-Show_for_Op">std.Show for semver.Op</code> <code id="semver-Show_for_VersionReq">std.Show for semver.VersionReq</code></p>
+
+
+## pkg/semver/version.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="semver-Version"><a class="ref-name" href="#semver-Version">semver.Version</a></div>
+
+```blood sig
+pub struct Version { major: u64, minor: u64, patch: u64, pre: Prerelease, build: BuildMetadata }
+```
+
+A strict Semantic Versioning 2.0.0 version (`major.minor.patch[-pre][+build]`).
+
+Every possible `Version` value is valid: `major`, `minor`, and `patch` span `0..=u64.MAX`,
+while `pre` (`Prerelease`) and `build` (`BuildMetadata`) enforce their own syntax invariants.
+
+- `Version.cmp_precedence` / `Version.eq_precedence` implement SemVer 2.0.0 §11 precedence,
+  ignoring `build`.
+- `std.Eq`, `std.Ord`, and `std.Hash` include `build` so equality, total ordering, and hashing
+  remain mutually consistent in `Map`, `Set`, and sorted collections (matching Rust `semver`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="semver-Version-cmp_precedence"><a class="ref-name" href="#semver-Version-cmp_precedence">semver.Version.cmp_precedence</a></div>
+
+```blood sig
+pub fn Version.cmp_precedence(a: Version, b: Version) -> Ordering
+```
+
+Compares `a` and `b` according to SemVer 2.0.0 §11 precedence, ignoring `build` metadata.
+
+<div class="ref-item" id="semver-Version-eq_precedence"><a class="ref-name" href="#semver-Version-eq_precedence">semver.Version.eq_precedence</a></div>
+
+```blood sig
+pub fn Version.eq_precedence(a: Version, b: Version) -> bool
+```
+
+Whether `a` and `b` have identical SemVer 2.0.0 §11 precedence (ignoring `build` metadata).
+
+<div class="ref-item" id="semver-Version-format_into"><a class="ref-name" href="#semver-Version-format_into">semver.Version.format_into</a></div>
+
+```blood sig
+pub fn Version.format_into(v: Version, mut buf: [u8]) -> u64 fails { std.Overflow }
+```
+
+Formats `v` into `buf` with zero heap allocations, returning the number of bytes written.
+Fails with `std.Overflow` if `buf.len() < v.formatted_len()`.
+
+<div class="ref-item" id="semver-Version-formatted_len"><a class="ref-name" href="#semver-Version-formatted_len">semver.Version.formatted_len</a></div>
+
+```blood sig
+pub fn Version.formatted_len(v: Version) -> u64
+```
+
+Exact formatted byte length of `v` in canonical `major.minor.patch[-pre][+build]` form.
+
+<div class="ref-item" id="semver-Version-has_build"><a class="ref-name" href="#semver-Version-has_build">semver.Version.has_build</a></div>
+
+```blood sig
+pub fn Version.has_build(v: Version) -> bool
+```
+
+Whether `v` carries non-empty build metadata.
+
+<div class="ref-item" id="semver-Version-is_prerelease"><a class="ref-name" href="#semver-Version-is_prerelease">semver.Version.is_prerelease</a></div>
+
+```blood sig
+pub fn Version.is_prerelease(v: Version) -> bool
+```
+
+Whether `v` carries a non-empty pre-release tag.
+
+<div class="ref-item" id="semver-Version-new"><a class="ref-name" href="#semver-Version-new">semver.Version.new</a></div>
+
+```blood sig
+pub fn Version.new(major: u64, minor: u64, patch: u64) -> Version
+```
+
+Creates a normal release version `major.minor.patch` with empty pre-release and build metadata.
+
+<div class="ref-item" id="semver-Version-parse"><a class="ref-name" href="#semver-Version-parse">semver.Version.parse</a></div>
+
+```blood sig
+pub fn Version.parse(input: str) -> Version fails { Error }
+```
+
+Parses a strict SemVer 2.0.0 version from `input`.
+
+Rejects leading/trailing whitespace, `v`/`V` prefixes, missing minor/patch, leading zeros in
+numeric identifiers, overflows past `u64.MAX`, empty dot-separated segments, and non-ASCII bytes.
+
+<div class="ref-item" id="semver-Version-parse_bytes"><a class="ref-name" href="#semver-Version-parse_bytes">semver.Version.parse_bytes</a></div>
+
+```blood sig
+pub fn Version.parse_bytes(bytes: [u8]) -> Version fails { Error }
+```
+
+Parses a strict SemVer 2.0.0 version from raw ASCII bytes.
+
+<div class="ref-item" id="semver-Version-push_to"><a class="ref-name" href="#semver-Version-push_to">semver.Version.push_to</a></div>
+
+```blood sig
+pub fn Version.push_to(v: Version, mut s: str)
+```
+
+Appends the canonical SemVer 2.0.0 string representation of `v` onto `s`.
+
+<div class="ref-item" id="semver-Version-to_str"><a class="ref-name" href="#semver-Version-to_str">semver.Version.to_str</a></div>
+
+```blood sig
+pub fn Version.to_str(v: Version) -> str
+```
+
+Formats `v` into an owned `str` (inline SSO with zero heap allocations when `<= 23` bytes).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="semver-Default_for_Version">std.Default for semver.Version</code> <code id="semver-Eq_for_Version">std.Eq for semver.Version</code> <code id="semver-Hash_for_Version">std.Hash for semver.Version</code> <code id="semver-Ord_for_Version">std.Ord for semver.Version</code> <code id="semver-Show_for_Version">std.Show for semver.Version</code></p>
+

@@ -1,0 +1,85 @@
+namespace pkgsgen
+
+// Gathers the site's data. `blood ROOT CHECKOUT` lists Blood's own packages from a checkout of
+// its repository at the release tag; `community ROOT CACHE` finds packages on GitHub, clones them
+// into CACHE and scans them. ROOT is the site folder; both write into ROOT/data.
+
+const USAGE: str = "usage: pkgsgen blood ROOT CHECKOUT | community ROOT CACHE [--only owner/repo]\n"
+
+/// A command failed or printed something the generator can't read.
+@derive(std.Show)
+pub struct Failed { pub why: str }
+
+/// The standard output of `program ARGS` run in `cwd`; a non-zero exit fails with the first line
+/// of what it printed on stderr.
+pub fn run_cmd(program: str, args: [str], cwd: str) -> str needs { std.sys.Process } fails { Failed } {
+    let cmd = std.sys.command(program)
+    for a in args { std.sys.arg(mut cmd, a) }
+    if cwd != "" { std.sys.in_dir(mut cmd, cwd) }
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+    // A hung clone or API call shouldn't stop the whole run.
+    std.sys.timeout(mut cmd, 300_000_000_000)
+    let out = std.sys.Process.run_status(cmd) catch {
+        std.sys.IoError { kind, .. } => fail Failed { why: "cannot run $program (${std.text.show(kind)})" }
+    }
+    let ok = match out.status { .Code { code } => code == 0, _ => false }
+    if !ok || out.timed_out {
+        let line = out.stderr.split("\n")[0].clone()
+        fail Failed { why: "$program ${std.text.join(args.to_vec(), " ")} failed: $line" }
+    }
+    out.stdout
+}
+
+/// Writes `text` to `path`, making its folder.
+pub fn write(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(std.path.parent(path) ?? ".")?
+    std.sys.write_text(path, text)?
+}
+
+/// Pretty JSON for the data files, so their diffs read well.
+pub fn write_listings(path: str, all: pkglib.Listings) needs { std.sys.Fs } fails { std.sys.IoError, std.json.Bad } {
+    write(path, "${std.json.format_pretty(std.json.encode(all))?}\n")?
+}
+
+pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    if args.len() < 3 {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    let what = args[0].clone()
+    let root = args[1].clone()
+    try {
+        let said = if what == "blood" && args.len() == 3 {
+            gen_blood(root, args[2])?
+        } else if what == "community" && (args.len() == 3 || (args.len() == 5 && args[3] == "--only")) {
+            gen_community(root, args[2], if args.len() == 5 { args[4].clone() } else { "" })?
+        } else {
+            std.sys.Stdio.eprintln(USAGE)
+            return 2
+        }
+        std.sys.Stdio.write_out("$said\n")?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("pkgsgen: ${std.text.show(kind)}: $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("pkgsgen: a file or command output is not valid UTF-8")
+            1
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("pkgsgen: bad JSON at byte $at: expected $expected")
+            1
+        }
+        Failed { why } => {
+            std.sys.Stdio.eprintln("pkgsgen: $why")
+            1
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    run(std.os.args())
+}

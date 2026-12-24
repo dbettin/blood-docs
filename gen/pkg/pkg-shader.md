@@ -1,0 +1,1471 @@
+---
+title: shader
+description: WGSL fragment shaders that also run on the CPU. 161 public items.
+---
+
+```sh
+blood pkg add shader
+```
+
+This page has the README from [pkg/shader](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/shader) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+WGSL fragment shaders as data, in pure Blood with no FFI. A shader is one WGSL file. Its
+annotated `struct Params` is its control schema. The package reflects the schema into typed
+controls and a packed uniform buffer, checks the body against a WGSL subset, and renders it
+deterministically on the CPU with a reference interpreter. No GPU is needed for headless images,
+golden tests or previews.
+
+wgpu and WebGPU hosts compile `Shader.wgsl`. They bind `pack_frame` at `@binding(0)` and
+`pack_params` at `@binding(1)`, then draw the `shader_vs`/`shader_fs` fullscreen triangle.
+Metal hosts can compile `Shader.msl()` directly (see `## Metal (MSL 3.x)` below) using the same
+`pack_frame`/`pack_params` buffers. This package contains no GPU code.
+
+```blood show
+let sh = shader.load("mesh_gradient")?                 // or shader.load_source(id, wgsl)
+let vals = shader.default_values(sh.schema)
+let rgba: Vec<u8> = []
+sh.render_cpu(vals.clone(), 320, 200, 1.5, mut rgba)?  // straight-alpha RGBA8 at t = 1.5 s
+let uniforms = shader.pack_params(sh.schema, vals)     // little-endian, WGSL uniform layout
+let texts: Vec<str> = [p.default.clone() for p in sh.schema.params]
+let panel = shader.controls_json(sh, vals, texts)      // params, knobs descriptors, leva schema
+```
+
+## Writing a shader
+
+```wgsl
+// @shader name("Aurora") tags(animated, gradient)
+// @about("Curtains of light drifting over a night sky.")
+struct Params {
+  // @folder("Sky")
+  // @color default(#0b1026) label("Night") token(--color-bg)
+  night: vec3f,
+  // @range(0, 2) step(0.01) default(0.6)
+  speed: f32,
+  // @xy default(0.5, 0.3)
+  center: vec2f,
+  // @enum(soft, hard, ribbon) default(ribbon)
+  style: u32,
+  // @bool default(true)
+  stars: u32,
+  waves: f32,            // unannotated: inferred (see below)
+}
+
+fn shade(uv: vec2f, px: vec2f) -> vec4f {
+  let p = aspect_uv(px);         // centred, aspect-correct, y up, |y| <= 0.5
+  return vec4f(params.night, 1.0); // straight alpha, gamma-encoded sRGB, 0..1
+}
+```
+
+- `shade` is required. `Params` is optional: without it the shader has no controls.
+- `uv` is the pixel centre divided by the resolution (0..1, y down). `px` is the pixel centre in
+  device pixels.
+- Host uniforms are read as `frame.`: `resolution: vec2f`, `time: f32` (seconds), `dpr: f32`,
+  `pointer: vec2f` (0..1), and `seed: f32`.
+- Colours arrive as gamma-encoded sRGB 0..1 (`vec3f`, or `vec4f` with alpha).
+- Limits: source up to 64 KiB, and `Params` up to 1,024 fields and 4,096 bytes including padding.
+  Several fields may share a line; a trailing `//` annotation applies to the last of them.
+- The GPU module guards every loop with one shared budget of 256 iterations per fragment, and
+  reserves the name `shaderIterationBudget` for it. The interpreter shares the same
+  256-iteration budget per pixel (breaking out of a loop when it runs out) and stops a pixel
+  after 65,536 steps.
+
+### Annotations (`//` lines directly above a field, or trailing on its line)
+
+| annotation | meaning |
+|---|---|
+| `@range(min, max)` / `step(s)` / `unit("px")` | slider (`knob`) |
+| `@color` | colour picker; `vec3f` = RGB, `vec4f` = RGBA |
+| `@xy` (also `@point`, `xy-pad`) | 2D pad; `range(a, b)` sets both axes' bounds |
+| `@vec` | vec2/vec3/vec4 number cells (`vec4` expands to `key.{x,y,z,w}` knobs) |
+| `@enum(a, b, c)` | choice; `u32` or `f32` field, value = index; labels unique |
+| `@bool` | toggle; `u32`/`f32` 0 or 1 |
+| `@angle` | dial in radians (default range 0..TAU) |
+| `@seed` | integer seed |
+| `@monitor` | read-only readout written by the host (such as `time`) |
+| `@int` | integer slider (step 1) |
+| `@hidden` | no control |
+| `default(v, ...)` | numbers, `#hex`, `oklch(L C H [/ A])`, an enum label, `true`/`false`, `var(--token)` |
+| `label("..")`, `hint("..")` | row label and one-line description |
+| `@folder("..")` | starts a folder for this field and the ones after it |
+| `token(--x)` | without an explicit `default`, the default is `var(--x)` |
+
+A malformed annotation (`@range(1, 1)`, `@step(0)`, `@enum(a, a)`, a `@color` on an `f32`, a
+default that does not parse) refuses the shader with the field's line.
+
+Unannotated fields are inferred from name and type:
+
+- `*color*`, `*colour*`, `*tint*`, `*ink*`, `bg` and `fg` vec3/vec4 fields become colours.
+- `*speed*` gets a 0..2 slider.
+- vec2 `*center*`, `*origin*`, `*pos*`, `*focus*` and `*light*` become XY pads.
+- `time` becomes a monitor.
+- `*angle*`, `*rotation*` and `*twist*` become angles, and `*seed*` a seed.
+- u32/i32 `*count*`, `*octaves*`, `*steps*` and `*layers*` get an integer slider 1..8.
+- `show_*`, `use_*`, `enable*`, `is_*` and `has_*` integers become toggles.
+- `*scale*`, `*zoom*` and `*freq*` get a 0.1..10 slider.
+- Any other `f32` gets 0..1, and other vectors get number cells.
+
+### Uniform layout
+
+Fields follow WGSL uniform rules: `f32`/`i32`/`u32` take 4 bytes with 4-byte alignment, `vec2`
+8/8, `vec3` 12/16 and `vec4` 16/16. The total is rounded up to 16 bytes and is never empty.
+An `f32` after a `vec3` packs into the vec3's tail.
+
+## WGSL subset (what the CPU interpreter runs)
+
+- **Types:** `f32 i32 u32 bool` and `vecN{f,i,u}` for N = 2..4, also spelled `vec3<f32>`. No
+  matrices, arrays, pointers, textures, or user structs besides `Params`.
+- **Module scope:** `const NAME [: T] = expr;`, `fn`, and `struct Params`.
+- **Statements:** `let`, `var` and `const`; `=` and the compound assignments `+= -= *= /= %= &=
+  |= ^= <<= >>=`; `++` and `--`; `if`/`else if`/`else`; `for (init; cond; update)`, `while`,
+  `loop`, `break`, `continue` and `return`. Assign to a `var` or a swizzle of it (`c.rgb = ..`);
+  `let`, `const` and parameters are immutable, as in WGSL.
+- **Expressions:**
+  - literals: `1.0`, `2.`, `1e-3`, `3`, `3u`, `3i`, `0x9e37u`, `true`
+  - `+ - * / %` with vector/scalar broadcast, comparisons, `&& || !`, and `& | ^ ~ << >>`
+  - swizzles and constructors, such as `vec4f(v.xy, 0.0, 1.0)`
+  - conversions such as `f32(i)`, `bitcast<u32>(x)` and `select(f, t, c)`
+- **Builtins:** `abs sign floor ceil round trunc fract sqrt inverseSqrt exp exp2 log log2 pow sin
+  cos tan asin acos atan atan2 sinh cosh tanh min max clamp saturate mix step smoothstep length
+  distance dot cross normalize reflect faceForward fma degrees radians any all countOneBits
+  reverseBits firstLeadingBit`.
+
+A body outside the subset fails `load_source` with its line. `load_module` falls back to a
+GPU-only `Shader` (`runs == .GpuOnly`). It keeps the schema and the bounded module for a host,
+and `render_cpu` refuses it.
+
+For CPU/GPU agreement, hash with integers (the prelude's `pcg3d`), never
+`fract(sin(x) * 43758.5)`. GPU and CPU `sin` differ at large arguments.
+
+## Metal (MSL 3.x)
+
+`Shader.msl()` emits a standalone MSL 3.x module for parsed shaders (no `.GpuOnly` fallback; it fails
+with `Error` on `.GpuOnly` shaders and on emitter-only rejections such as non-finite constants or
+constant bitcasts, abstract integers outside the target 32-bit range, excessive nesting depth, or unsequenced calls sharing
+the loop budget).
+
+- **Bindings:** bind `pack_frame` to `[[buffer(0)]]` (`Frame`, 32 bytes) and `pack_params` to
+  `[[buffer(1)]]` (`Params`, matching `schema.size` and field offsets, verified with `static_assert`).
+- **Entry points:** `shader_vs` (fullscreen triangle via `[[vertex_id]]`), `shader_fs`
+  (straight-alpha `float4`, clamped to `0..1`), and `shader_fs_pm` (premultiplied-alpha `float4`).
+- **Required compile option:** compile emitted MSL with `MTLMathModeSafe` /
+  `-fmetal-math-mode=safe` (MSL 3.2+, macOS 15.0 / iOS 18.0; with the `xcrun metal` CLI pair it
+  with `-mmacosx-version-min=15.0`). On MSL 3.0–3.1 SDKs (prior to macOS 15.0 / iOS 18.0), fall
+  back to `opts.fastMathEnabled = NO` / `-fno-fast-math`. `MTLMathModeSafe` retains the default
+  fast math functions while `-fno-fast-math` also switches those functions. Either mode disables
+  fast-math assumptions that break the `isnan`/infinity checks in `_s_i32`/`_s_u32` saturation
+  and the IEEE-754 parity of `_s_mod`, `fma`, `_s_sign`, and `faceforward` (including signed
+  zero).
+
+## Prelude
+
+The prelude provides:
+
+- constants `PI` and `TAU`
+- hashing: `pcg3d`, plus `hash11 hash12 hash13 hash22 hash32 hash33` (0..1)
+- noise: `vnoise`, `gnoise`, `gnoise3` and `fbm(p, octaves)`
+- coordinates: `rot2` and `aspect_uv`
+- colour: `srgb_to_linear`, `linear_to_srgb`, `srgb_to_oklab`, `oklab_to_srgb`, `mix_oklab`,
+  `palette` and `luma`
+- dithering and grain: `ign`, `bayer4`, `bayer8` and `grain(px, amount)`
+- shapes: `sd_round_box`
+
+## Library
+
+`library_ids()` lists 12 curated shaders: aurora, chromatic_glass, dithering, god_rays,
+grain_gradient, halftone, liquid_metal, mesh_gradient, noise_warp, plasma, starfield and voronoi.
+Each has 7–9 controls in folders.
+
+## Design tokens
+
+`bind_values(schema, given, tokens)` resolves each param's text: the `Setting` given for it, else
+the schema default (for expanded 4-lane `@vec` params, `key.{x,y,z,w}` overrides the matching
+lane). A `var(--name)` or `var(--name, fallback)` resolves through the `tokens`
+settings. A colour token feeds a colour param; a number or `px` token feeds a numeric one.
+`default_values` skips tokens and uses each control's inferred default for a `var()` default.
+
+## JSON
+
+- `controls_json(sh, vals, texts)` describes every param (type, offset, bounds, default, value,
+  lanes, options). It also carries a `knobs` `ControlDescriptor[]` array (4-lane `@vec` params
+  expand to `key.x`..`key.w` `"knob"` descriptors, since `knobs` supports `vec2`/`vec3` only)
+  and a `leva` `useControls` schema (which keeps `{x, y, z, w}`); `knobs_json` and `leva_json`
+  return those two alone.
+- `runtime_config(sh, vals, time, play)` is what a WebGPU runtime needs to mount the shader.
+- `plays(sh, vals, play)` says whether the shader should animate live.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/shader/color.blood](#pkg-shader-color-blood) | 2 |
+| [pkg/shader/controls.blood](#pkg-shader-controls-blood) | 9 |
+| [pkg/shader/interp.blood](#pkg-shader-interp-blood) | 4 |
+| [pkg/shader/library.blood](#pkg-shader-library-blood) | 5 |
+| [pkg/shader/msl.blood](#pkg-shader-msl-blood) | 1 |
+| [pkg/shader/schema.blood](#pkg-shader-schema-blood) | 16 |
+| [pkg/shader/shader.blood](#pkg-shader-shader-blood) | 15 |
+| [pkg/shader/value.blood](#pkg-shader-value-blood) | 24 |
+| [pkg/shader/wgsl.blood](#pkg-shader-wgsl-blood) | 71 |
+| [pkg/shader/wgsl/parser.blood](#pkg-shader-wgsl-parser-blood) | 14 |
+
+## pkg/shader/color.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-color_bits"><a class="ref-name" href="#shader-color_bits">shader.color_bits</a></div>
+
+```blood sig
+pub fn color_bits(s: str) -> Option<u32>
+```
+
+A colour's 0xRRGGBBAA from text, or `.None` when it is not one.
+
+<div class="ref-item" id="shader-hex_of"><a class="ref-name" href="#shader-hex_of">shader.hex_of</a></div>
+
+```blood sig
+pub fn hex_of(bits: u32) -> str
+```
+
+`#rrggbb` (opaque) or `#rrggbbaa`.
+
+
+## pkg/shader/controls.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-Setting"><a class="ref-name" href="#shader-Setting">shader.Setting</a></div>
+
+```blood sig
+pub struct Setting { name: str, value: str }
+```
+
+A named text value: a param's setting (`speed` = `0.5`) or a design token
+(`--color-primary` = `#5b5bf0`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-bind_value"><a class="ref-name" href="#shader-bind_value">shader.bind_value</a></div>
+
+```blood sig
+pub fn bind_value(p: Param, text: str, tokens: [Setting]) -> V fails { Error }
+```
+
+`text` for param `p`, resolving a `var(--token)` through `tokens`: a colour token feeds a
+colour param, a number or `px` dimension token a numeric one. An unknown token uses the
+`var()` fallback when it has one.
+
+<div class="ref-item" id="shader-bind_values"><a class="ref-name" href="#shader-bind_values">shader.bind_values</a></div>
+
+```blood sig
+pub fn bind_values(s: Schema, given: [Setting], tokens: [Setting]) -> Vec<V> fails { Error }
+```
+
+Uniform values for every param of `s` from `given` settings and design `tokens`. Expanded
+4-lane `@vec` knob keys (`key.{x,y,z,w}`) override the matching lane. A setting naming no
+param is refused.
+
+<div class="ref-item" id="shader-controls_json"><a class="ref-name" href="#shader-controls_json">shader.controls_json</a></div>
+
+```blood sig
+pub fn controls_json(sh: Shader, vals: [V], texts: [str]) -> str
+```
+
+The control schema of `sh` with current values `vals` and their texts as written `texts`
+(one each per param): `{v, shader, name, about, tags, animated, size, params[], knobs[], leva{}}`.
+
+<div class="ref-item" id="shader-knobs_json"><a class="ref-name" href="#shader-knobs_json">shader.knobs_json</a></div>
+
+```blood sig
+pub fn knobs_json(s: Schema, vals: [V]) -> str
+```
+
+knobs `ControlDescriptor[]` (`createRemoteControls`): one per visible param (4-lane `@vec`
+expands to four `key.{x,y,z,w}` `"knob"` descriptors, since `knobs` supports `vec2`/`vec3`
+only), folders as groups.
+
+<div class="ref-item" id="shader-leva_json"><a class="ref-name" href="#shader-leva_json">shader.leva_json</a></div>
+
+```blood sig
+pub fn leva_json(s: Schema, vals: [V]) -> str
+```
+
+A leva `useControls` schema: `{folder: {key: {value, label, min, max, step, options}}}`
+(folderless params at the top level).
+
+<div class="ref-item" id="shader-param_text"><a class="ref-name" href="#shader-param_text">shader.param_text</a></div>
+
+```blood sig
+pub fn param_text(p: Param, given: [Setting]) -> str
+```
+
+The text param `p` has among `given` (else the schema default).
+
+<div class="ref-item" id="shader-plays"><a class="ref-name" href="#shader-plays">shader.plays</a></div>
+
+```blood sig
+pub fn plays(sh: Shader, vals: [V], play: bool) -> bool
+```
+
+Whether a shader plays live: tagged `animated`, `play` on, and a non-zero `speed` param when
+it has one. Otherwise a host renders it once.
+
+<div class="ref-item" id="shader-runtime_config"><a class="ref-name" href="#shader-runtime_config">shader.runtime_config</a></div>
+
+```blood sig
+pub fn runtime_config(sh: Shader, vals: [V], time: f32, play: bool) -> str
+```
+
+The config a WebGPU runtime mounts: the assembled WGSL, the uniform layout, values (lanes),
+time and whether it plays.
+
+
+## pkg/shader/interp.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-MAX_CPU_SIDE"><a class="ref-name" href="#shader-MAX_CPU_SIDE">shader.MAX_CPU_SIDE</a></div>
+
+```blood sig
+pub const MAX_CPU_SIDE: u64
+```
+
+Largest CPU render width or height (pixels), so `w * h * 4` stays bounded.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-eval_consts"><a class="ref-name" href="#shader-eval_consts">shader.eval_consts</a></div>
+
+```blood sig
+pub fn eval_consts(mut p: Prog) fails { Error }
+```
+
+Evaluates the module constants in order (each may use the ones before it).
+
+<div class="ref-item" id="shader-q8"><a class="ref-name" href="#shader-q8">shader.q8</a></div>
+
+```blood sig
+pub fn q8(x: f32) -> u8
+```
+
+<div class="ref-item" id="shader-render_prog"><a class="ref-name" href="#shader-render_prog">shader.render_prog</a></div>
+
+```blood sig
+pub fn render_prog(p: Prog, frame: Vec<V>, params: Vec<V>, w: u64, h: u64, mut out: Vec<u8>) fails { Error }
+```
+
+Renders a w x h straight-alpha RGBA8 image on the CPU. `frame` is the 6 frame uniforms in
+FRAME_FIELDS order (resolution must equal w, h), `params` one value per Params field.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="shader-Eq_for_Flow">Eq for shader.Flow</code> <code id="shader-Eq_for_LoopLimit">Eq for shader.LoopLimit</code></p>
+
+
+## pkg/shader/library.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-WGSL_ENTRY"><a class="ref-name" href="#shader-WGSL_ENTRY">shader.WGSL_ENTRY</a></div>
+
+```blood sig
+pub const WGSL_ENTRY: str
+```
+
+The entry points: the `params` binding, a fullscreen triangle and the fragment outputs.
+
+<div class="ref-item" id="shader-WGSL_HOST"><a class="ref-name" href="#shader-WGSL_HOST">shader.WGSL_HOST</a></div>
+
+```blood sig
+pub const WGSL_HOST: str
+```
+
+The host block: the frame uniform every shader reads as `frame.` (binding 0).
+
+<div class="ref-item" id="shader-WGSL_PRELUDE"><a class="ref-name" href="#shader-WGSL_PRELUDE">shader.WGSL_PRELUDE</a></div>
+
+```blood sig
+pub const WGSL_PRELUDE: str
+```
+
+Helpers every shader may call (hashing, noise, colour spaces, dithering).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-library_ids"><a class="ref-name" href="#shader-library_ids">shader.library_ids</a></div>
+
+```blood sig
+pub fn library_ids() -> Vec<str>
+```
+
+The curated library's ids, sorted.
+
+<div class="ref-item" id="shader-library_source"><a class="ref-name" href="#shader-library_source">shader.library_source</a></div>
+
+```blood sig
+pub fn library_source(id: str) -> Option<str>
+```
+
+A library shader's source, or `.None` for an unknown id.
+
+
+## pkg/shader/msl.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-Shader-msl"><a class="ref-name" href="#shader-Shader-msl">shader.Shader.msl</a></div>
+
+```blood sig
+pub fn Shader.msl(sh: Shader) -> str fails { Error }
+```
+
+Emits a standalone MSL 3.x module for `sh` matching the two-buffer `Frame` (`[[buffer(0)]]`) /
+`Params` (`[[buffer(1)]]`) ABI, entry points `shader_vs` / `shader_fs` / `shader_fs_pm`, and
+shared per-fragment loop budget. Callers must compile the emitted source with
+`MTLMathModeSafe` / `-fmetal-math-mode=safe` (MSL 3.2+, macOS 15.0 / iOS 18.0; with `xcrun
+metal` pair it with `-mmacosx-version-min=15.0`). On MSL 3.0–3.1 SDKs (prior to macOS 15.0 /
+iOS 18.0), fall back to `opts.fastMathEnabled = NO` / `-fno-fast-math`; `MTLMathModeSafe`
+retains the default fast math functions while `-fno-fast-math` also switches those functions.
+Either mode disables fast-math assumptions that break `_s_i32`/`_s_u32` `isnan`/infinity
+saturation and the IEEE-754 parity of `_s_mod`, `fma`, `_s_sign`, and `faceforward`
+(including signed zero). Refuses `.GpuOnly` shaders (outside the parsed subset).
+
+
+## pkg/shader/schema.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-Meta"><a class="ref-name" href="#shader-Meta">shader.Meta</a></div>
+
+```blood sig
+pub struct Meta { name: str, about: str, tags: std.Vec<str> }
+```
+
+The shader's own description: `// @shader name("..") tags(..)` and `// @about("..")`.
+
+<div class="ref-item" id="shader-Param"><a class="ref-name" href="#shader-Param">shader.Param</a></div>
+
+```blood sig
+pub struct Param { name: str, control: Control, label: str, hint: str, folder: str, min: f64, max: f64, step: f64, unit: str, options: std.Vec<str>, default: str, inferred: bool, line: u64, .. }
+```
+
+One control: the uniform field it writes (`ty`, byte `offset`), how it is drawn, its
+bounds, options and default (canonical text: `0.35`, `0.5, 0.3`, `#ff6b4a`, `ribbon`, `true`,
+`var(--color-primary)`). `inferred` says the control kind came from the name, not an
+annotation; `line` is the field's line in the shader source.
+
+<div class="ref-item" id="shader-Schema"><a class="ref-name" href="#shader-Schema">shader.Schema</a></div>
+
+```blood sig
+pub struct Schema { meta: Meta, .. }
+```
+
+Every control of a shader and the uniform buffer size their layout needs (bytes, a multiple
+of 16).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="shader-Control"><a class="ref-name" href="#shader-Control">shader.Control</a></div>
+
+```blood sig
+pub enum Control { Knob, Int, Color, Point, Vec, Choice, Toggle, Angle, Seed, Monitor, Hidden }
+```
+
+What a param is drawn as (knobs/leva vocabulary).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-MAX_PARAMS_BYTES"><a class="ref-name" href="#shader-MAX_PARAMS_BYTES">shader.MAX_PARAMS_BYTES</a></div>
+
+```blood sig
+pub const MAX_PARAMS_BYTES: u64
+```
+
+Largest `Params` uniform buffer, padding included.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-Control-name"><a class="ref-name" href="#shader-Control-name">shader.Control.name</a></div>
+
+```blood sig
+pub fn Control.name(c: Control) -> str
+```
+
+<div class="ref-item" id="shader-derive_schema"><a class="ref-name" href="#shader-derive_schema">shader.derive_schema</a></div>
+
+```blood sig
+pub fn derive_schema(src: str, prog: Prog, head: u64) -> Schema fails { Error }
+```
+
+The schema of `src` (the shader's own source, without host/prelude/entry), checked against the
+fields `prog` parsed. `head` is how many assembled lines precede `src` in `prog`. A malformed
+annotation is refused with its line.
+
+<div class="ref-item" id="shader-fnum"><a class="ref-name" href="#shader-fnum">shader.fnum</a></div>
+
+```blood sig
+pub fn fnum(x: f64) -> str
+```
+
+`0.35`, `-1`, `6.2831` with no trailing zeros (JSON-safe; six fractional digits at most).
+
+<div class="ref-item" id="shader-frame_values"><a class="ref-name" href="#shader-frame_values">shader.frame_values</a></div>
+
+```blood sig
+pub fn frame_values(w: u64, h: u64, time: f32, dpr: f32, pointer_x: f32, pointer_y: f32, seed: f32) -> Vec<V>
+```
+
+The six frame uniforms in FRAME_FIELDS order.
+
+<div class="ref-item" id="shader-infer"><a class="ref-name" href="#shader-infer">shader.infer</a></div>
+
+```blood sig
+pub fn infer(name: str, ty: u8) -> Control
+```
+
+The control a field gets when no annotation names one.
+
+<div class="ref-item" id="shader-infer_default"><a class="ref-name" href="#shader-infer_default">shader.infer_default</a></div>
+
+```blood sig
+pub fn infer_default(p: Param) -> str
+```
+
+The default text a control gets when the annotation gives none.
+
+<div class="ref-item" id="shader-pack_frame"><a class="ref-name" href="#shader-pack_frame">shader.pack_frame</a></div>
+
+```blood sig
+pub fn pack_frame(fr: [V]) -> Vec<u8> requires fr.len() == FRAME_FIELDS.len()
+```
+
+The 32-byte `Frame` uniform (binding 0) of `frame_values`.
+
+<div class="ref-item" id="shader-pack_params"><a class="ref-name" href="#shader-pack_params">shader.pack_params</a></div>
+
+```blood sig
+pub fn pack_params(s: Schema, vals: [V]) -> Vec<u8> requires vals.len() == s.params.len() && schema_layout_ok(s)
+```
+
+Little-endian uniform bytes of `vals` (one per param) in the schema's layout (binding 1).
+
+<div class="ref-item" id="shader-Schema-animated"><a class="ref-name" href="#shader-Schema-animated">shader.Schema.animated</a></div>
+
+```blood sig
+pub fn Schema.animated(s: Schema) -> bool
+```
+
+Whether the shader's tags say it moves with `frame.time`.
+
+<div class="ref-item" id="shader-Schema-find"><a class="ref-name" href="#shader-Schema-find">shader.Schema.find</a></div>
+
+```blood sig
+pub fn Schema.find(s: Schema, name: str) -> Option<u64>
+```
+
+The index of the param named `name`.
+
+<div class="ref-item" id="shader-value_of"><a class="ref-name" href="#shader-value_of">shader.value_of</a></div>
+
+```blood sig
+pub fn value_of(p: Param, s: str) -> V fails { Error }
+```
+
+The uniform value text `s` gives param `p`. A `var(--token)` is refused here; `bind_value`
+resolves tokens first.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="shader-Eq_for_Control">Eq for shader.Control</code> <code id="shader-Show_for_Control">Show for shader.Control</code></p>
+
+
+## pkg/shader/shader.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-Shader"><a class="ref-name" href="#shader-Shader">shader.Shader</a></div>
+
+```blood sig
+pub struct Shader
+```
+
+A loaded shader. `wgsl` is the bounded module a GPU host compiles; `key` is its FNV-1a hash
+(a pipeline cache key). A `GpuOnly` shader's `prog` holds only the Params fields.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="shader-Runs"><a class="ref-name" href="#shader-Runs">shader.Runs</a></div>
+
+```blood sig
+pub enum Runs { Anywhere, GpuOnly }
+```
+
+Where a shader renders: anywhere (the CPU reference runs it too), or only on a GPU because its
+body is outside the interpreter's subset.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-BUDGET_VAR"><a class="ref-name" href="#shader-BUDGET_VAR">shader.BUDGET_VAR</a></div>
+
+```blood sig
+pub const BUDGET_VAR: str
+```
+
+The identifier the loop guard reserves in the bounded module.
+
+<div class="ref-item" id="shader-GPU_LOOP_BUDGET"><a class="ref-name" href="#shader-GPU_LOOP_BUDGET">shader.GPU_LOOP_BUDGET</a></div>
+
+```blood sig
+pub const GPU_LOOP_BUDGET: u64
+```
+
+Loop iterations one fragment or CPU pixel may run, shared by every loop.
+
+<div class="ref-item" id="shader-MAX_SOURCE"><a class="ref-name" href="#shader-MAX_SOURCE">shader.MAX_SOURCE</a></div>
+
+```blood sig
+pub const MAX_SOURCE: u64
+```
+
+Largest shader source accepted (bytes).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-assemble"><a class="ref-name" href="#shader-assemble">shader.assemble</a></div>
+
+```blood sig
+pub fn assemble(source: str) -> str
+```
+
+The full WGSL module for `source`: the host block, the prelude, the shader, the entry points.
+
+<div class="ref-item" id="shader-bounded_module"><a class="ref-name" href="#shader-bounded_module">shader.bounded_module</a></div>
+
+```blood sig
+pub fn bounded_module(source: str, has_params: bool) -> str fails { Error }
+```
+
+<div class="ref-item" id="shader-default_values"><a class="ref-name" href="#shader-default_values">shader.default_values</a></div>
+
+```blood sig
+pub fn default_values(s: Schema) -> Vec<V>
+```
+
+Default values of every param. A token-bound default (`var(--x)`) takes the control's
+inferred default; `bind_values` resolves real tokens.
+
+<div class="ref-item" id="shader-gpu_source"><a class="ref-name" href="#shader-gpu_source">shader.gpu_source</a></div>
+
+```blood sig
+pub fn gpu_source(id: str, source: str) -> Shader fails { Error }
+```
+
+Loads `source` for a GPU host only: the schema comes from `Params` and the annotations, but
+the body is not checked against the interpreter's subset (a GPU compiler judges it). It
+never synthesizes a body or reads declarations inside comments.
+
+<div class="ref-item" id="shader-line_count"><a class="ref-name" href="#shader-line_count">shader.line_count</a></div>
+
+```blood sig
+pub fn line_count(s: str) -> u64
+```
+
+How many newlines `s` holds.
+
+<div class="ref-item" id="shader-load"><a class="ref-name" href="#shader-load">shader.load</a></div>
+
+```blood sig
+pub fn load(id: str) -> Shader fails { Error }
+```
+
+A library shader by id.
+
+<div class="ref-item" id="shader-load_module"><a class="ref-name" href="#shader-load_module">shader.load_module</a></div>
+
+```blood sig
+pub fn load_module(id: str, source: str) -> Shader fails { Error }
+```
+
+Loads `source` for the CPU reference when its body is in the subset, else for a GPU host only.
+
+<div class="ref-item" id="shader-load_source"><a class="ref-name" href="#shader-load_source">shader.load_source</a></div>
+
+```blood sig
+pub fn load_source(id: str, source: str) -> Shader fails { Error }
+```
+
+Loads shader source `source` under `id`: assembles, parses, evaluates constants, derives the
+schema. Lines in errors are relative to `source` itself.
+
+<div class="ref-item" id="shader-Shader-render_cpu"><a class="ref-name" href="#shader-Shader-render_cpu">shader.Shader.render_cpu</a></div>
+
+```blood sig
+pub fn Shader.render_cpu(sh: Shader, vals: Vec<V>, w: u64, h: u64, time: f32, mut out: Vec<u8>) fails { Error }
+```
+
+CPU render: `w` x `h` straight-alpha RGBA8 into `out` at `time` seconds (pointer centred,
+dpr 1, seed 0).
+
+<div class="ref-item" id="shader-Shader-render_frame"><a class="ref-name" href="#shader-Shader-render_frame">shader.Shader.render_frame</a></div>
+
+```blood sig
+pub fn Shader.render_frame(sh: Shader, vals: Vec<V>, frame: Vec<V>, mut out: Vec<u8>) fails { Error }
+```
+
+CPU render with explicit frame uniforms (`frame_values`); the frame's resolution sets the
+image size.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="shader-Eq_for_Runs">Eq for shader.Runs</code> <code id="shader-Show_for_Runs">Show for shader.Runs</code></p>
+
+
+## pkg/shader/value.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-V"><a class="ref-name" href="#shader-V">shader.V</a></div>
+
+```blood sig
+pub struct V { k: u8, n: u8, f0: f32, f1: f32, f2: f32, f3: f32, u0: u32, u1: u32, u2: u32, u3: u32, ai: i64, af: f64 }
+```
+
+One value: kind, lane count (1 = scalar), float lanes and integer lanes.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-K_A"><a class="ref-name" href="#shader-K_A">shader.K_A</a></div>
+
+```blood sig
+pub const K_A: u8
+```
+
+<div class="ref-item" id="shader-K_AF"><a class="ref-name" href="#shader-K_AF">shader.K_AF</a></div>
+
+```blood sig
+pub const K_AF: u8
+```
+
+<div class="ref-item" id="shader-K_B"><a class="ref-name" href="#shader-K_B">shader.K_B</a></div>
+
+```blood sig
+pub const K_B: u8
+```
+
+<div class="ref-item" id="shader-K_F"><a class="ref-name" href="#shader-K_F">shader.K_F</a></div>
+
+```blood sig
+pub const K_F: u8
+```
+
+<div class="ref-item" id="shader-K_I"><a class="ref-name" href="#shader-K_I">shader.K_I</a></div>
+
+```blood sig
+pub const K_I: u8
+```
+
+<div class="ref-item" id="shader-K_U"><a class="ref-name" href="#shader-K_U">shader.K_U</a></div>
+
+```blood sig
+pub const K_U: u8
+```
+
+<div class="ref-item" id="shader-TY_ABSTRACT"><a class="ref-name" href="#shader-TY_ABSTRACT">shader.TY_ABSTRACT</a></div>
+
+```blood sig
+pub const TY_ABSTRACT: u8
+```
+
+STORE target that keeps an untyped `const` initializer in its abstract numeric kind.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-V-as_f"><a class="ref-name" href="#shader-V-as_f">shader.V.as_f</a></div>
+
+```blood sig
+pub fn V.as_f(v: V, i: u8) -> f32
+```
+
+Lane `i` as an f32, whatever the kind (abstract and concrete both keep their exact value
+until the final conversion to f32).
+
+<div class="ref-item" id="shader-V-as_f64"><a class="ref-name" href="#shader-V-as_f64">shader.V.as_f64</a></div>
+
+```blood sig
+pub fn V.as_f64(v: V, i: u8) -> f64
+```
+
+Lane `i` as an AbstractFloat-compatible f64.
+
+<div class="ref-item" id="shader-V-f"><a class="ref-name" href="#shader-V-f">shader.V.f</a></div>
+
+```blood sig
+pub fn V.f(v: V, i: u8) -> f32
+```
+
+<div class="ref-item" id="shader-V-is_int"><a class="ref-name" href="#shader-V-is_int">shader.V.is_int</a></div>
+
+```blood sig
+pub fn V.is_int(v: V) -> bool
+```
+
+<div class="ref-item" id="shader-V-set_f"><a class="ref-name" href="#shader-V-set_f">shader.V.set_f</a></div>
+
+```blood sig
+pub fn V.set_f(mut v: V, i: u8, x: f32)
+```
+
+<div class="ref-item" id="shader-V-set_u"><a class="ref-name" href="#shader-V-set_u">shader.V.set_u</a></div>
+
+```blood sig
+pub fn V.set_u(mut v: V, i: u8, x: u32)
+```
+
+<div class="ref-item" id="shader-V-to_kind"><a class="ref-name" href="#shader-V-to_kind">shader.V.to_kind</a></div>
+
+```blood sig
+pub fn V.to_kind(v: V, k: u8) -> V
+```
+
+`v` converted lane by lane to concrete kind `k` (WGSL value conversion: float to int truncates
+and saturates, int to int keeps the bits, bool is 0/1 and any non-zero is true).
+
+<div class="ref-item" id="shader-V-u"><a class="ref-name" href="#shader-V-u">shader.V.u</a></div>
+
+```blood sig
+pub fn V.u(v: V, i: u8) -> u32
+```
+
+<div class="ref-item" id="shader-V-widen"><a class="ref-name" href="#shader-V-widen">shader.V.widen</a></div>
+
+```blood sig
+pub fn V.widen(v: V, n: u8) -> V
+```
+
+`v` with `n` lanes: a scalar splats, a vector keeps its first `n`.
+
+<div class="ref-item" id="shader-vabs_f"><a class="ref-name" href="#shader-vabs_f">shader.vabs_f</a></div>
+
+```blood sig
+pub fn vabs_f(x: f64) -> V
+```
+
+<div class="ref-item" id="shader-vabs_i"><a class="ref-name" href="#shader-vabs_i">shader.vabs_i</a></div>
+
+```blood sig
+pub fn vabs_i(x: i64) -> V
+```
+
+<div class="ref-item" id="shader-vb1"><a class="ref-name" href="#shader-vb1">shader.vb1</a></div>
+
+```blood sig
+pub fn vb1(b: bool) -> V
+```
+
+<div class="ref-item" id="shader-vf"><a class="ref-name" href="#shader-vf">shader.vf</a></div>
+
+```blood sig
+pub fn vf(n: u8, x: f32, y: f32, z: f32, w: f32) -> V
+```
+
+<div class="ref-item" id="shader-vf1"><a class="ref-name" href="#shader-vf1">shader.vf1</a></div>
+
+```blood sig
+pub fn vf1(x: f32) -> V
+```
+
+<div class="ref-item" id="shader-vint"><a class="ref-name" href="#shader-vint">shader.vint</a></div>
+
+```blood sig
+pub fn vint(k: u8, n: u8, a: u32, b: u32, c: u32, d: u32) -> V
+```
+
+<div class="ref-item" id="shader-vzero"><a class="ref-name" href="#shader-vzero">shader.vzero</a></div>
+
+```blood sig
+pub fn vzero() -> V
+```
+
+
+## pkg/shader/wgsl.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-Error"><a class="ref-name" href="#shader-Error">shader.Error</a></div>
+
+```blood sig
+pub struct Error { msg: str, line: u64 }
+```
+
+A refusal from the shader front end, schema or interpreter, with the 1-based source line
+(0 = none).
+
+<div class="ref-item" id="shader-Ex"><a class="ref-name" href="#shader-Ex">shader.Ex</a></div>
+
+```blood sig
+pub struct Ex { op: u8, ty: u8, n: u32, a: u32, b: u32, c: u32, lit: V, line: u32 }
+```
+
+One expression node. `a`/`b`/`c` are child indices or codes by op; calls keep their
+arguments at `args[a .. a + n]`; `ty` is a constructor's or bitcast's target (kind*8+lanes).
+
+<div class="ref-item" id="shader-Field"><a class="ref-name" href="#shader-Field">shader.Field</a></div>
+
+```blood sig
+pub struct Field { name: str, ty: u8, line: u64 }
+```
+
+A `Params` field: name, type (kind*8+lanes) and the source line it was declared on.
+
+<div class="ref-item" id="shader-Func"><a class="ref-name" href="#shader-Func">shader.Func</a></div>
+
+```blood sig
+pub struct Func { name: str, arity: u32, ptys: std.Vec<u8>, ret: u8, slots: u32, body: u32 }
+```
+
+A user function: parameter count (slots 0..arity), declared parameter and return types
+(kind*8+lanes, 0 = none), frame size and body block (NONE for a skipped entry point).
+
+<div class="ref-item" id="shader-GConst"><a class="ref-name" href="#shader-GConst">shader.GConst</a></div>
+
+```blood sig
+pub struct GConst { name: str, ty: u8, expr: u32 }
+```
+
+A module-scope constant, evaluated once at load.
+
+<div class="ref-item" id="shader-Prog"><a class="ref-name" href="#shader-Prog">shader.Prog</a></div>
+
+```blood sig
+pub struct Prog
+```
+
+A parsed shader: the arenas, the functions, constants and the Params layout. `entry` is
+the `shade` function's index.
+
+<div class="ref-item" id="shader-St"><a class="ref-name" href="#shader-St">shader.St</a></div>
+
+```blood sig
+pub struct St { op: u8, ty: u8, n: u32, a: u32, b: u32, c: u32, line: u32 }
+```
+
+One statement. STORE: slot `a` = expr `b` (coerced to `ty` when set). ASSIGN: slot `a`, lane
+mask/swizzle `c` (lanes `n`, 0 = whole), compound op `ty` (255 = plain), expr `b`.
+IF: cond `a`, then-block `b`, else-block `c` (NONE = none). LOOP: cond `a` (NONE = forever),
+body block `b`, continuing statement `c` (NONE = none). RETURN: expr `a` (NONE = none).
+BLOCK: statements `list[a .. a + n]`.
+
+<div class="ref-item" id="shader-Tok"><a class="ref-name" href="#shader-Tok">shader.Tok</a></div>
+
+```blood sig
+pub struct Tok { kind: u8, a: u64, b: u64, line: u64, fv: f64, iv: u64, ik: u8 }
+```
+
+A token: kind, source span, line; numbers carry their value (`ik` = the int literal's kind).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="shader-B_ADD"><a class="ref-name" href="#shader-B_ADD">shader.B_ADD</a></div>
+
+```blood sig
+pub const B_ADD: u32
+```
+
+<div class="ref-item" id="shader-B_AND"><a class="ref-name" href="#shader-B_AND">shader.B_AND</a></div>
+
+```blood sig
+pub const B_AND: u32
+```
+
+<div class="ref-item" id="shader-B_DIV"><a class="ref-name" href="#shader-B_DIV">shader.B_DIV</a></div>
+
+```blood sig
+pub const B_DIV: u32
+```
+
+<div class="ref-item" id="shader-B_EQ"><a class="ref-name" href="#shader-B_EQ">shader.B_EQ</a></div>
+
+```blood sig
+pub const B_EQ: u32
+```
+
+<div class="ref-item" id="shader-B_GE"><a class="ref-name" href="#shader-B_GE">shader.B_GE</a></div>
+
+```blood sig
+pub const B_GE: u32
+```
+
+<div class="ref-item" id="shader-B_GT"><a class="ref-name" href="#shader-B_GT">shader.B_GT</a></div>
+
+```blood sig
+pub const B_GT: u32
+```
+
+<div class="ref-item" id="shader-B_LE"><a class="ref-name" href="#shader-B_LE">shader.B_LE</a></div>
+
+```blood sig
+pub const B_LE: u32
+```
+
+<div class="ref-item" id="shader-B_LT"><a class="ref-name" href="#shader-B_LT">shader.B_LT</a></div>
+
+```blood sig
+pub const B_LT: u32
+```
+
+<div class="ref-item" id="shader-B_MOD"><a class="ref-name" href="#shader-B_MOD">shader.B_MOD</a></div>
+
+```blood sig
+pub const B_MOD: u32
+```
+
+<div class="ref-item" id="shader-B_MUL"><a class="ref-name" href="#shader-B_MUL">shader.B_MUL</a></div>
+
+```blood sig
+pub const B_MUL: u32
+```
+
+<div class="ref-item" id="shader-B_NE"><a class="ref-name" href="#shader-B_NE">shader.B_NE</a></div>
+
+```blood sig
+pub const B_NE: u32
+```
+
+<div class="ref-item" id="shader-B_OR"><a class="ref-name" href="#shader-B_OR">shader.B_OR</a></div>
+
+```blood sig
+pub const B_OR: u32
+```
+
+<div class="ref-item" id="shader-B_SHL"><a class="ref-name" href="#shader-B_SHL">shader.B_SHL</a></div>
+
+```blood sig
+pub const B_SHL: u32
+```
+
+<div class="ref-item" id="shader-B_SHR"><a class="ref-name" href="#shader-B_SHR">shader.B_SHR</a></div>
+
+```blood sig
+pub const B_SHR: u32
+```
+
+<div class="ref-item" id="shader-B_SUB"><a class="ref-name" href="#shader-B_SUB">shader.B_SUB</a></div>
+
+```blood sig
+pub const B_SUB: u32
+```
+
+<div class="ref-item" id="shader-B_XOR"><a class="ref-name" href="#shader-B_XOR">shader.B_XOR</a></div>
+
+```blood sig
+pub const B_XOR: u32
+```
+
+<div class="ref-item" id="shader-BUILTIN_NAMES"><a class="ref-name" href="#shader-BUILTIN_NAMES">shader.BUILTIN_NAMES</a></div>
+
+```blood sig
+pub const BUILTIN_NAMES: [str; 47]
+```
+
+Builtin functions by code (an `E_BUILTIN` node's `b`).
+
+<div class="ref-item" id="shader-E_AND"><a class="ref-name" href="#shader-E_AND">shader.E_AND</a></div>
+
+```blood sig
+pub const E_AND: u8
+```
+
+<div class="ref-item" id="shader-E_BIN"><a class="ref-name" href="#shader-E_BIN">shader.E_BIN</a></div>
+
+```blood sig
+pub const E_BIN: u8
+```
+
+<div class="ref-item" id="shader-E_BITCAST"><a class="ref-name" href="#shader-E_BITCAST">shader.E_BITCAST</a></div>
+
+```blood sig
+pub const E_BITCAST: u8
+```
+
+<div class="ref-item" id="shader-E_BNOT"><a class="ref-name" href="#shader-E_BNOT">shader.E_BNOT</a></div>
+
+```blood sig
+pub const E_BNOT: u8
+```
+
+<div class="ref-item" id="shader-E_BUILTIN"><a class="ref-name" href="#shader-E_BUILTIN">shader.E_BUILTIN</a></div>
+
+```blood sig
+pub const E_BUILTIN: u8
+```
+
+<div class="ref-item" id="shader-E_CALL"><a class="ref-name" href="#shader-E_CALL">shader.E_CALL</a></div>
+
+```blood sig
+pub const E_CALL: u8
+```
+
+<div class="ref-item" id="shader-E_CONST"><a class="ref-name" href="#shader-E_CONST">shader.E_CONST</a></div>
+
+```blood sig
+pub const E_CONST: u8
+```
+
+<div class="ref-item" id="shader-E_CTOR"><a class="ref-name" href="#shader-E_CTOR">shader.E_CTOR</a></div>
+
+```blood sig
+pub const E_CTOR: u8
+```
+
+<div class="ref-item" id="shader-E_FRAME"><a class="ref-name" href="#shader-E_FRAME">shader.E_FRAME</a></div>
+
+```blood sig
+pub const E_FRAME: u8
+```
+
+<div class="ref-item" id="shader-E_LIT"><a class="ref-name" href="#shader-E_LIT">shader.E_LIT</a></div>
+
+```blood sig
+pub const E_LIT: u8
+```
+
+<div class="ref-item" id="shader-E_LOCAL"><a class="ref-name" href="#shader-E_LOCAL">shader.E_LOCAL</a></div>
+
+```blood sig
+pub const E_LOCAL: u8
+```
+
+<div class="ref-item" id="shader-E_NEG"><a class="ref-name" href="#shader-E_NEG">shader.E_NEG</a></div>
+
+```blood sig
+pub const E_NEG: u8
+```
+
+<div class="ref-item" id="shader-E_NOT"><a class="ref-name" href="#shader-E_NOT">shader.E_NOT</a></div>
+
+```blood sig
+pub const E_NOT: u8
+```
+
+<div class="ref-item" id="shader-E_OR"><a class="ref-name" href="#shader-E_OR">shader.E_OR</a></div>
+
+```blood sig
+pub const E_OR: u8
+```
+
+<div class="ref-item" id="shader-E_PARAM"><a class="ref-name" href="#shader-E_PARAM">shader.E_PARAM</a></div>
+
+```blood sig
+pub const E_PARAM: u8
+```
+
+<div class="ref-item" id="shader-E_SWZ"><a class="ref-name" href="#shader-E_SWZ">shader.E_SWZ</a></div>
+
+```blood sig
+pub const E_SWZ: u8
+```
+
+<div class="ref-item" id="shader-FRAME_FIELDS"><a class="ref-name" href="#shader-FRAME_FIELDS">shader.FRAME_FIELDS</a></div>
+
+```blood sig
+pub const FRAME_FIELDS: [str; 6]
+```
+
+The host's `Frame` uniform fields, in binding order (`frame.<name>`).
+
+<div class="ref-item" id="shader-MAX_FIELDS"><a class="ref-name" href="#shader-MAX_FIELDS">shader.MAX_FIELDS</a></div>
+
+```blood sig
+pub const MAX_FIELDS: u64
+```
+
+Most fields a `Params` struct may declare.
+
+<div class="ref-item" id="shader-NONE"><a class="ref-name" href="#shader-NONE">shader.NONE</a></div>
+
+```blood sig
+pub const NONE: u32
+```
+
+<div class="ref-item" id="shader-S_ASSIGN"><a class="ref-name" href="#shader-S_ASSIGN">shader.S_ASSIGN</a></div>
+
+```blood sig
+pub const S_ASSIGN: u8
+```
+
+<div class="ref-item" id="shader-S_BLOCK"><a class="ref-name" href="#shader-S_BLOCK">shader.S_BLOCK</a></div>
+
+```blood sig
+pub const S_BLOCK: u8
+```
+
+<div class="ref-item" id="shader-S_BREAK"><a class="ref-name" href="#shader-S_BREAK">shader.S_BREAK</a></div>
+
+```blood sig
+pub const S_BREAK: u8
+```
+
+<div class="ref-item" id="shader-S_CONTINUE"><a class="ref-name" href="#shader-S_CONTINUE">shader.S_CONTINUE</a></div>
+
+```blood sig
+pub const S_CONTINUE: u8
+```
+
+<div class="ref-item" id="shader-S_EXPR"><a class="ref-name" href="#shader-S_EXPR">shader.S_EXPR</a></div>
+
+```blood sig
+pub const S_EXPR: u8
+```
+
+<div class="ref-item" id="shader-S_IF"><a class="ref-name" href="#shader-S_IF">shader.S_IF</a></div>
+
+```blood sig
+pub const S_IF: u8
+```
+
+<div class="ref-item" id="shader-S_LOOP"><a class="ref-name" href="#shader-S_LOOP">shader.S_LOOP</a></div>
+
+```blood sig
+pub const S_LOOP: u8
+```
+
+<div class="ref-item" id="shader-S_RETURN"><a class="ref-name" href="#shader-S_RETURN">shader.S_RETURN</a></div>
+
+```blood sig
+pub const S_RETURN: u8
+```
+
+<div class="ref-item" id="shader-S_STORE"><a class="ref-name" href="#shader-S_STORE">shader.S_STORE</a></div>
+
+```blood sig
+pub const S_STORE: u8
+```
+
+<div class="ref-item" id="shader-T_EOF"><a class="ref-name" href="#shader-T_EOF">shader.T_EOF</a></div>
+
+```blood sig
+pub const T_EOF: u8
+```
+
+<div class="ref-item" id="shader-T_FLOAT"><a class="ref-name" href="#shader-T_FLOAT">shader.T_FLOAT</a></div>
+
+```blood sig
+pub const T_FLOAT: u8
+```
+
+<div class="ref-item" id="shader-T_IDENT"><a class="ref-name" href="#shader-T_IDENT">shader.T_IDENT</a></div>
+
+```blood sig
+pub const T_IDENT: u8
+```
+
+<div class="ref-item" id="shader-T_INT"><a class="ref-name" href="#shader-T_INT">shader.T_INT</a></div>
+
+```blood sig
+pub const T_INT: u8
+```
+
+<div class="ref-item" id="shader-T_PUNCT"><a class="ref-name" href="#shader-T_PUNCT">shader.T_PUNCT</a></div>
+
+```blood sig
+pub const T_PUNCT: u8
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-Error-text"><a class="ref-name" href="#shader-Error-text">shader.Error.text</a></div>
+
+```blood sig
+pub fn Error.text(e: Error) -> str
+```
+
+`line N: msg`, or the bare message when the error has no line.
+
+<div class="ref-item" id="shader-field_index"><a class="ref-name" href="#shader-field_index">shader.field_index</a></div>
+
+```blood sig
+pub fn field_index(p: Prog, name: str) -> Option<u64>
+```
+
+The index of the Params field named `name`.
+
+<div class="ref-item" id="shader-index_module"><a class="ref-name" href="#shader-index_module">shader.index_module</a></div>
+
+```blood sig
+pub fn index_module(src: str) -> Parser fails { Error }
+```
+
+Lexes `src`, checks delimiter balance and nesting, and collects module-scope function names
+(pass 1: functions may be used before they are declared).
+
+<div class="ref-item" id="shader-is_alpha"><a class="ref-name" href="#shader-is_alpha">shader.is_alpha</a></div>
+
+```blood sig
+pub fn is_alpha(c: u8) -> bool
+```
+
+<div class="ref-item" id="shader-is_digit"><a class="ref-name" href="#shader-is_digit">shader.is_digit</a></div>
+
+```blood sig
+pub fn is_digit(c: u8) -> bool
+```
+
+<div class="ref-item" id="shader-lex"><a class="ref-name" href="#shader-lex">shader.lex</a></div>
+
+```blood sig
+pub fn lex(s: str) -> Vec<Tok> fails { Error }
+```
+
+The tokens of `s`, ending in one `T_EOF`. Nested block comments are skipped.
+
+<div class="ref-item" id="shader-parse"><a class="ref-name" href="#shader-parse">shader.parse</a></div>
+
+```blood sig
+pub fn parse(src: str) -> Prog fails { Error }
+```
+
+Parses a whole module: host block, prelude, shader, entry points (entry points with
+`@builtin` parameters are skipped: the interpreter calls `shade` itself).
+
+<div class="ref-item" id="shader-Parser-parse_struct"><a class="ref-name" href="#shader-Parser-parse_struct">shader.Parser.parse_struct</a></div>
+
+```blood sig
+pub fn Parser.parse_struct(mut p: Parser) fails { Error }
+```
+
+`struct Params { .. }` (the cursor is past `struct`); the host's `Frame` block is skipped.
+
+<div class="ref-item" id="shader-serr"><a class="ref-name" href="#shader-serr">shader.serr</a></div>
+
+```blood sig
+pub fn serr(move msg: str, line: u64) -> Error
+```
+
+<div class="ref-item" id="shader-ty_k"><a class="ref-name" href="#shader-ty_k">shader.ty_k</a></div>
+
+```blood sig
+pub fn ty_k(t: u8) -> u8
+```
+
+<div class="ref-item" id="shader-ty_n"><a class="ref-name" href="#shader-ty_n">shader.ty_n</a></div>
+
+```blood sig
+pub fn ty_n(t: u8) -> u8
+```
+
+<div class="ref-item" id="shader-ty_of"><a class="ref-name" href="#shader-ty_of">shader.ty_of</a></div>
+
+```blood sig
+pub fn ty_of(k: u8, n: u8) -> u8
+```
+
+<div class="ref-item" id="shader-ty_show"><a class="ref-name" href="#shader-ty_show">shader.ty_show</a></div>
+
+```blood sig
+pub fn ty_show(t: u8) -> str
+```
+
+The WGSL spelling of a type code (`f32`, `vec3f`, `vec2u`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="shader-Eq_for_Error">Eq for shader.Error</code> <code id="shader-Show_for_Error">Show for shader.Error</code></p>
+
+
+## pkg/shader/wgsl/parser.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="shader-Parser"><a class="ref-name" href="#shader-Parser">shader.Parser</a></div>
+
+```blood sig
+pub struct Parser { depth: u64, src: str, toks: std.Vec<Tok>, pos: u64, prog: Prog, fn_names: std.Vec<str>, scope: std.Vec<Bind>, marks: std.Vec<u64>, slots: u32, .. }
+```
+
+Parser state over one module's tokens; `prog` collects the arenas as it goes.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="shader-Parser-accept"><a class="ref-name" href="#shader-Parser-accept">shader.Parser.accept</a></div>
+
+```blood sig
+pub fn Parser.accept(mut p: Parser, s: str) -> bool
+```
+
+<div class="ref-item" id="shader-Parser-clear_scope"><a class="ref-name" href="#shader-Parser-clear_scope">shader.Parser.clear_scope</a></div>
+
+```blood sig
+pub fn Parser.clear_scope(mut p: Parser)
+```
+
+<div class="ref-item" id="shader-Parser-declare"><a class="ref-name" href="#shader-Parser-declare">shader.Parser.declare</a></div>
+
+```blood sig
+pub fn Parser.declare(mut p: Parser, move name: str, mutable: bool) -> u32
+```
+
+<div class="ref-item" id="shader-Parser-expect"><a class="ref-name" href="#shader-Parser-expect">shader.Parser.expect</a></div>
+
+```blood sig
+pub fn Parser.expect(mut p: Parser, s: str) fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-ident"><a class="ref-name" href="#shader-Parser-ident">shader.Parser.ident</a></div>
+
+```blood sig
+pub fn Parser.ident(mut p: Parser) -> str fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-is"><a class="ref-name" href="#shader-Parser-is">shader.Parser.is</a></div>
+
+```blood sig
+pub fn Parser.is(p: Parser, s: str) -> bool
+```
+
+<div class="ref-item" id="shader-Parser-line"><a class="ref-name" href="#shader-Parser-line">shader.Parser.line</a></div>
+
+```blood sig
+pub fn Parser.line(p: Parser) -> u64
+```
+
+<div class="ref-item" id="shader-Parser-parse_block"><a class="ref-name" href="#shader-Parser-parse_block">shader.Parser.parse_block</a></div>
+
+```blood sig
+pub fn Parser.parse_block(mut p: Parser) -> u32 fails { Error }
+```
+
+`{ stmts }` as a BLOCK statement.
+
+<div class="ref-item" id="shader-Parser-parse_expr"><a class="ref-name" href="#shader-Parser-parse_expr">shader.Parser.parse_expr</a></div>
+
+```blood sig
+pub fn Parser.parse_expr(mut p: Parser) -> u32 fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-parse_type"><a class="ref-name" href="#shader-Parser-parse_type">shader.Parser.parse_type</a></div>
+
+```blood sig
+pub fn Parser.parse_type(mut p: Parser) -> u8 fails { Error }
+```
+
+A type: `f32`, `vec3f`, `vec3<f32>`.
+
+<div class="ref-item" id="shader-Parser-peek"><a class="ref-name" href="#shader-Parser-peek">shader.Parser.peek</a></div>
+
+```blood sig
+pub fn Parser.peek(p: Parser) -> Tok
+```
+
+<div class="ref-item" id="shader-Parser-peek_at"><a class="ref-name" href="#shader-Parser-peek_at">shader.Parser.peek_at</a></div>
+
+```blood sig
+pub fn Parser.peek_at(p: Parser, k: u64) -> Tok
+```
+
+<div class="ref-item" id="shader-Parser-text"><a class="ref-name" href="#shader-Parser-text">shader.Parser.text</a></div>
+
+```blood sig
+pub fn Parser.text(p: Parser, t: Tok) -> str
+```
+

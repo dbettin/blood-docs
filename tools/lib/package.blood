@@ -1,0 +1,7 @@
+/// `pkglib`: what the package site's tools share. The `Listing` record each package gets, the
+/// score worked out from it, code highlighting and code-block parsing. Pure: no capabilities.
+Package {
+    name: "pkglib"
+    src: "."
+    caps: []
+}

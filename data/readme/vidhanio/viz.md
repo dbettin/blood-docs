@@ -1,0 +1,208 @@
+# viz
+
+A persistent terminal workspace for coding agents, written in [Blood](https://github.com/anomalyco/blood).
+Use the terminal UI and CLI against the same daemon. [PLAN.md](PLAN.md) covers the design and remaining tests.
+
+## Try it
+
+On Linux, `nix build` produces `result/bin/viz`. The flake offers the
+[blood-nix](https://github.com/polyvariant/blood-nix) Cachix cache for the compiler. Accept the flake's
+cache settings when prompted to use it. In the dev shell you can also run
+`blood build viz.main -o ./viz`. This example assumes `dsh` is installed and configured for ACP.
+
+```sh
+nix build
+export PATH="$PWD/result/bin:$PATH"
+unset VIZ_CONFIG VIZ_THREAD
+export VIZ_DIR="$(mktemp -d "$HOME/viz-try.XXXXXX")"
+printf '[harnesses.dsh]\ncommand = ["dsh", "--profile", "acp"]\n' > "$VIZ_DIR/config.toml"
+viz serve &
+daemon=$!
+```
+
+Once the daemon starts, use the same shell to try a thread. Keep the daemon running for reminders and bots.
+
+```sh
+viz                               # opens the terminal UI, Ctrl+Q returns to the shell
+id=$(viz new "First thread")
+viz send "$id" "What is in this directory?"
+viz wait "$id"
+viz show "$id"
+viz search directory
+viz remind --thread "$id" 1h30m "Check again"
+viz watch                         # Ctrl-C stops watching
+kill "$daemon"                    # when finished
+```
+
+`VIZ_DIR` holds the database, socket, worktrees and bot homes. Use a private directory separate from Rust viz.
+`VIZ_CONFIG` overrides the path to config.toml. Choose a harness with `viz new --harness dsh "Title"` or
+set `default_harness` at the top of your config if there is more than one.
+
+## Terminal workspace
+
+Run `viz` or `viz tui` with the daemon running. Open agents from the list, grouped by repository, or use the switcher.
+Agents in worktrees are listed under the repository they came from, and bots share a group.
+Tabs and drafts belong to this terminal. Closing a tab or quitting leaves the agents running.
+
+| Action | Keys or command |
+|---|---|
+| New thread in the current directory | Ctrl+N or `/new` |
+| Choose the model, how hard it thinks, the mode | Ctrl+X M, Ctrl+X T; `/model`, `/effort`, `/mode` |
+| Next effort | Shift+Tab |
+| Move to another harness, or start with one | `/harness` |
+| Every key that follows Ctrl+X | Ctrl+X, then look |
+| Switch agent | Ctrl+X L, type a name, then Enter |
+| Next, previous, close tab | Tab, Ctrl+X P, Ctrl+W |
+| Write in `$VISUAL` or `$EDITOR`, copy the last reply | Ctrl+X E, Ctrl+X Y |
+| Commands | Ctrl+P or `/`, then ↑ ↓ and Enter |
+| Send, insert a newline | Enter, Shift+Enter or Alt+Enter |
+| Tell a working agent something, once its tool is done | Enter |
+| Cut it off for that instead | Ctrl+Enter or Ctrl+X S |
+| Edit what is waiting | ↑ at the top of the prompt |
+| Move by visible row, recall earlier prompts | ↑ ↓ |
+| Review what the thread changed, or again for only its last turn | Ctrl+X G, `/diff` |
+| Undo the last turn and its edits, redo | Ctrl+X U, Ctrl+X Z |
+| Stop | Esc twice |
+| Answer a question | ↑ ↓ or 1–9, Space where several fit, Enter; Tab moves between fields, Esc declines |
+| Rename, search saved conversations | `/rename title`, `/search words` |
+| Scroll, return to latest | PgUp / PgDn or wheel, Esc |
+| Show thoughts, commands and long changes in full, or a row each | Ctrl+T, `/details` |
+| Toggle agents, session | Ctrl+B, Ctrl+R |
+| Empty the prompt, quit | Ctrl+C, then Ctrl+C or Ctrl+Q |
+
+What you send while an agent works waits until no tool is running, so nothing is cut off halfway. More messages join the one that
+waits. ACP can't add to a running turn, so viz then stops it and carries on in the same session with your message. Stopping the
+agent yourself puts what was waiting back in the prompt. Use `//` to start a message with a literal slash. The session pane shows context and cost when the agent reports them.
+The conversation opens on the latest 50 turns. Narrow terminals hide sidebars automatically.
+
+## What changed
+
+In a Git repository, viz compares the files before and after every tool call. What changed shows under the call as a diff,
+whether an editor, `sed`, `jq` or a Python script did it. Long diffs are cut at 40 lines until `/details`.
+
+Snapshots are trees in the repository's own object store, kept from Git's cleaning by `refs/viz/<thread>/<turn>/start` and
+`end`. Your index, stash, branches and log are never touched, and clones and ordinary pushes leave them out. Ignored files,
+new files over 2 MB and repositories inside the repository aren't included. Agents that share a folder see each other's edits
+in their diffs; give each its own branch with `viz new --branch` to keep them apart.
+
+## Review
+
+Ctrl+X G shows everything that changed since the thread began, in place of the conversation, and once more only what its last
+turn did. ↑ ↓ move from line to line, and a click marks one. Tab puts that line, or whatever is selected with the mouse, into the
+prompt with its file and number. Write what you think under it, quote as many as you like, and send it like any other message.
+Esc goes back. `viz diff "$id"` prints the same as a patch, and `--turn TURN` a single turn's. In a folder shared with others, a
+thread's changes include theirs; a turn's own do too while it ran.
+
+## Undo
+
+`viz undo "$id"` takes back a thread's last turn, and `--from TURN` everything since that turn. Only files those turns changed
+go back, each to how it was before the first of them. If you edited one of these files too, that edit goes with it, and
+`viz redo "$id"` brings everything back until the thread's next turn. Redo is refused if it would lose an edit made after the
+undo. The next prompt starts a fresh session that is told what is left of the conversation. What a turn did outside the
+repository's files, or to files Git ignores, isn't undone.
+
+## Models and harnesses
+
+The line under the prompt shows what the next turn runs with. A choice is kept for the thread, takes effect with its next
+turn, and is where new threads start. viz learns what a harness offers when it first runs.
+
+```sh
+viz settings "$id"                                 # what there is to choose
+viz new --harness dsh --model flash --effort high "Small fix"
+viz set "$id" --model pro                          # any part of a name that fits only one
+viz set "$id" --harness codex                      # carries on there
+```
+
+A thread can move between harnesses. Each keeps its own session, and the next prompt tells it what was said without it:
+the first request, then the latest turns that fit in 48 KB. Tool calls aren't included; the agent can run `viz show`.
+A bot's `harness` is only where it starts.
+
+## Theme
+
+viz paints with a [Base16](https://github.com/tinted-theming/home) scheme, read from `theme.toml` beside the config file when
+the TUI starts:
+
+```toml
+base00 = "#111112"  # background
+base01 = "#1b1b1d"  # sidebars, tabs, the prompt
+# ... all sixteen, to base0F
+```
+
+Without the file it uses its own colours. Changing it never restarts the daemon. With Stylix and the Home Manager
+module there is nothing to do: the file follows your scheme. `programs.viz.theme` sets another one, or `null` for viz's own.
+
+## Herdr
+
+Inside a [Herdr](https://herdr.dev) pane, the terminal workspace reports `working`, `blocked` or `idle` for the threads in
+its tabs and their children, and lets go of the pane when it closes. There is nothing to set up.
+
+## Bots
+
+A bot is a named thread with a home and one conversation across viz and Discord. Add this to the example config
+and restart the daemon. Omit the Discord table to use the bot entirely inside viz.
+
+```toml
+[bots.ava]
+harness = "dsh"
+instructions = "You are Ava. You look after the build."
+schedule = [{ name = "morning", cron = "0 9 * * *", prompt = "What broke overnight?" }]
+
+[bots.ava.discord]
+token = { file = "/run/secrets/ava" }
+users = ["198273645091827364"]
+channels = ["1319482207996870718"]
+```
+
+Each connected bot uses its own Discord app with Message Content Intent enabled. Server messages need both
+an allowed user and an allowed channel. DMs require an allowed user. Tags and replies wake the bot even with
+the reply ping off. Other messages from you wake it if it spoke in the previous five messages. Other viz bots
+can tag or reply to it. After twenty consecutive bot messages the bots wait for a person.
+
+The bot writes normally to answer you in viz. Its other actions are explicit commands in its harness environment.
+
+| Command | Effect |
+|---|---|
+| `viz message ben "Can you check?"` | Send a native message to another configured bot |
+| `viz discord reply CHANNEL MESSAGE "On it"` | Reply to a Discord message |
+| `viz discord send CHANNEL "Thanks @ben"` | Post and mention Ben on Discord |
+| `viz discord react CHANNEL MESSAGE 👍` | React with a Unicode emoji or custom `name:id` |
+| `viz discord read CHANNEL --last 20` | Read channel history, oldest first |
+| `viz search build` | Search saved prompts and entries |
+
+Messages to a busy bot wait in SQLite. When the daemon stops, queued and running work remains in the
+transcript as interrupted turns. You choose which ones to retry.
+
+Use Discord's own numeric IDs. `viz show` includes the source, channel and message links. Quotes and requested
+history can include strangers' words, marked as untrusted. Only give trusted people access to a bot that runs
+commands on your machine. Discord has been tested against the local fake. Blood's TLS is still unaudited.
+
+## Home Manager
+
+Import `inputs.viz.homeModules.default` in your home configuration.
+
+```nix
+programs.viz = {
+  enable = true;
+  settings.harnesses.dsh.command = [ "dsh" "--profile" "acp" ];
+};
+```
+
+This installs the CLI, sets `VIZ_DIR` and `VIZ_CONFIG`, and runs `viz.service` at login.
+Set `programs.viz.server.enable = false` to start the daemon yourself. The defaults use
+`$XDG_STATE_HOME/viz/workspace` and `$XDG_CONFIG_HOME/viz/config.toml`. On systems with ephemeral homes,
+persist the new state directory. Reference secrets by file or environment variable.
+
+Use top-level `settings.harnesses` with an argument list for each command. Start with a fresh database.
+
+## Preview and test
+
+`tools/tui` opens a private workspace with a scripted agent and sample conversations.
+The first launch builds viz and the agent. Later launches reuse unchanged binaries and start with fresh data.
+`tools/tui --capture 140 34` prints a frame. Add keys such as `C-p` after the dimensions,
+or set `ANSI=1` for colour. `tools/tui --check` exercises the real terminal in a private tmux session.
+
+
+Run `tools/gate` in the dev shell, or `tools/gate --deep` for sanitizers, more seeds, crash tests and
+cancellation stress. `tools/e2e-discord` starts a local Discord, a real daemon and two scripted agents.
+It needs no credentials. `tools/gate --deep` also asks the real Discord if you give it two test bots; see `AGENTS.md`. The [Discord library](pkg/discord/README.md) also provides an in-memory client.
+`tools/deepseek /absolute/path/to/viz` uses two paid DeepSeek turns to check session resume across a daemon restart.

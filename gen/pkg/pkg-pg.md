@@ -1,0 +1,2023 @@
+---
+title: pg
+description: A PostgreSQL client. 222 public items.
+---
+
+```sh
+blood pkg add pg
+```
+
+This page has the README from [pkg/pg](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/pg) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+> [!WARNING]
+> **Blood's cryptography and TLS are early pre-alpha and unaudited. Do not use them in
+> production.** APIs will change.
+>
+> SCRAM-SHA-256 authentication uses `std.crypto` even without TLS. The pg client uses TLS 1.3
+> via `pkg/tls/io` and [Blood's TLS 1.3 implementation](pkg-tls) for optional
+> `SSLRequest` upgrades. See the [security policy](https://github.com/anomalyco/blood/blob/v0.0.21/.github/SECURITY.md).
+
+PostgreSQL v3.0 wire-protocol client (`namespace pg`). Depends on `std`, `pkg/tls`, and `pkg/tls/io` for optional TLS 1.3 (`SSLRequest`) upgrades. Host I/O flows through `std.sys.{Net, Dns, Poll, Clock, Random, TlsRoots}`.
+
+## Modules
+
+- `oid.blood` — built-in PostgreSQL type OID constants (`BOOL`, `BYTEA`, `INT2`, `INT4`, `INT8`, `TEXT`, `JSON`, `JSONB`, `UUID`, `NUMERIC`, temporal, range, and array OIDs, plus `UNSPECIFIED`).
+- `error.blood` — `ServerError` (parsed from `ErrorResponse` / `NoticeResponse`, preferring non-localized `'V'` severity over `'S'`) with SQLSTATE helpers (`is_unique`, `is_foreign_key`, `is_not_null`, `is_check`, `is_serialization_failure`, `is_deadlock`, `is_invalid_password`) and `Error`.
+- `config.blood` — `SslMode`, `PrepareMode`, `Config` (including startup `application_name` and `options`, `std.Show` always redacting `password` as `"<REDACTED>"`, plus `max_queued_notifications` and `max_queued_notices` defaulting to `1024`), and `Config.from_url` for `postgres://` / `postgresql://` URIs.
+- `wire.blood` — bounds-checked frontend encoders (`StartupParams` / `encode_startup`, `encode_ssl_request`, `encode_password`, `encode_sasl_initial_response`, `encode_sasl_response`, `encode_query`, `encode_parse`, `encode_bind`, `encode_bind_params`, `encode_describe`, `encode_execute`, `encode_close`, `encode_sync`, `encode_flush`, `encode_copy_data`, `encode_copy_done`, `encode_copy_fail`, `encode_terminate`), `decode_backend`, and `parse_command_tag_rows`. Rejects frame lengths `< 4` or `> 64 MiB` and embedded NUL bytes in C-string fields.
+- `scram.blood` — RFC 5802 / RFC 7677 `SCRAM-SHA-256` client state machine (`ScramClient`) over `std.crypto.{HmacSha256, hmac_sha256, sha256, ct_eq}` and `std.enc`. Verifies strict server-nonce extension and compares `ServerSignature` in constant time.
+- `codec.blood` — text-format codecs for `bool`, `i16`/`i32`/`i64`, `f32`/`f64`, `bytea` (hex `\x...` encoding; hex `\x...` and legacy octal/text decoding via `decode_bytea_text`), 1-D `int8[]`, and 1-D `text[]` (distinguishing unquoted `NULL` from quoted `"NULL"`).
+- `types.blood` — rich PostgreSQL value wrappers and codecs: `Jsonb` (strict RFC 8259 validation via `std.json.Cursor`, plus version-`1` binary encode/decode), `Uuid` (`[u8; 16]`, canonical lowercase output, accepts uppercase and 32-hex input), `Timestamptz` (overflow-safe Unix microseconds with `std.time.Timestamp` conversion, RFC 3339 and PostgreSQL text offsets), `Date` (`i32` Unix epoch days, calendar-checked `YYYY-MM-DD`), `Numeric` (exact validated canonical decimal string with `NaN`/`Infinity`, no `f64` loss), `Bytea`, `IntArray`, `TextArray`, and `Range<T>` / `Bound<T>` (`decode_range_raw`, `encode_range_raw`, `decode_range`, `encode_range`).
+- `transport.blood` — linear `TcpTransport` over `std.os.Fd` / `std.sys.Net`, internal `TlsTransport` wrapping `tls.io.Stream` + `std.sys.Poller` for non-blocking TLS 1.3 handshake/I/O, and `dial_tcp` (IPv4 TCP; `dial_tcp` currently connects to IPv4 addresses only).
+- `conn.blood` — linear `Conn` (`connect`, `connect_with_roots`, `connect_with_stream`, `connect_with_stream_roots`), `simple_query`, extended `exec` / `query`, bounded `VecDeque` notice/notification queues with drop-oldest eviction counters (`dropped_notices`, `dropped_notifications`), and `listen` / `unlisten` / `unlisten_all` / `notify` / `poll_notification`.
+- `conn/io.blood` — quoting (`quote_ident` / `quote_literal`), statement-cache helpers, buffered flush/read framing, and deadline I/O.
+- `conn/startup_exec.blood` — `SSLRequest` negotiation, startup/SCRAM handshake (`AuthOk`, `AuthCleartext`, `SCRAM-SHA-256`; MD5 rejected), and bounded LRU prepared-statement cache lookup and extended-query execution.
+- `copy.blood` — streaming `Conn.copy_out`, collecting `Conn.copy_out_chunks`, streaming pull-based `Conn.copy_in` (sends `CopyFail` and drains to `ReadyForQuery` when the callback fails, `CopyDone` on success, marks `Conn` closed on I/O errors or `CopyBothResponse`), linear push-style `CopyIn` (`open`, `write`, `finish`, `abort`), and `Conn.copy_in_chunks`.
+- `tx.blood` — `Isolation`, `TxOptions`, `format_begin_sql`, and scoped `Conn.tx`, `Conn.tx_with`, and `Conn.savepoint` (`defer` rollback preserving the original caller error).
+- `pipeline.blood` — linear `Pipeline` (`new`, `add_exec`, `add_query`, `add_exec_stmt`, `add_query_stmt`, `discard`), `PipelineResult`, and `Conn.run_pipeline` emitting all `Parse`/`Bind`/`Describe`/`Execute` frames in one flushed batch behind a single `Sync`, with ordered response decoding, pipeline error recovery (`Error` + `Aborted` for subsequent ops), and statement-cache coherence.
+
+## Protocol, TLS & Cache Invariants
+
+- **Framing safety:** every query drains backend frames until `ReadyForQuery` (including after `ErrorResponse`) so the connection stays synchronized. Any I/O or protocol framing error marks `Conn.is_closed() == true` so a desynced socket cannot be reused. `poll_notification` never blocks on an empty socket or partial frame, and uses a zero-timeout poll when `readable == 0` on plain TCP to detect peer EOF/reset immediately.
+- **Pipelining, `COPY IN` & implicit transactions:** without an explicit `BEGIN`, PostgreSQL executes a pipeline inside an implicit transaction block, so a mid-pipeline error rolls back earlier operations in the same pipeline even when their slots report `Exec` or `Query`. `simple_query`, extended `exec` / `query`, `Conn.run_pipeline`, and `COPY IN` flushes all interleave non-blocking reads while writing to avoid send/receive buffer deadlocks, capped at `Config.max_pipeline_rx_bytes` (default `64 MiB`; strictly enforced on plain TCP, and on TLS `tls.io.Stream.read` decrypts one record of up to `16 KiB` plaintext at a time, so `rx` may transiently exceed the cap by up to one TLS record before failing closed). `simple_query`, extended `exec` / `query`, and `COPY IN` flushes also drain complete `NoticeResponse`, `NotificationResponse`, and `ParameterStatus` frames into `Conn`'s bounded queues (leaving `ErrorResponse`, `CommandComplete`, and `ReadyForQuery` intact) so async notice/notification bursts cannot stall writes. At capacity, a peer hangup/error or unreadable stall without writability fails closed instead of spinning.
+- **`FATAL` preservation:** if a flush (simple/extended query, pipelined, or `COPY IN`) fails with a write error, EOF, TLS truncation, or receive-buffer cap stall — or a startup flush fails with a write error or timeout — `Conn` is marked closed, performs one final bounded non-blocking drain on write errors (when not already at EOF or capacity), and returns `Error.Server(srv)` whenever a complete `ErrorResponse` is buffered in `rx`. On a TLS write failure, already-decrypted buffered server errors are still preserved, while still-encrypted peer errors cannot be drained because `tls.io.Stream` tears down on write error. `Conn.run_pipeline` also surfaces `FATAL` + EOF and deferred `Sync` `ErrorResponse` as `Error.Server`.
+- **Transactions:** `Conn.tx` / `Conn.tx_with` require `Idle` on entry and `InTx` before `COMMIT` (rejecting failed blocks, direct `COMMIT`/`ROLLBACK` inside the body without sending a second `COMMIT`, and non-`"COMMIT"` tags), and `tx` / `tx_with` / `savepoint` mark `Conn` closed if cleanup rollback or release fails (or leaves `tx` non-`Idle` / `savepoint` `Failed`, including on normal `RELEASE SAVEPOINT`) while preserving the original caller error.
+- **Bounded async queues:** `notices` and `notifications` are bounded `std.VecDeque` buffers (default `1024` each, configurable via `Config.max_queued_notices` and `Config.max_queued_notifications`). Each queue also has a cumulative `16 MiB` byte cap. When full, the oldest entry is evicted and `dropped_notices` / `dropped_notifications` is incremented so an undrained connection cannot grow without bound; oversized entries are dropped without evicting existing entries. `ParameterStatus` entries are also stored in a keyed `std.SecureMap` capped at `128` entries and `64 KiB` (`65_536` bytes) of total key plus value bytes, updating existing keys in place without counting against the entry limit when within the byte cap, and dropping excess or oversized entries (leaving any prior value for that key unchanged) while incrementing `dropped_params`.
+- **Statement cache safety:** `stmt_id: u64` is strictly a lookup hash, not a collision-free identity. Cache hits require identical `sql` and parameter OIDs; collisions execute unnamed without touching the cached entry. Evictions issue `Close('S', name)` before reusing the slot (evictions take effect only once their `CloseComplete` arrives in both `exec`/`query` and `Pipeline`, so failed or aborted operations do not drop live entries). Statements are only cached once `ParseComplete` succeeds. Hits failing with `0A000` or `26000` invalidate the entry and queue a deferred `Close`. `DISCARD ALL` and `DEALLOCATE ALL` clear the cache and discard pending `Close`s immediately, whereas `DISCARD PLANS`, other `DEALLOCATE` statements, and `Conn.clear_stmt_cache` clear the cache and queue deferred `Close` frames for the next extended batch outside a failed transaction.
+- **TLS negotiation (`Config.sslmode`):**
+  - `SslMode.Disable` (`sslmode=disable`): plain TCP; never sends `SSLRequest`.
+  - `SslMode.Prefer` (`sslmode=prefer`, default): sends the 8-byte `SSLRequest` (`80877103`) and reads 1 byte. Falls back to plain TCP on `'N'`; on `'S'`, upgrades via `pkg/tls/io` and fails the connection if the TLS handshake fails (no downgrade after `'S'`).
+  - `SslMode.Require` (`sslmode=require`): requires `'S'` and TLS 1.3; fails with `Error.Tls` on `'N'`. Because `pkg/tls` has no unverified or CA-only mode, `Require` verifies both the certificate chain and server identity (DNS SNI/SAN or IP SAN) against `tls.TrustStore` (strictly stronger than libpq's unverified `require`).
+  - `SslMode.VerifyFull` (`sslmode=verify-full`): requires `'S'`, full TLS 1.3 chain and hostname verification against `tls.TrustStore`, and additionally fails closed when `config.host` is an IP literal (requiring a DNS hostname).
+  - `sslmode=verify-ca` is rejected by `Config.from_url` because `pkg/tls` always verifies server identity; use `verify-full`.
+  - `Config.from_url` rejects `sslrootcert` (pass custom trust roots via `connect_with_roots(config, roots)`) and unsupported TLS/auth query parameters (`sslcert`, `sslkey`, `sslcrl`, `sslpassword`, `channel_binding`) with `Error.Config` rather than silently ignoring them or falling back to system roots.
+  - Resolved DNS address attempts, `SSLRequest` write/reply, the subsequent TLS 1.3 handshake, and the startup/authentication handshake share a single monotonic `Config.connect_timeout_ms` deadline (`0` = no timeout). `connect` / `connect_with_stream` load `tls.TrustStore.system()` on demand only when the server replies `'S'`; `connect_with_roots` / `connect_with_stream_roots` accept an explicit `tls.TrustStore`. An empty `tls.TrustStore` is rejected on every TLS upgrade (`Prefer` after `'S'`, `Require`, and `VerifyFull`), whether loaded from system roots or passed explicitly.
+  - `AuthenticationCleartextPassword` is only permitted over plain TCP when `sslmode` is explicitly `Disable`. After a `Prefer` `'N'` fallback, cleartext password authentication is refused with `Error.Auth` (while `AuthenticationOk` and `SCRAM-SHA-256` remain available); it is also refused over non-TLS whenever `sslmode` is `Require` or `VerifyFull`.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/pg/codec.blood](#pkg-pg-codec-blood) | 14 |
+| [pkg/pg/config.blood](#pkg-pg-config-blood) | 5 |
+| [pkg/pg/conn.blood](#pkg-pg-conn-blood) | 30 |
+| [pkg/pg/conn/io.blood](#pkg-pg-conn-io-blood) | 2 |
+| [pkg/pg/copy.blood](#pkg-pg-copy-blood) | 10 |
+| [pkg/pg/error.blood](#pkg-pg-error-blood) | 9 |
+| [pkg/pg/oid.blood](#pkg-pg-oid-blood) | 38 |
+| [pkg/pg/pipeline.blood](#pkg-pg-pipeline-blood) | 11 |
+| [pkg/pg/scram.blood](#pkg-pg-scram-blood) | 6 |
+| [pkg/pg/transport.blood](#pkg-pg-transport-blood) | 6 |
+| [pkg/pg/tx.blood](#pkg-pg-tx-blood) | 6 |
+| [pkg/pg/types.blood](#pkg-pg-types-blood) | 56 |
+| [pkg/pg/wire.blood](#pkg-pg-wire-blood) | 29 |
+
+## pkg/pg/codec.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-decode_bool"><a class="ref-name" href="#pg-decode_bool">pg.decode_bool</a></div>
+
+```blood sig
+pub fn decode_bool(s: str) -> bool fails { Error }
+```
+
+Decodes a PostgreSQL text-format boolean (`"t"` or `"f"`).
+
+<div class="ref-item" id="pg-decode_bytea_hex"><a class="ref-name" href="#pg-decode_bytea_hex">pg.decode_bytea_hex</a></div>
+
+```blood sig
+pub fn decode_bytea_hex(s: str) -> Vec<u8> fails { Error }
+```
+
+Decodes PostgreSQL hex `bytea` text (`\x...`). Rejects missing prefix, odd length, or non-hex.
+
+<div class="ref-item" id="pg-decode_bytea_text"><a class="ref-name" href="#pg-decode_bytea_text">pg.decode_bytea_text</a></div>
+
+```blood sig
+pub fn decode_bytea_text(s: str) -> Vec<u8> fails { Error }
+```
+
+Decodes PostgreSQL text-format `bytea` in either hex (`\x...`) or legacy octal/text format.
+
+Inputs beginning with lowercase `\x` dispatch to `decode_bytea_hex`. Otherwise decodes `\\` as
+`\`, three-digit octal sequences `\000`..`\377` as the corresponding byte, rejects invalid or
+truncated backslash sequences, octal values above `255`, and raw NUL bytes, and passes all
+other UTF-8 bytes through unchanged (matching PostgreSQL `byteain`).
+
+<div class="ref-item" id="pg-decode_f32"><a class="ref-name" href="#pg-decode_f32">pg.decode_f32</a></div>
+
+```blood sig
+pub fn decode_f32(s: str) -> f32 fails { Error }
+```
+
+Decodes a PostgreSQL text-format 32-bit float (including `NaN`, `Infinity`, `-Infinity`).
+
+<div class="ref-item" id="pg-decode_f64"><a class="ref-name" href="#pg-decode_f64">pg.decode_f64</a></div>
+
+```blood sig
+pub fn decode_f64(s: str) -> f64 fails { Error }
+```
+
+Decodes a PostgreSQL text-format 64-bit float (including `NaN`, `Infinity`, `-Infinity`).
+
+<div class="ref-item" id="pg-decode_i16"><a class="ref-name" href="#pg-decode_i16">pg.decode_i16</a></div>
+
+```blood sig
+pub fn decode_i16(s: str) -> i16 fails { Error }
+```
+
+Decodes a PostgreSQL text-format 16-bit signed integer.
+
+<div class="ref-item" id="pg-decode_i32"><a class="ref-name" href="#pg-decode_i32">pg.decode_i32</a></div>
+
+```blood sig
+pub fn decode_i32(s: str) -> i32 fails { Error }
+```
+
+Decodes a PostgreSQL text-format 32-bit signed integer.
+
+<div class="ref-item" id="pg-decode_i64"><a class="ref-name" href="#pg-decode_i64">pg.decode_i64</a></div>
+
+```blood sig
+pub fn decode_i64(s: str) -> i64 fails { Error }
+```
+
+Decodes a PostgreSQL text-format 64-bit signed integer.
+
+<div class="ref-item" id="pg-decode_int_array"><a class="ref-name" href="#pg-decode_int_array">pg.decode_int_array</a></div>
+
+```blood sig
+pub fn decode_int_array(s: str) -> Vec<i64> fails { Error }
+```
+
+Decodes a 1-D PostgreSQL integer array literal (`{1,-2,3}`), rejecting `NULL` elements.
+
+<div class="ref-item" id="pg-decode_text_array"><a class="ref-name" href="#pg-decode_text_array">pg.decode_text_array</a></div>
+
+```blood sig
+pub fn decode_text_array(s: str) -> Vec<Option<str>> fails { Error }
+```
+
+Decodes a 1-D PostgreSQL `text[]` literal, distinguishing unquoted `NULL` from quoted `"NULL"`.
+
+<div class="ref-item" id="pg-encode_bool"><a class="ref-name" href="#pg-encode_bool">pg.encode_bool</a></div>
+
+```blood sig
+pub fn encode_bool(v: bool) -> str
+```
+
+Encodes a boolean in PostgreSQL text format (`"t"` or `"f"`).
+
+<div class="ref-item" id="pg-encode_bytea_hex"><a class="ref-name" href="#pg-encode_bytea_hex">pg.encode_bytea_hex</a></div>
+
+```blood sig
+pub fn encode_bytea_hex(data: [u8]) -> str
+```
+
+Encodes `data` in PostgreSQL hex `bytea` format (`\x` followed by lowercase hex digits).
+
+<div class="ref-item" id="pg-encode_int_array"><a class="ref-name" href="#pg-encode_int_array">pg.encode_int_array</a></div>
+
+```blood sig
+pub fn encode_int_array(items: [i64]) -> str
+```
+
+Encodes a slice of signed 64-bit integers as a 1-D PostgreSQL integer array literal.
+
+<div class="ref-item" id="pg-encode_text_array"><a class="ref-name" href="#pg-encode_text_array">pg.encode_text_array</a></div>
+
+```blood sig
+pub fn encode_text_array(items: [Option<str>]) -> str
+```
+
+Encodes a slice of nullable strings as a 1-D PostgreSQL `text[]` literal.
+
+
+## pkg/pg/config.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-Config"><a class="ref-name" href="#pg-Config">pg.Config</a></div>
+
+```blood sig
+pub struct Config { host: str, port: u16, user: str, password: str, database: str, sslmode: SslMode, application_name: str, options: str, connect_timeout_ms: u64, max_cached_stmts: u64, max_queued_notifications: u64, max_queued_notices: u64, max_pipeline_rx_bytes: u64, prepare: PrepareMode }
+```
+
+Parameters controlling a PostgreSQL client connection.
+`std.Show` always redacts `password` as `"<REDACTED>"`.
+
+- `options: str`: Session settings sent in `StartupMessage` under the `options` key (spelled like libpq's `options`, e.g. `"-c search_path=app -c statement_timeout=5000"`). Omitted when empty.
+- `max_pipeline_rx_bytes: u64`: Maximum receive bytes buffered while interleaving reads during a flush (`Conn.simple_query`, extended `Conn.exec` / `Conn.query`, `Conn.run_pipeline`, or a `COPY IN` batch). Strictly enforced on plain TCP; on TLS, `tls.io.Stream.read` decrypts one record at a time (up to 16 KiB plaintext), so `rx` may transiently exceed this cap by up to one TLS record before failing closed.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-PrepareMode"><a class="ref-name" href="#pg-PrepareMode">pg.PrepareMode</a></div>
+
+```blood sig
+pub enum PrepareMode { Auto, None }
+```
+
+Prepared-statement caching policy for extended-query calls.
+
+<div class="ref-item" id="pg-SslMode"><a class="ref-name" href="#pg-SslMode">pg.SslMode</a></div>
+
+```blood sig
+pub enum SslMode { Disable, Prefer, Require, VerifyFull }
+```
+
+TLS negotiation policy for opening a PostgreSQL connection.
+
+`Require` and `VerifyFull` both verify the server certificate chain and identity against
+`tls.TrustStore` via `pkg/tls/io` (because `pkg/tls` has no unverified or CA-only mode);
+`Prefer` upgrades the same way when the server replies `'S'`. Every TLS upgrade rejects an
+empty trust store, and `VerifyFull` additionally fails closed on IP-literal hosts (requiring
+a DNS hostname).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Config-from_url"><a class="ref-name" href="#pg-Config-from_url">pg.Config.from_url</a></div>
+
+```blood sig
+pub fn Config.from_url(url: str) -> Config fails { Error }
+```
+
+Parses a `postgres://` or `postgresql://` connection URI into a validated `Config`.
+
+Percent-decodes `user`, `password`, `database`, and query parameters (`sslmode`,
+`application_name`, `options`, `connect_timeout`; preserving literal `+` per RFC 3986 / libpq
+URI rules), strips brackets around IPv6 literals such as `[::1]`, defaults `port` to `5432`
+and `database` to `user`, and rejects missing host/user, invalid ports, invalid percent
+escapes, unknown `sslmode`, and control characters in startup fields.
+
+<div class="ref-item" id="pg-validate_config"><a class="ref-name" href="#pg-validate_config">pg.validate_config</a></div>
+
+```blood sig
+pub fn validate_config(config: Config) fails { Error }
+```
+
+Validates a `Config` before dialing or sending a `StartupMessage`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_PrepareMode">Eq for pg.PrepareMode</code> <code id="pg-Eq_for_SslMode">Eq for pg.SslMode</code> <code id="pg-Show_for_Config">std.Show for pg.Config</code> <code id="pg-Show_for_PrepareMode">Show for pg.PrepareMode</code> <code id="pg-Show_for_SslMode">Show for pg.SslMode</code></p>
+
+
+## pkg/pg/conn.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-Conn"><a class="ref-name" href="#pg-Conn">pg.Conn</a></div>
+
+```blood sig
+pub linear struct Conn
+```
+
+Live PostgreSQL v3.0 connection. Linear: callers must release it with `Conn.close`.
+
+<div class="ref-item" id="pg-QueryResult"><a class="ref-name" href="#pg-QueryResult">pg.QueryResult</a></div>
+
+```blood sig
+pub struct QueryResult { fields: std.Vec<FieldDesc>, rows: std.Vec<std.Vec<std.Option<std.Vec<u8>>>>, rows_affected: i64, command_tag: str }
+```
+
+Single result set returned by `Conn.simple_query`, `Conn.query`, or `PipelineResult.Query`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Conn-backend_pid"><a class="ref-name" href="#pg-Conn-backend_pid">pg.Conn.backend_pid</a></div>
+
+```blood sig
+pub fn Conn.backend_pid(c: Conn) -> u32
+```
+
+Backend process ID reported by `BackendKeyData` (`0` if not received).
+
+<div class="ref-item" id="pg-Conn-cached_stmt_count"><a class="ref-name" href="#pg-Conn-cached_stmt_count">pg.Conn.cached_stmt_count</a></div>
+
+```blood sig
+pub fn Conn.cached_stmt_count(c: Conn) -> u64
+```
+
+Number of prepared statements currently retained in the connection cache.
+
+<div class="ref-item" id="pg-Conn-clear_stmt_cache"><a class="ref-name" href="#pg-Conn-clear_stmt_cache">pg.Conn.clear_stmt_cache</a></div>
+
+```blood sig
+pub fn Conn.clear_stmt_cache(mut c: Conn)
+```
+
+Clears all cached prepared statements and queues server-side `Close` frames
+to be flushed on the next extended-query batch outside a failed transaction.
+
+<div class="ref-item" id="pg-Conn-close"><a class="ref-name" href="#pg-Conn-close">pg.Conn.close</a></div>
+
+```blood sig
+pub fn Conn.close(move c: Conn) needs { std.sys.Net, std.sys.Poll }
+```
+
+Sends `Terminate` (`'X'`) when the connection is still healthy and closes the transport.
+
+<div class="ref-item" id="pg-Conn-drain_notices"><a class="ref-name" href="#pg-Conn-drain_notices">pg.Conn.drain_notices</a></div>
+
+```blood sig
+pub fn Conn.drain_notices(mut c: Conn) -> Vec<ServerError>
+```
+
+Returns and clears all queued `NoticeResponse` messages in FIFO order.
+
+<div class="ref-item" id="pg-Conn-drain_notifications"><a class="ref-name" href="#pg-Conn-drain_notifications">pg.Conn.drain_notifications</a></div>
+
+```blood sig
+pub fn Conn.drain_notifications(mut c: Conn) -> Vec<Notification>
+```
+
+Returns and clears all queued `NotificationResponse` messages in FIFO order.
+
+<div class="ref-item" id="pg-Conn-dropped_notices"><a class="ref-name" href="#pg-Conn-dropped_notices">pg.Conn.dropped_notices</a></div>
+
+```blood sig
+pub fn Conn.dropped_notices(c: Conn) -> u64
+```
+
+Number of `NoticeResponse` entries dropped because the queue count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-dropped_notifications"><a class="ref-name" href="#pg-Conn-dropped_notifications">pg.Conn.dropped_notifications</a></div>
+
+```blood sig
+pub fn Conn.dropped_notifications(c: Conn) -> u64
+```
+
+Number of `NotificationResponse` entries dropped because the queue count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-dropped_params"><a class="ref-name" href="#pg-Conn-dropped_params">pg.Conn.dropped_params</a></div>
+
+```blood sig
+pub fn Conn.dropped_params(c: Conn) -> u64
+```
+
+Number of `ParameterStatus` entries dropped because the server parameter count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-exec"><a class="ref-name" href="#pg-Conn-exec">pg.Conn.exec</a></div>
+
+```blood sig
+pub fn Conn.exec(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> i64 needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a parameterized statement via the extended query protocol and returns `rows_affected`.
+
+`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
+`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
+
+<div class="ref-item" id="pg-Conn-is_closed"><a class="ref-name" href="#pg-Conn-is_closed">pg.Conn.is_closed</a></div>
+
+```blood sig
+pub fn Conn.is_closed(c: Conn) -> bool
+```
+
+True once the connection hit an unrecoverable I/O or protocol framing failure.
+
+<div class="ref-item" id="pg-Conn-is_tls"><a class="ref-name" href="#pg-Conn-is_tls">pg.Conn.is_tls</a></div>
+
+```blood sig
+pub fn Conn.is_tls(c: Conn) -> bool
+```
+
+True when the connection was upgraded to TLS 1.3 via `SSLRequest`.
+
+<div class="ref-item" id="pg-Conn-listen"><a class="ref-name" href="#pg-Conn-listen">pg.Conn.listen</a></div>
+
+```blood sig
+pub fn Conn.listen(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Subscribes this session to `channel` via `LISTEN "channel"`.
+
+<div class="ref-item" id="pg-Conn-notify"><a class="ref-name" href="#pg-Conn-notify">pg.Conn.notify</a></div>
+
+```blood sig
+pub fn Conn.notify(mut c: Conn, channel: str, payload: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Sends a notification on `channel` with `payload` via `NOTIFY "channel", 'payload'`.
+
+<div class="ref-item" id="pg-Conn-poll_notification"><a class="ref-name" href="#pg-Conn-poll_notification">pg.Conn.poll_notification</a></div>
+
+```blood sig
+pub fn Conn.poll_notification(mut c: Conn) -> Option<Notification> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Returns the next pending notification without blocking when no complete frame is available.
+Drains any already-queued notification first; otherwise reads immediately available bytes from
+the socket (plain TCP via `readable`, TLS via non-blocking `Stream.read`), buffering partial
+frames in `rx` and recording interleaved `NoticeResponse` / `ParameterStatus` messages.
+
+<div class="ref-item" id="pg-Conn-query"><a class="ref-name" href="#pg-Conn-query">pg.Conn.query</a></div>
+
+```blood sig
+pub fn Conn.query(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> QueryResult needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a parameterized query via the extended query protocol and returns its `QueryResult`.
+
+`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
+`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
+
+<div class="ref-item" id="pg-Conn-server_param"><a class="ref-name" href="#pg-Conn-server_param">pg.Conn.server_param</a></div>
+
+```blood sig
+pub fn Conn.server_param(c: Conn, name: str) -> Option<str>
+```
+
+Looks up a server runtime parameter received via `ParameterStatus` (such as `server_version`).
+
+<div class="ref-item" id="pg-Conn-simple_query"><a class="ref-name" href="#pg-Conn-simple_query">pg.Conn.simple_query</a></div>
+
+```blood sig
+pub fn Conn.simple_query(mut c: Conn, sql: str) -> Vec<QueryResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes one or more SQL statements via the simple query protocol (`'Q'`).
+Always drains messages until `ReadyForQuery` so framing remains synchronized after errors.
+
+<div class="ref-item" id="pg-Conn-tx_status"><a class="ref-name" href="#pg-Conn-tx_status">pg.Conn.tx_status</a></div>
+
+```blood sig
+pub fn Conn.tx_status(c: Conn) -> TxStatus
+```
+
+Current transaction status reported by the server's latest `ReadyForQuery`.
+
+<div class="ref-item" id="pg-Conn-unlisten"><a class="ref-name" href="#pg-Conn-unlisten">pg.Conn.unlisten</a></div>
+
+```blood sig
+pub fn Conn.unlisten(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Unsubscribes this session from `channel` via `UNLISTEN "channel"`.
+
+<div class="ref-item" id="pg-Conn-unlisten_all"><a class="ref-name" href="#pg-Conn-unlisten_all">pg.Conn.unlisten_all</a></div>
+
+```blood sig
+pub fn Conn.unlisten_all(mut c: Conn) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Unsubscribes this session from all channels via `UNLISTEN *`.
+
+<div class="ref-item" id="pg-connect"><a class="ref-name" href="#pg-connect">pg.connect</a></div>
+
+```blood sig
+pub fn connect(config: Config) -> Conn needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+```
+
+Dials a PostgreSQL server using `config`, performs `SSLRequest` / TLS 1.3 upgrade according
+to `config.sslmode` (loading system trust roots on demand via `std.sys.TlsRoots`), and
+completes the startup and authentication handshake.
+
+<div class="ref-item" id="pg-connect_with_roots"><a class="ref-name" href="#pg-connect_with_roots">pg.connect_with_roots</a></div>
+
+```blood sig
+pub fn connect_with_roots(config: Config, move roots: tls.TrustStore) -> Conn needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error }
+```
+
+Dials a PostgreSQL server using `config` and an explicit `tls.TrustStore` (no `std.sys.TlsRoots`).
+
+<div class="ref-item" id="pg-connect_with_stream"><a class="ref-name" href="#pg-connect_with_stream">pg.connect_with_stream</a></div>
+
+```blood sig
+pub fn connect_with_stream(config: Config, move stream: TcpTransport) -> Conn needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+```
+
+Runs `SSLRequest` negotiation (loading `tls.TrustStore.system()` only when the server replies
+`'S'`) and the PostgreSQL startup handshake over an already-open `TcpTransport`.
+Always closes `stream` on error so the underlying descriptor cannot leak.
+
+<div class="ref-item" id="pg-connect_with_stream_roots"><a class="ref-name" href="#pg-connect_with_stream_roots">pg.connect_with_stream_roots</a></div>
+
+```blood sig
+pub fn connect_with_stream_roots(config: Config, move stream: TcpTransport, move roots: tls.TrustStore) -> Conn needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error }
+```
+
+Runs `SSLRequest` negotiation using an explicit `tls.TrustStore` and the PostgreSQL startup
+handshake over an already-open `TcpTransport`. Always closes `stream` on error.
+
+<div class="ref-item" id="pg-Param-ext"><a class="ref-name" href="#pg-Param-ext">pg.Param.ext</a></div>
+
+```blood sig
+pub fn Param.ext(oid: u32, binary: bool, move bytes: Option<Vec<u8>>) -> Param
+```
+
+Constructs a `Param` with an explicit type OID, format flag, and raw payload bytes.
+
+<div class="ref-item" id="pg-Param-null"><a class="ref-name" href="#pg-Param-null">pg.Param.null</a></div>
+
+```blood sig
+pub fn Param.null() -> Param
+```
+
+Constructs a `NULL` `Param` with `UNSPECIFIED` OID.
+
+<div class="ref-item" id="pg-Param-text"><a class="ref-name" href="#pg-Param-text">pg.Param.text</a></div>
+
+```blood sig
+pub fn Param.text(s: str) -> Param
+```
+
+Constructs a text-encoded `Param` with `UNSPECIFIED` OID.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_QueryResult">Eq for pg.QueryResult</code> <code id="pg-Show_for_QueryResult">Show for pg.QueryResult</code></p>
+
+
+## pkg/pg/conn/io.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-quote_ident"><a class="ref-name" href="#pg-quote_ident">pg.quote_ident</a></div>
+
+```blood sig
+pub fn quote_ident(ident: str) -> str fails { Error }
+```
+
+Quotes and validates a PostgreSQL identifier (for `LISTEN`, `UNLISTEN`, `NOTIFY`, `SAVEPOINT`).
+Rejects empty identifiers, embedded NUL bytes, and ASCII control characters, wrapping the
+result in double quotes with any embedded `"` doubled.
+
+<div class="ref-item" id="pg-quote_literal"><a class="ref-name" href="#pg-quote_literal">pg.quote_literal</a></div>
+
+```blood sig
+pub fn quote_literal(s: str) -> str fails { Error }
+```
+
+Quotes a PostgreSQL string literal (rejecting embedded NUL bytes).
+Uses `E'...'` with doubled backslashes when `\` is present so quoting stays safe regardless of
+`standard_conforming_strings`, and plain `'...'` otherwise; embedded `'` is always doubled.
+
+
+## pkg/pg/copy.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-CopyIn"><a class="ref-name" href="#pg-CopyIn">pg.CopyIn</a></div>
+
+```blood sig
+pub linear struct CopyIn
+```
+
+Linear push-style handle for an active `COPY ... FROM STDIN` stream.
+Owns `Conn` so callers cannot interleave queries mid-COPY; consume via `CopyIn.finish` or
+`CopyIn.abort` to reclaim the `Conn`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-CopyInOpen"><a class="ref-name" href="#pg-CopyInOpen">pg.CopyInOpen</a></div>
+
+```blood sig
+pub enum CopyInOpen { Opened { writer: CopyIn }, Failed { conn: Conn, error: Error } }
+```
+
+Outcome of `CopyIn.open`, always returning the linear `Conn` on error.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Conn-copy_in"><a class="ref-name" href="#pg-Conn-copy_in">pg.Conn.copy_in</a></div>
+
+```blood sig
+pub fn Conn.copy_in(mut c: Conn, sql: str, next_chunk: |mut Vec<u8>| -> bool from { next_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs a streaming `COPY ... FROM STDIN` statement without buffering the whole payload.
+Repeatedly clears `buf` and invokes `next_chunk(mut buf)`: return `true` to transmit `buf`
+as `CopyData` (`'d'`), or `false` when all data has been produced (any bytes written before
+returning `false` are ignored). Sends `CopyDone` (`'c'`) and drains to `ReadyForQuery` on
+completion; if `next_chunk` fails, sends `CopyFail` (`'f'`), drains to `ReadyForQuery`, and
+preserves the original error `E`.
+
+<div class="ref-item" id="pg-Conn-copy_in_chunks"><a class="ref-name" href="#pg-Conn-copy_in_chunks">pg.Conn.copy_in_chunks</a></div>
+
+```blood sig
+pub fn Conn.copy_in_chunks(mut c: Conn, sql: str, chunks: [Vec<u8>]) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Runs a `COPY ... FROM STDIN` statement by sending each slice in `chunks` as `CopyData`,
+then `CopyDone`, returning the row count from `CommandComplete`.
+
+<div class="ref-item" id="pg-Conn-copy_out"><a class="ref-name" href="#pg-Conn-copy_out">pg.Conn.copy_out</a></div>
+
+```blood sig
+pub fn Conn.copy_out(mut c: Conn, sql: str, on_chunk: |[u8]| -> () from { on_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Streams a `COPY ... TO STDOUT` statement, invoking `on_chunk` for each `CopyData` payload.
+Returns the row count parsed from `CommandComplete` (`0` if absent). If `on_chunk` fails, the
+remaining `COPY OUT` stream is drained to `ReadyForQuery` (or `c` is marked closed on I/O or
+protocol error) before propagating the callback's error.
+
+<div class="ref-item" id="pg-Conn-copy_out_chunks"><a class="ref-name" href="#pg-Conn-copy_out_chunks">pg.Conn.copy_out_chunks</a></div>
+
+```blood sig
+pub fn Conn.copy_out_chunks(mut c: Conn, sql: str) -> Vec<Vec<u8>> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a `COPY ... TO STDOUT` statement and returns all `CopyData` chunks collected in memory.
+
+<div class="ref-item" id="pg-CopyIn-abort"><a class="ref-name" href="#pg-CopyIn-abort">pg.CopyIn.abort</a></div>
+
+```blood sig
+pub fn CopyIn.abort(move w: CopyIn, reason: str) -> Conn needs { std.sys.Net, std.sys.Poll }
+```
+
+Aborts `w` by sending `CopyFail` (`'f'`) (unless an I/O error already closed the connection)
+and draining to `ReadyForQuery`, returning `Conn`.
+
+<div class="ref-item" id="pg-CopyIn-finish"><a class="ref-name" href="#pg-CopyIn-finish">pg.CopyIn.finish</a></div>
+
+```blood sig
+pub fn CopyIn.finish(move w: CopyIn) -> (Conn, Result<u64, Error>) needs { std.sys.Net, std.sys.Poll }
+```
+
+Finishes `w` by sending `CopyDone` (`'c'`) and draining to `ReadyForQuery`, returning `Conn`.
+
+<div class="ref-item" id="pg-CopyIn-open"><a class="ref-name" href="#pg-CopyIn-open">pg.CopyIn.open</a></div>
+
+```blood sig
+pub fn CopyIn.open(move c: Conn, sql: str) -> CopyInOpen needs { std.sys.Net, std.sys.Poll }
+```
+
+Starts a `COPY ... FROM STDIN` session, taking ownership of `c` into a `CopyIn` handle.
+
+<div class="ref-item" id="pg-CopyIn-write"><a class="ref-name" href="#pg-CopyIn-write">pg.CopyIn.write</a></div>
+
+```blood sig
+pub fn CopyIn.write(mut w: CopyIn, data: [u8]) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Writes `data` as one or more `CopyData` (`'d'`) frames to the active `COPY IN` stream.
+
+
+## pkg/pg/error.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-ServerError"><a class="ref-name" href="#pg-ServerError">pg.ServerError</a></div>
+
+```blood sig
+pub struct ServerError { severity: str, code: str, message: str, detail: str, hint: str, position: u32, schema: str, table: str, column: str, constraint: str }
+```
+
+Fields decoded from a PostgreSQL `ErrorResponse` (`'E'`) or `NoticeResponse` (`'N'`).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-Error"><a class="ref-name" href="#pg-Error">pg.Error</a></div>
+
+```blood sig
+pub enum Error { Config (str), Io (str), Protocol (str), Auth (str), Tls (str), Server (ServerError), Codec (str), Closed, Unsupported (str) }
+```
+
+Uniform error type returned by `pkg/pg` operations.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-ServerError-is_check"><a class="ref-name" href="#pg-ServerError-is_check">pg.ServerError.is_check</a></div>
+
+```blood sig
+pub fn ServerError.is_check(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23514` (`check_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_deadlock"><a class="ref-name" href="#pg-ServerError-is_deadlock">pg.ServerError.is_deadlock</a></div>
+
+```blood sig
+pub fn ServerError.is_deadlock(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `40P01` (`deadlock_detected`).
+
+<div class="ref-item" id="pg-ServerError-is_foreign_key"><a class="ref-name" href="#pg-ServerError-is_foreign_key">pg.ServerError.is_foreign_key</a></div>
+
+```blood sig
+pub fn ServerError.is_foreign_key(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23503` (`foreign_key_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_invalid_password"><a class="ref-name" href="#pg-ServerError-is_invalid_password">pg.ServerError.is_invalid_password</a></div>
+
+```blood sig
+pub fn ServerError.is_invalid_password(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `28P01` (`invalid_password`).
+
+<div class="ref-item" id="pg-ServerError-is_not_null"><a class="ref-name" href="#pg-ServerError-is_not_null">pg.ServerError.is_not_null</a></div>
+
+```blood sig
+pub fn ServerError.is_not_null(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23502` (`not_null_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_serialization_failure"><a class="ref-name" href="#pg-ServerError-is_serialization_failure">pg.ServerError.is_serialization_failure</a></div>
+
+```blood sig
+pub fn ServerError.is_serialization_failure(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `40001` (`serialization_failure`).
+
+<div class="ref-item" id="pg-ServerError-is_unique"><a class="ref-name" href="#pg-ServerError-is_unique">pg.ServerError.is_unique</a></div>
+
+```blood sig
+pub fn ServerError.is_unique(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23505` (`unique_violation`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_Error">Eq for pg.Error</code> <code id="pg-Eq_for_ServerError">Eq for pg.ServerError</code> <code id="pg-Show_for_Error">Show for pg.Error</code> <code id="pg-Show_for_ServerError">Show for pg.ServerError</code></p>
+
+
+## pkg/pg/oid.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="pg-BOOL"><a class="ref-name" href="#pg-BOOL">pg.BOOL</a></div>
+
+```blood sig
+pub const BOOL: u32
+```
+
+<div class="ref-item" id="pg-BOOL_ARRAY"><a class="ref-name" href="#pg-BOOL_ARRAY">pg.BOOL_ARRAY</a></div>
+
+```blood sig
+pub const BOOL_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-BYTEA"><a class="ref-name" href="#pg-BYTEA">pg.BYTEA</a></div>
+
+```blood sig
+pub const BYTEA: u32
+```
+
+<div class="ref-item" id="pg-BYTEA_ARRAY"><a class="ref-name" href="#pg-BYTEA_ARRAY">pg.BYTEA_ARRAY</a></div>
+
+```blood sig
+pub const BYTEA_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-CHAR"><a class="ref-name" href="#pg-CHAR">pg.CHAR</a></div>
+
+```blood sig
+pub const CHAR: u32
+```
+
+<div class="ref-item" id="pg-DATE"><a class="ref-name" href="#pg-DATE">pg.DATE</a></div>
+
+```blood sig
+pub const DATE: u32
+```
+
+<div class="ref-item" id="pg-DATERANGE"><a class="ref-name" href="#pg-DATERANGE">pg.DATERANGE</a></div>
+
+```blood sig
+pub const DATERANGE: u32
+```
+
+<div class="ref-item" id="pg-FLOAT4"><a class="ref-name" href="#pg-FLOAT4">pg.FLOAT4</a></div>
+
+```blood sig
+pub const FLOAT4: u32
+```
+
+<div class="ref-item" id="pg-FLOAT4_ARRAY"><a class="ref-name" href="#pg-FLOAT4_ARRAY">pg.FLOAT4_ARRAY</a></div>
+
+```blood sig
+pub const FLOAT4_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-FLOAT8"><a class="ref-name" href="#pg-FLOAT8">pg.FLOAT8</a></div>
+
+```blood sig
+pub const FLOAT8: u32
+```
+
+<div class="ref-item" id="pg-FLOAT8_ARRAY"><a class="ref-name" href="#pg-FLOAT8_ARRAY">pg.FLOAT8_ARRAY</a></div>
+
+```blood sig
+pub const FLOAT8_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-INT2"><a class="ref-name" href="#pg-INT2">pg.INT2</a></div>
+
+```blood sig
+pub const INT2: u32
+```
+
+<div class="ref-item" id="pg-INT2_ARRAY"><a class="ref-name" href="#pg-INT2_ARRAY">pg.INT2_ARRAY</a></div>
+
+```blood sig
+pub const INT2_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-INT4"><a class="ref-name" href="#pg-INT4">pg.INT4</a></div>
+
+```blood sig
+pub const INT4: u32
+```
+
+<div class="ref-item" id="pg-INT4_ARRAY"><a class="ref-name" href="#pg-INT4_ARRAY">pg.INT4_ARRAY</a></div>
+
+```blood sig
+pub const INT4_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-INT4RANGE"><a class="ref-name" href="#pg-INT4RANGE">pg.INT4RANGE</a></div>
+
+```blood sig
+pub const INT4RANGE: u32
+```
+
+<div class="ref-item" id="pg-INT8"><a class="ref-name" href="#pg-INT8">pg.INT8</a></div>
+
+```blood sig
+pub const INT8: u32
+```
+
+<div class="ref-item" id="pg-INT8_ARRAY"><a class="ref-name" href="#pg-INT8_ARRAY">pg.INT8_ARRAY</a></div>
+
+```blood sig
+pub const INT8_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-INT8RANGE"><a class="ref-name" href="#pg-INT8RANGE">pg.INT8RANGE</a></div>
+
+```blood sig
+pub const INT8RANGE: u32
+```
+
+<div class="ref-item" id="pg-INTERVAL"><a class="ref-name" href="#pg-INTERVAL">pg.INTERVAL</a></div>
+
+```blood sig
+pub const INTERVAL: u32
+```
+
+<div class="ref-item" id="pg-JSON"><a class="ref-name" href="#pg-JSON">pg.JSON</a></div>
+
+```blood sig
+pub const JSON: u32
+```
+
+<div class="ref-item" id="pg-JSONB"><a class="ref-name" href="#pg-JSONB">pg.JSONB</a></div>
+
+```blood sig
+pub const JSONB: u32
+```
+
+<div class="ref-item" id="pg-JSONB_ARRAY"><a class="ref-name" href="#pg-JSONB_ARRAY">pg.JSONB_ARRAY</a></div>
+
+```blood sig
+pub const JSONB_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-NUMERIC"><a class="ref-name" href="#pg-NUMERIC">pg.NUMERIC</a></div>
+
+```blood sig
+pub const NUMERIC: u32
+```
+
+<div class="ref-item" id="pg-NUMRANGE"><a class="ref-name" href="#pg-NUMRANGE">pg.NUMRANGE</a></div>
+
+```blood sig
+pub const NUMRANGE: u32
+```
+
+<div class="ref-item" id="pg-OID"><a class="ref-name" href="#pg-OID">pg.OID</a></div>
+
+```blood sig
+pub const OID: u32
+```
+
+<div class="ref-item" id="pg-TEXT"><a class="ref-name" href="#pg-TEXT">pg.TEXT</a></div>
+
+```blood sig
+pub const TEXT: u32
+```
+
+<div class="ref-item" id="pg-TEXT_ARRAY"><a class="ref-name" href="#pg-TEXT_ARRAY">pg.TEXT_ARRAY</a></div>
+
+```blood sig
+pub const TEXT_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-TIME"><a class="ref-name" href="#pg-TIME">pg.TIME</a></div>
+
+```blood sig
+pub const TIME: u32
+```
+
+<div class="ref-item" id="pg-TIMESTAMP"><a class="ref-name" href="#pg-TIMESTAMP">pg.TIMESTAMP</a></div>
+
+```blood sig
+pub const TIMESTAMP: u32
+```
+
+<div class="ref-item" id="pg-TIMESTAMPTZ"><a class="ref-name" href="#pg-TIMESTAMPTZ">pg.TIMESTAMPTZ</a></div>
+
+```blood sig
+pub const TIMESTAMPTZ: u32
+```
+
+<div class="ref-item" id="pg-TSRANGE"><a class="ref-name" href="#pg-TSRANGE">pg.TSRANGE</a></div>
+
+```blood sig
+pub const TSRANGE: u32
+```
+
+<div class="ref-item" id="pg-TSTZRANGE"><a class="ref-name" href="#pg-TSTZRANGE">pg.TSTZRANGE</a></div>
+
+```blood sig
+pub const TSTZRANGE: u32
+```
+
+<div class="ref-item" id="pg-UNSPECIFIED"><a class="ref-name" href="#pg-UNSPECIFIED">pg.UNSPECIFIED</a></div>
+
+```blood sig
+pub const UNSPECIFIED: u32
+```
+
+<div class="ref-item" id="pg-UUID"><a class="ref-name" href="#pg-UUID">pg.UUID</a></div>
+
+```blood sig
+pub const UUID: u32
+```
+
+<div class="ref-item" id="pg-UUID_ARRAY"><a class="ref-name" href="#pg-UUID_ARRAY">pg.UUID_ARRAY</a></div>
+
+```blood sig
+pub const UUID_ARRAY: u32
+```
+
+<div class="ref-item" id="pg-VARCHAR"><a class="ref-name" href="#pg-VARCHAR">pg.VARCHAR</a></div>
+
+```blood sig
+pub const VARCHAR: u32
+```
+
+<div class="ref-item" id="pg-VARCHAR_ARRAY"><a class="ref-name" href="#pg-VARCHAR_ARRAY">pg.VARCHAR_ARRAY</a></div>
+
+```blood sig
+pub const VARCHAR_ARRAY: u32
+```
+
+
+## pkg/pg/pipeline.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-Pipeline"><a class="ref-name" href="#pg-Pipeline">pg.Pipeline</a></div>
+
+```blood sig
+pub linear struct Pipeline
+```
+
+Linear batch of extended-protocol operations executed in one network round-trip.
+Consume via `Conn.run_pipeline` or drop via `Pipeline.discard`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-PipelineResult"><a class="ref-name" href="#pg-PipelineResult">pg.PipelineResult</a></div>
+
+```blood sig
+pub enum PipelineResult { Exec { rows_affected: i64 }, Query (QueryResult), Error (ServerError), Aborted }
+```
+
+Per-operation outcome returned by `Conn.run_pipeline` in submission order.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Conn-run_pipeline"><a class="ref-name" href="#pg-Conn-run_pipeline">pg.Conn.run_pipeline</a></div>
+
+```blood sig
+pub fn Conn.run_pipeline(mut c: Conn, move p: Pipeline) -> Vec<PipelineResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes all operations in `p` in a single batch terminated by one `Sync` (`'S'`), interleaving
+non-blocking reads into `rx` (bounded by `Config.max_pipeline_rx_bytes`) while writing to avoid
+send/receive buffer deadlocks on large batches.
+
+Drains any pending deferred `Close` frames first (unless currently in a failed transaction).
+If an operation fails with `ErrorResponse` and the server returns `ReadyForQuery`, that slot
+receives `PipelineResult.Error(srv)` and every subsequent slot receives `PipelineResult.Aborted`.
+A `FATAL` followed by EOF (during pending closes, an op, or `Sync`) or a deferred `ErrorResponse`
+at `Sync` fails `run_pipeline` with `Error.Server(srv)`.
+
+<div class="ref-item" id="pg-Pipeline-add_exec"><a class="ref-name" href="#pg-Pipeline-add_exec">pg.Pipeline.add_exec</a></div>
+
+```blood sig
+pub fn Pipeline.add_exec(mut p: Pipeline, sql: str, move params: Vec<Param>)
+```
+
+Appends an unnamed statement execution (`stmt_id = 0`, `PrepareMode.None`).
+
+<div class="ref-item" id="pg-Pipeline-add_exec_stmt"><a class="ref-name" href="#pg-Pipeline-add_exec_stmt">pg.Pipeline.add_exec_stmt</a></div>
+
+```blood sig
+pub fn Pipeline.add_exec_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
+```
+
+Appends a statement execution participating in `Conn`'s prepared-statement cache.
+
+<div class="ref-item" id="pg-Pipeline-add_query"><a class="ref-name" href="#pg-Pipeline-add_query">pg.Pipeline.add_query</a></div>
+
+```blood sig
+pub fn Pipeline.add_query(mut p: Pipeline, sql: str, move params: Vec<Param>)
+```
+
+Appends an unnamed query (`stmt_id = 0`, `PrepareMode.None`).
+
+<div class="ref-item" id="pg-Pipeline-add_query_stmt"><a class="ref-name" href="#pg-Pipeline-add_query_stmt">pg.Pipeline.add_query_stmt</a></div>
+
+```blood sig
+pub fn Pipeline.add_query_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
+```
+
+Appends a query participating in `Conn`'s prepared-statement cache.
+
+<div class="ref-item" id="pg-Pipeline-discard"><a class="ref-name" href="#pg-Pipeline-discard">pg.Pipeline.discard</a></div>
+
+```blood sig
+pub fn Pipeline.discard(move p: Pipeline)
+```
+
+Discards an unexecuted `Pipeline` without touching any connection.
+
+<div class="ref-item" id="pg-Pipeline-is_empty"><a class="ref-name" href="#pg-Pipeline-is_empty">pg.Pipeline.is_empty</a></div>
+
+```blood sig
+pub fn Pipeline.is_empty(p: Pipeline) -> bool
+```
+
+True when `p` contains no queued operations.
+
+<div class="ref-item" id="pg-Pipeline-len"><a class="ref-name" href="#pg-Pipeline-len">pg.Pipeline.len</a></div>
+
+```blood sig
+pub fn Pipeline.len(p: Pipeline) -> u64
+```
+
+Number of queued operations in `p`.
+
+<div class="ref-item" id="pg-Pipeline-new"><a class="ref-name" href="#pg-Pipeline-new">pg.Pipeline.new</a></div>
+
+```blood sig
+pub fn Pipeline.new() -> Pipeline
+```
+
+Creates an empty `Pipeline`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_PipelineResult">Eq for pg.PipelineResult</code> <code id="pg-Show_for_PipelineResult">Show for pg.PipelineResult</code></p>
+
+
+## pkg/pg/scram.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-ScramClient"><a class="ref-name" href="#pg-ScramClient">pg.ScramClient</a></div>
+
+```blood sig
+pub struct ScramClient
+```
+
+Stateful client handshake for `SCRAM-SHA-256` (RFC 5802 / RFC 7677).
+Usernames and passwords are sent and hashed as UTF-8 bytes without RFC 4013 SASLprep (NFKC) normalization until `std` provides NFKC.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="pg-SCRAM_MAX_ITERATIONS"><a class="ref-name" href="#pg-SCRAM_MAX_ITERATIONS">pg.SCRAM_MAX_ITERATIONS</a></div>
+
+```blood sig
+pub const SCRAM_MAX_ITERATIONS: u32
+```
+
+Upper bound on server-requested PBKDF2 iterations (guards against CPU exhaustion).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-ScramClient-client_first"><a class="ref-name" href="#pg-ScramClient-client_first">pg.ScramClient.client_first</a></div>
+
+```blood sig
+pub fn ScramClient.client_first(nonce: str) -> (ScramClient, str) fails { Error }
+```
+
+Begins a `SCRAM-SHA-256` exchange with an empty SASL authorization/username (`n,,n=,r=<nonce>`),
+matching PostgreSQL's convention of using the `StartupMessage` user instead.
+
+<div class="ref-item" id="pg-ScramClient-client_first_with_user"><a class="ref-name" href="#pg-ScramClient-client_first_with_user">pg.ScramClient.client_first_with_user</a></div>
+
+```blood sig
+pub fn ScramClient.client_first_with_user(user: str, nonce: str) -> (ScramClient, str) fails { Error }
+```
+
+Begins a `SCRAM-SHA-256` exchange with an explicit SASL username (`n,,n=<escaped>,r=<nonce>`).
+
+<div class="ref-item" id="pg-ScramClient-handle_server_first"><a class="ref-name" href="#pg-ScramClient-handle_server_first">pg.ScramClient.handle_server_first</a></div>
+
+```blood sig
+pub fn ScramClient.handle_server_first(mut sc: ScramClient, password: str, msg: str) -> str fails { Error }
+```
+
+Processes a `server-first-message` (`r=...,s=...,i=...`), verifies that the server nonce
+strictly extends `client_nonce`, validates the base64 salt and iteration count, stores the
+expected `ServerSignature`, and returns the `client-final-message`.
+
+<div class="ref-item" id="pg-ScramClient-verify_server_final"><a class="ref-name" href="#pg-ScramClient-verify_server_final">pg.ScramClient.verify_server_final</a></div>
+
+```blood sig
+pub fn ScramClient.verify_server_final(mut sc: ScramClient, msg: str) fails { Error }
+```
+
+Verifies a `server-final-message` (`v=<base64>`) against the expected `ServerSignature`
+using constant-time comparison (`std.crypto.ct_eq`).
+
+
+## pkg/pg/transport.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-TcpTransport"><a class="ref-name" href="#pg-TcpTransport">pg.TcpTransport</a></div>
+
+```blood sig
+pub linear struct TcpTransport
+```
+
+Linear wrapper around an open TCP socket descriptor.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-dial_tcp"><a class="ref-name" href="#pg-dial_tcp">pg.dial_tcp</a></div>
+
+```blood sig
+pub fn dial_tcp(host: str, port: u16, timeout_ms: u64) -> TcpTransport needs { std.sys.Net, std.sys.Dns, std.sys.Clock } fails { Error }
+```
+
+Dials `host:port` over IPv4 TCP (resolving hostnames through `std.sys.Dns`), sharing a single
+monotonic `timeout_ms` deadline across all resolved addresses (`0` = no timeout).
+IPv6 literals and IPv6-only DNS answers fail with `Error.Unsupported` because
+`dial_tcp` currently connects to IPv4 addresses only.
+
+<div class="ref-item" id="pg-TcpTransport-close"><a class="ref-name" href="#pg-TcpTransport-close">pg.TcpTransport.close</a></div>
+
+```blood sig
+pub fn TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
+```
+
+Closes the underlying socket descriptor, suppressing close-time errors.
+
+<div class="ref-item" id="pg-TcpTransport-new"><a class="ref-name" href="#pg-TcpTransport-new">pg.TcpTransport.new</a></div>
+
+```blood sig
+pub fn TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
+```
+
+Wraps an already-connected `std.os.Fd` as a `TcpTransport`.
+
+<div class="ref-item" id="pg-TcpTransport-read_some"><a class="ref-name" href="#pg-TcpTransport-read_some">pg.TcpTransport.read_some</a></div>
+
+```blood sig
+pub fn TcpTransport.read_some(t: TcpTransport, mut dst: std.bytes.Bytes, max_bytes: u64) -> u64 needs { std.sys.Net } fails { Error }
+```
+
+Reads up to `max_bytes` from the socket onto the end of `dst`, retrying `EINTR`.
+Returns `0` on clean peer EOF.
+
+<div class="ref-item" id="pg-TcpTransport-write_all"><a class="ref-name" href="#pg-TcpTransport-write_all">pg.TcpTransport.write_all</a></div>
+
+```blood sig
+pub fn TcpTransport.write_all(t: TcpTransport, data: [u8]) needs { std.sys.Net } fails { Error }
+```
+
+Writes every byte of `data` to the socket (`std.sys.Net.send` retries `EINTR` internally).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_ReadyFlags">Eq for pg.ReadyFlags</code> <code id="pg-Eq_for_RemainingTimeout">Eq for pg.RemainingTimeout</code> <code id="pg-Eq_for_TryRead">Eq for pg.TryRead</code> <code id="pg-Show_for_ReadyFlags">Show for pg.ReadyFlags</code> <code id="pg-Show_for_RemainingTimeout">Show for pg.RemainingTimeout</code></p>
+
+
+## pkg/pg/tx.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-TxOptions"><a class="ref-name" href="#pg-TxOptions">pg.TxOptions</a></div>
+
+```blood sig
+pub struct TxOptions { isolation: Isolation, read_only: bool, deferrable: bool }
+```
+
+Options controlling `Conn.tx_with` (`BEGIN ISOLATION LEVEL ...`).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-Isolation"><a class="ref-name" href="#pg-Isolation">pg.Isolation</a></div>
+
+```blood sig
+pub enum Isolation { ReadUncommitted, ReadCommitted, RepeatableRead, Serializable }
+```
+
+PostgreSQL transaction isolation level.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Conn-savepoint"><a class="ref-name" href="#pg-Conn-savepoint">pg.Conn.savepoint</a></div>
+
+```blood sig
+pub fn Conn.savepoint<T>(mut c: Conn, name: str, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside a named `SAVEPOINT` (validated and quoted via `quote_ident`).
+Releases the savepoint on normal return; on error issues `ROLLBACK TO SAVEPOINT` and (only if
+that succeeds without leaving `Failed`) `RELEASE SAVEPOINT`, marking `c` closed if either
+fails while preserving the original error `E`.
+
+<div class="ref-item" id="pg-Conn-tx"><a class="ref-name" href="#pg-Conn-tx">pg.Conn.tx</a></div>
+
+```blood sig
+pub fn Conn.tx<T>(mut c: Conn, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside `BEGIN` ... `COMMIT`. Requires `Conn.tx_status()` to be `Idle` on entry.
+Rejects false-success commits (such as a failed transaction block or a `COMMIT` whose
+`CommandComplete` tag is not `"COMMIT"`). Automatically issues `ROLLBACK` on error or failed
+commit, marking `c` closed if rollback fails or fails to restore `Idle`, while preserving the
+original error `E`.
+
+Inlines the guard directly rather than forwarding `body` to `tx_with`, because block-taking
+`@inline` callees cannot forward closure parameters as values during CFG expansion.
+
+<div class="ref-item" id="pg-Conn-tx_with"><a class="ref-name" href="#pg-Conn-tx_with">pg.Conn.tx_with</a></div>
+
+```blood sig
+pub fn Conn.tx_with<T>(mut c: Conn, options: TxOptions, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside a transaction started with `format_begin_sql(options)`. Requires
+`Conn.tx_status()` to be `Idle` on entry. Verifies `COMMIT` actually committed; rolls back on
+error (marking `c` closed if rollback fails or leaves the connection non-`Idle`) while
+preserving the original error `E`.
+
+<div class="ref-item" id="pg-format_begin_sql"><a class="ref-name" href="#pg-format_begin_sql">pg.format_begin_sql</a></div>
+
+```blood sig
+pub fn format_begin_sql(options: TxOptions) -> str
+```
+
+Formats the PostgreSQL `BEGIN` statement for `options`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_Isolation">Eq for pg.Isolation</code> <code id="pg-Eq_for_TxOptions">Eq for pg.TxOptions</code> <code id="pg-Show_for_Isolation">Show for pg.Isolation</code> <code id="pg-Show_for_TxOptions">Show for pg.TxOptions</code></p>
+
+
+## pkg/pg/types.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-Bytea"><a class="ref-name" href="#pg-Bytea">pg.Bytea</a></div>
+
+```blood sig
+pub struct Bytea { bytes: std.Vec<u8> }
+```
+
+Owned PostgreSQL `bytea` byte buffer with hex-format (`\x...`) text encoding.
+
+<div class="ref-item" id="pg-Date"><a class="ref-name" href="#pg-Date">pg.Date</a></div>
+
+```blood sig
+pub struct Date { days: i32 }
+```
+
+PostgreSQL `date` represented as signed days since `1970-01-01`.
+
+<div class="ref-item" id="pg-IntArray"><a class="ref-name" href="#pg-IntArray">pg.IntArray</a></div>
+
+```blood sig
+pub struct IntArray { items: std.Vec<i64> }
+```
+
+Non-nullable 1-D PostgreSQL `bigint[]` (`int8[]`) array wrapper.
+
+<div class="ref-item" id="pg-Jsonb"><a class="ref-name" href="#pg-Jsonb">pg.Jsonb</a></div>
+
+```blood sig
+pub struct Jsonb
+```
+
+Validated PostgreSQL `jsonb` value holding RFC 8259 JSON text (no raw NUL bytes).
+
+<div class="ref-item" id="pg-Numeric"><a class="ref-name" href="#pg-Numeric">pg.Numeric</a></div>
+
+```blood sig
+pub struct Numeric
+```
+
+Exact PostgreSQL `numeric` value stored as a validated canonical decimal string
+(no `f64` rounding; preserves fractional scale, normalizes sign, leading zeros, `NaN`, and `Infinity`).
+
+<div class="ref-item" id="pg-TextArray"><a class="ref-name" href="#pg-TextArray">pg.TextArray</a></div>
+
+```blood sig
+pub struct TextArray { items: std.Vec<str> }
+```
+
+Non-nullable 1-D PostgreSQL `text[]` array wrapper (reusing `codec.blood` quoting/parsing).
+
+<div class="ref-item" id="pg-Timestamptz"><a class="ref-name" href="#pg-Timestamptz">pg.Timestamptz</a></div>
+
+```blood sig
+pub struct Timestamptz { micros: i64 }
+```
+
+PostgreSQL `timestamptz` stored as microseconds since `1970-01-01T00:00:00Z`.
+
+<div class="ref-item" id="pg-Uuid"><a class="ref-name" href="#pg-Uuid">pg.Uuid</a></div>
+
+```blood sig
+pub struct Uuid { bytes: [u8; 16] }
+```
+
+128-bit PostgreSQL `uuid` stored in network byte order.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-Bound"><a class="ref-name" href="#pg-Bound">pg.Bound</a></div>
+
+```blood sig
+pub enum Bound<T> { Unbounded, Inclusive (T), Exclusive (T) }
+```
+
+One endpoint of a PostgreSQL range value.
+
+<div class="ref-item" id="pg-Range"><a class="ref-name" href="#pg-Range">pg.Range</a></div>
+
+```blood sig
+pub enum Range<T> { Empty, Bounded { lower: Bound<T>, upper: Bound<T> } }
+```
+
+PostgreSQL range value (`empty` or `[lower,upper)`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-Bytea-from_slice"><a class="ref-name" href="#pg-Bytea-from_slice">pg.Bytea.from_slice</a></div>
+
+```blood sig
+pub fn Bytea.from_slice(data: [u8]) -> Bytea
+```
+
+Copies a byte slice into an owned `Bytea`.
+
+<div class="ref-item" id="pg-Bytea-new"><a class="ref-name" href="#pg-Bytea-new">pg.Bytea.new</a></div>
+
+```blood sig
+pub fn Bytea.new(move bytes: Vec<u8>) -> Bytea
+```
+
+Wraps an owned `Vec<u8>` as `Bytea`.
+
+<div class="ref-item" id="pg-Bytea-parse"><a class="ref-name" href="#pg-Bytea-parse">pg.Bytea.parse</a></div>
+
+```blood sig
+pub fn Bytea.parse(s: str) -> Bytea fails { Error }
+```
+
+Decodes a PostgreSQL text-format `bytea` literal (hex `\x...` or legacy octal/text format).
+
+<div class="ref-item" id="pg-Bytea-to_param"><a class="ref-name" href="#pg-Bytea-to_param">pg.Bytea.to_param</a></div>
+
+```blood sig
+pub fn Bytea.to_param(b: Bytea) -> Param
+```
+
+Encodes `b` as a text-format `Param` tagged with `pg.BYTEA`.
+
+<div class="ref-item" id="pg-Bytea-to_text"><a class="ref-name" href="#pg-Bytea-to_text">pg.Bytea.to_text</a></div>
+
+```blood sig
+pub fn Bytea.to_text(b: Bytea) -> str
+```
+
+Encodes `b` in PostgreSQL hex `bytea` format (`\x...`).
+
+<div class="ref-item" id="pg-Date-from_days"><a class="ref-name" href="#pg-Date-from_days">pg.Date.from_days</a></div>
+
+```blood sig
+pub fn Date.from_days(days: i32) -> Date
+```
+
+Wraps a signed Unix epoch day count as `Date`.
+Values outside calendar years `1..=9999` format via `Date.to_text` as ISO-style
+`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` and do not round-trip through `Date.parse`;
+`Date.to_param` formats years `<= 0` with PostgreSQL's no-year-zero ` BC` suffix and years
+`>= 10000` without a leading sign.
+
+<div class="ref-item" id="pg-Date-from_ymd"><a class="ref-name" href="#pg-Date-from_ymd">pg.Date.from_ymd</a></div>
+
+```blood sig
+pub fn Date.from_ymd(year: i32, month: u8, day: u8) -> Date fails { Error }
+```
+
+Builds a validated `Date` from `(year, month, day)` for calendar years `1..=9999`
+(the strict 4-digit `YYYY-MM-DD` range accepted by `Date.parse`),
+rejecting invalid months/days. Use `Date.from_days` for raw `i32` Unix epoch-day
+offsets outside that range (those values do not round-trip through `Date.parse`).
+
+<div class="ref-item" id="pg-Date-parse"><a class="ref-name" href="#pg-Date-parse">pg.Date.parse</a></div>
+
+```blood sig
+pub fn Date.parse(s: str) -> Date fails { Error }
+```
+
+Parses a strict `YYYY-MM-DD` PostgreSQL date with calendar validation (including leap years).
+
+<div class="ref-item" id="pg-Date-to_param"><a class="ref-name" href="#pg-Date-to_param">pg.Date.to_param</a></div>
+
+```blood sig
+pub fn Date.to_param(d: Date) -> Param
+```
+
+Encodes `d` as a text-format `Param` tagged with `pg.DATE` (`YYYY-MM-DD`, with a ` BC`
+suffix for astronomical years `<= 0`, no year zero).
+
+<div class="ref-item" id="pg-Date-to_std"><a class="ref-name" href="#pg-Date-to_std">pg.Date.to_std</a></div>
+
+```blood sig
+pub fn Date.to_std(d: Date) -> std.time.Date
+```
+
+Converts `d` to a `std.time.Date`.
+
+<div class="ref-item" id="pg-Date-to_text"><a class="ref-name" href="#pg-Date-to_text">pg.Date.to_text</a></div>
+
+```blood sig
+pub fn Date.to_text(d: Date) -> str
+```
+
+Formats `d` as ISO 8601 via `std.time.format_date` (`YYYY-MM-DD` for `1..=9999`;
+`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` outside that range — values outside
+`1..=9999` do not round-trip through `Date.parse`; use `Date.to_param` for PostgreSQL BC
+wire formatting).
+
+<div class="ref-item" id="pg-decode_range"><a class="ref-name" href="#pg-decode_range">pg.decode_range</a></div>
+
+```blood sig
+pub fn decode_range<T>(s: str, parse_elem: |str| -> T from {} fails E) -> Range<T> fails { Error, E }
+```
+
+Decodes a PostgreSQL range literal into `Range<T>` using `parse_elem` for each present bound.
+
+<div class="ref-item" id="pg-decode_range_raw"><a class="ref-name" href="#pg-decode_range_raw">pg.decode_range_raw</a></div>
+
+```blood sig
+pub fn decode_range_raw(s: str) -> Range<str> fails { Error }
+```
+
+Decodes a PostgreSQL range literal (`empty` or `[a,b)`) into raw unescaped bound strings.
+Unquoted empty bounds become `Bound.Unbounded`; quoted `""` becomes a bounded empty string.
+
+<div class="ref-item" id="pg-encode_range"><a class="ref-name" href="#pg-encode_range">pg.encode_range</a></div>
+
+```blood sig
+pub fn encode_range<T>(r: Range<T>, fmt_elem: |T| -> str from {}) -> str
+```
+
+Encodes a `Range<T>` into PostgreSQL range text syntax using `fmt_elem` for each present bound.
+
+<div class="ref-item" id="pg-encode_range_raw"><a class="ref-name" href="#pg-encode_range_raw">pg.encode_range_raw</a></div>
+
+```blood sig
+pub fn encode_range_raw(r: Range<str>) -> str
+```
+
+Encodes a `Range<str>` into PostgreSQL range text syntax (`empty` or `[a,b)`).
+Unbounded endpoints use `(` / `)` per PostgreSQL canonical output.
+
+<div class="ref-item" id="pg-IntArray-new"><a class="ref-name" href="#pg-IntArray-new">pg.IntArray.new</a></div>
+
+```blood sig
+pub fn IntArray.new(move items: Vec<i64>) -> IntArray
+```
+
+Wraps `Vec<i64>` as `IntArray`.
+
+<div class="ref-item" id="pg-IntArray-parse"><a class="ref-name" href="#pg-IntArray-parse">pg.IntArray.parse</a></div>
+
+```blood sig
+pub fn IntArray.parse(s: str) -> IntArray fails { Error }
+```
+
+Decodes a 1-D PostgreSQL integer array literal (`{1,-2,3}`), rejecting `NULL` and malformed elements.
+
+<div class="ref-item" id="pg-IntArray-to_param"><a class="ref-name" href="#pg-IntArray-to_param">pg.IntArray.to_param</a></div>
+
+```blood sig
+pub fn IntArray.to_param(a: IntArray) -> Param
+```
+
+Encodes `a` as a text-format `Param` tagged with `pg.INT8_ARRAY`.
+
+<div class="ref-item" id="pg-IntArray-to_text"><a class="ref-name" href="#pg-IntArray-to_text">pg.IntArray.to_text</a></div>
+
+```blood sig
+pub fn IntArray.to_text(a: IntArray) -> str
+```
+
+Encodes `a` as a 1-D PostgreSQL integer array literal.
+
+<div class="ref-item" id="pg-Jsonb-from_binary"><a class="ref-name" href="#pg-Jsonb-from_binary">pg.Jsonb.from_binary</a></div>
+
+```blood sig
+pub fn Jsonb.from_binary(data: [u8]) -> Jsonb fails { Error }
+```
+
+Decodes a PostgreSQL binary-format `jsonb` payload (leading version byte `1` + UTF-8 JSON).
+
+<div class="ref-item" id="pg-Jsonb-parse"><a class="ref-name" href="#pg-Jsonb-parse">pg.Jsonb.parse</a></div>
+
+```blood sig
+pub fn Jsonb.parse(s: str) -> Jsonb fails { Error }
+```
+
+Validates RFC 8259 JSON syntax (rejecting trailing tokens and embedded NUL bytes) into `Jsonb`.
+
+<div class="ref-item" id="pg-Jsonb-to_binary"><a class="ref-name" href="#pg-Jsonb-to_binary">pg.Jsonb.to_binary</a></div>
+
+```blood sig
+pub fn Jsonb.to_binary(j: Jsonb) -> Vec<u8>
+```
+
+Encodes `j` in PostgreSQL binary `jsonb` format (version byte `1` followed by UTF-8 JSON).
+
+<div class="ref-item" id="pg-Jsonb-to_param"><a class="ref-name" href="#pg-Jsonb-to_param">pg.Jsonb.to_param</a></div>
+
+```blood sig
+pub fn Jsonb.to_param(j: Jsonb) -> Param
+```
+
+Encodes `j` as a text-format `Param` tagged with `pg.JSONB`.
+
+<div class="ref-item" id="pg-Jsonb-to_text"><a class="ref-name" href="#pg-Jsonb-to_text">pg.Jsonb.to_text</a></div>
+
+```blood sig
+pub fn Jsonb.to_text(j: Jsonb) -> str
+```
+
+Returns the text-format JSON representation.
+
+<div class="ref-item" id="pg-Numeric-is_infinite"><a class="ref-name" href="#pg-Numeric-is_infinite">pg.Numeric.is_infinite</a></div>
+
+```blood sig
+pub fn Numeric.is_infinite(n: Numeric) -> bool
+```
+
+True when `n` is `Infinity` or `-Infinity`.
+
+<div class="ref-item" id="pg-Numeric-is_nan"><a class="ref-name" href="#pg-Numeric-is_nan">pg.Numeric.is_nan</a></div>
+
+```blood sig
+pub fn Numeric.is_nan(n: Numeric) -> bool
+```
+
+True when `n` is `NaN`.
+
+<div class="ref-item" id="pg-Numeric-parse"><a class="ref-name" href="#pg-Numeric-parse">pg.Numeric.parse</a></div>
+
+```blood sig
+pub fn Numeric.parse(s: str) -> Numeric fails { Error }
+```
+
+Parses and validates a PostgreSQL `numeric` literal (`[+-]?digits[.digits]`, `NaN`, `[+-]?Infinity`).
+Rejects empty strings, whitespace, multiple dots, exponents, and non-digit characters.
+
+<div class="ref-item" id="pg-Numeric-to_param"><a class="ref-name" href="#pg-Numeric-to_param">pg.Numeric.to_param</a></div>
+
+```blood sig
+pub fn Numeric.to_param(n: Numeric) -> Param
+```
+
+Encodes `n` as a text-format `Param` tagged with `pg.NUMERIC`.
+
+<div class="ref-item" id="pg-Numeric-to_text"><a class="ref-name" href="#pg-Numeric-to_text">pg.Numeric.to_text</a></div>
+
+```blood sig
+pub fn Numeric.to_text(n: Numeric) -> str
+```
+
+Returns the canonical decimal string representation.
+
+<div class="ref-item" id="pg-TextArray-new"><a class="ref-name" href="#pg-TextArray-new">pg.TextArray.new</a></div>
+
+```blood sig
+pub fn TextArray.new(move items: Vec<str>) -> TextArray
+```
+
+Wraps `Vec<str>` as `TextArray`.
+
+<div class="ref-item" id="pg-TextArray-parse"><a class="ref-name" href="#pg-TextArray-parse">pg.TextArray.parse</a></div>
+
+```blood sig
+pub fn TextArray.parse(s: str) -> TextArray fails { Error }
+```
+
+Decodes a 1-D PostgreSQL `text[]` literal, rejecting unquoted `NULL` elements while preserving
+quoted `"NULL"` and escaped commas/braces/quotes/backslashes.
+
+<div class="ref-item" id="pg-TextArray-to_param"><a class="ref-name" href="#pg-TextArray-to_param">pg.TextArray.to_param</a></div>
+
+```blood sig
+pub fn TextArray.to_param(a: TextArray) -> Param
+```
+
+Encodes `a` as a text-format `Param` tagged with `pg.TEXT_ARRAY`.
+
+<div class="ref-item" id="pg-TextArray-to_text"><a class="ref-name" href="#pg-TextArray-to_text">pg.TextArray.to_text</a></div>
+
+```blood sig
+pub fn TextArray.to_text(a: TextArray) -> str
+```
+
+Encodes `a` as a 1-D PostgreSQL `text[]` literal, quoting `NULL`, empty strings, and delimiters.
+
+<div class="ref-item" id="pg-Timestamptz-from_micros"><a class="ref-name" href="#pg-Timestamptz-from_micros">pg.Timestamptz.from_micros</a></div>
+
+```blood sig
+pub fn Timestamptz.from_micros(micros: i64) -> Timestamptz
+```
+
+Wraps a signed Unix epoch microsecond count as `Timestamptz`.
+
+<div class="ref-item" id="pg-Timestamptz-from_timestamp"><a class="ref-name" href="#pg-Timestamptz-from_timestamp">pg.Timestamptz.from_timestamp</a></div>
+
+```blood sig
+pub fn Timestamptz.from_timestamp(ts: std.time.Timestamp) -> Timestamptz
+```
+
+Converts a `std.time.Timestamp` (nanoseconds) into `Timestamptz` using floor division toward
+negative infinity so sub-microsecond timestamps truncate consistently.
+
+<div class="ref-item" id="pg-Timestamptz-parse"><a class="ref-name" href="#pg-Timestamptz-parse">pg.Timestamptz.parse</a></div>
+
+```blood sig
+pub fn Timestamptz.parse(s: str) -> Timestamptz fails { Error }
+```
+
+Parses RFC 3339 or PostgreSQL text-format `timestamptz` (`YYYY-MM-DD[ Tt]HH:MM:SS[.frac](Z|±HH[:MM[:SS]])`).
+Requires an explicit timezone suffix and rejects malformed dates, times, overflow, or a
+converted UTC year outside `0001..=9999`.
+
+<div class="ref-item" id="pg-Timestamptz-push_text"><a class="ref-name" href="#pg-Timestamptz-push_text">pg.Timestamptz.push_text</a></div>
+
+```blood sig
+pub fn Timestamptz.push_text(t: Timestamptz, mut out: str)
+```
+
+Appends `t` formatted as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`, trimming trailing zeros).
+
+<div class="ref-item" id="pg-Timestamptz-to_param"><a class="ref-name" href="#pg-Timestamptz-to_param">pg.Timestamptz.to_param</a></div>
+
+```blood sig
+pub fn Timestamptz.to_param(t: Timestamptz) -> Param
+```
+
+Encodes `t` as a text-format `Param` tagged with `pg.TIMESTAMPTZ`
+(`YYYY-MM-DDTHH:MM:SS[.frac]Z`, or `YYYY-MM-DD HH:MM:SS[.frac]+00 BC` for astronomical years `<= 0`).
+
+<div class="ref-item" id="pg-Timestamptz-to_text"><a class="ref-name" href="#pg-Timestamptz-to_text">pg.Timestamptz.to_text</a></div>
+
+```blood sig
+pub fn Timestamptz.to_text(t: Timestamptz) -> str
+```
+
+Formats `t` as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`).
+
+<div class="ref-item" id="pg-Timestamptz-to_timestamp"><a class="ref-name" href="#pg-Timestamptz-to_timestamp">pg.Timestamptz.to_timestamp</a></div>
+
+```blood sig
+pub fn Timestamptz.to_timestamp(t: Timestamptz) -> std.time.Timestamp fails { Error }
+```
+
+Converts `t` into a `std.time.Timestamp` (nanoseconds), failing if out of `i64` ns range
+(roughly years 1677..2262).
+
+<div class="ref-item" id="pg-Uuid-from_bytes"><a class="ref-name" href="#pg-Uuid-from_bytes">pg.Uuid.from_bytes</a></div>
+
+```blood sig
+pub fn Uuid.from_bytes(bytes: [u8; 16]) -> Uuid
+```
+
+Wraps a 16-byte big-endian UUID array.
+
+<div class="ref-item" id="pg-Uuid-nil"><a class="ref-name" href="#pg-Uuid-nil">pg.Uuid.nil</a></div>
+
+```blood sig
+pub fn Uuid.nil() -> Uuid
+```
+
+The all-zero nil UUID (`00000000-0000-0000-0000-000000000000`).
+
+<div class="ref-item" id="pg-Uuid-parse"><a class="ref-name" href="#pg-Uuid-parse">pg.Uuid.parse</a></div>
+
+```blood sig
+pub fn Uuid.parse(s: str) -> Uuid fails { Error }
+```
+
+Parses a UUID from either canonical hyphenated form (`8-4-4-4-12`) or 32 contiguous hex digits,
+accepting uppercase or lowercase hex. Rejects braces, misplaced hyphens, and wrong lengths.
+
+<div class="ref-item" id="pg-Uuid-push_text"><a class="ref-name" href="#pg-Uuid-push_text">pg.Uuid.push_text</a></div>
+
+```blood sig
+pub fn Uuid.push_text(u: Uuid, mut out: str)
+```
+
+Appends the canonical hyphenated lowercase UUID string to `out`.
+
+<div class="ref-item" id="pg-Uuid-to_param"><a class="ref-name" href="#pg-Uuid-to_param">pg.Uuid.to_param</a></div>
+
+```blood sig
+pub fn Uuid.to_param(u: Uuid) -> Param
+```
+
+Encodes `u` as a text-format `Param` tagged with `pg.UUID`.
+
+<div class="ref-item" id="pg-Uuid-to_text"><a class="ref-name" href="#pg-Uuid-to_text">pg.Uuid.to_text</a></div>
+
+```blood sig
+pub fn Uuid.to_text(u: Uuid) -> str
+```
+
+Formats `u` as canonical lowercase `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_Bound">impl&lt;T> Eq for pg.Bound&lt;T></code> <code id="pg-Eq_for_Bytea">Eq for pg.Bytea</code> <code id="pg-Eq_for_Date">Eq for pg.Date</code> <code id="pg-Eq_for_IntArray">Eq for pg.IntArray</code> <code id="pg-Eq_for_Jsonb">Eq for pg.Jsonb</code> <code id="pg-Eq_for_Numeric">Eq for pg.Numeric</code> <code id="pg-Eq_for_Range">impl&lt;T> Eq for pg.Range&lt;T></code> <code id="pg-Eq_for_TextArray">Eq for pg.TextArray</code> <code id="pg-Eq_for_Timestamptz">Eq for pg.Timestamptz</code> <code id="pg-Eq_for_Uuid">Eq for pg.Uuid</code> <code id="pg-Hash_for_Date">Hash for pg.Date</code> <code id="pg-Hash_for_Timestamptz">Hash for pg.Timestamptz</code> <code id="pg-Ord_for_Date">Ord for pg.Date</code> <code id="pg-Ord_for_Timestamptz">Ord for pg.Timestamptz</code> <code id="pg-Show_for_Bound">impl&lt;T> Show for pg.Bound&lt;T></code> <code id="pg-Show_for_Bytea">Show for pg.Bytea</code> <code id="pg-Show_for_Date">std.Show for pg.Date</code> <code id="pg-Show_for_IntArray">Show for pg.IntArray</code> <code id="pg-Show_for_Jsonb">Show for pg.Jsonb</code> <code id="pg-Show_for_Numeric">std.Show for pg.Numeric</code> <code id="pg-Show_for_Range">impl&lt;T> Show for pg.Range&lt;T></code> <code id="pg-Show_for_TextArray">Show for pg.TextArray</code> <code id="pg-Show_for_Timestamptz">std.Show for pg.Timestamptz</code> <code id="pg-Show_for_Uuid">std.Show for pg.Uuid</code></p>
+
+
+## pkg/pg/wire.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="pg-FieldDesc"><a class="ref-name" href="#pg-FieldDesc">pg.FieldDesc</a></div>
+
+```blood sig
+pub struct FieldDesc { name: str, table_oid: u32, col_attr: i16, type_oid: u32, type_size: i16, type_mod: i32, format: u16 }
+```
+
+Column metadata reported in `RowDescription` (`'T'`).
+
+<div class="ref-item" id="pg-Notification"><a class="ref-name" href="#pg-Notification">pg.Notification</a></div>
+
+```blood sig
+pub struct Notification { pid: u32, channel: str, payload: str }
+```
+
+Asynchronous notification payload delivered by `NotificationResponse` (`'A'`).
+
+<div class="ref-item" id="pg-Param"><a class="ref-name" href="#pg-Param">pg.Param</a></div>
+
+```blood sig
+pub struct Param { oid: u32, binary: bool, bytes: std.Option<std.Vec<u8>> }
+```
+
+Bound parameter for extended-query calls (`Conn.exec` / `Conn.query`).
+
+<div class="ref-item" id="pg-StartupParams"><a class="ref-name" href="#pg-StartupParams">pg.StartupParams</a></div>
+
+```blood sig
+pub struct StartupParams { user: str, database: str, application_name: str, options: str }
+```
+
+Parameters encoded into a PostgreSQL v3.0 `StartupMessage`.
+Empty `database`, `application_name`, and `options` fields are omitted from the wire frame.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="pg-BackendMsg"><a class="ref-name" href="#pg-BackendMsg">pg.BackendMsg</a></div>
+
+```blood sig
+pub enum BackendMsg { AuthOk, AuthCleartext, AuthMd5 { salt: [u8; 4] }, AuthSasl { mechanisms: std.Vec<str> }, AuthSaslContinue { data: std.Vec<u8> }, AuthSaslFinal { data: std.Vec<u8> }, AuthUnknown (u32), ParameterStatus { name: str, value: str }, BackendKeyData { pid: u32, secret_key: u32 }, ReadyForQuery { status: TxStatus }, RowDescription { fields: std.Vec<FieldDesc> }, DataRow { values: std.Vec<std.Option<std.Vec<u8>>> }, CommandComplete { tag: str }, EmptyQueryResponse, ParseComplete, BindComplete, NoData, CloseComplete, PortalSuspended, ErrorResponse (ServerError), NoticeResponse (ServerError), NotificationResponse { pid: u32, channel: str, payload: str }, CopyInResponse { format: u8, col_formats: std.Vec<u16> }, CopyOutResponse { format: u8, col_formats: std.Vec<u16> }, CopyData { data: std.Vec<u8> }, CopyDone, Unknown { tag: u8 } }
+```
+
+Decoded PostgreSQL v3.0 backend message.
+
+<div class="ref-item" id="pg-TxStatus"><a class="ref-name" href="#pg-TxStatus">pg.TxStatus</a></div>
+
+```blood sig
+pub enum TxStatus { Idle, InTx, Failed }
+```
+
+Backend transaction status reported in `ReadyForQuery` (`'Z'`).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="pg-MAX_MESSAGE_LEN"><a class="ref-name" href="#pg-MAX_MESSAGE_LEN">pg.MAX_MESSAGE_LEN</a></div>
+
+```blood sig
+pub const MAX_MESSAGE_LEN: u64
+```
+
+Maximum accepted or emitted frame length (64 MiB, inclusive of the 4-byte length word).
+
+<div class="ref-item" id="pg-PROTOCOL_V3"><a class="ref-name" href="#pg-PROTOCOL_V3">pg.PROTOCOL_V3</a></div>
+
+```blood sig
+pub const PROTOCOL_V3: u32
+```
+
+PostgreSQL protocol version 3.0 (`196608`).
+
+<div class="ref-item" id="pg-SSL_REQUEST_CODE"><a class="ref-name" href="#pg-SSL_REQUEST_CODE">pg.SSL_REQUEST_CODE</a></div>
+
+```blood sig
+pub const SSL_REQUEST_CODE: u32
+```
+
+PostgreSQL `SSLRequest` magic code (`(1234 << 16) | 5679`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="pg-decode_backend"><a class="ref-name" href="#pg-decode_backend">pg.decode_backend</a></div>
+
+```blood sig
+pub fn decode_backend(tag: u8, body: [u8]) -> BackendMsg fails { Error }
+```
+
+Decodes a single PostgreSQL v3.0 backend message given its 1-byte `tag` and `body`
+(excluding the 5-byte tag + length header).
+
+<div class="ref-item" id="pg-encode_bind"><a class="ref-name" href="#pg-encode_bind">pg.encode_bind</a></div>
+
+```blood sig
+pub fn encode_bind(portal: str, stmt_name: str, param_formats: [u16], params: [Option<[u8]>], result_formats: [u16], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes an extended-protocol `Bind` (`'B'`), writing `-1` (`0xffffffff`) for `None` parameters.
+
+<div class="ref-item" id="pg-encode_bind_params"><a class="ref-name" href="#pg-encode_bind_params">pg.encode_bind_params</a></div>
+
+```blood sig
+pub fn encode_bind_params(portal: str, stmt_name: str, params: [Param], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `Bind` (`'B'`) directly from `[Param]` without copying parameter payloads first.
+
+<div class="ref-item" id="pg-encode_close"><a class="ref-name" href="#pg-encode_close">pg.encode_close</a></div>
+
+```blood sig
+pub fn encode_close(kind: u8, name: str, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `Close` (`'C'`). `kind` must be `'S'` (statement) or `'P'` (portal).
+
+<div class="ref-item" id="pg-encode_copy_data"><a class="ref-name" href="#pg-encode_copy_data">pg.encode_copy_data</a></div>
+
+```blood sig
+pub fn encode_copy_data(data: [u8], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `CopyData` (`'d'`).
+
+<div class="ref-item" id="pg-encode_copy_done"><a class="ref-name" href="#pg-encode_copy_done">pg.encode_copy_done</a></div>
+
+```blood sig
+pub fn encode_copy_done(mut out: Vec<u8>)
+```
+
+Encodes `CopyDone` (`'c'`).
+
+<div class="ref-item" id="pg-encode_copy_fail"><a class="ref-name" href="#pg-encode_copy_fail">pg.encode_copy_fail</a></div>
+
+```blood sig
+pub fn encode_copy_fail(msg: str, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `CopyFail` (`'f'`).
+
+<div class="ref-item" id="pg-encode_describe"><a class="ref-name" href="#pg-encode_describe">pg.encode_describe</a></div>
+
+```blood sig
+pub fn encode_describe(kind: u8, name: str, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `Describe` (`'D'`). `kind` must be `'S'` (statement) or `'P'` (portal).
+
+<div class="ref-item" id="pg-encode_execute"><a class="ref-name" href="#pg-encode_execute">pg.encode_execute</a></div>
+
+```blood sig
+pub fn encode_execute(portal: str, max_rows: u32, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes `Execute` (`'E'`). `max_rows == 0` fetches all remaining rows.
+Rejects `max_rows > 2147483647` because PostgreSQL encodes the row limit as signed `Int32`.
+
+<div class="ref-item" id="pg-encode_flush"><a class="ref-name" href="#pg-encode_flush">pg.encode_flush</a></div>
+
+```blood sig
+pub fn encode_flush(mut out: Vec<u8>)
+```
+
+Encodes `Flush` (`'H'`).
+
+<div class="ref-item" id="pg-encode_parse"><a class="ref-name" href="#pg-encode_parse">pg.encode_parse</a></div>
+
+```blood sig
+pub fn encode_parse(stmt_name: str, sql: str, param_oids: [u32], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes an extended-protocol `Parse` (`'P'`).
+
+<div class="ref-item" id="pg-encode_password"><a class="ref-name" href="#pg-encode_password">pg.encode_password</a></div>
+
+```blood sig
+pub fn encode_password(password: str, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes a cleartext `PasswordMessage` (`'p'`).
+
+<div class="ref-item" id="pg-encode_query"><a class="ref-name" href="#pg-encode_query">pg.encode_query</a></div>
+
+```blood sig
+pub fn encode_query(sql: str, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes a simple `Query` (`'Q'`).
+
+<div class="ref-item" id="pg-encode_sasl_initial_response"><a class="ref-name" href="#pg-encode_sasl_initial_response">pg.encode_sasl_initial_response</a></div>
+
+```blood sig
+pub fn encode_sasl_initial_response(mechanism: str, data: [u8], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes a `SASLInitialResponse` (`'p'`).
+
+<div class="ref-item" id="pg-encode_sasl_response"><a class="ref-name" href="#pg-encode_sasl_response">pg.encode_sasl_response</a></div>
+
+```blood sig
+pub fn encode_sasl_response(data: [u8], mut out: Vec<u8>) fails { Error }
+```
+
+Encodes a `SASLResponse` (`'p'`).
+
+<div class="ref-item" id="pg-encode_ssl_request"><a class="ref-name" href="#pg-encode_ssl_request">pg.encode_ssl_request</a></div>
+
+```blood sig
+pub fn encode_ssl_request(mut out: Vec<u8>)
+```
+
+Encodes the 8-byte PostgreSQL `SSLRequest` message.
+
+<div class="ref-item" id="pg-encode_startup"><a class="ref-name" href="#pg-encode_startup">pg.encode_startup</a></div>
+
+```blood sig
+pub fn encode_startup(params: StartupParams, mut out: Vec<u8>) fails { Error }
+```
+
+Encodes a PostgreSQL v3.0 `StartupMessage` (no leading tag byte).
+Sets `user`, optional `database`, optional `application_name`, optional `options`, and
+`client_encoding = UTF8`.
+
+<div class="ref-item" id="pg-encode_sync"><a class="ref-name" href="#pg-encode_sync">pg.encode_sync</a></div>
+
+```blood sig
+pub fn encode_sync(mut out: Vec<u8>)
+```
+
+Encodes `Sync` (`'S'`).
+
+<div class="ref-item" id="pg-encode_terminate"><a class="ref-name" href="#pg-encode_terminate">pg.encode_terminate</a></div>
+
+```blood sig
+pub fn encode_terminate(mut out: Vec<u8>)
+```
+
+Encodes `Terminate` (`'X'`).
+
+<div class="ref-item" id="pg-parse_command_tag_rows"><a class="ref-name" href="#pg-parse_command_tag_rows">pg.parse_command_tag_rows</a></div>
+
+```blood sig
+pub fn parse_command_tag_rows(tag: str) -> i64
+```
+
+Extracts the affected/returned row count from a PostgreSQL `CommandComplete` tag
+(`INSERT oid rows`, `UPDATE rows`, `DELETE rows`, `SELECT rows`, `MOVE rows`, `FETCH rows`,
+`COPY rows`, `MERGE rows`), returning `0` for DDL and other commands without a row count.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="pg-Eq_for_BackendMsg">Eq for pg.BackendMsg</code> <code id="pg-Eq_for_FieldDesc">Eq for pg.FieldDesc</code> <code id="pg-Eq_for_Notification">Eq for pg.Notification</code> <code id="pg-Eq_for_Param">Eq for pg.Param</code> <code id="pg-Eq_for_TxStatus">Eq for pg.TxStatus</code> <code id="pg-Show_for_BackendMsg">std.Show for pg.BackendMsg</code> <code id="pg-Show_for_FieldDesc">Show for pg.FieldDesc</code> <code id="pg-Show_for_Notification">Show for pg.Notification</code> <code id="pg-Show_for_Param">Show for pg.Param</code> <code id="pg-Show_for_TxStatus">Show for pg.TxStatus</code></p>
+

@@ -1,0 +1,452 @@
+namespace pkgsgen
+
+// Packages outside Blood's repository. Finds repositories with a package.blood on GitHub, clones
+// each one's default branch (shallow) into a cache folder and scans it as text. Nothing from these
+// repositories is compiled or run.
+
+/// Repositories with more packages than this hold generated or vendored ones and are left out.
+priv const MAX_PER_REPO: u64 = 40
+
+/// What GitHub says about one repository.
+pub struct RepoFacts {
+    pub full: str
+    pub skip: bool
+    pub stars: u64
+    pub license: str
+    pub description: str
+    pub branch_oid: str
+    pub tags: Vec<str>
+}
+
+/// `s` percent-encoded for a query string.
+pub fn query_escape(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let hex: [u8] = b"0123456789ABCDEF"
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' {
+            out.push_byte(c)
+        } else {
+            out.push_byte('%')
+            out.push_byte(hex[(c >> 4).to_u64()])
+            out.push_byte(hex[(c & 15).to_u64()])
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// `owner/repo` from a GitHub URL or `github:owner/repo` reference, or "".
+pub fn github_repo(url: str) -> str {
+    let rest = if url.starts_with("github:") {
+        url[7..url.len()].clone()
+    } else {
+        let at = url.find("github.com/") catch { NotFound => return "" }
+        url[at + 11..url.len()].clone()
+    }
+    let parts = rest.split("/")
+    if parts.len() < 2 { return "" }
+    let repo = parts[1].clone()
+    let cut = repo.find("@") ?? repo.len()
+    repo = repo[0..cut].clone()
+    if repo.ends_with(".git") { repo = repo[0..repo.len() - 4].clone() }
+    if parts[0] == "" || repo == "" { return "" }
+    "${parts[0]}/$repo"
+}
+
+/// Whether a tag names a version: `v1.2.3`, `0.1` and the like.
+pub fn is_version_tag(t: str) -> bool {
+    let s = if t.starts_with("v") { t[1..t.len()].clone() } else { t.clone() }
+    if s.is_empty() || !(s.byte(0) >= '0' && s.byte(0) <= '9') { return false }
+    s.contains(".")
+}
+
+priv fn gh(args: [str]) -> str needs { std.sys.Process } fails { Failed } {
+    run_cmd("gh", args, "")?
+}
+
+/// Repository names from one search API page into `out`; how many results the page had.
+priv fn add_search_page(json: str, code: bool, mut out: Set<str>) -> u64 fails { std.json.Bad } {
+    let items = std.json.Cursor.new(json).field("items")?
+    let n: u64 = 0
+    while items.next_elem()? is .Some(it) {
+        n += 1
+        if code {
+            let path = it.field("path")?.as_str()?
+            if path == "package.blood" || path.ends_with("/package.blood") {
+                let _ = out.insert(it.field("repository")?.field("full_name")?.as_str()?)
+            }
+        } else {
+            let fork = it.opt_bool("fork")? ?? false
+            let archived = it.opt_bool("archived")? ?? false
+            if !fork && !archived { let _ = out.insert(it.field("full_name")?.as_str()?) }
+        }
+    }
+    n
+}
+
+/// Every repository that might hold a Blood package: code search for package.blood files,
+/// repository searches, the awesome-blood lists, and the ones found before.
+priv fn candidates(root: str) -> Set<str> needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let repos: Set<str> = Set.new()
+    let known = std.path.join(root, "data/repos.txt")
+    if std.sys.Fs.exists(known)? {
+        for line in std.sys.Fs.read_text(known)?.lines() {
+            if line.trim() != "" { let _ = repos.insert(line.trim()) }
+        }
+    }
+    // Code search returns at most 1,000 hits, and a different subset each time.
+    for page in 1..11 {
+        let q = query_escape("filename:package.blood -user:anomalyco")
+        let json = try { gh(["api", "search/code?q=$q&per_page=100&page=$page"])? } catch {
+            Failed { why } => {
+                std.sys.Stdio.eprintln("pkgsgen: code search stopped at page $page: $why")
+                break
+            }
+        }
+        if add_search_page(json, true, mut repos)? < 100 { break }
+        std.sys.Clock.sleep(std.time.seconds(7))
+    }
+    for query in ["topic:blood-lang", "blood-lang", "\"package.blood\" in:readme", "\"blood pkg add\" in:readme", "\"blood check\" in:readme"] {
+        for page in 1..11 {
+            let json = try { gh(["api", "search/repositories?q=${query_escape(query)}&per_page=100&page=$page"])? } catch {
+                Failed { why } => {
+                    std.sys.Stdio.eprintln("pkgsgen: repository search '$query' stopped: $why")
+                    break
+                }
+            }
+            if add_search_page(json, false, mut repos)? < 100 { break }
+            std.sys.Clock.sleep(std.time.seconds(3))
+        }
+    }
+    for list in ["repos/neiii/awesome-blood/contents/projects.json", "repos/ngmisl/awesome-blood/contents/README.md"] {
+        let text = try { gh(["api", list.clone(), "-H", "Accept: application/vnd.github.raw"])? } catch { _ => continue }
+        let at: u64 = 0
+        loop {
+            let hit = text.find_from("github.com/", at) catch { NotFound => break }
+            let end = hit + 11
+            let slashes: u64 = 0
+            while end < text.len() {
+                let c = text.byte(end)
+                if c == '/' {
+                    slashes += 1
+                    if slashes == 2 { break }
+                } else if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.') {
+                    break
+                }
+                end += 1
+            }
+            let r = github_repo("https://${text[hit..end]}")
+            if r != "" && !r.starts_with("anomalyco/") { let _ = repos.insert(r) }
+            at = end
+        }
+    }
+    repos
+}
+
+priv fn str_at(c: std.json.Cursor, key: str) -> str fails { std.json.Bad } {
+    let .Some(v) = c.opt_field(key)? else { return "" }
+    if v.kind()? is .Str { v.as_str()? } else { "" }
+}
+
+/// GitHub's facts for `names`, 40 repositories to a GraphQL request.
+priv fn repo_facts(names: [str]) -> Vec<RepoFacts> needs { std.sys.Process, std.sys.Stdio } fails { std.json.Bad } {
+    let out: Vec<RepoFacts> = []
+    let at: u64 = 0
+    while at < names.len() {
+        let end = std.num.min(at + 40, names.len())
+        let q = std.bytes.Bytes.new()
+        q.push_str("{")
+        for k in at..end {
+            let parts = names[k].split("/")
+            q.push_str("r${k - at}: repository(owner: ")
+            std.json.push_str(mut q, parts[0])
+            q.push_str(", name: ")
+            std.json.push_str(mut q, if parts.len() > 1 { parts[1].clone() } else { "" })
+            q.push_str(") { nameWithOwner isFork isArchived isPrivate stargazerCount description licenseInfo { spdxId } defaultBranchRef { target { oid } } refs(refPrefix: \"refs/tags/\", first: 50, orderBy: { field: TAG_COMMIT_DATE, direction: DESC }) { nodes { name } } }\n")
+        }
+        q.push_str("}")
+        let query = std.text.from_utf8_lossy(q.view_of())
+        // gh fails when one repository is gone but still prints the rest, so read stdout either way.
+        let cmd = std.sys.command("gh")
+        for a in ["api", "graphql", "-f", "query=$query"] { std.sys.arg(mut cmd, a) }
+        cmd.stdout = .Capture
+        cmd.stderr = .Capture
+        let text = try { std.sys.Process.run_status(cmd)?.stdout } catch { std.sys.IoError { .. } => "" }
+        let data: Option<std.json.Cursor> = if text == "" { .None } else { std.json.Cursor.new(text).opt_field("data")? }
+        for k in at..end {
+            let gone = RepoFacts { full: names[k].clone(), skip: true, stars: 0, license: "", description: "", branch_oid: "", tags: [] }
+            let .Some(d) = data else {
+                out.push(gone)
+                continue
+            }
+            let .Some(r) = d.opt_field("r${k - at}")? else {
+                out.push(gone)
+                continue
+            }
+            if r.kind()? is .Null {
+                out.push(gone)
+                continue
+            }
+            let tags: Vec<str> = []
+            let nodes = r.field("refs")?.field("nodes")?
+            while nodes.next_elem()? is .Some(n) { tags.push(n.field("name")?.as_str()?) }
+            let lic = r.opt_field("licenseInfo")?
+            let license = if lic is .Some(l) { if l.kind()? is .Null { "" } else { str_at(l, "spdxId")? } } else { "" }
+            let branch = r.opt_field("defaultBranchRef")?
+            let oid = if branch is .Some(b) { if b.kind()? is .Null { "" } else { b.field("target")?.field("oid")?.as_str()? } } else { "" }
+            out.push(RepoFacts {
+                full: r.field("nameWithOwner")?.as_str()?,
+                skip: r.field("isFork")?.as_bool()? || r.field("isArchived")?.as_bool()? || r.field("isPrivate")?.as_bool()? || oid == "",
+                stars: r.field("stargazerCount")?.as_u64()?,
+                // GitHub says NOASSERTION when it sees a license file it can't name.
+                license: if license == "NOASSERTION" { "" } else { license },
+                description: str_at(r, "description")?,
+                branch_oid: oid,
+                tags,
+            })
+        }
+        std.sys.Stdio.eprintln("pkgsgen: facts for $end of ${names.len()} repositories")
+        at = end
+    }
+    out
+}
+
+/// Clones `full` at its default branch into `dir`, unless that commit is already there.
+priv fn fetch_repo(full: str, oid: str, dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Failed } {
+    if std.sys.Fs.exists(dir)? {
+        let head = try { run_cmd("git", ["rev-parse", "HEAD"], dir)?.trim() } catch { _ => "" }
+        if head == oid { return }
+        std.sys.Fs.remove_tree(dir)?
+    }
+    std.sys.Fs.make_dir_all(std.path.parent(dir) ?? ".")?
+    let _ = run_cmd("git", ["clone", "--quiet", "--depth", "1", "--single-branch", "--filter=blob:limit=4m", "https://github.com/$full.git", dir.clone()], "")?
+}
+
+/// The README in `dir`, by any capitalisation of README.md, or "".
+priv fn readme_in(dir: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    for e in std.sys.Fs.list(dir)? {
+        if std.text.lower(e.name) == "readme.md" && !(e.kind is .Dir) {
+            let bytes = std.sys.Fs.read_regular_bounded(std.path.join(dir, e.name), 2_000_000) catch { std.sys.IoError { .. } => return "" }
+            return std.text.from_utf8_lossy(bytes.view_of())
+        }
+    }
+    ""
+}
+
+/// A one-line description from a README: its first paragraph of plain prose.
+pub fn readme_about(text: str) -> str {
+    let para: Vec<str> = []
+    let fence = false
+    for line in text.lines() {
+        let t = line.trim()
+        if t.starts_with("```") {
+            fence = !fence
+            continue
+        }
+        if fence { continue }
+        let prose = t != "" && !t.starts_with("#") && !t.starts_with("<") && !t.starts_with("[!") && !t.starts_with("![") && !t.starts_with("|") && !t.starts_with(">") && !t.starts_with("-") && !t.starts_with("*") && !t.starts_with("[![")
+        if prose {
+            para.push(t.clone())
+        } else if !para.is_empty() {
+            break
+        }
+    }
+    plain_markdown(std.text.join(para, " "))
+}
+
+/// Inline Markdown as plain text: links keep their text, and `*`, `_` and backticks go.
+pub fn plain_markdown(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == ']' && i + 1 < s.len() && s.byte(i + 1) == '(' {
+            let close = s.find_from(")", i) ?? s.len()
+            i = close + 1
+            continue
+        }
+        // `[` goes only when it opens a link: `[text](url)`.
+        let close = if c == '[' { s.find_from("]", i) ?? s.len() } else { s.len() }
+        let opens_link = close + 1 < s.len() && s.byte(close + 1) == '('
+
+        if !opens_link && c != '*' && c != '`' { out.push_byte(c) }
+        i += 1
+    }
+    std.text.from_utf8_lossy(out.view_of()).trim()
+}
+
+/// At most `max` bytes of `s`, cut at a word and marked with an ellipsis.
+pub fn clip(s: str, max: u64) -> str {
+    if s.len() <= max { return s.clone() }
+    let end = max
+    while end > 0 && s.byte(end) != ' ' { end -= 1 }
+    if end == 0 { end = max }
+    while end > 0 && !s.is_char_boundary(end) { end -= 1 }
+    "${s[0..end].trim()}…"
+}
+
+/// The id a dependency points at, or "" for one the site can't place.
+priv fn dep_key(d: DepRef, repo: str, dir: str, members: Map<str, str>) -> str {
+    if d.source == "blood" { return "blood:${d.name}" }
+    if d.source == "git" {
+        let r = github_repo(d.url)
+        if r == "" { return "" }
+        if d.path == "" { "git:$r" } else { "git:$r/${std.path.normalize(d.path)}" }
+    } else if d.source == "path" {
+        let p = std.path.normalize(std.path.join(dir, d.path))
+        if p.starts_with("..") { "" } else if p == "." || p == "" { "git:$repo" } else { "git:$repo/$p" }
+    } else {
+        // No source: a member of the same workspace, or one of Blood's own packages.
+        if members.lookup(d.name) is .Some(id) { "git:$id" } else { "blood:${d.name}" }
+    }
+}
+
+/// One candidate package: its folder in the repository and its manifest.
+priv struct Found {
+    priv dir: str
+    priv m: Manifest
+}
+
+/// Writes data/community.json and data/readme/ under `root`; returns the summary line. With
+/// `only`, gathers that one repository and keeps the others as they were.
+pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
+    let names: Vec<str> = []
+    if only != "" {
+        names.push(only.clone())
+    } else {
+        for r in candidates(root)?.items() {
+            if !r.starts_with("anomalyco/") { names.push(r.clone()) }
+        }
+    }
+    names.sort()
+    std.sys.Stdio.eprintln("pkgsgen: ${names.len()} candidate repositories")
+    let facts = repo_facts(names)?
+
+    // Blood's own packages that are, or build on, unaudited cryptography.
+    let unaudited: Set<str> = Set.new()
+    let blood_path = std.path.join(root, "data/blood.json")
+    if std.sys.Fs.exists(blood_path)? {
+        let all: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(blood_path)?)?
+        for l in all.packages {
+            if !l.unaudited { continue }
+            let _ = unaudited.insert(l.name.clone())
+            for m in l.members { let _ = unaudited.insert(m.clone()) }
+        }
+    }
+
+    let out: Vec<pkglib.Listing> = []
+    let kept: Vec<str> = []
+    let readmes = std.path.join(root, "data/readme")
+    // A full run writes every README again, so ones for packages no longer listed go.
+    if only == "" && std.sys.Fs.exists(readmes)? { std.sys.Fs.remove_tree(readmes)? }
+    let done: u64 = 0
+    for f in facts {
+        done += 1
+        if f.skip { continue }
+        let dir = std.path.join(cache, f.full)
+        try { fetch_repo(f.full, f.branch_oid, dir)? } catch {
+            Failed { why } => {
+                std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: $why")
+                continue
+            }
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: ${std.text.show(kind)} $path")
+                continue
+            }
+        }
+        let found: Vec<(str, Manifest)> = []
+        find_manifests(dir, mut found)?
+        if found.is_empty() || found.len() > MAX_PER_REPO { continue }
+        let _ = kept.push(f.full.clone())
+        let tag = ""
+        for t in f.tags {
+            if is_version_tag(t) {
+                tag = t.clone()
+                break
+            }
+        }
+        let date = try { run_cmd("git", ["log", "-1", "--format=%cI"], dir)?.trim() } catch { _ => "" }
+        // Folder of each package from the repository root, and ids by manifest name.
+        let pkgs: Vec<Found> = []
+        let members: Map<str, str> = Map.new()
+        for (path, m) in found {
+            let rel = if path == dir { "" } else { path[dir.len() + 1..path.len()].clone() }
+            members.insert(m.name.clone(), if rel == "" { f.full.clone() } else { "${f.full}/$rel" })
+            pkgs.push(Found { dir: rel, m: m.clone() })
+        }
+        for p in pkgs {
+            // A program in a folder is part of the repository's tooling, not something to add.
+            if p.m.program && p.dir != "" { continue }
+            let id = if p.dir == "" { f.full.clone() } else { "${f.full}/${p.dir}" }
+            let here = if p.dir == "" { dir.clone() } else { std.path.join(dir, p.dir) }
+            let s = Scan { files: 0, lines: 0, items: 0, documented: 0, tests: 0, examples_dir: false }
+            scan_dir(here, false, mut s)?
+            let own_readme = readme_in(here)?
+            let from_root = own_readme == "" && p.dir != ""
+            let readme = if from_root { readme_in(dir)? } else { own_readme }
+            if readme != "" { write(std.path.join(readmes, "$id.md"), readme)? }
+            let deps: Vec<str> = []
+            let flagged = false
+            for d in p.m.deps {
+                let key = dep_key(d, f.full, p.dir, members)
+                if key == "" || deps.contains(key) { continue }
+                if d.source == "blood" || d.source == "" { if unaudited.contains(d.name) { flagged = true } }
+                deps.push(key)
+            }
+            let about = if p.m.doc != "" { plain_markdown(p.m.doc) } else { readme_about(readme) }
+            if about == "" && p.dir == "" { about = f.description.clone() }
+            let last = if p.dir == "" { f.full.split("/")[1].clone() } else { p.dir.split("/")[p.dir.split("/").len() - 1].clone() }
+            let install = std.bytes.Bytes.new()
+            install.push_str("blood pkg add github:${f.full}")
+            if tag != "" { install.push_str("@$tag") } else { install.push_str(" --rev ${f.branch_oid}") }
+            if p.dir != "" { install.push_str(" --path ${p.dir}") }
+            if p.m.name != last { install.push_str(" --name ${p.m.name}") }
+            if p.m.native { install.push_str(" --allow-ffi") }
+            out.push(pkglib.Listing {
+                id,
+                kind: "community",
+                name: p.m.name.clone(),
+                about: clip(about, 240),
+                unaudited: flagged,
+                repo: f.full.clone(),
+                path: p.dir.clone(),
+                tag: tag.clone(),
+                rev: f.branch_oid.clone(),
+                install: std.text.from_utf8_lossy(install.view_of()),
+                license: f.license.clone(),
+                updated: date.clone(),
+                stars: f.stars,
+                items: s.items,
+                documented: s.documented,
+                tests: s.tests,
+                examples: s.examples_dir || has_blood_block(readme),
+                readme_words: word_count(readme),
+                readme_from_root: from_root,
+                caps: p.m.caps.clone(),
+                caps_open: p.m.caps_open,
+                deps,
+                native: p.m.native,
+                program: p.m.program,
+                files: s.files,
+                lines: s.lines,
+            })
+        }
+        if done % 20 == 0 { std.sys.Stdio.eprintln("pkgsgen: scanned $done of ${facts.len()} repositories") }
+    }
+
+    let path = std.path.join(root, "data/community.json")
+    if only != "" && std.sys.Fs.exists(path)? {
+        // Keep everything else from the last full run.
+        let before: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
+        for l in before.packages {
+            if l.repo != only { out.push(l.clone()) }
+        }
+        out.sort_by({ a, b => a.id.cmp(b.id) })
+    } else {
+        kept.sort()
+        write(std.path.join(root, "data/repos.txt"), "${std.text.join(kept, "\n")}\n")?
+    }
+    let n = out.len()
+    write_listings(path, pkglib.Listings { made: now_rfc3339(), packages: out })?
+    "wrote $n community packages to data/community.json"
+}

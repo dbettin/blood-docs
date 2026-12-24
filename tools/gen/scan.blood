@@ -1,0 +1,141 @@
+namespace pkgsgen
+
+// Counts what the score uses by reading a package's .blood files as text.
+
+/// What a scan of one package folder found.
+pub struct Scan {
+    pub files: u64
+    pub lines: u64
+    pub items: u64
+    pub documented: u64
+    pub tests: u64
+    pub examples_dir: bool
+}
+
+/// Words that may come between `pub` and the item's keyword.
+priv fn is_modifier(w: str) -> bool {
+    w == "linear" || w == "shareable" || w == "unique" || w == "extern" || w == "comptime" || w == "inline"
+}
+
+priv fn is_item_keyword(w: str) -> bool {
+    w == "fn" || w == "struct" || w == "enum" || w == "const" || w == "trait" || w == "service" || w == "layer" || w == "type" || w == "union" || w == "effect"
+}
+
+/// Whether a trimmed line declares a public item, not a public struct field.
+pub fn is_pub_item(t: str) -> bool {
+    if !t.starts_with("pub ") { return false }
+    let rest = t[4..t.len()].clone()
+    for w in rest.split(" ") {
+        if w == "" { continue }
+        if is_modifier(w) { continue }
+        return is_item_keyword(w)
+    }
+    false
+}
+
+/// A test file by Blood's naming rule: `*_tests.blood`, `*_spec.blood` or `tests.blood`.
+pub fn is_test_file(name: str) -> bool {
+    name.ends_with("_tests.blood") || name.ends_with("_spec.blood") || name == "tests.blood"
+}
+
+/// `t` without the attributes it starts with, such as `@repr(transparent) ` or `@inline `.
+pub fn strip_attrs(t: str) -> str {
+    let s = t.clone()
+    while s.starts_with("@") {
+        let i: u64 = 1
+        while i < s.len() && (is_name_byte(s.byte(i)) || s.byte(i) == '.') { i += 1 }
+        if i < s.len() && s.byte(i) == '(' {
+            let depth: u64 = 0
+            while i < s.len() {
+                if s.byte(i) == '(' { depth += 1 } else if s.byte(i) == ')' {
+                    depth -= 1
+                    if depth == 0 {
+                        i += 1
+                        break
+                    }
+                }
+                i += 1
+            }
+        }
+        s = s[i..s.len()].trim()
+    }
+    s
+}
+
+priv fn is_name_byte(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
+}
+
+/// Counts items, doc comments and tests in one file's text. `tests_only` files add only tests.
+pub fn count_text(text: str, tests_only: bool, mut s: Scan) {
+    let prev_doc = false
+    for line in text.lines() {
+        s.lines += 1
+        let t = strip_attrs(line.trim())
+        if t.starts_with("test \"") { s.tests += 1 }
+        if tests_only { continue }
+        // A line of attributes alone sits between a doc comment and its item.
+        if t == "" && line.trim().starts_with("@") { continue }
+        if is_pub_item(t) {
+            s.items += 1
+            if prev_doc { s.documented += 1 }
+        }
+        prev_doc = t.starts_with("///")
+    }
+}
+
+/// Scans `dir` and the folders below it. `nested` folders that hold their own package.blood are
+/// left out unless `whole`, which Blood's own packages use to count a folder and its members once.
+pub fn scan_dir(dir: str, whole: bool, mut s: Scan) needs { std.sys.Fs } fails { std.sys.IoError } {
+    scan_in(dir, whole, false, mut s)?
+}
+
+priv fn scan_in(dir: str, whole: bool, in_tests: bool, mut s: Scan) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for e in std.sys.Fs.list(dir)? {
+        if e.name.starts_with(".") { continue }
+        let path = std.path.join(dir, e.name)
+        if e.kind is .Dir {
+            if e.name == "examples" || e.name == "example" {
+                s.examples_dir = true
+                continue
+            }
+            if !whole && std.sys.Fs.exists(std.path.join(path, "package.blood"))? { continue }
+            scan_in(path, whole, in_tests || e.name == "tests" || e.name.ends_with("_tests"), mut s)?
+        } else if e.name.ends_with(".blood") && e.name != "package.blood" && e.name != "workspace.blood" {
+            // Bounded so one generated giant can't stall the run; text that isn't UTF-8 is skipped.
+            let bytes = std.sys.Fs.read_regular_bounded(path, 8_000_000) catch { std.sys.IoError { .. } => continue }
+            let text = std.text.from_utf8_lossy(bytes.view_of())
+            s.files += 1
+            count_text(text, in_tests || is_test_file(e.name), mut s)
+        }
+    }
+}
+
+/// Words in a README, counting runs of letters or digits outside code blocks.
+pub fn word_count(text: str) -> u64 {
+    let n: u64 = 0
+    let fence = false
+    for line in text.lines() {
+        if line.trim().starts_with("```") {
+            fence = !fence
+            continue
+        }
+        if fence { continue }
+        let in_word = false
+        for i in 0..line.len() {
+            let c = line.byte(i)
+            let w = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c >= 0x80
+            if w && !in_word { n += 1 }
+            in_word = w
+        }
+    }
+    n
+}
+
+/// Whether a README shows Blood code.
+pub fn has_blood_block(text: str) -> bool {
+    for line in text.lines() {
+        if line.trim().starts_with("```blood") { return true }
+    }
+    false
+}

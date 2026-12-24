@@ -1,0 +1,170 @@
+namespace pkglib
+
+// One package on the site, and the score worked out from facts anyone can check.
+
+/// The Blood release the site describes.
+pub const BLOOD_VERSION: str = "0.0.21"
+
+/// A package: where it lives, how to add it and what a scan of its source found.
+@derive(std.Json)
+pub struct Listing {
+    /// `csv` for Blood's own packages, `owner/repo` or `owner/repo/path` for the others.
+    pub id: str
+    /// "blood" for a package in Blood's repository, "community" for one elsewhere.
+    pub kind: str
+    /// The manifest's `name`.
+    pub name: str
+    pub about: str = ""
+    pub category: str = ""
+    /// Blood's package list marks it early.
+    pub early: bool = false
+    /// It is, or depends on, one of the packages Blood calls unaudited cryptography.
+    pub unaudited: bool = false
+    /// `owner/repo` on GitHub, and the package's folder in it ("" for the root).
+    pub repo: str
+    pub path: str = ""
+    /// The release tag the install command pins, or "" when the repository has none.
+    pub tag: str = ""
+    /// The commit that was scanned.
+    pub rev: str = ""
+    pub install: str = ""
+    /// SPDX id GitHub detected, or "".
+    pub license: str = ""
+    /// When the scanned commit or release was made, as RFC 3339.
+    pub updated: str = ""
+    /// GitHub stars of the repository. Shown as a fact, not used in the score.
+    pub stars: u64 = 0
+    /// Other packages in the same folder tree, for Blood's own (`sql.pg` under `sql`).
+    pub members: Vec<str> = []
+    /// The reference page in gen/pkg for Blood's own packages, such as `pkg-core`.
+    pub page: str = ""
+    /// Public items (fn, struct, enum, const, trait, service, layer) found in the source.
+    pub items: u64 = 0
+    /// How many of them have a `///` doc comment.
+    pub documented: u64 = 0
+    /// `test "..."` blocks in the source.
+    pub tests: u64 = 0
+    /// It has an examples folder, or its README has a Blood code block.
+    pub examples: bool = false
+    pub readme_words: u64 = 0
+    /// The package's folder has no README, so the repository's is used.
+    pub readme_from_root: bool = false
+    /// What the manifest lets it use, such as `Fs` and `Net`. `caps_open` when it sets no limit.
+    pub caps: Vec<str> = []
+    pub caps_open: bool = false
+    /// Its dependencies: `blood:NAME` for Blood's own, `git:owner/repo` or `git:owner/repo/path`.
+    pub deps: Vec<str> = []
+    /// It links C code (`ffi` in the manifest).
+    pub native: bool = false
+    /// It has an `entry`, so it builds a program.
+    pub program: bool = false
+    pub files: u64 = 0
+    pub lines: u64 = 0
+}
+
+/// All the listings, as data/*.json holds them.
+@derive(std.Json)
+pub struct Listings {
+    /// When the data was gathered, RFC 3339.
+    pub made: str = ""
+    pub packages: Vec<Listing>
+}
+
+/// One line of the score: what was checked, what it earned and the facts behind it.
+@derive(std.Json)
+pub struct Part {
+    pub label: str
+    pub got: u64
+    pub max: u64
+    pub detail: str
+}
+
+@derive(std.Json)
+pub struct Score {
+    pub total: u64
+    pub parts: Vec<Part>
+}
+
+/// How many days count as recent.
+pub const RECENT_DAYS: i64 = 180
+
+/// Days since 1970-01-01 for the date at the start of an RFC 3339 time, or `.None`.
+pub fn day_number(rfc3339: str) -> Option<i64> {
+    if rfc3339.len() < 10 { return .None }
+    let d = std.time.parse_date(rfc3339[0..10].clone()) catch { std.Malformed { .. } => return .None }
+    .Some(std.time.days_from_civil(d))
+}
+
+priv fn plural(n: u64, one: str, many: str) -> str {
+    if n == 1 { "1 $one" } else { "$n $many" }
+}
+
+/// The score out of 100, worked out from the listing as of the day number `today`. The same rule
+/// applies to every package; the site's scoring page explains each line.
+pub fn score(l: Listing, today: i64) -> Score {
+    let parts: Vec<Part> = []
+
+    let readme: u64 = if l.readme_words >= 50 { 15 } else if l.readme_words > 0 { 5 } else { 0 }
+    parts.push(Part {
+        label: "README",
+        got: readme,
+        max: 15,
+        detail: if l.readme_words == 0 { "No README found" } else { "${plural(l.readme_words, "word", "words")}; 50 or more earns all 15" },
+    })
+
+    let doc: u64 = if l.items == 0 { 0 } else { (l.documented * 30 + l.items / 2) / l.items }
+    parts.push(Part {
+        label: "Doc comments",
+        got: doc,
+        max: 30,
+        detail: if l.items == 0 { "No public items found" } else { "${l.documented} of ${plural(l.items, "public item", "public items")} have a /// comment" },
+    })
+
+    // Ten for having tests, ten more for at least one test per ten public items.
+    let tests: u64 = if l.tests == 0 { 0 } else if l.tests * 10 >= l.items { 20 } else { 10 }
+    parts.push(Part {
+        label: "Tests",
+        got: tests,
+        max: 20,
+        detail: if l.tests == 0 { "No test blocks found" } else { "${plural(l.tests, "test", "tests")} for ${plural(l.items, "public item", "public items")}; one per ten items earns all 20" },
+    })
+
+    parts.push(Part {
+        label: "Example",
+        got: if l.examples { 10 } else { 0 },
+        max: 10,
+        detail: if l.examples { "An examples folder or a Blood code block in the README" } else { "No examples folder and no Blood code in the README" },
+    })
+
+    parts.push(Part {
+        label: "Release tag",
+        got: if l.tag != "" { 10 } else { 0 },
+        max: 10,
+        detail: if l.tag != "" { "Installs from tag ${l.tag}" } else { "No version tag, so installs pin a commit" },
+    })
+
+    parts.push(Part {
+        label: "License",
+        got: if l.license != "" { 10 } else { 0 },
+        max: 10,
+        detail: if l.license != "" { l.license.clone() } else { "GitHub found no license" },
+    })
+
+    let age: Option<i64> = if day_number(l.updated) is .Some(d) { .Some(today - d) } else { .None }
+    let recent = if age is .Some(a) { a <= RECENT_DAYS } else { false }
+    parts.push(Part {
+        label: "Recent",
+        got: if recent { 5 } else { 0 },
+        max: 5,
+        detail: if age is .Some(a) { "Last changed ${plural(if a < 0 { 0 } else { a.to_u64() }, "day", "days")} ago; ${RECENT_DAYS} or fewer earns 5" } else { "No date found" },
+    })
+
+    let total: u64 = 0
+    for p in parts { total += p.got }
+    Score { total, parts }
+}
+
+/// A page path for a listing, without the extension: `p/csv` or `gh/owner/repo/path`.
+pub fn page_path(l: Listing) -> str {
+    if l.kind == "blood" { "p/${l.id}" } else { "gh/${l.id}" }
+}

@@ -1,0 +1,11 @@
+/// `pkgsserve`: serves the built package site and keeps its ratings.
+/// `blood run -- [PORT [DIST [RATINGS]]]`; `$PORT` wins over the argument, DIST defaults to `dist`
+/// and RATINGS, the file votes are kept in, to `ratings.json`.
+Package {
+    name: "pkgsserve"
+    src: "."
+    entry: "pkgsserve.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

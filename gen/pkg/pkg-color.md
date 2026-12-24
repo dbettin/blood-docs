@@ -1,0 +1,646 @@
+---
+title: color
+description: Color spaces, corrections and `.cube` LUTs. 59 public items.
+---
+
+```sh
+blood pkg add color
+```
+
+This page has the README from [pkg/color](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/color) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood, zero-FFI color science (`caps: []`, no `unsafe`, no dependencies outside `std`). All
+per-pixel operations run with `@budget(max_heap_allocs: 0)`, evaluate curves and matrices in `f64`,
+preserve negative and HDR excursions, and map non-finite input channels to `0.0`.
+
+## Layout
+
+| File | Provides |
+|---|---|
+| `color.blood` | `Rgb`, `Rgba` (`r`, `g`, `b`, `a` matching `ui.Color`), `Transfer` (`Linear`, `Srgb`, `Rec709`, `Gamma22`, `Gamma24`, `Pq`, `Hlg`), `from_srgb_u8`, `to_srgb_u8`, `from_rgba_u32`, `to_rgba_u32` (packed gamma-encoded sRGB `0xRRGGBBAA`, matching `shader.color_bits`), `Rgba.premultiply` / `unpremultiply` |
+| `primaries.blood` | `Primaries` (`Rec709`, `Srgb`, `DisplayP3`, `Rec2020`, `AcesAP0`, `AcesAP1`), `ColorSpace` (`LinearRec709`, `LinearSrgb`, `LinearDisplayP3`, `LinearRec2020`, `Aces2065_1`, `AcesCg`), `ColorSpace.primaries`, `convert_space`, `ColorMatrix`, `Primaries.to_xyz`, `Primaries.conversion` (Bradford D65 ↔ ACES adaptation), `white_balance` (linear Rec.709, Planckian fit anchored at 6500 K) |
+| `correction.blood` | `exposure`, `LiftGammaGain`, `Levels`, and `Perceptual` (Oklab hue, saturation, lightness, vibrance on linear Rec.709) |
+| `curve.blood` | `Knot`, `Curve`, `CurveError`, `CurveIssue` — shape-preserving Fritsch–Butland piecewise cubic Hermite curves with `O(log n)` zero-alloc sampling |
+| `cube.blood` | `CubeLut`, `Interpolation` (`Trilinear`, `Tetrahedral`), `CubeError`, `CubeIssue` — strict 1D/3D Adobe `.cube` parsing (`parse`, bounded `parse_3d`) and `O(1)` zero-alloc sampling |
+| `parse.blood` | `parse_hex`, `parse_rgb`, `parse_rgb_strict`, `parse_oklch`, `lookup_named` — zero-alloc `[u8]` CSS/SVG/OKLCH color parsing, plus `to_srgb_u8_f64` |
+| `color_tests.blood` | Hermetic unit tests (`tests` batch, `marks: [.Leaf]`) |
+| `parse_tests.blood` | Hermetic unit tests for `parse.blood` (including a `@budget(max_heap_allocs: 0)` check) |
+
+## Quick example
+
+```blood show
+let lin = color.from_rgba_u32(0x735244ffu32).rgb()
+let ap1 = color.convert_space(lin, color.ColorSpace.LinearSrgb, color.ColorSpace.AcesCg)
+let lit = color.exposure(ap1, 0.5)
+let back = color.convert_space(lit, color.ColorSpace.AcesCg, color.ColorSpace.LinearSrgb)
+let packed = color.to_rgba_u32(back.with_alpha(1.0))
+```
+
+## Contract notes
+
+- **Transfer independence:** Decode with `Transfer.decode` / `decode_rgb` before grading or
+  converting primaries; encode back only for storage or display.
+- **Extended range:** Transfer curves reflect through the origin (`copysign`), `ColorMatrix` and
+  `exposure` do not clip gamuts or highlights above `1.0`, and `f64` intermediates saturate only at
+  the finite `f32` boundary (`±3.4028235e38`).
+- **Non-finite hygiene:** `NaN` and `±inf` input channels become `0.0`; `CubeLut.sample` clamps
+  `NaN` to `domain_min`; invalid correction controls fall back to neutral; `Rgba.unpremultiply`
+  returns `Rgba.clear()` when `a <= 0.0`.
+- **`.cube` parsing:** Accepts LF/CRLF/CR, an optional UTF-8 BOM, and full-line or trailing `#`
+  comments. `parse_3d` enforces `max_side` before reserving storage and returns the red-fastest
+  `(side, domain_min, domain_max, data)` tuple without copying samples.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/color/color.blood](#pkg-color-color-blood) | 22 |
+| [pkg/color/correction.blood](#pkg-color-correction-blood) | 7 |
+| [pkg/color/cube.blood](#pkg-color-cube-blood) | 7 |
+| [pkg/color/curve.blood](#pkg-color-curve-blood) | 7 |
+| [pkg/color/parse.blood](#pkg-color-parse-blood) | 7 |
+| [pkg/color/primaries.blood](#pkg-color-primaries-blood) | 9 |
+
+## pkg/color/color.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="color-Rgb"><a class="ref-name" href="#color-Rgb">color.Rgb</a></div>
+
+```blood sig
+pub struct Rgb { r: f32, g: f32, b: f32 }
+```
+
+Straight linear RGB (three `f32` channels, no alpha).
+
+<div class="ref-item" id="color-Rgba"><a class="ref-name" href="#color-Rgba">color.Rgba</a></div>
+
+```blood sig
+pub struct Rgba { r: f32, g: f32, b: f32, a: f32 }
+```
+
+Linear RGBA (four `f32` channels). Straight alpha unless converted with `Rgba.premultiply`.
+Matches `ui.Color`'s field layout and names.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="color-Transfer"><a class="ref-name" href="#color-Transfer">color.Transfer</a></div>
+
+```blood sig
+pub enum Transfer { Linear, Srgb, Rec709, Gamma22, Gamma24, Pq, Hlg }
+```
+
+Electro-optical / opto-electronic transfer function, independent of primaries.
+
+- `Pq`: ST 2084: 1 linear = 10,000 cd/m², 0.01 linear = 100 cd/m².
+- `Hlg`: BT.2100 scene OETF, not the display OOTF. 1/12 linear encodes to 0.5.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-from_rgba_u32"><a class="ref-name" href="#color-from_rgba_u32">color.from_rgba_u32</a></div>
+
+```blood sig
+pub fn from_rgba_u32(bits: u32) -> Rgba
+```
+
+Unpack a gamma-encoded sRGB `0xRRGGBBAA` word into straight linear sRGB `Rgba`.
+Matches the `0xRRGGBBAA` encoding used by `shader.color_bits`.
+
+<div class="ref-item" id="color-from_srgb_u8"><a class="ref-name" href="#color-from_srgb_u8">color.from_srgb_u8</a></div>
+
+```blood sig
+pub fn from_srgb_u8(v: u8) -> f32
+```
+
+Decode one sRGB `0..=255` byte to a linear `f32` in `[0.0, 1.0]`.
+
+<div class="ref-item" id="color-Rgb-clean"><a class="ref-name" href="#color-Rgb-clean">color.Rgb.clean</a></div>
+
+```blood sig
+pub fn Rgb.clean(c: Rgb) -> Rgb
+```
+
+Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
+
+<div class="ref-item" id="color-Rgb-from_srgb_u8"><a class="ref-name" href="#color-Rgb-from_srgb_u8">color.Rgb.from_srgb_u8</a></div>
+
+```blood sig
+pub fn Rgb.from_srgb_u8(r: u8, g: u8, b: u8) -> Rgb
+```
+
+Decode three sRGB `0..=255` bytes into linear sRGB `Rgb`.
+
+<div class="ref-item" id="color-Rgb-new"><a class="ref-name" href="#color-Rgb-new">color.Rgb.new</a></div>
+
+```blood sig
+pub fn Rgb.new(r: f32, g: f32, b: f32) -> Rgb
+```
+
+Construct an `Rgb` from linear `f32` channels.
+
+<div class="ref-item" id="color-Rgb-to_srgb_u8"><a class="ref-name" href="#color-Rgb-to_srgb_u8">color.Rgb.to_srgb_u8</a></div>
+
+```blood sig
+pub fn Rgb.to_srgb_u8(c: Rgb) -> [u8; 3]
+```
+
+Encode linear sRGB `Rgb` into three sRGB `0..=255` bytes, clamping outside `[0.0, 1.0]`
+and mapping non-finite channels to `0`.
+
+<div class="ref-item" id="color-Rgb-with_alpha"><a class="ref-name" href="#color-Rgb-with_alpha">color.Rgb.with_alpha</a></div>
+
+```blood sig
+pub fn Rgb.with_alpha(c: Rgb, a: f32) -> Rgba
+```
+
+Attach a linear alpha channel to `c`.
+
+<div class="ref-item" id="color-Rgba-clean"><a class="ref-name" href="#color-Rgba-clean">color.Rgba.clean</a></div>
+
+```blood sig
+pub fn Rgba.clean(c: Rgba) -> Rgba
+```
+
+Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
+
+<div class="ref-item" id="color-Rgba-clear"><a class="ref-name" href="#color-Rgba-clear">color.Rgba.clear</a></div>
+
+```blood sig
+pub fn Rgba.clear() -> Rgba
+```
+
+Transparent black (`0, 0, 0, 0`).
+
+<div class="ref-item" id="color-Rgba-new"><a class="ref-name" href="#color-Rgba-new">color.Rgba.new</a></div>
+
+```blood sig
+pub fn Rgba.new(r: f32, g: f32, b: f32, a: f32) -> Rgba
+```
+
+Construct an `Rgba` from linear `f32` channels.
+
+<div class="ref-item" id="color-Rgba-premultiply"><a class="ref-name" href="#color-Rgba-premultiply">color.Rgba.premultiply</a></div>
+
+```blood sig
+pub fn Rgba.premultiply(c: Rgba) -> Rgba
+```
+
+Premultiply straight linear `Rgba` by its alpha. Non-finite channels become zero first
+(avoiding `inf * 0 = NaN`); products saturate to the finite `f32` range.
+
+<div class="ref-item" id="color-Rgba-rgb"><a class="ref-name" href="#color-Rgba-rgb">color.Rgba.rgb</a></div>
+
+```blood sig
+pub fn Rgba.rgb(c: Rgba) -> Rgb
+```
+
+Drop the alpha channel, returning the `Rgb` triplet unchanged.
+
+<div class="ref-item" id="color-Rgba-unpremultiply"><a class="ref-name" href="#color-Rgba-unpremultiply">color.Rgba.unpremultiply</a></div>
+
+```blood sig
+pub fn Rgba.unpremultiply(c: Rgba) -> Rgba
+```
+
+Convert premultiplied linear `Rgba` back to straight alpha. Non-finite channels become zero;
+zero or negative alpha returns `Rgba.clear()`; quotients saturate to the finite `f32` range.
+
+<div class="ref-item" id="color-to_rgba_u32"><a class="ref-name" href="#color-to_rgba_u32">color.to_rgba_u32</a></div>
+
+```blood sig
+pub fn to_rgba_u32(c: Rgba) -> u32
+```
+
+Pack straight linear sRGB `Rgba` into gamma-encoded sRGB `0xRRGGBBAA`, clamping each
+channel to `[0.0, 1.0]` and mapping non-finite channels to `0`.
+
+<div class="ref-item" id="color-to_srgb_u8"><a class="ref-name" href="#color-to_srgb_u8">color.to_srgb_u8</a></div>
+
+```blood sig
+pub fn to_srgb_u8(linear: f32) -> u8
+```
+
+Encode a linear `f32` to an sRGB `0..=255` byte, clamping outside `[0.0, 1.0]`
+and mapping non-finite inputs to `0`.
+
+<div class="ref-item" id="color-Transfer-decode"><a class="ref-name" href="#color-Transfer-decode">color.Transfer.decode</a></div>
+
+```blood sig
+pub fn Transfer.decode(t: Transfer, signal: f64) -> f64
+```
+
+Signal to linear light. PQ codes below black decode to zero. Saturate only at `f32` range.
+
+<div class="ref-item" id="color-Transfer-decode_rgb"><a class="ref-name" href="#color-Transfer-decode_rgb">color.Transfer.decode_rgb</a></div>
+
+```blood sig
+pub fn Transfer.decode_rgb(t: Transfer, c: Rgb) -> Rgb
+```
+
+Decode all three channels of `c` from signal to linear light.
+
+<div class="ref-item" id="color-Transfer-encode"><a class="ref-name" href="#color-Transfer-encode">color.Transfer.encode</a></div>
+
+```blood sig
+pub fn Transfer.encode(t: Transfer, linear: f64) -> f64
+```
+
+Linear light to signal. PQ black is `c1^m2`, not an arbitrary black offset.
+
+<div class="ref-item" id="color-Transfer-encode_rgb"><a class="ref-name" href="#color-Transfer-encode_rgb">color.Transfer.encode_rgb</a></div>
+
+```blood sig
+pub fn Transfer.encode_rgb(t: Transfer, c: Rgb) -> Rgb
+```
+
+Encode all three channels of `c` from linear light to signal.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="color-Eq_for_Rgb">Eq for color.Rgb</code> <code id="color-Eq_for_Rgba">Eq for color.Rgba</code> <code id="color-Eq_for_Transfer">Eq for color.Transfer</code> <code id="color-Hash_for_Rgb">Hash for color.Rgb</code> <code id="color-Hash_for_Rgba">Hash for color.Rgba</code> <code id="color-Show_for_Transfer">Show for color.Transfer</code></p>
+
+
+## pkg/color/correction.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="color-Levels"><a class="ref-name" href="#color-Levels">color.Levels</a></div>
+
+```blood sig
+pub struct Levels { input_black: f32, input_white: f32, gamma: f32, output_black: f32, output_white: f32 }
+```
+
+Map the input range to the output range with a signed `1/gamma` power between them.
+Continues outside both endpoints. A collapsed, reversed or non-finite input range bypasses
+the adjustment; a reversed output range makes a negative.
+
+<div class="ref-item" id="color-LiftGammaGain"><a class="ref-name" href="#color-LiftGammaGain">color.LiftGammaGain</a></div>
+
+```blood sig
+pub struct LiftGammaGain { lift: Rgb, gamma: Rgb, gain: Rgb }
+```
+
+Independent shadow and highlight wheels, followed by a midtone power. Before gamma,
+input zero lands on `lift` and input one on `gain`, even when the two wheels differ.
+
+<div class="ref-item" id="color-Perceptual"><a class="ref-name" href="#color-Perceptual">color.Perceptual</a></div>
+
+```blood sig
+pub struct Perceptual { hue_deg: f32, saturation: f32, lightness: f32, vibrance: f32 }
+```
+
+Hue rotation in degrees, chroma multiplier (`0..4`), additive Oklab lightness (`-1..1`),
+then vibrance (`-1..1`). Set just one or combine all four in one Oklab round trip.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-exposure"><a class="ref-name" href="#color-exposure">color.exposure</a></div>
+
+```blood sig
+pub fn exposure(rgb: Rgb, stops: f32) -> Rgb
+```
+
+<div class="ref-item" id="color-Levels-apply"><a class="ref-name" href="#color-Levels-apply">color.Levels.apply</a></div>
+
+```blood sig
+pub fn Levels.apply(l: Levels, rgb: Rgb) -> Rgb
+```
+
+Apply the levels mapping to `rgb`.
+
+<div class="ref-item" id="color-LiftGammaGain-apply"><a class="ref-name" href="#color-LiftGammaGain-apply">color.LiftGammaGain.apply</a></div>
+
+```blood sig
+pub fn LiftGammaGain.apply(w: LiftGammaGain, rgb: Rgb) -> Rgb
+```
+
+Apply lift, gain and midtone gamma to `rgb`.
+
+<div class="ref-item" id="color-Perceptual-apply"><a class="ref-name" href="#color-Perceptual-apply">color.Perceptual.apply</a></div>
+
+```blood sig
+pub fn Perceptual.apply(p: Perceptual, rgb: Rgb) -> Rgb
+```
+
+Apply the perceptual adjustment to linear Rec.709 `rgb`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="color-Eq_for_Levels">Eq for color.Levels</code> <code id="color-Eq_for_LiftGammaGain">Eq for color.LiftGammaGain</code> <code id="color-Eq_for_Perceptual">Eq for color.Perceptual</code></p>
+
+
+## pkg/color/cube.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="color-CubeError"><a class="ref-name" href="#color-CubeError">color.CubeError</a></div>
+
+```blood sig
+pub struct CubeError { line: u64, kind: CubeIssue }
+```
+
+Physical line, one-based. A truncated file reports the first missing line.
+
+<div class="ref-item" id="color-CubeLut"><a class="ref-name" href="#color-CubeLut">color.CubeLut</a></div>
+
+```blood sig
+pub struct CubeLut
+```
+
+Validated 1D or 3D Adobe `.cube` lookup table stored in red-fastest order.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="color-CubeIssue"><a class="ref-name" href="#color-CubeIssue">color.CubeIssue</a></div>
+
+```blood sig
+pub enum CubeIssue { MissingSize, InvalidSize, DuplicateHeader, LateHeader, UnknownHeader, InvalidTitle, ColumnCount, InvalidNumber, InvalidDomain, TooFewRows, TooManyRows }
+```
+
+Why `CubeLut.parse` or `CubeLut.parse_3d` rejected a `.cube` payload.
+
+<div class="ref-item" id="color-Interpolation"><a class="ref-name" href="#color-Interpolation">color.Interpolation</a></div>
+
+```blood sig
+pub enum Interpolation { Trilinear, Tetrahedral }
+```
+
+3D lookup interpolation kernel used by `CubeLut.sample`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-CubeLut-parse"><a class="ref-name" href="#color-CubeLut-parse">color.CubeLut.parse</a></div>
+
+```blood sig
+pub fn CubeLut.parse(source: str) -> CubeLut fails { CubeError }
+```
+
+Parse a 1D or 3D `.cube` string. Accepts LF, CRLF and CR, an optional UTF-8 BOM, and
+full-line or trailing `#` comments.
+
+<div class="ref-item" id="color-CubeLut-parse_3d"><a class="ref-name" href="#color-CubeLut-parse_3d">color.CubeLut.parse_3d</a></div>
+
+```blood sig
+pub fn CubeLut.parse_3d(source: str, max_side: u64) -> (u64, Rgb, Rgb, Vec<Rgb>) fails { CubeError }
+```
+
+Bound the side before reserving any rows. Hand off the validated 3D grid in file order
+(red fastest), without copying its samples or exposing mutable `CubeLut` internals.
+
+<div class="ref-item" id="color-CubeLut-sample"><a class="ref-name" href="#color-CubeLut-sample">color.CubeLut.sample</a></div>
+
+```blood sig
+pub fn CubeLut.sample(lut: CubeLut, c: Rgb, mode: Interpolation) -> Rgb
+```
+
+Sample `lut` at `c` in `O(1)` without allocating. Inputs clamp to the LUT domain (`NaN`
+picks `domain_min`). A 1D table ignores `mode` and interpolates each channel independently.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="color-Eq_for_CubeError">Eq for color.CubeError</code> <code id="color-Eq_for_CubeIssue">Eq for color.CubeIssue</code> <code id="color-Eq_for_Interpolation">Eq for color.Interpolation</code> <code id="color-Show_for_CubeError">Show for color.CubeError</code> <code id="color-Show_for_CubeIssue">Show for color.CubeIssue</code> <code id="color-Show_for_Interpolation">Show for color.Interpolation</code></p>
+
+
+## pkg/color/curve.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="color-Curve"><a class="ref-name" href="#color-Curve">color.Curve</a></div>
+
+```blood sig
+pub struct Curve
+```
+
+Compiled monotone piecewise cubic Hermite curve (Fritsch–Butland tangents).
+
+<div class="ref-item" id="color-CurveError"><a class="ref-name" href="#color-CurveError">color.CurveError</a></div>
+
+```blood sig
+pub struct CurveError { kind: CurveIssue, index: u64 }
+```
+
+Validation failure returned by `Curve.new`, with a zero-based knot index.
+
+<div class="ref-item" id="color-Knot"><a class="ref-name" href="#color-Knot">color.Knot</a></div>
+
+```blood sig
+pub struct Knot { x: f32, y: f32 }
+```
+
+One `(x, y)` control point of a `Curve`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="color-CurveIssue"><a class="ref-name" href="#color-CurveIssue">color.CurveIssue</a></div>
+
+```blood sig
+pub enum CurveIssue { TooFewKnots, NonFinite, Unordered }
+```
+
+Why `Curve.new` rejected its knot slice.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-Curve-apply"><a class="ref-name" href="#color-Curve-apply">color.Curve.apply</a></div>
+
+```blood sig
+pub fn Curve.apply(curve: Curve, c: Rgb) -> Rgb
+```
+
+Apply `curve` independently to all three channels of `c`.
+
+<div class="ref-item" id="color-Curve-new"><a class="ref-name" href="#color-Curve-new">color.Curve.new</a></div>
+
+```blood sig
+pub fn Curve.new(points: [Knot]) -> Curve fails { CurveError }
+```
+
+Compile at least two finite knots with strictly increasing `x`. Errors use zero-based indices.
+
+<div class="ref-item" id="color-Curve-sample"><a class="ref-name" href="#color-Curve-sample">color.Curve.sample</a></div>
+
+```blood sig
+pub fn Curve.sample(curve: Curve, value: f32) -> f32
+```
+
+Evaluate `curve` at `value` in `O(log n)` without allocating. Non-finite inputs sample `0.0`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="color-Eq_for_CurveError">Eq for color.CurveError</code> <code id="color-Eq_for_CurveIssue">Eq for color.CurveIssue</code> <code id="color-Eq_for_Knot">Eq for color.Knot</code> <code id="color-Show_for_CurveError">Show for color.CurveError</code> <code id="color-Show_for_CurveIssue">Show for color.CurveIssue</code></p>
+
+
+## pkg/color/parse.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="color-NAMED_NAMES"><a class="ref-name" href="#color-NAMED_NAMES">color.NAMED_NAMES</a></div>
+
+```blood sig
+pub const NAMED_NAMES: [str; 148]
+```
+
+All 148 standard SVG 1.1 / CSS Color 4 named colors in strictly ascending ASCII lowercase
+order (excluding `transparent`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-lookup_named"><a class="ref-name" href="#color-lookup_named">color.lookup_named</a></div>
+
+```blood sig
+pub fn lookup_named(bytes: [u8]) -> Option<u32>
+```
+
+Look up one of the 148 standard SVG 1.1 / CSS Color 4 named colors (ASCII case-insensitive,
+excluding `transparent`) and return packed opaque `0xRRGGBBFF`. Does not trim whitespace.
+
+<div class="ref-item" id="color-parse_hex"><a class="ref-name" href="#color-parse_hex">color.parse_hex</a></div>
+
+```blood sig
+pub fn parse_hex(bytes: [u8]) -> Option<u32>
+```
+
+Parse a CSS/SVG hex color (`#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa`) into packed
+gamma-encoded sRGB `0xRRGGBBAA`. Rejects surrounding whitespace and any other length.
+
+<div class="ref-item" id="color-parse_oklch"><a class="ref-name" href="#color-parse_oklch">color.parse_oklch</a></div>
+
+```blood sig
+pub fn parse_oklch(bytes: [u8]) -> Option<u32>
+```
+
+Parse CSS `oklch(L C H [/ A])` (ASCII case-insensitive) into packed gamma-encoded sRGB
+`0xRRGGBBAA`. Accepts `L` in `0..1` or `%`, `C` as a number or `%` of `0.4` (negative chroma
+clamped to `0`), `H` in finite degrees with optional `deg` suffix, and optional `/ A` in
+`0..1` or `%` (clamped to `0..1`), with `L`, `C`, and `H` separated by ASCII whitespace
+(` `, `\t`, `\n`, `\r`) or a single optional comma. Intermediate Oklab-to-linear channels stay in
+`f64` and encode via
+`to_srgb_u8_f64` to preserve rounding precision; out-of-gamut finite channels clamp to
+`[0, 255]` and non-finite intermediate channels map to `0`. Rejects surrounding whitespace.
+
+<div class="ref-item" id="color-parse_rgb"><a class="ref-name" href="#color-parse_rgb">color.parse_rgb</a></div>
+
+```blood sig
+pub fn parse_rgb(bytes: [u8]) -> Option<u32>
+```
+
+Parse a CSS `rgb(...)` or `rgba(...)` function (ASCII case-insensitive) into packed
+gamma-encoded sRGB `0xRRGGBBAA`. Accepts comma- or ASCII-whitespace-separated (` `, `\t`,
+`\n`, `\r`) finite numeric or percentage RGB channels (clamped to `0..=255`) and an optional
+fourth alpha channel after `,` or `/` as a finite number or percentage (clamped to `0..=1`),
+rounding each non-negative channel in `f64` (`+ 0.5`). Rejects surrounding whitespace.
+
+<div class="ref-item" id="color-parse_rgb_strict"><a class="ref-name" href="#color-parse_rgb_strict">color.parse_rgb_strict</a></div>
+
+```blood sig
+pub fn parse_rgb_strict(bytes: [u8]) -> Option<Rgba>
+```
+
+Parse strict legacy `rgb(r, g, b)` or `rgba(r, g, b, a)` (ASCII case-insensitive) into
+straight linear sRGB `Rgba`, preserving unquantized `f32` alpha. Requires exactly three
+comma-separated unsigned decimal integers in `0..=255` (1–3 digits, no signs or percentages),
+plus a fourth comma-separated plain decimal alpha (clamped to `0.0..=1.0`, no exponents or
+percentages) when and only when written `rgba(...)`. Rejects surrounding whitespace.
+
+<div class="ref-item" id="color-to_srgb_u8_f64"><a class="ref-name" href="#color-to_srgb_u8_f64">color.to_srgb_u8_f64</a></div>
+
+```blood sig
+pub fn to_srgb_u8_f64(linear: f64) -> u8
+```
+
+Encode a linear `f64` channel to an sRGB `0..=255` byte via `Transfer.Srgb`, clamping
+finite values to `[0.0, 1.0]` and mapping non-finite values (`NaN`, `±inf`) to `0`.
+
+Kept beside `to_srgb_u8` (`f32`) to preserve `f64` rounding precision for OKLCH and
+shader output instead of narrowing linear channels to `f32` before encoding.
+
+
+## pkg/color/primaries.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="color-ColorMatrix"><a class="ref-name" href="#color-ColorMatrix">color.ColorMatrix</a></div>
+
+```blood sig
+pub struct ColorMatrix { x: [f64; 3], y: [f64; 3], z: [f64; 3] }
+```
+
+Row-major `3x3` `f64` matrix acting on column vectors.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="color-ColorSpace"><a class="ref-name" href="#color-ColorSpace">color.ColorSpace</a></div>
+
+```blood sig
+pub enum ColorSpace { LinearRec709, LinearSrgb, LinearDisplayP3, LinearRec2020, Aces2065_1, AcesCg }
+```
+
+Explicit linear RGB working color space, aligned one-to-one with `Primaries`.
+
+<div class="ref-item" id="color-Primaries"><a class="ref-name" href="#color-Primaries">color.Primaries</a></div>
+
+```blood sig
+pub enum Primaries { Rec709, Srgb, DisplayP3, Rec2020, AcesAP0, AcesAP1 }
+```
+
+RGB primary chromaticities paired with their native reference white (D65 or ACES D60).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="color-ColorMatrix-apply"><a class="ref-name" href="#color-ColorMatrix-apply">color.ColorMatrix.apply</a></div>
+
+```blood sig
+pub fn ColorMatrix.apply(m: ColorMatrix, rgb: Rgb) -> Rgb
+```
+
+Multiply `m` by cleaned `rgb`, saturating outputs to the finite `f32` range.
+
+<div class="ref-item" id="color-ColorSpace-primaries"><a class="ref-name" href="#color-ColorSpace-primaries">color.ColorSpace.primaries</a></div>
+
+```blood sig
+pub fn ColorSpace.primaries(space: ColorSpace) -> Primaries
+```
+
+Return the primary chromaticity set and reference white of `space`.
+
+<div class="ref-item" id="color-convert_space"><a class="ref-name" href="#color-convert_space">color.convert_space</a></div>
+
+```blood sig
+pub fn convert_space(rgb: Rgb, from: ColorSpace, to: ColorSpace) -> Rgb
+```
+
+Convert straight linear `rgb` from `from` to `to` without gamut clipping, including Bradford
+chromatic adaptation when reference whites differ. Non-finite channels become zero.
+For large pixel buffers, reuse `from.primaries().conversion(to.primaries())` directly.
+
+<div class="ref-item" id="color-Primaries-conversion"><a class="ref-name" href="#color-Primaries-conversion">color.Primaries.conversion</a></div>
+
+```blood sig
+pub fn Primaries.conversion(src: Primaries, dst: Primaries) -> ColorMatrix
+```
+
+Linear source RGB to linear destination RGB, including D65 ↔ ACES white adaptation.
+
+<div class="ref-item" id="color-Primaries-to_xyz"><a class="ref-name" href="#color-Primaries-to_xyz">color.Primaries.to_xyz</a></div>
+
+```blood sig
+pub fn Primaries.to_xyz(p: Primaries) -> ColorMatrix
+```
+
+Solve `P s = white` for the three scales. `P diag(s)` takes RGB to native-white XYZ.
+
+<div class="ref-item" id="color-white_balance"><a class="ref-name" href="#color-white_balance">color.white_balance</a></div>
+
+```blood sig
+pub fn white_balance(kelvin: f32, tint: f32) -> ColorMatrix
+```
+
+Linear Rec.709 camera balance. Anchor the Planckian offsets at D65 (`6500 K`, tint `0`).
+Higher `kelvin` warms the result; `tint` `-1..1` shifts green to magenta (`±0.03` illuminant `y`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="color-Eq_for_ColorSpace">Eq for color.ColorSpace</code> <code id="color-Eq_for_Primaries">Eq for color.Primaries</code> <code id="color-Show_for_ColorSpace">Show for color.ColorSpace</code> <code id="color-Show_for_Primaries">Show for color.Primaries</code></p>
+

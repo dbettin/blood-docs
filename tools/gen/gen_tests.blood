@@ -1,0 +1,58 @@
+namespace pkgsgen
+
+test "manifests: nested deps, sources and capabilities" {
+    let text = "/// Talks to things.\n/// Two lines.\nPackage {\n    name: \"svc\" // the name\n    entry: \"svc.main\"\n    caps: [.Net, .Fs]\n    deps: [\n        Dep { name: \"http\", source: .Blood, caps: [.Clock] }\n        Dep { name: \"util\", source: .Git { url: \"https://github.com/a/b.git\", tag: \"v1\", path: \"lib/util\" } }\n        Dep { name: \"sib\", source: .Path { path: \"../sib\" } }\n        Dep { name: \"bare\" }\n    ]\n    ffi: Ffi { common: Link { ld_flags: [] } }\n}\n"
+    let .Some(m) = read_manifest(text) else { assert false; return }
+    assert m.name == "svc"
+    assert m.doc == "Talks to things. Two lines."
+    assert m.program
+    assert m.native
+    assert !m.caps_open
+    assert m.caps == ["Net", "Fs"]
+    assert m.deps.len() == 4
+    assert m.deps[0].source == "blood"
+    assert m.deps[1].source == "git" && m.deps[1].url == "https://github.com/a/b.git" && m.deps[1].path == "lib/util"
+    assert m.deps[2].source == "path" && m.deps[2].path == "../sib"
+    assert m.deps[3].source == ""
+}
+
+test "manifests: no caps field is open, caps: [] is closed, bad names are refused" {
+    assert (read_manifest("Package { name: \"a\" }") ?? fail_manifest()).caps_open
+    let closed = read_manifest("Package {\n name: \"a\"\n caps: []\n}") ?? fail_manifest()
+    assert !closed.caps_open && closed.caps.is_empty()
+    // A Dep's caps are not the package's own.
+    assert (read_manifest("Package { name: \"a\" deps: [Dep { name: \"b\", caps: [.Fs] }] }") ?? fail_manifest()).caps_open
+    assert read_manifest("Package { name: \"{{PKG}}\" }") is .None
+    assert read_manifest("Workspace { members: [\"a\"] }") is .None
+}
+
+priv fn fail_manifest() -> Manifest {
+    Manifest { name: "", doc: "", program: false, caps: [], caps_open: false, deps: [], native: false }
+}
+
+test "items: public declarations after attributes, not fields" {
+    assert is_pub_item("pub fn f() {}")
+    assert is_pub_item("pub linear struct S {")
+    assert is_pub_item(strip_attrs("@deriver(abi.derive_c) pub trait C { }"))
+    assert !is_pub_item("pub name: str")
+    assert !is_pub_item("pub(crate) fn nope()")
+    let s = Scan { files: 0, lines: 0, items: 0, documented: 0, tests: 0, examples_dir: false }
+    count_text("/// Doc.\n@derive(std.Json)\npub struct A {\n    pub x: u64\n}\n\npub fn b() {}\n/// Doc.\n@inline pub fn c() {}\ntest \"t\" {}\n", false, mut s)
+    assert s.items == 3
+    assert s.documented == 2
+    assert s.tests == 1
+    count_text("pub fn helper() {}\ntest \"u\" {}\n", true, mut s)
+    assert s.items == 3 && s.tests == 2
+}
+
+test "github references and version tags" {
+    assert github_repo("https://github.com/a/b.git") == "a/b"
+    assert github_repo("github:a/b@v1.0.0") == "a/b"
+    assert github_repo("https://gitlab.com/a/b") == ""
+    assert is_version_tag("v0.1.0") && is_version_tag("1.2")
+    assert !is_version_tag("latest") && !is_version_tag("v1")
+}
+
+test "plain text from Markdown keeps brackets that aren't links" {
+    assert plain_markdown("Pure Blood (`caps: []`), see [the docs](https://x.y).") == "Pure Blood (caps: []), see the docs."
+}

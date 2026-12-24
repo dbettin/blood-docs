@@ -1,0 +1,55 @@
+namespace pkglib
+
+priv fn bare() -> Listing {
+    Listing { id: "x", kind: "community", name: "x", repo: "a/x" }
+}
+
+test "a package with nothing earns nothing" {
+    assert score(bare(), 20000).total == 0
+}
+
+test "every check at its best adds up to 100" {
+    let l = bare()
+    l.readme_words = 50
+    l.items = 10
+    l.documented = 10
+    l.tests = 1
+    l.examples = true
+    l.tag = "v0.1.0"
+    l.license = "MIT"
+    l.updated = "2026-12-01T00:00:00Z"
+    assert score(l, day_number("2026-12-24") ?? 0).total == 100
+}
+
+test "doc comments round to the nearest point" {
+    let l = bare()
+    l.items = 3
+    l.documented = 1
+    // 1/3 of 30 is 10; 2/3 is 20.
+    assert score(l, 0).parts[1].got == 10
+    l.documented = 2
+    assert score(l, 0).parts[1].got == 20
+    l.items = 7
+    l.documented = 5
+    // 21.43 rounds down, 4/7 is 17.14.
+    assert score(l, 0).parts[1].got == 21
+}
+
+test "tests earn 20 only at one per ten items" {
+    let l = bare()
+    l.items = 21
+    l.tests = 2
+    assert score(l, 0).parts[2].got == 10
+    l.tests = 3
+    assert score(l, 0).parts[2].got == 20
+}
+
+test "a short README earns 5 and recent means 180 days" {
+    let l = bare()
+    l.readme_words = 49
+    l.updated = "2026-01-01T10:00:00Z"
+    let start = day_number("2026-01-01") ?? 0
+    assert score(l, start + 180).parts[0].got == 5
+    assert score(l, start + 180).parts[6].got == 5
+    assert score(l, start + 181).parts[6].got == 0
+}

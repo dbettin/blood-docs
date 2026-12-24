@@ -1,0 +1,47 @@
+# Vein
+
+A fast, agent-native game engine written in [Blood](https://blood-lang.org/).
+
+Built from base primitives up for extreme frame rates and fast agent iteration—not as a human GUI editor.
+
+## Goal
+
+Render a dense procedural forest faster than [Toni Macaroni's showcase](https://www.youtube.com/watch?v=uR5EvBWxN14) (130 fps avg / 80 fps dense forest at 1440p on RTX 3080, no hardware ray tracing), running natively on **Apple Silicon (Metal 3)** and **NVIDIA/AMD (Vulkan 1.3)**.
+
+## Quickstart
+
+Requires [Blood](https://github.com/anomalyco/blood) (`v0.0.19`) and `nix develop` (provides Clang 21, Slang, and Vulkan headers/loader on Linux and macOS).
+
+```sh
+blood check
+blood lint
+blood test
+blood bench
+./shaders/check-shaders.sh
+./native/gpu/check-native.sh
+blood build --opt 3 cli.main -o ./vein
+./vein gpu-info
+./vein sim-forest
+./vein bake-forest
+./vein sim-frame
+./vein agent-scene
+./vein bench-parallel 1m
+./vein export-glb douglas-fir /tmp/vein-fir.glb
+./vein import-glb /tmp/vein-fir.glb /tmp/vein-fir.png
+./vein preview-assets /tmp/vein-assets.png
+./vein preview-forest /tmp/vein-forest.png
+./vein write-test-png /tmp/vein.png
+```
+
+## Layout
+
+- `pkg/core` — zero-alloc CPU primitives (handles, pools, byte arena, SIMD8 math & multi-core `PoolTasks` culling, GPU-aligned 48B/32B/24B ABI, SoA store, 32B-node Morton BVH, hashes, zero-dep PNG encoder, fixed clock, JSON telemetry)
+- `pkg/gpu` — GPU-driven HAL types, zero-alloc multi-reader barrier frame render graph (including 10-pass M9 photoreal graph), deterministic `GpuSim`
+- `pkg/gpu_native` — Blood `@repr(C)` FFI bridge to `native/gpu/vein_metal.m` (macOS Metal 3) and `native/gpu/vein_vulkan.c` (Linux Vulkan 1.3 via lazy `dlopen`)
+- `pkg/geom` — 64v/124t meshlet builder, material-preserving CLOD DAG simplifier, multi-color 4³ sparse voxelizer, SIMD8 biome terrain, PNW botanical assets (including 28k-tri Hero Douglas Fir and 5 single-cluster micro-groundcover species), and shadow-mapped RGSS-AA software previewer with physical sky, canopy bounce GI, volumetric god rays, Karis bloom, and AgX
+- `pkg/asset` — zero-`unsafe` glTF 2.0 `.glb` importer/exporter, RFC 1951 DEFLATE RGBA8/RGB8 PNG decoder, and 2-texture PBR layer packer feeding directly into CLOD + 4³ voxels
+- `pkg/agent` — zero-alloc flat skeletal rig + biped crowd skinning, 16B `HorizonProxyGpu` + 3-tier distance classifier, deterministic weather & forest scene builder
+- `shaders` — 16 single-source Slang entrypoints (Hi-Z min-reduce, 409k-candidate wave-compacted GPU groundcover scatter, wave-compacted cluster culling, GPU-synthesized 6-layer PBR texture arrays, 3-cascade Reverse-Z CSM meshlets, wind-animated visibility meshlets, 4³ voxel raymarch, 2-cascade 64³ Voxel Radiance Clipmap GI + 5-cone VCT, physical Rayleigh/Mie/Ozone sky + 160×90×64 froxel volumetric god rays, linear `RGBA16F` visibility shading + wind-aware `RG16F` motion vectors, 4-mip Karis Dual-Kawase bloom, and 5-tap Catmull-Rom YCoCg TAA + AgX resolve) compiling to both Metal 3 MSL and Vulkan 1.3 SPIR-V with automated ABI + slot reflection checks
+- `native/gpu` — C23 ABI header (`_Static_assert` verified) + shared CSM/uniform/upload-validation helpers + headless Vulkan 1.3 and Metal 3 backends
+- `cli` — headless `vein` runner emitting JSON metrics and PNG previews
+- `DECISIONS.md` — short list of settled architecture choices

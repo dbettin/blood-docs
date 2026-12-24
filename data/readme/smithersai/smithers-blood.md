@@ -1,0 +1,147 @@
+# Smithers Blood
+
+This is an experiment to rewrite the non-UI parts of Smithers in Anomaly's Blood. It targets Smithers revision `22e35152` and uses the existing port inventory to track scope. [Smithers source](https://github.com/smithersai/smithers/tree/22e35152356d4d1a9f46e8e93a26be620af7a1a6) · [Port inventory](https://github.com/smithersai/smithers-zig/blob/13f59ceaa09bf93155c110406efd59b457b342ad/PORTING.md)
+
+The first slice is an offline Control flow catalog. `catalog replay` reads recorded flow pages from standard input, follows opaque cursors, bounds the catalog, preserves input schemas, filters reserved flows, and shows the public fields of discovery warnings. Blood's `Control` service separates the catalog reader from the replay adapter. Standard input, output, and map seeding also use injected services.
+
+## Build and try it
+
+Install Blood 0.0.19, Clang 16 or newer, and the SQLite 3.37 or newer system library. The Linux build links against the SQLite development package. The initial targets are macOS arm64 and Linux x86-64. [Blood release notes and downloads](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+
+```sh
+mkdir -p dist
+blood check
+blood lint
+blood build smithers.main -o dist/smithers-blood
+dist/smithers-blood ls --flow-root ./flows --json
+printf '%s\n' '[{"page":{"_tag":"flows","items":[{"flowId":"hello","description":"Example flow"}]}}]' \
+  | dist/smithers-blood catalog replay
+```
+
+`catalog replay` takes a JSON array of records. Omit `cursor` on the initial record. Put the prior page's `nextCursor` in the record for its continuation. Input order is independent of cursor order.
+
+Local listing reads path-named Markdown entries through open directory descriptors. It reads bounded metadata, preserves nested flow names and the Markdown input schema, and reports root-level, duplicate-entry, unreadable, and oversized inputs. The scanner skips symlink entries. Module entries preserve discovery precedence and currently produce a diagnostic. The explicit directory replaces project source resolution for now. Featured projections, full metadata diagnostics, and module descriptor extraction remain open.
+
+## Rehearse a workflow plan
+
+`smithers-blood plan rehearse` reads a compiled plan projection and prints the start and settlement trace. It runs the Blood admission policy and dependency coordinator on a virtual clock. Virtual durations are optional and default to one millisecond per node, aligned with the persisted plan order. The input uses the Smithers `planId`, `flow`, `nodes`, `kind`, `priority`, and `dependsOn` fields. Rehearsal simulates successful settlements and skips digest validation and execution. Completions at the same virtual time settle in plan order, with a fresh admission pass after each settlement.
+
+```sh
+printf '%s\n' '{"plan":{"planId":"demo","flow":"demo","nodes":[{"id":"compile","kind":"step","priority":0,"dependsOn":[]},{"id":"verify","kind":"step","priority":0,"dependsOn":["compile"]}]},"concurrency":{"steps":1}}' \
+  | dist/smithers-blood plan rehearse
+```
+
+`smithers-blood plan admit` accepts the ready candidates, active permit counts, and optional concurrency limits. It follows the pinned Smithers policy for exact priority plus age, plan-order ties, saturation, and the separate agent cap. The graph coordinator verifies dependencies and cycles before admitting any node. At the CLI boundary, malformed numeric fields fail JSON validation with `InvalidInput`.
+
+## Inspect engine runs
+
+```sh
+dist/smithers-blood runs get RUN_ID --state /absolute/path/to/engine.sqlite --json
+dist/smithers-blood runs list --state /absolute/path/to/engine.sqlite --json --status running --limit 25
+dist/smithers-blood runs count --state /absolute/path/to/engine.sqlite --json --parent RUN_ID
+```
+
+These commands read the engine's `flows_runs` table through an injected RunStore and a read-only SQLite connection. Output uses durable statuses such as `pending` and `suspended`, with nullable owner, claim, cancellation, and lineage metadata. Queries project only lifecycle metadata. The SQLite reader supports the original table and the lineage columns added later. It rejects database paths that traverse symlinks. Use the resolved path on hosts where paths such as `/tmp` are symlinks. The default reader participates in SQLite locking and reads committed WAL records. Depending on SQLite and the filesystem, opening a WAL-format database can require existing sidecars or a writable directory even when the main database is opened read-only. SQLite can create and leave WAL sidecars in the state directory.
+
+Use `--snapshot` for an offline, checkpointed single-file copy that will stay unchanged for the entire read. It opens the copy with SQLite's immutable mode and refuses any adjacent WAL, shared-memory, or rollback-journal file. Keep the default mode for databases that a live engine may open. [SQLite read-only WAL behavior](https://www.sqlite.org/wal.html#read_only_databases)
+
+`list` and `count` share the `--run-id`, `--status`, `--parent`, `--since`, and `--until` filters. Time bounds are inclusive epoch milliseconds. `list` defaults to newest first and 100 records, accepts `--sort oldest`, and reports truncation at the selected limit of up to 200. Cursor pagination and the Control journal's product-status projection are still open.
+
+## Create a durable run record
+
+```sh
+dist/smithers-blood runs create RUN_ID --state /absolute/path/to/engine.sqlite --json < state.json
+```
+
+`runs create` inserts a pending record in an existing Smithers SQLite database and returns the committed timestamp and revision. The writer requires run-store migrations 1001 through 1003 and checks installed run-store and engine-store migration names against the pinned source. It preserves the admitted JSON text, checks depth, value counts and UTF-16 escape pairs, and caps standard input at 16 MiB. The checks include members shadowed by duplicate JSON keys. Workflow-specific state and execution admission are handled by the engine.
+
+Use `--parent ID` for ancestry and `--lineage ID --round N` for a lineage round. The writer serializes lineage admission, enables foreign keys, and checks the engine's revision record within the insert transaction. Missing revision publication rolls the insert back. All SQLite constraints use the Smithers `constraint` category with an extended SQLite code. If the process exits after committing and before printing its response, check the run ID with `runs get` before retrying.
+
+## Request cancellation of a run
+
+```sh
+dist/smithers-blood runs cancel RUN_ID --state /absolute/path/to/engine.sqlite --json
+```
+
+The command records a cancellation request for a pending, running, or suspended run. Add `--lineage` to request cancellation of every eligible round from any member of the lineage. It returns `CancelRequested`, `AlreadyRequested`, `Terminal`, or `NotFound`. Existing requests retain their timestamps. The writer verifies revision publication for every changed round before committing the batch. A database that stays busy for 1.5 seconds returns `persistence_failed` with SQLite code 5. The engine observes these requests and handles cancellation.
+
+## Renew an existing lease or acknowledge cancellation
+
+```sh
+dist/smithers-blood runs heartbeat RUN_ID --state /absolute/path/to/engine.sqlite --json < owner.json
+dist/smithers-blood runs reconfirm RUN_ID --state /absolute/path/to/engine.sqlite --json < owner.json
+dist/smithers-blood runs acknowledge-cancel RUN_ID --state /absolute/path/to/engine.sqlite --json < owner.json
+```
+
+The input is `{"owner":{"hostId":"HOST","pid":123,"nonce":"INCARNATION"}}`. An optional `nowMs` overrides the wall-clock reading. Lease renewal rejects a supplied time more than 10 seconds ahead of the store clock. `heartbeat` renews the incumbent owner's lease, and `reconfirm` requires that no claimant has reserved that lease. Both return `Updated`, `NotFound`, or `FenceLost`. The writer checks the run row and SQLite consensus lease under one write lock and publishes the revision in the same transaction. A delayed pulse preserves the latest heartbeat. A divergent mirror that cannot advance to the lease's stamp rolls the renewal back.
+
+An acknowledgement requires a running run, matching owner fields, and an outstanding cancellation request. It reports `{"acknowledged":true}` for a repeat from the same live owner, retaining the first receipt. The existing owner can come from a JavaScript worker. Blood claim acquisition, activation and recovery remain open.
+
+## Replay committed journal entries
+
+```sh
+dist/smithers-blood journal entries RUN_ID --state /absolute/path/to/engine.sqlite --json --after 10
+dist/smithers-blood journal entries RUN_ID --state /absolute/path/to/engine.sqlite --json \
+    --companion run-store --event-type flows.consensus.activated --order desc --limit 20
+dist/smithers-blood journal checkpoint RUN_ID --state /absolute/path/to/engine.sqlite --json
+```
+
+`journal entries` reads the pinned journal schema and returns the stored event data and `hasMore`. Ascending order is the default. `--after` is an exclusive lower bound in either order. Repeat `--event-type` for up to 64 exact kinds. The page supports up to 10,000 entries and 32 MiB of text fields, with a 16 MiB text limit per entry. Request a smaller page on `page_byte_limit`. An entry that individually exceeds the cap returns `entry_byte_limit`.
+
+The reader sees the events and compaction floor in one SQLite snapshot. A cursor cut off by compaction reports a JSON `compacted` error with `checkpointSeq` on standard error. In descending order a page with a matching lookahead entry can still be complete above the floor. Read `journal checkpoint` to get the latest stored state, then resume `journal entries` after that checkpoint's sequence. A run without a checkpoint returns `{"checkpoint":null}`. The checkpoint response contains the stored replay state and accepts up to 16 MiB of state text.
+
+`--companion` derives the same UTF-8 digest-based stream ID as Smithers JS. `--snapshot` uses the same stable-file mode as `runs get`. Writing journal events, checkpoint publication and compaction remain open.
+
+## Verify
+
+```sh
+blood test
+blood test -k 'budget agrees with checked addition' --fuzz 10000
+blood test -k 'frontmatter recognizes generated fence boundaries' --fuzz 10000
+blood test -k 'admission agrees with independent eligible-candidate selection' --fuzz 10000
+blood test -k 'run metadata validation follows the independent tuple and UTF-16 rules' --fuzz 10000
+blood test -k 'run create state budget matches independent flat-array counts' --fuzz 10000
+blood test -k 'run create accepts only paired surrogate escapes' --fuzz 10000
+blood test -k 'cancellation miss classification preserves terminal status and request times' --fuzz 10000
+blood test -k 'lineage cancellation misses keep the latest live request or latest terminal state' --fuzz 10000
+blood test -k 'lease reading admission matches the signed safe-integer oracle' --fuzz 10000
+blood test -k 'journal compaction compares the exclusive cursor with the retained floor' --fuzz 10000
+blood test --asan -k 'SQLite transient binding owns text'
+python3 test/catalog_e2e.py dist/smithers-blood
+python3 test/discovery_e2e.py dist/smithers-blood
+python3 test/scheduling_e2e.py dist/smithers-blood
+python3 test/run_store_e2e.py dist/smithers-blood
+python3 test/run_create_e2e.py dist/smithers-blood
+python3 test/run_cancel_e2e.py dist/smithers-blood
+python3 test/run_ownership_e2e.py dist/smithers-blood
+python3 test/journal_e2e.py dist/smithers-blood
+bash verify/check.sh
+```
+
+The verification script checks every model with Lean warnings treated as errors. It inspects the transitive axiom dependencies of each local declaration and accepts only `propext`, `Classical.choice` and `Quot.sound`. An intentional axiom in a temporary fixture must fail the audit. Set `LEAN_BIN` to use a specific Lean 4.35.0 installation.
+
+The Lean 4.35.0 proof models `reserve` in `src/catalog.blood`. Each successful step consumes one entry and charges the serialized value's byte length plus one. The proof covers one step, intermediate `u64` additions, and any finite sequence of admitted entries. The seeded Blood test compares the production function with checked addition, including overflowing sums. The model assumes the byte count passed to `reserve` is correct. The replay codec preserves raw JSON spans for schemas and warning causes, so its byte counts can differ from JavaScript's reserialization of those values. The proof covers the budget transitions.
+
+`DiscoveryBounds.lean` models the depth guard in the directory walker, cursor bounds in the fence scanner, and EOF admission for a capped prefix. Native tests exercise those guards against a real filesystem, including an exact-length frontmatter document, a capped look-alike, an oversized entry, symlinks, and a FIFO. The proof assumes valid decoded UTF-8 and the operating system's descriptor semantics.
+
+`Scheduling.lean` models the guards and arithmetic in `decide` and the dependency counter in `Graph.settle`. It proves permit bounds, the agent subset invariant, saturation and exact score arithmetic, and the last-dependency condition. It assumes that the input limits and scores passed validation and that the coordinator applies each predecessor settlement once. The coordinator tests check those refusals and compare native admission and trace output with independent reference implementations.
+
+`RunMetadata.lean` models `owner_tuple`, `owner_matches`, the identifier byte prefilter, and the page lookahead. It proves complete fencing tuples for running rows, absence of owners on other statuses, refusal of partial identities, and the 201-row lookahead bound. The model assumes a validated UTF-8 value and SQLite's typed column interface. Native fixtures exercise the pinned SQLite schema with an open WAL writer and offline copies, observe committed rows while excluding uncommitted writes, and check refusal of malformed metadata. The SQLite binding test releases the Blood arena before stepping the prepared statement, then verifies that SQLite retained its own text copy. On the development Mac, the system ASan runtime stalled before the test entry point. Running with `BLOOD_CC=/opt/homebrew/opt/llvm@23/bin/clang BLOOD_TEST_CC=clang` passed.
+
+`RunCreate.lean` proves properties of the source and revision guards in `revision_published`, the strictly increasing round check in `lineage_admitted`, and the escape range rules in `paired_json_escapes`. The rollback model assumes that the transaction commits only after publication, and that readers see committed transactions. The round model assumes a lineage without concurrent deletions. Native tests use hand-transcribed fixtures from the pinned migrations to exercise revision triggers, generated columns, a busy writer, rollback after publication failure, and competing lineage inserts.
+
+`RunCancel.lean` models the guarded update in `write_cancel`, the outcome fold in `merge_miss`, and the target count in `verify_lineage`. It proves that terminal runs and earlier requests are immutable under the guarded update, and that the most recent live request in round order wins the outcome fold. The count lemma assumes the SQL join supplies one correct publication verdict per distinct target. The native tests exercise that join, competing requests, a busy writer, preservation of owner and claim metadata, and rollback after missing or partial revision publication.
+
+`RunOwnership.lean` models timestamp admission in `lease_time_valid`, the paired `max` updates in the SQLite consensus strategy and `mirror_heartbeat`, and first-receipt preservation in `write_acknowledgement`. It proves monotonicity, equal timestamps from a consistent starting pair, and preservation on a refused fence or publication. The model assumes SQLite rolls back an uncommitted write transaction. Native tests exercise concurrent pulses, losing a fence, reserved claims, mismatched mirrors and failed revision publication.
+
+`JournalEntries.lean` models the compaction predicate, the sequence-only lookahead, the byte debit and the sorted checkpoint selection. It assumes the SQL statements read one snapshot and give the matcher the correct event set. Native tests compare ordered, filtered pages with an independent oracle and exercise compaction, WAL visibility, corrupt JSON and byte limits.
+
+`test/run_create_upstream.ts` applies the complete pinned JavaScript engine-store migration set to a temporary database. It covers creation and cancellation in both directions, lease renewal and acknowledgement over a JavaScript-owned run, and replay of its ownership events. It also replays from a checkpoint after the JavaScript Journal compacts the stream. Run this from a checkout of Smithers `22e35152` with its pinned dependencies installed.
+
+```sh
+bun /path/to/smithers-blood/test/run_create_upstream.ts /path/to/smithers-blood/dist/smithers-blood
+```
+
+## Switching from Smithers JS
+
+Before considering a switch, the Blood CLI needs to run the same workflows against representative Smithers projects, with compatible outputs, durable state, interruption, retries, and recovery. Code Mode needs an operating-system sandbox around compilation and execution. Linux and macOS verification, a reversible migration rehearsal, and an independent Fable review of the release candidate are part of that decision. The current port covers catalog replay, local Markdown listing, admission and dependency scheduling for plan rehearsal, engine database inspection, durable pending-run creation, cancellation requests and acknowledgement, existing lease renewal, and journal and checkpoint reads. Remote Control, workflow execution, claim and activation, recovery, and sandboxed Blood Code Mode remain open. Blood 0.0.19 is pre-alpha. Live authenticated transports will need a production-approved TLS implementation. [Blood release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.19)

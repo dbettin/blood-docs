@@ -1,0 +1,70 @@
+# Transfusion
+
+Transfusion is a project to port the core of [Pandoc](https://pandoc.org/) to
+[Blood](https://github.com/anomalyco/blood). The first goal is a library and
+JSON filter that can transform a document between any reader and writer
+provided by Pandoc.
+
+<!-- Supported document variants and public functions in lib/document.blood -->
+By default the filter reads a Pandoc JSON document (API 1.24) and writes
+it back unchanged. The Blood library exposes `transfusion.decode` and
+`transfusion.encode` for working with typed metadata, blocks and inlines,
+including lists, tables, figures, notes, citations and literal content.
+
+## Build and run
+
+<!-- Workspace entry point in cli/package.blood and integration test in tests/test_filter.py -->
+Tested with Blood 0.0.20, Clang 17, Pandoc 3.15 (JSON API 1.24) and Python 3.
+Run these commands from the repository root.
+
+```sh
+blood build filter.main -o ./transfusion
+printf 'A *word*.^[A **note**.]\n' | pandoc -f markdown --filter ./transfusion -t html
+```
+
+## Promote headings
+
+<!-- Heading visitor in lib/walk.blood and examples/promote -->
+The example filter moves each heading up one level, leaving level one
+unchanged. Pandoc handles Markdown input and HTML output.
+
+```sh
+printf '# Title\n\n### Section\n' | pandoc -f markdown --filter ./examples/promote -t html
+```
+
+In Blood, `transfusion.walk_headings` visits metadata first, then body blocks,
+including nested notes. The callback receives a mutable level and read-only
+attributes and inlines. It can collect information or edit levels in place.
+
+## Render a paragraph
+
+<!-- HTML mode in cli/main.blood and supported nodes in lib/html.blood -->
+Use `--html` to render a fragment directly. This first writer handles only
+paragraphs containing text, spaces, emphasis and strong text. Unsupported
+nodes fail the conversion without writing a partial fragment. A bare
+`html` argument from Pandoc still selects the JSON identity filter.
+
+```sh
+printf 'A *café* and **tea**.\n' | pandoc -f markdown -t json | ./transfusion --html
+```
+
+## Verify
+
+<!-- Integration suite in tests/test_*.py -->
+
+After building, run the Blood checks and the Python integration suite.
+The suite compares parsed JSON directly, after Pandoc rereads the output,
+and with Pandoc invoking the filter itself.
+
+```sh
+blood check
+blood lint
+blood test
+python3 -B -m unittest discover -s tests
+```
+
+## Project plans
+
+<!-- Project planning documents in docs/ -->
+- [Roadmap](docs/roadmap.md) outlines the path to standalone conversion.
+- [Compatibility plan](docs/compatibility.md) describes how to test the first release against Pandoc.

@@ -1,0 +1,1248 @@
+---
+title: sketch
+description: Early. Bloom and cuckoo filters, HyperLogLog, Count-Min and KLL. 132 public items.
+---
+
+```sh
+blood pkg add sketch
+```
+
+This page has the README from [pkg/sketch](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/sketch) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Probabilistic data structures and streaming sketches in pure Blood. `caps: []`, zero FFI, zero `unsafe`.
+
+```blood show
+let bf = sketch.Bloom.with_fpr(100_000u64, 0.01, 42u64)?
+bf.insert_bytes("key")
+let hit = bf.contains_bytes("key")
+```
+
+All five structures are deterministic with an explicit `seed: u64`, serializable, and use `sketch.Error`:
+
+```blood show
+pub enum Error {
+    InvalidParameter, IncompatibleSketch, FilterFull,
+    EmptySketch, InvalidQuantile, InvalidSplitPoints, MalformedEncoding { at: u64 },
+    CountOverflow,
+}
+pub fn hash64_u64(key: u64, seed: u64) -> u64
+pub fn hash128_u64(key: u64, seed: u64) -> (u64, u64)
+pub fn hash64_bytes(data: [u8], seed: u64) -> u64
+pub fn hash128_bytes(data: [u8], seed: u64) -> (u64, u64)
+```
+
+## Structures
+
+- **`Bloom`** — approximate set membership. 512-bit cache-line blocked Bloom filter with a branchless 8-lane fast path, general `k`-probe path, and exact Poisson-averaged FPR sizing. `Bloom.with_fpr(n, fpr, seed)` targets an expected FPR of at most `fpr` up to `n` items (empirical FPR may vary slightly around the target). Supports `insert_u64`, `insert_bytes`, `contains_*`, `merge`, `intersect`, and `estimate_count`. Zero false negatives.
+- **`Cuckoo`** — membership with deletion. 4-slot buckets, fused dual-bucket branchless SWAR lookup (`Bits8`/`Bits16` in zero-bounds-check `buf<u64>`, `Bits12` packed), 2-independent multiply-shift `u64` hashing, deterministic eviction, and transactional rollback on `Error.FilterFull`. Construct with `Cuckoo.with_fpr(n, fpr, seed)` or `Cuckoo.with_fingerprint(n, bits, seed)`. Supports `insert_*`, `contains_*`, and `remove_*`. Zero false negatives for remaining inserted elements, including after deletions of other elements and failed inserts. FPR upper bounds at up to ~95.5% load: `Bits8` ~3.1%, `Bits12` ~0.20%, `Bits16` ~0.012%.
+- **`HyperLogLog`** — cardinality estimation. One-byte dense registers (`p in 4..=18`). Unmerged `estimate()` uses O(1) HIP (~`0.836/sqrt(m)` RSE); after `merge`, it uses Ertl's unbiased tau/sigma estimator (~`1.039/sqrt(m)` RSE across `0..10^15`). `estimate_ertl()` always returns the strictly order-independent register-only estimate. `to_bytes()` selects the smallest lossless encoding: sparse pairs, 4-bit base+delta+exceptions, or raw fallback. Construct with `HyperLogLog.new(p, seed)` or `HyperLogLog.with_error(eps, seed)`.
+- **`CountMin`** — point-frequency and inner-product estimation. Single 128-bit hash, iterative double hashing with division-free Lemire range reduction, and saturating `u64` counters. `estimate(x) >= true_count(x)` always within the representable `u64` range (counters saturate on overflow). Standard `add_*` satisfies `estimate(x) - true_count(x) <= eps * N` with probability `>= 1 - delta` (before saturation), and supports linear `merge` and saturating `inner_product`. `add_conservative_*` raises only counters below `min_row + count`, sharply reducing overestimation on skewed streams while preserving non-underestimation. Construct with `CountMin.with_error(eps, delta, seed)` or `CountMin.with_dimensions(w, d, seed)`.
+- **`Kll`** — streaming quantile, rank, CDF, and PMF estimation. Contiguous downward-growing level 0, precomputed exact integer `(2/3)^d` capacities (`min_m = 8`), 8-element sorting network, tiered zero-alloc compaction merge, zero-scratch in-place `KllView`, zero-alloc direct `Kll.rank`, branchless binary search, and compact wire codec. Ignores `NaN` on `add`, tracks exact `min`/`max`, is exact while `n <= k`, preserves exact weight conservation across compactions and merges (including cross-`k` merges), and achieves ~`1.65 / k` normalized rank error at 99% confidence (~0.825% at `k = 200`). `Kll.rank` matches `KllView.rank` bit-for-bit. Construct with `Kll.new(k, seed)` or `Kll.with_error(eps, seed)`.
+
+Same inputs + same seed produce bit-identical state, estimates, and `to_bytes()` output across debug and release builds.
+
+## API
+
+```blood show
+// Bloom
+let bf = sketch.Bloom.with_fpr(100_000u64, 0.01, 42u64)?
+bf.insert_u64(123u64)
+bf.insert_bytes("key")
+let hit = bf.contains_bytes("key")
+bf.merge(other)?
+
+// Cuckoo
+let cf = sketch.Cuckoo.with_fpr(100_000u64, 0.001, 42u64)?
+// or: Cuckoo.with_fingerprint(n, .Bits12, seed)
+cf.insert_u64(123u64)?
+let present = cf.contains_u64(123u64)
+let removed = cf.remove_u64(123u64)
+
+// HyperLogLog
+let hll = sketch.HyperLogLog.new(12u8, 42u64)?
+// or: HyperLogLog.with_error(0.02, 42u64)
+hll.add_u64(123u64)
+hll.add_bytes("user-42")
+let distinct = hll.estimate()
+hll.merge(other)?
+
+// CountMin
+let cm = sketch.CountMin.with_error(0.001, 0.01, 42u64)?
+// or: CountMin.with_dimensions(w, d, seed)
+cm.add_u64(7u64, 1u64)                 // linear, mergeable
+cm.add_conservative_u64(7u64, 1u64)    // lower overestimation
+let freq = cm.estimate_u64(7u64)
+
+// KLL
+let kll = sketch.Kll.new(200u16, 42u64)?
+// or: Kll.with_error(0.01, 42u64)
+kll.add(12.5)?
+kll.add_slice([13.5, 14.5])?
+kll.merge(other)?
+let rank = kll.rank(12.5, .Inclusive)?
+let view = kll.sorted_view()
+let p99 = view.quantile(0.99)?
+```
+
+All five types implement `clear()`, `memory_bytes()`, `to_bytes() -> Vec<u8>`, and `from_bytes([u8]) -> Self fails { Error }`.
+
+## Limitations
+
+- **Non-cryptographic hashing:** `hash64_*` / `hash128_*` and Cuckoo's 2-independent `u64` hash optimize streaming speed and uniformity, not adversarial collision resistance. Callers facing untrusted input should pre-hash keys with `std.hash.blake3` and use the `*_hash` entry points.
+- **`Bloom` memory overhead:** 512-bit cache-line blocking trades ~5.4% extra memory at 1% FPR (up to ~14% at 0.01% FPR) for single-cache-line lookups; at ultra-low FPRs where wire size matters more than lookup latency, a classic scattered Bloom filter or 16-bit Cuckoo filter is more compact.
+- **`Cuckoo` deletion:** Deleting an element that was never inserted can erase a colliding fingerprint belonging to another element (standard Cuckoo behavior). Runtime `FingerprintBits` dispatch and `Bits12` byte-slice bounds checks affect the miss path.
+- **`HyperLogLog` in-RAM footprint:** `to_bytes()` is compact (~341 B at `n=100`, ~2,099 B dense at `p=12`), but live sketches always hold the dense `2^p`-byte register array (`4,096 B` at `p=12`) rather than promoting from a sparse list or packing 4-bit nibbles in RAM. Unmerged HIP estimation depends slightly on insertion order; use `estimate_ertl()` for strict order-independence.
+- **`CountMin` conservative updates:** `add_conservative_*` is non-linear; merging two conservatively updated sketches still never underestimates, but loses exact linearity relative to a single stream.
+- **`Kll` scope:** Specializes on `f64`. Persists `seed` + `rng_state`, so an empty sketch serializes to 24 bytes to preserve deterministic compaction across round-trips. `add`, `add_slice`, and `merge` fail `Error.CountOverflow` without modifying the sketch when the 64-bit observation count would exceed `u64.MAX` (`add` still ignores `NaN`).
+
+## Verification
+
+```sh
+blood check pkg/sketch/
+blood test pkg/sketch/
+blood lint pkg/sketch/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/sketch/bloom.blood](#pkg-sketch-bloom-blood) | 22 |
+| [pkg/sketch/count_min.blood](#pkg-sketch-count-min-blood) | 24 |
+| [pkg/sketch/cuckoo.blood](#pkg-sketch-cuckoo-blood) | 24 |
+| [pkg/sketch/hll.blood](#pkg-sketch-hll-blood) | 21 |
+| [pkg/sketch/kll.blood](#pkg-sketch-kll-blood) | 36 |
+| [pkg/sketch/sketch.blood](#pkg-sketch-sketch-blood) | 5 |
+
+## pkg/sketch/bloom.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="sketch-Bloom"><a class="ref-name" href="#sketch-Bloom">sketch.Bloom</a></div>
+
+```blood sig
+pub struct Bloom
+```
+
+512-bit cache-line blocked Bloom filter.
+
+Guarantees **zero false negatives**: every inserted element always reports `true` from
+`contains_*`. False positives occur at approximately the configured rate `fpr` up to
+`expected_items`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-Bloom-bit_count"><a class="ref-name" href="#sketch-Bloom-bit_count">sketch.Bloom.bit_count</a></div>
+
+```blood sig
+pub fn Bloom.bit_count(b: Bloom) -> u64
+```
+
+Total bit capacity (`block_count * 512`).
+
+<div class="ref-item" id="sketch-Bloom-block_count"><a class="ref-name" href="#sketch-Bloom-block_count">sketch.Bloom.block_count</a></div>
+
+```blood sig
+pub fn Bloom.block_count(b: Bloom) -> u64
+```
+
+Number of 512-bit cache-line blocks.
+
+<div class="ref-item" id="sketch-Bloom-clear"><a class="ref-name" href="#sketch-Bloom-clear">sketch.Bloom.clear</a></div>
+
+```blood sig
+pub fn Bloom.clear(mut b: Bloom)
+```
+
+Resets all bits to zero without reallocating.
+
+<div class="ref-item" id="sketch-Bloom-contains_bytes"><a class="ref-name" href="#sketch-Bloom-contains_bytes">sketch.Bloom.contains_bytes</a></div>
+
+```blood sig
+pub fn Bloom.contains_bytes(b: Bloom, data: [u8]) -> bool
+```
+
+Tests whether a byte slice may be in the filter.
+
+<div class="ref-item" id="sketch-Bloom-contains_hash"><a class="ref-name" href="#sketch-Bloom-contains_hash">sketch.Bloom.contains_hash</a></div>
+
+```blood sig
+pub fn Bloom.contains_hash(b: Bloom, h: u64) -> bool
+```
+
+Tests whether a precomputed 64-bit hash `h` may be in the filter.
+
+<div class="ref-item" id="sketch-Bloom-contains_u64"><a class="ref-name" href="#sketch-Bloom-contains_u64">sketch.Bloom.contains_u64</a></div>
+
+```blood sig
+pub fn Bloom.contains_u64(b: Bloom, key: u64) -> bool
+```
+
+Tests whether a `u64` key may be in the filter.
+
+<div class="ref-item" id="sketch-Bloom-estimate_count"><a class="ref-name" href="#sketch-Bloom-estimate_count">sketch.Bloom.estimate_count</a></div>
+
+```blood sig
+pub fn Bloom.estimate_count(b: Bloom) -> f64
+```
+
+Estimates the number of distinct elements inserted from the filter's fill ratio
+(`-(m / k) * ln(1 - X / m)`).
+
+<div class="ref-item" id="sketch-Bloom-from_bytes"><a class="ref-name" href="#sketch-Bloom-from_bytes">sketch.Bloom.from_bytes</a></div>
+
+```blood sig
+pub fn Bloom.from_bytes(bytes: [u8]) -> Bloom fails { Error }
+```
+
+Deserializes a Bloom filter from bytes produced by `Bloom.to_bytes`.
+
+<div class="ref-item" id="sketch-Bloom-insert_bytes"><a class="ref-name" href="#sketch-Bloom-insert_bytes">sketch.Bloom.insert_bytes</a></div>
+
+```blood sig
+pub fn Bloom.insert_bytes(mut b: Bloom, data: [u8])
+```
+
+Inserts a byte slice into the filter.
+
+<div class="ref-item" id="sketch-Bloom-insert_hash"><a class="ref-name" href="#sketch-Bloom-insert_hash">sketch.Bloom.insert_hash</a></div>
+
+```blood sig
+pub fn Bloom.insert_hash(mut b: Bloom, h: u64)
+```
+
+Inserts a precomputed 64-bit hash `h` into the filter.
+
+<div class="ref-item" id="sketch-Bloom-insert_u64"><a class="ref-name" href="#sketch-Bloom-insert_u64">sketch.Bloom.insert_u64</a></div>
+
+```blood sig
+pub fn Bloom.insert_u64(mut b: Bloom, key: u64)
+```
+
+Inserts a `u64` key into the filter.
+
+<div class="ref-item" id="sketch-Bloom-intersect"><a class="ref-name" href="#sketch-Bloom-intersect">sketch.Bloom.intersect</a></div>
+
+```blood sig
+pub fn Bloom.intersect(mut b: Bloom, other: Bloom) fails { Error }
+```
+
+In-place set intersection (`b &= other`). Both filters must share `block_count`, `num_hashes`, and `seed`.
+
+<div class="ref-item" id="sketch-Bloom-is_empty"><a class="ref-name" href="#sketch-Bloom-is_empty">sketch.Bloom.is_empty</a></div>
+
+```blood sig
+pub fn Bloom.is_empty(b: Bloom) -> bool
+```
+
+Returns `true` when no bits are set.
+
+<div class="ref-item" id="sketch-Bloom-memory_bytes"><a class="ref-name" href="#sketch-Bloom-memory_bytes">sketch.Bloom.memory_bytes</a></div>
+
+```blood sig
+pub fn Bloom.memory_bytes(b: Bloom) -> u64
+```
+
+Heap memory occupied by the filter bit array in bytes (`block_count * 64`).
+
+<div class="ref-item" id="sketch-Bloom-merge"><a class="ref-name" href="#sketch-Bloom-merge">sketch.Bloom.merge</a></div>
+
+```blood sig
+pub fn Bloom.merge(mut b: Bloom, other: Bloom) fails { Error }
+```
+
+In-place set union (`b |= other`). Both filters must share `block_count`, `num_hashes`, and `seed`.
+
+<div class="ref-item" id="sketch-Bloom-num_hashes"><a class="ref-name" href="#sketch-Bloom-num_hashes">sketch.Bloom.num_hashes</a></div>
+
+```blood sig
+pub fn Bloom.num_hashes(b: Bloom) -> u32
+```
+
+Number of bit probes per element.
+
+<div class="ref-item" id="sketch-Bloom-popcount"><a class="ref-name" href="#sketch-Bloom-popcount">sketch.Bloom.popcount</a></div>
+
+```blood sig
+pub fn Bloom.popcount(b: Bloom) -> u64
+```
+
+Total number of set bits across the filter.
+
+<div class="ref-item" id="sketch-Bloom-seed"><a class="ref-name" href="#sketch-Bloom-seed">sketch.Bloom.seed</a></div>
+
+```blood sig
+pub fn Bloom.seed(b: Bloom) -> u64
+```
+
+Hash seed.
+
+<div class="ref-item" id="sketch-Bloom-to_bytes"><a class="ref-name" href="#sketch-Bloom-to_bytes">sketch.Bloom.to_bytes</a></div>
+
+```blood sig
+pub fn Bloom.to_bytes(b: Bloom) -> Vec<u8>
+```
+
+Serializes the Bloom filter into its canonical little-endian binary format.
+
+<div class="ref-item" id="sketch-Bloom-with_blocks"><a class="ref-name" href="#sketch-Bloom-with_blocks">sketch.Bloom.with_blocks</a></div>
+
+```blood sig
+pub fn Bloom.with_blocks(num_blocks: u64, num_hashes: u32, seed: u64) -> Bloom fails { Error }
+```
+
+Creates a blocked Bloom filter with an explicit count of 512-bit blocks (`>= 1`) and
+`num_hashes` in `1..=24`.
+
+<div class="ref-item" id="sketch-Bloom-with_fpr"><a class="ref-name" href="#sketch-Bloom-with_fpr">sketch.Bloom.with_fpr</a></div>
+
+```blood sig
+pub fn Bloom.with_fpr(expected_items: u64, target_fpr: f64, seed: u64) -> Bloom fails { Error }
+```
+
+Creates a blocked Bloom filter sized for `expected_items` at false-positive rate `target_fpr`
+(`0.0 < target_fpr < 1.0`) using deterministic hash `seed`.
+
+Automatically picks the branchless 8-lane split-block mode (`num_hashes == 8`) whenever it is
+within 4% of the minimum-memory `k` (covering `0.0008 <= target_fpr <= 0.03`), and otherwise
+chooses the minimum-memory `k` in `1..=24` within a single 512-bit cache-line block.
+
+
+## pkg/sketch/count_min.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="sketch-CountMin"><a class="ref-name" href="#sketch-CountMin">sketch.CountMin</a></div>
+
+```blood sig
+pub struct CountMin
+```
+
+Count-Min Sketch with `depth × width` saturating `u64` counters.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-CountMin-add_bytes"><a class="ref-name" href="#sketch-CountMin-add_bytes">sketch.CountMin.add_bytes</a></div>
+
+```blood sig
+pub fn CountMin.add_bytes(mut cm: CountMin, data: [u8], count: u64)
+```
+
+<div class="ref-item" id="sketch-CountMin-add_conservative_bytes"><a class="ref-name" href="#sketch-CountMin-add_conservative_bytes">sketch.CountMin.add_conservative_bytes</a></div>
+
+```blood sig
+pub fn CountMin.add_conservative_bytes(mut cm: CountMin, data: [u8], count: u64)
+```
+
+<div class="ref-item" id="sketch-CountMin-add_conservative_hash"><a class="ref-name" href="#sketch-CountMin-add_conservative_hash">sketch.CountMin.add_conservative_hash</a></div>
+
+```blood sig
+pub fn CountMin.add_conservative_hash(mut cm: CountMin, h1: u64, h2: u64, count: u64)
+```
+
+Conservative update (Estan & Varghese) using a precomputed 128-bit hash `(h1, h2)`.
+
+Raises each row's counter only up to `min_r(table[r, col_r]) + count`, significantly lowering
+overestimation on skewed streams while keeping `estimate(x) >= true_count(x)`.
+
+<div class="ref-item" id="sketch-CountMin-add_conservative_u64"><a class="ref-name" href="#sketch-CountMin-add_conservative_u64">sketch.CountMin.add_conservative_u64</a></div>
+
+```blood sig
+pub fn CountMin.add_conservative_u64(mut cm: CountMin, key: u64, count: u64)
+```
+
+<div class="ref-item" id="sketch-CountMin-add_hash"><a class="ref-name" href="#sketch-CountMin-add_hash">sketch.CountMin.add_hash</a></div>
+
+```blood sig
+pub fn CountMin.add_hash(mut cm: CountMin, h1: u64, h2: u64, count: u64)
+```
+
+Standard linear Count-Min increment using a precomputed 128-bit hash `(h1, h2)`.
+
+<div class="ref-item" id="sketch-CountMin-add_u64"><a class="ref-name" href="#sketch-CountMin-add_u64">sketch.CountMin.add_u64</a></div>
+
+```blood sig
+pub fn CountMin.add_u64(mut cm: CountMin, key: u64, count: u64)
+```
+
+<div class="ref-item" id="sketch-CountMin-clear"><a class="ref-name" href="#sketch-CountMin-clear">sketch.CountMin.clear</a></div>
+
+```blood sig
+pub fn CountMin.clear(mut cm: CountMin)
+```
+
+Resets all counters and total count to zero without reallocating.
+
+<div class="ref-item" id="sketch-CountMin-depth"><a class="ref-name" href="#sketch-CountMin-depth">sketch.CountMin.depth</a></div>
+
+```blood sig
+pub fn CountMin.depth(cm: CountMin) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-estimate_bytes"><a class="ref-name" href="#sketch-CountMin-estimate_bytes">sketch.CountMin.estimate_bytes</a></div>
+
+```blood sig
+pub fn CountMin.estimate_bytes(cm: CountMin, data: [u8]) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-estimate_hash"><a class="ref-name" href="#sketch-CountMin-estimate_hash">sketch.CountMin.estimate_hash</a></div>
+
+```blood sig
+pub fn CountMin.estimate_hash(cm: CountMin, h1: u64, h2: u64) -> u64
+```
+
+Point-frequency estimate using a precomputed 128-bit hash `(h1, h2)`.
+
+<div class="ref-item" id="sketch-CountMin-estimate_u64"><a class="ref-name" href="#sketch-CountMin-estimate_u64">sketch.CountMin.estimate_u64</a></div>
+
+```blood sig
+pub fn CountMin.estimate_u64(cm: CountMin, key: u64) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-from_bytes"><a class="ref-name" href="#sketch-CountMin-from_bytes">sketch.CountMin.from_bytes</a></div>
+
+```blood sig
+pub fn CountMin.from_bytes(bytes: [u8]) -> CountMin fails { Error }
+```
+
+Deserializes a Count-Min Sketch from bytes produced by `CountMin.to_bytes`.
+
+<div class="ref-item" id="sketch-CountMin-inner_product"><a class="ref-name" href="#sketch-CountMin-inner_product">sketch.CountMin.inner_product</a></div>
+
+```blood sig
+pub fn CountMin.inner_product(cm: CountMin, other: CountMin) -> u64 fails { Error }
+```
+
+Estimates the inner product `sum_x f_A(x) * f_B(x)` of two compatible Count-Min Sketches
+(`min_r sum_c A[r, c] * B[r, c]`, saturating on overflow).
+
+<div class="ref-item" id="sketch-CountMin-is_empty"><a class="ref-name" href="#sketch-CountMin-is_empty">sketch.CountMin.is_empty</a></div>
+
+```blood sig
+pub fn CountMin.is_empty(cm: CountMin) -> bool
+```
+
+<div class="ref-item" id="sketch-CountMin-memory_bytes"><a class="ref-name" href="#sketch-CountMin-memory_bytes">sketch.CountMin.memory_bytes</a></div>
+
+```blood sig
+pub fn CountMin.memory_bytes(cm: CountMin) -> u64
+```
+
+Heap memory occupied by the counter table in bytes (`width * depth * 8`).
+
+<div class="ref-item" id="sketch-CountMin-merge"><a class="ref-name" href="#sketch-CountMin-merge">sketch.CountMin.merge</a></div>
+
+```blood sig
+pub fn CountMin.merge(mut cm: CountMin, other: CountMin) fails { Error }
+```
+
+Element-wise saturating sum `cm += other`. Both sketches must share `width`, `depth`, and `seed`.
+
+<div class="ref-item" id="sketch-CountMin-relative_error"><a class="ref-name" href="#sketch-CountMin-relative_error">sketch.CountMin.relative_error</a></div>
+
+```blood sig
+pub fn CountMin.relative_error(cm: CountMin) -> f64
+```
+
+Relative additive error parameter `e / width`.
+
+<div class="ref-item" id="sketch-CountMin-seed"><a class="ref-name" href="#sketch-CountMin-seed">sketch.CountMin.seed</a></div>
+
+```blood sig
+pub fn CountMin.seed(cm: CountMin) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-to_bytes"><a class="ref-name" href="#sketch-CountMin-to_bytes">sketch.CountMin.to_bytes</a></div>
+
+```blood sig
+pub fn CountMin.to_bytes(cm: CountMin) -> Vec<u8>
+```
+
+Serializes the Count-Min Sketch into its canonical little-endian binary format.
+
+<div class="ref-item" id="sketch-CountMin-total_count"><a class="ref-name" href="#sketch-CountMin-total_count">sketch.CountMin.total_count</a></div>
+
+```blood sig
+pub fn CountMin.total_count(cm: CountMin) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-width"><a class="ref-name" href="#sketch-CountMin-width">sketch.CountMin.width</a></div>
+
+```blood sig
+pub fn CountMin.width(cm: CountMin) -> u64
+```
+
+<div class="ref-item" id="sketch-CountMin-with_dimensions"><a class="ref-name" href="#sketch-CountMin-with_dimensions">sketch.CountMin.with_dimensions</a></div>
+
+```blood sig
+pub fn CountMin.with_dimensions(width: u64, depth: u64, seed: u64) -> CountMin fails { Error }
+```
+
+Creates a Count-Min Sketch with explicit `width` (buckets per row) and `depth` (rows).
+
+<div class="ref-item" id="sketch-CountMin-with_error"><a class="ref-name" href="#sketch-CountMin-with_error">sketch.CountMin.with_error</a></div>
+
+```blood sig
+pub fn CountMin.with_error(eps: f64, delta: f64, seed: u64) -> CountMin fails { Error }
+```
+
+Creates a Count-Min Sketch sized for additive error bound `eps * N` with failure probability
+at most `delta` (`width = ceil(e / eps)`, `depth = ceil(ln(1 / delta))`).
+
+
+## pkg/sketch/cuckoo.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="sketch-Cuckoo"><a class="ref-name" href="#sketch-Cuckoo">sketch.Cuckoo</a></div>
+
+```blood sig
+pub struct Cuckoo
+```
+
+SWAR-accelerated Cuckoo filter with deletion and transactional rollback on overflow.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="sketch-FingerprintBits"><a class="ref-name" href="#sketch-FingerprintBits">sketch.FingerprintBits</a></div>
+
+```blood sig
+pub enum FingerprintBits { Bits8, Bits12, Bits16 }
+```
+
+Fingerprint bit width per slot (4 slots per bucket).
+
+- `Bits8`: 8-bit fingerprints (~3.0% FPR at 95% load, 4 bytes/bucket).
+- `Bits12`: 12-bit fingerprints (~0.20% FPR at 95% load, 6 bytes/bucket).
+- `Bits16`: 16-bit fingerprints (~0.012% FPR at 95% load, 8 bytes/bucket).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-Cuckoo-bucket_count"><a class="ref-name" href="#sketch-Cuckoo-bucket_count">sketch.Cuckoo.bucket_count</a></div>
+
+```blood sig
+pub fn Cuckoo.bucket_count(c: Cuckoo) -> u64
+```
+
+<div class="ref-item" id="sketch-Cuckoo-capacity"><a class="ref-name" href="#sketch-Cuckoo-capacity">sketch.Cuckoo.capacity</a></div>
+
+```blood sig
+pub fn Cuckoo.capacity(c: Cuckoo) -> u64
+```
+
+Total slot capacity (`bucket_count * 4`).
+
+<div class="ref-item" id="sketch-Cuckoo-clear"><a class="ref-name" href="#sketch-Cuckoo-clear">sketch.Cuckoo.clear</a></div>
+
+```blood sig
+pub fn Cuckoo.clear(mut c: Cuckoo)
+```
+
+Removes all fingerprints and resets the deterministic eviction state.
+
+<div class="ref-item" id="sketch-Cuckoo-contains_bytes"><a class="ref-name" href="#sketch-Cuckoo-contains_bytes">sketch.Cuckoo.contains_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.contains_bytes(c: Cuckoo, data: [u8]) -> bool
+```
+
+<div class="ref-item" id="sketch-Cuckoo-contains_hash"><a class="ref-name" href="#sketch-Cuckoo-contains_hash">sketch.Cuckoo.contains_hash</a></div>
+
+```blood sig
+pub fn Cuckoo.contains_hash(c: Cuckoo, h: u64) -> bool
+```
+
+Tests whether a precomputed 64-bit hash `h` may be in the Cuckoo filter.
+
+Fuses fingerprint extraction, parallel dual-bucket loads, and combined SWAR matching under one
+`FingerprintBits` dispatch with zero bounds checks on `Bits8` and `Bits16`.
+
+<div class="ref-item" id="sketch-Cuckoo-contains_u64"><a class="ref-name" href="#sketch-Cuckoo-contains_u64">sketch.Cuckoo.contains_u64</a></div>
+
+```blood sig
+pub fn Cuckoo.contains_u64(c: Cuckoo, key: u64) -> bool
+```
+
+<div class="ref-item" id="sketch-Cuckoo-fingerprint_bits"><a class="ref-name" href="#sketch-Cuckoo-fingerprint_bits">sketch.Cuckoo.fingerprint_bits</a></div>
+
+```blood sig
+pub fn Cuckoo.fingerprint_bits(c: Cuckoo) -> FingerprintBits
+```
+
+<div class="ref-item" id="sketch-Cuckoo-from_bytes"><a class="ref-name" href="#sketch-Cuckoo-from_bytes">sketch.Cuckoo.from_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.from_bytes(bytes: [u8]) -> Cuckoo fails { Error }
+```
+
+Deserializes a Cuckoo filter from bytes produced by `Cuckoo.to_bytes`.
+
+<div class="ref-item" id="sketch-Cuckoo-insert_bytes"><a class="ref-name" href="#sketch-Cuckoo-insert_bytes">sketch.Cuckoo.insert_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.insert_bytes(mut c: Cuckoo, data: [u8]) fails { Error }
+```
+
+<div class="ref-item" id="sketch-Cuckoo-insert_hash"><a class="ref-name" href="#sketch-Cuckoo-insert_hash">sketch.Cuckoo.insert_hash</a></div>
+
+```blood sig
+pub fn Cuckoo.insert_hash(mut c: Cuckoo, h: u64) fails { Error }
+```
+
+Inserts a precomputed 64-bit hash `h` into the Cuckoo filter.
+
+<div class="ref-item" id="sketch-Cuckoo-insert_u64"><a class="ref-name" href="#sketch-Cuckoo-insert_u64">sketch.Cuckoo.insert_u64</a></div>
+
+```blood sig
+pub fn Cuckoo.insert_u64(mut c: Cuckoo, key: u64) fails { Error }
+```
+
+<div class="ref-item" id="sketch-Cuckoo-is_empty"><a class="ref-name" href="#sketch-Cuckoo-is_empty">sketch.Cuckoo.is_empty</a></div>
+
+```blood sig
+pub fn Cuckoo.is_empty(c: Cuckoo) -> bool
+```
+
+<div class="ref-item" id="sketch-Cuckoo-len"><a class="ref-name" href="#sketch-Cuckoo-len">sketch.Cuckoo.len</a></div>
+
+```blood sig
+pub fn Cuckoo.len(c: Cuckoo) -> u64
+```
+
+<div class="ref-item" id="sketch-Cuckoo-load_factor"><a class="ref-name" href="#sketch-Cuckoo-load_factor">sketch.Cuckoo.load_factor</a></div>
+
+```blood sig
+pub fn Cuckoo.load_factor(c: Cuckoo) -> f64
+```
+
+Current occupancy ratio (`len / capacity`).
+
+<div class="ref-item" id="sketch-Cuckoo-memory_bytes"><a class="ref-name" href="#sketch-Cuckoo-memory_bytes">sketch.Cuckoo.memory_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.memory_bytes(c: Cuckoo) -> u64
+```
+
+Exact table memory in bytes (excluding any guard tail).
+
+<div class="ref-item" id="sketch-Cuckoo-remove_bytes"><a class="ref-name" href="#sketch-Cuckoo-remove_bytes">sketch.Cuckoo.remove_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.remove_bytes(mut c: Cuckoo, data: [u8]) -> bool
+```
+
+<div class="ref-item" id="sketch-Cuckoo-remove_hash"><a class="ref-name" href="#sketch-Cuckoo-remove_hash">sketch.Cuckoo.remove_hash</a></div>
+
+```blood sig
+pub fn Cuckoo.remove_hash(mut c: Cuckoo, h: u64) -> bool
+```
+
+Removes one occurrence of a precomputed 64-bit hash `h`, returning `true` if a matching
+fingerprint was removed.
+
+Only delete elements known to have been inserted; deleting an uninserted element can clear a
+colliding fingerprint of a distinct element.
+
+<div class="ref-item" id="sketch-Cuckoo-remove_u64"><a class="ref-name" href="#sketch-Cuckoo-remove_u64">sketch.Cuckoo.remove_u64</a></div>
+
+```blood sig
+pub fn Cuckoo.remove_u64(mut c: Cuckoo, key: u64) -> bool
+```
+
+<div class="ref-item" id="sketch-Cuckoo-seed"><a class="ref-name" href="#sketch-Cuckoo-seed">sketch.Cuckoo.seed</a></div>
+
+```blood sig
+pub fn Cuckoo.seed(c: Cuckoo) -> u64
+```
+
+<div class="ref-item" id="sketch-Cuckoo-to_bytes"><a class="ref-name" href="#sketch-Cuckoo-to_bytes">sketch.Cuckoo.to_bytes</a></div>
+
+```blood sig
+pub fn Cuckoo.to_bytes(c: Cuckoo) -> Vec<u8>
+```
+
+Serializes the Cuckoo filter into its canonical little-endian binary format.
+
+<div class="ref-item" id="sketch-Cuckoo-with_fingerprint"><a class="ref-name" href="#sketch-Cuckoo-with_fingerprint">sketch.Cuckoo.with_fingerprint</a></div>
+
+```blood sig
+pub fn Cuckoo.with_fingerprint(capacity: u64, fp_bits: FingerprintBits, seed: u64) -> Cuckoo fails { Error }
+```
+
+Creates a Cuckoo filter sized to hold at least `capacity` items with explicit fingerprint width
+and deterministic `seed`.
+
+Rounds `num_buckets` up to a power of two targeting `<= 95.5%` load at `capacity` (matching
+Fan et al. / `efficient/cuckoofilter`, where 4-slot buckets reliably sustain ~95.5% occupancy).
+
+<div class="ref-item" id="sketch-Cuckoo-with_fpr"><a class="ref-name" href="#sketch-Cuckoo-with_fpr">sketch.Cuckoo.with_fpr</a></div>
+
+```blood sig
+pub fn Cuckoo.with_fpr(capacity: u64, target_fpr: f64, seed: u64) -> Cuckoo fails { Error }
+```
+
+Creates a Cuckoo filter selecting the narrowest `FingerprintBits` (`Bits8`, `Bits12`, or
+`Bits16`) whose theoretical upper-bound FPR (`8 / 2^f`) is at or below `target_fpr`.
+
+Fails `Error.InvalidParameter` if `target_fpr` is `NaN`, `< 0.0001220703125` (`8 / 2^16`),
+or `>= 1.0`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="sketch-Eq_for_FingerprintBits">Eq for sketch.FingerprintBits</code> <code id="sketch-Show_for_FingerprintBits">Show for sketch.FingerprintBits</code></p>
+
+
+## pkg/sketch/hll.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="sketch-HyperLogLog"><a class="ref-name" href="#sketch-HyperLogLog">sketch.HyperLogLog</a></div>
+
+```blood sig
+pub struct HyperLogLog
+```
+
+HyperLogLog distinct-count sketch (`1 byte` per register).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="sketch-HLL_MAX_PRECISION"><a class="ref-name" href="#sketch-HLL_MAX_PRECISION">sketch.HLL_MAX_PRECISION</a></div>
+
+```blood sig
+pub const HLL_MAX_PRECISION: u8
+```
+
+<div class="ref-item" id="sketch-HLL_MIN_PRECISION"><a class="ref-name" href="#sketch-HLL_MIN_PRECISION">sketch.HLL_MIN_PRECISION</a></div>
+
+```blood sig
+pub const HLL_MIN_PRECISION: u8
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-HyperLogLog-add_bytes"><a class="ref-name" href="#sketch-HyperLogLog-add_bytes">sketch.HyperLogLog.add_bytes</a></div>
+
+```blood sig
+pub fn HyperLogLog.add_bytes(mut h: HyperLogLog, data: [u8])
+```
+
+Adds a byte slice to the sketch.
+
+<div class="ref-item" id="sketch-HyperLogLog-add_hash"><a class="ref-name" href="#sketch-HyperLogLog-add_hash">sketch.HyperLogLog.add_hash</a></div>
+
+```blood sig
+pub fn HyperLogLog.add_hash(mut h: HyperLogLog, hash: u64)
+```
+
+Adds a precomputed 64-bit hash `hash` to the sketch.
+
+<div class="ref-item" id="sketch-HyperLogLog-add_u64"><a class="ref-name" href="#sketch-HyperLogLog-add_u64">sketch.HyperLogLog.add_u64</a></div>
+
+```blood sig
+pub fn HyperLogLog.add_u64(mut h: HyperLogLog, key: u64)
+```
+
+Adds a `u64` key to the sketch.
+
+<div class="ref-item" id="sketch-HyperLogLog-clear"><a class="ref-name" href="#sketch-HyperLogLog-clear">sketch.HyperLogLog.clear</a></div>
+
+```blood sig
+pub fn HyperLogLog.clear(mut h: HyperLogLog)
+```
+
+Resets all registers and HIP accumulators to empty without reallocating.
+
+<div class="ref-item" id="sketch-HyperLogLog-estimate"><a class="ref-name" href="#sketch-HyperLogLog-estimate">sketch.HyperLogLog.estimate</a></div>
+
+```blood sig
+pub fn HyperLogLog.estimate(h: HyperLogLog) -> f64
+```
+
+Estimated distinct cardinality: O(1) HIP estimate on unmerged sketches (~`0.836/sqrt(m)` RSE),
+or Ertl's unbiased tau/sigma estimate after merging (~`1.039/sqrt(m)` RSE).
+
+<div class="ref-item" id="sketch-HyperLogLog-estimate_ertl"><a class="ref-name" href="#sketch-HyperLogLog-estimate_ertl">sketch.HyperLogLog.estimate_ertl</a></div>
+
+```blood sig
+pub fn HyperLogLog.estimate_ertl(h: HyperLogLog) -> f64
+```
+
+Order-independent register-only cardinality estimate using Ertl's improved tau/sigma estimator
+(arXiv:1702.01284, Algorithm 4).
+
+<div class="ref-item" id="sketch-HyperLogLog-from_bytes"><a class="ref-name" href="#sketch-HyperLogLog-from_bytes">sketch.HyperLogLog.from_bytes</a></div>
+
+```blood sig
+pub fn HyperLogLog.from_bytes(bytes: [u8]) -> HyperLogLog fails { Error }
+```
+
+Deserializes a HyperLogLog sketch from bytes produced by `HyperLogLog.to_bytes`.
+
+<div class="ref-item" id="sketch-HyperLogLog-is_empty"><a class="ref-name" href="#sketch-HyperLogLog-is_empty">sketch.HyperLogLog.is_empty</a></div>
+
+```blood sig
+pub fn HyperLogLog.is_empty(h: HyperLogLog) -> bool
+```
+
+Returns `true` if no elements have been added.
+
+<div class="ref-item" id="sketch-HyperLogLog-is_hip_active"><a class="ref-name" href="#sketch-HyperLogLog-is_hip_active">sketch.HyperLogLog.is_hip_active</a></div>
+
+```blood sig
+pub fn HyperLogLog.is_hip_active(h: HyperLogLog) -> bool
+```
+
+Returns `true` when the O(1) HIP estimator is active (unmerged sketch).
+
+<div class="ref-item" id="sketch-HyperLogLog-memory_bytes"><a class="ref-name" href="#sketch-HyperLogLog-memory_bytes">sketch.HyperLogLog.memory_bytes</a></div>
+
+```blood sig
+pub fn HyperLogLog.memory_bytes(h: HyperLogLog) -> u64
+```
+
+<div class="ref-item" id="sketch-HyperLogLog-merge"><a class="ref-name" href="#sketch-HyperLogLog-merge">sketch.HyperLogLog.merge</a></div>
+
+```blood sig
+pub fn HyperLogLog.merge(mut h: HyperLogLog, other: HyperLogLog) fails { Error }
+```
+
+Merges `other` into `h` in place via 16-way SIMD byte-wise `max`.
+
+Both sketches must have the same `precision` and `seed`. Preserves HIP when either operand
+is empty; otherwise invalidates HIP so subsequent `estimate()` calls use Ertl's unbiased
+register estimator.
+
+<div class="ref-item" id="sketch-HyperLogLog-new"><a class="ref-name" href="#sketch-HyperLogLog-new">sketch.HyperLogLog.new</a></div>
+
+```blood sig
+pub fn HyperLogLog.new(precision: u8, seed: u64) -> HyperLogLog fails { Error }
+```
+
+Creates a HyperLogLog sketch with `2^precision` registers (`precision in 4..=18`).
+
+<div class="ref-item" id="sketch-HyperLogLog-precision"><a class="ref-name" href="#sketch-HyperLogLog-precision">sketch.HyperLogLog.precision</a></div>
+
+```blood sig
+pub fn HyperLogLog.precision(h: HyperLogLog) -> u8
+```
+
+<div class="ref-item" id="sketch-HyperLogLog-register_count"><a class="ref-name" href="#sketch-HyperLogLog-register_count">sketch.HyperLogLog.register_count</a></div>
+
+```blood sig
+pub fn HyperLogLog.register_count(h: HyperLogLog) -> u64
+```
+
+<div class="ref-item" id="sketch-HyperLogLog-relative_error"><a class="ref-name" href="#sketch-HyperLogLog-relative_error">sketch.HyperLogLog.relative_error</a></div>
+
+```blood sig
+pub fn HyperLogLog.relative_error(h: HyperLogLog) -> f64
+```
+
+Theoretical relative standard error (`0.836 / sqrt(m)` when unmerged HIP, `1.039 / sqrt(m)`
+after merge).
+
+<div class="ref-item" id="sketch-HyperLogLog-seed"><a class="ref-name" href="#sketch-HyperLogLog-seed">sketch.HyperLogLog.seed</a></div>
+
+```blood sig
+pub fn HyperLogLog.seed(h: HyperLogLog) -> u64
+```
+
+<div class="ref-item" id="sketch-HyperLogLog-to_bytes"><a class="ref-name" href="#sketch-HyperLogLog-to_bytes">sketch.HyperLogLog.to_bytes</a></div>
+
+```blood sig
+pub fn HyperLogLog.to_bytes(h: HyperLogLog) -> Vec<u8>
+```
+
+Serializes the HyperLogLog sketch into its canonical compact lossless binary format.
+
+Automatically selects the smallest lossless representation among:
+- **Sparse (`codec = 1`):** sorted `(index, value)` pairs for empty or low-cardinality sketches.
+- **4-bit base+delta (`codec = 2`):** `cur_min` + 4-bit nibbles (`0..14` inline, `15` escape)
+  + sorted exception list (~2.18 KiB dense at `p = 12`, ~47% smaller than raw registers).
+- **Raw (`codec = 0`):** `m` direct register bytes (fallback when exceptions are unusually dense).
+
+<div class="ref-item" id="sketch-HyperLogLog-with_error"><a class="ref-name" href="#sketch-HyperLogLog-with_error">sketch.HyperLogLog.with_error</a></div>
+
+```blood sig
+pub fn HyperLogLog.with_error(rel_error: f64, seed: u64) -> HyperLogLog fails { Error }
+```
+
+Creates a HyperLogLog sketch choosing the smallest precision `p in 4..=18` whose merged
+relative standard error (`1.04 / sqrt(2^p)`) is at or below `rel_error`.
+
+
+## pkg/sketch/kll.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="sketch-Kll"><a class="ref-name" href="#sketch-Kll">sketch.Kll</a></div>
+
+```blood sig
+pub struct Kll
+```
+
+KLL streaming quantile sketch over `f64` values (NaNs are ignored on `add`).
+
+<div class="ref-item" id="sketch-KllView"><a class="ref-name" href="#sketch-KllView">sketch.KllView</a></div>
+
+```blood sig
+pub struct KllView
+```
+
+Precomputed sorted weighted view of a `Kll` sketch for fast repeated quantile/rank queries.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="sketch-RankKind"><a class="ref-name" href="#sketch-RankKind">sketch.RankKind</a></div>
+
+```blood sig
+pub enum RankKind { Inclusive, Exclusive }
+```
+
+Rank comparison convention for `Kll.rank`, `Kll.cdf`, and `KllView`.
+
+- `Inclusive`: Fraction of items `<= value` (matches Apache DataSketches `INCLUSIVE`).
+- `Exclusive`: Fraction of items `< value` (matches Apache DataSketches `EXCLUSIVE`).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="sketch-KLL_DEFAULT_K"><a class="ref-name" href="#sketch-KLL_DEFAULT_K">sketch.KLL_DEFAULT_K</a></div>
+
+```blood sig
+pub const KLL_DEFAULT_K: u16
+```
+
+<div class="ref-item" id="sketch-KLL_MIN_K"><a class="ref-name" href="#sketch-KLL_MIN_K">sketch.KLL_MIN_K</a></div>
+
+```blood sig
+pub const KLL_MIN_K: u16
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-Kll-add"><a class="ref-name" href="#sketch-Kll-add">sketch.Kll.add</a></div>
+
+```blood sig
+pub fn Kll.add(mut s: Kll, value: f64) fails { Error }
+```
+
+Inserts a single `f64` observation into the sketch. NaN values are ignored, including when
+`s.count() == u64.MAX`. Fails `Error.CountOverflow` without modifying the sketch when a
+non-NaN observation would push the count past `u64.MAX`.
+
+<div class="ref-item" id="sketch-Kll-add_slice"><a class="ref-name" href="#sketch-Kll-add_slice">sketch.Kll.add_slice</a></div>
+
+```blood sig
+pub fn Kll.add_slice(mut s: Kll, values: [f64]) fails { Error }
+```
+
+Inserts every non-NaN observation in `values` into the sketch.
+
+Atomic: fails `Error.CountOverflow` without modifying the sketch when the non-NaN entries
+would push the count past `u64.MAX`.
+
+<div class="ref-item" id="sketch-Kll-cdf"><a class="ref-name" href="#sketch-Kll-cdf">sketch.Kll.cdf</a></div>
+
+```blood sig
+pub fn Kll.cdf(s: Kll, split_points: [f64], kind: RankKind) -> Vec<f64> fails { Error }
+```
+
+Cumulative distribution function at strictly increasing `split_points`.
+
+<div class="ref-item" id="sketch-Kll-clear"><a class="ref-name" href="#sketch-Kll-clear">sketch.Kll.clear</a></div>
+
+```blood sig
+pub fn Kll.clear(mut s: Kll)
+```
+
+Resets the sketch to empty while keeping its `k` and `seed`.
+
+<div class="ref-item" id="sketch-Kll-count"><a class="ref-name" href="#sketch-Kll-count">sketch.Kll.count</a></div>
+
+```blood sig
+pub fn Kll.count(s: Kll) -> u64
+```
+
+<div class="ref-item" id="sketch-Kll-from_bytes"><a class="ref-name" href="#sketch-Kll-from_bytes">sketch.Kll.from_bytes</a></div>
+
+```blood sig
+pub fn Kll.from_bytes(bytes: [u8]) -> Kll fails { Error }
+```
+
+Deserializes a KLL sketch from bytes produced by `Kll.to_bytes`.
+
+<div class="ref-item" id="sketch-Kll-is_empty"><a class="ref-name" href="#sketch-Kll-is_empty">sketch.Kll.is_empty</a></div>
+
+```blood sig
+pub fn Kll.is_empty(s: Kll) -> bool
+```
+
+<div class="ref-item" id="sketch-Kll-k"><a class="ref-name" href="#sketch-Kll-k">sketch.Kll.k</a></div>
+
+```blood sig
+pub fn Kll.k(s: Kll) -> u16
+```
+
+<div class="ref-item" id="sketch-Kll-max"><a class="ref-name" href="#sketch-Kll-max">sketch.Kll.max</a></div>
+
+```blood sig
+pub fn Kll.max(s: Kll) -> f64 fails { Error }
+```
+
+Exact maximum observed value, failing `Error.EmptySketch` if empty.
+
+<div class="ref-item" id="sketch-Kll-memory_bytes"><a class="ref-name" href="#sketch-Kll-memory_bytes">sketch.Kll.memory_bytes</a></div>
+
+```blood sig
+pub fn Kll.memory_bytes(s: Kll) -> u64
+```
+
+Approximate heap memory used by the sketch buffers in bytes.
+
+<div class="ref-item" id="sketch-Kll-merge"><a class="ref-name" href="#sketch-Kll-merge">sketch.Kll.merge</a></div>
+
+```blood sig
+pub fn Kll.merge(mut s: Kll, other: Kll) fails { Error }
+```
+
+Merges `other` into `s` in place, preserving the KLL rank error guarantee.
+
+Works across arbitrary `k` values (retaining `s.k`). Fails `Error.CountOverflow` without
+modifying `s` when `s.count() + other.count()` would exceed `u64.MAX`.
+
+<div class="ref-item" id="sketch-Kll-min"><a class="ref-name" href="#sketch-Kll-min">sketch.Kll.min</a></div>
+
+```blood sig
+pub fn Kll.min(s: Kll) -> f64 fails { Error }
+```
+
+Exact minimum observed value, failing `Error.EmptySketch` if empty.
+
+<div class="ref-item" id="sketch-Kll-new"><a class="ref-name" href="#sketch-Kll-new">sketch.Kll.new</a></div>
+
+```blood sig
+pub fn Kll.new(k: u16, seed: u64) -> Kll fails { Error }
+```
+
+Creates an empty KLL sketch with accuracy parameter `k` (`k >= 8`; default `200`) and
+deterministic compaction `seed`.
+
+<div class="ref-item" id="sketch-Kll-normalized_rank_error"><a class="ref-name" href="#sketch-Kll-normalized_rank_error">sketch.Kll.normalized_rank_error</a></div>
+
+```blood sig
+pub fn Kll.normalized_rank_error(s: Kll) -> f64
+```
+
+Approximate 99%-confidence normalized rank error (`1.65 / k`, or `0.0` while exact).
+
+<div class="ref-item" id="sketch-Kll-num_levels"><a class="ref-name" href="#sketch-Kll-num_levels">sketch.Kll.num_levels</a></div>
+
+```blood sig
+pub fn Kll.num_levels(s: Kll) -> u32
+```
+
+<div class="ref-item" id="sketch-Kll-pmf"><a class="ref-name" href="#sketch-Kll-pmf">sketch.Kll.pmf</a></div>
+
+```blood sig
+pub fn Kll.pmf(s: Kll, split_points: [f64], kind: RankKind) -> Vec<f64> fails { Error }
+```
+
+Probability mass function across bins defined by strictly increasing `split_points`.
+
+<div class="ref-item" id="sketch-Kll-quantile"><a class="ref-name" href="#sketch-Kll-quantile">sketch.Kll.quantile</a></div>
+
+```blood sig
+pub fn Kll.quantile(s: Kll, q: f64) -> f64 fails { Error }
+```
+
+Convenience single-quantile query (builds a `KllView` once). Use `Kll.sorted_view` or
+`Kll.quantiles` for multiple queries.
+
+<div class="ref-item" id="sketch-Kll-quantiles"><a class="ref-name" href="#sketch-Kll-quantiles">sketch.Kll.quantiles</a></div>
+
+```blood sig
+pub fn Kll.quantiles(s: Kll, qs: [f64]) -> Vec<f64> fails { Error }
+```
+
+Batch quantile query building one `KllView` for all requested ranks `qs`.
+
+<div class="ref-item" id="sketch-Kll-rank"><a class="ref-name" href="#sketch-Kll-rank">sketch.Kll.rank</a></div>
+
+```blood sig
+pub fn Kll.rank(s: Kll, value: f64, kind: RankKind) -> f64 fails { Error }
+```
+
+Zero-allocation normalized rank query directly across KLL levels.
+
+Scans level 0 (or binary-searches it if sorted) and branchlessly binary-searches each
+already-sorted level `1..num_levels`, returning the exact same value as
+`s.sorted_view().rank(value, kind)` with zero heap allocations.
+
+<div class="ref-item" id="sketch-Kll-retained_count"><a class="ref-name" href="#sketch-Kll-retained_count">sketch.Kll.retained_count</a></div>
+
+```blood sig
+pub fn Kll.retained_count(s: Kll) -> u64
+```
+
+Number of sample items currently retained across all levels.
+
+<div class="ref-item" id="sketch-Kll-seed"><a class="ref-name" href="#sketch-Kll-seed">sketch.Kll.seed</a></div>
+
+```blood sig
+pub fn Kll.seed(s: Kll) -> u64
+```
+
+<div class="ref-item" id="sketch-Kll-sorted_view"><a class="ref-name" href="#sketch-Kll-sorted_view">sketch.Kll.sorted_view</a></div>
+
+```blood sig
+pub fn Kll.sorted_view(s: Kll) -> KllView
+```
+
+Builds a reusable sorted weighted view of all retained items across all levels using only
+two buffers (`values` + `cum_weights`, zero temporary allocations) via in-place backward
+merges of the already-sorted levels `1..num_levels`.
+
+<div class="ref-item" id="sketch-Kll-to_bytes"><a class="ref-name" href="#sketch-Kll-to_bytes">sketch.Kll.to_bytes</a></div>
+
+```blood sig
+pub fn Kll.to_bytes(s: Kll) -> Vec<u8>
+```
+
+Serializes the KLL sketch into its compact canonical little-endian binary format:
+- Empty sketch (`n == 0`): 24 bytes (`magic`, `version`, `flags`, `k`, `seed`, `rng_state`).
+- Non-empty sketch: 56-byte header + `(num_levels - 1)` interior offsets (`u16` when
+  `retained <= 65535`, else `u32`, omitting redundant `levels[0] = 0` and `levels[nl] = ret`)
+  + `retained` `f64` items.
+
+<div class="ref-item" id="sketch-Kll-with_error"><a class="ref-name" href="#sketch-Kll-with_error">sketch.Kll.with_error</a></div>
+
+```blood sig
+pub fn Kll.with_error(rank_error: f64, seed: u64) -> Kll fails { Error }
+```
+
+Creates a KLL sketch sized for normalized rank error `<= rank_error` (99% confidence,
+`k = ceil(1.65 / rank_error)`, clamped below to `KLL_MIN_K` (`8`)).
+
+Fails `Error.InvalidParameter` if `rank_error` is `NaN`, outside `(0.0, 1.0)`, or requires
+`k > 65535`.
+
+<div class="ref-item" id="sketch-KllView-cdf"><a class="ref-name" href="#sketch-KllView-cdf">sketch.KllView.cdf</a></div>
+
+```blood sig
+pub fn KllView.cdf(v: KllView, split_points: [f64], kind: RankKind) -> Vec<f64> fails { Error }
+```
+
+Computes the cumulative distribution function at strictly increasing `split_points`,
+returning `split_points.len + 1` values (ending with `1.0`).
+
+<div class="ref-item" id="sketch-KllView-count"><a class="ref-name" href="#sketch-KllView-count">sketch.KllView.count</a></div>
+
+```blood sig
+pub fn KllView.count(v: KllView) -> u64
+```
+
+<div class="ref-item" id="sketch-KllView-is_empty"><a class="ref-name" href="#sketch-KllView-is_empty">sketch.KllView.is_empty</a></div>
+
+```blood sig
+pub fn KllView.is_empty(v: KllView) -> bool
+```
+
+<div class="ref-item" id="sketch-KllView-pmf"><a class="ref-name" href="#sketch-KllView-pmf">sketch.KllView.pmf</a></div>
+
+```blood sig
+pub fn KllView.pmf(v: KllView, split_points: [f64], kind: RankKind) -> Vec<f64> fails { Error }
+```
+
+Computes the probability mass function across the `split_points.len + 1` bins defined by
+strictly increasing `split_points` (entries sum to `1.0`).
+
+<div class="ref-item" id="sketch-KllView-quantile"><a class="ref-name" href="#sketch-KllView-quantile">sketch.KllView.quantile</a></div>
+
+```blood sig
+pub fn KllView.quantile(v: KllView, q: f64) -> f64 fails { Error }
+```
+
+Returns the approximate quantile at normalized rank `q` (`0.0 <= q <= 1.0`).
+
+Exact endpoints: `q == 0.0` returns `min_val`, `q == 1.0` returns `max_val`.
+
+<div class="ref-item" id="sketch-KllView-rank"><a class="ref-name" href="#sketch-KllView-rank">sketch.KllView.rank</a></div>
+
+```blood sig
+pub fn KllView.rank(v: KllView, value: f64, kind: RankKind) -> f64 fails { Error }
+```
+
+Returns the approximate normalized rank in `[0.0, 1.0]` of `value` under `kind`.
+
+<div class="ref-item" id="sketch-KllView-retained_count"><a class="ref-name" href="#sketch-KllView-retained_count">sketch.KllView.retained_count</a></div>
+
+```blood sig
+pub fn KllView.retained_count(v: KllView) -> u64
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="sketch-Eq_for_RankKind">Eq for sketch.RankKind</code> <code id="sketch-Show_for_RankKind">Show for sketch.RankKind</code></p>
+
+
+## pkg/sketch/sketch.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="sketch-Error"><a class="ref-name" href="#sketch-Error">sketch.Error</a></div>
+
+```blood sig
+pub enum Error { InvalidParameter, IncompatibleSketch, FilterFull, EmptySketch, InvalidQuantile, InvalidSplitPoints, MalformedEncoding { at: u64 }, CountOverflow }
+```
+
+Typed failure modes shared across all `sketch` data structures and wire codecs.
+
+- `InvalidParameter`: Parameter value is outside its valid domain (e.g. `fpr <= 0.0 || fpr >= 1.0`, `k < 8`, `precision < 4 || precision > 18`).
+- `IncompatibleSketch`: Two sketches cannot be combined because their dimensions, seeds, or parameters differ.
+- `FilterFull`: Cuckoo filter could not relocate fingerprints within the kick limit; state is unchanged.
+- `EmptySketch`: Query requires at least one inserted item (e.g. `Kll.quantile` on an empty sketch).
+- `InvalidQuantile`: Quantile rank is outside `[0.0, 1.0]` or is NaN.
+- `InvalidSplitPoints`: Split points passed to `cdf` / `pmf` are non-monotonic or contain NaN.
+- `MalformedEncoding { at: u64 }`: Serialized byte buffer has an invalid magic/version, truncated payload, trailing bytes, or corrupted header.
+- `CountOverflow`: Operation would overflow the sketch's 64-bit observation counter (`u64.MAX`); state is unchanged.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="sketch-hash128_bytes"><a class="ref-name" href="#sketch-hash128_bytes">sketch.hash128_bytes</a></div>
+
+```blood sig
+pub fn hash128_bytes(data: [u8], seed: u64) -> (u64, u64)
+```
+
+Fast, deterministic 128-bit hash `(h1, h2)` of a byte slice under `seed`.
+
+<div class="ref-item" id="sketch-hash128_u64"><a class="ref-name" href="#sketch-hash128_u64">sketch.hash128_u64</a></div>
+
+```blood sig
+pub fn hash128_u64(key: u64, seed: u64) -> (u64, u64)
+```
+
+Fast, deterministic 128-bit hash `(h1, h2)` of a `u64` key under `seed`.
+
+<div class="ref-item" id="sketch-hash64_bytes"><a class="ref-name" href="#sketch-hash64_bytes">sketch.hash64_bytes</a></div>
+
+```blood sig
+pub fn hash64_bytes(data: [u8], seed: u64) -> u64
+```
+
+Fast, deterministic 64-bit hash of a byte slice under `seed`.
+
+<div class="ref-item" id="sketch-hash64_u64"><a class="ref-name" href="#sketch-hash64_u64">sketch.hash64_u64</a></div>
+
+```blood sig
+pub fn hash64_u64(key: u64, seed: u64) -> u64
+```
+
+Fast, deterministic 64-bit hash of a `u64` key under `seed` with full avalanche.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="sketch-Eq_for_Error">Eq for sketch.Error</code> <code id="sketch-Show_for_Error">Show for sketch.Error</code></p>
+

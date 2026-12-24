@@ -1,0 +1,1463 @@
+---
+title: quic
+description: Early. QUIC through ngtcp2 and OpenSSL. 158 public items.
+---
+
+```sh
+blood pkg add quic
+```
+
+This page has the README from [pkg/quic](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/quic) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Interoperable QUIC v1 transport (RFC 9000, RFC 9001, RFC 9002, RFC 9221, RFC 9287) for Blood (`namespace quic`), backed by [`libngtcp2`](https://github.com/ngtcp2/ngtcp2), `libngtcp2_crypto_ossl`, and OpenSSL via a narrow C11 shim (`quic_shim.c`) and explicit `quic.Native` FFI bindings.
+
+Zero bespoke cryptography and zero `std.Unsafe` in Blood code: TLS 1.3 handshake, X.509 certificate chain and hostname/IP verification, CSPRNG (`RAND_bytes`), AEAD packet protection, header protection, and 1-RTT key updates are all delegated to OpenSSL and `libngtcp2_crypto_ossl`.
+
+## Layered architecture
+
+1. **Pure RFC 9000 wire primitives (`varint.blood`, `packet.blood`, `types.blood`, no capabilities):**
+   - `encode_varint` / `decode_varint` / `varint_len` (RFC 9000 §16, shared directly with HTTP/3 RFC 9114 framing and QPACK).
+   - `parse_packet_header` (RFC 9000 §17 long/short header parser with RFC 9287 `fixed_bit` preservation for DCID routing and Version Negotiation).
+   - `StreamId` (62-bit validated ID with RFC 9000 §2.1 initiator/direction helpers), `ConnectionId` (0..=20 bytes), `TransportConfig`, `ClientConfig`, `ServerConfig`, `Error`, `Event`, and RFC 9000 §20.1 transport error constants.
+2. **Capability-free sans-I/O engine (`conn.blood`, `needs { quic.Native }` only):**
+   - Linear `ClientTlsCtx`, `ServerTlsCtx`, and `Connection` handles with zero sockets or clocks.
+   - `read_packet`, `write_packet`, `write_packets_batch`, `next_expiry_ns`, `handle_expiry`, `close`, `initiate_key_update`, `write_version_negotiation`.
+   - Full stream API: `open_bidi_stream`, `open_uni_stream`, `stream_write`, `stream_finish`, `stream_read`, `stream_reset` (`RESET_STREAM`), `stream_stop_sending` (`STOP_SENDING`), `stream_state`, automatic `MAX_STREAMS` replenishment on remote stream close, and coalesced FIFO `next_event`.
+   - Unreliable datagrams (RFC 9221): `send_datagram`, `recv_datagram`, `max_datagram_size`.
+3. **Live UDP endpoints (`endpoint.blood`, `needs { quic.Native, std.sys.Net, std.sys.Clock, std.sys.Poll }`):**
+   - Linear `Client` (`Client.connect`, `stream_write_all`, `stream_read_to_end`, `drive_once`, `flush`, `close`) and multi-connection `Server` (`Server.bind`, DCID demultiplexing across IPv4/IPv6, automatic `< 1200B` Initial filtering, automatic Version Negotiation, `drive_once`, `flush_all`, `close`).
+   - Uses batched UDP syscalls (`sendmsg_x` / `recvmsg_x` on macOS, `sendmmsg` / `recvmmsg` on Linux) when backed by `std.sys.Net.Live` with standard MTU (`<= 2048B`), falling back transparently to `std.sys.Net.send_to` / `recv_from` on non-native layers or jumbo payloads.
+
+## Building HTTP/3 on top
+
+[`pkg/http/h3`](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/http/h3/README.md) is an HTTP/3 client and server built on this package. To write your own, build on either the sans-I/O `Connection` (for deterministic tests and custom reactors) or the live `Client` / `Server`:
+
+- **Manifest & capabilities:**
+  ```blood show
+  Package {
+      name: "h3"
+      caps: [.Net, .Clock]
+      deps: [Dep { name: "quic", allow_ffi: true, caps: [.Net, .Clock] }]
+  }
+  ```
+  Program roots wire `provide { quic.Native, std.sys.Net.Live, std.sys.Clock.Live, std.sys.Poll.Live }`.
+- **ALPN:** Configure `alpn: ["h3"]` on `ClientConfig` and `ServerConfig`; inspect `negotiated_alpn()` after handshake completion.
+- **Stream mapping (RFC 9114 §6):**
+  - Open unidirectional control + QPACK encoder/decoder streams via `open_uni_stream()` (`2, 6, 10, ...` on client; `3, 7, 11, ...` on server) and classify peer streams via `stream_id.is_unidirectional()` / `stream_id.is_bidirectional()`.
+  - Open client request/response streams via `open_bidi_stream()` (`0, 4, 8, ...`).
+  - Cancel/abort streams with HTTP/3 application error codes via `stream_reset(id, code)` and `stream_stop_sending(id, code)`; close connections with `close(app_code, reason)`.
+  - Reuse `quic.encode_varint`, `quic.decode_varint`, and `quic.varint_len` for HTTP/3 frame headers and QPACK integer prefixes.
+  - Enable `TransportConfig { enable_datagrams: true, .. }` for HTTP/3 datagrams (RFC 9297 / WebTransport).
+
+## Native dependency setup
+
+`pkg/quic/package.blood` compiles `quic_shim.c` (`-std=c11 -Wall -Wextra -O2`) and links:
+
+- `libngtcp2` (`>= 1.16`, tested on `1.25.0`)
+- `libngtcp2_crypto_ossl`
+- OpenSSL `libssl` + `libcrypto` (`>= 3.5` with `SSL_set_quic_tls_cbs`, tested on OpenSSL `4.1.0`)
+
+On Apple Silicon macOS with Homebrew (`brew install libngtcp2 openssl`), headers and libraries under `/opt/homebrew/include` and `/opt/homebrew/lib` are searched automatically. On Linux, install `libngtcp2` (with OpenSSL crypto backend) and OpenSSL 3.5+ into `/usr/include` + `/usr/lib` or `/usr/local/include` + `/usr/local/lib`.
+
+```sh
+# Check, lint, and run focused debug & release tests (isolated store DB):
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db check pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db lint pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db test pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db test --release pkg/quic/
+```
+
+## Trust boundaries & limitations
+
+- **Trusted native FFI (`allow_ffi: true`):** `quic_shim.c`, `libngtcp2`, `libngtcp2_crypto_ossl`, and OpenSSL run as native C code with host process privileges; Blood does not sandbox foreign C libraries. `package.blood` explicitly enumerates all 36 `blood_quic_*` symbols (no wildcards), all `Native` extern ops are `priv`, and Blood code uses zero `std.Unsafe`.
+- **Safe defaults:** `ClientConfig.verify` defaults to `VerifyMode.VerifyPeer` and refuses empty `server_name`. `VerifyMode.InsecureSkipVerify` is an explicit opt-in for local test harnesses only. `ServerConfig.max_connections` defaults to `1024` (must be `>= 1`), `Server` advertises `disable_active_migration`, and unread server events drop oldest once `65_536` are queued.
+- **Current scope & limitations:**
+  - Targets QUIC v1 (`0x00000001`) over macOS and Linux (Windows `Link` block and Wasm are not supported).
+  - Does not yet expose 0-RTT session resumption / early data, client certificates (mTLS), server Retry token issuance, or active client connection migration.
+  - `Server` is single-socket, single-threaded event-driven (`drive_once`); callers needing multi-core accept scaling should run multiple `Server` instances or shard connections above `Connection`.
+- **Memory safety in `quic_shim.c`:** TX stream queues use fixed-address 64 KiB chunks recycled via a per-connection freelist so pointers held by `ngtcp2` until `acked_stream_data_offset` never move or dangle; completed streams are unlinked and freed once closed and drained.
+
+## Interoperability
+
+- **Interoperability:** Verified bidirectionally over live loopback UDP with real X.509 ECDSA P-256 CA + hostname verification (`ALPN: h3`, concurrent bidi streams, uni control stream, 1 MiB bulk stream, RFC 9221 datagrams, graceful `CONNECTION_CLOSE`) against **Quinn 0.11.12** (`rustls 0.23.48` + `ring 0.17.14` + `tokio 1.54.1`) in both directions (`Blood Client -> Quinn Server` and `Quinn Client -> Blood Server`).
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/quic/conn.blood](#pkg-quic-conn-blood) | 44 |
+| [pkg/quic/endpoint.blood](#pkg-quic-endpoint-blood) | 49 |
+| [pkg/quic/ffi.blood](#pkg-quic-ffi-blood) | 1 |
+| [pkg/quic/packet.blood](#pkg-quic-packet-blood) | 3 |
+| [pkg/quic/types.blood](#pkg-quic-types-blood) | 57 |
+| [pkg/quic/varint.blood](#pkg-quic-varint-blood) | 4 |
+
+## pkg/quic/conn.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="quic-ClientTlsCtx"><a class="ref-name" href="#quic-ClientTlsCtx">quic.ClientTlsCtx</a></div>
+
+```blood sig
+pub linear struct ClientTlsCtx
+```
+
+Reusable, immutable client TLS 1.3 context (trust store, ALPN, verification policy).
+
+Open with `ClientTlsCtx.new`, reuse across arbitrarily many client connections, and consume
+once with `ClientTlsCtx.close` (typically via `defer tls.close()`).
+
+<div class="ref-item" id="quic-Connection"><a class="ref-name" href="#quic-Connection">quic.Connection</a></div>
+
+```blood sig
+pub linear struct Connection
+```
+
+Sans-I/O QUIC v1 connection handle (RFC 9000 / 9001 / 9002 / 9221).
+
+Linear resource: must be released exactly once via `Connection.destroy` (typically via
+`defer conn.destroy()`). Send a graceful `CONNECTION_CLOSE` packet with `Connection.close`
+before calling `destroy`.
+
+<div class="ref-item" id="quic-PacketBatch"><a class="ref-name" href="#quic-PacketBatch">quic.PacketBatch</a></div>
+
+```blood sig
+pub struct PacketBatch { packet_count: u64, total_bytes: u64 }
+```
+
+Packet batch returned by `Connection.write_packets_batch`.
+
+<div class="ref-item" id="quic-ServerTlsCtx"><a class="ref-name" href="#quic-ServerTlsCtx">quic.ServerTlsCtx</a></div>
+
+```blood sig
+pub linear struct ServerTlsCtx
+```
+
+Reusable, immutable server TLS 1.3 context (certificate chain, private key, ALPN).
+
+Open with `ServerTlsCtx.new`, reuse across all accepted connections on a server, and consume
+once with `ServerTlsCtx.close`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="quic-ClientTlsCtx-close"><a class="ref-name" href="#quic-ClientTlsCtx-close">quic.ClientTlsCtx.close</a></div>
+
+```blood sig
+pub fn ClientTlsCtx.close(move ctx: ClientTlsCtx) needs { Native }
+```
+
+Releases the native client TLS 1.3 context.
+
+<div class="ref-item" id="quic-ClientTlsCtx-new"><a class="ref-name" href="#quic-ClientTlsCtx-new">quic.ClientTlsCtx.new</a></div>
+
+```blood sig
+pub fn ClientTlsCtx.new(config: ClientConfig) -> ClientTlsCtx needs { Native } fails { Error }
+```
+
+Builds a reusable client TLS 1.3 context from `cfg`.
+
+<div class="ref-item" id="quic-Connection-client_with_tls"><a class="ref-name" href="#quic-Connection-client_with_tls">quic.Connection.client_with_tls</a></div>
+
+```blood sig
+pub fn Connection.client_with_tls(tls: ClientTlsCtx, server_name: str, transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
+```
+
+Opens a sans-I/O QUIC v1 client connection using a pre-built `ClientTlsCtx`.
+
+When `tls` was created with `VerifyMode.VerifyPeer`, `server_name` must be non-empty.
+
+<div class="ref-item" id="quic-Connection-close"><a class="ref-name" href="#quic-Connection-close">quic.Connection.close</a></div>
+
+```blood sig
+pub fn Connection.close(mut c: Connection, app_error_code: u64, reason: str, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
+```
+
+Initiates an application-level QUIC `CONNECTION_CLOSE` (RFC 9000 §10.2) and appends the
+terminal packet to `out`, returning its length (`0` if already draining).
+
+<div class="ref-item" id="quic-Connection-close_info"><a class="ref-name" href="#quic-Connection-close_info">quic.Connection.close_info</a></div>
+
+```blood sig
+pub fn Connection.close_info(c: Connection) -> Option<CloseInfo> needs { Native }
+```
+
+Returns details of the local or peer `CONNECTION_CLOSE` error if the connection has closed.
+
+<div class="ref-item" id="quic-Connection-destroy"><a class="ref-name" href="#quic-Connection-destroy">quic.Connection.destroy</a></div>
+
+```blood sig
+pub fn Connection.destroy(move c: Connection) needs { Native }
+```
+
+Releases all native QUIC and TLS state owned by this connection.
+
+<div class="ref-item" id="quic-Connection-handle_expiry"><a class="ref-name" href="#quic-Connection-handle_expiry">quic.Connection.handle_expiry</a></div>
+
+```blood sig
+pub fn Connection.handle_expiry(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
+```
+
+Notifies the QUIC state machine that `now_ns` has reached or passed `next_expiry_ns()`.
+
+Triggers PTO / loss recovery retransmissions, or fails `Error.Timeout` on idle/handshake expiry.
+
+<div class="ref-item" id="quic-Connection-initiate_key_update"><a class="ref-name" href="#quic-Connection-initiate_key_update">quic.Connection.initiate_key_update</a></div>
+
+```blood sig
+pub fn Connection.initiate_key_update(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
+```
+
+Initiates an RFC 9001 §6 1-RTT key update on this connection.
+
+<div class="ref-item" id="quic-Connection-is_closed"><a class="ref-name" href="#quic-Connection-is_closed">quic.Connection.is_closed</a></div>
+
+```blood sig
+pub fn Connection.is_closed(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is closing, draining, or closed by timeout.
+
+<div class="ref-item" id="quic-Connection-is_closing"><a class="ref-name" href="#quic-Connection-is_closing">quic.Connection.is_closing</a></div>
+
+```blood sig
+pub fn Connection.is_closing(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is in the RFC 9000 closing period.
+
+<div class="ref-item" id="quic-Connection-is_draining"><a class="ref-name" href="#quic-Connection-is_draining">quic.Connection.is_draining</a></div>
+
+```blood sig
+pub fn Connection.is_draining(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is in the RFC 9000 draining period.
+
+<div class="ref-item" id="quic-Connection-is_handshake_completed"><a class="ref-name" href="#quic-Connection-is_handshake_completed">quic.Connection.is_handshake_completed</a></div>
+
+```blood sig
+pub fn Connection.is_handshake_completed(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` once the TLS 1.3 + QUIC cryptographic handshake has completed.
+
+<div class="ref-item" id="quic-Connection-local_scids"><a class="ref-name" href="#quic-Connection-local_scids">quic.Connection.local_scids</a></div>
+
+```blood sig
+pub fn Connection.local_scids(c: Connection) -> Vec<ConnectionId> needs { Native }
+```
+
+Returns all currently active local Source Connection IDs (for UDP demultiplexing).
+
+<div class="ref-item" id="quic-Connection-max_data_left"><a class="ref-name" href="#quic-Connection-max_data_left">quic.Connection.max_data_left</a></div>
+
+```blood sig
+pub fn Connection.max_data_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the remaining connection-level send flow-control credit in bytes.
+
+<div class="ref-item" id="quic-Connection-max_datagram_size"><a class="ref-name" href="#quic-Connection-max_datagram_size">quic.Connection.max_datagram_size</a></div>
+
+```blood sig
+pub fn Connection.max_datagram_size(c: Connection) -> u64 needs { Native }
+```
+
+Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the peer (`0` if unsupported).
+
+<div class="ref-item" id="quic-Connection-negotiated_alpn"><a class="ref-name" href="#quic-Connection-negotiated_alpn">quic.Connection.negotiated_alpn</a></div>
+
+```blood sig
+pub fn Connection.negotiated_alpn(c: Connection) -> Option<str> needs { Native }
+```
+
+Returns the ALPN protocol selected during the TLS 1.3 handshake, if negotiated.
+
+<div class="ref-item" id="quic-Connection-next_event"><a class="ref-name" href="#quic-Connection-next_event">quic.Connection.next_event</a></div>
+
+```blood sig
+pub fn Connection.next_event(mut c: Connection) -> Option<Event> needs { Native }
+```
+
+Pops the next coalesced connection or stream event in FIFO order.
+
+<div class="ref-item" id="quic-Connection-next_expiry_ns"><a class="ref-name" href="#quic-Connection-next_expiry_ns">quic.Connection.next_expiry_ns</a></div>
+
+```blood sig
+pub fn Connection.next_expiry_ns(c: Connection) -> Option<u64> needs { Native }
+```
+
+Returns the next absolute timer deadline in nanoseconds, or `.None` when no timer is armed.
+
+<div class="ref-item" id="quic-Connection-open_bidi_stream"><a class="ref-name" href="#quic-Connection-open_bidi_stream">quic.Connection.open_bidi_stream</a></div>
+
+```blood sig
+pub fn Connection.open_bidi_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new locally-initiated bidirectional stream (`4n` for client, `4n+1` for server).
+
+<div class="ref-item" id="quic-Connection-open_uni_stream"><a class="ref-name" href="#quic-Connection-open_uni_stream">quic.Connection.open_uni_stream</a></div>
+
+```blood sig
+pub fn Connection.open_uni_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new locally-initiated unidirectional stream (`4n+2` for client, `4n+3` for server).
+
+<div class="ref-item" id="quic-Connection-read_packet"><a class="ref-name" href="#quic-Connection-read_packet">quic.Connection.read_packet</a></div>
+
+```blood sig
+pub fn Connection.read_packet(mut c: Connection, pkt: [u8], local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) needs { Native } fails { Error }
+```
+
+Feeds one incoming UDP datagram into the QUIC state machine at timestamp `now_ns`.
+
+Discarded packets (e.g. failed authentication, duplicate packet numbers, or packets from an
+unexpected handshake path) are ignored without failing per RFC 9000 §12.2.
+
+<div class="ref-item" id="quic-Connection-recv_datagram"><a class="ref-name" href="#quic-Connection-recv_datagram">quic.Connection.recv_datagram</a></div>
+
+```blood sig
+pub fn Connection.recv_datagram(mut c: Connection, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram, appending it to `out`.
+
+Returns `.Some(len)` when a datagram was popped, or `.None` when the queue is empty.
+
+<div class="ref-item" id="quic-Connection-remote_params"><a class="ref-name" href="#quic-Connection-remote_params">quic.Connection.remote_params</a></div>
+
+```blood sig
+pub fn Connection.remote_params(c: Connection) -> Option<RemoteParams> needs { Native }
+```
+
+Returns the peer's advertised QUIC transport parameters once received during the handshake.
+
+<div class="ref-item" id="quic-Connection-role"><a class="ref-name" href="#quic-Connection-role">quic.Connection.role</a></div>
+
+```blood sig
+pub fn Connection.role(c: Connection) -> Role
+```
+
+Returns whether this connection is a `Role.Client` or `Role.Server`.
+
+<div class="ref-item" id="quic-Connection-send_datagram"><a class="ref-name" href="#quic-Connection-send_datagram">quic.Connection.send_datagram</a></div>
+
+```blood sig
+pub fn Connection.send_datagram(mut c: Connection, data: [u8]) needs { Native } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram for transmission once the handshake completes.
+
+<div class="ref-item" id="quic-Connection-server_with_tls"><a class="ref-name" href="#quic-Connection-server_with_tls">quic.Connection.server_with_tls</a></div>
+
+```blood sig
+pub fn Connection.server_with_tls(tls: ServerTlsCtx, initial_pkt: [u8], transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
+```
+
+Opens a sans-I/O QUIC v1 server connection from the client's first Initial packet (`>= 1200B`).
+
+<div class="ref-item" id="quic-Connection-stats"><a class="ref-name" href="#quic-Connection-stats">quic.Connection.stats</a></div>
+
+```blood sig
+pub fn Connection.stats(c: Connection) -> ConnStats needs { Native }
+```
+
+Returns a snapshot of RFC 9002 RTT, congestion window, and packet/byte counters.
+
+<div class="ref-item" id="quic-Connection-stream_finish"><a class="ref-name" href="#quic-Connection-stream_finish">quic.Connection.stream_finish</a></div>
+
+```blood sig
+pub fn Connection.stream_finish(mut c: Connection, id: StreamId) needs { Native } fails { Error }
+```
+
+Half-closes the send side of `id` with FIN and zero additional payload bytes.
+
+<div class="ref-item" id="quic-Connection-stream_read"><a class="ref-name" href="#quic-Connection-stream_read">quic.Connection.stream_read</a></div>
+
+```blood sig
+pub fn Connection.stream_read(mut c: Connection, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads up to `max_bytes` from stream `id`, appending to `out` and advancing flow-control windows.
+
+<div class="ref-item" id="quic-Connection-stream_reset"><a class="ref-name" href="#quic-Connection-stream_reset">quic.Connection.stream_reset</a></div>
+
+```blood sig
+pub fn Connection.stream_reset(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Abruptly terminates sending on `id` by transmitting `RESET_STREAM(app_error_code)` (RFC 9000 §19.4).
+
+<div class="ref-item" id="quic-Connection-stream_state"><a class="ref-name" href="#quic-Connection-stream_state">quic.Connection.stream_state</a></div>
+
+```blood sig
+pub fn Connection.stream_state(c: Connection, id: StreamId) -> StreamState needs { Native } fails { Error }
+```
+
+Returns the current buffered state and peer reset/stop-sending signals for stream `id`.
+
+<div class="ref-item" id="quic-Connection-stream_stop_sending"><a class="ref-name" href="#quic-Connection-stream_stop_sending">quic.Connection.stream_stop_sending</a></div>
+
+```blood sig
+pub fn Connection.stream_stop_sending(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Requests the peer stop transmitting on `id` via `STOP_SENDING(app_error_code)` (RFC 9000 §19.5).
+
+<div class="ref-item" id="quic-Connection-stream_write"><a class="ref-name" href="#quic-Connection-stream_write">quic.Connection.stream_write</a></div>
+
+```blood sig
+pub fn Connection.stream_write(mut c: Connection, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` onto `id`, optionally marking the stream FIN once all bytes of `data` are queued.
+
+Returns the number of bytes accepted (`<= data.len()`). If the per-stream send buffer is
+full, returns fewer than `data.len()` (or `0`) without setting FIN; pump packets and wait
+for `Event.StreamWritable` before writing the remainder.
+
+<div class="ref-item" id="quic-Connection-streams_bidi_left"><a class="ref-name" href="#quic-Connection-streams_bidi_left">quic.Connection.streams_bidi_left</a></div>
+
+```blood sig
+pub fn Connection.streams_bidi_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the number of additional bidirectional streams this endpoint may open right now.
+
+<div class="ref-item" id="quic-Connection-streams_uni_left"><a class="ref-name" href="#quic-Connection-streams_uni_left">quic.Connection.streams_uni_left</a></div>
+
+```blood sig
+pub fn Connection.streams_uni_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the number of additional unidirectional streams this endpoint may open right now.
+
+<div class="ref-item" id="quic-Connection-write_packet"><a class="ref-name" href="#quic-Connection-write_packet">quic.Connection.write_packet</a></div>
+
+```blood sig
+pub fn Connection.write_packet(mut c: Connection, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
+```
+
+Emits up to one outgoing QUIC packet into `out` (appended after existing bytes).
+
+Returns the number of bytes written, or `0` when no packet is ready to transmit right now.
+
+<div class="ref-item" id="quic-Connection-write_packets_batch"><a class="ref-name" href="#quic-Connection-write_packets_batch">quic.Connection.write_packets_batch</a></div>
+
+```blood sig
+pub fn Connection.write_packets_batch(mut c: Connection, mut out: std.bytes.Bytes, mut lens: Vec<u32>, max_packets: u64, now_ns: u64) -> PacketBatch needs { Native } fails { Error }
+```
+
+Emits up to `max_packets` outgoing QUIC packets in a single native call into `out`,
+recording each packet's byte length into `lens` (cleared first).
+
+Callers can reuse `out` (cleared before calling) and `lens` across loop iterations for
+zero-allocation packet batching.
+
+<div class="ref-item" id="quic-ServerTlsCtx-close"><a class="ref-name" href="#quic-ServerTlsCtx-close">quic.ServerTlsCtx.close</a></div>
+
+```blood sig
+pub fn ServerTlsCtx.close(move ctx: ServerTlsCtx) needs { Native }
+```
+
+Releases the native server TLS 1.3 context.
+
+<div class="ref-item" id="quic-ServerTlsCtx-new"><a class="ref-name" href="#quic-ServerTlsCtx-new">quic.ServerTlsCtx.new</a></div>
+
+```blood sig
+pub fn ServerTlsCtx.new(config: ServerConfig) -> ServerTlsCtx needs { Native } fails { Error }
+```
+
+Builds a reusable server TLS 1.3 context from PEM certificate chain, private key, and ALPNs.
+
+<div class="ref-item" id="quic-write_version_negotiation"><a class="ref-name" href="#quic-write_version_negotiation">quic.write_version_negotiation</a></div>
+
+```blood sig
+pub fn write_version_negotiation(client_scid: [u8], client_dcid: [u8], mut out: std.bytes.Bytes) -> u64 needs { Native } fails { Error }
+```
+
+Generates an RFC 9000 §17.2.1 Version Negotiation packet advertising QUIC v1 (`0x00000001`).
+
+Pass the client's `scid` as `client_scid` (becomes VN DCID) and the client's `dcid` as
+`client_dcid` (becomes VN SCID).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="quic-Eq_for_PacketBatch">Eq for quic.PacketBatch</code> <code id="quic-Show_for_PacketBatch">Show for quic.PacketBatch</code></p>
+
+
+## pkg/quic/endpoint.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="quic-Client"><a class="ref-name" href="#quic-Client">quic.Client</a></div>
+
+```blood sig
+pub linear struct Client
+```
+
+Live UDP QUIC v1 client connection.
+
+Linear resource: consume once with `Client.close` (sends RFC 9000 `CONNECTION_CLOSE`) or
+`Client.destroy` (drops without sending a close packet).
+
+<div class="ref-item" id="quic-Server"><a class="ref-name" href="#quic-Server">quic.Server</a></div>
+
+```blood sig
+pub linear struct Server
+```
+
+Multi-connection live UDP QUIC v1 server.
+
+Demultiplexes concurrent client connections on a single UDP socket via RFC 9000 connection IDs,
+caps concurrent peers at `ServerConfig.max_connections` (and queued events at `65_536`),
+ignores Initial packets `< 1200B` (anti-amplification), responds with RFC 9000 Version
+Negotiation packets to unsupported QUIC versions, and sends outgoing packets only to the peer
+address selected by `ngtcp2`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="quic-ServerEvent"><a class="ref-name" href="#quic-ServerEvent">quic.ServerEvent</a></div>
+
+```blood sig
+pub enum ServerEvent { PeerConnected { conn_id: u64, peer_addr: std.sys.SocketAddr }, StreamOpened { conn_id: u64, stream_id: StreamId }, StreamReadable { conn_id: u64, stream_id: StreamId, fin: bool }, StreamWritable { conn_id: u64, stream_id: StreamId }, StreamReset { conn_id: u64, stream_id: StreamId, error_code: u64 }, StreamStopSending { conn_id: u64, stream_id: StreamId, error_code: u64 }, StreamClosed { conn_id: u64, stream_id: StreamId, error_code: u64 }, DatagramReceived { conn_id: u64 }, PeerClosed { conn_id: u64, is_application: bool, code: u64 } }
+```
+
+Events emitted by `Server.next_event`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="quic-Client-close"><a class="ref-name" href="#quic-Client-close">quic.Client.close</a></div>
+
+```blood sig
+pub fn Client.close(move c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
+```
+
+Sends a graceful RFC 9000 application `CONNECTION_CLOSE` packet and releases all resources.
+
+<div class="ref-item" id="quic-Client-close_info"><a class="ref-name" href="#quic-Client-close_info">quic.Client.close_info</a></div>
+
+```blood sig
+pub fn Client.close_info(c: Client) -> Option<CloseInfo> needs { Native }
+```
+
+Returns details of the connection close frame if closed.
+
+<div class="ref-item" id="quic-Client-connect"><a class="ref-name" href="#quic-Client-connect">quic.Client.connect</a></div>
+
+```blood sig
+pub fn Client.connect(remote: std.sys.SocketAddr, config: ClientConfig) -> Client needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+<div class="ref-item" id="quic-Client-destroy"><a class="ref-name" href="#quic-Client-destroy">quic.Client.destroy</a></div>
+
+```blood sig
+pub fn Client.destroy(move c: Client) needs { Native, std.sys.Net, std.sys.Poll }
+```
+
+Releases all native QUIC, TLS, poller, and UDP socket resources without sending a close packet.
+
+<div class="ref-item" id="quic-Client-drive_once"><a class="ref-name" href="#quic-Client-drive_once">quic.Client.drive_once</a></div>
+
+```blood sig
+pub fn Client.drive_once(mut c: Client, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+<div class="ref-item" id="quic-Client-flush"><a class="ref-name" href="#quic-Client-flush">quic.Client.flush</a></div>
+
+```blood sig
+pub fn Client.flush(mut c: Client) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Flushes all ready outgoing QUIC packets onto the UDP socket in batches.
+
+<div class="ref-item" id="quic-Client-initiate_key_update"><a class="ref-name" href="#quic-Client-initiate_key_update">quic.Client.initiate_key_update</a></div>
+
+```blood sig
+pub fn Client.initiate_key_update(mut c: Client) needs { Native, std.sys.Clock } fails { Error }
+```
+
+Initiates an RFC 9001 §6 1-RTT key update.
+
+<div class="ref-item" id="quic-Client-is_closed"><a class="ref-name" href="#quic-Client-is_closed">quic.Client.is_closed</a></div>
+
+```blood sig
+pub fn Client.is_closed(c: Client) -> bool needs { Native }
+```
+
+Returns `true` if the connection is closing, draining, or closed.
+
+<div class="ref-item" id="quic-Client-local_addr"><a class="ref-name" href="#quic-Client-local_addr">quic.Client.local_addr</a></div>
+
+```blood sig
+pub fn Client.local_addr(c: Client) -> std.sys.SocketAddr
+```
+
+Returns the local bound UDP socket address.
+
+<div class="ref-item" id="quic-Client-max_datagram_size"><a class="ref-name" href="#quic-Client-max_datagram_size">quic.Client.max_datagram_size</a></div>
+
+```blood sig
+pub fn Client.max_datagram_size(c: Client) -> u64 needs { Native }
+```
+
+Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the server.
+
+<div class="ref-item" id="quic-Client-negotiated_alpn"><a class="ref-name" href="#quic-Client-negotiated_alpn">quic.Client.negotiated_alpn</a></div>
+
+```blood sig
+pub fn Client.negotiated_alpn(c: Client) -> Option<str> needs { Native }
+```
+
+Returns the ALPN protocol negotiated during the TLS 1.3 handshake.
+
+<div class="ref-item" id="quic-Client-next_event"><a class="ref-name" href="#quic-Client-next_event">quic.Client.next_event</a></div>
+
+```blood sig
+pub fn Client.next_event(mut c: Client) -> Option<Event> needs { Native }
+```
+
+Pops the next coalesced event from the underlying QUIC connection.
+
+<div class="ref-item" id="quic-Client-open_bidi_stream"><a class="ref-name" href="#quic-Client-open_bidi_stream">quic.Client.open_bidi_stream</a></div>
+
+```blood sig
+pub fn Client.open_bidi_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new client-initiated bidirectional stream (`0, 4, 8, ...`).
+
+<div class="ref-item" id="quic-Client-open_uni_stream"><a class="ref-name" href="#quic-Client-open_uni_stream">quic.Client.open_uni_stream</a></div>
+
+```blood sig
+pub fn Client.open_uni_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new client-initiated unidirectional stream (`2, 6, 10, ...`).
+
+<div class="ref-item" id="quic-Client-recv_datagram"><a class="ref-name" href="#quic-Client-recv_datagram">quic.Client.recv_datagram</a></div>
+
+```blood sig
+pub fn Client.recv_datagram(mut c: Client, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram into `out`.
+
+<div class="ref-item" id="quic-Client-remote_addr"><a class="ref-name" href="#quic-Client-remote_addr">quic.Client.remote_addr</a></div>
+
+```blood sig
+pub fn Client.remote_addr(c: Client) -> std.sys.SocketAddr
+```
+
+Returns the remote server UDP socket address.
+
+<div class="ref-item" id="quic-Client-remote_params"><a class="ref-name" href="#quic-Client-remote_params">quic.Client.remote_params</a></div>
+
+```blood sig
+pub fn Client.remote_params(c: Client) -> Option<RemoteParams> needs { Native }
+```
+
+Returns the server's advertised QUIC transport parameters.
+
+<div class="ref-item" id="quic-Client-send_close"><a class="ref-name" href="#quic-Client-send_close">quic.Client.send_close</a></div>
+
+```blood sig
+pub fn Client.send_close(mut c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock }
+```
+
+Sends an RFC 9000 application `CONNECTION_CLOSE` packet without releasing `c`
+(the caller must still consume `c` via `Client.close` or `Client.destroy`).
+No-op if the underlying QUIC connection is already closed.
+
+<div class="ref-item" id="quic-Client-send_datagram"><a class="ref-name" href="#quic-Client-send_datagram">quic.Client.send_datagram</a></div>
+
+```blood sig
+pub fn Client.send_datagram(mut c: Client, data: [u8]) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram and flushes it onto the UDP socket.
+
+<div class="ref-item" id="quic-Client-stats"><a class="ref-name" href="#quic-Client-stats">quic.Client.stats</a></div>
+
+```blood sig
+pub fn Client.stats(c: Client) -> ConnStats needs { Native }
+```
+
+Returns a snapshot of RFC 9002 transport statistics.
+
+<div class="ref-item" id="quic-Client-stream_finish"><a class="ref-name" href="#quic-Client-stream_finish">quic.Client.stream_finish</a></div>
+
+```blood sig
+pub fn Client.stream_finish(mut c: Client, id: StreamId) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Half-closes the send side of `id` and flushes the FIN packet.
+
+<div class="ref-item" id="quic-Client-stream_read"><a class="ref-name" href="#quic-Client-stream_read">quic.Client.stream_read</a></div>
+
+```blood sig
+pub fn Client.stream_read(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads currently buffered bytes from `id` without waiting for network I/O.
+
+<div class="ref-item" id="quic-Client-stream_read_to_end"><a class="ref-name" href="#quic-Client-stream_read_to_end">quic.Client.stream_read_to_end</a></div>
+
+```blood sig
+pub fn Client.stream_read_to_end(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64, timeout_ms: u64) -> u64 needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Drives the connection until stream `id` reaches FIN (or `max_bytes` are read), appending to `out`.
+
+<div class="ref-item" id="quic-Client-stream_reset"><a class="ref-name" href="#quic-Client-stream_reset">quic.Client.stream_reset</a></div>
+
+```blood sig
+pub fn Client.stream_reset(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends `RESET_STREAM(app_error_code)` on `id` and flushes.
+
+<div class="ref-item" id="quic-Client-stream_state"><a class="ref-name" href="#quic-Client-stream_state">quic.Client.stream_state</a></div>
+
+```blood sig
+pub fn Client.stream_state(c: Client, id: StreamId) -> StreamState needs { Native } fails { Error }
+```
+
+Returns buffered state for stream `id`.
+
+<div class="ref-item" id="quic-Client-stream_stop_sending"><a class="ref-name" href="#quic-Client-stream_stop_sending">quic.Client.stream_stop_sending</a></div>
+
+```blood sig
+pub fn Client.stream_stop_sending(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends `STOP_SENDING(app_error_code)` on `id` and flushes.
+
+<div class="ref-item" id="quic-Client-stream_write"><a class="ref-name" href="#quic-Client-stream_write">quic.Client.stream_write</a></div>
+
+```blood sig
+pub fn Client.stream_write(mut c: Client, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` on `id` without blocking; call `flush()` or `drive_once()` to transmit.
+
+<div class="ref-item" id="quic-Client-stream_write_all"><a class="ref-name" href="#quic-Client-stream_write_all">quic.Client.stream_write_all</a></div>
+
+```blood sig
+pub fn Client.stream_write_all(mut c: Client, id: StreamId, data: [u8], fin: bool) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Writes all of `data` (and optional `fin`) onto `id`, pumping UDP packets until fully queued and flushed.
+
+<div class="ref-item" id="quic-Server-bind"><a class="ref-name" href="#quic-Server-bind">quic.Server.bind</a></div>
+
+```blood sig
+pub fn Server.bind(local: std.sys.SocketAddr, config: ServerConfig) -> Server needs { Native, std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Binds a QUIC v1 server on `local` (pass port `0` for an ephemeral port).
+
+<div class="ref-item" id="quic-Server-close"><a class="ref-name" href="#quic-Server-close">quic.Server.close</a></div>
+
+```blood sig
+pub fn Server.close(move s: Server) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
+```
+
+Gracefully closes all active connections and releases the server UDP socket, poller, and TLS context.
+
+<div class="ref-item" id="quic-Server-close_conn"><a class="ref-name" href="#quic-Server-close_conn">quic.Server.close_conn</a></div>
+
+```blood sig
+pub fn Server.close_conn(mut s: Server, conn_id: u64, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends a graceful `CONNECTION_CLOSE` to `conn_id` and removes the peer from the server.
+
+<div class="ref-item" id="quic-Server-conn_stats"><a class="ref-name" href="#quic-Server-conn_stats">quic.Server.conn_stats</a></div>
+
+```blood sig
+pub fn Server.conn_stats(s: Server, conn_id: u64) -> ConnStats needs { Native } fails { Error }
+```
+
+Returns RFC 9002 transport statistics for `conn_id`.
+
+<div class="ref-item" id="quic-Server-drive_once"><a class="ref-name" href="#quic-Server-drive_once">quic.Server.drive_once</a></div>
+
+```blood sig
+pub fn Server.drive_once(mut s: Server, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Drives one poll/recv/timer/flush cycle on the server UDP socket, waiting at most `timeout_ms`.
+
+<div class="ref-item" id="quic-Server-flush_all"><a class="ref-name" href="#quic-Server-flush_all">quic.Server.flush_all</a></div>
+
+```blood sig
+pub fn Server.flush_all(mut s: Server) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Flushes pending outgoing packets across all active server connections.
+
+<div class="ref-item" id="quic-Server-local_addr"><a class="ref-name" href="#quic-Server-local_addr">quic.Server.local_addr</a></div>
+
+```blood sig
+pub fn Server.local_addr(s: Server) -> std.sys.SocketAddr
+```
+
+Returns the bound local UDP address (with assigned ephemeral port when bound to port `0`).
+
+<div class="ref-item" id="quic-Server-negotiated_alpn"><a class="ref-name" href="#quic-Server-negotiated_alpn">quic.Server.negotiated_alpn</a></div>
+
+```blood sig
+pub fn Server.negotiated_alpn(s: Server, conn_id: u64) -> Option<str> needs { Native } fails { Error }
+```
+
+Returns the negotiated ALPN protocol on `conn_id`.
+
+<div class="ref-item" id="quic-Server-next_event"><a class="ref-name" href="#quic-Server-next_event">quic.Server.next_event</a></div>
+
+```blood sig
+pub fn Server.next_event(mut s: Server) -> Option<ServerEvent>
+```
+
+Pops the next queued `ServerEvent` in FIFO order.
+
+<div class="ref-item" id="quic-Server-open_bidi_stream"><a class="ref-name" href="#quic-Server-open_bidi_stream">quic.Server.open_bidi_stream</a></div>
+
+```blood sig
+pub fn Server.open_bidi_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a server-initiated bidirectional stream (`1, 5, 9, ...`) on `conn_id`.
+
+<div class="ref-item" id="quic-Server-open_uni_stream"><a class="ref-name" href="#quic-Server-open_uni_stream">quic.Server.open_uni_stream</a></div>
+
+```blood sig
+pub fn Server.open_uni_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a server-initiated unidirectional stream (`3, 7, 11, ...`) on `conn_id`.
+
+<div class="ref-item" id="quic-Server-recv_datagram"><a class="ref-name" href="#quic-Server-recv_datagram">quic.Server.recv_datagram</a></div>
+
+```blood sig
+pub fn Server.recv_datagram(mut s: Server, conn_id: u64, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram from `conn_id` into `out`.
+
+<div class="ref-item" id="quic-Server-send_datagram"><a class="ref-name" href="#quic-Server-send_datagram">quic.Server.send_datagram</a></div>
+
+```blood sig
+pub fn Server.send_datagram(mut s: Server, conn_id: u64, data: [u8]) needs { Native } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram on `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_finish"><a class="ref-name" href="#quic-Server-stream_finish">quic.Server.stream_finish</a></div>
+
+```blood sig
+pub fn Server.stream_finish(mut s: Server, conn_id: u64, stream_id: StreamId) needs { Native } fails { Error }
+```
+
+Half-closes the send side of `stream_id` on `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_read"><a class="ref-name" href="#quic-Server-stream_read">quic.Server.stream_read</a></div>
+
+```blood sig
+pub fn Server.stream_read(mut s: Server, conn_id: u64, stream_id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads up to `max_bytes` from `stream_id` on `conn_id`, appending to `out`.
+
+<div class="ref-item" id="quic-Server-stream_reset"><a class="ref-name" href="#quic-Server-stream_reset">quic.Server.stream_reset</a></div>
+
+```blood sig
+pub fn Server.stream_reset(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Sends `RESET_STREAM(app_error_code)` on `stream_id` of `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_stop_sending"><a class="ref-name" href="#quic-Server-stream_stop_sending">quic.Server.stream_stop_sending</a></div>
+
+```blood sig
+pub fn Server.stream_stop_sending(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Sends `STOP_SENDING(app_error_code)` on `stream_id` of `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_write"><a class="ref-name" href="#quic-Server-stream_write">quic.Server.stream_write</a></div>
+
+```blood sig
+pub fn Server.stream_write(mut s: Server, conn_id: u64, stream_id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` (and optional `fin`) on `stream_id` of `conn_id`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="quic-Eq_for_ServerEvent">Eq for quic.ServerEvent</code> <code id="quic-Show_for_ServerEvent">Show for quic.ServerEvent</code></p>
+
+
+## pkg/quic/ffi.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="quic-Native"><a class="ref-name" href="#quic-Native">quic.Native</a></div>
+
+```blood sig
+pub shareable extern service Native
+```
+
+Narrow `extern service` binding the exact 36 `blood_quic_*` C symbols exported by `quic_shim.c`.
+
+Wire `provide { quic.Native }` at a program root or test. Marked `shareable` because each
+connection handle is owned exclusively (`linear`) and TLS contexts are immutable once built.
+
+
+## pkg/quic/packet.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="quic-PacketHeader"><a class="ref-name" href="#quic-PacketHeader">quic.PacketHeader</a></div>
+
+```blood sig
+pub struct PacketHeader { kind: PacketKind, version: u32, fixed_bit: bool, dcid: ConnectionId, scid: ConnectionId, token_offset: u64, token_len: u64 }
+```
+
+Parsed unencrypted QUIC packet header metadata.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="quic-PacketKind"><a class="ref-name" href="#quic-PacketKind">quic.PacketKind</a></div>
+
+```blood sig
+pub enum PacketKind { VersionNegotiation, Initial, ZeroRtt, Handshake, Retry, Short }
+```
+
+QUIC packet header form / type (RFC 9000 §17).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="quic-parse_packet_header"><a class="ref-name" href="#quic-parse_packet_header">quic.parse_packet_header</a></div>
+
+```blood sig
+pub fn parse_packet_header(pkt: [u8], local_dcid_len: u64) -> PacketHeader fails { Error }
+```
+
+Inspects the unencrypted header of a QUIC datagram `pkt`.
+
+For short-header (1-RTT) packets, `local_dcid_len` specifies the server/local connection ID
+length (`0..=20`) used to slice the destination connection ID. Fails `Error.ProtocolError`
+or `Error.BufferTooSmall` on malformed or truncated headers.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="quic-Eq_for_PacketHeader">Eq for quic.PacketHeader</code> <code id="quic-Eq_for_PacketKind">Eq for quic.PacketKind</code> <code id="quic-Hash_for_PacketKind">Hash for quic.PacketKind</code> <code id="quic-Show_for_PacketKind">Show for quic.PacketKind</code></p>
+
+
+## pkg/quic/types.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="quic-ClientConfig"><a class="ref-name" href="#quic-ClientConfig">quic.ClientConfig</a></div>
+
+```blood sig
+pub struct ClientConfig { server_name: str, alpn: std.Vec<str>, ca_pem: std.Option<std.bytes.Bytes>, ca_file: std.Option<str>, verify: VerifyMode, transport: TransportConfig }
+```
+
+Client TLS + QUIC configuration.
+
+Safe by default: `verify` defaults to `VerifyMode.VerifyPeer`, which requires a non-empty
+`server_name` and validates the server certificate chain and hostname against `ca_pem`,
+`ca_file`, or the host's default OpenSSL trust store.
+
+<div class="ref-item" id="quic-CloseInfo"><a class="ref-name" href="#quic-CloseInfo">quic.CloseInfo</a></div>
+
+```blood sig
+pub struct CloseInfo { is_application: bool, code: u64, frame_type: u64, reason: str }
+```
+
+Details of a QUIC `CONNECTION_CLOSE` (transport or application layer).
+
+<div class="ref-item" id="quic-ConnectionId"><a class="ref-name" href="#quic-ConnectionId">quic.ConnectionId</a></div>
+
+```blood sig
+pub struct ConnectionId
+```
+
+Fixed-capacity QUIC v1 connection identifier (0..=20 bytes, RFC 9000 §17.2).
+
+<div class="ref-item" id="quic-ConnStats"><a class="ref-name" href="#quic-ConnStats">quic.ConnStats</a></div>
+
+```blood sig
+pub struct ConnStats { latest_rtt_ns: u64, min_rtt_ns: u64, smoothed_rtt_ns: u64, rttvar_ns: u64, cwnd: u64, bytes_in_flight: u64, pkt_sent: u64, bytes_sent: u64, pkt_recv: u64, bytes_recv: u64, pkt_lost: u64, bytes_lost: u64 }
+```
+
+Connection-level QUIC transport statistics (RFC 9002).
+
+<div class="ref-item" id="quic-RemoteParams"><a class="ref-name" href="#quic-RemoteParams">quic.RemoteParams</a></div>
+
+```blood sig
+pub struct RemoteParams { max_idle_timeout_ns: u64, initial_max_data: u64, initial_max_stream_data_bidi_local: u64, initial_max_stream_data_bidi_remote: u64, initial_max_stream_data_uni: u64, initial_max_streams_bidi: u64, initial_max_streams_uni: u64, max_udp_payload_size: u64, max_datagram_frame_size: u64, active_connection_id_limit: u64 }
+```
+
+Peer-advertised QUIC transport parameters.
+
+<div class="ref-item" id="quic-ServerConfig"><a class="ref-name" href="#quic-ServerConfig">quic.ServerConfig</a></div>
+
+```blood sig
+pub struct ServerConfig { cert_pem: std.bytes.Bytes, key_pem: std.bytes.Bytes, alpn: std.Vec<str>, transport: TransportConfig, max_connections: u64 }
+```
+
+Server TLS + QUIC configuration.
+
+- `max_connections: u64`: Maximum number of concurrent handshaking and established peers accepted by `Server`.  Defaults to `DEFAULT_MAX_CONNECTIONS` (`1024`). Must be at least `1` when passed to `Server.bind`.
+
+<div class="ref-item" id="quic-StreamId"><a class="ref-name" href="#quic-StreamId">quic.StreamId</a></div>
+
+```blood sig
+pub struct StreamId
+```
+
+Typed QUIC stream identifier (62-bit unsigned integer, RFC 9000 §2.1).
+
+Bit 0 distinguishes client-initiated (`0`) vs. server-initiated (`1`); bit 1 distinguishes
+bidirectional (`0`) vs. unidirectional (`2`). HTTP/3 (RFC 9114) uses client bidi streams
+(`0, 4, 8, ...`) for requests and uni streams (`2, 6, 10, ...` / `3, 7, 11, ...`) for
+control and QPACK encoder/decoder streams.
+
+<div class="ref-item" id="quic-StreamRead"><a class="ref-name" href="#quic-StreamRead">quic.StreamRead</a></div>
+
+```blood sig
+pub struct StreamRead { bytes_read: u64, fin: bool }
+```
+
+Result of reading from a QUIC stream.
+
+<div class="ref-item" id="quic-StreamState"><a class="ref-name" href="#quic-StreamState">quic.StreamState</a></div>
+
+```blood sig
+pub struct StreamState { readable_bytes: u64, tx_queued_bytes: u64, tx_writable_bytes: u64, rx_fin: bool, tx_fin_queued: bool, tx_fin_sent: bool, peer_reset: std.Option<u64>, peer_stop_sending: std.Option<u64>, closed: bool }
+```
+
+Snapshot of a single stream's buffered state and peer signals.
+
+<div class="ref-item" id="quic-TransportConfig"><a class="ref-name" href="#quic-TransportConfig">quic.TransportConfig</a></div>
+
+```blood sig
+pub struct TransportConfig { max_idle_timeout_ms: u64, initial_max_data: u64, initial_max_stream_data_bidi_local: u64, initial_max_stream_data_bidi_remote: u64, initial_max_stream_data_uni: u64, initial_max_streams_bidi: u64, initial_max_streams_uni: u64, max_udp_payload_size: u64, enable_datagrams: bool, max_datagram_frame_size: u64, keep_alive_ms: u64, handshake_timeout_ms: u64, congestion_control: CongestionControl, grease_quic_bit: bool }
+```
+
+QUIC transport parameters and congestion-control tuning.
+
+Defaults are sized for high-throughput HTTP/3 and RPC workloads while keeping per-connection
+memory bounded (`16 MiB` connection window, `4 MiB` per bidi stream, `128` concurrent bidi/uni
+streams, `30 s` idle timeout, Cubic congestion control).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="quic-CongestionControl"><a class="ref-name" href="#quic-CongestionControl">quic.CongestionControl</a></div>
+
+```blood sig
+pub enum CongestionControl { Reno, Cubic, Bbr }
+```
+
+Congestion control algorithm (RFC 9002 / BBRv2).
+
+<div class="ref-item" id="quic-Error"><a class="ref-name" href="#quic-Error">quic.Error</a></div>
+
+```blood sig
+pub enum Error { InvalidConfig { detail: str }, InvalidArgument { detail: str }, TlsError { detail: str }, ProtocolError { detail: str }, InvalidState { detail: str }, StreamNotFound { id: u64 }, StreamLimit, StreamState { detail: str }, FlowControl, WouldBlock, Closed { is_application: bool, code: u64, reason: str }, Draining, Timeout, BufferTooSmall { needed: u64 }, VersionNegotiation, IoError { detail: str }, OutOfMemory, InternalError { detail: str } }
+```
+
+Typed error set for `pkg/quic`.
+
+<div class="ref-item" id="quic-Event"><a class="ref-name" href="#quic-Event">quic.Event</a></div>
+
+```blood sig
+pub enum Event { HandshakeCompleted, StreamOpened { id: StreamId }, StreamReadable { id: StreamId, fin: bool }, StreamWritable { id: StreamId }, StreamReset { id: StreamId, error_code: u64 }, StreamStopSending { id: StreamId, error_code: u64 }, StreamClosed { id: StreamId, error_code: u64 }, DatagramReceived, ConnectionClosed { is_application: bool, code: u64 }, ScidsChanged }
+```
+
+Connection lifecycle and stream events emitted by `Connection.next_event`.
+
+<div class="ref-item" id="quic-Role"><a class="ref-name" href="#quic-Role">quic.Role</a></div>
+
+```blood sig
+pub enum Role { Client, Server }
+```
+
+Local endpoint role in a QUIC connection.
+
+<div class="ref-item" id="quic-StreamDir"><a class="ref-name" href="#quic-StreamDir">quic.StreamDir</a></div>
+
+```blood sig
+pub enum StreamDir { Bidi, Uni }
+```
+
+Directionality of a QUIC stream (RFC 9000 §2.1).
+
+<div class="ref-item" id="quic-VerifyMode"><a class="ref-name" href="#quic-VerifyMode">quic.VerifyMode</a></div>
+
+```blood sig
+pub enum VerifyMode { VerifyPeer, InsecureSkipVerify }
+```
+
+Server certificate verification policy for QUIC clients.
+
+Defaults to `VerifyPeer` (fail closed on untrusted or mismatched certificates).
+`InsecureSkipVerify` disables peer certificate verification and is intended strictly
+for local testing with self-signed certificates.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="quic-DEFAULT_MAX_CONNECTIONS"><a class="ref-name" href="#quic-DEFAULT_MAX_CONNECTIONS">quic.DEFAULT_MAX_CONNECTIONS</a></div>
+
+```blood sig
+pub const DEFAULT_MAX_CONNECTIONS: u64
+```
+
+Default maximum concurrent handshaking and established peers accepted by `Server`.
+
+<div class="ref-item" id="quic-ERR_AEAD_LIMIT_REACHED"><a class="ref-name" href="#quic-ERR_AEAD_LIMIT_REACHED">quic.ERR_AEAD_LIMIT_REACHED</a></div>
+
+```blood sig
+pub const ERR_AEAD_LIMIT_REACHED: u64
+```
+
+<div class="ref-item" id="quic-ERR_APPLICATION_ERROR"><a class="ref-name" href="#quic-ERR_APPLICATION_ERROR">quic.ERR_APPLICATION_ERROR</a></div>
+
+```blood sig
+pub const ERR_APPLICATION_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_CONNECTION_ID_LIMIT_ERROR"><a class="ref-name" href="#quic-ERR_CONNECTION_ID_LIMIT_ERROR">quic.ERR_CONNECTION_ID_LIMIT_ERROR</a></div>
+
+```blood sig
+pub const ERR_CONNECTION_ID_LIMIT_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_CONNECTION_REFUSED"><a class="ref-name" href="#quic-ERR_CONNECTION_REFUSED">quic.ERR_CONNECTION_REFUSED</a></div>
+
+```blood sig
+pub const ERR_CONNECTION_REFUSED: u64
+```
+
+<div class="ref-item" id="quic-ERR_CRYPTO_BUFFER_EXCEEDED"><a class="ref-name" href="#quic-ERR_CRYPTO_BUFFER_EXCEEDED">quic.ERR_CRYPTO_BUFFER_EXCEEDED</a></div>
+
+```blood sig
+pub const ERR_CRYPTO_BUFFER_EXCEEDED: u64
+```
+
+<div class="ref-item" id="quic-ERR_CRYPTO_ERROR_BASE"><a class="ref-name" href="#quic-ERR_CRYPTO_ERROR_BASE">quic.ERR_CRYPTO_ERROR_BASE</a></div>
+
+```blood sig
+pub const ERR_CRYPTO_ERROR_BASE: u64
+```
+
+<div class="ref-item" id="quic-ERR_FINAL_SIZE_ERROR"><a class="ref-name" href="#quic-ERR_FINAL_SIZE_ERROR">quic.ERR_FINAL_SIZE_ERROR</a></div>
+
+```blood sig
+pub const ERR_FINAL_SIZE_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_FLOW_CONTROL_ERROR"><a class="ref-name" href="#quic-ERR_FLOW_CONTROL_ERROR">quic.ERR_FLOW_CONTROL_ERROR</a></div>
+
+```blood sig
+pub const ERR_FLOW_CONTROL_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_FRAME_ENCODING_ERROR"><a class="ref-name" href="#quic-ERR_FRAME_ENCODING_ERROR">quic.ERR_FRAME_ENCODING_ERROR</a></div>
+
+```blood sig
+pub const ERR_FRAME_ENCODING_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_INTERNAL_ERROR"><a class="ref-name" href="#quic-ERR_INTERNAL_ERROR">quic.ERR_INTERNAL_ERROR</a></div>
+
+```blood sig
+pub const ERR_INTERNAL_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_INVALID_TOKEN"><a class="ref-name" href="#quic-ERR_INVALID_TOKEN">quic.ERR_INVALID_TOKEN</a></div>
+
+```blood sig
+pub const ERR_INVALID_TOKEN: u64
+```
+
+<div class="ref-item" id="quic-ERR_KEY_UPDATE_ERROR"><a class="ref-name" href="#quic-ERR_KEY_UPDATE_ERROR">quic.ERR_KEY_UPDATE_ERROR</a></div>
+
+```blood sig
+pub const ERR_KEY_UPDATE_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_NO_ERROR"><a class="ref-name" href="#quic-ERR_NO_ERROR">quic.ERR_NO_ERROR</a></div>
+
+```blood sig
+pub const ERR_NO_ERROR: u64
+```
+
+Standard QUIC v1 transport error codes (RFC 9000 §20.1).
+
+<div class="ref-item" id="quic-ERR_NO_VIABLE_PATH"><a class="ref-name" href="#quic-ERR_NO_VIABLE_PATH">quic.ERR_NO_VIABLE_PATH</a></div>
+
+```blood sig
+pub const ERR_NO_VIABLE_PATH: u64
+```
+
+<div class="ref-item" id="quic-ERR_PROTOCOL_VIOLATION"><a class="ref-name" href="#quic-ERR_PROTOCOL_VIOLATION">quic.ERR_PROTOCOL_VIOLATION</a></div>
+
+```blood sig
+pub const ERR_PROTOCOL_VIOLATION: u64
+```
+
+<div class="ref-item" id="quic-ERR_STREAM_LIMIT_ERROR"><a class="ref-name" href="#quic-ERR_STREAM_LIMIT_ERROR">quic.ERR_STREAM_LIMIT_ERROR</a></div>
+
+```blood sig
+pub const ERR_STREAM_LIMIT_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_STREAM_STATE_ERROR"><a class="ref-name" href="#quic-ERR_STREAM_STATE_ERROR">quic.ERR_STREAM_STATE_ERROR</a></div>
+
+```blood sig
+pub const ERR_STREAM_STATE_ERROR: u64
+```
+
+<div class="ref-item" id="quic-ERR_TRANSPORT_PARAMETER_ERROR"><a class="ref-name" href="#quic-ERR_TRANSPORT_PARAMETER_ERROR">quic.ERR_TRANSPORT_PARAMETER_ERROR</a></div>
+
+```blood sig
+pub const ERR_TRANSPORT_PARAMETER_ERROR: u64
+```
+
+<div class="ref-item" id="quic-MAX_CID_LEN"><a class="ref-name" href="#quic-MAX_CID_LEN">quic.MAX_CID_LEN</a></div>
+
+```blood sig
+pub const MAX_CID_LEN: u64
+```
+
+Maximum connection ID length in QUIC v1 (RFC 9000 §17.2).
+
+<div class="ref-item" id="quic-MAX_VARINT"><a class="ref-name" href="#quic-MAX_VARINT">quic.MAX_VARINT</a></div>
+
+```blood sig
+pub const MAX_VARINT: u64
+```
+
+Maximum value representable in a QUIC variable-length integer (2^62 - 1, RFC 9000 §16).
+
+<div class="ref-item" id="quic-MIN_INITIAL_UDP_PAYLOAD"><a class="ref-name" href="#quic-MIN_INITIAL_UDP_PAYLOAD">quic.MIN_INITIAL_UDP_PAYLOAD</a></div>
+
+```blood sig
+pub const MIN_INITIAL_UDP_PAYLOAD: u64
+```
+
+Minimum UDP payload size required for QUIC v1 Initial packets (RFC 9000 §14.1).
+
+<div class="ref-item" id="quic-VERSION_1"><a class="ref-name" href="#quic-VERSION_1">quic.VERSION_1</a></div>
+
+```blood sig
+pub const VERSION_1: u32
+```
+
+QUIC version 1 wire identifier (RFC 9000 §15).
+
+<div class="ref-item" id="quic-VERSION_2"><a class="ref-name" href="#quic-VERSION_2">quic.VERSION_2</a></div>
+
+```blood sig
+pub const VERSION_2: u32
+```
+
+QUIC version 2 wire identifier (RFC 9369).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="quic-ConnectionId-byte"><a class="ref-name" href="#quic-ConnectionId-byte">quic.ConnectionId.byte</a></div>
+
+```blood sig
+pub fn ConnectionId.byte(cid: ConnectionId, i: u64) -> Option<u8>
+```
+
+Returns the `i`-th byte of this connection ID, or `.None` if out of range.
+
+<div class="ref-item" id="quic-ConnectionId-empty"><a class="ref-name" href="#quic-ConnectionId-empty">quic.ConnectionId.empty</a></div>
+
+```blood sig
+pub fn ConnectionId.empty() -> ConnectionId
+```
+
+Returns the empty (0-byte) connection ID.
+
+<div class="ref-item" id="quic-ConnectionId-from_bytes"><a class="ref-name" href="#quic-ConnectionId-from_bytes">quic.ConnectionId.from_bytes</a></div>
+
+```blood sig
+pub fn ConnectionId.from_bytes(src: [u8]) -> ConnectionId fails { Error }
+```
+
+Validates and copies `src` (`0..=20` bytes) into a `ConnectionId`.
+
+<div class="ref-item" id="quic-ConnectionId-is_empty"><a class="ref-name" href="#quic-ConnectionId-is_empty">quic.ConnectionId.is_empty</a></div>
+
+```blood sig
+pub fn ConnectionId.is_empty(cid: ConnectionId) -> bool
+```
+
+Returns `true` when this connection ID is zero bytes long.
+
+<div class="ref-item" id="quic-ConnectionId-len"><a class="ref-name" href="#quic-ConnectionId-len">quic.ConnectionId.len</a></div>
+
+```blood sig
+pub fn ConnectionId.len(cid: ConnectionId) -> u64
+```
+
+Number of active bytes in this connection ID (`0..=20`).
+
+<div class="ref-item" id="quic-ConnectionId-to_bytes"><a class="ref-name" href="#quic-ConnectionId-to_bytes">quic.ConnectionId.to_bytes</a></div>
+
+```blood sig
+pub fn ConnectionId.to_bytes(cid: ConnectionId) -> std.bytes.Bytes
+```
+
+Returns an owned copy of this connection ID's bytes.
+
+<div class="ref-item" id="quic-ConnectionId-write_to"><a class="ref-name" href="#quic-ConnectionId-write_to">quic.ConnectionId.write_to</a></div>
+
+```blood sig
+pub fn ConnectionId.write_to(cid: ConnectionId, mut out: std.bytes.Bytes)
+```
+
+Appends this connection ID's bytes to `out`.
+
+<div class="ref-item" id="quic-StreamId-direction"><a class="ref-name" href="#quic-StreamId-direction">quic.StreamId.direction</a></div>
+
+```blood sig
+pub fn StreamId.direction(id: StreamId) -> StreamDir
+```
+
+Returns the stream direction encoded in the stream ID.
+
+<div class="ref-item" id="quic-StreamId-from_raw"><a class="ref-name" href="#quic-StreamId-from_raw">quic.StreamId.from_raw</a></div>
+
+```blood sig
+pub fn StreamId.from_raw(raw: u64) -> StreamId fails { Error }
+```
+
+Validates and wraps a raw 62-bit QUIC stream identifier.
+
+<div class="ref-item" id="quic-StreamId-initiator"><a class="ref-name" href="#quic-StreamId-initiator">quic.StreamId.initiator</a></div>
+
+```blood sig
+pub fn StreamId.initiator(id: StreamId) -> Role
+```
+
+Returns the initiator role encoded in the stream ID.
+
+<div class="ref-item" id="quic-StreamId-is_bidirectional"><a class="ref-name" href="#quic-StreamId-is_bidirectional">quic.StreamId.is_bidirectional</a></div>
+
+```blood sig
+pub fn StreamId.is_bidirectional(id: StreamId) -> bool
+```
+
+Returns `true` for bidirectional streams (`(id & 2) == 0`).
+
+<div class="ref-item" id="quic-StreamId-is_client_initiated"><a class="ref-name" href="#quic-StreamId-is_client_initiated">quic.StreamId.is_client_initiated</a></div>
+
+```blood sig
+pub fn StreamId.is_client_initiated(id: StreamId) -> bool
+```
+
+Returns `true` for client-initiated streams (even IDs: `0, 2, 4, 6, ...`).
+
+<div class="ref-item" id="quic-StreamId-is_readable_by"><a class="ref-name" href="#quic-StreamId-is_readable_by">quic.StreamId.is_readable_by</a></div>
+
+```blood sig
+pub fn StreamId.is_readable_by(id: StreamId, role: Role) -> bool
+```
+
+Returns whether a local endpoint in `role` is permitted to read from this stream.
+
+<div class="ref-item" id="quic-StreamId-is_server_initiated"><a class="ref-name" href="#quic-StreamId-is_server_initiated">quic.StreamId.is_server_initiated</a></div>
+
+```blood sig
+pub fn StreamId.is_server_initiated(id: StreamId) -> bool
+```
+
+Returns `true` for server-initiated streams (odd IDs: `1, 3, 5, 7, ...`).
+
+<div class="ref-item" id="quic-StreamId-is_unidirectional"><a class="ref-name" href="#quic-StreamId-is_unidirectional">quic.StreamId.is_unidirectional</a></div>
+
+```blood sig
+pub fn StreamId.is_unidirectional(id: StreamId) -> bool
+```
+
+Returns `true` for unidirectional streams (`(id & 2) == 2`).
+
+<div class="ref-item" id="quic-StreamId-is_writable_by"><a class="ref-name" href="#quic-StreamId-is_writable_by">quic.StreamId.is_writable_by</a></div>
+
+```blood sig
+pub fn StreamId.is_writable_by(id: StreamId, role: Role) -> bool
+```
+
+Returns whether a local endpoint in `role` is permitted to write to this stream.
+
+<div class="ref-item" id="quic-StreamId-raw"><a class="ref-name" href="#quic-StreamId-raw">quic.StreamId.raw</a></div>
+
+```blood sig
+pub fn StreamId.raw(id: StreamId) -> u64
+```
+
+Returns the underlying 62-bit wire stream ID.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="quic-Eq_for_CloseInfo">Eq for quic.CloseInfo</code> <code id="quic-Eq_for_CongestionControl">Eq for quic.CongestionControl</code> <code id="quic-Eq_for_ConnectionId">Eq for quic.ConnectionId</code> <code id="quic-Eq_for_ConnStats">Eq for quic.ConnStats</code> <code id="quic-Eq_for_Error">Eq for quic.Error</code> <code id="quic-Eq_for_Event">Eq for quic.Event</code> <code id="quic-Eq_for_RemoteParams">Eq for quic.RemoteParams</code> <code id="quic-Eq_for_Role">Eq for quic.Role</code> <code id="quic-Eq_for_StreamDir">Eq for quic.StreamDir</code> <code id="quic-Eq_for_StreamId">Eq for quic.StreamId</code> <code id="quic-Eq_for_StreamRead">Eq for quic.StreamRead</code> <code id="quic-Eq_for_StreamState">Eq for quic.StreamState</code> <code id="quic-Eq_for_VerifyMode">Eq for quic.VerifyMode</code> <code id="quic-Hash_for_CongestionControl">Hash for quic.CongestionControl</code> <code id="quic-Hash_for_ConnectionId">Hash for quic.ConnectionId</code> <code id="quic-Hash_for_Role">Hash for quic.Role</code> <code id="quic-Hash_for_StreamDir">Hash for quic.StreamDir</code> <code id="quic-Hash_for_StreamId">Hash for quic.StreamId</code> <code id="quic-Hash_for_VerifyMode">Hash for quic.VerifyMode</code> <code id="quic-Ord_for_StreamId">Ord for quic.StreamId</code> <code id="quic-Show_for_CloseInfo">Show for quic.CloseInfo</code> <code id="quic-Show_for_CongestionControl">Show for quic.CongestionControl</code> <code id="quic-Show_for_ConnStats">Show for quic.ConnStats</code> <code id="quic-Show_for_Error">Show for quic.Error</code> <code id="quic-Show_for_Event">Show for quic.Event</code> <code id="quic-Show_for_RemoteParams">Show for quic.RemoteParams</code> <code id="quic-Show_for_Role">Show for quic.Role</code> <code id="quic-Show_for_StreamDir">Show for quic.StreamDir</code> <code id="quic-Show_for_StreamId">Show for quic.StreamId</code> <code id="quic-Show_for_StreamRead">Show for quic.StreamRead</code> <code id="quic-Show_for_StreamState">Show for quic.StreamState</code> <code id="quic-Show_for_VerifyMode">Show for quic.VerifyMode</code></p>
+
+
+## pkg/quic/varint.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="quic-VarintDecoded"><a class="ref-name" href="#quic-VarintDecoded">quic.VarintDecoded</a></div>
+
+```blood sig
+pub struct VarintDecoded { value: u64, len: u64 }
+```
+
+Result of decoding one QUIC variable-length integer.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="quic-decode_varint"><a class="ref-name" href="#quic-decode_varint">quic.decode_varint</a></div>
+
+```blood sig
+pub fn decode_varint(src: [u8], offset: u64) -> VarintDecoded fails { Error }
+```
+
+Decodes one RFC 9000 §16 variable-length integer starting at `src[offset..]`.
+
+Accepts non-minimal encodings per RFC 9000 §16 ("decoders MUST NOT reject non-minimal
+encodings" unless a higher protocol forbids them). Fails `Error.BufferTooSmall` if truncated.
+
+<div class="ref-item" id="quic-encode_varint"><a class="ref-name" href="#quic-encode_varint">quic.encode_varint</a></div>
+
+```blood sig
+pub fn encode_varint(value: u64, mut out: std.bytes.Bytes) -> u64 fails { Error }
+```
+
+Appends the minimal RFC 9000 §16 encoding of `value` to `out`, returning bytes written.
+
+<div class="ref-item" id="quic-varint_len"><a class="ref-name" href="#quic-varint_len">quic.varint_len</a></div>
+
+```blood sig
+pub fn varint_len(value: u64) -> u64 fails { Error }
+```
+
+Returns the minimal encoded byte length (`1`, `2`, `4`, or `8`) for `value`,
+failing `Error.InvalidArgument` when `value > MAX_VARINT`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="quic-Eq_for_VarintDecoded">Eq for quic.VarintDecoded</code> <code id="quic-Show_for_VarintDecoded">Show for quic.VarintDecoded</code></p>
+

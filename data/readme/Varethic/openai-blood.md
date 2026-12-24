@@ -1,0 +1,154 @@
+# openai-blood
+
+An experimental, independently implemented OpenAI API client written in
+[Blood](https://github.com/anomalyco/blood) for Varethic. Inspired by the public
+API surface of the [OpenAI Python SDK](https://github.com/openai/openai-python),
+not a port of its source or an official OpenAI distribution.
+
+## Current scope
+
+- SDK core: configuration, endpoint construction, bearer-token request headers,
+  HTTP operations, and typed transport/API errors.
+- Responses: typed text-input request, typed output/usage decoding and a helper
+  that extracts text in response order. See [Responses.md](docs/Responses.md).
+
+- Models: list, retrieve and delete operations; see [Models.md](docs/Models.md).
+- Chat Completions: text creation and incremental SSE streaming, retrieval, metadata update,
+  listing, stored message listing and deletion. See [ChatCompletions.md](docs/ChatCompletions.md).
+
+- Files, Uploads/Parts and content provenance checks: multipart and binary methods; see [Files.md](docs/Files.md).
+
+- Expanded stable and beta Responses, [Conversations](docs/Conversations.md), [Responses SSE and structured requests](docs/ResponsesExpanded.md), [Chat streaming](docs/ChatStreaming.md), [Embeddings](docs/Embeddings.md) and [Moderations](docs/Moderations.md).
+
+- [Batches, Fine-tuning, Evals and Vector Stores](docs/DataResources.md), [vector ingestion workflows](docs/VectorWorkflows.md) and [lazy data pagers](docs/DataPagination.md).
+
+- [Advanced API resources](docs/Advanced.md): 318 REST bindings, webhook verification and injectable socket adapters; see the operation catalog and limitations.
+
+- [Images](docs/Images.md), [Audio](docs/Audio.md), [Videos](docs/Videos.md), [media transfer](docs/MediaTransfer.md) and [media request options](docs/MediaRequests.md). All 429 pinned named REST operations have concrete bindings (427 distinct routes); [operation coverage](docs/OperationCoverage.json) is separate from behavioral parity.
+
+- [Expanded typed Responses SSE events](docs/ResponseTypedEvents.md), [socket adapter](docs/ResponseSockets.md), and [source-mapped shape catalog](docs/ResponseShapeCatalog.md). Advanced prepared/raw/open and pagination workflows are described in [Advanced](docs/Advanced.md).
+
+- [Configuration](docs/Configuration.md), [prepared requests and detailed errors](docs/PreparedRequests.md), [retry](docs/Retry.md), [concurrency](docs/ConcurrentRequests.md), [advanced Chat](docs/ChatAdvanced.md), [Chat stream events](docs/ChatStreamEvents.md), [common preparations](docs/CommonPrepared.md), [data variants](docs/DataVariants.md) and [Azure REST](docs/Azure.md).
+
+- [Advanced source-mapped models and helpers](docs/Advanced.md), [common AI type crosswalk](docs/CommonAITypeCoverage.md), [Responses collection](docs/ResponseCollection.md), [prepared Responses](docs/ResponsePreparedOperations.md), [Azure Realtime](docs/AzureRealtime.md) and [Azure media](docs/AzureMedia.md).
+
+- [Structured Responses](docs/ResponseStructuredOutput.md), [detailed opened responses](docs/OpenDetailed.md), [advanced lifecycle](docs/AdvancedLifecycle.md), [data item iterators](docs/DataItems.md), [data wire records](docs/DataModelRecords.md), [job schemas](docs/JobSchemas.md), [Azure behavior](docs/AzureBehavior.md) and [type coverage audit](docs/TypeCoverage.md).
+- [Inherited default omission](docs/InheritedDefaults.md), [nested Response shapes](docs/ResponseNestedAdditionalShapes.md), [data wire-shape audit](docs/DataShapeAudit.md), and the expanded [Blood runtime drift baseline](tools/Advanced/RuntimeBaseline.json).
+These resources are implemented for development with isolated mock validation.
+The SDK does not claim full parity with the Python SDK or production readiness.
+
+## Project layout
+
+- `src/Core/`: configuration, transport, and SDK errors.
+- `src/Models/`: request and response model definitions.
+- `src/Resources/`: endpoint operations and codec helpers.
+- `tests/`: offline unit and integration tests.
+- `docs/`: resource guides and dependency license notices.
+
+## Development
+
+This repository uses Blood 0.0.20. Follow the upstream
+[installation guide](https://github.com/anomalyco/blood#get-started) for a
+supported machine and read the [Blood skill](https://raw.githubusercontent.com/anomalyco/blood/v0.0.20/skills/blood/SKILL.md).
+Native Windows support is experimental; use a supported development environment
+to run the toolchain if necessary.
+
+From this repository's root:
+
+```sh
+blood pkg lock
+blood test --all-reaching
+blood check
+blood lint
+```
+
+Tests use in-memory HTTP stubs and known fixtures. No production API connection
+or real credentials are needed. Follow the offline example in
+[Responses.md](docs/Responses.md) to try the API without networking.
+
+The SDK's root `package.blood` declares the `openai` package.
+`workspace.blood` pins the development compiler and supplies transitive
+capability grants. The package can also be consumed in someone's own Blood
+workspace; see [Consumer.md](docs/Consumer.md) for a verified local dependency
+example.
+
+Verification (v0.14.0): Blood 0.0.20 on Linux x86-64 with Clang 19.1.7 passed
+4,522/4,522 native offline SDK tests (all fresh, exact-name discovery/execution
+shards) and 10/10 independent external consumer tests. Check and lint exited 0; lint reports 141 SDK and 28 dependency advice
+items, no warnings/errors. Type-specific fixtures and committed-source coverage
+are not live service compatibility tests. A one-off Responses smoke used an
+external certificate-validating HTTPS test adapter; this is not a shipped
+transport and does not verify native Blood TLS or other live API operations.
+Native Windows execution remains unverified. See [Compatibility.md](docs/Compatibility.md).
+
+New typed [response metadata and query options](docs/ClientMetadata.md),
+[shared model types](docs/CommonSharedTypes.md), [Responses environment models](docs/ResponseTypedEnvironment.md),
+[advanced public shapes](docs/AdvancedPublicShapes.md), [media input](docs/MediaInputs.md) and
+[managed downloads](docs/MediaDownloads.md) extend these offline-tested interfaces.
+
+The additive [SDK client](docs/SdkClient.md), [strict Common AI codecs](docs/CommonTypedAI.md),
+[typed Responses content](docs/ResponseTypedContent.md) and [tools](docs/ResponseTypedTools.md),
+[advanced wire validation](docs/AdvancedWireValidation.md), [data contracts](docs/DataContracts.md),
+[upload progress](docs/MediaUploadProgress.md) and [media shape audit](docs/MediaShapeAudit.md)
+provide additional typed/lossless and bounded workflow options without replacing the convenient APIs.
+
+The [explicit credential provider](docs/SdkProvider.md) and [retry observation](docs/RetryObservation.md)
+provide rotation, scoped admin keys, and cancellation/callback options. [Strict schema](docs/ResponseStrictSchema.md),
+[structured Chat parsing](docs/ChatStructuredParsing.md), [managed Agents](docs/AdvancedManagedAgents.md),
+[Assistants streams](docs/AdvancedAssistantStreams.md), [exact data models](docs/DataExactModels.md),
+and [Azure client options](docs/AzureOptions.md) extend the stable typed/prepared surface.
+
+## Security and limitations
+
+Blood is pre-alpha; its TLS and cryptography libraries are unaudited, and
+upstream explicitly warns against production use. Treat this SDK as a local
+development prototype. Do not use a real API key until the transport security
+and live compatibility have been independently verified.
+
+Keep credentials outside source control and never put keys into tests, logs,
+commit messages, or shared memory. If a production-safe transport is eventually
+provided, direct requests send their selected input to the configured API;
+review what you send and its data-retention settings. Set `store` explicitly
+when needed. This SDK does not imply that API usage is free.
+
+## Compatibility status and remaining work
+
+- Pinned operation declarations: **429/429** named REST methods (427 unique
+  method/path pairs; two extra deprecated compatibility bindings).
+- Pinned generated helper declarations: **30/30** names (29 unique bindings).
+- Exact source inventories: [HTTP methods](docs/OperationCoverage.json) and
+  [composite helpers](docs/HelperCoverage.json). Check a committed revision
+  with `pwsh ./tools/CheckOperationCoverage.ps1 -Ref HEAD` and
+  `pwsh ./tools/CheckHelperCoverage.ps1 -Ref HEAD` from the repository root.
+- Model mapping: [advanced canonical models](docs/AdvancedModels.json),
+  [Responses shapes](docs/ResponseShapeCatalog.md), and
+  [common AI public type crosswalk](docs/CommonAITypeCoverage.md).
+  Counts measure mapped names/definitions, not field-level equivalence. The updated [type audit](docs/TypeCoverage.md) identifies 1,163 distinct direct named mappings, 70 documented alternate representations and 19 unreconciled references (not necessarily absent), from 1,252 pinned references. The exact direct mapping can be checked with `pwsh ./tools/CheckTypeBindings.ps1 -Ref HEAD`. The [alternate inventory](docs/AlternateTypeBindings.json) and offline `tools/CheckTypeCrosswalk.py` verify canonical pinned references and actual declaration/evidence.
+
+Remaining: exhaustive nested field/union presence and omission behavior, all
+Python-specific async/context-manager/reflection/stream lifecycle semantics,
+production-safe native TLS/WebSocket and cross-platform/live provider testing.
+Use the pinned [parity checklist](docs/Parity.md) for per-operation detail.
+
+## Project documentation
+
+- [Architecture](docs/Architecture.md) - SDK components and request flow.
+- [Parity matrix](docs/Parity.md) - pinned upstream API, public types and open compatibility work.
+- [Contributing](CONTRIBUTING.md) - development workflow and test expectations.
+- [Security policy](SECURITY.md) - credential handling and private reporting.
+- [Changelog](CHANGELOG.md) - unreleased changes and verified baseline.
+
+## License and attribution
+
+Licensed under the [Apache License, Version 2.0](LICENSE), matching the
+[official OpenAI Python SDK's license](https://github.com/openai/openai-python/blob/main/LICENSE).
+Credit and thanks to OpenAI and the [openai-python contributors](https://github.com/openai/openai-python)
+for their API reference implementation. This project is independently written in
+Blood; it is neither the official SDK nor endorsed by OpenAI. OpenAI's names
+and marks are used to identify the API, not to claim affiliation.
+
+See [NOTICE](NOTICE). Blood v0.0.20 and its dependencies retain their own terms:
+the [Blood MIT license](docs/Licenses/Blood/LICENSE),
+[third-party notices](docs/Licenses/Blood/THIRD-PARTY-NOTICES.md), and
+[Unicode license](docs/Licenses/Blood/UNICODE-LICENSE.txt) are preserved from
+the upstream release. They are not relicensed by this SDK.

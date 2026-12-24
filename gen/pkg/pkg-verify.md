@@ -1,0 +1,2992 @@
+---
+title: verify
+description: Property tests, model checking and simulation. 266 public items.
+---
+
+```sh
+blood pkg add verify
+```
+
+This page has the README from [pkg/verify](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/verify) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure Blood verification library (`caps: []`; `test_caps: [.Clock, .Env, .Stdio]` for its own test
+batch). Bind a model once with `verify.spec<M, S, A>(model)` and drive every engine as a method on
+it, or run single-closure property, differential, and simulation tests over `std.Tape`. Those
+engines share one `FailureId`, one `std.Tape`, one `bt1_` replay token codec, one `ShrinkCursor`,
+and one `Proof<A>` verdict; the stateless concurrency explorer in `conc.blood` is separate and
+uses `ConcVerdict`, `ConcFailure`, and `shrink_choices` over schedule `choices` (`Vec<u16>`).
+
+## Core vocabulary (`model.blood`)
+
+- `Model<S, A>`: `init`, `actions`, `step` (`Option<S>`), and `check` (safety invariants `[]P`).
+  `actions` and `check` write into caller-owned `mut Vec` buffers so walks reuse storage without
+  allocating per state. `check` defaults to an empty no-op (so models without safety invariants only
+  implement `init`, `actions`, and `step`); `actions` stays required so omitting transitions cannot
+  pass vacuously when `deadlock: false`.
+- `Symmetric<S>`: optional `canonical(m, s) -> S`. Call `spec.fold()` to obtain a
+  `Spec<M, S, A, Folded<M, S>>`.
+- `Named<A>`: stable action name used in `FailureId` and witnesses (kept separate from `std.Show` so
+  failure identity does not shift while payloads shrink).
+- `Spec<M, S, A, C>` / `verify.spec<M, S, A>(move m)`: fixes the model, state, action, and symmetry
+  mode (`Exact<M, S>` or `Folded<M, S>`) once so later driver calls need no type arguments. All
+  exhaustive/liveness/conformance methods borrow `Spec`, keeping non-`Copy` models reusable
+  (`Spec.{try_,}linearizable`, `Spec.{try_,}campaign`, and `Spec.sweep` move `Spec` and require
+  `Exact<M, S>`).
+- `Proof<A>`:
+  - `Proved { stats: ProofStats }` (`Graph { states, edges, depth, folded, sccs, fair }` or
+    `Linear { calls, configs, keys }`)
+  - `Bounded { states, edges, depth, reason: StopReason }` (stopped early on `MaxStates` or
+    `MaxDepth` — never a proof)
+  - `Sampled { accepted, rejected, masked }` (randomized trials passed — evidence, never a proof)
+  - `Violated { id: FailureId, detail: str, witness: Witness<A>, secondary: Vec<FailureId> }`
+  - `Unknown { reason: UnknownReason, detail: str }` (`NoTrials`, `AllRejected`, `EmptyProperties`,
+    `IncompleteSpace`, `BudgetExceeded`, `DriftedReplay`, `FoldedLiveness`, `InvalidSpec`,
+    `Internal`)
+- `Witness<A>`: `Trace { steps, root }`, `Lasso { stem, cycle, root }`, `Edge { steps, stutters, root }`,
+  or `Tape { witness: TapeWitness }` (with `WitnessOrigin.Trial { attempt, trial_seed, campaign_seed,
+  rejected_before, draws, token, steps }` or `WitnessOrigin.CampaignEnd { seed, attempted }`,
+  `ShrinkReport`, `masked`, and `Option<RenderedInput>`).
+- `FailureKind`: typed built-in kinds (`DiffDiverge`, `Conform*`, `HistoryMalformed`,
+  `Linearizability`, `InitNone`, `StepNone`, `Deadlock`, `Liveness`, `DuplicateLawBit`,
+  `Symmetry*`, `Reach*`) plus `Custom(str)` (formatted
+  with a `custom:` prefix so user labels never collide with built-in names).
+- `Replay<F>`: `Fails { draws, info }`, `Passes`, or `Refused { reason: RefusalKind, why }`.
+
+Core drivers follow the **fail-by-default shell / pure `try_*` core** split: ordinary tests call
+the asserting entry point (requiring `std.test.Asserts`), while mutation gates (`verify.breaks`)
+and tests inspecting `ProofStats` or negative outcomes call `try_*` (or `verify.check` /
+`verify.check_compare`). `simulate`, `simulate_with`, free `campaign`, free `sweep`, and
+`Spec.sweep` are pure-only with no asserting shell. `Spec.walk` is the exception among asserting
+drivers: it has no separate pure `try_walk` core, takes `needs { std.Gen, std.test.Asserts }`,
+requires an exact `Spec<M, S, A, Exact<M, S>>`, returns without failing on a pre-rejected, drifted,
+or draw-limited tape (marking drift and draw limits as rejected on the tape), and tags failures
+with a deterministic 64-bit `(domain, suite, op, kind)` identity (`"bug"` for model failures,
+`"internal"` for `tape.missing`) via `std.test.fail_tagged` (for downstream runner/shrinker
+failure locking).
+When `options.name` is empty, suite names
+default to `"property"` (`property` / `check`), `"compare"` (`compare` / `check_compare`),
+`"explore"`, `"liveness"` (`{try_,}liveness{,_of}`), `"conform"`, `"refine"` (`{try_,}refine{,_out}`),
+`"linearizable"`, `"campaign"` (`Spec.{try_,}campaign`), `"sweep"` (`Spec.sweep`), and `"walk"`
+(`Spec.walk`). Free
+`campaign`, `sweep`, `simulate`, and `simulate_with` take a positional `name` overridden by a
+non-empty `options.name`, falling back to `"campaign"` (`"sweep"` for free `sweep`) only when both
+are empty.
+
+## Drivers
+
+| File | Public API | Notes |
+| --- | --- | --- |
+| `space.blood` | `Spec.explore`, `Spec.try_explore`, `ExploreOptions`, `Space<S, A, C>`, `Explored<S, A, C>`, `StateId`, `Arrival<A>` | Breadth-first exploration over `Arena<StateId, S>` + `Map`. `Space` exposes `states_len`, `get_cloned`, `generated_edges`, `is_exhausted`, and `trace`. Folded mode (`spec.fold()`) certifies concrete safety, deadlocks, `canonical` idempotence, and 1-step canonical-successor multiset equivalence up to `max_states` / `max_depth` (returning `Bounded { reason: StopReason.MaxStates | MaxDepth, .. }` if hit) and the internal `SYM_CONCRETE_LIMIT = 32,768` concrete-state cap (returning `Unknown(.BudgetExceeded)` if hit). |
+| `liveness.blood` | `Spec.liveness`, `Spec.try_liveness`, `Spec.liveness_of`, `Spec.try_liveness_of`, `LivenessOptions`, `Temporal<S, A, P, K>`, `Property<P>`, `Fairness<K>` | Decides temporal properties under fairness; see [Liveness semantics](#liveness-semantics) below. |
+| `conform.blood` | `Spec.conform`, `Spec.try_conform`, `Spec.refine`, `Spec.try_refine`, `Spec.refine_out`, `Spec.try_refine_out`, `ConformOptions`, `RefineOptions`, `Sut<S, A>`, `Refused`, `Snapshot<Snap>` | Exact-only conformance replay and refinement; see [Conformance and refinement](#conformance-and-refinement) below. |
+| `linear.blood` | `Spec.linearizable`, `Spec.try_linearizable`, `LinearOptions`, `Call<A>` (`Call.completed`, `Call.indeterminate`) | Wing–Gong search with Lowe's memo over coupled key components, enforcing real-time and per-client program order (including tied timestamps). Indeterminate calls have `return_t: .None` (`:info`). Malformed calls (`return_t < invoke_t`) yield `Violated` (`HistoryMalformed`). Set `LinearOptions.replay` to strictly replay a saved `bt1_` witness. |
+| `conc.blood` | `explore_dfs`, `explore_dpor`, `ConcConfig`, `ConcEvent`, `ConcAccess`, `ConcRunEnd`, `ConcRunResult`, `ConcFailure`, `ConcVerdict`, `count_preemptions`, `shrink_choices`, `format_conc_failure`, `RelayDetector`, `RelayStatus`, `WeakMem`, `SC_OBJ` | Stateless pure-Blood concurrency exploration (exhaustive DFS and DPOR with sleep sets) over deterministic `Vec<u16>` schedule `choices`, plus non-progress wake detection (`RelayDetector`) and an explicit view-based memory model (`WeakMem`). Uses `ConcVerdict`, `ConcFailure`, and `shrink_choices` rather than `Proof<A>`, `std.Tape`, `FailureId`, `bt1_`, or `ShrinkCursor`. |
+| `pbt.blood` | `verify.property`, `verify.check`, `TrialOptions` | Single-closure tape property testing (`(mut std.Tape) -> bool`) with ShortLex shrinking, `replay:`, and `regress:`. Zero total accepted trials return `Unknown` (`AllRejected` or `NoTrials`). |
+| `compare.blood` | `verify.compare`, `verify.check_compare` | Differential testing of `fast` vs `full` oracle sharing `TrialOptions`, shrinking, `replay:`, and `regress:`. |
+| `run.blood` | `Spec.campaign`, `Spec.try_campaign`, `Spec.sweep`, `Spec.walk`, `campaign`, `sweep`, `simulate`, `simulate_with`, `replay_simulate`, `SweepMode`, `Harvest`, `Check` (takes `CampaignOptions` and `WalkOptions` from `model.blood`) | Randomized tape-backed campaigns and bug-harvesting sweeps over `Spec`, custom `Judge` impls (using `Trial` and returning `Check`), or closure-based simulations paired with `ReachTracker`. `Spec.walk` runs one `std.Gen` tape walk with `WalkOptions` (`max_steps = 64`, `deadlock = false`, `name = ""`), defaulting the suite name to `"walk"`. |
+| `shrink.blood` | `Judge`, `ShrinkCursor` (`new`, `best`, `stats`, `next_candidate`, `record_reject`, `record_tape`), `ShrinkStats`, `shrink` | Shared pull-based ShortLex shrinker (marked span deletion, ddmin chunks, zero, halve, swap, and boundary scan). Shrinking is heuristic (bounded by the internal `SCAN_LIMIT = 64` and the replay budget), so witnesses are small rather than guaranteed globally minimal. |
+| `reach.blood` | `ReachTracker` (`new`, `expect`, `always`, `always_or_unreachable`, `sometimes`, `reachable`, `unreachable`, `maximize`, `minimize`, `failed`, `immediate_failure`, `site`, `watermark`, `sites_len`, `merge`, `check_all`, `summary`), `SwarmMask` (`all`, `from_bits`, `bits`, `count`, `enabled`, `active_count`, `pick_enabled`), `swarm_mask`, `swarm_fault_mask` | Zero-ambient-state Antithesis-style reachability tracking, guidance watermarks, and Groce swarm masks (max 64 bits, enforced via private fields). Predeclare required sites with `rt.expect(.Always, name)` / `rt.expect(.Sometimes, name)` / `rt.expect(.Reachable, name)` to catch vacuous passes. |
+| `break_gate.blood` | `breaks`, `all_break`, `BreakOptions`, `BreakVerdict` (`render`), `SurvivedKind` | Fail-first mutation gate. Any non-`Violated` verdict (`Proved`, `Bounded`, `Sampled`, `Unknown`) reports `Survived`. `BreakOptions { op, kind }` pins the expected `FailureId`. |
+| `assert.blood` | `Proof.assert_ok`, `Proof.assert_proved`, `Proof.assert_violated`, `BreakVerdict.assert_caught`, `assert_all_break`, `ReachTracker.assert_all` | Consolidated test assertions delegating to `std.test.fail_msg` (`needs { std.test.Asserts }`). `assert_ok` accepts `Proved` or `Sampled`. |
+| `statechart.blood`, `mermaid.blood`, `trace.blood` | `@derive(verify.Statechart)`, `Statechart`, `ChartMark`, `ChartNode`, `StatechartAttrs`, `render_enum_statechart`, `Spec.render_statechart`, `Spec.replay_trace`, `Spec.format_proof`, `Spec.format_tape`, `ReplayTrace` | Projects enums/phase structs onto Mermaid `stateDiagram-v2` diagrams (`Statechart.chart_detail` defaults to `""`) and formats step-by-step graph and `bt1_` traces. Unreachable nodes are annotated only on `Proved` exact spaces; folded spaces are marked `representative-only`. |
+
+### Liveness semantics
+
+- `liveness.blood` decides `Eventually` (`<>P`), `AlwaysEventually` (`[]<>P`), `EventuallyAlways` (`<>[]P`), and `LeadsTo` (`P ~> Q`) under `Weak`/`Strong` fairness via iterative Tarjan SCCs.
+- `Temporal.{law, law_bit, properties}` default to `.None`, `0u8`, and empty: unfair models using `liveness_of` only implement `holds`, `liveness` callers also implement `properties`, and single-law fair models only omit `law_bit` (two distinct laws sharing bit `0` in `fair` or checked graph edges fail closed with `DuplicateLawBit`).
+- Precondition failures return `Unknown` (`.EmptyProperties`, `.IncompleteSpace`, or `.InvalidSpec` for fairness law bits above 63) or `Violated` (`FailureKind.DuplicateLawBit` for shared bits or duplicate `fair` entries).
+- Folded spaces can never return `Proved` (so asserting `liveness`/`liveness_of` require `Exact<M, S>`; `try_liveness*` accept folded spaces and return `Violated` only when a quotient lasso replays concretely while staying fair and violating the property, otherwise `Unknown(.FoldedLiveness)` or the defensive `Unknown(.Internal)` fallback).
+
+### Conformance and refinement
+
+- Exact-only (`Exact<M, S>` on both `Spec` and `Space`; folded spaces and mismatched model types are rejected at compile time).
+- `conform` replays every reachable edge (and offered illegal action) from a fresh `Sut.reset`.
+- `refine` explores every reachable concrete `(Snapshot, observe)` realization via BFS with one `reset`, checking legal edges (up to `max_stutter` stuttering retries), illegal actions (`Model.step == None` -> `Refused`), and `Snapshot.restore` soundness (capped at 64 realizations per abstract state and `max(16 * states, 4096)` total -> `Unknown(.BudgetExceeded)`).
+- `Sut.apply` returns `()`; to verify per-step outputs, store the latest output on the SUT (excluded from `Sut.observe` and `Snapshot.save` identity, overwritten or cleared on every accepted `apply`) and inspect it via `refine_out` / `try_refine_out`.
+
+## Examples
+
+### Exhaustive check, liveness, refinement, and mutation gate
+
+```blood show
+let sp = verify.spec<MyModel, MyState, MyAct>(MyModel {})
+let space = sp.explore(.{ name: "my_proto", deadlock: true })
+sp.liveness(space, .{ name: "my_proto" })
+sp.conform(space, mut sut, .{ name: "my_proto" })
+
+sp.refine(space, mut snap_sut, .{ name: "my_proto", max_stutter: 1 }) { i: ImplState =>
+    i.to_model()
+}
+
+// With per-step output verification:
+sp.refine_out(
+    space,
+    mut snap_sut,
+    .{ name: "my_proto" },
+    { i: ImplState => i.to_model() },
+    { s: MyState, a: MyAct, code: MySut => code.last_out == expected(s, a) },
+)
+
+// Symmetry folding:
+let folded = sp.fold().try_explore(.{ name: "my_proto_folded", deadlock: true })
+assert folded.verdict is .Proved { stats: .Graph { folded: n, .. } } && n > 0
+
+// Fail-first mutation gate:
+let mutant_proof = verify.spec<MyModel, MyState, MyAct>(MyModel { bug: true })
+    .try_explore(.{ name: "my_proto", deadlock: true }).verdict
+verify.assert_all_break([
+    verify.breaks("planted_bug", mutant_proof, op: .Some("state"), kind: .Some(.Deadlock)),
+])
+```
+
+### Property and differential testing
+
+Draw choices directly on `std.Tape` using its companion methods (`t.draw<T>()`, `t.bool()`,
+`t.pick(n)`, `t.uint_span(lo, hi)`, `t.int_span(lo, hi)`, `t.bytes(max)`, `t.ascii(max)`,
+`t.utf8(max)`, `t.vec(max, elem)`, `t.assume(cond)`, and final-replay-only `t.show(name, val)`):
+
+```blood show
+test "zigzag round-trips" {
+    verify.property(seed: 494, trials: 200) { mut t =>
+        let bits = t.draw<u64>()
+        zigzag_decode(zigzag_encode(bits)) == bits
+    }
+}
+
+test "fast matches reference oracle" (seed: u64) {
+    verify.compare<Vec<u64>, u64>(
+        .{ name: "fast_max", seed, trials: 64, shrink_replays: 512 },
+        { mut t: std.Tape => t.vec<u64>(16) { mut t => t.draw<u64>() } },
+        { xs: Vec<u64> => max_fast(xs) },
+        { xs: Vec<u64> => max_oracle(xs) },
+    )
+}
+```
+
+### Replay tokens
+
+In-process asserting shells and formatters (`verify.property`, `verify.compare`, `Spec.campaign`,
+`Spec.linearizable`, `Proof.assert_*`, `BreakVerdict.render`, `Spec.format_proof` /
+`Spec.format_tape`, and `Spec.render_statechart`; pure drivers like `simulate` return the token inside
+`Proof`) emit `replay token: <quoted>` rather than `blood test --replay`, because the
+test runner replays only tests whose signature takes `(seed: u64)` (plus optional trailing
+`mut t: std.Tape`) with a token matching the exact test root name. Pass an in-process token back via
+`replay:` or `regress:` in `TrialOptions`, `LinearOptions.replay`, `verify.replay_simulate`, or
+`Spec.replay_trace`. Empty-suite and drifted tokens are omitted; `trial_seed` and `campaign_seed`
+are printed separately.
+
+## Allocation contract & caching
+
+- `pkg/verify/budget_tests.blood` checks `@budget(max_heap_allocs: 0)` on:
+  1. Reused `Model.actions` and `Model.check` buffers with reserved capacity.
+  2. `ReachTracker.{always, sometimes, maximize}` on already-registered sites.
+  3. `SwarmMask.enabled` and in-range `std.Tape.pick` on pre-reserved storage.
+  4. `verify.spec` and `Spec.fold` on a `Copy` model.
+- Cacheable (`needs {}`, fiber-free) tests are remembered in the store's verdict cache keyed by the compiler
+  image, target, `BLOOD_*` settings, and transitive cone digest (`BLOOD_NO_VERDICT_CACHE=1` forces
+  re-execution).
+- `pkg/verify/segstore_spec_tests.blood` exercises all four model-checking engines (safety,
+  liveness, byte-framed SUT refinement, linearizability + seeded sweeps, and mutation gates) on a
+  standalone `SegStore` protocol model.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/verify/assert.blood](#pkg-verify-assert-blood) | 6 |
+| [pkg/verify/break_gate.blood](#pkg-verify-break-gate-blood) | 6 |
+| [pkg/verify/compare.blood](#pkg-verify-compare-blood) | 2 |
+| [pkg/verify/conc.blood](#pkg-verify-conc-blood) | 26 |
+| [pkg/verify/conform.blood](#pkg-verify-conform-blood) | 16 |
+| [pkg/verify/internal.blood](#pkg-verify-internal-blood) | 3 |
+| [pkg/verify/linear.blood](#pkg-verify-linear-blood) | 6 |
+| [pkg/verify/liveness.blood](#pkg-verify-liveness-blood) | 12 |
+| [pkg/verify/mermaid.blood](#pkg-verify-mermaid-blood) | 2 |
+| [pkg/verify/model_judge.blood](#pkg-verify-model-judge-blood) | 0 |
+| [pkg/verify/model.blood](#pkg-verify-model-blood) | 56 |
+| [pkg/verify/pbt.blood](#pkg-verify-pbt-blood) | 3 |
+| [pkg/verify/reach.blood](#pkg-verify-reach-blood) | 37 |
+| [pkg/verify/run.blood](#pkg-verify-run-blood) | 14 |
+| [pkg/verify/shrink.blood](#pkg-verify-shrink-blood) | 11 |
+| [pkg/verify/space.blood](#pkg-verify-space-blood) | 12 |
+| [pkg/verify/statechart.blood](#pkg-verify-statechart-blood) | 8 |
+| [pkg/verify/trace.blood](#pkg-verify-trace-blood) | 4 |
+| [pkg/verify/verify_walks.blood](#pkg-verify-verify-walks-blood) | 42 |
+
+## pkg/verify/assert.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-assert_all_break"><a class="ref-name" href="#verify-assert_all_break">verify.assert_all_break</a></div>
+
+```blood sig
+pub fn assert_all_break(checks: Vec<BreakVerdict>) needs { std.test.Asserts }
+```
+
+Asserts that `all_break(checks)` succeeded: at least one mutant was checked and every single
+one was `BreakVerdict.Caught`.
+
+<div class="ref-item" id="verify-BreakVerdict-assert_caught"><a class="ref-name" href="#verify-BreakVerdict-assert_caught">verify.BreakVerdict.assert_caught</a></div>
+
+```blood sig
+pub fn BreakVerdict.assert_caught(v: BreakVerdict) needs { std.test.Asserts }
+```
+
+Asserts that a mutation-gate verdict caught the mutant as `BreakVerdict.Caught`.
+
+<div class="ref-item" id="verify-Proof-assert_ok"><a class="ref-name" href="#verify-Proof-assert_ok">verify.Proof.assert_ok</a></div>
+
+```blood sig
+pub fn Proof.assert_ok<A>(proof: Proof<A>) needs { std.test.Asserts }
+```
+
+Asserts that `proof` is `Proof.Proved` or `Proof.Sampled` (rejecting `Violated`, `Unknown`,
+and `Bounded`).
+
+<div class="ref-item" id="verify-Proof-assert_proved"><a class="ref-name" href="#verify-Proof-assert_proved">verify.Proof.assert_proved</a></div>
+
+```blood sig
+pub fn Proof.assert_proved<A>(proof: Proof<A>) needs { std.test.Asserts }
+```
+
+Asserts that `proof` is an exhaustive `Proof.Proved` verdict.
+
+<div class="ref-item" id="verify-Proof-assert_violated"><a class="ref-name" href="#verify-Proof-assert_violated">verify.Proof.assert_violated</a></div>
+
+```blood sig
+pub fn Proof.assert_violated<A>(proof: Proof<A>) needs { std.test.Asserts }
+```
+
+Asserts that `proof` is `Proof.Violated` (for negative-control checks).
+
+<div class="ref-item" id="verify-ReachTracker-assert_all"><a class="ref-name" href="#verify-ReachTracker-assert_all">verify.ReachTracker.assert_all</a></div>
+
+```blood sig
+pub fn ReachTracker.assert_all(rt: ReachTracker) needs { std.test.Asserts }
+```
+
+Fails the calling test when any reachability contract on `rt` failed (including vacuous 0-hit
+`always`, never-true `sometimes`, never-reached `reachable`, or any hit `unreachable`).
+
+
+## pkg/verify/break_gate.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-BreakOptions"><a class="ref-name" href="#verify-BreakOptions">verify.BreakOptions</a></div>
+
+```blood sig
+pub struct BreakOptions { op: std.Option<str>, kind: std.Option<FailureKind> }
+```
+
+Optional filters pinning which `FailureId` `op` and/or typed `FailureKind` a mutant must trip.
+Pass `.{}` to accept any `Proof.Violated`, or trailing labeled args such as
+`op: .Some("state"), kind: .Some(.Deadlock)`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-BreakVerdict"><a class="ref-name" href="#verify-BreakVerdict">verify.BreakVerdict</a></div>
+
+```blood sig
+pub enum BreakVerdict { Caught { mutant: str, id: FailureId, token: std.Option<str>, detail: str }, WrongFailure { mutant: str, id: FailureId, token: std.Option<str>, why: str }, Survived { mutant: str, kind: SurvivedKind, why: str } }
+```
+
+What one fail-first mutation check decided: `Caught` with the `FailureId` and optional `bt1_`
+replay token when the mutant failed as required, `WrongFailure` when `breaks` caught a
+different failure than `options` asked for, or `Survived` when the spec did not violate at all.
+
+<div class="ref-item" id="verify-SurvivedKind"><a class="ref-name" href="#verify-SurvivedKind">verify.SurvivedKind</a></div>
+
+```blood sig
+pub enum SurvivedKind { Proved, Bounded, Sampled, Unknown }
+```
+
+Which non-violated verdict a surviving mutant escaped with, worst last: proved, bounded,
+sampled, unknown. `Violated` cannot be represented here.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-all_break"><a class="ref-name" href="#verify-all_break">verify.all_break</a></div>
+
+```blood sig
+pub fn all_break(checks: Vec<BreakVerdict>) -> Result<u64, str>
+```
+
+Folds a batch of fail-first checks: `Ok(count)` only when at least one mutant was checked and
+every single one was `Caught`; `Err(why)` on an empty list or at the first surviving or
+wrong-failure mutant.
+
+<div class="ref-item" id="verify-breaks"><a class="ref-name" href="#verify-breaks">verify.breaks</a></div>
+
+```blood sig
+pub fn breaks<A>(mutant: str, proof: Proof<A>, options: BreakOptions) -> BreakVerdict
+```
+
+Checks that `mutant` breaks the specification (`Proof.Violated`), optionally pinning `options.op`
+and/or typed `options.kind` so a mutant cannot pass by tripping an unrelated bug. Any other
+verdict — `Proved`, `Bounded`, `Sampled`, or `Unknown` — counts as `Survived`.
+
+<div class="ref-item" id="verify-BreakVerdict-render"><a class="ref-name" href="#verify-BreakVerdict-render">verify.BreakVerdict.render</a></div>
+
+```blood sig
+pub fn BreakVerdict.render(v: BreakVerdict) -> str
+```
+
+One human-readable line (plus a `replay token:` line when a valid, non-empty-suite `bt1_` token
+is present; never prints `blood test --replay`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_SurvivedKind">std.Eq for verify.SurvivedKind</code> <code id="verify-Ord_for_SurvivedKind">std.Ord for verify.SurvivedKind</code> <code id="verify-Show_for_SurvivedKind">std.Show for verify.SurvivedKind</code></p>
+
+
+## pkg/verify/compare.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-check_compare"><a class="ref-name" href="#verify-check_compare">verify.check_compare</a></div>
+
+```blood sig
+pub fn check_compare<I: std.Show, O: std.Eq + std.Show>(options: TrialOptions, gen: |mut std.Tape| -> I from {}, fast: |I| -> O from {}, full: |I| -> O from {}) -> Proof<()>
+```
+
+Pure differential-test driver returning `Proof<()>`.
+
+Agreement returns `Proof.Sampled`; divergence returns `Proof.Violated` with
+`FailureKind.DiffDiverge`, `op == "compare"`, a compare-protocol tape witness, and
+`RenderedInput.Diff { input, fast, oracle }`. Replay/regress/vacuity semantics match
+`verify.check`.
+
+<div class="ref-item" id="verify-compare"><a class="ref-name" href="#verify-compare">verify.compare</a></div>
+
+```blood sig
+pub fn compare<I: std.Show, O: std.Eq + std.Show>(options: TrialOptions, gen: |mut std.Tape| -> I from {}, fast: |I| -> O from {}, full: |I| -> O from {}) needs { std.test.Asserts }
+```
+
+Fail-by-default differential-test shell: calls `verify.check_compare(...).assert_ok()`.
+
+
+## pkg/verify/conc.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ConcConfig"><a class="ref-name" href="#verify-ConcConfig">verify.ConcConfig</a></div>
+
+```blood sig
+pub struct ConcConfig { max_actors: u16, max_preemptions: u32, max_schedules: u64, max_steps: u64 }
+```
+
+Search bounds. Reaching any of the last three turns a clean search into `Bounded`; an actor id
+of `max_actors` or more is a harness error. A run that fails only after it went past
+`max_steps` or `max_preemptions` counts as cut, not as a failure.
+
+<div class="ref-item" id="verify-ConcEvent"><a class="ref-name" href="#verify-ConcEvent">verify.ConcEvent</a></div>
+
+```blood sig
+pub struct ConcEvent { actor: u16, obj: u64, access: ConcAccess, site: u32, value: u64, progress: u64 }
+```
+
+One step of one actor. `obj` is the shared object it touched, or `0` for a step no other actor
+can observe. `site`, `value` and `progress` only label the step in reports.
+
+<div class="ref-item" id="verify-ConcFailure"><a class="ref-name" href="#verify-ConcFailure">verify.ConcFailure</a></div>
+
+```blood sig
+pub struct ConcFailure { tag: str, message: str, choices: std.Vec<u16>, events: std.Vec<ConcEvent>, preemptions: u32 }
+```
+
+A failing schedule. Replaying `choices` reproduces it; `preemptions` counts the switches away
+from an actor that could have continued.
+
+<div class="ref-item" id="verify-ConcRunResult"><a class="ref-name" href="#verify-ConcRunResult">verify.ConcRunResult</a></div>
+
+```blood sig
+pub struct ConcRunResult { events: std.Vec<ConcEvent>, choices: std.Vec<u16>, enabled_at: std.Vec<std.Vec<u16>>, end: ConcRunEnd, pending: std.Vec<ConcEvent> }
+```
+
+One replayed schedule, step by step: `choices[i]` ran at step `i`, chosen from the ascending
+`enabled_at[i]`, and did `events[i]`. `pending` holds the next steps that shared state had kept
+from running when the run ended.
+
+The harness contract, on which `Proved` rests:
+- The run follows its prefix, then finishes on a default schedule. Prefer the actor that just ran,
+  so the default adds no preemption.
+- Equal prefixes give equal runs.
+- A step that can change what another actor's next step does, or whether that actor is enabled at
+  all, conflicts with that next step (`ConcEvent.conflicts`). Forking an actor therefore uses
+  the same object as the child's first step, and so does cancelling one or ending the run without
+  it.
+- An actor that drops out of `enabled_at` after a step of its own and does not come back, or is
+  missing from it when the run ends, counts as finished for good. When it is not, because shared
+  state blocks, guards or cancels its next step, the harness must either keep it enabled until it
+  takes a step that checks the guard and exits, which conflicts with whatever closed the guard,
+  or put the step it never took in `pending`.
+- An event names one object, so a step can wait on one guard object only: closing a second one would
+  not conflict with the step. Keep several guards behind one object, or check each in a step of its
+  own that names it. A check-and-exit step stands in for `pending` only when one guard object is
+  left to pass.
+- An actor blocked with several guard objects left to pass needs one conflicting event in `pending`
+  for each of them, so that the search tries to reverse each. A `Read` of the guard is enough.
+- An actor that was enabled at step `j`, did not run there and is gone at `j + 1`, or when the run
+  ends at `j`, needs no pending event as long as it has one guard object left to pass and does not
+  run again later in the run: `enabled_at` alone shows that step `j` disabled it. If it comes back,
+  takes a step of its own after `j` and is blocked after that one, its next step belongs in
+  `pending` as above.
+- A prefix choice that is not enabled is replaced by the default one. Only `shrink_choices`
+  sends such prefixes; the explorers report the mismatch as a harness failure.
+
+<div class="ref-item" id="verify-RelayDetector"><a class="ref-name" href="#verify-RelayDetector">verify.RelayDetector</a></div>
+
+```blood sig
+pub struct RelayDetector
+```
+
+Finds livelocks made of wakes: actors that keep passing a wake around while the caller's progress
+hash stays the same. A plain step count cannot tell that loop from slow work.
+
+The caller picks the hash. It must change whenever useful work happens (a job taken, a slot
+freed) and must not depend on who is awake.
+
+<div class="ref-item" id="verify-WeakMem"><a class="ref-name" href="#verify-WeakMem">verify.WeakMem</a></div>
+
+```blood sig
+pub struct WeakMem
+```
+
+An explicit view-based memory: every address keeps its whole write history, and every actor keeps
+the oldest version of each address it may still read. A load may return any version from there
+on, so a model branches on `WeakMem.read_versions` and applies its pick with
+`WeakMem.apply_read`.
+
+It is an operational model, sound for data-race-free programs with `SeqCst` accesses, for
+store buffering and for release/acquire message passing. Loads only see writes that already ran,
+so load buffering and out-of-thin-air results are outside it.
+
+It is not the C++11 or LLVM model. All `SeqCst` operations meet in one global view, which orders
+accesses to different addresses more strongly than C++11 does, and a fence does not turn later
+relaxed stores into releases, so some outcomes C++11 forbids can still show up.
+
+The value is plain data: clone it to branch, or keep it in a `Model` state. Histories never
+shrink, so models should write a bounded number of times. New addresses hold `0`, version `0`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-ConcAccess"><a class="ref-name" href="#verify-ConcAccess">verify.ConcAccess</a></div>
+
+```blood sig
+pub enum ConcAccess { Read, Write, Rmw, Park, Wake, Fence, Fork, Join }
+```
+
+How a step used the object it names.
+
+<div class="ref-item" id="verify-ConcRunEnd"><a class="ref-name" href="#verify-ConcRunEnd">verify.ConcRunEnd</a></div>
+
+```blood sig
+pub enum ConcRunEnd { Ok, Failed { tag: str, message: str }, StepLimit }
+```
+
+How one replayed schedule ended. A run whose remaining actors are all blocked is a deadlock, and
+the harness must say so with `Failed`: `Ok` claims that every actor finished or, like one that
+another actor cancelled, has nothing left to do in this run.
+
+<div class="ref-item" id="verify-ConcVerdict"><a class="ref-name" href="#verify-ConcVerdict">verify.ConcVerdict</a></div>
+
+```blood sig
+pub enum ConcVerdict { Proved { schedules: u64, steps: u64 }, Bounded { schedules: u64, steps: u64 }, Failed { failure: ConcFailure } }
+```
+
+What a search decided. `Proved` means the whole schedule tree was covered and no bound cut any
+part of it. A search that skipped or cut even one branch says `Bounded`, however many schedules
+passed.
+
+<div class="ref-item" id="verify-RelayStatus"><a class="ref-name" href="#verify-RelayStatus">verify.RelayStatus</a></div>
+
+```blood sig
+pub enum RelayStatus { Ok, Cycle { a: u16, b: u16, steps_without_progress: u64 }, WakeStorm { wakes: u64 } }
+```
+
+What `RelayDetector.record_wake` made of one wake.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="verify-SC_OBJ"><a class="ref-name" href="#verify-SC_OBJ">verify.SC_OBJ</a></div>
+
+```blood sig
+pub const SC_OBJ: u64
+```
+
+Object id for sequentially consistent fences that a harness wants ordered against each other.
+A `Fence` event on object `0` commutes with everything; one on `SC_OBJ` conflicts with every
+other actor's `SC_OBJ` event.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-ConcEvent-conflicts"><a class="ref-name" href="#verify-ConcEvent-conflicts">verify.ConcEvent.conflicts</a></div>
+
+```blood sig
+pub fn ConcEvent.conflicts(a: ConcEvent, b: ConcEvent) -> bool
+```
+
+Whether swapping two adjacent steps could change what either one does: different actors, the
+same non-zero object, and at least one access that is not a `Read`.
+
+A `Fence` with `obj == 0` conflicts with nothing. Give fences the shared `SC_OBJ` to order
+them against each other, or model their effect on visibility with `WeakMem`.
+
+<div class="ref-item" id="verify-count_preemptions"><a class="ref-name" href="#verify-count_preemptions">verify.count_preemptions</a></div>
+
+```blood sig
+pub fn count_preemptions(choices: Vec<u16>, enabled_at: Vec<Vec<u16>>) -> u32
+```
+
+Counts the preemptions of a schedule: steps that switch actor while the previous actor is still
+enabled. A switch away from a blocked or finished actor is free.
+
+<div class="ref-item" id="verify-explore_dfs"><a class="ref-name" href="#verify-explore_dfs">verify.explore_dfs</a></div>
+
+```blood sig
+pub fn explore_dfs(config: ConcConfig, run: Vec<u16> -> ConcRunResult from {}) -> ConcVerdict
+```
+
+Replays every schedule of `run` within `config`, depth first, stopping at the first failure.
+
+This is the brute-force reference: it uses no independence between steps, so it is exact but
+grows with the number of interleavings. Prefer `explore_dpor` outside small cross-checks.
+
+<div class="ref-item" id="verify-explore_dpor"><a class="ref-name" href="#verify-explore_dpor">verify.explore_dpor</a></div>
+
+```blood sig
+pub fn explore_dpor(config: ConcConfig, run: Vec<u16> -> ConcRunResult from {}) -> ConcVerdict
+```
+
+Replays at least one schedule from every class of equivalent schedules of `run` within `config`,
+stopping at the first failure. Two schedules are equivalent when one turns into the other by
+swapping adjacent steps that do not conflict, so they end the same way.
+
+Each run is clocked by happens-before (same actor, or `ConcEvent.conflicts`). Every race found
+asks for the opposite order at the state before its first step, and sleep sets skip the orders a
+finished sibling already covered. A step that disables another actor, or ends the run while that
+actor could still go, races with it too, even though the other actor's step never ran.
+
+Only an actor that was enabled just before that step shows this in `enabled_at`. One that drops
+out after a step of its own looks finished, whether it is or its next step is blocked, guarded or
+cancelled by shared state. In the second case the harness must keep the actor enabled until it
+takes a conflicting check-and-exit step, or record the step it never took in `pending`, once per
+guard object (`ConcRunResult`). A harness that does neither can get a `Proved` that skips a
+failing schedule.
+
+The reduction relies on a deterministic harness that declares its conflicts (`ConcRunResult`):
+while only steps that do not conflict with it run, an enabled actor stays enabled and its next
+step stays the same event. That is what lets the event a sleeping actor did once stand for its
+next step in every later state it sleeps through.
+
+`max_preemptions` is a real cut: a request past it is dropped, the search is marked truncated and
+the verdict is `Bounded`, never `Proved`. Reduction and a preemption bound also interact: the
+schedule kept from a class may need more preemptions than the one dropped, so a bounded search
+can miss a failure that `explore_dfs` finds at the same bound. Raise the bound until the
+verdict is `Proved` when the harness is small enough.
+
+<div class="ref-item" id="verify-format_conc_failure"><a class="ref-name" href="#verify-format_conc_failure">verify.format_conc_failure</a></div>
+
+```blood sig
+pub fn format_conc_failure(f: ConcFailure) -> str
+```
+
+Formats a failure as one header line and a table with one row per step.
+
+<div class="ref-item" id="verify-RelayDetector-new"><a class="ref-name" href="#verify-RelayDetector-new">verify.RelayDetector.new</a></div>
+
+```blood sig
+pub fn RelayDetector.new(max_wakes_without_progress: u64) -> RelayDetector
+```
+
+A detector that calls more than `max_wakes_without_progress` wakes in a row a storm.
+
+<div class="ref-item" id="verify-RelayDetector-record_progress"><a class="ref-name" href="#verify-RelayDetector-record_progress">verify.RelayDetector.record_progress</a></div>
+
+```blood sig
+pub fn RelayDetector.record_progress(mut d: RelayDetector, progress_hash: u64)
+```
+
+Notes the current progress hash, forgetting every recorded wake when it changed.
+
+<div class="ref-item" id="verify-RelayDetector-record_wake"><a class="ref-name" href="#verify-RelayDetector-record_wake">verify.RelayDetector.record_wake</a></div>
+
+```blood sig
+pub fn RelayDetector.record_wake(mut d: RelayDetector, waker: u16, wakee: u16, progress_hash: u64) -> RelayStatus
+```
+
+Records that `waker` woke `wakee` while the progress hash read `progress_hash`. Returns
+`WakeStorm` past the wake limit, or `Cycle` when the wakes since the last progress already lead
+from `wakee` back to `waker`: an actor waking itself, two waking each other, or a longer ring.
+
+<div class="ref-item" id="verify-shrink_choices"><a class="ref-name" href="#verify-shrink_choices">verify.shrink_choices</a></div>
+
+```blood sig
+pub fn shrink_choices(failure: ConcFailure, run: Vec<u16> -> ConcRunResult from {}) -> ConcFailure
+```
+
+Simplifies a failing schedule: first as few preemptions as possible, then as few steps. Only a
+schedule that fails with exactly `failure.tag` is ever kept, so shrinking cannot drift to another
+bug. Replays whose `events` or `enabled_at` lengths do not match `choices.len()` are rejected too:
+the initial replay returns `failure` unchanged, and malformed shrink candidates are ignored.
+`run` must be the harness that produced `failure`; if replaying it does not give the same
+tag, `failure` comes back unchanged. The search is greedy and spends a bounded number of replays.
+
+<div class="ref-item" id="verify-WeakMem-apply_read"><a class="ref-name" href="#verify-WeakMem-apply_read">verify.WeakMem.apply_read</a></div>
+
+```blood sig
+pub fn WeakMem.apply_read(mut m: WeakMem, actor: u16, addr: u16, ver: u32, ord: std.sync.Ordering) -> u64
+```
+
+Reads version `ver` of `addr`, one of `WeakMem.read_versions`, and returns its value. `actor`
+can no longer read anything older; an acquiring read also learns what a releasing writer had
+seen, and a `SeqCst` read what `SeqCst` writes and fences published.
+
+<div class="ref-item" id="verify-WeakMem-fence_sc"><a class="ref-name" href="#verify-WeakMem-fence_sc">verify.WeakMem.fence_sc</a></div>
+
+```blood sig
+pub fn WeakMem.fence_sc(mut m: WeakMem, actor: u16)
+```
+
+A `SeqCst` fence: `actor` learns what every earlier fence and `SeqCst` write published, then
+publishes what it has seen.
+
+<div class="ref-item" id="verify-WeakMem-new"><a class="ref-name" href="#verify-WeakMem-new">verify.WeakMem.new</a></div>
+
+```blood sig
+pub fn WeakMem.new(num_actors: u16, num_addrs: u16) -> WeakMem requires num_actors <= 8 && num_addrs <= 8
+```
+
+A memory of `num_addrs` zeroed addresses shared by `num_actors` actors, at most 8 of each.
+
+<div class="ref-item" id="verify-WeakMem-read_versions"><a class="ref-name" href="#verify-WeakMem-read_versions">verify.WeakMem.read_versions</a></div>
+
+```blood sig
+pub fn WeakMem.read_versions(m: WeakMem, actor: u16, addr: u16, ord: std.sync.Ordering) -> Vec<u32>
+```
+
+The versions of `addr` that `actor` may read with `ord`, oldest first and never empty.
+
+<div class="ref-item" id="verify-WeakMem-rmw_sc"><a class="ref-name" href="#verify-WeakMem-rmw_sc">verify.WeakMem.rmw_sc</a></div>
+
+```blood sig
+pub fn WeakMem.rmw_sc(mut m: WeakMem, actor: u16, addr: u16, new_val: u64) -> u64
+```
+
+A `SeqCst` read-modify-write: reads the latest value, writes `new_val` right after it, and
+synchronizes with every other `SeqCst` access in both directions. Returns the value it replaced.
+
+Because it both joins and publishes the global `SeqCst` view, it acts like a full
+`WeakMem.fence_sc`. That is slightly stronger than C++20 (RC11) and LLVM, where store buffering
+with `exchange(SeqCst)` followed by `load(Relaxed)` on each side may still read `[0, 0]`. A proof
+that rests on it does not justify a relaxed load after a real exchange.
+
+<div class="ref-item" id="verify-WeakMem-write"><a class="ref-name" href="#verify-WeakMem-write">verify.WeakMem.write</a></div>
+
+```blood sig
+pub fn WeakMem.write(mut m: WeakMem, actor: u16, addr: u16, val: u64, ord: std.sync.Ordering)
+```
+
+Appends `val` to `addr`'s history as `actor`. A releasing write carries the writer's view for
+acquiring readers. A `SeqCst` write also publishes that view to `SeqCst` readers, but learns
+nothing itself: only `WeakMem.fence_sc` orders it before the writer's later relaxed loads.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_ConcAccess">Eq for verify.ConcAccess</code> <code id="verify-Eq_for_ConcConfig">Eq for verify.ConcConfig</code> <code id="verify-Eq_for_ConcEvent">Eq for verify.ConcEvent</code> <code id="verify-Eq_for_ConcFailure">Eq for verify.ConcFailure</code> <code id="verify-Eq_for_ConcRunEnd">Eq for verify.ConcRunEnd</code> <code id="verify-Eq_for_ConcRunResult">Eq for verify.ConcRunResult</code> <code id="verify-Eq_for_ConcVerdict">Eq for verify.ConcVerdict</code> <code id="verify-Eq_for_RelayDetector">Eq for verify.RelayDetector</code> <code id="verify-Eq_for_RelayEdge">Eq for verify.RelayEdge</code> <code id="verify-Eq_for_RelayStatus">Eq for verify.RelayStatus</code> <code id="verify-Eq_for_WeakMem">Eq for verify.WeakMem</code> <code id="verify-Eq_for_WeakWrite">Eq for verify.WeakWrite</code> <code id="verify-Hash_for_WeakMem">Hash for verify.WeakMem</code> <code id="verify-Hash_for_WeakWrite">Hash for verify.WeakWrite</code> <code id="verify-Show_for_ConcAccess">Show for verify.ConcAccess</code> <code id="verify-Show_for_ConcConfig">Show for verify.ConcConfig</code> <code id="verify-Show_for_ConcEvent">Show for verify.ConcEvent</code> <code id="verify-Show_for_ConcFailure">Show for verify.ConcFailure</code> <code id="verify-Show_for_ConcRunEnd">Show for verify.ConcRunEnd</code> <code id="verify-Show_for_ConcRunResult">Show for verify.ConcRunResult</code> <code id="verify-Show_for_ConcVerdict">Show for verify.ConcVerdict</code> <code id="verify-Show_for_RelayDetector">Show for verify.RelayDetector</code> <code id="verify-Show_for_RelayEdge">Show for verify.RelayEdge</code> <code id="verify-Show_for_RelayStatus">Show for verify.RelayStatus</code> <code id="verify-Show_for_WeakMem">Show for verify.WeakMem</code> <code id="verify-Show_for_WeakWrite">Show for verify.WeakWrite</code></p>
+
+
+## pkg/verify/conform.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="verify-Snapshot"><a class="ref-name" href="#verify-Snapshot">verify.Snapshot</a></div>
+
+```blood sig
+pub trait Snapshot<Snap>
+```
+
+Code under test that can stand still: `save` keeps where it is and `restore` puts it back, a copy
+of its state in memory or a handle to a sealed snapshot in a store.
+
+<div class="ref-item" id="verify-Sut"><a class="ref-name" href="#verify-Sut">verify.Sut</a></div>
+
+```blood sig
+pub trait Sut<S, A>
+```
+
+The thing under test, bound to the very same `Model`: it starts over at `reset`, applies one
+legal action, and reports the state it is in. Nothing of the model's transition logic is
+written twice: `Spec.try_conform` drives every reachable edge through `apply` and compares
+`observe` with the model's own next state, so code and model cannot drift apart.
+
+`apply` produces no return value: suites that also verify per-step outputs store the latest
+output on the SUT and check it via `Spec.try_refine_out` / `Spec.refine_out`. Keep that output
+field out of `Sut.observe` and `Snapshot.save` identity and overwrite (or clear) it on every
+accepted `apply` so identical concrete realizations do not split by prior output and
+`check_out` cannot read a stale value.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ConformOptions"><a class="ref-name" href="#verify-ConformOptions">verify.ConformOptions</a></div>
+
+```blood sig
+pub struct ConformOptions { name: str, mode: SweepMode }
+```
+
+Options for `Spec.conform` and `Spec.try_conform`.
+
+- `name`: suite name stamped onto failure ids and verdict details. When empty, defaults to
+  `"conform"` (call-site `file:line` derivation awaits `std.Site` / `@caller` in `std`).
+- `mode`: whether to stop at the first failure (`.FirstFailure`) or harvest every distinct
+  failure id (`.HarvestAll`).
+
+<div class="ref-item" id="verify-RefineOptions"><a class="ref-name" href="#verify-RefineOptions">verify.RefineOptions</a></div>
+
+```blood sig
+pub struct RefineOptions { name: str, max_stutter: u64, mode: SweepMode }
+```
+
+Options for `Spec.refine`, `Spec.try_refine`, `Spec.refine_out`, and `Spec.try_refine_out`.
+
+- `name`: suite name stamped onto failure ids and verdict details. When empty, defaults to
+  `"refine"` (call-site `file:line` derivation awaits `std.Site` / `@caller` in `std`).
+- `max_stutter`: maximum accepted stuttering retries per legal edge where the projected state
+  stays at the source state before progressing to the target state.
+- `mode`: whether to stop at the first failure (`.FirstFailure`) or harvest every distinct
+  failure id (`.HarvestAll`).
+
+<div class="ref-item" id="verify-Refused"><a class="ref-name" href="#verify-Refused">verify.Refused</a></div>
+
+```blood sig
+pub struct Refused
+```
+
+The thing under test refused a step its model calls legal, or a conformance run could not
+replay one: the drift a suite reports.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="verify-Snapshot-restore"><a class="ref-name" href="#verify-Snapshot-restore">verify.Snapshot.restore</a></div>
+
+```blood sig
+fn verify.Snapshot.restore(mut sut: Self, move snap: Snap)
+```
+
+<div class="ref-item" id="verify-Snapshot-save"><a class="ref-name" href="#verify-Snapshot-save">verify.Snapshot.save</a></div>
+
+```blood sig
+fn verify.Snapshot.save(sut: Self) -> Snap from {}
+```
+
+<div class="ref-item" id="verify-Sut-apply"><a class="ref-name" href="#verify-Sut-apply">verify.Sut.apply</a></div>
+
+```blood sig
+fn verify.Sut.apply(mut sut: Self, a: A) fails { Refused }
+```
+
+<div class="ref-item" id="verify-Sut-observe"><a class="ref-name" href="#verify-Sut-observe">verify.Sut.observe</a></div>
+
+```blood sig
+fn verify.Sut.observe(sut: Self) -> S from {}
+```
+
+<div class="ref-item" id="verify-Sut-reset"><a class="ref-name" href="#verify-Sut-reset">verify.Sut.reset</a></div>
+
+```blood sig
+fn verify.Sut.reset(mut sut: Self)
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-Spec-conform"><a class="ref-name" href="#verify-Spec-conform">verify.Spec.conform</a></div>
+
+```blood sig
+pub fn Spec.conform<M: Model<S, A> + Named<A>, T: Sut<S, A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone>(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: ConformOptions) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_conform`, asserting `Proof.assert_proved()`.
+
+Callers inspecting `ProofStats`, expecting `Violated` / `Unknown`, or feeding `verify.breaks`
+must call `Spec.try_conform`.
+
+<div class="ref-item" id="verify-Spec-refine"><a class="ref-name" href="#verify-Spec-refine">verify.Spec.refine</a></div>
+
+```blood sig
+pub fn Spec.refine< M: Model<S, A> + Named<A>, T: Sut<I, A> + Snapshot<Snap>, S: std.Clone + std.Eq + std.Hash, A: std.Clone + std.Eq, I: std.Clone + std.Eq, Snap: std.Clone + std.Eq, >(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: RefineOptions, project: |I| -> S from {}) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_refine`, asserting `Proof.assert_proved()`.
+
+<div class="ref-item" id="verify-Spec-refine_out"><a class="ref-name" href="#verify-Spec-refine_out">verify.Spec.refine_out</a></div>
+
+```blood sig
+pub fn Spec.refine_out< M: Model<S, A> + Named<A>, T: Sut<I, A> + Snapshot<Snap>, S: std.Clone + std.Eq + std.Hash, A: std.Clone + std.Eq, I: std.Clone + std.Eq, Snap: std.Clone + std.Eq, >(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: RefineOptions, project: |I| -> S from {}, check_out: |S, A, T| -> bool) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_refine_out`, asserting `Proof.assert_proved()`.
+
+<div class="ref-item" id="verify-Spec-try_conform"><a class="ref-name" href="#verify-Spec-try_conform">verify.Spec.try_conform</a></div>
+
+```blood sig
+pub fn Spec.try_conform<M: Model<S, A> + Named<A>, T: Sut<S, A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone>(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: ConformOptions) -> Proof<A>
+```
+
+Checks reset-based edge conformance of `sut` against the exact spec `s` over its already
+explored exact `Space` `g`, returning the pure `Proof<A>`.
+
+Replays every reachable `(s, a, s')` edge (and any offered action with `Model.step == None`)
+from a fresh `Sut.reset` along its shortest `csr` prefix. Both `s` and `g` must carry
+`Exact<M, S>`, so folded specs/spaces and mismatched model types are rejected at compile time.
+Borrows `s` so non-`Copy` models remain reusable without cloning.
+
+Outcomes: `Proof.Proved` when closed and single-rooted with every edge matching;
+`Proof.Violated` (`Witness.Edge`) on reset drift or an edge refusal/acceptance/drift;
+`Proof.Unknown` for `.IncompleteSpace` (unexhausted walk, root/edge mismatch, multiple roots,
+or reset landing on another legal root) or `.Internal`.
+
+<div class="ref-item" id="verify-Spec-try_refine"><a class="ref-name" href="#verify-Spec-try_refine">verify.Spec.try_refine</a></div>
+
+```blood sig
+pub fn Spec.try_refine< M: Model<S, A> + Named<A>, T: Sut<I, A> + Snapshot<Snap>, S: std.Clone + std.Eq + std.Hash, A: std.Clone + std.Eq, I: std.Clone + std.Eq, Snap: std.Clone + std.Eq, >(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: RefineOptions, project: |I| -> S from {}) -> Proof<A>
+```
+
+Checks snapshot-backed refinement (`Impl => Spec`) of `sut` against the exact spec `s` over its
+exact `Space` `g` through the projection `project`, returning the pure `Proof<A>`.
+
+Explores every reachable concrete `(Snapshot, observe)` realization via BFS with a single
+initial `Sut.reset`, checking legal edges (up to `options.max_stutter` stuttering retries),
+every illegal action in the model's discovered alphabet, and `Snapshot.restore` soundness. Does
+not check per-step SUT outputs; use `Spec.try_refine_out` to verify outputs after legal edges.
+Both `s` and `g` require `Exact<M, S>`, rejecting folded specs/spaces and mismatched models at
+compile time. Borrows `s` so non-`Copy` models remain reusable without cloning.
+
+Outcomes: `Proof.Proved` when closed, single-rooted, within concrete-state caps, and every
+legal edge, illegal action, and restore matches;
+`Proof.Violated` (`Witness.Edge`) on reset drift, edge refusal/acceptance/drift, or restore
+failure; `Proof.Unknown` for `.IncompleteSpace`, `.BudgetExceeded` (per-state cap 64 or global
+cap `max(16 * states, 4096)`), or `.Internal`.
+
+<div class="ref-item" id="verify-Spec-try_refine_out"><a class="ref-name" href="#verify-Spec-try_refine_out">verify.Spec.try_refine_out</a></div>
+
+```blood sig
+pub fn Spec.try_refine_out< M: Model<S, A> + Named<A>, T: Sut<I, A> + Snapshot<Snap>, S: std.Clone + std.Eq + std.Hash, A: std.Clone + std.Eq, I: std.Clone + std.Eq, Snap: std.Clone + std.Eq, >(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, mut sut: T, options: RefineOptions, project: |I| -> S from {}, check_out: |S, A, T| -> bool) -> Proof<A>
+```
+
+Checks snapshot-backed refinement like `Spec.try_refine`, also calling `check_out(s, a, sut)`
+after each accepted legal edge `(s, a, want)` whose projected post-state equals `want`.
+
+`check_out` is not invoked on refused steps or intermediate stuttering steps. Returning `false`
+files `FailureKind.ConformOutput` (while still exploring the post-state under `.HarvestAll`).
+Any output field read by `check_out` must be overwritten (or cleared) on every accepted
+`Sut.apply` and kept out of `Sut.observe` and `Snapshot.save` identity (so restoring a saved
+realization cannot leak a stale output or trigger `ConformRestore`).
+
+
+## pkg/verify/internal.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-internal-chart_node"><a class="ref-name" href="#verify-internal-chart_node">verify.internal.chart_node</a></div>
+
+```blood sig
+pub fn chart_node(id: str, label: str, mark: verify.ChartMark, targets: [str], via: Option<str>) -> verify.ChartNode
+```
+
+One declared node in the list emitted by `derive_statechart`.
+
+<div class="ref-item" id="verify-internal-chart_push_nested"><a class="ref-name" href="#verify-internal-chart_push_nested">verify.internal.chart_push_nested</a></div>
+
+```blood sig
+pub fn chart_push_nested(mut out: str, prefix: str, child_id: str, child_detail: str)
+```
+
+Helper invoked by `derive_statechart`'s `chart_detail` body for a nested `Statechart` field.
+
+<div class="ref-item" id="verify-internal-chart_struct_id"><a class="ref-name" href="#verify-internal-chart_struct_id">verify.internal.chart_struct_id</a></div>
+
+```blood sig
+pub fn chart_struct_id(type_name: str, detail: str) -> str
+```
+
+Builds a deterministic, reversible Mermaid-safe identifier from a flat struct's type name and
+field detail. ASCII alphanumerics stay literal; every other byte (including `_`, `=`, and `-`)
+is encoded as `_` followed by two lowercase hex digits so distinct details never collide.
+
+
+## pkg/verify/linear.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-Call"><a class="ref-name" href="#verify-Call">verify.Call</a></div>
+
+```blood sig
+pub struct Call<A> { client: u16, invoke_t: u64, return_t: std.Option<u64>, key: u64, op: A }
+```
+
+Linearizability: whether concurrent calls could have run one at a time, in an order real time
+and per-client program order allow, against the walks' own `Model`: an action carries its
+answer, so `Model.step` refusing it is the spec. Wing and Gong's search with Lowe's memo over
+coupled key components (`coupled_components`): independent keys stay singletons and are checked
+separately, while keys linked by per-client program order not implied by strict real time are
+checked jointly as state tuples. Supports Porcupine `:info` indeterminate calls (crashed or
+timed-out calls that may take effect at any point at or after `invoke_t`, or not at all).
+One call in a concurrent history: its client, when it was invoked, when it returned (`.Some(t)`
+for a completed call, `.None` for a Jepsen/Porcupine `:info` indeterminate call), its key, and
+its action and answer.
+
+<div class="ref-item" id="verify-LinearOptions"><a class="ref-name" href="#verify-LinearOptions">verify.LinearOptions</a></div>
+
+```blood sig
+pub struct LinearOptions { max_configs: u64, shrink_replays: u64, name: str, replay: str }
+```
+
+Options for `Spec.linearizable` and `Spec.try_linearizable`.
+
+- `max_configs`: `(state, linearized calls)` configurations a search may enter before
+  returning `Proof.Unknown { reason: .BudgetExceeded, .. }`.
+- `shrink_replays`: replays a shrink may spend minimizing a failing history.
+- `name`: suite name stamped onto failure ids, details, and `bt1_` replay tokens. When empty,
+  defaults to `"linearizable"` so emitted tokens carry a non-empty suite and round-trip via
+  `replay:` (call-site `file:line` derivation awaits `std.Site` / `@caller` in `std`).
+- `replay`: when non-empty, strictly replays only this saved `bt1_` token instead of running
+  the full linearizability search.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-Call-completed"><a class="ref-name" href="#verify-Call-completed">verify.Call.completed</a></div>
+
+```blood sig
+pub fn Call.completed<A>(client: u16, invoke_t: u64, return_t: u64, key: u64, move op: A) -> Call<A>
+```
+
+Constructs a completed call that invoked at `invoke_t` and returned at `return_t`.
+
+<div class="ref-item" id="verify-Call-indeterminate"><a class="ref-name" href="#verify-Call-indeterminate">verify.Call.indeterminate</a></div>
+
+```blood sig
+pub fn Call.indeterminate<A>(client: u16, invoke_t: u64, key: u64, move op: A) -> Call<A>
+```
+
+Constructs a Porcupine `:info` indeterminate call that invoked at `invoke_t` and crashed or
+timed out without a definitive return: it may linearize at any time `>= invoke_t` or not at all.
+
+<div class="ref-item" id="verify-Spec-linearizable"><a class="ref-name" href="#verify-Spec-linearizable">verify.Spec.linearizable</a></div>
+
+```blood sig
+pub fn Spec.linearizable<M: Model<S, A> + Named<A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone>(move s: Spec<M, S, A, Exact<M, S>>, move calls: Vec<Call<A>>, options: LinearOptions) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_linearizable`.
+
+Requires `Proof.Proved` for a full check, or `Proof.Sampled` when `options.replay` is
+non-empty, failing the calling test otherwise with the rendered witness and replay token.
+
+<div class="ref-item" id="verify-Spec-try_linearizable"><a class="ref-name" href="#verify-Spec-try_linearizable">verify.Spec.try_linearizable</a></div>
+
+```blood sig
+pub fn Spec.try_linearizable<M: Model<S, A> + Named<A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone>(move s: Spec<M, S, A, Exact<M, S>>, move calls: Vec<Call<A>>, options: LinearOptions) -> Proof<Call<A>>
+```
+
+Checks whether `calls` linearize against the exact spec `s`, returning the pure `Proof`.
+
+Partitioned into closed-interval coupled key components, enforcing real-time order and
+per-client program order (ordered per client by `invoke_t`, breaking ties by input index
+`i < j`). Indeterminate calls (`return_t is .None`, `:info`) may linearize at any time
+`>= invoke_t` or not at all. Rejects malformed completed calls (`return_t < invoke_t`) and
+rootless models as `Proof.Violated`. When `options.replay` is non-empty, strictly replays only
+that saved `bt1_` token (`Proof.Sampled` on pass, `Proof.Violated` on failure, `Proof.Unknown`
+on invalid token, drift, or budget exhaustion). Requires `Exact<M, S>` (folded specs are rejected at compile
+time).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_EventKey">Eq for verify.EventKey</code> <code id="verify-Eq_for_EventTime">Eq for verify.EventTime</code> <code id="verify-Eq_for_SortKey">Eq for verify.SortKey</code> <code id="verify-Eq_for_TupleKey">std.Eq for verify.TupleKey</code> <code id="verify-Hash_for_TupleKey">std.Hash for verify.TupleKey</code> <code id="verify-Judge_for_HistoryJudge">impl&lt;M: Model&lt;S, A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone> Judge for verify.HistoryJudge&lt;M, S, A></code> <code id="verify-Ord_for_EventKey">Ord for verify.EventKey</code> <code id="verify-Ord_for_EventTime">Ord for verify.EventTime</code> <code id="verify-Ord_for_SortKey">Ord for verify.SortKey</code></p>
+
+
+## pkg/verify/liveness.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="verify-Temporal"><a class="ref-name" href="#verify-Temporal">verify.Temporal</a></div>
+
+```blood sig
+pub trait Temporal<S, A, P, K>
+```
+
+The machine's temporal specification over its own predicate enum `P` and law enum `K`.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-LivenessOptions"><a class="ref-name" href="#verify-LivenessOptions">verify.LivenessOptions</a></div>
+
+```blood sig
+pub struct LivenessOptions { name: str }
+```
+
+Options for `Spec.liveness`, `Spec.try_liveness`, `Spec.liveness_of`, and `Spec.try_liveness_of`.
+
+- `name`: suite name stamped onto failure ids and verdict details. When empty, defaults to
+  `"liveness"`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-Fairness"><a class="ref-name" href="#verify-Fairness">verify.Fairness</a></div>
+
+```blood sig
+pub enum Fairness<K> { Weak { law: K }, Strong { law: K } }
+```
+
+One fairness law over the model's own law enum `K`. `Weak` binds an action enabled in every
+state of a run and `Strong` one enabled in any of them, so `SF` is the law a scheduler must keep
+for a waiter it can always reach and `WF` only for one it can never pass by. A law is a variant,
+never a string, so a misspelt one does not compile.
+
+<div class="ref-item" id="verify-Property"><a class="ref-name" href="#verify-Property">verify.Property</a></div>
+
+```blood sig
+pub enum Property<P> { Eventually { pred: P }, AlwaysEventually { pred: P }, EventuallyAlways { pred: P }, LeadsTo { trigger: P, response: P } }
+```
+
+What a liveness check asks of every run that lasts forever. `pred` is the machine's own
+predicate enum, so a specification is data and `Temporal` is its only reader: `<>P`, `[]<>P`
+(starvation freedom, resource reclamation), `<>[]P` (convergence) and `P ~> Q`. `[]P` is a safety
+invariant, and `Model.check` states it.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="verify-Temporal-holds"><a class="ref-name" href="#verify-Temporal-holds">verify.Temporal.holds</a></div>
+
+```blood sig
+fn verify.Temporal.holds(m: Self, p: P, s: S) -> bool
+```
+
+Whether `p` holds in `s`.
+
+<div class="ref-item" id="verify-Temporal-law"><a class="ref-name" href="#verify-Temporal-law">verify.Temporal.law</a></div>
+
+```blood sig
+fn verify.Temporal.law(_m: Self, _a: A) -> std.Option<K> from {}
+```
+
+The fairness law `a` answers to, if any (default: `Option.None`).
+
+<div class="ref-item" id="verify-Temporal-law_bit"><a class="ref-name" href="#verify-Temporal-law_bit">verify.Temporal.law_bit</a></div>
+
+```blood sig
+fn verify.Temporal.law_bit(_m: Self, _law: K) -> u8
+```
+
+`law`'s own bit of a `u64` mask, `0..63`: a different one per law (default: `0u8`,
+covering unfair and single-law models; distinct laws sharing a bit in `fair` or checked
+graph edges fail closed with `FailureKind.DuplicateLawBit`).
+
+<div class="ref-item" id="verify-Temporal-properties"><a class="ref-name" href="#verify-Temporal-properties">verify.Temporal.properties</a></div>
+
+```blood sig
+fn verify.Temporal.properties(_m: Self, mut _props: std.Vec<Property<P>>, mut _fair: std.Vec<Fairness<K>>)
+```
+
+The properties every run must keep, and the fairness laws the runs are held to (default:
+none — useful with `Spec.{try_,}liveness_of`; `Spec.{try_,}liveness` returns
+`Unknown(.EmptyProperties)` when omitted).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-Spec-liveness"><a class="ref-name" href="#verify-Spec-liveness">verify.Spec.liveness</a></div>
+
+```blood sig
+pub fn Spec.liveness<M: Model<S, A> + Temporal<S, A, P, K>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, P: std.Clone, K: std.Clone + std.Eq>(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, options: LivenessOptions) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_liveness`, asserting `Proof.assert_proved()`.
+
+Restricted to `Exact<M, S>` because a folded liveness check can never return `Proved`; folded
+callers must use `Spec.try_liveness`.
+
+<div class="ref-item" id="verify-Spec-liveness_of"><a class="ref-name" href="#verify-Spec-liveness_of">verify.Spec.liveness_of</a></div>
+
+```blood sig
+pub fn Spec.liveness_of<M: Model<S, A> + Temporal<S, A, P, K>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, P: std.Clone, K: std.Clone + std.Eq>(s: Spec<M, S, A, Exact<M, S>>, g: Space<S, A, Exact<M, S>>, props: Vec<Property<P>>, fair: Vec<Fairness<K>>, options: LivenessOptions) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_liveness_of`, asserting `Proof.assert_proved()`.
+
+Restricted to `Exact<M, S>` because a folded liveness check can never return `Proved`; folded
+callers must use `Spec.try_liveness_of`.
+
+<div class="ref-item" id="verify-Spec-try_liveness"><a class="ref-name" href="#verify-Spec-try_liveness">verify.Spec.try_liveness</a></div>
+
+```blood sig
+pub fn Spec.try_liveness<M: Model<S, A> + Temporal<S, A, P, K>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, P: std.Clone, K: std.Clone + std.Eq, C: SymmetryMode<M, S>>(s: Spec<M, S, A, C>, g: Space<S, A, C>, options: LivenessOptions) -> Proof<A>
+```
+
+Decides every liveness property declared by `Temporal.properties` over an already explored
+`Space` matching `s`'s symmetry mode `C`, returning the pure `Proof`.
+
+Precondition failures match `Spec.try_liveness_of` (`Unknown` for `.EmptyProperties`,
+`.IncompleteSpace`, or `.InvalidSpec`, and `Violated` for `FailureKind.DuplicateLawBit` on
+duplicate entries or shared bits). A folded walk never proves a property; once preconditions
+pass it returns only `Violated`, `Unknown(.FoldedLiveness)`, or the defensive
+`Unknown(.Internal)` fallback.
+
+<div class="ref-item" id="verify-Spec-try_liveness_of"><a class="ref-name" href="#verify-Spec-try_liveness_of">verify.Spec.try_liveness_of</a></div>
+
+```blood sig
+pub fn Spec.try_liveness_of<M: Model<S, A> + Temporal<S, A, P, K>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, P: std.Clone, K: std.Clone + std.Eq, C: SymmetryMode<M, S>>(s: Spec<M, S, A, C>, g: Space<S, A, C>, props: Vec<Property<P>>, fair: Vec<Fairness<K>>, options: LivenessOptions) -> Proof<A>
+```
+
+Decides explicit temporal properties `props` under fairness laws `fair` over an already
+explored `Space` matching `s`'s symmetry mode `C`, returning the pure `Proof`.
+
+Precondition failures return `Unknown` (`.EmptyProperties`, `.IncompleteSpace`, or
+`.InvalidSpec` for fairness law bits above 63) or `Violated` (`FailureKind.DuplicateLawBit`
+when two fairness laws share a bit or the same fairness law appears twice in `fair`). A folded
+walk never proves a property, with or without fairness: a class stands for states the walk
+never expanded, so once preconditions pass a folded check returns only `Violated` (when a
+quotient lasso replays concretely), `Unknown(.FoldedLiveness)`, or the defensive
+`Unknown(.Internal)` fallback if a fair component yields no cycle through its entry state.
+
+
+## pkg/verify/mermaid.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-render_enum_statechart"><a class="ref-name" href="#verify-render_enum_statechart">verify.render_enum_statechart</a></div>
+
+```blood sig
+pub fn render_enum_statechart<S: Statechart>(title: str) -> str
+```
+
+Renders a static Mermaid `stateDiagram-v2` directly from a `@derive(verify.Statechart)` enum's
+declared variants and `@verify.Statechart(initial, terminal, label, to, via)` attributes.
+
+<div class="ref-item" id="verify-Spec-render_statechart"><a class="ref-name" href="#verify-Spec-render_statechart">verify.Spec.render_statechart</a></div>
+
+```blood sig
+pub fn Spec.render_statechart<M: Model<S, A> + Named<A>, S: Clone + Eq + Hash + Statechart, A: Clone, C>(m: M, suite: str, found: Explored<S, A, C>) -> str
+```
+
+Convenience wrapper rendering a finished `Explored<S, A, C>` walk as a Mermaid
+`stateDiagram-v2` from the transitions recorded in `found.space.edges` during `Spec.try_explore`.
+
+
+## pkg/verify/model_judge.blood
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Judge_for_ModelJudge">impl&lt;M: Model&lt;S, A> + Named&lt;A>, S: Clone, A: Clone> Judge for verify.ModelJudge&lt;M, S, A></code></p>
+
+
+## pkg/verify/model.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="verify-Model"><a class="ref-name" href="#verify-Model">verify.Model</a></div>
+
+```blood sig
+pub trait Model<S, A>
+```
+
+A pure state machine, stated once: its initial states, the actions legal in a state, the state
+one action leads to, and the safety invariants a state breaks. `m` carries configuration only
+(`N`, a cap), never mutable state, and every method is a pure function of its arguments. `out`
+and `broken` are the caller's buffers, cleared and reused, so a walk of a million states
+allocates nothing inside its loop.
+
+<div class="ref-item" id="verify-Named"><a class="ref-name" href="#verify-Named">verify.Named</a></div>
+
+```blood sig
+pub trait Named<A>
+```
+
+The one name an action goes by in a failure id, a witness and a printed trace.
+
+<div class="ref-item" id="verify-Symmetric"><a class="ref-name" href="#verify-Symmetric">verify.Symmetric</a></div>
+
+```blood sig
+pub trait Symmetric<S>
+```
+
+A model's symmetry, opted into: `s` in its canonical form, the representative of every state
+the model cannot tell apart. A model with no symmetry does not implement it, and its walks fold
+nothing.
+
+<div class="ref-item" id="verify-SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode">verify.SymmetryMode</a></div>
+
+```blood sig
+pub trait SymmetryMode<M, S>
+```
+
+Engine dispatch. Callers never implement or name it.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-CampaignOptions"><a class="ref-name" href="#verify-CampaignOptions">verify.CampaignOptions</a></div>
+
+```blood sig
+pub struct CampaignOptions { seed: u64, trials: u64, max_steps: u64, shrink_replays: u64, name: str }
+```
+
+Options for stateful campaign drivers (`campaign`, `sweep`, `simulate`, `Spec.campaign`,
+`Spec.try_campaign`, and `Spec.sweep`).
+
+On free drivers (`campaign`, `sweep`, `simulate`, `simulate_with`), a non-empty `name` takes
+precedence over the positional `name` argument. When both are empty, `Spec` and free drivers
+fall back to `"campaign"` or `"sweep"` so emitted `bt1_` replay tokens carry a non-empty suite
+(call-site `file:line` naming awaits `std.Site` / `@caller` in `std`).
+
+<div class="ref-item" id="verify-Exact"><a class="ref-name" href="#verify-Exact">verify.Exact</a></div>
+
+```blood sig
+pub struct Exact<M, S>
+```
+
+Symmetry mode tag keeping every state in its own class.
+
+<div class="ref-item" id="verify-FailureId"><a class="ref-name" href="#verify-FailureId">verify.FailureId</a></div>
+
+```blood sig
+pub struct FailureId { op: str, kind: FailureKind, .. }
+```
+
+What failed: the suite (`.Some(name)` with a non-empty name when stamped by a runner, or
+`.None` for an unstamped model invariant from `Model.check`), the operation, and the typed kind
+of failure. One bug is one id; the shrinker locks the campaign's target and refuses ids that
+differ.
+
+<div class="ref-item" id="verify-FailureReport"><a class="ref-name" href="#verify-FailureReport">verify.FailureReport</a></div>
+
+```blood sig
+pub struct FailureReport { id: FailureId, detail: str, witness: TapeWitness }
+```
+
+One distinct failure collected by `sweep` inside `Harvest.reports`.
+
+<div class="ref-item" id="verify-Folded"><a class="ref-name" href="#verify-Folded">verify.Folded</a></div>
+
+```blood sig
+pub struct Folded<M, S>
+```
+
+Symmetry mode tag folding every state to `Symmetric.canonical`.
+
+<div class="ref-item" id="verify-ShrinkReport"><a class="ref-name" href="#verify-ShrinkReport">verify.ShrinkReport</a></div>
+
+```blood sig
+pub struct ShrinkReport { draws_before: u64, draws_after: u64, replays: u64, stopped: bool }
+```
+
+How far a tape witness shrunk and whether shrinking stopped early (either because its replay
+budget ran out or because a shrink replay aborted on an internal tape error).
+
+<div class="ref-item" id="verify-Shrunk"><a class="ref-name" href="#verify-Shrunk">verify.Shrunk</a></div>
+
+```blood sig
+pub struct Shrunk { draws: std.Vec<u64>, frames: std.Vec<StepFrame>, replays: u64, stopped: bool, secondary: std.Vec<FailureId>, .. }
+```
+
+A shrunk failure: the smallest tape that still fails with the locked id, the frames of its
+steps, what shrinking cost in replays, whether shrinking stopped early (replay budget exhausted
+or aborted on an internal tape error), and every different bug met on the way.
+
+<div class="ref-item" id="verify-Spec"><a class="ref-name" href="#verify-Spec">verify.Spec</a></div>
+
+```blood sig
+pub struct Spec<M, S, A, C> { model: M, .. }
+```
+
+One model, with its state, action and symmetry mode fixed.
+
+<div class="ref-item" id="verify-StepFrame"><a class="ref-name" href="#verify-StepFrame">verify.StepFrame</a></div>
+
+```blood sig
+pub struct StepFrame { start: u64, end: u64, action_tag: str }
+```
+
+One executed step, kept as it ran: where its draws sit in the tape, and the action's tag.
+
+<div class="ref-item" id="verify-TapeWitness"><a class="ref-name" href="#verify-TapeWitness">verify.TapeWitness</a></div>
+
+```blood sig
+pub struct TapeWitness { origin: WitnessOrigin, shrink: ShrinkReport, masked: u64, rendered: std.Option<RenderedInput>, .. }
+```
+
+Where a tape failure came from. Its id and detail live on `Proof.Violated`.
+
+- `masked: u64`: Total masked trials/steps accumulated across the run, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="verify-Trial"><a class="ref-name" href="#verify-Trial">verify.Trial</a></div>
+
+```blood sig
+pub struct Trial
+```
+
+One stateful trial's tape, recorded step frames, and metadata.
+
+The runner owns the underlying `std.Tape` inside `Trial`, drawing the planned step count at the
+trial's length slot (slot 0 in standalone trials) so deleting a recorded step span shrinks the
+count alongside its draws. Judges either draw directly with `Trial.pick`, or move the tape out
+with `Trial.take_tape` and return it with `Trial.put_tape` before returning from `Judge.run`.
+Forgetting `put_tape` or calling `take_tape` twice without returning is reported as
+`Proof.Unknown { reason: UnknownReason.Internal, .. }`.
+
+<div class="ref-item" id="verify-WalkOptions"><a class="ref-name" href="#verify-WalkOptions">verify.WalkOptions</a></div>
+
+```blood sig
+pub struct WalkOptions { max_steps: u64, deadlock: bool, name: str }
+```
+
+Options for one randomized `Spec.walk` run driven by `std.Gen` (typically inside a `prop`).
+
+- `max_steps` bounds the planned step count drawn in `0..=max_steps`.
+- When `deadlock` is true, reaching a step with no legal actions before `planned` steps
+  finish fails the walk; a `0`-step walk checks only the initial state and its invariant.
+- `name` defaults to `"walk"` when empty for failure messages.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-FailureKind"><a class="ref-name" href="#verify-FailureKind">verify.FailureKind</a></div>
+
+```blood sig
+pub enum FailureKind { DiffDiverge, ConformRefused, ConformAccepted, ConformDrift, ConformOutput, ConformReset, ConformRestore, HistoryMalformed, Linearizability, InitNone, StepNone, Deadlock, Liveness, DuplicateLawBit, SymmetryNonIdempotent, SymmetryUnsound, Reach { kind: ReachKind, name: str }, ReachSiteMismatch { name: str }, ReachWatermarkMismatch { name: str }, Custom (str) }
+```
+
+verify: model-based testing in pure Blood. One `Model` states a system once — its initial states,
+the actions legal in a state, the pure transition, and the safety audit — and every driver reads
+it: the breadth-first walk, the liveness check, edge conformance against real code. A tape
+campaign walks trials of actions from one `std.Tape`, and a failure comes back with a seed, a
+shrunken tape and one `FailureId`. Shrinking is locked to that id: a candidate only counts when
+it fails the same way, and other bugs met on the way are harvested, never adopted. Every driver
+answers in one `Proof<A>`.
+The kind of failure a `FailureId` names. Built-in drivers report typed variants; user-defined
+safety invariants (`Model.check`) and closure checks (`Check.Fail`) use `Custom`.
+
+<div class="ref-item" id="verify-Proof"><a class="ref-name" href="#verify-Proof">verify.Proof</a></div>
+
+```blood sig
+pub enum Proof<A> { Proved { stats: ProofStats }, Bounded { states: u64, edges: u64, depth: u32, reason: StopReason }, Sampled { accepted: u64, rejected: u64, masked: u64 }, Violated { id: FailureId, detail: str, witness: Witness<A>, secondary: std.Vec<FailureId> }, Unknown { reason: UnknownReason, detail: str } }
+```
+
+What any driver decided, in one lattice: every distinct state, edge and component checked; a
+bound it stopped at; random trials that all passed, which is evidence and never a proof; a bug
+with its counterexample and every other distinct bug the run met; or nothing decided, and why.
+
+- `Sampled { accepted: u64, rejected: u64, masked: u64 }`: `masked` saturates at `std.u64.MAX`.
+
+<div class="ref-item" id="verify-ProofStats"><a class="ref-name" href="#verify-ProofStats">verify.ProofStats</a></div>
+
+```blood sig
+pub enum ProofStats { Graph { states: u64, edges: u64, depth: u32, folded: u64, sccs: u64, fair: u64 }, Linear { calls: u64, configs: u64, keys: u32 } }
+```
+
+Verified statistics carried by `Proof.Proved`, typed to the engine that produced the proof.
+
+<div class="ref-item" id="verify-RefusalKind"><a class="ref-name" href="#verify-RefusalKind">verify.RefusalKind</a></div>
+
+```blood sig
+pub enum RefusalKind { EmptyToken, MalformedToken, Overflow, Drifted, DrawLimit, Rejected }
+```
+
+Why a strict replay refused a witness token instead of passing or reproducing a failure.
+
+<div class="ref-item" id="verify-RenderedInput"><a class="ref-name" href="#verify-RenderedInput">verify.RenderedInput</a></div>
+
+```blood sig
+pub enum RenderedInput { Value (str), Diff { input: str, fast: str, oracle: str } }
+```
+
+Rendered counterexample input carried by property and differential tape witnesses.
+
+<div class="ref-item" id="verify-Replay"><a class="ref-name" href="#verify-Replay">verify.Replay</a></div>
+
+```blood sig
+pub enum Replay<F> { Fails { draws: std.Vec<u64>, info: F }, Passes, Refused { reason: RefusalKind, why: str } }
+```
+
+Outcome of strictly replaying a saved witness token.
+
+<div class="ref-item" id="verify-StopReason"><a class="ref-name" href="#verify-StopReason">verify.StopReason</a></div>
+
+```blood sig
+pub enum StopReason { MaxStates, MaxDepth }
+```
+
+Why an exhaustive walk stopped before every state was seen. A walk that stops early is never a
+proof, and never reports one.
+
+<div class="ref-item" id="verify-UnknownReason"><a class="ref-name" href="#verify-UnknownReason">verify.UnknownReason</a></div>
+
+```blood sig
+pub enum UnknownReason { NoTrials, AllRejected, EmptyProperties, IncompleteSpace, BudgetExceeded, DriftedReplay, FoldedLiveness, InvalidSpec, Internal }
+```
+
+Why a driver returned `Proof.Unknown` instead of a proof, bound, sample, or violation.
+
+<div class="ref-item" id="verify-Witness"><a class="ref-name" href="#verify-Witness">verify.Witness</a></div>
+
+```blood sig
+pub enum Witness<A> { Trace { steps: std.Vec<A>, root: std.Option<u64> }, Lasso { stem: std.Vec<A>, cycle: std.Vec<A>, root: std.Option<u64> }, Edge { steps: std.Vec<A>, stutters: std.Vec<u64>, root: std.Option<u64> }, Tape { witness: TapeWitness } }
+```
+
+The counterexample a verdict carries: a safety invariant or a deadlock as the shortest actions
+from an initial state; a liveness failure as the run to a state and the cycle from it a fair run
+may repeat forever; a conformance drift as the actions through the edge the code got wrong; or a
+random trial, shrunk, with the token that replays it.
+
+<div class="ref-item" id="verify-WitnessOrigin"><a class="ref-name" href="#verify-WitnessOrigin">verify.WitnessOrigin</a></div>
+
+```blood sig
+pub enum WitnessOrigin { Trial { attempt: u64, trial_seed: u64, campaign_seed: u64, rejected_before: u64, draws: std.Vec<u64>, token: std.Option<str>, steps: std.Option<u64> }, CampaignEnd { seed: u64, attempted: u64 } }
+```
+
+Where a `TapeWitness` came from: a single failing trial (with separate `trial_seed` and
+`campaign_seed`, 0-based `attempt` index, prior `rejected_before` count, shrunk `draws`,
+optional `bt1_` replay `token`, and optional step count) or a campaign-end failure with no
+single-trial witness (carrying the campaign base `seed` and total `attempted` trials).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="verify-Model-actions"><a class="ref-name" href="#verify-Model-actions">verify.Model.actions</a></div>
+
+```blood sig
+fn verify.Model.actions(m: Self, s: S, mut out: std.Vec<A>)
+```
+
+Every action legal in `s`.
+
+<div class="ref-item" id="verify-Model-check"><a class="ref-name" href="#verify-Model-check">verify.Model.check</a></div>
+
+```blood sig
+fn verify.Model.check(_m: Self, _s: S, mut _broken: std.Vec<FailureId>)
+```
+
+Every invariant `s` breaks, appended to `broken` (default: none).
+
+<div class="ref-item" id="verify-Model-init"><a class="ref-name" href="#verify-Model-init">verify.Model.init</a></div>
+
+```blood sig
+fn verify.Model.init(m: Self, mut out: std.Vec<S>)
+```
+
+Every initial state.
+
+<div class="ref-item" id="verify-Model-step"><a class="ref-name" href="#verify-Model-step">verify.Model.step</a></div>
+
+```blood sig
+fn verify.Model.step(m: Self, s: S, a: A) -> std.Option<S> from {}
+```
+
+The state `a` leads to from `s`, or `None` when `a` is not legal there.
+
+<div class="ref-item" id="verify-Named-action_name"><a class="ref-name" href="#verify-Named-action_name">verify.Named.action_name</a></div>
+
+```blood sig
+fn verify.Named.action_name(m: Self, a: A) -> str
+```
+
+<div class="ref-item" id="verify-Symmetric-canonical"><a class="ref-name" href="#verify-Symmetric-canonical">verify.Symmetric.canonical</a></div>
+
+```blood sig
+fn verify.Symmetric.canonical(m: Self, s: S) -> S from {}
+```
+
+<div class="ref-item" id="verify-SymmetryMode-copy_mode"><a class="ref-name" href="#verify-SymmetryMode-copy_mode">verify.SymmetryMode.copy_mode</a></div>
+
+```blood sig
+fn verify.SymmetryMode.copy_mode(c: Self) -> Self
+```
+
+<div class="ref-item" id="verify-SymmetryMode-folds"><a class="ref-name" href="#verify-SymmetryMode-folds">verify.SymmetryMode.folds</a></div>
+
+```blood sig
+fn verify.SymmetryMode.folds(c: Self) -> bool
+```
+
+<div class="ref-item" id="verify-SymmetryMode-key"><a class="ref-name" href="#verify-SymmetryMode-key">verify.SymmetryMode.key</a></div>
+
+```blood sig
+fn verify.SymmetryMode.key(c: Self, m: M, s: S) -> std.Option<S> from {}
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-FailureId-in_suite"><a class="ref-name" href="#verify-FailureId-in_suite">verify.FailureId.in_suite</a></div>
+
+```blood sig
+pub fn FailureId.in_suite(suite: str, op: str, move kind: FailureKind) -> FailureId
+```
+
+A failure id attached to `suite`. An empty `suite` becomes `.None` rather than `.Some("")`.
+
+<div class="ref-item" id="verify-FailureId-invariant"><a class="ref-name" href="#verify-FailureId-invariant">verify.FailureId.invariant</a></div>
+
+```blood sig
+pub fn FailureId.invariant(op: str, move kind: FailureKind) -> FailureId
+```
+
+A suite-agnostic failure id for `Model.check` (tagged with a suite by the runner), with no
+empty-string `suite` placeholder.
+
+<div class="ref-item" id="verify-FailureId-suite_name"><a class="ref-name" href="#verify-FailureId-suite_name">verify.FailureId.suite_name</a></div>
+
+```blood sig
+pub fn FailureId.suite_name(id: FailureId) -> Option<str>
+```
+
+The non-empty suite name carried by `id`, or `.None` when unstamped.
+
+<div class="ref-item" id="verify-FailureId-text"><a class="ref-name" href="#verify-FailureId-text">verify.FailureId.text</a></div>
+
+```blood sig
+pub fn FailureId.text(id: FailureId) -> str
+```
+
+The id as one line.
+
+<div class="ref-item" id="verify-FailureKind-text"><a class="ref-name" href="#verify-FailureKind-text">verify.FailureKind.text</a></div>
+
+```blood sig
+pub fn FailureKind.text(k: FailureKind) -> str
+```
+
+Canonical machine-stable label for a `FailureKind`, used by `FailureId.text` and summaries.
+`FailureKind.Custom` is prefixed with `custom:` so it never collides with built-in variants.
+
+<div class="ref-item" id="verify-Proof-token"><a class="ref-name" href="#verify-Proof-token">verify.Proof.token</a></div>
+
+```blood sig
+pub fn Proof.token<A>(proof: Proof<A>) -> Option<str>
+```
+
+The `bt1_` replay token carried by `proof`, or `.None` when its witness carries no token.
+
+<div class="ref-item" id="verify-Shrunk-internal_error"><a class="ref-name" href="#verify-Shrunk-internal_error">verify.Shrunk.internal_error</a></div>
+
+```blood sig
+pub fn Shrunk.internal_error(s: Shrunk) -> Option<str>
+```
+
+Internal runner error recorded if a judge misused `Trial.take_tape` / `Trial.put_tape` during
+shrinking, or `.None` when every replay returned its tape cleanly.
+
+<div class="ref-item" id="verify-spec"><a class="ref-name" href="#verify-spec">verify.spec</a></div>
+
+```blood sig
+pub fn spec<M, S, A>(move m: M) -> Spec<M, S, A, Exact<M, S>>
+```
+
+Binds `m` with its state and action types once so subsequent driver calls infer them.
+
+<div class="ref-item" id="verify-Spec-fold"><a class="ref-name" href="#verify-Spec-fold">verify.Spec.fold</a></div>
+
+```blood sig
+pub fn Spec.fold<M: Symmetric<S>, S, A>(move s: Spec<M, S, A, Exact<M, S>>) -> Spec<M, S, A, Folded<M, S>>
+```
+
+Switches a spec to symmetry-folded mode using `M`'s `Symmetric<S>` implementation.
+
+<div class="ref-item" id="verify-TapeWitness-token"><a class="ref-name" href="#verify-TapeWitness-token">verify.TapeWitness.token</a></div>
+
+```blood sig
+pub fn TapeWitness.token(w: TapeWitness) -> Option<str>
+```
+
+The `bt1_` replay token carried by `w`, or `.None` for campaign-end failures or omitted tokens.
+
+<div class="ref-item" id="verify-Trial-add_masked"><a class="ref-name" href="#verify-Trial-add_masked">verify.Trial.add_masked</a></div>
+
+```blood sig
+pub fn Trial.add_masked(mut tr: Trial, n: u64)
+```
+
+Adds `n` known masked hits to this trial's saturating masked counter.
+
+<div class="ref-item" id="verify-Trial-cursor"><a class="ref-name" href="#verify-Trial-cursor">verify.Trial.cursor</a></div>
+
+```blood sig
+pub fn Trial.cursor(tr: Trial) -> u64
+```
+
+Current read cursor (`std.Tape.at`) on the held tape, or `0` while the tape is taken out
+(while holding the tape directly, read `tape.at` on the moved-out `std.Tape` instead).
+
+<div class="ref-item" id="verify-Trial-draw_limit_hit"><a class="ref-name" href="#verify-Trial-draw_limit_hit">verify.Trial.draw_limit_hit</a></div>
+
+```blood sig
+pub fn Trial.draw_limit_hit(mut tr: Trial) -> bool
+```
+
+Whether the next draw on `tr` would exceed its strict shrink replay draw ceiling. Custom
+`Judge` implementations with variable-width steps should check this immediately before drawing
+in loops; returning `true` marks the replay as truncated so the shrinker discards it.
+
+<div class="ref-item" id="verify-Trial-pick"><a class="ref-name" href="#verify-Trial-pick">verify.Trial.pick</a></div>
+
+```blood sig
+pub fn Trial.pick(mut tr: Trial, bound: u64) -> u64 requires bound >= 1
+```
+
+Draws one choice in `0..bound` directly from the trial's held tape.
+
+<div class="ref-item" id="verify-Trial-planned"><a class="ref-name" href="#verify-Trial-planned">verify.Trial.planned</a></div>
+
+```blood sig
+pub fn Trial.planned(tr: Trial) -> u64
+```
+
+Planned step count drawn from the trial's length slot (slot 0 in standalone `Trial`
+constructors), in `0..=max_steps`.
+
+<div class="ref-item" id="verify-Trial-put_tape"><a class="ref-name" href="#verify-Trial-put_tape">verify.Trial.put_tape</a></div>
+
+```blood sig
+pub fn Trial.put_tape(mut tr: Trial, move tape: std.Tape)
+```
+
+Returns the `std.Tape` previously removed via `Trial.take_tape`.
+
+Calling `put_tape` while a tape is already held flags an internal tape error without
+overwriting the original tape.
+
+<div class="ref-item" id="verify-Trial-record_span"><a class="ref-name" href="#verify-Trial-record_span">verify.Trial.record_span</a></div>
+
+```blood sig
+pub fn Trial.record_span(mut tr: Trial, start: u64, end: u64, action_tag: str)
+```
+
+Records one executed step frame covering draws `start..end` so shrinking can delete or swap it.
+When the trial came from a `std.Gen` tape with a length slot, the tape must remain held (not
+taken out via `Trial.take_tape`) when `record_span` is called: it mirrors the span onto that
+tape via `t.mark(ls, start)` when the tape is still at `end` (matching `walk_model_judge`),
+so the shrinker can delete the step and step the planned count down with it.
+
+<div class="ref-item" id="verify-Trial-record_spans"><a class="ref-name" href="#verify-Trial-record_spans">verify.Trial.record_spans</a></div>
+
+```blood sig
+pub fn Trial.record_spans(mut tr: Trial, spans: [std.tape.Span], action_tag: str)
+```
+
+Records each `std.tape.Span` in `spans` as a step frame tagged with `action_tag`.
+
+<div class="ref-item" id="verify-Trial-reject"><a class="ref-name" href="#verify-Trial-reject">verify.Trial.reject</a></div>
+
+```blood sig
+pub fn Trial.reject(mut tr: Trial)
+```
+
+Marks the trial's held tape rejected so drivers exclude it from accepted evidence and shrinking.
+
+<div class="ref-item" id="verify-Trial-rejected"><a class="ref-name" href="#verify-Trial-rejected">verify.Trial.rejected</a></div>
+
+```blood sig
+pub fn Trial.rejected(tr: Trial) -> bool
+```
+
+Whether the trial's held tape has been marked rejected.
+
+<div class="ref-item" id="verify-Trial-take_tape"><a class="ref-name" href="#verify-Trial-take_tape">verify.Trial.take_tape</a></div>
+
+```blood sig
+pub fn Trial.take_tape(mut tr: Trial) -> std.Tape
+```
+
+Moves the trial's `std.Tape` out so an inner harness can own it directly.
+
+Must be paired with `Trial.put_tape` before `Judge.run` returns. Calling `take_tape` when the
+tape is already absent flags an internal tape error and returns a bounded strict-replay dummy
+tape (honoring the active draw ceiling) instead of trapping.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_Exact">impl&lt;M, S> Eq for verify.Exact&lt;M, S></code> <code id="verify-Eq_for_FailureId">Eq for verify.FailureId</code> <code id="verify-Eq_for_FailureKind">Eq for verify.FailureKind</code> <code id="verify-Eq_for_Folded">impl&lt;M, S> Eq for verify.Folded&lt;M, S></code> <code id="verify-Eq_for_ProofStats">Eq for verify.ProofStats</code> <code id="verify-Eq_for_RefusalKind">Eq for verify.RefusalKind</code> <code id="verify-Eq_for_RenderedInput">Eq for verify.RenderedInput</code> <code id="verify-Eq_for_ShrinkReport">Eq for verify.ShrinkReport</code> <code id="verify-Eq_for_TapeProtocol">Eq for verify.TapeProtocol</code> <code id="verify-Eq_for_UnknownReason">Eq for verify.UnknownReason</code> <code id="verify-Eq_for_WitnessOrigin">Eq for verify.WitnessOrigin</code> <code id="verify-Show_for_FailureKind">std.Show for verify.FailureKind</code> <code id="verify-SymmetryMode_for_Exact">impl&lt;M, S> SymmetryMode&lt;M, S> for verify.Exact&lt;M, S></code> <code id="verify-SymmetryMode_for_Folded">impl&lt;M: Symmetric&lt;S>, S> SymmetryMode&lt;M, S> for verify.Folded&lt;M, S></code></p>
+
+
+## pkg/verify/pbt.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-TrialOptions"><a class="ref-name" href="#verify-TrialOptions">verify.TrialOptions</a></div>
+
+```blood sig
+pub struct TrialOptions { seed: u64, trials: u64, shrink_replays: u64, replay: str, regress: std.Vec<str>, name: str }
+```
+
+Options for stateless property (`verify.check`, `verify.property`) and differential
+(`verify.check_compare`, `verify.compare`) drivers.
+
+- `seed == 0` derives a deterministic non-zero seed via FNV-1a from the resolved suite name
+  (call-site `file:line` derivation awaits `std.Site` / `@caller` in `std`).
+- `name == ""` defaults to `"property"` (or `"compare"` for differential checks) so emitted
+  `bt1_` replay tokens carry a non-empty suite and round-trip via `replay:`.
+- Non-empty `replay` runs only that `bt1_` token strictly, ignoring `trials` and `regress`.
+- Empty `replay` runs every token in `regress` strictly first, then `trials` fresh trials.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-check"><a class="ref-name" href="#verify-check">verify.check</a></div>
+
+```blood sig
+pub fn check(options: TrialOptions, body: |mut std.Tape| -> bool) -> Proof<()>
+```
+
+Pure property-test driver: runs `body` according to `options` and returns `Proof<()>`.
+
+- When `options.replay` is non-empty, replays only that `bt1_` token strictly (ignoring
+  `trials` and `regress`): `.Sampled { accepted: 1, rejected: 0, masked: 0 }` on pass,
+  `.Violated` on failure, or `.Unknown` (`.InvalidSpec`, `.DriftedReplay`, or `.AllRejected`).
+- Otherwise replays every token in `options.regress` strictly first (stopping on the first
+  `.Violated` or `.Unknown`), then runs `options.trials` fresh trials and shrinks the first
+  failure. Returns `.Unknown(.AllRejected)` when all attempts were rejected, or
+  `.Unknown(.NoTrials)` when total accepted trials is `0` with no rejections.
+
+`std.Tape.show` notes are captured on a single final strict replay of a failing witness
+(with `t.tracing == false` during normal trials and shrinking) and appended to
+`Proof.Violated.detail` before `; seed`; empty or drifting replays leave `detail` unchanged.
+
+Marked `@inline` with no `from {}` ceiling so trailing blocks can capture caller locals cleanly
+under `block_expand` without duplicating the trial/shrink driver.
+
+<div class="ref-item" id="verify-property"><a class="ref-name" href="#verify-property">verify.property</a></div>
+
+```blood sig
+pub fn property(options: TrialOptions, body: |mut std.Tape| -> bool) needs { std.test.Asserts }
+```
+
+Fail-by-default property-test shell: runs `body` according to `options` (capturing
+`std.Tape.show` notes on a single final strict replay of a failing witness, with
+`t.tracing == false` during normal trials and shrinking, appended to `Proof.Violated.detail`
+before `; seed`) and calls `Proof.assert_ok` on the resulting `Proof<()>`.
+
+
+## pkg/verify/reach.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ReachSite"><a class="ref-name" href="#verify-ReachSite">verify.ReachSite</a></div>
+
+```blood sig
+pub struct ReachSite { name: str, kind: ReachKind, hits: u64, true_hits: u64 }
+```
+
+Accumulated observations for one named assertion site.
+
+<div class="ref-item" id="verify-ReachTracker"><a class="ref-name" href="#verify-ReachTracker">verify.ReachTracker</a></div>
+
+```blood sig
+pub struct ReachTracker
+```
+
+Zero-ambient-state tracker of reachability sites and guidance watermarks across a run or
+campaign. Per-trial trackers merge into a campaign tracker via `ReachTracker.merge`.
+
+<div class="ref-item" id="verify-SwarmMask"><a class="ref-name" href="#verify-SwarmMask">verify.SwarmMask</a></div>
+
+```blood sig
+pub struct SwarmMask
+```
+
+A per-seed Groce swarm subset over up to 64 actions, features, or fault classes.
+
+Disabling random subsets per seed prevents mutually interfering actions (e.g. `Del` undoing
+`Put`, or `Compact` hiding a `Wal` bug) from masking deep states, while encoding `0` = off and
+`1` = on lets ShortLex shrinking strip unnecessary features automatically.
+
+<div class="ref-item" id="verify-Watermark"><a class="ref-name" href="#verify-Watermark">verify.Watermark</a></div>
+
+```blood sig
+pub struct Watermark { name: str, dir: WatermarkDir, hits: u64, best: i64, last: i64 }
+```
+
+Accumulated extreme value for one named guidance metric (`maximize` or `minimize`).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-ReachBreach"><a class="ref-name" href="#verify-ReachBreach">verify.ReachBreach</a></div>
+
+```blood sig
+pub enum ReachBreach { Immediate, EndOfRun }
+```
+
+When a `ReachFailure.Contract` violation fires: mid-trial (`Immediate`, for a false `always` /
+`always_or_unreachable` or a hit `unreachable`) or only at campaign end (`EndOfRun`, for an
+unreached `always`, never-true `sometimes`, or never-hit `reachable`).
+
+<div class="ref-item" id="verify-ReachFailure"><a class="ref-name" href="#verify-ReachFailure">verify.ReachFailure</a></div>
+
+```blood sig
+pub enum ReachFailure { Contract { name: str, kind: ReachKind, detail: str, breach: ReachBreach }, Mismatch { name: str, mismatch: ReachMismatch, detail: str } }
+```
+
+One violated reachability contract or tracker-configuration mismatch, either immediate
+(`always` false, `unreachable` hit, or any `Mismatch`) or campaign-end (`always` unreached,
+`sometimes` never true, `reachable` never hit).
+
+<div class="ref-item" id="verify-ReachKind"><a class="ref-name" href="#verify-ReachKind">verify.ReachKind</a></div>
+
+```blood sig
+pub enum ReachKind { Always, AlwaysOrUnreachable, Sometimes, Reachable, Unreachable }
+```
+
+Which Antithesis contract a named reachability site enforces across a campaign:
+- `Always`: fails immediately if ever false, AND fails at campaign end if never evaluated (no
+  vacuous passes).
+- `AlwaysOrUnreachable`: fails immediately if ever false; passes when never reached.
+- `Sometimes`: records hits across a campaign and fails at campaign end if never true.
+- `Reachable`: records hits across a campaign and fails at campaign end if never reached.
+- `Unreachable`: fails immediately if ever reached.
+
+<div class="ref-item" id="verify-ReachMismatch"><a class="ref-name" href="#verify-ReachMismatch">verify.ReachMismatch</a></div>
+
+```blood sig
+pub enum ReachMismatch { SiteKind, WatermarkDir }
+```
+
+Configuration mismatch recorded by `ReachTracker` when a name is reused with a conflicting
+contract kind or watermark direction. Kept separate from `ReachKind` so tracker-misuse errors
+carry distinct `FailureKind` identities and never collide with Antithesis site contracts.
+
+<div class="ref-item" id="verify-WatermarkDir"><a class="ref-name" href="#verify-WatermarkDir">verify.WatermarkDir</a></div>
+
+```blood sig
+pub enum WatermarkDir { Maximize, Minimize }
+```
+
+Direction of a guidance watermark.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-ReachFailure-detail"><a class="ref-name" href="#verify-ReachFailure-detail">verify.ReachFailure.detail</a></div>
+
+```blood sig
+pub fn ReachFailure.detail(f: ReachFailure) -> str
+```
+
+Human-readable explanation of `f`.
+
+<div class="ref-item" id="verify-ReachSite-false_hits"><a class="ref-name" href="#verify-ReachSite-false_hits">verify.ReachSite.false_hits</a></div>
+
+```blood sig
+pub fn ReachSite.false_hits(s: ReachSite) -> u64
+```
+
+Number of evaluations on `s` that were false (derived from `hits - true_hits`).
+
+<div class="ref-item" id="verify-ReachTracker-always"><a class="ref-name" href="#verify-ReachTracker-always">verify.ReachTracker.always</a></div>
+
+```blood sig
+pub fn ReachTracker.always(mut rt: ReachTracker, name: str, cond: bool) -> bool
+```
+
+Records an `Always` check: fails immediately when `cond` is false, and requires at least one
+evaluation when `check_all` / `assert_all` runs. Returns `cond`.
+
+<div class="ref-item" id="verify-ReachTracker-always_or_unreachable"><a class="ref-name" href="#verify-ReachTracker-always_or_unreachable">verify.ReachTracker.always_or_unreachable</a></div>
+
+```blood sig
+pub fn ReachTracker.always_or_unreachable(mut rt: ReachTracker, name: str, cond: bool) -> bool
+```
+
+Records an `AlwaysOrUnreachable` check: fails immediately when `cond` is false, passes if never
+evaluated. Returns `cond`.
+
+<div class="ref-item" id="verify-ReachTracker-check_all"><a class="ref-name" href="#verify-ReachTracker-check_all">verify.ReachTracker.check_all</a></div>
+
+```blood sig
+pub fn ReachTracker.check_all(rt: ReachTracker) -> Vec<ReachFailure>
+```
+
+Evaluates every site's contract across `rt`, returning all violated sites in registration order.
+Catches immediate failures (`always` false, `unreachable` hit, kind mismatch) as well as
+campaign-end vacuous/dead-code failures (`always` never evaluated, `sometimes` never true,
+`reachable` never reached).
+
+<div class="ref-item" id="verify-ReachTracker-expect"><a class="ref-name" href="#verify-ReachTracker-expect">verify.ReachTracker.expect</a></div>
+
+```blood sig
+pub fn ReachTracker.expect(mut rt: ReachTracker, kind: ReachKind, name: str)
+```
+
+Pre-declares a reachability contract `kind` for `name` so `check_all` / `assert_all` checks it
+even if no trial ever enters the branch recording it (preventing vacuous passes on dead code).
+
+<div class="ref-item" id="verify-ReachTracker-failed"><a class="ref-name" href="#verify-ReachTracker-failed">verify.ReachTracker.failed</a></div>
+
+```blood sig
+pub fn ReachTracker.failed(rt: ReachTracker) -> bool
+```
+
+Whether an immediate failure (`always` false, `always_or_unreachable` false, `unreachable` hit,
+or conflicting site kinds) has already fired on `rt`.
+
+<div class="ref-item" id="verify-ReachTracker-immediate_failure"><a class="ref-name" href="#verify-ReachTracker-immediate_failure">verify.ReachTracker.immediate_failure</a></div>
+
+```blood sig
+pub fn ReachTracker.immediate_failure(rt: ReachTracker) -> Option<ReachFailure>
+```
+
+The first immediate failure recorded on `rt`, if any.
+
+<div class="ref-item" id="verify-ReachTracker-maximize"><a class="ref-name" href="#verify-ReachTracker-maximize">verify.ReachTracker.maximize</a></div>
+
+```blood sig
+pub fn ReachTracker.maximize(mut rt: ReachTracker, name: str, val: i64) -> bool
+```
+
+Tracks the maximum observed `val` for `name`. Returns `true` when `val` sets a new high record
+(or is the first observation).
+
+<div class="ref-item" id="verify-ReachTracker-merge"><a class="ref-name" href="#verify-ReachTracker-merge">verify.ReachTracker.merge</a></div>
+
+```blood sig
+pub fn ReachTracker.merge(mut dst: ReachTracker, src: ReachTracker)
+```
+
+Merges all observations and watermarks from one trial's `src` into campaign tracker `dst`.
+
+<div class="ref-item" id="verify-ReachTracker-minimize"><a class="ref-name" href="#verify-ReachTracker-minimize">verify.ReachTracker.minimize</a></div>
+
+```blood sig
+pub fn ReachTracker.minimize(mut rt: ReachTracker, name: str, val: i64) -> bool
+```
+
+Tracks the minimum observed `val` for `name`. Returns `true` when `val` sets a new low record
+(or is the first observation).
+
+<div class="ref-item" id="verify-ReachTracker-new"><a class="ref-name" href="#verify-ReachTracker-new">verify.ReachTracker.new</a></div>
+
+```blood sig
+pub fn ReachTracker.new() -> ReachTracker
+```
+
+An empty reachability tracker.
+
+<div class="ref-item" id="verify-ReachTracker-reachable"><a class="ref-name" href="#verify-ReachTracker-reachable">verify.ReachTracker.reachable</a></div>
+
+```blood sig
+pub fn ReachTracker.reachable(mut rt: ReachTracker, name: str)
+```
+
+Marks a `Reachable` checkpoint as reached.
+
+<div class="ref-item" id="verify-ReachTracker-site"><a class="ref-name" href="#verify-ReachTracker-site">verify.ReachTracker.site</a></div>
+
+```blood sig
+pub fn ReachTracker.site(rt: ReachTracker, name: str) -> Option<ReachSite>
+```
+
+Looks up accumulated observations for site `name`.
+
+<div class="ref-item" id="verify-ReachTracker-sites_len"><a class="ref-name" href="#verify-ReachTracker-sites_len">verify.ReachTracker.sites_len</a></div>
+
+```blood sig
+pub fn ReachTracker.sites_len(rt: ReachTracker) -> u64
+```
+
+Number of distinct reachability sites registered on `rt`.
+
+<div class="ref-item" id="verify-ReachTracker-sometimes"><a class="ref-name" href="#verify-ReachTracker-sometimes">verify.ReachTracker.sometimes</a></div>
+
+```blood sig
+pub fn ReachTracker.sometimes(mut rt: ReachTracker, name: str, cond: bool) -> bool
+```
+
+Records a `Sometimes` observation: never fails mid-trial, but fails at campaign end unless
+`cond` was true at least once across the campaign. Returns `cond`.
+
+<div class="ref-item" id="verify-ReachTracker-summary"><a class="ref-name" href="#verify-ReachTracker-summary">verify.ReachTracker.summary</a></div>
+
+```blood sig
+pub fn ReachTracker.summary(rt: ReachTracker) -> str
+```
+
+Plain-text report of all tracked reachability sites and guidance watermarks.
+
+<div class="ref-item" id="verify-ReachTracker-unreachable"><a class="ref-name" href="#verify-ReachTracker-unreachable">verify.ReachTracker.unreachable</a></div>
+
+```blood sig
+pub fn ReachTracker.unreachable(mut rt: ReachTracker, name: str)
+```
+
+Marks an `Unreachable` checkpoint: fails immediately because execution reached it.
+
+<div class="ref-item" id="verify-ReachTracker-watermark"><a class="ref-name" href="#verify-ReachTracker-watermark">verify.ReachTracker.watermark</a></div>
+
+```blood sig
+pub fn ReachTracker.watermark(rt: ReachTracker, name: str) -> Option<Watermark>
+```
+
+Looks up accumulated watermark statistics for `name`.
+
+<div class="ref-item" id="verify-swarm_fault_mask"><a class="ref-name" href="#verify-swarm_fault_mask">verify.swarm_fault_mask</a></div>
+
+```blood sig
+pub fn swarm_fault_mask(mut t: std.Tape, count: u64) -> SwarmMask
+```
+
+Groce swarm mask for `count` optional fault classes (clamped to `0..=64`), allowing the
+all-disabled healthy baseline (`bits == 0`). Each fault draws `0` (off) or `1` (on), so
+ShortLex shrinking turns off every fault unnecessary for a failure.
+
+<div class="ref-item" id="verify-swarm_mask"><a class="ref-name" href="#verify-swarm_mask">verify.swarm_mask</a></div>
+
+```blood sig
+pub fn swarm_mask(mut t: std.Tape, count: u64) -> SwarmMask
+```
+
+Groce swarm testing mask for `count` actions/features (clamped to `0..=64`), drawn from `t`.
+Always enables at least one feature whenever `count > 0` by drawing one guaranteed feature
+index first (`0` = simplest) and an independent `0`/`1` coin for every other feature, keeping
+tape length constant (`count` draws) and allowing ShortLex shrinking to disable unused features.
+
+<div class="ref-item" id="verify-SwarmMask-active_count"><a class="ref-name" href="#verify-SwarmMask-active_count">verify.SwarmMask.active_count</a></div>
+
+```blood sig
+pub fn SwarmMask.active_count(m: SwarmMask) -> u64
+```
+
+Number of enabled features in `m`.
+
+<div class="ref-item" id="verify-SwarmMask-all"><a class="ref-name" href="#verify-SwarmMask-all">verify.SwarmMask.all</a></div>
+
+```blood sig
+pub fn SwarmMask.all(count: u64) -> SwarmMask
+```
+
+A `SwarmMask` with all `count` features (clamped to `0..=64`) enabled.
+
+<div class="ref-item" id="verify-SwarmMask-bits"><a class="ref-name" href="#verify-SwarmMask-bits">verify.SwarmMask.bits</a></div>
+
+```blood sig
+pub fn SwarmMask.bits(m: SwarmMask) -> u64
+```
+
+Raw bitmask of enabled features (bits at or above `count()` are always cleared).
+
+<div class="ref-item" id="verify-SwarmMask-count"><a class="ref-name" href="#verify-SwarmMask-count">verify.SwarmMask.count</a></div>
+
+```blood sig
+pub fn SwarmMask.count(m: SwarmMask) -> u64
+```
+
+Number of features tracked by `m` (always `<= 64`).
+
+<div class="ref-item" id="verify-SwarmMask-enabled"><a class="ref-name" href="#verify-SwarmMask-enabled">verify.SwarmMask.enabled</a></div>
+
+```blood sig
+pub fn SwarmMask.enabled(m: SwarmMask, idx: u64) -> bool
+```
+
+Whether feature `idx` is enabled in `m`.
+
+<div class="ref-item" id="verify-SwarmMask-from_bits"><a class="ref-name" href="#verify-SwarmMask-from_bits">verify.SwarmMask.from_bits</a></div>
+
+```blood sig
+pub fn SwarmMask.from_bits(bits: u64, count: u64) -> SwarmMask
+```
+
+A `SwarmMask` constructed from raw `bits`, masked to `count` features (clamped to `0..=64`).
+
+<div class="ref-item" id="verify-SwarmMask-pick_enabled"><a class="ref-name" href="#verify-SwarmMask-pick_enabled">verify.SwarmMask.pick_enabled</a></div>
+
+```blood sig
+pub fn SwarmMask.pick_enabled(m: SwarmMask, mut t: std.Tape) -> Option<u64>
+```
+
+Picks one enabled feature index `0..m.count()` uniformly from `t`, or `None` when no feature is
+enabled.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_ReachBreach">std.Eq for verify.ReachBreach</code> <code id="verify-Eq_for_ReachFailure">std.Eq for verify.ReachFailure</code> <code id="verify-Eq_for_ReachKind">std.Eq for verify.ReachKind</code> <code id="verify-Eq_for_ReachMismatch">std.Eq for verify.ReachMismatch</code> <code id="verify-Eq_for_SwarmMask">std.Eq for verify.SwarmMask</code> <code id="verify-Eq_for_WatermarkDir">std.Eq for verify.WatermarkDir</code> <code id="verify-Hash_for_SwarmMask">std.Hash for verify.SwarmMask</code> <code id="verify-Ord_for_ReachKind">std.Ord for verify.ReachKind</code> <code id="verify-Ord_for_ReachMismatch">std.Ord for verify.ReachMismatch</code> <code id="verify-Ord_for_WatermarkDir">std.Ord for verify.WatermarkDir</code> <code id="verify-Show_for_ReachBreach">std.Show for verify.ReachBreach</code></p>
+
+
+## pkg/verify/run.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-Harvest"><a class="ref-name" href="#verify-Harvest">verify.Harvest</a></div>
+
+```blood sig
+pub struct Harvest { trials: u64, masked: u64, reports: std.Vec<FailureReport>, secondary: std.Vec<FailureId>, .. }
+```
+
+What a sweep found: the trials it ran, the known bugs they met masked, one report per distinct
+bug in the order the trials met them, and the other bugs the shrinks met that no trial
+reported.
+
+- `masked: u64`: Total masked steps across accepted trials (saturating at `std.u64.MAX`).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-Check"><a class="ref-name" href="#verify-Check">verify.Check</a></div>
+
+```blood sig
+pub enum Check { Pass, Fail { op: str, kind: FailureKind, detail: str }, Reject }
+```
+
+Outcome of one `Judge.run` or closure-based `simulate` trial.
+
+<div class="ref-item" id="verify-SweepMode"><a class="ref-name" href="#verify-SweepMode">verify.SweepMode</a></div>
+
+```blood sig
+pub enum SweepMode { FirstFailure, HarvestAll }
+```
+
+The runner: one trial walks a tape of actions against a model and the thing under test, and a
+sweep walks fresh trials, stopping at the first bug or harvesting every distinct one. A suite
+hands the runner one `Judge`: its data and a walk of one tape, concrete end to end, that runs
+one trial and reports how it ended. The runner keeps everything else: the step audit, the failure shapes, the
+trial loop, the shrink, and the count of known bugs the trials met masked.
+How far a sweep goes: stop at the first bug, or run every trial and harvest every distinct
+bug, each shrunk under its own id.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-campaign"><a class="ref-name" href="#verify-campaign">verify.campaign</a></div>
+
+```blood sig
+pub fn campaign<J: Judge>(name: str, options: CampaignOptions, judge: J) -> Proof<StepFrame>
+```
+
+A sweep that stops at its first bug: every trial passed, which is `Sampled` evidence and never
+a proof, or that bug `Violated` with its shrunk tape as the witness and the other bugs its
+shrink met. A non-empty `options.name` overrides `name`; if both are empty, the suite
+defaults to `"campaign"`.
+
+<div class="ref-item" id="verify-Check-fail"><a class="ref-name" href="#verify-Check-fail">verify.Check.fail</a></div>
+
+```blood sig
+pub fn Check.fail(op: str, move kind: FailureKind, detail: str) -> Check
+```
+
+Failing trial verdict naming the failing operation, typed failure kind, and detail.
+
+<div class="ref-item" id="verify-Harvest-internal_error"><a class="ref-name" href="#verify-Harvest-internal_error">verify.Harvest.internal_error</a></div>
+
+```blood sig
+pub fn Harvest.internal_error(h: Harvest) -> Option<str>
+```
+
+Internal runner error recorded if a judge failed to return its tape via `Trial.put_tape`
+during either a trial or a shrink replay (preserving any verified failing reports recorded up
+to the abort), or `.None` when every trial and shrink replay returned its tape cleanly.
+
+<div class="ref-item" id="verify-replay_simulate"><a class="ref-name" href="#verify-replay_simulate">verify.replay_simulate</a></div>
+
+```blood sig
+pub fn replay_simulate(token: str, mut reach: ReachTracker, body: |mut std.Tape, mut ReachTracker| -> Check from {}) -> Result<Check, str>
+```
+
+Replays a `bt1_` token produced by `simulate` / `simulate_with` strictly (`StrictReplay`) on a
+fresh per-trial `ReachTracker`, returning `Err` on token or witness drift, or `Ok(Check)`
+resolved strictly from that replay (so prior failures already in `reach` cannot mask a passing
+replay). Accepted replays merge their observations into `reach`.
+
+<div class="ref-item" id="verify-simulate"><a class="ref-name" href="#verify-simulate">verify.simulate</a></div>
+
+```blood sig
+pub fn simulate(name: str, options: CampaignOptions, body: |mut std.Tape, mut ReachTracker| -> Check from {}) -> Proof<StepFrame>
+```
+
+Ergonomic closure-based simulation campaign with automatic `ReachTracker` verification and
+ShortLex `std.Tape` witness shrinking to minimal `bt1_` tokens. A non-empty `options.name`
+overrides `name`; if both are empty, the suite defaults to `"campaign"`.
+
+<div class="ref-item" id="verify-simulate_with"><a class="ref-name" href="#verify-simulate_with">verify.simulate_with</a></div>
+
+```blood sig
+pub fn simulate_with(name: str, options: CampaignOptions, mut reach: ReachTracker, body: |mut std.Tape, mut ReachTracker| -> Check from {}) -> Proof<StepFrame>
+```
+
+Runs a closure-based simulation campaign with an explicit `mut ReachTracker`:
+- Each trial runs with a fresh `std.Tape` (seeded deterministically from `options.seed + k`) and a
+  fresh per-trial `ReachTracker`.
+- Any `Check.Fail` or immediate reachability breach (`always` false, `always_or_unreachable`
+  false, `unreachable` hit) stops the campaign and ShortLex-shrinks the failing `std.Tape` into
+  a minimal `bt1_` token (verified under `StrictReplay`).
+- Non-rejected passing trials merge their reachability hits and watermarks into `reach`.
+- After all trials finish, `reach.check_all()` enforces campaign-end contracts (`always`
+  evaluated at least once, `sometimes` true at least once, `reachable` hit at least once).
+- A non-empty `options.name` overrides `name`; if both are empty, the suite defaults to `"campaign"`.
+
+<div class="ref-item" id="verify-Spec-campaign"><a class="ref-name" href="#verify-Spec-campaign">verify.Spec.campaign</a></div>
+
+```blood sig
+pub fn Spec.campaign<M: Model<S, A> + Named<A>, S: std.Clone, A: std.Clone>(move s: Spec<M, S, A, Exact<M, S>>, options: CampaignOptions) needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_campaign`, calling `Proof.assert_ok` on the result
+(rejecting `Violated`, `Unknown`, and `Bounded`).
+
+<div class="ref-item" id="verify-Spec-sweep"><a class="ref-name" href="#verify-Spec-sweep">verify.Spec.sweep</a></div>
+
+```blood sig
+pub fn Spec.sweep<M: Model<S, A> + Named<A>, S: std.Clone, A: std.Clone>(move s: Spec<M, S, A, Exact<M, S>>, options: CampaignOptions, mode: SweepMode) -> Harvest
+```
+
+Runs a randomized tape-backed sweep over the exact spec `s`, harvesting failures per `mode`.
+
+<div class="ref-item" id="verify-Spec-try_campaign"><a class="ref-name" href="#verify-Spec-try_campaign">verify.Spec.try_campaign</a></div>
+
+```blood sig
+pub fn Spec.try_campaign<M: Model<S, A> + Named<A>, S: std.Clone, A: std.Clone>(move s: Spec<M, S, A, Exact<M, S>>, options: CampaignOptions) -> Proof<StepFrame>
+```
+
+Runs a randomized tape-backed campaign over the exact spec `s`, returning the pure `Proof`.
+
+<div class="ref-item" id="verify-Spec-walk"><a class="ref-name" href="#verify-Spec-walk">verify.Spec.walk</a></div>
+
+```blood sig
+pub fn Spec.walk<M: Model<S, A> + Named<A>, S: std.Clone, A: std.Clone>(s: Spec<M, S, A, Exact<M, S>>, options: WalkOptions) needs { std.Gen, std.test.Asserts }
+```
+
+Runs one randomized walk over the exact spec `s` drawing choices from `std.Gen`, failing
+via `std.test.Asserts` if the model has no initial states, breaks an invariant, refuses an
+offered action, or (when `options.deadlock` is true) reaches a step with no legal actions
+before `planned` steps finish; a `0`-step walk checks only the initial state and its invariant.
+A tape already marked rejected returns without drawing or failing; strict-replay drift or
+reaching a tape draw ceiling marks the tape rejected instead of passing or failing.
+
+<div class="ref-item" id="verify-sweep"><a class="ref-name" href="#verify-sweep">verify.sweep</a></div>
+
+```blood sig
+pub fn sweep<J: Judge>(name: str, options: CampaignOptions, mode: SweepMode, judge: J) -> Harvest
+```
+
+Fresh trials from `options.seed`, each failing trial whose bug is new shrunk under its own id and
+reported. `FirstFailure` stops at the first report; `HarvestAll` runs every trial, so one
+sweep over several planted bugs reports each of them. A non-empty `options.name` overrides
+`name`; if both are empty, the suite defaults to `"sweep"`.
+
+
+## pkg/verify/shrink.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="verify-Judge"><a class="ref-name" href="#verify-Judge">verify.Judge</a></div>
+
+```blood sig
+pub trait Judge
+```
+
+Identity-locked heuristic shrinking: one failing tape walks down strictly in ShortLex order
+(shorter length first, then lexicographically smaller draws) to the smallest witness found by
+its phased pass schedule that still fails the same way and contains no out-of-width draws under
+`StrictReplay`. Because the 1-by-1 boundary scan skips slots above `SCAN_LIMIT` (64), finishing
+the schedule (`exhausted == false`) does not certify global ShortLex minimality on non-monotone
+predicates; `exhausted` specifically reports that the replay budget ran out first. A candidate
+that fails a different bug is harvested into `secondary`, never adopted; a candidate that stops
+failing or sets `std.Tape.rejected` is refused outright.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ShrinkCursor"><a class="ref-name" href="#verify-ShrinkCursor">verify.ShrinkCursor</a></div>
+
+```blood sig
+pub struct ShrinkCursor
+```
+
+One closure-free, pull-based shrink of a failing `std.Tape`: `next_candidate` hands out a
+strictly simpler tape, the caller replays it, and calls `record_tape` when it still fails or
+`record_reject` otherwise.
+The cursor owns the phased pass schedule, the ShortLex monotonicity check, the replay budget and
+the smallest witness found, so every driver in Blood shrinks through this one state machine.
+
+<div class="ref-item" id="verify-ShrinkStats"><a class="ref-name" href="#verify-ShrinkStats">verify.ShrinkStats</a></div>
+
+```blood sig
+pub struct ShrinkStats { steps: u64, accepted: u64, exhausted: bool }
+```
+
+What one shrink has spent: candidates replayed, candidates that still failed and were adopted,
+and whether the replay budget ran out before the heuristic passes finished (`exhausted` tracks
+budget depletion only, not global minimality).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="verify-Judge-run"><a class="ref-name" href="#verify-Judge-run">verify.Judge.run</a></div>
+
+```blood sig
+fn verify.Judge.run(j: Self, mut tr: Trial) -> Check
+```
+
+Runs one trial against `tr`. Implementations may draw via `Trial.pick`, or move the
+underlying `std.Tape` out with `Trial.take_tape` and return it with `Trial.put_tape` before
+returning (so `rejected`, `bad`, and `at` stay authoritative for rejection, strict-replay
+drift detection, and shrinking). Record step frames via `Trial.record_span` /
+`Trial.record_spans` so shrinking can delete or swap whole steps, and check
+`Trial.draw_limit_hit()` cooperatively in variable-width or large step loops.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-shrink"><a class="ref-name" href="#verify-shrink">verify.shrink</a></div>
+
+```blood sig
+pub fn shrink<J: Judge>(judge: J, lock: FailureId, max_steps: u64, budget: u64, move draws: Vec<u64>) -> Shrunk
+```
+
+Shrinks one failing tape under its failure's id, strictly reducing by ShortLex order, respecting
+`std.Tape.rejected`, and normalizing any out-of-width draws so the final tape replays strictly.
+At most `budget` replays are spent.
+
+<div class="ref-item" id="verify-ShrinkCursor-best"><a class="ref-name" href="#verify-ShrinkCursor-best">verify.ShrinkCursor.best</a></div>
+
+```blood sig
+pub fn ShrinkCursor.best(c: ShrinkCursor) -> view std.Tape
+```
+
+The smallest failing tape the cursor has accepted so far. It lends the cursor's own tape, so a
+caller that wants to keep it clones its draws.
+
+<div class="ref-item" id="verify-ShrinkCursor-new"><a class="ref-name" href="#verify-ShrinkCursor-new">verify.ShrinkCursor.new</a></div>
+
+```blood sig
+pub fn ShrinkCursor.new(move failing_tape: std.Tape, max_steps: u64) -> ShrinkCursor
+```
+
+A shrink of `failing_tape` that may spend `max_steps` replays, driven by the full `std.Tape`
+pass schedule. `failing_tape.spans` names the collection elements a deletion pass may remove;
+every accepted replay refreshes them from its own marked spans.
+
+<div class="ref-item" id="verify-ShrinkCursor-next_candidate"><a class="ref-name" href="#verify-ShrinkCursor-next_candidate">verify.ShrinkCursor.next_candidate</a></div>
+
+```blood sig
+pub fn ShrinkCursor.next_candidate(mut c: ShrinkCursor) -> Option<std.Tape>
+```
+
+The next candidate, or `None` at the fixpoint or when the replay budget is spent. Every
+candidate is a strict replay tape carrying candidate `spans` and bounded by
+`max(1, best().draws.len())`. Drivers that execute the candidate against a fresh tape should
+construct it via `std.Tape.replaying_strict(cand.draws)` followed by
+`set_draw_limit(max(1, best().draws.len()))` (so fresh `mark()` calls never append onto
+inherited candidate `spans` and the draw ceiling is kept) and
+record the consumed prefix via `t.used_draws()`; if replaying the
+handed tape directly, clear `spans` first if calling `mark()`, then report the result with
+`record_tape` or `record_reject`.
+
+The opening `Seed` replay is the one candidate that is not strictly smaller: it hands the
+failing tape back exactly once so the driver's replay reports the run's marked spans, and it is
+kept only as a span capture (never counted as an accepted shrink). Every candidate after it is
+strictly ShortLex-smaller than `best`.
+
+<div class="ref-item" id="verify-ShrinkCursor-record_reject"><a class="ref-name" href="#verify-ShrinkCursor-record_reject">verify.ShrinkCursor.record_reject</a></div>
+
+```blood sig
+pub fn ShrinkCursor.record_reject(mut c: ShrinkCursor)
+```
+
+Rejects the candidate just handed out and advances the pass cursor past it.
+
+<div class="ref-item" id="verify-ShrinkCursor-record_tape"><a class="ref-name" href="#verify-ShrinkCursor-record_tape">verify.ShrinkCursor.record_tape</a></div>
+
+```blood sig
+pub fn ShrinkCursor.record_tape(mut c: ShrinkCursor, move t: std.Tape) -> bool
+```
+
+Adopts the tape a driver actually replayed when it still failed, refreshing the cursor's marked
+spans from that run (never from a stale candidate or a pre-filled span list). This is the one
+path the seed capture and all drivers use, so `next_candidate`'s contract holds even though
+the opening seed replay is an equal tape. Rejects tapes with `rejected`,
+`draw_limit_triggered`, or drift (`bad is .Some`). On flat (non-framed) cursors, if the caller
+replayed the tape directly and stopped early (`t.at > 0 && t.at < t.draws.len()`), any unread
+suffix (and spans reaching past it) is trimmed before ShortLex comparison so `best().draws`
+remains strictly replayable; unexecuted tapes (`t.at == 0`, such as fresh `used_draws()` tapes
+or raw candidate predicates) keep their draws verbatim. Returns whether the tape was kept.
+
+<div class="ref-item" id="verify-ShrinkCursor-stats"><a class="ref-name" href="#verify-ShrinkCursor-stats">verify.ShrinkCursor.stats</a></div>
+
+```blood sig
+pub fn ShrinkCursor.stats(c: ShrinkCursor) -> ShrinkStats
+```
+
+What the shrink has spent so far. `exhausted` is true only when the replay budget ran out.
+
+
+## pkg/verify/space.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-Explored"><a class="ref-name" href="#verify-Explored">verify.Explored</a></div>
+
+```blood sig
+pub struct Explored<S, A, C> { space: Space<S, A, C>, verdict: Proof<A> }
+```
+
+One exhaustive walk: the space it built and what it decided.
+
+<div class="ref-item" id="verify-ExploreOptions"><a class="ref-name" href="#verify-ExploreOptions">verify.ExploreOptions</a></div>
+
+```blood sig
+pub struct ExploreOptions { name: str, max_states: std.Option<u64>, max_depth: std.Option<u64>, deadlock: bool }
+```
+
+What one exhaustive walk may spend: an optional suite name (defaulting to `"explore"` when
+empty), how many states it may check and how deep (`None` for no bound), and whether a state
+with no legal action is a deadlock. Folding is not a setting: call `Spec.fold` before
+`Spec.try_explore` or `Spec.explore`.
+
+<div class="ref-item" id="verify-Space"><a class="ref-name" href="#verify-Space">verify.Space</a></div>
+
+```blood sig
+pub struct Space<S, A, C>
+```
+
+Every distinct state of one machine, how it was first reached, its depth, the transitions the
+walk actually expanded (resolved to interned representative `StateId`s), and the `std.Map`
+index over canonical keys. `states` holds the concrete state a walk first reached and `seen`
+maps its canonical key to its `StateId`, so identity comes from `canonical` while every trace
+stays a real path from `init` without keeping a second `Arena` copy of keys.
+
+<div class="ref-item" id="verify-StateId"><a class="ref-name" href="#verify-StateId">verify.StateId</a></div>
+
+```blood sig
+pub struct StateId
+```
+
+The index of one distinct state in a `Space`: dense, typed, and never a bare index.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-Arrival"><a class="ref-name" href="#verify-Arrival">verify.Arrival</a></div>
+
+```blood sig
+pub enum Arrival<A> { Root, Edge { from: StateId, act: A } }
+```
+
+How a distinct state was first reached: as an initial state, or by one action from its parent.
+A breadth-first walk reaches every state by its shortest prefix, so this arrival tree is the
+shortest counterexample path to anything in the graph.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-Space-generated_edges"><a class="ref-name" href="#verify-Space-generated_edges">verify.Space.generated_edges</a></div>
+
+```blood sig
+pub fn Space.generated_edges<S, A, C>(g: Space<S, A, C>) -> u64
+```
+
+Total transitions recorded while walking `g` (matching `g.edges.len()`: edges from expanded
+representatives/states to already-seen or admitted states).
+
+<div class="ref-item" id="verify-Space-get_cloned"><a class="ref-name" href="#verify-Space-get_cloned">verify.Space.get_cloned</a></div>
+
+```blood sig
+pub fn Space.get_cloned<S: std.Clone, A, C>(g: Space<S, A, C>, idx: u64) -> Option<S>
+```
+
+Owned clone of the `idx`-th explored state in breadth-first admission order, or `.None` when
+`idx >= g.states_len()`.
+
+<div class="ref-item" id="verify-Space-is_exhausted"><a class="ref-name" href="#verify-Space-is_exhausted">verify.Space.is_exhausted</a></div>
+
+```blood sig
+pub fn Space.is_exhausted<S, A, C>(g: Space<S, A, C>) -> bool
+```
+
+Whether the walk that built `g` finished without hitting a bound or violation.
+
+<div class="ref-item" id="verify-Space-states_len"><a class="ref-name" href="#verify-Space-states_len">verify.Space.states_len</a></div>
+
+```blood sig
+pub fn Space.states_len<S, A, C>(g: Space<S, A, C>) -> u64
+```
+
+Number of distinct states currently stored in `g`.
+
+<div class="ref-item" id="verify-Space-trace"><a class="ref-name" href="#verify-Space-trace">verify.Space.trace</a></div>
+
+```blood sig
+pub fn Space.trace<S, A: std.Clone, C>(g: Space<S, A, C>, id: StateId) -> Vec<A>
+```
+
+The shortest prefix that reaches `id`: the actions from an initial state, in order.
+
+<div class="ref-item" id="verify-Spec-explore"><a class="ref-name" href="#verify-Spec-explore">verify.Spec.explore</a></div>
+
+```blood sig
+pub fn Spec.explore<M: Model<S, A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, C: SymmetryMode<M, S>>(s: Spec<M, S, A, C>, options: ExploreOptions) -> Space<S, A, C> needs { std.test.Asserts }
+```
+
+Fail-by-default shell over `Spec.try_explore`: asserts `Proof.assert_proved()` (rejecting
+`Violated`, `Unknown`, and `Bounded`) and returns the explored `Space<S, A, C>`.
+
+Callers who intentionally run a `Bounded` walk, inspect `.verdict` / stats, or pass a
+verdict to `verify.breaks` must call `Spec.try_explore`.
+
+<div class="ref-item" id="verify-Spec-try_explore"><a class="ref-name" href="#verify-Spec-try_explore">verify.Spec.try_explore</a></div>
+
+```blood sig
+pub fn Spec.try_explore<M: Model<S, A>, S: std.Clone + std.Eq + std.Hash, A: std.Clone, C: SymmetryMode<M, S>>(s: Spec<M, S, A, C>, options: ExploreOptions) -> Explored<S, A, C>
+```
+
+Explores every state reachable from `Model.init` breadth first under `s`'s symmetry mode `C`,
+returning both the built `Space<S, A, C>` and the pure `Proof<A>`.
+
+In exact mode every state is its own class. In folded mode (via `Spec.fold`) the returned
+`Space` keeps one concrete representative per canonical class (the first reached) so
+representative paths replay step for step via `Model.step`, while certifying concrete safety,
+deadlocks, `Symmetric.canonical` idempotence, and 1-step canonical-successor multiset
+equivalence in strict BFS order up to `options.max_states` (and at most `SYM_CONCRETE_LIMIT` =
+32,768), returning `Bounded` when `options` limits hit first or `Unknown` at
+`SYM_CONCRETE_LIMIT`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-arena_Ordinal_for_StateId">std.arena.Ordinal for verify.StateId</code> <code id="verify-Eq_for_SigEntry">Eq for verify.SigEntry</code> <code id="verify-Eq_for_StateId">Eq for verify.StateId</code> <code id="verify-Hash_for_StateId">Hash for verify.StateId</code> <code id="verify-Ord_for_StateId">Ord for verify.StateId</code></p>
+
+
+## pkg/verify/statechart.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="verify-Statechart"><a class="ref-name" href="#verify-Statechart">verify.Statechart</a></div>
+
+```blood sig
+pub trait Statechart
+```
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ChartNode"><a class="ref-name" href="#verify-ChartNode">verify.ChartNode</a></div>
+
+```blood sig
+pub struct ChartNode { id: str, label: str, mark: ChartMark, targets: std.Vec<str>, via: str }
+```
+
+One control state declared on a `@derive(verify.Statechart)` enum or struct.
+
+<div class="ref-item" id="verify-StatechartAttrs"><a class="ref-name" href="#verify-StatechartAttrs">verify.StatechartAttrs</a></div>
+
+```blood sig
+pub struct StatechartAttrs { label: str, initial: bool, terminal: bool, phase: bool, to: str, via: str }
+```
+
+Optional attributes accepted by `@verify.Statechart(...)` on enum variants and struct fields.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-ChartMark"><a class="ref-name" href="#verify-ChartMark">verify.ChartMark</a></div>
+
+```blood sig
+pub enum ChartMark { Plain, Initial, Terminal, InitialTerminal }
+```
+
+Whether a declared statechart node is plain, initial (`[*] --> S`), terminal (`S --> [*]`), or both.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="verify-Statechart-chart_detail"><a class="ref-name" href="#verify-Statechart-chart_detail">verify.Statechart.chart_detail</a></div>
+
+```blood sig
+fn verify.Statechart.chart_detail(_s: Self) -> str from {}
+```
+
+Formatted payload fields of `s` (`"gen=1, frames=2"`), or `""` when fieldless (default: `""`).
+
+<div class="ref-item" id="verify-Statechart-chart_id"><a class="ref-name" href="#verify-Statechart-chart_id">verify.Statechart.chart_id</a></div>
+
+```blood sig
+fn verify.Statechart.chart_id(s: Self) -> str from {}
+```
+
+Mermaid state identifier for `s`.
+
+<div class="ref-item" id="verify-Statechart-chart_nodes"><a class="ref-name" href="#verify-Statechart-chart_nodes">verify.Statechart.chart_nodes</a></div>
+
+```blood sig
+fn verify.Statechart.chart_nodes() -> std.Vec<ChartNode>
+```
+
+Declared control-state nodes in source declaration order.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-derive_statechart"><a class="ref-name" href="#verify-derive_statechart">verify.derive_statechart</a></div>
+
+```blood sig
+pub fn derive_statechart(s: std.meta.Schema) -> std.meta.DerivePlan
+```
+
+Deriver for `@derive(verify.Statechart)`: emits `chart_nodes`, `chart_id`, and `chart_detail`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="verify-Eq_for_ChartMark">Eq for verify.ChartMark</code> <code id="verify-Eq_for_ChartNode">Eq for verify.ChartNode</code></p>
+
+
+## pkg/verify/trace.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-ReplayTrace"><a class="ref-name" href="#verify-ReplayTrace">verify.ReplayTrace</a></div>
+
+```blood sig
+pub struct ReplayTrace { id: FailureId, text: str }
+```
+
+Rendered failure produced when `Spec.replay_trace` reproduces a violation.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-Spec-format_proof"><a class="ref-name" href="#verify-Spec-format_proof">verify.Spec.format_proof</a></div>
+
+```blood sig
+pub fn Spec.format_proof<M: Model<S, A> + Named<A>, S: Clone + Eq + Statechart, A: Clone, C>(s: Spec<M, S, A, C>, suite: str, proof: Proof<A>, max_steps: Option<u64>) -> str
+```
+
+Formats any `Proof<A>` (including `Witness.Trace`, `Edge`, `Lasso`, and `Tape`) against `s`
+using `S`'s `@derive(verify.Statechart)`, preserving `Bounded`, `Sampled`, and `Unknown`
+honesty.
+
+<div class="ref-item" id="verify-Spec-format_tape"><a class="ref-name" href="#verify-Spec-format_tape">verify.Spec.format_tape</a></div>
+
+```blood sig
+pub fn Spec.format_tape<M: Model<S, A> + Named<A>, S: Clone + Statechart, A: Clone, C, B>(s: Spec<M, S, A, C>, suite: str, proof: Proof<B>, max_steps: Option<u64>) -> str
+```
+
+Formats a tape-backed `Proof<B>` (such as `Proof<StepFrame>` from `campaign` or `simulate`)
+against `s` using `S`'s `@derive(verify.Statechart)`, printing `trial_seed` and
+`campaign_seed` separately and omitting the replay token on empty suites or drift.
+
+<div class="ref-item" id="verify-Spec-replay_trace"><a class="ref-name" href="#verify-Spec-replay_trace">verify.Spec.replay_trace</a></div>
+
+```blood sig
+pub fn Spec.replay_trace<M: Model<S, A> + Named<A>, S: Clone + Statechart, A: Clone, C>(s: Spec<M, S, A, C>, token: str, max_steps: Option<u64>) -> Replay<ReplayTrace>
+```
+
+Decodes a `bt1_` counterexample token and replays its `Trial` tape strictly against `s.model`,
+formatting each state transition through `S`'s `@derive(verify.Statechart)`. Pass `.Some(n)` for
+a strict step-count width (`n == 0` stays strict) or `.None` to decode at full `u64` width.
+Omits the `replay token:` line when the token's suite is empty or the replay is refused.
+
+
+## pkg/verify/verify_walks.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="verify-tests-Turn"><a class="ref-name" href="#verify-tests-Turn">verify.tests.Turn</a></div>
+
+```blood sig
+pub struct Turn { next: u64, expect: Expect<u64>, mask: std.Option<verify.FailureKind> }
+```
+
+What one toy step decides: the state after it, what the answer must satisfy, and a known bug the
+step masks.
+
+<div class="ref-item" id="verify-tests-WalkHit"><a class="ref-name" href="#verify-tests-WalkHit">verify.tests.WalkHit</a></div>
+
+```blood sig
+pub struct WalkHit { at: u64, id: verify.FailureId, detail: str }
+```
+
+Test-only failure hit recorded by `judge_step`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="verify-tests-Expect"><a class="ref-name" href="#verify-tests-Expect">verify.tests.Expect</a></div>
+
+```blood sig
+pub enum Expect<O> { Exact { want: O }, OneOf { wants: std.Vec<O> }, AtLeast { label: str, floor: O }, Any }
+```
+
+Test-only output expectation used by the toy trial walks in `verify_walks.blood`.
+
+<div class="ref-item" id="verify-tests-StepVerdict"><a class="ref-name" href="#verify-tests-StepVerdict">verify.tests.StepVerdict</a></div>
+
+```blood sig
+pub enum StepVerdict { Clean, Masked, Failed { hit: WalkHit } }
+```
+
+Test-only step audit verdict for the toy trial walks.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="verify-tests-backward_frames_judge"><a class="ref-name" href="#verify-tests-backward_frames_judge">verify.tests.backward_frames_judge</a></div>
+
+```blood sig
+pub fn backward_frames_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+A judge that always fails while the planned count is positive, keeps one slot, and frames a
+pair whose second step ends before it starts.
+
+<div class="ref-item" id="verify-tests-cap_check"><a class="ref-name" href="#verify-tests-cap_check">verify.tests.cap_check</a></div>
+
+```blood sig
+pub fn cap_check(s: u64) -> Vec<verify.FailureId>
+```
+
+State audit: a model state over the real cap is a bug the model owns.
+
+<div class="ref-item" id="verify-tests-cap_draw"><a class="ref-name" href="#verify-tests-cap_draw">verify.tests.cap_draw</a></div>
+
+```blood sig
+pub fn cap_draw(s: u64, mut t: std.Tape) -> Option<u64>
+```
+
+Every cap step adds one draw of 7..14.
+
+<div class="ref-item" id="verify-tests-cap_judge"><a class="ref-name" href="#verify-tests-cap_judge">verify.tests.cap_judge</a></div>
+
+```blood sig
+pub fn cap_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-cap_step"><a class="ref-name" href="#verify-tests-cap_step">verify.tests.cap_step</a></div>
+
+```blood sig
+pub fn cap_step(s: u64, a: u64) -> Turn
+```
+
+The model believes the counter is unbounded while expecting answers capped at 20.
+
+<div class="ref-item" id="verify-tests-cap_sut"><a class="ref-name" href="#verify-tests-cap_sut">verify.tests.cap_sut</a></div>
+
+```blood sig
+pub fn cap_sut(s: u64, a: u64) -> (u64, bool)
+```
+
+<div class="ref-item" id="verify-tests-cap_tag"><a class="ref-name" href="#verify-tests-cap_tag">verify.tests.cap_tag</a></div>
+
+```blood sig
+pub fn cap_tag(a: u64) -> str
+```
+
+<div class="ref-item" id="verify-tests-counter_draw"><a class="ref-name" href="#verify-tests-counter_draw">verify.tests.counter_draw</a></div>
+
+```blood sig
+pub fn counter_draw(s: u64, mut t: std.Tape) -> Option<u64>
+```
+
+The counter model starts empty and saturates at 100.
+
+<div class="ref-item" id="verify-tests-counter_judge"><a class="ref-name" href="#verify-tests-counter_judge">verify.tests.counter_judge</a></div>
+
+```blood sig
+pub fn counter_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-counter_ok"><a class="ref-name" href="#verify-tests-counter_ok">verify.tests.counter_ok</a></div>
+
+```blood sig
+pub fn counter_ok(s: u64, a: u64) -> (u64, bool)
+```
+
+The counter with its bug removed, for the clean campaign.
+
+<div class="ref-item" id="verify-tests-counter_ok_judge"><a class="ref-name" href="#verify-tests-counter_ok_judge">verify.tests.counter_ok_judge</a></div>
+
+```blood sig
+pub fn counter_ok_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-counter_step"><a class="ref-name" href="#verify-tests-counter_step">verify.tests.counter_step</a></div>
+
+```blood sig
+pub fn counter_step(s: u64, a: u64) -> Turn
+```
+
+<div class="ref-item" id="verify-tests-counter_sut"><a class="ref-name" href="#verify-tests-counter_sut">verify.tests.counter_sut</a></div>
+
+```blood sig
+pub fn counter_sut(s: u64, a: u64) -> (u64, bool)
+```
+
+The real counter wraps past 100 instead of saturating: the planted bug.
+
+<div class="ref-item" id="verify-tests-counter_tag"><a class="ref-name" href="#verify-tests-counter_tag">verify.tests.counter_tag</a></div>
+
+```blood sig
+pub fn counter_tag(a: u64) -> str
+```
+
+<div class="ref-item" id="verify-tests-diff_draw"><a class="ref-name" href="#verify-tests-diff_draw">verify.tests.diff_draw</a></div>
+
+```blood sig
+pub fn diff_draw(s: u64, mut t: std.Tape) -> Option<u64>
+```
+
+One diff step draws two picks, kept as one action: the low 32 bits are the first, the high 32
+the second, so the one walk drives both models.
+
+<div class="ref-item" id="verify-tests-diff_judge"><a class="ref-name" href="#verify-tests-diff_judge">verify.tests.diff_judge</a></div>
+
+```blood sig
+pub fn diff_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-diff_oracle"><a class="ref-name" href="#verify-tests-diff_oracle">verify.tests.diff_oracle</a></div>
+
+```blood sig
+pub fn diff_oracle(s: u64, p: u64) -> (u64, bool)
+```
+
+Fast folds each pick into a nibble before summing; slow adds them raw.
+
+<div class="ref-item" id="verify-tests-diff_step"><a class="ref-name" href="#verify-tests-diff_step">verify.tests.diff_step</a></div>
+
+```blood sig
+pub fn diff_step(s: u64, p: u64) -> Turn
+```
+
+<div class="ref-item" id="verify-tests-diff_tag"><a class="ref-name" href="#verify-tests-diff_tag">verify.tests.diff_tag</a></div>
+
+```blood sig
+pub fn diff_tag(p: u64) -> str
+```
+
+<div class="ref-item" id="verify-tests-edge_failed"><a class="ref-name" href="#verify-tests-edge_failed">verify.tests.edge_failed</a></div>
+
+```blood sig
+pub fn edge_failed(mut tr: verify.Trial, move t: std.Tape, move draws: Vec<u64>, move frames: Vec<verify.StepFrame>) -> verify.Check
+```
+
+A failed trial with the exact draws and frames a lying judge writes onto `t`.
+
+<div class="ref-item" id="verify-tests-expect_detail"><a class="ref-name" href="#verify-tests-expect_detail">verify.tests.expect_detail</a></div>
+
+```blood sig
+pub fn expect_detail<O>(e: Expect<O>, op: str) -> str
+```
+
+One plain line naming what the toy expectation rejected for `op`.
+
+<div class="ref-item" id="verify-tests-expect_holds"><a class="ref-name" href="#verify-tests-expect_holds">verify.tests.expect_holds</a></div>
+
+```blood sig
+pub fn expect_holds<O: std.Ord>(e: Expect<O>, out: O) -> bool
+```
+
+Whether one toy step's SUT output satisfies `e`.
+
+<div class="ref-item" id="verify-tests-expect_kind"><a class="ref-name" href="#verify-tests-expect_kind">verify.tests.expect_kind</a></div>
+
+```blood sig
+pub fn expect_kind<O>(e: Expect<O>) -> Option<verify.FailureKind>
+```
+
+The failure kind a rejected toy expectation maps to, or `.None` for `Expect.Any`.
+
+<div class="ref-item" id="verify-tests-failed_with"><a class="ref-name" href="#verify-tests-failed_with">verify.tests.failed_with</a></div>
+
+```blood sig
+pub fn failed_with(chk: verify.Check, id: verify.FailureId) -> bool
+```
+
+Whether a trial's check matches the operation and kind of `id`.
+
+<div class="ref-item" id="verify-tests-halve_edge_judge"><a class="ref-name" href="#verify-tests-halve_edge_judge">verify.tests.halve_edge_judge</a></div>
+
+```blood sig
+pub fn halve_edge_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+The last probe of a halving search, made to lose its slot: on `[1, 1, ·]` it rewrites the tape
+to `[1, 1, 5]`, then fails on `[·, 0, 5]` and keeps only the first slot.
+
+<div class="ref-item" id="verify-tests-judge_step"><a class="ref-name" href="#verify-tests-judge_step">verify.tests.judge_step</a></div>
+
+```blood sig
+pub fn judge_step<O: std.Ord>(suite: str, op: str, at: u64, e: Expect<O>, answer: O, diverge: bool, broken: Vec<verify.FailureId>, mask: Option<verify.FailureKind>) -> StepVerdict
+```
+
+Test-only step audit for `walk_u64`: checks divergence, expectation, and state invariants while
+respecting an optional masked failure kind.
+
+<div class="ref-item" id="verify-tests-masked_judge"><a class="ref-name" href="#verify-tests-masked_judge">verify.tests.masked_judge</a></div>
+
+```blood sig
+pub fn masked_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-masked_step"><a class="ref-name" href="#verify-tests-masked_step">verify.tests.masked_step</a></div>
+
+```blood sig
+pub fn masked_step(s: u64, a: u64) -> Turn
+```
+
+The counter again, with its wrap declared as a bug already known: every step masks `expect.exact`,
+so a campaign meets the bug and counts it instead of reporting a pass.
+
+<div class="ref-item" id="verify-tests-no_check"><a class="ref-name" href="#verify-tests-no_check">verify.tests.no_check</a></div>
+
+```blood sig
+pub fn no_check(s: u64) -> Vec<verify.FailureId>
+```
+
+No state-level invariant failure.
+
+<div class="ref-item" id="verify-tests-replay_u64"><a class="ref-name" href="#verify-tests-replay_u64">verify.tests.replay_u64</a></div>
+
+```blood sig
+pub fn replay_u64(suite: str, draws: Vec<u64>, max_steps: u64, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-short_judge"><a class="ref-name" href="#verify-tests-short_judge">verify.tests.short_judge</a></div>
+
+```blood sig
+pub fn short_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+A trial that dies in its first step and keeps only the two draws it read, while framing two
+steps: its record is shorter than the tape it was given, so a pass must take the record it
+just got as the tape and never index an older candidate's frame past it.
+
+<div class="ref-item" id="verify-tests-walk_u64"><a class="ref-name" href="#verify-tests-walk_u64">verify.tests.walk_u64</a></div>
+
+```blood sig
+pub fn walk_u64(suite: str, mut tr: verify.Trial, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>) -> verify.Check
+```
+
+The one trial walk over `u64` state and `u64` actions: draws from the trial's tape, records
+each step's frame, and hands the step to `judge_step`. A step that draws twice packs both
+picks into one action, so every model here shares this walk.
+
+<div class="ref-item" id="verify-tests-walk_u64_tape"><a class="ref-name" href="#verify-tests-walk_u64_tape">verify.tests.walk_u64_tape</a></div>
+
+```blood sig
+pub fn walk_u64_tape(suite: str, mut t: std.Tape, planned: u64, mut masked: u64, mut frames: Vec<verify.StepFrame>, move initial: u64, draw: fn(u64, mut std.Tape) -> Option<u64>, tag: fn(u64) -> str, step: fn(u64, u64) -> Turn, oracle: fn(u64, u64) -> (u64, bool), check: fn(u64) -> Vec<verify.FailureId>) -> verify.Check
+```
+
+Core walk over a raw `std.Tape` so both `Judge.run` and direct test replays share one loop.
+
+<div class="ref-item" id="verify-tests-writer_draw"><a class="ref-name" href="#verify-tests-writer_draw">verify.tests.writer_draw</a></div>
+
+```blood sig
+pub fn writer_draw(s: u64, mut t: std.Tape) -> Option<u64>
+```
+
+Every writer step draws one harvest ask of 0..5.
+
+<div class="ref-item" id="verify-tests-writer_judge"><a class="ref-name" href="#verify-tests-writer_judge">verify.tests.writer_judge</a></div>
+
+```blood sig
+pub fn writer_judge(mut tr: verify.Trial) -> verify.Check
+```
+
+<div class="ref-item" id="verify-tests-writer_step"><a class="ref-name" href="#verify-tests-writer_step">verify.tests.writer_step</a></div>
+
+```blood sig
+pub fn writer_step(s: u64, v: u64) -> Turn
+```
+
+A refused ask leaves the head where it was; an accepted one moves it down to its floor of 3.
+
+<div class="ref-item" id="verify-tests-writer_sut"><a class="ref-name" href="#verify-tests-writer_sut">verify.tests.writer_sut</a></div>
+
+```blood sig
+pub fn writer_sut(s: u64, v: u64) -> (u64, bool)
+```
+
+Two planted bugs: a refused ask reports head + 1, and a full harvest of 5 reports 0.
+
+<div class="ref-item" id="verify-tests-writer_tag"><a class="ref-name" href="#verify-tests-writer_tag">verify.tests.writer_tag</a></div>
+
+```blood sig
+pub fn writer_tag(v: u64) -> str
+```
+

@@ -1,0 +1,33 @@
+namespace pkgsserve
+
+test "a voter's second rating replaces the first" {
+    let ids: Set<str> = Set.new()
+    let _ = ids.insert("csv")
+    let book: Map<str, u64> = Map.new()
+    assert rate(b"{\"id\":\"csv\",\"stars\":4,\"voter\":\"aaaaaaaaaaaaaaaa\"}", ids, mut book) == (200, "{\"n\":1,\"sum\":4}")
+    assert rate(b"{\"id\":\"csv\",\"stars\":2,\"voter\":\"aaaaaaaaaaaaaaaa\"}", ids, mut book) == (200, "{\"n\":1,\"sum\":2}")
+    assert rate(b"{\"id\":\"csv\",\"stars\":5,\"voter\":\"bbbbbbbbbbbbbbbb\"}", ids, mut book) == (200, "{\"n\":2,\"sum\":7}")
+    assert totals_json(book) == "{\"csv\":{\"n\":2,\"sum\":7}}"
+}
+
+test "ratings outside the rules are refused and not kept" {
+    let ids: Set<str> = Set.new()
+    let _ = ids.insert("csv")
+    let book: Map<str, u64> = Map.new()
+    assert rate(b"{\"id\":\"nope\",\"stars\":3,\"voter\":\"aaaaaaaaaaaaaaaa\"}", ids, mut book).0 == 400
+    assert rate(b"{\"id\":\"csv\",\"stars\":0,\"voter\":\"aaaaaaaaaaaaaaaa\"}", ids, mut book).0 == 400
+    assert rate(b"{\"id\":\"csv\",\"stars\":6,\"voter\":\"aaaaaaaaaaaaaaaa\"}", ids, mut book).0 == 400
+    assert rate(b"{\"id\":\"csv\",\"stars\":3,\"voter\":\"AAAAAAAAAAAAAAAA\"}", ids, mut book).0 == 400
+    assert rate(b"{\"id\":\"csv\",\"stars\":3,\"voter\":\"short\"}", ids, mut book).0 == 400
+    assert rate(b"not json", ids, mut book).0 == 400
+    assert book.len() == 0
+}
+
+test "votes survive a round trip through the file format" {
+    let book: Map<str, u64> = Map.new()
+    book.insert("csv\taaaaaaaaaaaaaaaa", 4)
+    book.insert("a/b/c\tbbbbbbbbbbbbbbbb", 1)
+    let back: Votes = std.json.decode(book_json(book))?
+    assert back.votes.len() == 2
+    assert back.votes[0].id == "a/b/c" && back.votes[0].stars == 1
+}
