@@ -5,8 +5,9 @@
 ///     docsmcp site [PORT [DIST]]    the docs site and its playground, with MCP at /mcp
 ///
 /// `$DOCS_HOSTS` lists the host names clients reach a public server by, separated by commas; `/mcp`
-/// refuses any other name except loopback ones. `$PORT` wins over the PORT argument (default 8000); DIST defaults to `dist`. HTTP listens on
-/// every interface.
+/// refuses any other name except loopback ones. `$PACKAGES_PORT` is the local port of the package
+/// site, which `site` then serves at /packages/. `$PORT` wins over the PORT argument (default
+/// 8000); DIST defaults to `dist`. HTTP listens on every interface.
 namespace docsmcp
 
 pub const DEFAULT_PORT: u16 = 8000
@@ -53,6 +54,14 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
         }
         p
     } else { 0 }
+    let pkgs_env = std.sys.Env.var("PACKAGES_PORT") ?? ""
+    let pkgs_port: u16 = if pkgs_env == "" { 0 } else {
+        let .Some(p) = port_of(.Some(pkgs_env.clone()), "") else {
+            std.sys.Stdio.eprintln("docsmcp: bad PACKAGES_PORT '$pkgs_env'")
+            return 2
+        }
+        p
+    }
     let hosts = hosts_of(std.sys.Env.var("DOCS_HOSTS") ?? "")
     let docs = try { load(dist)? } catch {
         std.sys.IoError { kind, path } => {
@@ -70,7 +79,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
     }
     let fault: str = if mode == "site" {
         std.sys.Stdio.eprintln("docsmcp: serving $dist on :$port (all interfaces), MCP at /mcp with ${docs.pages.len()} pages")
-        serve_site(move docs, port, hosts, dist.clone(), site.play_from_env())
+        serve_site(move docs, port, hosts, dist.clone(), site.play_from_env(), pkgs_port)
     } else {
         try {
             if networked {

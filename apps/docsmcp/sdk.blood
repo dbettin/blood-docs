@@ -175,8 +175,9 @@ pub fn serve_http(move docs: Docs, port: u16, hosts: [str]) needs { http.SseHub,
 }
 
 /// Serves the docs site and its playground builds (site.blood) with MCP at `/mcp`, all on one
-/// port on every interface, until SIGINT or SIGTERM. Returns "" or what went wrong.
-pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move dist: str, move play: site.Play) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+/// port on every interface, until SIGINT or SIGTERM. /packages/ goes to the package site on local port
+/// `pkgs_port`, unless that is 0. Returns "" or what went wrong.
+pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move dist: str, move play: site.Play, pkgs_port: u16) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
         let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
             http.WorkerLimitExceeded { .. } => return "cannot start the playground's worker",
@@ -191,8 +192,9 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move dist: str, move
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()
-                // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
+                // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site. `Forward`
+                // takes /packages/ before either sees it.
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp"), packages.Forward(pkgs_port), http.Ticker.None, packages.Loopback, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?
                         ""

@@ -1,0 +1,46 @@
+namespace docsmcp.packages
+
+/// Stands in for the docs.
+priv layer Beneath: http.Exchange {
+    fn routes(mut _b: http.RouterBuilder) fails { http.RouteConflict } {}
+    fn handle(_meta: http.RequestMeta, mut _req: http.Request, _body: http.CompletedBody) -> http.Outcome { .Reply(http.Response.text(200, "docs")) }
+}
+
+/// Answers with the URL and headers `forward` would send.
+priv layer Show(port: u16): http.Exchange {
+    fn routes(mut _b: http.RouterBuilder) fails { http.RouteConflict } {}
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        let .Some(up) = forward(req, port) else { return .Reply(http.Response.text(400, "refused")) }
+        let out = up.url.clone()
+        for h in up.headers.entries() { out.push(" ${std.text.ascii_lower_str(h.name)}=${std.text.from_utf8_lossy(h.value.view_of())}") }
+        .Reply(http.Response.text(200, out))
+    }
+}
+
+priv fn sent(req: http.TestReq) -> str {
+    provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Show(8100) } {
+        http.call_exchange(req).body_text() ?? "not text"
+    }
+}
+
+test "a forwarded request keeps its host, target and headers but not the connection's" {
+    let got = sent(http.TestReq.get("/packages/p/csv?raw=1").header("host", "docs.example:443").header("x-forwarded-for", "1.1.1.1, 203.0.113.9").header("connection", "x-hop").header("x-hop", "1").header("te", "trailers"))
+    assert got.starts_with("http://docs.example:8100/packages/p/csv?raw=1")
+    assert got.contains(" x-forwarded-for=1.1.1.1, 203.0.113.9")
+    for name in [" host=", " connection=", " x-hop=", " te="] { assert !got.contains(name) }
+}
+
+test "a host name can't change where the URL points" {
+    assert host_name("docs.example:443") == .Some("docs.example")
+    assert host_name("10.0.0.5") == .Some("10.0.0.5")
+    for bad in ["", ":80", "a/b", "user@host", "a?b", "a#b", "[::1]:80"] { assert host_name(bad) is .None }
+    provide { Loopback } { assert http.HostLookup.resolve("10.0.0.5")? == ["127.0.0.1"] }
+}
+
+test "only /packages/ is taken from the docs" {
+    for (port, target, status) in [(8100u16, "/packages", 308u16), (8100, "/packagesx", 200), (8100, "/", 200), (0, "/packages/", 200)] {
+        provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Beneath, Forward(port) } {
+            assert http.call_exchange(http.TestReq.get(target).header("host", "localhost")).status == status
+        }
+    }
+}
