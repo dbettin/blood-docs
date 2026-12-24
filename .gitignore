@@ -1,3 +1,4 @@
 node_modules/
 dist/
 .blood/
+deploy.tar.xz

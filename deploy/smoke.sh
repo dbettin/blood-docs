@@ -1,0 +1,26 @@
+#!/bin/sh
+# usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild and
+# bookbuild. Starts the server and checks a page, the book, a playground build and an MCP search.
+set -eu
+port=${PORT:-4321}; u=http://localhost:$port; dir=$(mktemp -d)
+export PLAY_DIR="$dir/play" BLOOD="${BLOOD:-$(command -v blood)}"
+printf 'pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } { std.sys.Stdio.write_out("hi\\n")? }\n' > "$dir/main.blood"
+
+# The first WebAssembly build compiles the standard library, which takes longer than the
+# playground allows. This one has no limit and fills the compiler's cache.
+mkdir "$dir/warm"
+printf 'Package {\n    name: "play"\n    entry: "play.main"\n    caps: [.Stdio]\n    ffi: Ffi { common: Link { ld_flags: ["--allow-undefined"] } }\n}\n' > "$dir/warm/package.blood"
+{ echo 'namespace play'; cat "$dir/main.blood"; } > "$dir/warm/main.blood"
+(cd "$dir/warm" && "$BLOOD" build play.main --target wasm32-wasip1 -o play.wasm)
+
+"$1" site "$port" dist & server=$!
+trap 'kill $server; rm -rf "$dir"' EXIT
+for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
+
+curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
+curl -sf "$u/book/book.json" | grep -q 'Project conventions'; echo "book ok"
+curl -sf --data-binary "@$dir/main.blood" "$u/api/build" | head -c 4 | od -An -c | grep -q 'a   s   m'; echo "playground ok"
+curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_docs' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_docs","arguments":{"query":"linear types"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
+  grep -q 'linear-types'; echo "mcp ok"
