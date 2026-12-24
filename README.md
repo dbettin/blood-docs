@@ -51,17 +51,18 @@ The **score** (0 to 100) adds up seven checks that anyone can repeat by reading 
 
 The tools are written in Blood 0.0.22, and the site lists the packages that ship with Blood 0.0.21. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
 
+This folder is a Blood workspace: `workspace.blood` lists the packages in `tools/`, pins the toolchain, and shares one `package.lock`. Run these from here:
+
 ```sh
-cd tools
-blood test                                     # the tools' own tests
-(cd gen && blood run -- blood ../.. CHECKOUT)  # Blood's own packages into data/blood.json
-(cd gen && blood run -- community ../.. CACHE) # GitHub packages into data/community.json
-(cd gen && blood run -- source ../.. SRC CHECKOUT CACHE) # package files for the source browser
-(cd build && blood run -- ../..)               # the site into dist/
-(cd serve && blood run -- 4322 ../../dist ../../ratings.json SRC)
+blood test                                           # the tools' own tests
+(cd tools/gen && blood run -- blood ../.. CHECKOUT)  # Blood's own packages into data/blood.json
+(cd tools/gen && blood run -- community ../.. CACHE) # GitHub packages into data/community.json
+(cd tools/gen && blood run -- source ../.. SRC CHECKOUT CACHE) # package files for the source browser
+(cd tools/build && blood run -- ../..)               # the site into dist/
+(cd tools/serve && blood run -- 4322 ../../dist ../../ratings.json SRC)
 ```
 
-`CHECKOUT` is the Blood repository at the `v0.0.21` tag. `CACHE` holds a trimmed clone of each community repository: only its folders and `.blood` and Markdown files, plus a note of the commit, so a repository that hasn't changed isn't cloned again. It comes to about 1.5 GB. `community ../.. CACHE --only owner/repo` refreshes one repository. `source` copies each package's `.blood` and Markdown files, at the commit the site read, into `SRC`, which stays out of git. Files over 1 MB and anything that isn't a regular file are left out.
+`CHECKOUT` is the Blood repository at the `v0.0.21` tag. `CACHE` holds a trimmed clone of each community repository: only its folders and `.blood` and Markdown files, plus a note of the commit, so a repository that hasn't changed isn't cloned again. It comes to about 2 GB. `community ../.. CACHE --only owner/repo` refreshes one repository. `source` copies each package's `.blood` and Markdown files, at the commit the site read, into `SRC`, which stays out of git. Files over 1 MB and anything that isn't a regular file are left out.
 
 | Package | What it does |
 |---|---|

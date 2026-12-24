@@ -1,6 +1,6 @@
-/// The package site's tools: `lib` (pkglib) is shared by the others.
+/// The package site's tools, one package per folder in tools/. `tools/lib` (pkglib) is shared by the others.
 Workspace {
-    members: ["lib", "gen", "build", "serve", "job"]
+    members: ["tools/*"]
     toolchain: "0.0.22"
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }
