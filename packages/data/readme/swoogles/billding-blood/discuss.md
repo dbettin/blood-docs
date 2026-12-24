@@ -1,0 +1,338 @@
+# billding-blood
+
+An experiment: billding-software's "Learn your lines", Lists, Sayings, Family Feasts, School, CB Buses, Traffic, Highlights, Secret Santa, Move the Butte, DistributedDiscussion, OpenSpaces, TRMNL and Help, rewritten in [Blood](https://github.com/anomalyco/blood)
+0.0.19, server and browser, to compare with the Scala version. It runs on Fly as `billding-blood`, beside it and on the same database:
+https://lines.blood.billdingsoftware.com, https://list.family.blood.billdingsoftware.com, https://sayings.blood.billdingsoftware.com,
+https://feasts.family.blood.billdingsoftware.com, https://school.family.blood.billdingsoftware.com,
+https://bus.blood.billdingsoftware.com, https://traffic.blood.billdingsoftware.com, https://highlights.blood.billdingsoftware.com, https://santa.blood.billdingsoftware.com, https://dance.blood.billdingsoftware.com, https://discuss.blood.billdingsoftware.com, https://openspaces.blood.billdingsoftware.com, https://trmnl.blood.billdingsoftware.com and https://help.blood.billdingsoftware.com.
+
+Shared by every app:
+
+- `kit/`: what every browser app is made of. `theme.blood` (letters, and the only place colors are written), `parts.blood` (the components),
+  `page.blood` (forms, the box for adding things, the address, the device, who is signed in), `sound.blood` (something to listen to), `tape.blood` (recording from the microphone), `sync.blood` (changes
+  waiting to be sent), `stage.blood` (loading, signed out or failed, for an app with one view), `pictures.blood` (pictures among the rows), `drawing.blood` (a drawing with things moving over it, and dials to turn: `web/drawing.js` draws them, since Blood's own canvas shows nothing in a browser yet),
+  `reading.blood` (words at any size, and code in its colors, in two columns on a tablet on its side),
+  `words.blood` (what a screen says, for screen readers)
+- `txt/`: text and date helpers for the server and the browser, `code.blood` (the parts of a line of Blood) and `widths.blood` (measuring, wrapping and fitting), for screens and for drawn pictures, and `html.blood` (the words on a web page, and its scripts for search engines)
+- `ink/`: drawing on the server in black and white: text, boxes and photos, as a PNG
+- `ical/`: reading calendar feeds, with their repeats and time zones, and writing them
+- `pdftext/`: the words of a PDF, by each font's own map and where the letters are. `pkg/pdf`'s own way gives glyph numbers for most of what's made today
+- `cookbook/`: units, amounts and ingredient lines, for Lists and Feasts
+- `web/`: the page around every app (`page.html`, `page.css`, `page.js` and the scripts it uses), and Blood's browser host
+  (`web/vendor`). `tools/site.mjs` makes each app's page, manifest and service worker from the same templates.
+- `server/`: `host` and `apps` (which app a hostname is), sign-in (`auth`, `gate`, `providers`, `email_link` with `mail`), who may use what (`access`, `people`, `admin`, `policies`, `invites`, `asking`, `alerts`), `menu` (the bar and the page of apps), `requests` (checking and refusing), `live`, `db`, `vault` (sealing what's private), `log`
+- `e2e/harness.cjs`: browser tests
+
+One app's own:
+
+- `lines/`, `list/`, `sayings/`, `feasts/`, `school/`, `bus/`, `traffic/`, `highlights/`, `santa/`, `dance/`, `discuss/`, `openspaces/`, `trmnl/`, `help/`: its rules, used by the server and the browser
+- `client/<app>.blood` and `<app>_view.blood`: what it knows, and what's on its screens (School is small enough for one file)
+- `server/lines.blood`, `server/list*.blood`, `server/sayings*.blood`, `server/feasts.blood`, `server/school.blood`, `server/santa*.blood`, `server/dance.blood`, `server/discuss.blood`, `server/openspaces.blood`, `server/trmnl*.blood`, `server/help.blood`: its routes and tables
+- `web/apps/<app>/`: its name, icons, and anything only its page does
+- `panel/`: what TRMNL's display shows, drawn with `ink` from what the other apps have. `blood test panel` leaves every screen in `out/panel` to look at.
+
+## Shared first
+
+A fix or an improvement should reach every app at once, so:
+
+- An app says what is on a screen (`kit.Row`, `kit.Button`, `kit.Band`, `kit.Form`); `kit` decides how it looks and fits.
+  An app sets no colors, sizes or styles for anything `kit` has. Lines draws its script itself; no other app draws anything.
+- Something a second app would want goes in `kit`, `txt`, `web/` or a shared server file the first time it's written.
+- If a component doesn't fit, give the component what's missing. Don't make a copy in the app.
+- Nothing in `kit`, `txt` or `web/*.js` names an app.
+
+### Display and choices
+
+- Set `theme: 'pop'` in an app's `begin` options to use Pop on the canvas and in browser controls. `kit/theme.blood` owns the palette. Omit `theme` for the original styles.
+- Under Account, a person's motion setting applies across apps. Device reduced motion takes precedence. For alternate layouts, declare `layouts` in `begin`, allow the app's choices in `server/preferences.blood`, and read `page.layout` in the view. The first layout is the default. An offline copy lasts until sign-out.
+- An app that calls `Page.turn(scene, way)` whenever its screen changes gets moving screens: anything said on both screens (a row, a heading, the header's title) moves from where it was to where it is, the rest of the old screen fades, and the new one's rows come in from below going `Forward` and from above going `Back`. On one screen, rows that say something no other row does move to their new places, as when a search narrows. Feasts works out the way from how far in each screen is (`Model.feast_scene`), so browser Back and links turn the right way too. Minimal motion turns it off, and reduced motion keeps only the fades. `kit/turning_tests.blood` and `e2e/turning.cjs` check it.
+- The bottom bar's buttons are kept from screen to screen by key: one on both slides to its new place, a new one rises in, and one that's gone fades. `Page.visit` shows the way to the other app before going (`web/crossing.js`), and the page there opens on the same card. Two pages can't share a moving picture yet, so that card is the bridge between them.
+- `Page.progress(label, done, total)` displays a shared progress bar. An empty label hides it. A single `kit.Field` of kind `picker` displays its choices as buttons; choosing one submits the form. Its optional suggestion endpoint only recommends a choice.
+- Pass actual counts to `Page.progress`, including on Undo. `web/progress.js` handles the fill, near-completion color, final highlight and reduced motion. For moving checklists use a persistent item ID as `Page.grouped_check`'s key and `Row.Counted` for section headings. Picker `captions` can show counts without changing submitted values.
+- `Page.grouped_check` takes a category's index in the complete set of choices. Pass `kit.accents()` to the picker field's `tones` or use `kit.choice_tones(visible, all)` for a subset. Categories keep their colors as groups appear and disappear.
+- `Page.offer_undo(message)` keeps Undo above the input, independent of prompts and connection status. Handle `Key("Undo")` and `Key("DismissUndo")`, and pass an empty message when the action no longer applies. Keep the inverse in the app, tied to the affected IDs. Lists retains up to 20 consecutive check changes on the current screen. Ctrl/Cmd+Z leaves native text editing alone.
+- The database needs `auth` migration V8 from billding-software. For an existing local database, apply that migration with `search_path` set to `auth`. `local-db.sh` only initializes missing schemas.
+- Lists uses local rules and remembered corrections. With `ANTHROPIC_API_KEY` set, Move also offers an explicit Claude request for an existing item. It sends its name, current section and the available choices. Only a person's selection writes a change. `LLM_PROVIDER` defaults to `anthropic` (the only adapter); `LLM_MODEL_CHEAP` defaults to `claude-haiku-5-5`.
+- Family Feasts reads a recipe from up to six photos or PDFs with the same key and model (`Classifier.read_files`, `feasts/reading.blood`). The page shrinks photos and sends everything in pieces to `/api/recipe-photos/{id}`; `server/shelf.blood` holds them in memory (8 MB each time) until Claude has read them, and nothing keeps them. What was read fills the form, and is saved only once someone has checked it. A form field of kind `pages` and `Page.send_to_read` do the page's part for any app. `ANTHROPIC_URL` points at a stand-in for tests.
+
+### Answering several at once
+
+Six workers (`WORKERS` in `server/main.blood`) answer requests, each with the database to itself for as long as one takes (`Db.One`).
+One thread, the event loop, does everything else: files, live updates, and reading and writing. So a route that waits for anything, such as the
+database or another server, is added with `work(mut b, ...)`, and only one that can answer at once with `b.add(...)`. Whatever a
+layer remembers is behind a `Mutex`. `e2e/at_once.cjs` holds up some requests and checks that the others aren't.
+
+### Email
+
+`Mail.send` waits for the mail server, for when the answer depends on it, such as a sign-in link. Anything else goes through
+`Post.leave` (`server/mail.blood`): it's sent in the background, and what's left still goes when the server is told to stop. One that
+fails is logged and not tried again. Where both versions could send the same email, a column in the shared database says it's been
+sent, set in the transaction that decides to: `wishes_told_at` for a Santa whose person changed their wish list, and `nudges` for reminders.
+
+### Adding an app
+
+1. `web/apps/<app>/`: `app.json`, `app.js`, `icon.svg`, then `node tools/icons.cjs <app>` for the PNGs.
+2. `server/apps.blood`: a line in `apps()`, its hundred route ids, and a case in `answer_app`; its routes in a file of its own.
+3. `client/app.blood`: a case in each `match`; its state and screens in two files of their own.
+4. `e2e/<app>.cjs`, and its name in `e2e/all.cjs` and `local-db.sh`.
+
+The bar, sign-in, access, offline, installing, screen readers, live updates, forms, notices and new versions come with that.
+
+## Getting around, and who may use what
+
+- Every app supplies `kit.BottomBar.actions` through `Model.bottom_bar`. Give each command a stable key.
+  `web/bottom-bar.js` handles placement, scrolling and activation for all screens; `web/bar.css` keeps Account pinned
+  beside the action row. The row scrolls sideways when full. `#dock[data-direction]` records the last content scroll
+  direction for shared reveal rules. Undo and the add/search field live in the same footer. Canvas space is reserved
+  separately for contextual controls such as cooking steps, music playback and suggestions.
+- Account → All apps leads to the root. `web/bar.js` uses `/api/apps` for account permissions and direct links
+  between apps, such as a recipe's Open Groceries action. In a tab, an app opens where it was left.
+- The bare domain is the page of apps (`web/apps/home`), an app like the others but drawn with HTML (`web/front.html`), not by the Blood module.
+  `auth.<domain>` leads there once signed in, and `lists.<domain>` leads to `list.family.<domain>`.
+- `auth.<domain>/admin`, for the emails in `AUTH_ADMIN_EMAILS`, covers both versions, which go by the same `auth` tables
+  (`elsewhere()` in `server/admin.blood` lists the apps only Scala has):
+  - Who gets into each app (`policies`): anyone signed in, or only people in some groups and people let in one by one. A new group is made by
+    naming it there. Until an admin changes it, an app's own rule holds: its `group` in `apps()`, or anyone when that's "".
+  - Inviting people by email before they've come (`invites`). It's the address that's let in, so there's no secret link. They're emailed when mail
+    is set up, and there are buttons to text or email them yourself.
+  - Who is asking to get in, and everyone who has signed in, with a switch for each app and group.
+- Someone an app turns away is sent to `auth.<domain>/ask` to say how they know the owner. Admins see how many are asking on the bar in every app, and
+  "Notify me of requests and breakages" in its account menu turns on notifications for that phone or computer (`alerts`). An iPhone only allows them in an
+  app that has been added to the Home Screen. Pushes are empty: `web/sw.js` asks `/api/alerts` what one was about. The key they're signed with comes from `AUTH_SIGNING_KEY`,
+  so changing that means turning them on again.
+- Every app installs (`web/home.js`): "Install this app" in the account menu, an offer on a phone from the second visit until it's answered, and
+  `auth.<domain>/install` for all of them, the page of apps included. Chrome and Edge ask with one tap; other browsers have no way to, so it shows the steps for that browser.
+- Pages are drawn without WebGPU (`plain: true` in `web/page.js`). Safari's hands back an old picture when a canvas is copied, which covered every word
+  wherever a strip lay on the page. Playwright's WebKit and the iPad simulator have no WebGPU, so neither showed it; a `WKWebView` on a Mac does.
+- A page that can't draw doesn't stay empty (`web/trouble.js`). It opens itself again once, then offers to. The server logs `browser:page-blank`,
+  `browser:page-broken` or `browser:page-unopened`, with the app, screen size and browser (`server/trouble.blood`). `e2e/trouble.cjs` breaks a page on purpose. From someone signed in, it's also kept in
+  `auth.breakages`, never with who, and admins are notified: once a day at most for each kind of thing in each app. `auth.<domain>/admin` lists them under "What broke".
+- A page can also go blank with nothing failing, so every two seconds it checks that it's in view and has words on it. If not, it repairs itself and logs `browser:page-blank` with what it saw.
+  Zooming must never change the page's size: `visualViewport.height` shrinks with it, so multiply by its `scale`.
+- New releases follow the Scala apps' rule (`web/install.js`). Each is fetched behind the one in use, and taken by itself when the app is opened, or
+  come back to after 30 seconds away, before it's touched. If someone is using the app it waits as "Update" in the bar. A request that fails also
+  has the page look for a release, since an old page is the likely reason. Nothing reloads while it would lose something (`busy`).
+- Emailed links go only to somebody known: an admin, someone with a grant or who has signed in before, on their way to an open Sayings invite, or in a gift exchange.
+- "Ask Claude about this screen", in an admin's account menu, opens a new Claude Code session on this repository with the screen's address
+  in the prompt. A page can't pass a picture along, so the screenshot is attached there.
+
+## Run it
+
+    ./local-db.sh
+    ./build.sh
+    DATABASE_URL="postgres://$USER@127.0.0.1:5432/billding_blood?sslmode=disable" AUTH_DEV_LOGIN=true ./out/billding
+
+Then open http://lines.localhost:8090, http://list.family.localhost:8090, http://sayings.localhost:8090,
+http://feasts.family.localhost:8090 or http://school.family.localhost:8090 and sign in as any email. The `family` ones are
+for people with a grant: set `AUTH_ADMIN_EMAILS` to the email you'll type. Signing in happens at auth.localhost:8090,
+for every app, as in the Scala version. `blood test` runs the tests, and `node e2e/all.cjs` tries every app in a browser, several at once, in about half a minute. Each has a copy of the database and a port of its own, named afresh for each run, and `node e2e/all.cjs dance lists` runs just those. A test run by itself, as `node e2e/lists.cjs`, makes its own copy and port too and drops the copy after, so runs by several people or agents at once never meet, and nothing a test writes lands in `billding_blood`. For trying something by hand, `node e2e/copies.cjs make <what>` makes a copy and says its `DATABASE_URL`, `node e2e/copies.cjs port` finds a free port, and `node e2e/copies.cjs drop <name>` drops the copy. Copying waits while anything is connected to `billding_blood`, such as a server running on it. A wait gets 3 seconds (6 where a server or another app has to come round), and one that runs out ends its test and says what was on the page. So does 10 seconds with nothing new, or 40 in all; `SLOW=3` allows three times as long. `e2e/release.cjs` puts out releases under open pages. `e2e/both.cjs` runs the Scala apps beside these on one
+database and checks that both let the same people in. `e2e/both_help.cjs` passes one person's Help back and forth between them. Run
+`blood check` too: `blood test` skips drawing code that no test reaches.
+
+`./linux.sh` builds for Linux x86_64, which Fly runs; `./linux.sh aarch64` for ARM. It needs Rust's
+toolchain, and Docker with an x86_64 image to take the C library from. DEPLOY.md has the steps for Fly.
+
+## The database
+
+The Scala apps own the schema: their migrations make and change every table, and nothing here does.
+Both versions can use one database, so choosing one later means moving no data. Until then, a
+migration over there must keep this version working too. `local-db.sh` builds a local database from
+the migrations in `../billding-software`.
+
+Move the Butte's dates are edited in one place, the Scala app's `Butte.scala`. Its server writes them to `dance.schedule` (dance
+migration V15) each time it starts, and the pages, calendars and e-ink display here read them from there. Only the pieces' ids, names and styles are
+in both. An existing local database needs V15 applied with `search_path` set to `dance`; then `local-db.sh` puts in the dates in `e2e/dance-schedule.json`, which are for tests.
+
+`list/scala_tests.blood` holds what the Scala code answered for 402 inputs. Items merge by the key
+both versions work out, so a change to those rules must be made in both.
+
+## Lists and Feasts
+
+They work together without either keeping a copy of the other's facts, so there's nothing to sync and no loop:
+
+- A recipe and what it usually needs (`onList`) belong to Feasts. What to buy now belongs to Lists, in `list.items` and `list.parts`.
+- Feasts uses Lists, never the other way: `list/groceries.blood` and the groceries functions in `server/list_store.blood` are all it may ask for.
+  A recipe's `trip` is read from Groceries with every answer, and never stored.
+- Lists shows recipe attribution as part of the check target. Choose ⋯ → Open recipe to visit Feasts. A single `kit.Field` of kind `sheet` offers actions in a shared bottom sheet.
+- Deciding what to buy (`feasts/buying.blood`) changes one trip and never the recipe. What's in the cart stays whatever is decided, and
+  once a trip is put away the recipe starts from its usual needs again.
+- A Feasts page showing a recipe listens to Groceries, so what's checked off or removed in either version of Lists shows there.
+
+`Page.visit(app, path)` goes from any app to a place in another. The bar's own list of apps says where that is, and whether they may.
+
+## Live updates
+
+A page with a list open hears about changes over `/api/lists/{id}/live`. Any app can do the same with `server/live.blood`
+and `web/live.js`: it needs a route, a case in `prints_of`, and `page.listen(path)`. They follow
+the Scala apps' rules: a beat every 10 seconds, a silent connection replaced after 25, a notice while
+reconnecting, and "Ana added eggs" during a trip. It's server-sent events, not a WebSocket: only the server talks.
+
+Changes made here are sent at once. Changes made in the Scala app are found by asking the database every
+3 seconds while a page is listening, and the Scala app finds changes made here the same way (its page stops
+asking 30 minutes after the list last changed). A page stops listening a minute after it's hidden, or after 30 minutes untouched.
+
+## With no signal
+
+Every app opens offline once it's been opened online on that device, and installs to the home screen. In Lines, every
+play works, and your own scripts that were opened there; adding and deleting scripts needs a connection. In Lists, every change is drawn at once by
+`list/local.blood`, kept on the device by `web/outbox.js`, and sent in order when there's a connection, even
+if the page was closed meanwhile. A strip at the top says how many are waiting. A change the server refuses is
+dropped and said, and the list loads again. In Sayings, everything reads offline, and writing one down or deleting one
+waits the same way; families, kids, invites and sharing need a connection. In Feasts, everything works offline, and saving a
+recipe or adding one to Groceries waits the same way. School's lunches read offline, but not the PDFs. CB Buses never needs a connection: the timetable
+is in the app, and trips stay on the device.
+
+- Lists that were never opened on the device can't be shown, only their names.
+- Ids are made on the page, so sending a change twice is harmless. A piece added offline may join an item someone
+  else added; checking it off then checks off that item (`item_behind`).
+- `web/sw.js` keeps the page's files, all from one build. New releases are
+  described under "Getting around".
+- In a browser tab, Safari may clear what's kept after a week
+  without a visit.
+- Signing out needs a connection, and clears what's kept.
+
+## Photos
+
+Any app can have them: a form field of kind `photos`, `Page.send_photos` and `Page.show_photos` (`web/photos.js` makes them small
+and sends them), and on the server `Bucket.link` for where each goes and `Bucket.has` once it's there. Pages send and fetch them at the
+bucket itself, through links signed here for one file and a short time. The bucket takes them only from the addresses in
+the Scala app's `DanceApp.BrowserOrigins`, so a new app's goes there. The browser tests have a bucket of their own
+(`e2e/harness.cjs`), which checks each link's signature as the real one does, or use the real one when its settings are in the environment.
+
+One small photo can also go along with what's written, straight to the server and not kept in the bucket: `Page.enclose`.
+
+## Videos
+
+`Page.send_straight` sends one big file from a form (a field of kind `video`, say) the same way, says how far it is, keeps the screen
+on, and starts over if it's cut off. The server answers a POST with a `Ticket`, and a PUT once it's there.
+
+Move the Butte's go in the Scala app's `dance.videos` as `processing`. **The Scala app's server makes them**: every minute it looks for
+new ones, puts the piece's song over each and makes it small (`VideoJobs`), as this server has neither the memory nor ffmpeg.
+
+`Page.watch` (`kit/film.blood`, `web/film.js`) plays one on top of the page. The device keeps the whole file the first time, so it opens
+with no signal, and a part of it can be repeated, moved half a second at either end, slowed down, and shared as a link. Safari takes about half a second
+to start again each time round.
+
+## The display
+
+A TRMNL set to the custom server `https://trmnl.blood.billdingsoftware.com` asks what to show each time it wakes, and gets a 1-bit PNG
+(`server/trmnl.blood`). Its settings are the Scala app's own, so a display belongs to whichever version it's set to, and both pages change it.
+`/api/display` is also where every app's page keeps its display preferences: a request there is a display's when it has an `Access-Token`.
+The letters are Liberation Sans, in `web/fonts` with its license. Nothing a screen can't get stops the picture: it's left out, and logged
+as `trmnl-source-…`. The calendar's address is a secret: only its host is ever shown or logged.
+
+## Help, and what's sealed
+
+What Help keeps is sealed with AES-256-GCM (`server/vault.blood`) in the Scala app's own form, under the same `HELP_DATA_KEY`, so each version opens what
+the other sealed. **Never change or lose that key: nothing sealed with it can be read again without it.** Without it Help says it's waiting, and the other apps
+carry on. A record that doesn't open, or that has something this version doesn't know, is logged (never what's in it) and left as it is. So a field added to the Scala version's
+`State` has to be added to `help/model.blood` too, first.
+
+Nothing is kept on the device, so Help needs a connection. Each change names the copy it was made to, and one made to an old copy is refused.
+PDFs are read on the server, and go nowhere else. The Scala server sends the daily notification to a phone that was set up there; here the time can be
+changed or turned off, and Help asks when it's opened after that time. Moving a notified time earlier may miss the first day, as that server is already waiting for the old one.
+
+For any app: `Page.send_file` sends a file in pieces, `Page.call` calls a number, `kit.tile_rows` are big things to pick from, and forms have `time`, `phone` and `pdf` fields.
+
+## Sound
+
+`Page.load_sound` loads one thing to listen to, `Event.Sounded` says how it's going, and `Page.player` is its bar (`kit/sound.blood`,
+`web/sound.js`). It works from the lock screen, and is kept whole on the device by `web/files.js`, for anything too big for
+`Page.keep`. The server hands over a file at most a megabyte at a time (`song_piece` in `server/dance_music.blood`), since it has little
+memory and a phone in a studio may have little signal. `Page.send_sound` sends one the same way: the pieces gather in a row of their own until
+the last is there, so no request is ever larger than a megabyte. The page measures the tempo first (`web/tempo.js`), so nobody types it. Move the Butte's songs are for signed-in people only. Never commit one.
+
+## Settings
+
+- `DATABASE_URL`: required
+- `PORT` (8090), `BASE_DOMAIN` (localhost), `WEB_DIR` (web/dist)
+- `AUTH_SIGNING_KEY`: signs sessions; at least 32 random bytes in base64. Changing it signs everyone out.
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `BUCKET_NAME`: the private bucket the Scala
+  apps keep files in; all five or none. Without it there are no photos. Locally, files go under `local/` in it.
+- `AUTH_GOOGLE_CLIENT_ID` and `_SECRET`, `AUTH_GITHUB_CLIENT_ID` and `_SECRET`: at least one pair
+- `AUTH_ADMIN_EMAILS`: people who may use every app, with commas between. Everyone else needs a row in
+  `auth.grants`, which either version's admin page manages.
+- `AUTH_SMTP_USER` and `AUTH_SMTP_PASSWORD`: the account sign-in links are sent from, such as Gmail with an app password. Without them there are no links.
+  Optional with them: `AUTH_SMTP_HOST` (smtp.gmail.com), `AUTH_EMAIL_FROM`, `AUTH_EMAIL_FROM_NAME`. All as in the Scala apps.
+- `SCHOOL_MENU_PAGE`: the school's own page of menus, for School to link to when the next one is missing. Optional.
+- `HELP_DATA_KEY`: what Help's records are sealed with, 32 bytes in base64, the same as the Scala app's
+- `AUTH_DEV_LOGIN=true`: sign in by typing an email. It works only on localhost, needs no key or
+  provider, and makes the server answer only this machine.
+
+## Recording
+
+`Page.start_timer` counts down in a strip over the bar, in any app (`kit/timers.blood`, `web/timers.js`). Timers are kept on the device and survive a reload, but only ring while the page is open. `web/bell.js` makes the sound, and dings when one starts, which is how a browser lets it ring later.
+`cookbook/times.blood` finds the waits in a recipe's steps. Of "8 to 10 minutes" it takes the 8.
+
+`Page.open_tape` asks for the microphone, `Page.start_tape(most)` records, and `Event.Taped` says how it's going (`kit/tape.blood`,
+`web/tape.js`). The page holds the recording: a `kit.Track` with its `file` plays it, `Page.send_straight` sends it to the bucket, and
+`Page.drop_tape` throws it away. It's WebM, or MP4 on an iPhone that can't make that. A `Track` that's `whole` is fetched in one go from a link
+to the bucket. `Page.count_down` says how many seconds are left of something.
+
+DistributedDiscussion's turns go in the Scala app's `distributed_discussion.segments` as `waiting`. **The Scala app's server cleans them up** and
+joins them into the episode, looking every 10 seconds. Until then a turn plays as it was recorded. Who has the talking stick is a row
+that runs out by the database's clock, so the two versions can't both give it out.
+
+## OpenSpaces
+
+- Every change to the event goes through `Goer.change`: one transaction that first takes the lock the Scala app takes, then checks the tables, then writes.
+  So two people can't get one room at one time, whichever version they're in. The Scala app's server keeps the event in memory, and triggers on its
+  tables tell it to load it again. The same counts (`openspaces.changes`) tell this version's pages.
+- It writes both of the Scala app's logs, `discussion_events` and `confirmed_actions`, in the shapes its classes have.
+- Someone is known by their GitHub login if they've ever signed in with GitHub, else by their email. Pages are sent names, never either of those.
+- Anyone signed in may look. Proposing and voting take a grant, and "Ask to take part" leads to the same page as asking for any app.
+- `Page.table_row` and `.TableHead` (`kit/parts.blood`) make a timetable of any width, for a wide screen; a phone gets the same thing as a list.
+
+## Highlights
+
+Pieces of this repository that show what Blood does well, one to a screen. Every agent adds to it: AGENTS.md says when and how.
+Each is a file in `highlights/posts`. `tools/highlights.mjs`, which `./build.sh` runs, checks that its code is in the file it names at the commit it
+names, and stops the build if not. It puts them in `highlights.json`, one of the page's files, so there's no table and they read offline.
+`txt/code.blood` colors the code and `kit/reading.blood` fits it to the screen. The display draws them too, in TRMNL's Fun screen: a screen of
+their own would be a setting the Scala page doesn't know, and it stops on those.
+
+## Traffic
+
+- The front page is the living highway: up to a million cars in 3D. `HIGHWAY_PLAN.md` says how it works and what's next. The rest of this is the small roads.
+- `traffic/` is the Scala version's `TrackLane`, `TrackRoad` and `MOBIL` in plain metres and seconds, with its specs' behaviors as tests. After 30 seconds its
+  rings have the same laps as Scala's `traffic_compare_ring_traffic`: 7, 10 and 7 for 8, 16 and 22 cars. Change a constant in both.
+- A street is a road whose lanes are `open`, with the same drivers, folded into an S to fit a phone (`shape.blood`). Unlike Scala's, its cars never
+  overlap: queues start as close as cars would stop, one arriving waits for room, and the speed limit is for everyone on it.
+- Roads that cross (`junctions.blood`, `giving_way.blood`) are open lanes too, each along its own path. In Scala they're a graph of sections, with
+  routes, merges and lane changes between them; none of its scenes uses those, so they aren't here. Who goes first is also this version's own:
+  a car waits for a gap in time, is let in after 12 seconds, or takes its turn at a four-way stop.
+- Pinching and dragging are in `web/drawing.js`, so any drawing has them.
+- It moves in steps of 0.1 s however often the screen is drawn; a car is drawn as far past its last step as the frame is.
+- A frame only redraws the cars. The rest of the screen is drawn again when `Model.road_news` changes.
+
+## Not done
+
+- In OpenSpaces: activities, lightning talks, hackathon projects, moving topics between rooms, Slack threads, weather and locations. The Scala app finds
+  rooms for topics by itself, every half hour, for both.
+- In DistributedDiscussion: joining by an id instead of a link, which only ever worked for people already in it.
+
+- In Feasts: deleting a recipe, and choosing which ingredients a step uses. A recipe is read from a link only over https, since
+  this server's client won't follow plain http.
+- In School: reading a new month's menu, which the Scala app does; it shows here once it has.
+- In CB Buses: putting rides in another order, and telling Claude where you are. Trips saved in the Scala version, and links to them, don't open here.
+  `bus/timetable.blood` is a copy of the Scala version's `models.scala`, so a new season's timetable goes in both.
+- In Move the Butte: making the Google calendars people can follow, which the Scala app does. A video lined up with its song (`song_offset`, found by the
+  Scala app's server) shows where it is in the whole song, its cues, and everyone's spots in step; Open formations goes to the editor at that moment.
+  Leaders make a piece's formations from groups of dancers or the upload, move, swap, turn and pinch dancers, add and time formations, name dancers,
+  spread a grid, and start over; anyone can play the formations on the song's clock, drag along the song, see paths and close passes, and print them.
+  The device saves drafts and Undo history before sending changes. See [CHOREOGRAPHY.md](CHOREOGRAPHY.md) for progress and verification.
+- In Help: removing cards, friends, PDFs and older check-ins, turning a phone's notification on, and what agents can ask.
+  An old PDF whose fonts keep their alphabet only inside themselves may have a few wrong letters in its passages.
+- In TRMNL: updating the display's firmware, which the page only says is out.
+- In Secret Santa: sending the letters after a draw. A draw saved here is sent by the Scala app, which looks for assignments with
+  `emailed_at` empty every few minutes, whichever version made them. **So on the live database, saving a draw is sending it**, and a sender here as
+  well would write to some people twice: moving it means turning the Scala one off in the same step.
+  `santa/letters.blood` is a copy of the Scala version's `Letters.scala`, to choose from and show after a practice draw.
+- In Lists: the "someone's shopping" notification, adding from Siri,
+  and where stores are.
+- In Sayings: a saying that is only a photo can be read here but not written. Photos aren't kept on the device, and ones
+  chosen with no signal are sent only if the page stays open.
+- Signing out covers that app and the sign-in site, not other apps already signed in to. A copied cookie works until it expires, 30 days on.
+- Text is drawn on a canvas, so it can't be selected or searched. Screen readers get all the words of a screen, then all
+  its buttons, not one beside the other.
+- Blood calls its own TLS and cryptography pre-alpha and unaudited, and sign-in depends on both.

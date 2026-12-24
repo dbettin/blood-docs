@@ -1,0 +1,152 @@
+# runtime-hook
+
+Hook functions in a running native program and watch live values: arguments, return values,
+struct fields, matrices, packets. Change them, then take the hook out again. A library
+(`libruntime_hook.so` / `runtime_hook.dll`) goes into the target; the `runtime-hook` command
+drives it over a local channel and prints one JSON object per line. Written in Blood with a
+small C11 shim for the parts that are the operating system or the CPU. No scripting engine.
+
+x86-64-v3 only (AVX2). Works natively on Linux x86-64 and Windows x86-64.
+**Not tried yet:** ARK, Factorio, or any other real game. The proof so far is a small
+test program and the C library.
+
+On Linux a hooked call that sends an event costs about 0.8 µs, and one its `--when` condition
+rejects about 0.18 µs, on a busy machine ([details](#cost), with Frida beside it).
+
+```sh
+scripts/install.sh          # Linux: ~/.local/bin/runtime-hook and ~/.local/lib/runtime-hook/
+```
+
+```powershell
+pwsh -File scripts/install.ps1   # Windows: %USERPROFILE%\.local\bin\runtime-hook.exe and ...\lib\runtime-hook\runtime_hook.dll
+```
+
+Needs Blood 0.0.19 and clang.
+
+## Use
+
+Load the library into a process, either already running or from the start:
+
+```sh
+runtime-hook inject PID
+LD_PRELOAD=$(runtime-hook lib) ./program      # Linux
+```
+
+Then:
+
+```sh
+runtime-hook symbols PID damage
+runtime-hook hook PID damage_player --cap 'name=arg0->+20:cstr' --cap 'amount=farg0:f32' \
+    --out 'hp=arg0->+4:f32' --ret f32
+runtime-hook events PID
+runtime-hook read PID '@g_player_ptr->+0->+20:cstr'
+runtime-hook unhook PID all
+```
+
+```json
+{"ev":"enter","hook":1,"name":"damage_player","call":1,"tid":2440107,"ts_ns":868171978496775,"values":{"name":"Rexxar","amount":12.5},"set":{},"lag_us":4674}
+{"ev":"leave","hook":1,"name":"damage_player","call":1,"tid":2440107,"ts_ns":868171978503197,"values":{"ret":87.5,"hp":87.5},"set":{},"lag_us":4708}
+```
+
+`trace PID TARGET ...` does hook, print, unhook in one go. A `trace` hook is removed even if
+the command is killed. `runtime-hook --help` lists every command.
+
+**Where to hook** (`TARGET`): `symbol`, `module!symbol`, `module+0xRVA`, `+0xRVA` (main
+program), `0xADDRESS`, or `pattern:48 89 ?? e8` / `module!pattern:...`. A pattern must match
+exactly once.
+
+**What to read** (`EXPR`): start at `argN` (integer or pointer argument), `fargN` (float),
+`ret`, `retf`, a register, `@symbol` or an address; each `->+OFF` follows a pointer; end with a
+type: `u8`..`u64`, `i8`..`i64`, `f32`, `f64`, `ptr`, `bool`, `cstr[N]`, `str[N]`, `hex[N]`
+(N may be an argument, `hex[arg2]`), or an array such as `f32[16]`. `@symbol` is the symbol's
+address, so a global pointer takes two hops.
+
+**Options:** `--cap` reads at entry, `--out` at return, `--ret TYPE` reads the result,
+`--when 'arg1==7'` reports only matching calls, `--set 'arg2=4'` and `--set 'ret=999'` change a
+value, `--set-out` writes memory after the function has run.
+
+Anything that cannot be done is refused with `"ok":false` and a reason, and the exit status is
+nonzero: unknown or ambiguous target, a function too short or unsafe to patch, a second hook on
+the same code, unreadable memory, a protected page. Events that could not be queued are counted
+and announced as `{"ev":"dropped",...}`.
+
+## Attaching
+
+- **Linux:** `inject` uses ptrace. It works as root, or when the target allows tracing (Yama
+  `ptrace_scope` 0, or the target opted in). Otherwise start the target with `LD_PRELOAD`.
+- **Windows:** `inject` uses `LoadLibraryW` from a remote thread; same user or higher.
+
+The channel is local and owner-only: a Unix socket under `/tmp/runtime-hook-<uid>/`, or the
+named pipe `\\.\pipe\runtime-hook-<pid>`. Anyone who can use it can read and write the
+target's memory.
+
+## Cost
+
+Against Frida 17.32.3, the same work per call, on a busy 8-thread Linux x86-64 machine (load
+average 10 to 19). Medians of 9 alternating rounds; every run checked that no call and no event
+was lost. "Frida, tuned" filters in a native CModule and sends one message per 2,000 calls.
+
+| | runtime-hook | Frida | Frida, tuned |
+|---|---|---|---|
+| hooked thread, per call, two arguments sent | 0.83 µs | 27 µs | 5.8 µs |
+| burst start to last event received, per event | 5.6 µs | 84 µs | 6.0 µs |
+| hooked thread, per call the condition rejects | 0.18 µs | 6.5 µs | 0.33 µs |
+
+`scripts/bench_frida.py` repeats it; raw samples are in `scripts/bench_frida.results.json`.
+
+A hooked thread never waits for the reader. The queue holds 4,096 events; past that, events are
+dropped and counted. In a run that called a hooked function 500,000 times as fast as it could,
+489,380 events were dropped. `scripts/bench.py` calls at that rate, so its per-call figures
+(about 0.14 to 0.37 µs) are mostly the cost of a call whose event is dropped:
+
+| `scripts/bench.py`, events mostly dropped | ns per call |
+|---|---|
+| not hooked | 2 |
+| hooked, filtered out by `--when` | 150 |
+| entry event | 140 |
+| two registers | 270 |
+| entry and return | 370 |
+| one memory read | 2300 |
+
+Memory is read through the kernel, so a bad pointer is an error rather than a crash; that is
+the price of a read. Attaching to a running process takes about 19 ms, installing or removing a
+hook about 4 ms (95th percentile 11 ms), including starting the command. A `ping` round trip is
+about 20 µs typical and under 1 ms at the 99th percentile even with the machine heavily loaded;
+the worst single ones reach a few milliseconds. An event reaches a waiting reader in about 0.1 ms.
+
+## Limits
+
+- Hooks go on function entries only.
+- A compiler that knows what a function does may not look at the value a hook changed, or may
+  have inlined the call. Calls between modules and through pointers are safe.
+- Reading a return value swaps the return address. A C++ exception or SEH unwinding through
+  such a frame terminates the process, and fiber switching is not supported. Hooks without
+  `--ret` / `--out` do neither.
+- Installing and removing briefly stops the other threads; a blocking system call may return
+  `EINTR`.
+- The library stays loaded once injected.
+- Calls made by the library's own threads are not reported.
+- AVX-512 upper register state is not preserved.
+- Windows symbols come from export tables; PDB files are not read. Use an RVA or a pattern for
+  anything unexported.
+
+## Writing a detour in Blood
+
+The same core (`core/`, package `hooking`) is meant for hook DLLs written in Blood.
+[example/](example) replaces a checksum function in the test program: a `@c_fn` detour,
+installed by `hooking.install`, calling the original through `rhp_call6` (integer and pointer
+arguments, up to six).
+
+## Test
+
+```sh
+blood test            # core, decoder against objdump over libc, live end-to-end on Linux
+tests/windows.sh      # cross-build and run under Wine (needs an xwin SDK)
+pwsh -File tests/windows.ps1   # native Windows x64 live end-to-end verification
+```
+
+`tests/target.c` is the program being hooked. The end-to-end run needs jq and binutils.
+
+## License
+
+[MIT](LICENSE)

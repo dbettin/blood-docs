@@ -1,0 +1,1384 @@
+---
+title: objc
+description: Objective-C interop. 153 public items.
+---
+
+```sh
+blood pkg add objc
+```
+
+This page has the README from [pkg/objc](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/objc) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Objective-C interop handles, `MainThread` / main-queue dispatch helpers, and the compiler-emitted `blood_objc_try` exception guards for Darwin (macOS and Apple app targets including iOS; `Foundation`).
+
+## Files
+
+- `objc.blood`, `retained.blood`, `block.blood` — Objective-C handles, retention, and blocks
+- `cg.blood` — CoreGraphics 64-bit Darwin geometry types (`CgPoint`, `CgSize`, `CgRect`)
+- `class_builder.blood` — runtime class registration
+- `main_thread.blood` — main-thread affinity and `libdispatch` main-queue helpers (`dispatch_get_main_queue`, `dispatch_async_f`, `dispatch_async_main_f`)
+- `try.blood` — `NSException` guard bridge over compiler-emitted `blood_objc_try`
+- `weak.blood` — address-stable zeroing weak references (`Weak<T>`, `WeakSys`, `weak_new`, `weak_upgrade`, `weak_drop`)
+
+## Block example
+
+A minimal macOS package that captures a value in a repeatable block, runs it on an `NSOperationQueue` worker thread, and releases both the block and the queue (`ObjcBlock` and `Retained` are `linear`).
+
+`package.blood` (omit `source: .Blood` when `objc` is a member of the same workspace):
+
+```blood show
+Package {
+    name: "demo"
+    entry: "demo.main"
+    deps: [Dep { name: "objc", source: .Blood, allow_ffi: true }]
+    ffi: Ffi {
+        symbols: [
+            "NSOperationQueue",
+            "new",
+            "addOperationWithBlock:",
+            "waitUntilAllOperationsAreFinished",
+            "_Block_copy",
+            "pthread_main_np",
+        ]
+    }
+}
+```
+
+`main.blood`:
+
+```blood show
+namespace demo
+
+priv extern service Queue {
+    @objc_class("NSOperationQueue") fn cls() -> objc.ObjcClass
+    @objc("new") fn new(cls: objc.ObjcClass) -> objc.Retained<objc.AnyObj>
+    @objc("addOperationWithBlock:") fn add(q: objc.Id<objc.AnyObj>, b: objc.ObjcBlock<fn() -> ()>)
+    @objc("waitUntilAllOperationsAreFinished") fn wait(q: objc.Id<objc.AnyObj>)
+    @objc_block("repeatable") fn block(f: () -> ()) -> objc.ObjcBlock<fn() -> ()>
+    fn on_main() -> i32 = "pthread_main_np"
+}
+
+pub fn main() needs { std.sys.Stdio } {
+    provide {
+        Queue,
+        objc.BlockSys,
+        objc.DarwinBlockRuntime,
+        objc.Runtime,
+        objc.TryRuntime,
+        objc.ArcRuntime,
+        objc.DarwinArc,
+    } {
+        let base: u64 = 41
+        let b = Queue.block() {
+            std.sys.Stdio.eprintln("block: ${base + 1}, main: ${Queue.on_main()}")
+        }
+        defer objc.block_release(move b)
+
+        let q = Queue.new(Queue.cls())
+        defer objc.release(move q)
+
+        objc.with_id(q) { id =>
+            Queue.add(id, b)
+            Queue.wait(id)
+        }
+    }
+}
+```
+
+Run with:
+
+```sh
+blood pkg lock
+blood check main.blood
+blood build demo.main -o demo && ./demo
+# block: 42, main: 0
+```
+
+- `objc` already links `Foundation` on macOS, so `demo` only lists its own selectors/classes, `pthread_main_np`, and `"_Block_copy"` (required by `@objc_block`).
+- The `@objc_block` parameter uses a closure type (`() -> ()`), while the `ObjcBlock<...>` / `OnceBlock<...>` type argument must be a function type (`fn() -> ()`) because closures are second-class.
+- For a single-shot block (traps on a second call; may also move owned captures), switch to `@objc_block("once")`, `objc.OnceBlock<fn() -> ()>`, and `objc.once_block_release(move b)`.
+- External packages currently hit `std.Unsafe` refusals on 7 unused helpers in `class_builder.blood` under bare `blood check`; check `main.blood` directly or run `blood build` (inside the workspace, `blood check demo/` passes).
+
+## Tests
+
+```sh
+blood check pkg/objc/
+blood test pkg/objc/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/objc/block.blood](#pkg-objc-block-blood) | 27 |
+| [pkg/objc/cg.blood](#pkg-objc-cg-blood) | 9 |
+| [pkg/objc/class_builder.blood](#pkg-objc-class-builder-blood) | 43 |
+| [pkg/objc/main_thread.blood](#pkg-objc-main-thread-blood) | 14 |
+| [pkg/objc/objc.blood](#pkg-objc-objc-blood) | 9 |
+| [pkg/objc/retained.blood](#pkg-objc-retained-blood) | 38 |
+| [pkg/objc/try.blood](#pkg-objc-try-blood) | 8 |
+| [pkg/objc/weak.blood](#pkg-objc-weak-blood) | 5 |
+
+## pkg/objc/block.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-BlockRuntime"><a class="ref-name" href="#objc-BlockRuntime">objc.BlockRuntime</a></div>
+
+```blood sig
+pub service BlockRuntime
+```
+
+Sealed Objective-C block runtime service.
+
+<div class="ref-item" id="objc-BlockSys"><a class="ref-name" href="#objc-BlockSys">objc.BlockSys</a></div>
+
+```blood sig
+pub extern service BlockSys
+```
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="objc-DarwinBlockRuntime"><a class="ref-name" href="#objc-DarwinBlockRuntime">objc.DarwinBlockRuntime</a></div>
+
+```blood sig
+pub layer DarwinBlockRuntime: BlockRuntime needs { BlockSys }
+```
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-BlockRef"><a class="ref-name" href="#objc-BlockRef">objc.BlockRef</a></div>
+
+```blood sig
+pub linear struct BlockRef<Sig>
+```
+
+Linear non-copyable borrowed view of a live heap `ObjcBlock<Sig>`; cannot escape `with_block_ref`.
+
+<div class="ref-item" id="objc-BlockView"><a class="ref-name" href="#objc-BlockView">objc.BlockView</a></div>
+
+```blood sig
+pub linear struct BlockView<F>
+```
+
+Synchronous stack block (`_NSConcreteStackBlock`, zero heap allocation, valid strictly for one call).
+
+<div class="ref-item" id="objc-ObjcBlock"><a class="ref-name" href="#objc-ObjcBlock">objc.ObjcBlock</a></div>
+
+```blood sig
+pub linear struct ObjcBlock<Sig>
+```
+
+Repeatable heap block (`_Block_copy`, linear owner; `Pinned` in `own/types.blood`).
+
+<div class="ref-item" id="objc-OnceBlock"><a class="ref-name" href="#objc-OnceBlock">objc.OnceBlock</a></div>
+
+```blood sig
+pub linear struct OnceBlock<Sig>
+```
+
+Single-shot heap block (`_Block_copy`, atomic one-shot claim, linear owner; `Pinned` in `own/types.blood`).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="objc-BLOCK_FLAGS_OWNING"><a class="ref-name" href="#objc-BLOCK_FLAGS_OWNING">objc.BLOCK_FLAGS_OWNING</a></div>
+
+```blood sig
+pub const BLOCK_FLAGS_OWNING: u32
+```
+
+<div class="ref-item" id="objc-BLOCK_HAS_COPY_DISPOSE"><a class="ref-name" href="#objc-BLOCK_HAS_COPY_DISPOSE">objc.BLOCK_HAS_COPY_DISPOSE</a></div>
+
+```blood sig
+pub const BLOCK_HAS_COPY_DISPOSE: u32
+```
+
+<div class="ref-item" id="objc-BLOCK_HAS_SIGNATURE"><a class="ref-name" href="#objc-BLOCK_HAS_SIGNATURE">objc.BLOCK_HAS_SIGNATURE</a></div>
+
+```blood sig
+pub const BLOCK_HAS_SIGNATURE: u32
+```
+
+<div class="ref-item" id="objc-BLOCK_HEADER_BYTES"><a class="ref-name" href="#objc-BLOCK_HEADER_BYTES">objc.BLOCK_HEADER_BYTES</a></div>
+
+```blood sig
+pub const BLOCK_HEADER_BYTES: u64
+```
+
+<div class="ref-item" id="objc-BLOCK_IS_GLOBAL"><a class="ref-name" href="#objc-BLOCK_IS_GLOBAL">objc.BLOCK_IS_GLOBAL</a></div>
+
+```blood sig
+pub const BLOCK_IS_GLOBAL: u32
+```
+
+<div class="ref-item" id="objc-BLOCK_NEEDS_FREE"><a class="ref-name" href="#objc-BLOCK_NEEDS_FREE">objc.BLOCK_NEEDS_FREE</a></div>
+
+```blood sig
+pub const BLOCK_NEEDS_FREE: u32
+```
+
+<div class="ref-item" id="objc-BLOCK_ONCE_DONE"><a class="ref-name" href="#objc-BLOCK_ONCE_DONE">objc.BLOCK_ONCE_DONE</a></div>
+
+```blood sig
+pub const BLOCK_ONCE_DONE: i32
+```
+
+<div class="ref-item" id="objc-BLOCK_ONCE_RUNNING"><a class="ref-name" href="#objc-BLOCK_ONCE_RUNNING">objc.BLOCK_ONCE_RUNNING</a></div>
+
+```blood sig
+pub const BLOCK_ONCE_RUNNING: i32
+```
+
+<div class="ref-item" id="objc-BLOCK_ONCE_UNCLAIMED"><a class="ref-name" href="#objc-BLOCK_ONCE_UNCLAIMED">objc.BLOCK_ONCE_UNCLAIMED</a></div>
+
+```blood sig
+pub const BLOCK_ONCE_UNCLAIMED: i32
+```
+
+<div class="ref-item" id="objc-BLOCK_USE_STRET"><a class="ref-name" href="#objc-BLOCK_USE_STRET">objc.BLOCK_USE_STRET</a></div>
+
+```blood sig
+pub const BLOCK_USE_STRET: u32
+```
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="objc-BlockRuntime-copy_ptr"><a class="ref-name" href="#objc-BlockRuntime-copy_ptr">objc.BlockRuntime.copy_ptr</a></div>
+
+```blood sig
+fn objc.BlockRuntime.copy_ptr(move blk: BlockRaw) -> std.Option<BlockRaw>
+```
+
+<div class="ref-item" id="objc-BlockRuntime-release_ptr"><a class="ref-name" href="#objc-BlockRuntime-release_ptr">objc.BlockRuntime.release_ptr</a></div>
+
+```blood sig
+fn objc.BlockRuntime.release_ptr(move blk: BlockRaw)
+```
+
+<div class="ref-item" id="objc-BlockSys-copy_raw"><a class="ref-name" href="#objc-BlockSys-copy_raw">objc.BlockSys.copy_raw</a></div>
+
+```blood sig
+fn objc.BlockSys.copy_raw(blk: BlockRaw) -> std.Option<BlockRaw> = "_Block_copy"
+```
+
+<div class="ref-item" id="objc-BlockSys-release_raw"><a class="ref-name" href="#objc-BlockSys-release_raw">objc.BlockSys.release_raw</a></div>
+
+```blood sig
+fn objc.BlockSys.release_raw(blk: BlockRaw) = "_Block_release"
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-block_clone"><a class="ref-name" href="#objc-block_clone">objc.block_clone</a></div>
+
+```blood sig
+pub fn block_clone<Sig>(b: ObjcBlock<Sig>) -> ObjcBlock<Sig> needs { BlockRuntime }
+```
+
+<div class="ref-item" id="objc-block_release"><a class="ref-name" href="#objc-block_release">objc.block_release</a></div>
+
+```blood sig
+pub fn block_release<Sig>(move b: ObjcBlock<Sig>) needs { BlockRuntime }
+```
+
+<div class="ref-item" id="objc-BlockRef-same"><a class="ref-name" href="#objc-BlockRef-same">objc.BlockRef.same</a></div>
+
+```blood sig
+pub fn BlockRef.same<Sig>(a: BlockRef<Sig>, b: BlockRef<Sig>) -> bool
+```
+
+<div class="ref-item" id="objc-once_block_release"><a class="ref-name" href="#objc-once_block_release">objc.once_block_release</a></div>
+
+```blood sig
+pub fn once_block_release<Sig>(move b: OnceBlock<Sig>) needs { BlockRuntime }
+```
+
+<div class="ref-item" id="objc-with_block_ref"><a class="ref-name" href="#objc-with_block_ref">objc.with_block_ref</a></div>
+
+```blood sig
+pub fn with_block_ref<Sig, R: ?Discard>(b: ObjcBlock<Sig>, f: |BlockRef<Sig>| -> R from { f }) -> R
+```
+
+Scoped immutable borrow of `b` as a linear `BlockRef<Sig>` tied to `f`'s call frame.
+Because `BlockRef<Sig>` is `linear` and lent by view, `f` cannot copy, store, or return it.
+
+<div class="ref-item" id="objc-with_block_view"><a class="ref-name" href="#objc-with_block_view">objc.with_block_view</a></div>
+
+```blood sig
+pub fn with_block_view<Sig, R: ?Discard>(b: ObjcBlock<Sig>, f: |BlockView<Sig>| -> R from { f }) -> R
+```
+
+Scoped one-call `BlockView<Sig>` borrow of `b`; ends automatically on exit from `f`.
+
+
+## pkg/objc/cg.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-CgPoint"><a class="ref-name" href="#objc-CgPoint">objc.CgPoint</a></div>
+
+```blood sig
+pub struct CgPoint { x: f64, y: f64 }
+```
+
+A 2D point matching CoreGraphics `CGPoint` (16 bytes on 64-bit Darwin).
+
+<div class="ref-item" id="objc-CgRect"><a class="ref-name" href="#objc-CgRect">objc.CgRect</a></div>
+
+```blood sig
+pub struct CgRect { origin: CgPoint, size: CgSize }
+```
+
+A 2D rectangle matching CoreGraphics `CGRect` (32 bytes on 64-bit Darwin).
+
+<div class="ref-item" id="objc-CgSize"><a class="ref-name" href="#objc-CgSize">objc.CgSize</a></div>
+
+```blood sig
+pub struct CgSize { width: f64, height: f64 }
+```
+
+A 2D size matching CoreGraphics `CGSize` (16 bytes on 64-bit Darwin).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-CgPoint-new"><a class="ref-name" href="#objc-CgPoint-new">objc.CgPoint.new</a></div>
+
+```blood sig
+pub fn CgPoint.new(x: f64, y: f64) -> CgPoint
+```
+
+Constructs a `CgPoint` from `x` and `y` coordinates.
+
+<div class="ref-item" id="objc-CgPoint-zero"><a class="ref-name" href="#objc-CgPoint-zero">objc.CgPoint.zero</a></div>
+
+```blood sig
+pub fn CgPoint.zero() -> CgPoint
+```
+
+Returns the origin point `(0.0, 0.0)`.
+
+<div class="ref-item" id="objc-CgRect-new"><a class="ref-name" href="#objc-CgRect-new">objc.CgRect.new</a></div>
+
+```blood sig
+pub fn CgRect.new(x: f64, y: f64, width: f64, height: f64) -> CgRect
+```
+
+Constructs a `CgRect` from origin `(x, y)` and dimensions `(width, height)`.
+
+<div class="ref-item" id="objc-CgRect-zero"><a class="ref-name" href="#objc-CgRect-zero">objc.CgRect.zero</a></div>
+
+```blood sig
+pub fn CgRect.zero() -> CgRect
+```
+
+Returns the zero rectangle at `(0.0, 0.0)` with size `(0.0, 0.0)`.
+
+<div class="ref-item" id="objc-CgSize-new"><a class="ref-name" href="#objc-CgSize-new">objc.CgSize.new</a></div>
+
+```blood sig
+pub fn CgSize.new(width: f64, height: f64) -> CgSize
+```
+
+Constructs a `CgSize` from `width` and `height`.
+
+<div class="ref-item" id="objc-CgSize-zero"><a class="ref-name" href="#objc-CgSize-zero">objc.CgSize.zero</a></div>
+
+```blood sig
+pub fn CgSize.zero() -> CgSize
+```
+
+Returns the zero size `(0.0, 0.0)`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="objc-Eq_for_CgPoint">Eq for objc.CgPoint</code> <code id="objc-Eq_for_CgRect">Eq for objc.CgRect</code> <code id="objc-Eq_for_CgSize">Eq for objc.CgSize</code> <code id="objc-Show_for_CgPoint">Show for objc.CgPoint</code> <code id="objc-Show_for_CgRect">Show for objc.CgRect</code> <code id="objc-Show_for_CgSize">Show for objc.CgSize</code></p>
+
+
+## pkg/objc/class_builder.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-ClassRuntime"><a class="ref-name" href="#objc-ClassRuntime">objc.ClassRuntime</a></div>
+
+```blood sig
+pub extern service ClassRuntime
+```
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-ClassBuilder"><a class="ref-name" href="#objc-ClassBuilder">objc.ClassBuilder</a></div>
+
+```blood sig
+pub linear struct ClassBuilder
+```
+
+An unregistered class pair under construction; end it with `register_class` or `dispose_class`.
+
+<div class="ref-item" id="objc-Imp"><a class="ref-name" href="#objc-Imp">objc.Imp</a></div>
+
+```blood sig
+pub struct Imp
+```
+
+A method implementation (`IMP`): the address of an `@c_fn`, never `NULL`.
+
+<div class="ref-item" id="objc-Ivar"><a class="ref-name" href="#objc-Ivar">objc.Ivar</a></div>
+
+```blood sig
+pub struct Ivar
+```
+
+An instance variable's byte offset from its object's base address.
+
+<div class="ref-item" id="objc-ObjcProtocol"><a class="ref-name" href="#objc-ObjcProtocol">objc.ObjcProtocol</a></div>
+
+```blood sig
+pub struct ObjcProtocol
+```
+
+A runtime `Protocol *`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="objc-ClassError"><a class="ref-name" href="#objc-ClassError">objc.ClassError</a></div>
+
+```blood sig
+pub enum ClassError { InvalidName, InvalidTypes, InvalidAlignment, NullImp, AlreadyExists, AddFailed, InvalidIvar, AllocateFailed }
+```
+
+Why a `ClassBuilder` step or lookup was refused.
+
+- `InvalidName`: A class, ivar or protocol name that is empty or holds a NUL byte.
+- `InvalidTypes`: A type encoding that is empty or holds a NUL byte.
+- `InvalidAlignment`: An ivar alignment that is not a power of two in `1..=65536`.
+- `NullImp`: An `Imp` whose address is `NULL`.
+- `AlreadyExists`: A class of that name already exists.
+- `AddFailed`: The runtime answered `NO`: the ivar, method or protocol is already on the class.
+- `InvalidIvar`: A zero-size ivar, or one whose aligned cumulative instance size exceeds `0x7FFF_FFFF` bytes (`objc4` keeps ivar sizes and offsets in 32 bits).
+- `AllocateFailed`: A null superclass, or `objc_allocateClassPair` refused a name no class holds yet.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="objc-ENC_CLASS"><a class="ref-name" href="#objc-ENC_CLASS">objc.ENC_CLASS</a></div>
+
+```blood sig
+pub const ENC_CLASS: str
+```
+
+<div class="ref-item" id="objc-ENC_CSTR"><a class="ref-name" href="#objc-ENC_CSTR">objc.ENC_CSTR</a></div>
+
+```blood sig
+pub const ENC_CSTR: str
+```
+
+<div class="ref-item" id="objc-ENC_F32"><a class="ref-name" href="#objc-ENC_F32">objc.ENC_F32</a></div>
+
+```blood sig
+pub const ENC_F32: str
+```
+
+<div class="ref-item" id="objc-ENC_F64"><a class="ref-name" href="#objc-ENC_F64">objc.ENC_F64</a></div>
+
+```blood sig
+pub const ENC_F64: str
+```
+
+<div class="ref-item" id="objc-ENC_I32"><a class="ref-name" href="#objc-ENC_I32">objc.ENC_I32</a></div>
+
+```blood sig
+pub const ENC_I32: str
+```
+
+<div class="ref-item" id="objc-ENC_I64"><a class="ref-name" href="#objc-ENC_I64">objc.ENC_I64</a></div>
+
+```blood sig
+pub const ENC_I64: str
+```
+
+<div class="ref-item" id="objc-ENC_ID"><a class="ref-name" href="#objc-ENC_ID">objc.ENC_ID</a></div>
+
+```blood sig
+pub const ENC_ID: str
+```
+
+Objective-C type encodings for method and ivar signatures (`@encode`).
+
+<div class="ref-item" id="objc-ENC_PTR"><a class="ref-name" href="#objc-ENC_PTR">objc.ENC_PTR</a></div>
+
+```blood sig
+pub const ENC_PTR: str
+```
+
+<div class="ref-item" id="objc-ENC_SEL"><a class="ref-name" href="#objc-ENC_SEL">objc.ENC_SEL</a></div>
+
+```blood sig
+pub const ENC_SEL: str
+```
+
+<div class="ref-item" id="objc-ENC_U32"><a class="ref-name" href="#objc-ENC_U32">objc.ENC_U32</a></div>
+
+```blood sig
+pub const ENC_U32: str
+```
+
+<div class="ref-item" id="objc-ENC_U64"><a class="ref-name" href="#objc-ENC_U64">objc.ENC_U64</a></div>
+
+```blood sig
+pub const ENC_U64: str
+```
+
+<div class="ref-item" id="objc-ENC_VOID"><a class="ref-name" href="#objc-ENC_VOID">objc.ENC_VOID</a></div>
+
+```blood sig
+pub const ENC_VOID: str
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-add_class_method"><a class="ref-name" href="#objc-add_class_method">objc.add_class_method</a></div>
+
+```blood sig
+pub fn add_class_method(mut b: ClassBuilder, sel: ObjcSel, imp: Imp, types: str) -> Result<(), ClassError> needs { ClassRuntime, std.Unsafe }
+```
+
+Adds class method `sel` to the metaclass. Unsafe for the same reason as `add_method`.
+
+<div class="ref-item" id="objc-add_ivar"><a class="ref-name" href="#objc-add_ivar">objc.add_ivar</a></div>
+
+```blood sig
+pub fn add_ivar(mut b: ClassBuilder, name: str, size: u64, align_bytes: u64, types: str) -> Result<(), ClassError> needs { ClassRuntime }
+```
+
+Adds instance variable `name` of `size` (`1..=0x7FFF_FFFF`) bytes aligned to `align_bytes`, encoded as `types`.
+An object-typed (`"@"`) ivar gets no ARC strong/weak layout: the runtime never retains or releases it.
+Refuses layouts whose aligned cumulative instance size exceeds `0x7FFF_FFFF` bytes without mutating `b`.
+
+<div class="ref-item" id="objc-add_method"><a class="ref-name" href="#objc-add_method">objc.add_method</a></div>
+
+```blood sig
+pub fn add_method(mut b: ClassBuilder, sel: ObjcSel, imp: Imp, types: str) -> Result<(), ClassError> needs { ClassRuntime, std.Unsafe }
+```
+
+Adds instance method `sel`. Unsafe: `imp`'s C signature must be `types` (`self`, `_cmd`, args).
+
+<div class="ref-item" id="objc-add_protocol"><a class="ref-name" href="#objc-add_protocol">objc.add_protocol</a></div>
+
+```blood sig
+pub fn add_protocol(mut b: ClassBuilder, proto: ObjcProtocol) -> Result<(), ClassError> needs { ClassRuntime }
+```
+
+Declares conformance to `proto`; `AddFailed` when the class already conforms.
+
+<div class="ref-item" id="objc-align_to_log2"><a class="ref-name" href="#objc-align_to_log2">objc.align_to_log2</a></div>
+
+```blood sig
+pub fn align_to_log2(align_bytes: u64) -> Option<u8>
+```
+
+`class_addIvar` takes `log2(alignment)`, not bytes: `8` must cross as `3`, or the ivar lands
+256-byte aligned. `None` for `0`, a non-power of two, or anything above `65536`.
+
+<div class="ref-item" id="objc-allocate_class"><a class="ref-name" href="#objc-allocate_class">objc.allocate_class</a></div>
+
+```blood sig
+pub fn allocate_class(superclass: ObjcClass, name: str) -> Result<ClassBuilder, ClassError> needs { ClassRuntime }
+```
+
+A new class pair named `name` under `superclass`, not yet registered.
+
+<div class="ref-item" id="objc-class_conforms_to_protocol"><a class="ref-name" href="#objc-class_conforms_to_protocol">objc.class_conforms_to_protocol</a></div>
+
+```blood sig
+pub fn class_conforms_to_protocol(cls: ObjcClass, proto: ObjcProtocol) -> bool needs { ClassRuntime }
+```
+
+<div class="ref-item" id="objc-class_instance_size"><a class="ref-name" href="#objc-class_instance_size">objc.class_instance_size</a></div>
+
+```blood sig
+pub fn class_instance_size(cls: ObjcClass) -> u64 needs { ClassRuntime }
+```
+
+<div class="ref-item" id="objc-class_ivar"><a class="ref-name" href="#objc-class_ivar">objc.class_ivar</a></div>
+
+```blood sig
+pub fn class_ivar(cls: ObjcClass, name: str) -> Option<Ivar> needs { ClassRuntime }
+```
+
+`cls`'s ivar named `name` (searched up the superclass chain), or `None`.
+
+<div class="ref-item" id="objc-class_name"><a class="ref-name" href="#objc-class_name">objc.class_name</a></div>
+
+```blood sig
+pub fn class_name(cls: ObjcClass) -> str needs { ClassRuntime }
+```
+
+<div class="ref-item" id="objc-class_superclass"><a class="ref-name" href="#objc-class_superclass">objc.class_superclass</a></div>
+
+```blood sig
+pub fn class_superclass(cls: ObjcClass) -> Option<ObjcClass> needs { ClassRuntime }
+```
+
+`cls`'s superclass, or `None` for a root class (and always off Darwin).
+
+<div class="ref-item" id="objc-dispose_class"><a class="ref-name" href="#objc-dispose_class">objc.dispose_class</a></div>
+
+```blood sig
+pub fn dispose_class(move b: ClassBuilder) needs { ClassRuntime }
+```
+
+Destroys the unregistered class pair, ending the builder; its name becomes free again.
+
+<div class="ref-item" id="objc-enc_bool"><a class="ref-name" href="#objc-enc_bool">objc.enc_bool</a></div>
+
+```blood sig
+pub fn enc_bool(arch: std.os.CpuArch) -> str
+```
+
+`BOOL`'s encoding: `_Bool` (`B`) on arm64, `signed char` (`c`) on x86_64 macOS.
+
+<div class="ref-item" id="objc-Imp-from_c_fn"><a class="ref-name" href="#objc-Imp-from_c_fn">objc.Imp.from_c_fn</a></div>
+
+```blood sig
+pub fn Imp.from_c_fn<F>(f: std.ffi.CFn<F>) -> Option<Imp>
+```
+
+The `IMP` at `f`'s address, or `None` for a null `CFn`.
+
+<div class="ref-item" id="objc-ivar_get"><a class="ref-name" href="#objc-ivar_get">objc.ivar_get</a></div>
+
+```blood sig
+pub fn ivar_get<V: std.Copy, T>(obj: Id<T>, iv: Ivar) -> V needs { std.Unsafe }
+```
+
+Reads ivar `iv` of `obj` as a `V`; traps when misaligned for `V`. Unsafe: `iv` must belong to
+`obj`'s class and hold at least `size_of<V>()` bytes of a `V`.
+
+<div class="ref-item" id="objc-ivar_offset"><a class="ref-name" href="#objc-ivar_offset">objc.ivar_offset</a></div>
+
+```blood sig
+pub fn ivar_offset(iv: Ivar) -> u64
+```
+
+<div class="ref-item" id="objc-ivar_ptr"><a class="ref-name" href="#objc-ivar_ptr">objc.ivar_ptr</a></div>
+
+```blood sig
+pub fn ivar_ptr<T>(obj: Id<T>, iv: Ivar) -> std.ffi.MutPtr<u8> needs { std.Unsafe }
+```
+
+The ivar's storage. Unsafe: `iv` must belong to `obj`'s class.
+
+<div class="ref-item" id="objc-ivar_set"><a class="ref-name" href="#objc-ivar_set">objc.ivar_set</a></div>
+
+```blood sig
+pub fn ivar_set<V: std.Copy, T>(obj: Id<T>, iv: Ivar, move value: V) needs { std.Unsafe }
+```
+
+Writes `value` into ivar `iv` of `obj`; same contract as `ivar_get`.
+
+<div class="ref-item" id="objc-ObjcClass-same"><a class="ref-name" href="#objc-ObjcClass-same">objc.ObjcClass.same</a></div>
+
+```blood sig
+pub fn ObjcClass.same(a: ObjcClass, b: ObjcClass) -> bool
+```
+
+<div class="ref-item" id="objc-ObjcProtocol-same"><a class="ref-name" href="#objc-ObjcProtocol-same">objc.ObjcProtocol.same</a></div>
+
+```blood sig
+pub fn ObjcProtocol.same(a: ObjcProtocol, b: ObjcProtocol) -> bool
+```
+
+<div class="ref-item" id="objc-object_class"><a class="ref-name" href="#objc-object_class">objc.object_class</a></div>
+
+```blood sig
+pub fn object_class<T>(obj: Id<T>) -> Option<ObjcClass> needs { ClassRuntime }
+```
+
+<div class="ref-item" id="objc-protocol"><a class="ref-name" href="#objc-protocol">objc.protocol</a></div>
+
+```blood sig
+pub fn protocol(name: str) -> Option<ObjcProtocol> needs { ClassRuntime }
+```
+
+The protocol named `name`, or `None` when the runtime knows none (or `name` is not C text).
+
+<div class="ref-item" id="objc-protocol_name"><a class="ref-name" href="#objc-protocol_name">objc.protocol_name</a></div>
+
+```blood sig
+pub fn protocol_name(p: ObjcProtocol) -> str needs { ClassRuntime }
+```
+
+<div class="ref-item" id="objc-register_class"><a class="ref-name" href="#objc-register_class">objc.register_class</a></div>
+
+```blood sig
+pub fn register_class(move b: ClassBuilder) -> ObjcClass needs { ClassRuntime }
+```
+
+Registers the class pair, ending the builder; the class lives for the rest of the process.
+
+<div class="ref-item" id="objc-with_receiver"><a class="ref-name" href="#objc-with_receiver">objc.with_receiver</a></div>
+
+```blood sig
+pub fn with_receiver<R: ?Discard>(this: std.ffi.Ptr<u8>, f: |Id<AnyObj>| -> R from { f }) -> R needs { std.Unsafe }
+```
+
+Scoped borrow of an IMP's `self` as an `Id<AnyObj>` that cannot escape `f`. Unsafe: `this` must
+be the live receiver the runtime passed in.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="objc-Eq_for_ClassError">Eq for objc.ClassError</code> <code id="objc-Show_for_ClassError">Show for objc.ClassError</code></p>
+
+
+## pkg/objc/main_thread.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-MainQueueSys"><a class="ref-name" href="#objc-MainQueueSys">objc.MainQueueSys</a></div>
+
+```blood sig
+pub shareable extern service MainQueueSys
+```
+
+Low-level Darwin `libdispatch` main-queue bindings (`_dispatch_main_q`, `dispatch_async_f`).
+`shareable` so background Blood tasks can wake AppKit/UIKit on the main queue.
+`@target(os: "macos")` covers every Darwin target (`os_tag() == 1`: macOS, iOS, simulators, Catalyst).
+
+<div class="ref-item" id="objc-MainThread"><a class="ref-name" href="#objc-MainThread">objc.MainThread</a></div>
+
+```blood sig
+pub service MainThread
+```
+
+Sealed proof that execution is on the Darwin main thread (AppKit / UIKit).
+
+<div class="ref-item" id="objc-MainThreadSys"><a class="ref-name" href="#objc-MainThreadSys">objc.MainThreadSys</a></div>
+
+```blood sig
+pub extern service MainThreadSys
+```
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="objc-DarwinMainThread"><a class="ref-name" href="#objc-DarwinMainThread">objc.DarwinMainThread</a></div>
+
+```blood sig
+pub layer DarwinMainThread: MainThread needs { MainThreadSys }
+```
+
+Live Darwin provider for `MainThread`. Attainable only where `MainThreadSys` is held.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-DispatchQueueRaw"><a class="ref-name" href="#objc-DispatchQueueRaw">objc.DispatchQueueRaw</a></div>
+
+```blood sig
+pub struct DispatchQueueRaw
+```
+
+Opaque marker for Darwin's static `struct dispatch_queue_s` (`&_dispatch_main_q`).
+
+<div class="ref-item" id="objc-OffMainThread"><a class="ref-name" href="#objc-OffMainThread">objc.OffMainThread</a></div>
+
+```blood sig
+pub struct OffMainThread
+```
+
+Failure returned when a runtime main-thread check runs off the Darwin main thread.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="objc-MainQueueSys-async_f"><a class="ref-name" href="#objc-MainQueueSys-async_f">objc.MainQueueSys.async_f</a></div>
+
+```blood sig
+fn objc.MainQueueSys.async_f(queue: std.ffi.Ptr<DispatchQueueRaw>, ctx: std.Option<std.ffi.Ptr<u8>>, work: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>) = "dispatch_async_f"
+```
+
+<div class="ref-item" id="objc-MainQueueSys-main_queue_ptr"><a class="ref-name" href="#objc-MainQueueSys-main_queue_ptr">objc.MainQueueSys.main_queue_ptr</a></div>
+
+```blood sig
+fn objc.MainQueueSys.main_queue_ptr() -> std.ffi.Ptr<DispatchQueueRaw>
+```
+
+<div class="ref-item" id="objc-MainThread-is_main_thread"><a class="ref-name" href="#objc-MainThread-is_main_thread">objc.MainThread.is_main_thread</a></div>
+
+```blood sig
+fn objc.MainThread.is_main_thread() -> bool
+```
+
+Returns `true` when executing on the main thread (`pthread_main_np() != 0` on Darwin).
+
+<div class="ref-item" id="objc-MainThreadSys-pthread_main_np"><a class="ref-name" href="#objc-MainThreadSys-pthread_main_np">objc.MainThreadSys.pthread_main_np</a></div>
+
+```blood sig
+fn objc.MainThreadSys.pthread_main_np() -> i32 = "pthread_main_np"
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-dispatch_async_f"><a class="ref-name" href="#objc-dispatch_async_f">objc.dispatch_async_f</a></div>
+
+```blood sig
+pub fn dispatch_async_f(queue: std.ffi.Ptr<DispatchQueueRaw>, ctx: Option<std.ffi.Ptr<u8>>, work: std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>) -> ()>) -> bool needs { MainQueueSys }
+```
+
+Submits `work(ctx)` to `queue` asynchronously via `dispatch_async_f`.
+Returns `false` when `queue` or `work` is null or off Darwin. If `ctx` is `Some`, the
+pointee must remain valid until `work` completes on the target queue; `work` is a `@c_fn`
+and receives no automatic Blood `Arena` or `AutoreleasePool`.
+
+<div class="ref-item" id="objc-dispatch_async_main_f"><a class="ref-name" href="#objc-dispatch_async_main_f">objc.dispatch_async_main_f</a></div>
+
+```blood sig
+pub fn dispatch_async_main_f(ctx: Option<std.ffi.Ptr<u8>>, work: std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>) -> ()>) -> bool needs { MainQueueSys }
+```
+
+Submits `work(ctx)` to Darwin's main dispatch queue (`&_dispatch_main_q`) via `dispatch_async_f`
+to wake AppKit/UIKit from any thread or background task. Returns `false` if `work` is null or
+off Darwin. (Block-based `dispatch_async` awaits `CParam.Block` front-end wiring.)
+
+<div class="ref-item" id="objc-dispatch_get_main_queue"><a class="ref-name" href="#objc-dispatch_get_main_queue">objc.dispatch_get_main_queue</a></div>
+
+```blood sig
+pub fn dispatch_get_main_queue() -> Option<std.ffi.Ptr<DispatchQueueRaw>> needs { MainQueueSys }
+```
+
+Returns the process main dispatch queue (`&_dispatch_main_q`, equivalent to C's inline
+`dispatch_get_main_queue()`) on Darwin targets, or `None` off Darwin.
+
+<div class="ref-item" id="objc-require_main_thread"><a class="ref-name" href="#objc-require_main_thread">objc.require_main_thread</a></div>
+
+```blood sig
+pub fn require_main_thread() needs { MainThread } fails { OffMainThread }
+```
+
+Runtime belt-and-braces check that the current thread really is the main thread.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="objc-Eq_for_OffMainThread">Eq for objc.OffMainThread</code> <code id="objc-Show_for_OffMainThread">Show for objc.OffMainThread</code></p>
+
+
+## pkg/objc/objc.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-AutoreleasePool"><a class="ref-name" href="#objc-AutoreleasePool">objc.AutoreleasePool</a></div>
+
+```blood sig
+pub service AutoreleasePool
+```
+
+Sealed autorelease pool capability. External namespaces cannot implement this service or
+push/pop `PoolToken` handles directly; live code binds `DarwinAutoreleasePool` (requiring
+`Runtime`) and enters pools via `with_autorelease_pool`.
+
+<div class="ref-item" id="objc-Runtime"><a class="ref-name" href="#objc-Runtime">objc.Runtime</a></div>
+
+```blood sig
+pub extern service Runtime
+```
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="objc-DarwinAutoreleasePool"><a class="ref-name" href="#objc-DarwinAutoreleasePool">objc.DarwinAutoreleasePool</a></div>
+
+```blood sig
+pub layer DarwinAutoreleasePool: AutoreleasePool needs { Runtime }
+```
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-AnyObj"><a class="ref-name" href="#objc-AnyObj">objc.AnyObj</a></div>
+
+```blood sig
+pub struct AnyObj
+```
+
+<div class="ref-item" id="objc-ObjcClass"><a class="ref-name" href="#objc-ObjcClass">objc.ObjcClass</a></div>
+
+```blood sig
+pub struct ObjcClass
+```
+
+<div class="ref-item" id="objc-ObjcSel"><a class="ref-name" href="#objc-ObjcSel">objc.ObjcSel</a></div>
+
+```blood sig
+pub struct ObjcSel
+```
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="objc-Runtime-get_class"><a class="ref-name" href="#objc-Runtime-get_class">objc.Runtime.get_class</a></div>
+
+```blood sig
+fn objc.Runtime.get_class(name: std.ffi.CStr) -> std.Option<ObjcClass> = "objc_getClass"
+```
+
+<div class="ref-item" id="objc-Runtime-sel_register"><a class="ref-name" href="#objc-Runtime-sel_register">objc.Runtime.sel_register</a></div>
+
+```blood sig
+fn objc.Runtime.sel_register(name: std.ffi.CStr) -> ObjcSel = "sel_registerName"
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-with_autorelease_pool"><a class="ref-name" href="#objc-with_autorelease_pool">objc.with_autorelease_pool</a></div>
+
+```blood sig
+pub fn with_autorelease_pool<R: ?Discard>(f: || -> R from { f } fails E) -> R needs { AutoreleasePool } fails E
+```
+
+Execute `f` inside a paired autorelease pool pushed before `f` and popped on every exit,
+forwarding any failure from `f` after releasing its pool token.
+
+
+## pkg/objc/retained.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-ArcRuntime"><a class="ref-name" href="#objc-ArcRuntime">objc.ArcRuntime</a></div>
+
+```blood sig
+pub extern service ArcRuntime
+```
+
+<div class="ref-item" id="objc-ObjcArc"><a class="ref-name" href="#objc-ObjcArc">objc.ObjcArc</a></div>
+
+```blood sig
+pub service ObjcArc
+```
+
+Sealed ARC runtime service. External namespaces cannot substitute a leaking layer.
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="objc-DarwinArc"><a class="ref-name" href="#objc-DarwinArc">objc.DarwinArc</a></div>
+
+```blood sig
+pub layer DarwinArc: ObjcArc needs { ArcRuntime, TryRuntime, Runtime }
+```
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="objc-ImmutableCopySendable"><a class="ref-name" href="#objc-ImmutableCopySendable">objc.ImmutableCopySendable</a></div>
+
+```blood sig
+pub trait ImmutableCopySendable
+```
+
+Sealed marker trait for Foundation value classes (`NsString`, `NsData`) whose Objective-C
+type allows mutable subclasses (`NSMutableString`, `NSMutableData`) and therefore requires
+an immutable `-copy` snapshot before entering `SendableRetained<T>`.
+
+<div class="ref-item" id="objc-Sendable"><a class="ref-name" href="#objc-Sendable">objc.Sendable</a></div>
+
+```blood sig
+pub trait Sendable
+```
+
+Sealed marker trait for Objective-C object types that are intrinsically safe for
+cross-thread transfer without defensive `-copy`. Mutable-subclassable Foundation types
+(`NsString`, `NsData`) intentionally do NOT implement `Sendable`; convert them via
+[`copy_into_sendable`] (`ImmutableCopySendable`), which invokes `-[obj copy]`.
+AppKit UI classes (`NsWindow`, `NsView`) implement neither trait.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-DispatchQueue"><a class="ref-name" href="#objc-DispatchQueue">objc.DispatchQueue</a></div>
+
+```blood sig
+pub struct DispatchQueue
+```
+
+<div class="ref-item" id="objc-Id"><a class="ref-name" href="#objc-Id">objc.Id</a></div>
+
+```blood sig
+pub linear struct Id<T>
+```
+
+Linear non-copyable borrowed Objective-C pointer; cannot escape a scoped `with_id` closure.
+
+<div class="ref-item" id="objc-MtlCommandQueue"><a class="ref-name" href="#objc-MtlCommandQueue">objc.MtlCommandQueue</a></div>
+
+```blood sig
+pub struct MtlCommandQueue
+```
+
+<div class="ref-item" id="objc-MtlDevice"><a class="ref-name" href="#objc-MtlDevice">objc.MtlDevice</a></div>
+
+```blood sig
+pub struct MtlDevice
+```
+
+Standard phantom markers for thread-safe Apple objects (`Sendable`), copy-on-send Foundation
+value classes (`ImmutableCopySendable`), and main-thread AppKit objects.
+Note: `MtlTexture` is safe to share across threads for Metal command encoding; callers using
+`MTLStorageModeShared` CPU mappings must synchronize host reads/writes externally.
+
+<div class="ref-item" id="objc-MtlTexture"><a class="ref-name" href="#objc-MtlTexture">objc.MtlTexture</a></div>
+
+```blood sig
+pub struct MtlTexture
+```
+
+<div class="ref-item" id="objc-NsData"><a class="ref-name" href="#objc-NsData">objc.NsData</a></div>
+
+```blood sig
+pub struct NsData
+```
+
+<div class="ref-item" id="objc-NsString"><a class="ref-name" href="#objc-NsString">objc.NsString</a></div>
+
+```blood sig
+pub struct NsString
+```
+
+<div class="ref-item" id="objc-NsUrl"><a class="ref-name" href="#objc-NsUrl">objc.NsUrl</a></div>
+
+```blood sig
+pub struct NsUrl
+```
+
+<div class="ref-item" id="objc-NsView"><a class="ref-name" href="#objc-NsView">objc.NsView</a></div>
+
+```blood sig
+pub struct NsView
+```
+
+<div class="ref-item" id="objc-NsWindow"><a class="ref-name" href="#objc-NsWindow">objc.NsWindow</a></div>
+
+```blood sig
+pub struct NsWindow
+```
+
+<div class="ref-item" id="objc-Retained"><a class="ref-name" href="#objc-Retained">objc.Retained</a></div>
+
+```blood sig
+pub linear struct Retained<T>
+```
+
+Linear `+1` Objective-C owner (pinned to current thread).
+
+<div class="ref-item" id="objc-SendableRetained"><a class="ref-name" href="#objc-SendableRetained">objc.SendableRetained</a></div>
+
+```blood sig
+pub linear struct SendableRetained<T>
+```
+
+Thread-safe `+1` Objective-C owner (`linear`, `Portable + Shareable` in `own/types.blood`).
+Constructible only for `Sendable` types (`into_sendable`) or via defensive `-copy` on
+`ImmutableCopySendable` types (`copy_into_sendable`). `Id<T>` and `Retained<T>` remain
+`Pinned` so main-thread AppKit objects can never cross threads.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="objc-ArcRuntime-release_raw"><a class="ref-name" href="#objc-ArcRuntime-release_raw">objc.ArcRuntime.release_raw</a></div>
+
+```blood sig
+fn objc.ArcRuntime.release_raw(obj: ArcRaw) = "objc_release"
+```
+
+<div class="ref-item" id="objc-ArcRuntime-retain_raw"><a class="ref-name" href="#objc-ArcRuntime-retain_raw">objc.ArcRuntime.retain_raw</a></div>
+
+```blood sig
+fn objc.ArcRuntime.retain_raw(obj: ArcRaw) -> std.Option<ArcRaw> = "objc_retain"
+```
+
+<div class="ref-item" id="objc-ObjcArc-copy_ptr"><a class="ref-name" href="#objc-ObjcArc-copy_ptr">objc.ObjcArc.copy_ptr</a></div>
+
+```blood sig
+fn objc.ObjcArc.copy_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
+```
+
+<div class="ref-item" id="objc-ObjcArc-release_ptr"><a class="ref-name" href="#objc-ObjcArc-release_ptr">objc.ObjcArc.release_ptr</a></div>
+
+```blood sig
+fn objc.ObjcArc.release_ptr(move obj: ArcRaw)
+```
+
+<div class="ref-item" id="objc-ObjcArc-retain_ptr"><a class="ref-name" href="#objc-ObjcArc-retain_ptr">objc.ObjcArc.retain_ptr</a></div>
+
+```blood sig
+fn objc.ObjcArc.retain_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-copy_into_sendable"><a class="ref-name" href="#objc-copy_into_sendable">objc.copy_into_sendable</a></div>
+
+```blood sig
+pub fn copy_into_sendable<T: ImmutableCopySendable>(move r: Retained<T>) -> Option<SendableRetained<T>> needs { ObjcArc }
+```
+
+Snapshot `r` via `-[obj copy]` (O(1) retain for already-immutable instances, fresh immutable
+copy for `NSMutableString`/`NSMutableData`) and release `r` unconditionally before returning.
+Returns `None` if `copy` returns `nil`, is unsupported, or raises an exception.
+
+<div class="ref-item" id="objc-end_autoreleased"><a class="ref-name" href="#objc-end_autoreleased">objc.end_autoreleased</a></div>
+
+```blood sig
+pub fn end_autoreleased<T>(move id: Id<T>) needs { AutoreleasePool }
+```
+
+Discharge a linear autoreleased `Id<T>` returned directly from an `@objc` call.
+Cannot be called on a view-borrowed `Id<T>` inside `with_id` (requires `move`).
+
+<div class="ref-item" id="objc-from_sendable"><a class="ref-name" href="#objc-from_sendable">objc.from_sendable</a></div>
+
+```blood sig
+pub fn from_sendable<T>(move s: SendableRetained<T>) -> Retained<T>
+```
+
+<div class="ref-item" id="objc-Id-same"><a class="ref-name" href="#objc-Id-same">objc.Id.same</a></div>
+
+```blood sig
+pub fn Id.same<T>(a: Id<T>, b: Id<T>) -> bool
+```
+
+<div class="ref-item" id="objc-into_any"><a class="ref-name" href="#objc-into_any">objc.into_any</a></div>
+
+```blood sig
+pub fn into_any<T>(move r: Retained<T>) -> Retained<AnyObj>
+```
+
+<div class="ref-item" id="objc-into_sendable"><a class="ref-name" href="#objc-into_sendable">objc.into_sendable</a></div>
+
+```blood sig
+pub fn into_sendable<T: Sendable>(move r: Retained<T>) -> SendableRetained<T>
+```
+
+<div class="ref-item" id="objc-release"><a class="ref-name" href="#objc-release">objc.release</a></div>
+
+```blood sig
+pub fn release<T>(move r: Retained<T>) needs { ObjcArc }
+```
+
+Consume and release a `+1` `Retained<T>` via `ObjcArc.release_ptr` (under `DarwinArc`,
+`TryRuntime.release` / `blood_objc_try_release`, guarding `objc_release` against throwing `-dealloc`).
+
+<div class="ref-item" id="objc-retain"><a class="ref-name" href="#objc-retain">objc.retain</a></div>
+
+```blood sig
+pub fn retain<T>(id: Id<T>) -> Retained<T> needs { ObjcArc }
+```
+
+Promote a live borrowed `Id<T>` to an independent `+1` `Retained<T>` via `objc_retain`.
+
+<div class="ref-item" id="objc-retain_clone"><a class="ref-name" href="#objc-retain_clone">objc.retain_clone</a></div>
+
+```blood sig
+pub fn retain_clone<T>(r: Retained<T>) -> Retained<T> needs { ObjcArc }
+```
+
+<div class="ref-item" id="objc-Retained-same"><a class="ref-name" href="#objc-Retained-same">objc.Retained.same</a></div>
+
+```blood sig
+pub fn Retained.same<T>(a: Retained<T>, b: Retained<T>) -> bool
+```
+
+<div class="ref-item" id="objc-sendable_release"><a class="ref-name" href="#objc-sendable_release">objc.sendable_release</a></div>
+
+```blood sig
+pub fn sendable_release<T>(move s: SendableRetained<T>) needs { ObjcArc }
+```
+
+<div class="ref-item" id="objc-sendable_retain_clone"><a class="ref-name" href="#objc-sendable_retain_clone">objc.sendable_retain_clone</a></div>
+
+```blood sig
+pub fn sendable_retain_clone<T>(s: SendableRetained<T>) -> SendableRetained<T> needs { ObjcArc }
+```
+
+Retain-clone an already-verified `SendableRetained<T>` (including immutable-copied `NsString`/`NsData`).
+
+<div class="ref-item" id="objc-SendableRetained-same"><a class="ref-name" href="#objc-SendableRetained-same">objc.SendableRetained.same</a></div>
+
+```blood sig
+pub fn SendableRetained.same<T>(a: SendableRetained<T>, b: SendableRetained<T>) -> bool
+```
+
+<div class="ref-item" id="objc-with_any"><a class="ref-name" href="#objc-with_any">objc.with_any</a></div>
+
+```blood sig
+pub fn with_any<T, R: ?Discard>(id: Id<T>, f: |Id<AnyObj>| -> R from { f }) -> R
+```
+
+Scoped upcast of a borrowed `Id<T>` to `Id<AnyObj>` without leaking an untied pointer.
+
+<div class="ref-item" id="objc-with_id"><a class="ref-name" href="#objc-with_id">objc.with_id</a></div>
+
+```blood sig
+pub fn with_id<T, R: ?Discard>(r: Retained<T>, f: |Id<T>| -> R from { f }) -> R
+```
+
+Scoped immutable borrow of `r` as a linear `Id<T>`. Because `Id<T>` is `linear` and lent by
+view, `f` cannot copy, move, capture-store, or return `id`, closing UAF past `release` at compile time.
+
+<div class="ref-item" id="objc-with_sendable_id"><a class="ref-name" href="#objc-with_sendable_id">objc.with_sendable_id</a></div>
+
+```blood sig
+pub fn with_sendable_id<T, R: ?Discard>(s: SendableRetained<T>, f: |Id<T>| -> R from { f }) -> R
+```
+
+Scoped immutable borrow of `s` as a linear `Id<T>` that cannot escape past `sendable_release`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="objc-ImmutableCopySendable_for_NsData">ImmutableCopySendable for objc.NsData</code> <code id="objc-ImmutableCopySendable_for_NsString">ImmutableCopySendable for objc.NsString</code> <code id="objc-Sendable_for_DispatchQueue">Sendable for objc.DispatchQueue</code> <code id="objc-Sendable_for_MtlCommandQueue">Sendable for objc.MtlCommandQueue</code> <code id="objc-Sendable_for_MtlDevice">Sendable for objc.MtlDevice</code> <code id="objc-Sendable_for_MtlTexture">Sendable for objc.MtlTexture</code> <code id="objc-Sendable_for_NsUrl">Sendable for objc.NsUrl</code></p>
+
+
+## pkg/objc/try.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-TryRuntime"><a class="ref-name" href="#objc-TryRuntime">objc.TryRuntime</a></div>
+
+```blood sig
+pub extern service TryRuntime
+```
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-Exception"><a class="ref-name" href="#objc-Exception">objc.Exception</a></div>
+
+```blood sig
+pub struct Exception { name: str, reason: str }
+```
+
+An Objective-C `NSException` caught at the FFI boundary.
+
+<div class="ref-item" id="objc-RawException"><a class="ref-name" href="#objc-RawException">objc.RawException</a></div>
+
+```blood sig
+pub linear struct RawException
+```
+
+Sealed linear retained `id` (the object an Objective-C `@throw` raised) consumed by `finish_try`
+so a caught exception can neither be forged, double-released, nor silently leaked on any branch
+(including `rc == 0`).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="objc-NON_NSEXCEPTION_REASON"><a class="ref-name" href="#objc-NON_NSEXCEPTION_REASON">objc.NON_NSEXCEPTION_REASON</a></div>
+
+```blood sig
+pub const NON_NSEXCEPTION_REASON: str
+```
+
+The reason reported for a thrown non-`NSException` object without a `description`.
+
+<div class="ref-item" id="objc-UNKNOWN_EXCEPTION"><a class="ref-name" href="#objc-UNKNOWN_EXCEPTION">objc.UNKNOWN_EXCEPTION</a></div>
+
+```blood sig
+pub const UNKNOWN_EXCEPTION: str
+```
+
+The name a thrown object that is not an `NSException` is reported under.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="objc-TryRuntime-run_try_c_fn"><a class="ref-name" href="#objc-TryRuntime-run_try_c_fn">objc.TryRuntime.run_try_c_fn</a></div>
+
+```blood sig
+fn objc.TryRuntime.run_try_c_fn(body: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>, arg: std.Option<TryArgPtr>, mut out_exc: std.Option<RawExceptionSlot>) -> i32 = "blood_objc_try"
+```
+
+`body` receives the opaque `void *` context as a nullable pointer, matching the C signature
+`void (*body)(void *)` where `ctx` may be `NULL` (when `arg == 0`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-finish_try"><a class="ref-name" href="#objc-finish_try">objc.finish_try</a></div>
+
+```blood sig
+pub fn finish_try(rc: i32, move raw_exc: Option<RawException>) needs { TryRuntime, Runtime } fails { Exception }
+```
+
+Inspect the status returned by `TryRuntime.run_try_c_fn` and convert any caught exception into
+`fails { objc.Exception }`, releasing the retained object cleanly on every path.
+
+<div class="ref-item" id="objc-try_c_fn"><a class="ref-name" href="#objc-try_c_fn">objc.try_c_fn</a></div>
+
+```blood sig
+pub fn try_c_fn(body: std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>) -> ()>, arg: u64) needs { TryRuntime, Runtime } fails { Exception }
+```
+
+Run a `@c_fn` with explicit C-ABI signature `CFn<fn(Option<Ptr<u8>>) -> ()>` and an opaque
+`arg` (`0` passes `NULL` / `Option.None`) inside Objective-C `@try / @catch`, converting any
+thrown exception into `fails { objc.Exception }`.
+
+Does not open a `std.mem.Arena` or `AutoreleasePool` scope around `body` (the C-ABI callback
+receives no `Arena` capability, so callers manage scratch and pool lifetimes directly).
+Objective-C unwinding does not run Blood `defer`s inside `body`. Keep `body` scoped to the
+throwing call and place cleanup in the caller. Under an embedding runtime (`--cdylib`,
+`--export-rt`, `--dylib`), each unwound `@export` / `@c_fn` wrapper runs
+`@__blood_export_unwind_frame` in phase-2 unwind via `@__blood_export_personality` before its
+callee frames are discarded, poisoning held mutexes, cancelling task scopes, restoring callback
+contexts and budgets, and rewinding or resetting the arena.
+
+Standalone executables (`RtMode.Program`, i.e. `blood build` / `blood test` without `--cdylib`,
+`--export-rt`, or `--dylib`) emit no-op export frames (`@__blood_export_enter`/`leave`) with no
+compiler check on `body`, so `Mutex.with` (skipping unlock, poison, and writeback), task scopes,
+`defer`, and linear values held inside `body` are not unwound when an exception is thrown. Never
+acquire a `Mutex` or hold linear cleanup inside `body`; acquire locks outside `try_c_fn`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="objc-Eq_for_Exception">Eq for objc.Exception</code> <code id="objc-Show_for_Exception">Show for objc.Exception</code></p>
+
+
+## pkg/objc/weak.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="objc-WeakSys"><a class="ref-name" href="#objc-WeakSys">objc.WeakSys</a></div>
+
+```blood sig
+pub extern service WeakSys
+```
+
+Low-level Darwin weak-reference runtime and heap-slot allocator bindings.
+`@target(os: "macos")` covers every Darwin target (`os_tag() == 1`: macOS, iOS, simulators, Catalyst).
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="objc-Weak"><a class="ref-name" href="#objc-Weak">objc.Weak</a></div>
+
+```blood sig
+pub linear struct Weak<T>
+```
+
+Linear, address-stable Objective-C zeroing weak reference.
+
+`slot` points to a heap-allocated 8-byte `id __weak` cell (`0` is invalid / empty).
+Consume with [`weak_drop`] to unregister the slot from `libobjc` and free the cell.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="objc-weak_drop"><a class="ref-name" href="#objc-weak_drop">objc.weak_drop</a></div>
+
+```blood sig
+pub fn weak_drop<T>(move w: Weak<T>) needs { WeakSys }
+```
+
+Consumes `w`, unregisters its weak slot via `objc_destroyWeak`, and frees the heap cell.
+
+<div class="ref-item" id="objc-weak_new"><a class="ref-name" href="#objc-weak_new">objc.weak_new</a></div>
+
+```blood sig
+pub fn weak_new<T>(id: Id<T>) -> Weak<T> needs { WeakSys }
+```
+
+Creates a zeroing weak reference to `id` backed by a pinned 8-byte heap cell.
+Traps on allocation failure. Off Darwin, returns an inert empty `Weak<T>`.
+
+<div class="ref-item" id="objc-weak_upgrade"><a class="ref-name" href="#objc-weak_upgrade">objc.weak_upgrade</a></div>
+
+```blood sig
+pub fn weak_upgrade<T>(w: Weak<T>) -> Option<Retained<T>> needs { WeakSys }
+```
+
+Atomically upgrades `w` to an independent `+1` `Retained<T>` via `objc_loadWeakRetained`.
+Returns `None` if the target has been deallocated, `w` is empty, or off Darwin.
+

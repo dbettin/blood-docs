@@ -1,0 +1,252 @@
+namespace pkgsgen
+
+// Reads a package.blood as text. Strangers' manifests are never loaded by the compiler here, so
+// nothing in them runs.
+
+/// One entry of a manifest's `deps`.
+pub struct DepRef {
+    pub name: str
+    /// "blood", "git", "path", or "" when the manifest names no source (a workspace member).
+    pub source: str
+    pub url: str
+    pub path: str
+}
+
+/// What the site uses from a manifest.
+pub struct Manifest {
+    pub name: str
+    /// The `///` lines above `Package {`, joined.
+    pub doc: str
+    pub program: bool
+    pub caps: Vec<str>
+    /// No `caps` field: the package may use whatever its `needs` add up to.
+    pub caps_open: bool
+    pub deps: Vec<DepRef>
+    pub native: bool
+}
+
+/// `line` without a `//` comment, leaving `//` inside strings alone.
+pub fn strip_comment(line: str) -> str {
+    let quoted = false
+    let i: u64 = 0
+    while i < line.len() {
+        let c = line.byte(i)
+        if quoted {
+            if c == '\\' { i += 1 } else if c == '"' { quoted = false }
+        } else if c == '"' {
+            quoted = true
+        } else if c == '/' && i + 1 < line.len() && line.byte(i + 1) == '/' {
+            return line[0..i].clone()
+        }
+        i += 1
+    }
+    line.clone()
+}
+
+/// The index just past the `}` that closes the `{` at `open`, skipping strings; the length when
+/// it never closes.
+pub fn close_brace(s: [u8], open: u64) -> u64 {
+    let depth: u64 = 0
+    let quoted = false
+    let i = open
+    while i < s.len() {
+        let c = s[i]
+        if quoted {
+            if c == '\\' { i += 1 } else if c == '"' { quoted = false }
+        } else if c == '"' {
+            quoted = true
+        } else if c == '{' {
+            depth += 1
+        } else if c == '}' {
+            depth -= 1
+            if depth == 0 { return i + 1 }
+        }
+        i += 1
+    }
+    s.len()
+}
+
+/// `s` with the inside of every nested `{ }` block blanked to spaces, so the fields left are the
+/// outer block's own and every index still points at the same place.
+priv fn top_level(s: [u8]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let depth: u64 = 0
+    let quoted = false
+    for c in s {
+        let keep = depth == 0
+        if quoted {
+            if c == '"' { quoted = false }
+        } else if c == '"' {
+            quoted = true
+        } else if c == '{' {
+            depth += 1
+        } else if c == '}' {
+            if depth > 0 { depth -= 1 }
+        }
+        out.push_byte(if keep || c == '{' || c == '}' { c } else if c == '\n' { '\n' } else { ' ' })
+    }
+    out
+}
+
+priv fn is_ident(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
+}
+
+/// Where the field `key:` starts in `s`, as a whole word, or the length when it isn't there.
+priv fn field_at(s: [u8], key: str) -> u64 {
+    let k: [u8] = key
+    let at: u64 = 0
+    while at + k.len() < s.len() {
+        let hit = find_bytes(s, at, k)
+        if hit >= s.len() { return s.len() }
+        let before_ok = hit == 0 || !is_ident(s[hit - 1])
+        let e = hit + k.len()
+        while e < s.len() && s[e] == ' ' { e += 1 }
+        if before_ok && e < s.len() && s[e] == ':' { return hit }
+        at = hit + 1
+    }
+    s.len()
+}
+
+pub fn find_bytes(s: [u8], from: u64, pat: [u8]) -> u64 {
+    if pat.len() == 0 || s.len() < pat.len() { return s.len() }
+    let i = from
+    while i + pat.len() <= s.len() {
+        let ok = true
+        for j in 0..pat.len() {
+            if s[i + j] != pat[j] {
+                ok = false
+                break
+            }
+        }
+        if ok { return i }
+        i += 1
+    }
+    s.len()
+}
+
+/// The string value of `key: "..."` in `s`, or "".
+priv fn string_field(s: [u8], key: str) -> str {
+    let at = field_at(s, key)
+    if at >= s.len() { return "" }
+    let q = std.bytes.find_byte(s, at, s.len(), '"')
+    if q >= s.len() { return "" }
+    let e = q + 1
+    while e < s.len() && s[e] != '"' {
+        if s[e] == '\\' { e += 1 }
+        e += 1
+    }
+    if e > s.len() { return "" }
+    std.text.from_utf8_lossy(s[q + 1..std.num.min(e, s.len())])
+}
+
+/// The span inside the `[ ]` after `key:`, or an empty span at the end.
+priv fn list_span(s: [u8], key: str) -> (u64, u64) {
+    let at = field_at(s, key)
+    if at >= s.len() { return (s.len(), s.len()) }
+    let open = std.bytes.find_byte(s, at, s.len(), '[')
+    if open >= s.len() { return (s.len(), s.len()) }
+    // The list's own brackets; nested ones were blanked unless in strings.
+    let depth: u64 = 0
+    let i = open
+    while i < s.len() {
+        if s[i] == '[' { depth += 1 } else if s[i] == ']' {
+            depth -= 1
+            if depth == 0 { return (open + 1, i) }
+        }
+        i += 1
+    }
+    (open + 1, s.len())
+}
+
+/// The `.Name` words in a capability list.
+priv fn cap_names(s: [u8]) -> Vec<str> {
+    let out: Vec<str> = []
+    let i: u64 = 0
+    while i < s.len() {
+        if s[i] == '.' {
+            let e = i + 1
+            while e < s.len() && is_ident(s[e]) { e += 1 }
+            if e > i + 1 { out.push(std.text.from_utf8_lossy(s[i + 1..e])) }
+            i = e
+        } else {
+            i += 1
+        }
+    }
+    out
+}
+
+/// Reads a manifest; `.None` when it has no `Package {` block.
+pub fn read_manifest(text: str) -> Option<Manifest> {
+    let clean = std.bytes.Bytes.with_capacity(text.len())
+    let doc: Vec<str> = []
+    let started = false
+    for line in text.lines() {
+        let t = line.trim()
+        if !started && t.starts_with("///") {
+            doc.push(t[3..t.len()].trim())
+        } else if !started && t.starts_with("Package") {
+            started = true
+        } else if !started && t != "" && !t.starts_with("//") {
+            doc.clear()
+        }
+        clean.push_str(strip_comment(line))
+        clean.push_byte('\n')
+    }
+    let s = clean.view_of()
+    let head = find_bytes(s, 0, b"Package")
+    if head >= s.len() { return .None }
+    let open = std.bytes.find_byte(s, head, s.len(), '{')
+    if open >= s.len() { return .None }
+    let end = close_brace(s, open)
+    let body = s[open + 1..if end > open + 1 { end - 1 } else { open + 1 }]
+    let top = top_level(body)
+    let t = top.view_of()
+
+    let name = string_field(t, "name")
+    if !valid_name(name) { return .None }
+    let program = field_at(t, "entry") < t.len()
+    let native = field_at(t, "ffi") < t.len() || field_at(t, "allow_ffi") < t.len() || field_at(t, "allow_callbacks") < t.len()
+    let caps_at = field_at(t, "caps")
+    let caps: Vec<str> = []
+    if caps_at < t.len() {
+        let (a, b) = list_span(t, "caps")
+        caps = cap_names(t[a..b])
+    }
+
+    let deps: Vec<DepRef> = []
+    let (a, b) = list_span(t, "deps")
+    let at = a
+    while at < b {
+        let d = find_bytes(body, at, b"Dep")
+        if d >= b { break }
+        let o = std.bytes.find_byte(body, d, b, '{')
+        if o >= b { break }
+        let c = close_brace(body, o)
+        let block = top_level(body[o + 1..if c > o + 1 { c - 1 } else { o + 1 }])
+        let bv = block.view_of()
+        // Source values are themselves blocks (`.Git { url: ... }`), so read them from the raw text.
+        let raw = body[o + 1..if c > o + 1 { c - 1 } else { o + 1 }]
+        let src_at = field_at(bv, "source")
+        let source = if src_at >= bv.len() { "" } else if find_bytes(bv, src_at, b".Blood") < bv.len() { "blood" } else if find_bytes(bv, src_at, b".Git") < bv.len() { "git" } else if find_bytes(bv, src_at, b".Path") < bv.len() { "path" } else { "" }
+        let src_raw: [u8] = if src_at < raw.len() { raw[src_at..] } else { raw[0..0] }
+        deps.push(DepRef {
+            name: string_field(bv, "name"),
+            source: source.clone(),
+            url: if source == "git" { string_field(src_raw, "url") } else { "" },
+            path: if source == "git" || source == "path" { string_field(src_raw, "path") } else { "" },
+        })
+        at = c
+    }
+    .Some(Manifest { name, doc: std.text.join(doc, " ").trim(), program, caps, caps_open: caps_at >= t.len(), deps, native })
+}
+
+/// A package name Blood accepts: up to 128 ASCII letters, digits, `_`, `-` and `.`.
+pub fn valid_name(name: str) -> bool {
+    if name.is_empty() || name.len() > 128 { return false }
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        if !(is_ident(c) || c == '-' || c == '.') { return false }
+    }
+    true
+}

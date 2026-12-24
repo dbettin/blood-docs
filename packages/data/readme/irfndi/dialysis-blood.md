@@ -1,0 +1,681 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Dialysis banner" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/irfndi/dialysis-blood/actions/workflows/ci.yml"><img src="https://github.com/irfndi/dialysis-blood/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/version-v0.0.1-38bdf8" alt="Version v0.0.1">
+  <img src="https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-green" alt="License PolyForm Noncommercial 1.0.0">
+  <img src="https://img.shields.io/badge/written%20in-Blood-7dd3fc" alt="Written in Blood">
+</p>
+
+<p align="center">
+  <strong>A fast, safe, source-available disk cleaner with a CLI and TUI.</strong><br>
+  Written in <a href="https://blood-lang.org">Blood</a> — one native executable, no runtime, no telemetry.
+</p>
+
+Dialysis measures first and deletes only what it can prove is safe: every
+removal passes one fail-closed path validator that checks a declared allow-list
+root, rejects `..` and relative components, rejects symlinks and symlinked
+ancestors, and re-validates at the deletion boundary. Dry-run previews come
+from the exact same scan that performs real deletion.
+
+> **Milestone 2** covers Linux, Windows, and macOS tier-A catalogs with one
+> shared fail-closed safety funnel: allow-listed user caches, dev-tool caches,
+> browser/Electron caches, user temp files older than 7 days, and OS trash
+> (freedesktop Trash, macOS `~/.Trash`, Windows Recycle Bin). Commands stay the
+> same on every OS. The mole-compatible front-end also ships `uninstall`,
+> `optimize`, `purge`, `installer`, report-only `slim`, and shell `completion`
+> on top of the same validation funnel, dry-run preview, size-before-delete
+> measurement and operations log. On macOS these commands add native
+> `installers`, `uninstall` (Pearcleaner-style leftover map), `optimize` and
+> `purge` entry points over the same funnel.
+
+---
+
+## Hero
+
+### Interactive TUI
+
+![Dialysis TUI](assets/tui.svg)
+
+Single-column category list with live sizes, selection, dry-run toggle
+(default **on**), review/confirm, and quit. Built on Blood's `pkg/tui`.
+The TUI preselects only tier-1 default-on categories, marks tier-2 opt-in
+categories as opt-in (unchecked), and a permanent-delete confirmation requires
+typing `delete` then Enter (dry-run confirmation stays a single key).
+Report-only (`report.*`) rows are labelled `report only` and cannot be
+selected, matching the CLI's `✗ report only`; a dry-run confirm exits `0`.
+
+### `dialysis clean --dry-run`
+
+![dialysis clean --dry-run](assets/clean-dry-run.svg)
+
+### ASCII demo
+
+```text
+$ dialysis clean --dry-run
+Dialysis clean · Linux · dry run
+  ✓ cache.user              5 items  3.5 MB
+  ✓ cache.devtools          2 items 15.2 MB
+  ✓ cache.browsers          2 items  5.5 MB
+  ✓ cache.electron          1 items  1.2 MB
+  ✓ trash                   2 items  3.6 MB
+Next: 29.0 MB across 5 categories. Re-run without --dry-run to remove.
+
+$ dialysis clean --yes
+Dialysis clean · Linux
+  ✓ cache.user              5 items  3.5 MB
+  ✓ cache.devtools          2 items 15.2 MB
+  ...
+Total: 29.0 MB freed across 5 categories.
+
+$ dialysis analyze ~ --json | jq '.scan_status, .total_bytes'
+"complete"
+123456789
+```
+
+---
+
+## Install
+
+Binaries are the primary channel: Blood compiles to a single native executable.
+
+Supported release assets for **v0.0.1**: `linux-x64`, `linux-arm64`,
+`windows-x64`, and `macos-arm64` (Apple Silicon). Linux assets are built on
+Ubuntu 22.04 runners and require at most glibc 2.35 (Ubuntu 22.04 LTS and
+newer). Intel macOS (`macos-x64`) is not built: `macos-13` runners are retired,
+Blood cannot link `macos-x64` from Linux, and it is deferred to a later release.
+
+### One-line script (Linux & macOS arm64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/irfndi/dialysis-blood/main/install.sh | sh
+```
+
+The script detects your OS/arch, downloads `dialysis-<os>-<arch>.tar.gz` from
+GitHub Releases, verifies it against `SHA256SUMS.txt`, and installs to
+`~/.local/bin/dialysis`. It refuses unsupported combinations such as Intel
+macOS. Options:
+
+```sh
+# Pin a version and a prefix
+curl -fsSL https://raw.githubusercontent.com/irfndi/dialysis-blood/main/install.sh | sh -s -- --version v0.0.1 --prefix /usr/local/bin
+```
+
+### Homebrew (tap)
+
+```sh
+brew install irfndi/tap/dialysis
+```
+
+Tap repository setup (manual, one-time): create `irfndi/homebrew-tap`, copy
+[`packaging/homebrew/dialysis.rb`](packaging/homebrew/dialysis.rb) to
+`Formula/dialysis.rb`, and replace the `sha256` placeholders with the values
+from the release's `SHA256SUMS.txt`.
+
+### Scoop (Windows)
+
+```powershell
+scoop bucket add irfndi https://github.com/irfndi/scoop-bucket
+scoop install dialysis
+```
+
+Copy [`packaging/scoop/dialysis.json`](packaging/scoop/dialysis.json) into an
+`irfndi/scoop-bucket` repository and replace the hash placeholder from the
+release's `SHA256SUMS.txt`. The Windows binary ships the same CLI, TUI, and
+tier-A Windows catalog (`clean`, `analyze`, `status`, `history`, `config`),
+with admin-only system categories intentionally out of scope.
+
+### AUR (Arch Linux)
+
+Copy [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD) into an AUR repository
+named `dialysis`, update `pkgver`/`sha256sums` from the release checksums, and
+publish with the usual AUR workflow.
+
+### winget
+
+A winget manifest can wrap the same `dialysis-windows-x64.zip` release asset
+(`ManifestVersion: 1.6.0`, `InstallerType: zip`, `NestedInstallerType: portable`).
+Publishing to `microsoft/winget-pkgs` is a manual step requiring a fork and PR.
+
+### Build from source
+
+Requires Blood 0.0.21 or newer (verified with 0.0.21 and 0.0.22) and Clang 16+.
+The installer below fetches the current Blood release.
+
+```sh
+curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood pkg lock
+blood build -o dialysis
+./dialysis --version
+```
+
+The checked-in `package.lock` is current for Blood 0.0.22. `blood pkg lock`
+resolves the `tui`/`terminal` packages against the Blood repo and rewrites the
+pinned commits there when your Blood version points at different package
+revisions (0.0.21 rewrites all 9 pins); that is a local lock refresh, not a
+repository change — revert `package.lock` unless you intend to update the pin.
+
+---
+
+## Drop-in replacement
+
+Dialysis replaces three popular cleaner CLIs with one signed-flag safety funnel
+and one binary. `install.sh` (Linux/macOS) and the Scoop manifest (Windows)
+install `mo`, `mole` and `bleachbit` next to `dialysis`; the binary checks
+`argv[0]` and switches front-end, so existing scripts keep working unchanged.
+
+| Replaces | Invoke as | Installed by | Notes |
+|---|---|---|---|
+| mole (`mo` / `mole`) | `mo clean --dry-run`, `mole status` | `install.sh` symlinks; Scoop shims | reads `~/.config/mole/whitelist` and `purge_paths` read-only; honours `MO_DEBUG` and `MO_NO_OPLOG` |
+| BleachBit CLI (`bleachbit`) | `bleachbit --preview firefox.cache` | `install.sh` symlink; Scoop shim | accepts BleachBit cleaner names (`firefox.cache`, `system.tmp`, ...) and native category ids |
+| Czkawka CLI (`czkawka_cli`) | `dialysis find dup -d ~/Downloads` | `dialysis find` subcommand | Czkawka flag names (`-d`, `-e`, `-E`, `-x`, `-P`, `-T`, `-R`, `-f`, `-m`, `-n`, `-A`, `-s`); `find image`/`music`/`video` map to the media finders |
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/irfndi/dialysis-blood/main/install.sh | sh   # dialysis + mo, mole, bleachbit
+scoop install dialysis                                                                    # Windows: dialysis, mo, mole, bleachbit shims
+ln -sf "$(command -v dialysis)" ~/.local/bin/mo                                          # existing binary? alias it yourself
+```
+
+**mole command surface**: `clean [--dry-run|-n] [--whitelist] [--debug]`,
+`uninstall --list|<app> [--dry-run] [--with-data|--keep-data] [--permanent]`,
+`optimize [--dry-run] [--whitelist]`, `purge [DIR ...] [--paths] [--dry-run]
+[--include-empty] [--permanent]`, `installer [--dry-run]`, report-only `slim`,
+`analyze`/`analyse [PATH] [--json]`, `status [--json]`, `history [--json]
+[--limit 1..200]`, `completion bash|zsh|fish`.
+
+**BleachBit flag surface**: `--clean`/`-c`, `--preview`/`-p`, `--list-cleaners`/`-l`
+(+ `--json`), `--preset`, `--all-but-warning`, `--except`/`--exclude NAME`,
+`--sysinfo`, `--debug`, `--debug-log FILE`, `--no-delete-confirmation`,
+`--version`/`-v`, plus harmless no-ops (`--no-uac`, `--no-first-start`, ...).
+
+**Czkawka-compatible finders**: `find dup`, `empty-folders`, `big`,
+`disk-usage`, `empty-files`, `temp`, `symlinks`, `broken`, `ext`, `bad-names`,
+`similar`, `recent`, `similar-images`, `similar-videos`, `same-music`,
+`bad-extensions`, `video-optimizer`, `exif-remover` — all read-only.
+
+**Honest refusals** exit `1` with a one-line reason and change nothing, instead
+of silently succeeding: mole `touchid`, `update`, `remove` and `clean --external
+PATH`; BleachBit `--shred`, `--overwrite`, `--wipe-empty-space`/`--wipe-free-space`,
+`--gui`, `--update-winapp2`, `--comms-check`, `--context-menu`; Czkawka
+`find -D`/`--delete-files` (the finders never delete). Alias exit codes follow
+each tool's contract: `0` ok, `1` usage/validation/refusal, `124` child timeout,
+`130`/`143` on SIGINT/SIGTERM.
+
+**Coverage**: the corpus matrix in [`docs/coverage.md`](docs/coverage.md) is
+**100% actionable** — 228 covered, 42 partial, 33 excluded — across mole
+(macOS/Linux/Windows), BleachBit, BCUninstaller, cleanmgr, CCleaner, Czkawka,
+Stacer, gdu/dust/dua, package managers and Pearcleaner. With the
+CLI-compatibility rows included the overall matrix is **98.5% actionable**
+(345 rows: 257 covered, 43 partial, 4 missing, 41 excluded); the four missing
+rows are tracked in [`docs/TODO.md`](docs/TODO.md) (DD-02, DD-10, DD-17, DD-19).
+
+---
+
+## Usage
+
+```sh
+dialysis                       # interactive TUI (requires a TTY; otherwise help)
+dialysis clean [category ...]  # clean selected categories (default: tier A)
+dialysis analyze [path]        # read-only disk usage breakdown
+dialysis find <tool> -d DIR    # read-only Czkawka-compatible finders (dup, big, temp, ...)
+dialysis status                # read-only snapshot (disk, top consumers, last cleanup)
+dialysis history               # show the operations log
+dialysis config                # show roots, allow-list and whitelist
+dialysis installers|purge|uninstall|optimize   # macOS operations (see --help)
+dialysis audit gargantua --rules-dir DIR       # Gargantua macOS cross-check
+```
+
+### Commands
+
+| Command | Purpose | Key flags | Deletes? |
+|---|---|---|---|
+| `clean [category ...]` | Remove safe, rebuildable caches/temps/trash | `--dry-run`, `--yes/-y`, `--only <cat>`, `--skip <cat>`, `--gpu-shaders`, `--system`, `--docker`, `--json`, `--verbose/-v`, `--debug`, `--no-color`, `--mole-whitelist`, `--rules-path FILE` | Yes, permanently, after confirmation |
+| `analyze [path]` | Directory tree sizes and largest files with apparent vs allocated disk bytes and hardlink dedupe | `--depth N`, `--top N`, `--largest N`, `--tree`, `--treemap`, `--interactive`, `--csv`, `--json`, `--no-color` | No |
+| `find <tool> -d DIR ...` | Czkawka-compatible finders (`dup`, `empty-folders`, `big`, `disk-usage`, `empty-files`, `temp`, `symlinks`, `broken`, `ext`, `bad-names`, `similar`, `recent`, `similar-images`, `similar-videos`, `same-music`, `bad-extensions`, `video-optimizer`, `exif-remover`) | `-d`, `-e`, `-E`, `-x`, `-P`, `-T`, `-R`, `-f`, `-m`, `-n`, `-A`, `-s size/partial/hash`, `--same-basename`, `--max-file-size`, `--partial-bytes`, `--cache-file`, `--use-cache`, `--refresh-cache`, `--no-cache`, `--days`, `--depth`, `--json` | No (delete flags refused) |
+| `status` | Disk free/total, top cache consumers, last cleanup total (`bytes · items · time` of the last run) | `--json`, `--watch`, `--interval 2s` | No |
+| `history` | Operations log from `history.jsonl` (real removals only) | `--json`, `--limit N` | No |
+| `config` | Declared roots, allow-list categories, whitelist status | `--json` | No |
+| `rules --rules-path FILE` | Parse and validate a rule corpus (mcdu TOML, FreeMyDisk TOML, winapp2 INI) | `--rules-path` (repeatable), `--json` | No |
+| `schedule <subcommand>` | Scheduled cleanup rules in `~/.config/dialysis/schedule.toml` wired to systemd user timers, launchd or Task Scheduler | `list`, `add`, `edit`, `remove`, `enable`, `disable`, `run-now`, `install`, `uninstall`, `logs`, `status`, `emit --cron`, `plan`, `apply`; `--when`, `--categories`, `--dry-run`/`--live`, `--max-bytes`, `--min-age-days`, `--notify`, `--json` | Yes when a live rule runs; rules start dry-run |
+| `agent-doc` | Print the agent-facing plan/apply flow and safety caps | — | No |
+| `installers` | macOS installer files (`.dmg/.pkg/.mpkg/.iso/.xip`) with header validation | `--dry-run/-n`, `--yes/-y`, `--permanent`, `--path DIR`, `--json` | Yes, to Trash by default |
+| `purge [DIR ...]` | Project build artifacts with age, nested-repo, empty and deploy-key guards | `--paths`, `--dry-run/-n`, `--yes/-y`, `--include-empty`, `--permanent`, `--min-age-days N`, `--json` | Yes, to Trash by default |
+| `uninstall <APP>` | User `.app` bundle plus Pearcleaner-style leftovers (sensitive paths skipped); `--orphans` reverse-path scan | `--list`, `--orphans`, `--dry-run/-n`, `--with-data`, `--keep-data`, `--permanent`, `--yes/-y`, `--json` | Yes, to Trash by default |
+| `optimize` | QuickLook refresh, DNS/SQLite/package reports, opt-in `/Library/Caches` | `--dry-run/-n`, `--system`, `--vacuum PATH`, `--whitelist`, `--json` | Only QuickLook refresh and explicit `--vacuum` |
+| `audit gargantua` | Read-only macOS catalog cross-check against user-supplied Gargantua YAML | `--rules-dir DIR`, `--json` | No |
+
+The catalog is selected from Blood's compile-time OS detection (`std.os`), so
+the same binary source produces the Linux, Windows, or macOS tier-A set. The
+safety funnel, dry-run/confirm flow, JSONL history, and report schema are
+identical across all three.
+
+Global behavior: `--dry-run` (or `DIALYSIS_DRY_RUN=1`) prints the plan and
+removes nothing. Without `--dry-run`, an interactive TTY shows the plan and
+asks `Proceed? [y/N]`; non-interactive use requires `--yes`. `NO_COLOR` is
+respected.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Runtime error |
+| `2` | Usage error (unknown command/flag/category) |
+| `3` | Refused: validation or safety (root, failed validator, unreadable whitelist, missing `--yes` non-interactively) |
+| `4` | Partial: a clean skipped a category or item (an in-use browser, an opt-in command, a rule that refused); a `--dry-run` preview of skipped or report-only categories still exits `0` |
+| `124` | A child command timed out (`DIALYSIS_COMMAND_TIMEOUT_SEC` / `MO_COMMAND_TIMEOUT_SEC`) |
+| `130` / `143` | Terminated by SIGINT / SIGTERM (default signal disposition) |
+
+`--json` prints a single stable object per command; `items` are arrays of
+`{category, path, bytes, status, reason}`.
+
+### Scheduled cleanup (UX + AX)
+
+`dialysis schedule` (also `mo schedule`) stores rules in one portable file,
+`~/.config/dialysis/schedule.toml`:
+
+```toml
+[[rule]]
+name = "nightly"
+when = "daily 03:30"           # or "weekly sun 04:00", "hourly", or a 5-field cron
+categories = ["tier-a"]        # preset (tier-a, tier-b, tier-c, all) or category ids
+exclude = ["cache.browsers"]   # ids or presets to subtract
+dry_run = true                 # first run defaults to preview
+max_bytes = 1073741824         # per-run budget
+min_age_days = 0               # optional age guard
+notify = "error"               # none | error | summary
+enabled = true
+allow_system = false           # tier-C/system commands need explicit opt-in
+```
+
+```sh
+dialysis schedule add nightly --when "daily 03:30" --categories tier-a
+dialysis schedule list
+dialysis schedule run-now nightly            # dry-run unless --live
+dialysis schedule edit nightly --live        # after reviewing the preview
+dialysis schedule emit --cron                # plain-cron fallback line
+dialysis schedule logs --json
+dialysis schedule status
+```
+
+`schedule install` / `add` wire the OS-native scheduler and schedules survive
+reboot: **systemd user timers** on Linux (`Persistent=true`,
+`RandomizedDelaySec=10m`), **launchd LaunchAgents** on macOS, and **Task
+Scheduler** (`schtasks`) on Windows. `emit --cron` prints an equivalent
+crontab line for users who prefer plain cron. Removal leaves the config intact
+unless `--purge` is passed.
+
+The interactive TUI has an **Automation** screen (press `s`): it lists rules
+with next-run time and last result; `e` toggles a rule and `r` runs it now in
+dry-run mode.
+
+**Agents (AX):** every subcommand supports `--json` with stable schemas and
+exit codes. `dialysis schedule plan --from candidate.toml --json` returns a
+no-write diff plus next runs and the commands that would run; after user
+approval, `dialysis schedule apply --from candidate.toml --yes --json` applies
+it. `dialysis schedule run <name> --json` returns structured results
+(`freed_bytes`, `items`, `errors`, `budget_skipped`, `schedule_run_id`). The
+full flow and safety caps are in [docs/agent-usage.md](docs/agent-usage.md),
+also available from the binary with `dialysis agent-doc`.
+
+New rules default to tier-A categories, a dry-run first run, a per-run
+`max_bytes` budget, and full history logging with the schedule run id. The
+safety whitelist, mole whitelist and protected paths are always honoured.
+
+### Drop-in aliases (`mo`, `mole`, `bleachbit`)
+
+`install.sh` and the Homebrew, AUR and Scoop templates install symlinks/copies
+named `mo`, `mole` and `bleachbit` next to `dialysis`. The same binary inspects
+`argv[0]` (or `DIALYSIS_FRONTEND=mo|bleachbit`) and switches front-end.
+
+**mole (`mo` / `mole`)**: `clean [--dry-run|-n] [--debug] [--whitelist]`,
+`uninstall --list|--orphans|<app> [--dry-run] [--with-data|--keep-data] [--permanent]`,
+`optimize [--dry-run] [--whitelist]`, `purge [DIR ...] [--paths] [--dry-run]
+[--include-empty] [--permanent] [--min-age-days N]`, `installer [--dry-run]
+[--permanent]`, report-only `slim`, `analyze`/`analyse [PATH] [--json]`,
+`status [--json]`, `history [--json] [--limit 1..200]`, `completion
+bash|zsh|fish`, `--help`, `--version`. `~/.config/mole/whitelist` (line
+patterns with `*`/`?` globs, `~`/`$HOME` prefixes, `#` comments, format header)
+and `~/.config/mole/purge_paths` are read read-only; `mo clean --whitelist`
+lists the whitelist. `MO_DEBUG=1` enables debug output and `MO_NO_OPLOG=1`
+disables the operations log. `purge` enforces age, nested-repo and deploy-key
+guards; `installer` validates file headers before selection; `uninstall`
+removes user-scoped app entries plus validated leftover data and honest-refuses
+system/vendor uninstallers; all removals go to the trash unless `--permanent`
+is given. On macOS these four commands route to the macOS implementations
+(installer header validation for `.dmg/.pkg/.mpkg/.iso/.xip`, bundle-id
+leftover map with sensitive skips, QuickLook/DNS/SQLite optimize, and the
+opt-in `system.caches` category). Unsupported commands (`touchid`, `update`,
+`remove`, `clean --external`) exit 1 with a one-line "not implemented" message
+and change nothing.
+
+**BleachBit (`bleachbit`)**: `--clean/-c`, `--preview/-p`, `--list-cleaners/-l`,
+`--preset`, `--all-but-warning`, `--except`/`--exclude NAME`, `--sysinfo`,
+`--version/-v`, `--debug`, `--debug-log FILE`, `--no-delete-confirmation` (plus
+harmless no-ops such as `--no-uac`). Cleaner names are BleachBit-style aliases
+(`firefox.cache`, `system.tmp`, `thumbnails.cache`, ...) or native category ids
+(`cache.browsers`, `tmp.user`); `--list-cleaners` prints both. An alias is
+scoped to the cache roots its name implies: `npm.cache` only touches
+`~/.npm/_cacache` (not the rest of `cache.devtools`), `firefox.cache` only
+Firefox's caches (not Chrome/Brave), `yay.cache` only `~/.cache/yay`, and so on;
+naming a native category id cleans that whole category. The browser process
+guard is per browser, so a running Brave does not skip Firefox or Chrome
+cleaners. `--clean` removes without prompting, like BleachBit's CLI. `--shred`, `--overwrite`,
+`--wipe-empty-space`, `--gui`, `--update-winapp2` and `--comms-check` exit 1
+with a "not supported" message.
+
+Alias exit codes follow each tool's contract: `0` success; `1`
+usage/validation/refusal (Dialysis' 2/3/4 collapse to 1); `124` when a child
+command times out; `130`/`143` on SIGINT/SIGTERM. The native `dialysis` CLI
+keeps its own codes above.
+
+### Read-only finders (Czkawka-compatible)
+
+`dialysis find <tool> -d DIR [DIR ...] [flags]` provides a read-only subset of
+`czkawka_cli`: `dup` (size + BLAKE3 hash), `empty-folders`, `big`, `disk-usage`,
+`empty-files`, `temp`, `symlinks`, `broken`, `ext`, `bad-names`, `similar`
+(files with digit-insensitive similar names) and `recent` (`--days N`). It
+accepts Czkawka's common flags: `-d/--directories`, `-e/--excluded-directories`,
+`-E/--excluded-items` (globs; `DEFAULT` and `$TRASH` macros),
+`-x/--allowed-extensions`, `-P/--excluded-extensions`, `-T/--thread-number`,
+`-R/--not-recursive`, `-f/--file-to-save FILE`, plus `-m/--minimal-file-size`,
+`-n/--number-of-files`, `-A/--allow-hardlinks` and `--json`. `dup` stages
+candidates with `-s size|partial|hash` (default `hash`), can narrow groups with
+`--same-basename` and `--max-file-size`, and uses `--partial-bytes N` for the
+prefix digest. `--use-cache` (or `--cache-file FILE`) stores a per-directory
+scan cache keyed by directory mtime; a later run reuses unchanged directories
+(`cache_hits` in the JSON report) while `--refresh-cache` rebuilds and
+`--no-cache` disables it. Nothing is ever deleted: `-D/--delete-files` exits 1
+with a clear message. Exit codes are `0` ok, `1` refused/runtime error, `2`
+usage error.
+
+### Rule corpora
+
+`dialysis rules --rules-path FILE` parses and validates a declarative corpus;
+`dialysis clean --rules-path FILE` adds its rules to the plan. Three shapes are
+supported: mcdu TOML (`[[rules]]` with `name`/`category`/`pattern`/`path`/
+`match_type`/`min_age_hours`), FreeMyDisk TOML (`[rule]` + `[applicability]` +
+`[targets]` + `[disposal]` with `protect_subpaths`) and winapp2.ini sections
+(`FileKeyN=path|pattern|flags`, `RegKeyN`/`ExcludeKeyN` counted never
+interpreted). An MIT-licensed mcdu corpus is bundled under
+[`corpora/mcdu/`](corpora/mcdu/defaults.toml); GPL and CC-BY-SA corpora are
+only loaded when the user supplies a path.
+
+Every rule passes the same fail-closed funnel as built-in categories: lexical
+shape, user-scope allow-list (home, XDG dirs, temp), deny-list, symlink and
+mount checks, whitelist, `protect_subpaths` and a credential-file guard for
+directory candidates. Refused rules are reported with a reason and make the run
+exit non-zero; only `risk = "safe"` rules are selected for cleaning, and rule
+roots are never themselves deletion targets.
+
+### Linux categories (milestone 1)
+
+Tiering: **tier A** (`tier 1`, `default_on`) runs with plain `clean`; **tier B**
+(`tier 2`) is opt-in via `--only <category>` or by naming the category. System
+command categories are opt-in behind `--system` (or `--docker` for Docker),
+show the exact command in the preview, and never pass `-y`, `--yes`,
+`--noconfirm` or `--assume-yes`. Report-only categories (`report.*`) show sizes
+and never delete.
+
+| Category | Default | Roots / behavior | Priv |
+|---|---|---|---|
+| `cache.user` | on | `~/.cache/thumbnails`, `~/.cache/fontconfig` (allow-listed subdirectories only) | U |
+| `cache.devtools` | on | ~70 allow-listed dev caches: npm (`_cacache`, `_npx`)/yarn/pnpm/bun (including `~/.cache/.bun` and `~/.cache/bun`)/deno/node-gyp/electron, pip/uv/poetry/pyenv/rbenv, Go (`gotmp`, golangci-lint)/Cargo/rustup/zig, ffmpeg-sys/fframes, Blood, GitHub CLI, composer/bundler/rubygems/cpan/hex/opam, Gradle, Terraform, kubectl, Docker Buildx, cloud CLI logs, CI caches, Android, mise, Playwright, puppeteer, JetBrains, Omarchy, plus more | U |
+| `cache.headless_chrome` | off (B) | Headless Chrome and Chrome-for-Testing profile caches (`~/.cache/google-chrome-headless`, `~/.cache/google-chrome-for-testing-headless`); skipped while a headless browser runs | U |
+| `cache.browsers` | on | Firefox/Chrome/Chromium/Brave/Edge/Vivaldi/Zen/Opera/LibreWolf/Waterfox/Pale Moon/SeaMonkey/Helium caches, profile `Cache`/`Code Cache`/`GPUCache`/`Dawn*`/`GrShaderCache`/`GraphiteDawnCache` leaves, and root shader/component/crash caches; guarded per browser (a running Brave only skips Brave's roots) | U |
+| `cache.electron` | on | Slack, VS Code (+Insiders/Code-OSS/VSCodium), Cursor, Discord, Obsidian, Signal, Typora, Heroic caches and editor `CachedData`/`CachedExtensionVSIXs`/`logs`; skipped while running | U |
+| `cache.webkitgtk` | on | `~/.cache/webkitgtk/{WebKitCache,MediaCache}`; skipped while a WebKit app runs | U |
+| `cache.telegram` | on | Telegram Desktop `tdata/user_data*/{cache,media_cache}`; skipped while Telegram runs | U |
+| `cache.editor_obsolete` | on | VS Code/Cursor extension `.obsolete` markers only | U |
+| `cache.snap` | off (B) | Per-app Snap caches `~/snap/*/*/.cache` | U |
+| `cache.wine` | off (B) | Wine/winetricks `.msi` installers plus `windows/temp`, `winetrickstmp` and `.winetrickscache` temp caches | U |
+| `cache.ai_versions` | off (B) | Claude Code / Cursor Agent old version dirs, keeping the active symlink target and newest version; skipped while running | U |
+| `cache.desktop` | off (B) | Thunderbird profile `cache2` and GNOME Software cache; skipped while running | U |
+| `cache.desktop_env` | off (B) | Opt-in GNOME/KDE/X11/Nautilus session logs, and Zoom/LibreOffice/VLC caches; skipped while those apps run | U |
+| `cache.apps` | off (B) | Opt-in caches for Linux desktop apps (audacious, beagle, easytag, epiphany, evolution, exaile, geary, gedit, gftp, gimp, google-earth, gpodder, hippo, java/icedtea, liferea, nexuiz, openoffice, pidgin icons, profanity, recoll, rhythmbox, secondlife) | U |
+| `logs.user` | off (B) | Allow-listed app log directories only; unknown logs are left alone | U |
+| `cache.flatpak` | off (B) | Per-app `~/.var/app/*/cache`; app data is never touched | U |
+| `cache.package` | off (B) | yay/paru build caches; skipped while a package manager runs | U |
+| `tmp.user` | on | Own files in `/tmp` and `/var/tmp` older than 7 days | U |
+| `trash` | on | `~/.local/share/Trash/{files,info}` entries matched by `.trashinfo` | U |
+| `gpu_shaders` | off (B) | Mesa/NVIDIA/Steam/Lutris shader caches behind `--gpu-shaders` | U |
+| `report.coredumps` | off (B) | Report-only sizes of `~/.cache/systemd-coredump`, `/var/lib/systemd/coredump`, `/var/crash` | R |
+| `report.logs` | off (B) | Report-only size of `/var/log` | R |
+| `report.privacy` | off (B) | Report-only shell/app history and recent-item files (bash, zsh, fish, sqlite3, vim, octave, GNOME/KDE/Nautilus/VLC/LibreOffice, filezilla, mc, links, elinks); never deleted | R |
+| `system.journal` | off (B) | `journalctl --vacuum-size=100M` behind `--system` | S |
+| `system.apt` | off (B) | `sudo -n apt-get autoclean` behind `--system` | S |
+| `system.dnf` | off (B) | `sudo -n dnf clean all` behind `--system` | S |
+| `system.pacman` | off (B) | `sudo -n paccache -r` behind `--system` | S |
+| `system.yum` | off (B) | `sudo -n yum clean all` behind `--system` | S |
+| `system.flatpak` | off (B) | `flatpak uninstall --unused` behind `--system` | S |
+| `system.snap` | off (B) | Reports disabled revisions; `--system` removes each with `sudo -n snap remove <name> --revision <rev>` | S |
+| `system.nix` | off (B) | `sudo -n nix-collect-garbage --delete-older-than 30d` behind `--system` | S |
+| `system.docker` | off (B) | Report-only `docker system df` behind `--docker` | R |
+| `system.docker.prune` | off (B) | `docker system prune` behind `--docker` (no `-y`/`-f`) | S |
+
+Unknown `~/.cache` directories and everything outside the declared roots are
+reported under "not cleaned" and left untouched.
+
+### Windows categories (milestone 2)
+
+| Category | Default | Roots / behavior | Priv |
+|---|---|---|---|
+| `tmp.user` | on | `%TEMP%`, `%LOCALAPPDATA%\Temp` entries older than 7 days; locked files skipped | U |
+| `cache.inet` | on | `%LOCALAPPDATA%\Microsoft\Windows\INetCache` | U |
+| `cache.explorer` | on | `%LOCALAPPDATA%\Microsoft\Windows\Explorer` (thumbcache/icon cache) | U |
+| `cache.browsers` | on | Chrome, Edge, Brave, Opera and Firefox profile `Cache`/`Code Cache`/`GPUCache` dirs; skipped while running | U |
+| `cache.electron` | on | VS Code, Cursor, Slack, Discord, Teams caches/updaters under `%APPDATA%` and `%LOCALAPPDATA%` | U |
+| `cache.windows` | on | User WER reports, Squirrel staging, DirectX/NVIDIA/AMD/Intel shader caches | U |
+| `cache.apps` | off (B) | Office, OneDrive, Google Drive, Adobe, Autodesk, Feishu and Zoom caches | U |
+| `cache.games` | off (B) | Steam/Epic/Lutris launcher caches and logs | U |
+| `logs.user` | off (B) | Allow-listed app log directories only | U |
+| `downloads` | off (B) | User Downloads folder (opt-in; review the dry-run first) | U |
+| `report.windows` | off (B) | Report-only Windows Update, Delivery Optimization, WER, Prefetch, Windows.old, installer/NVIDIA cache and Defender scan sizes | R |
+| `cache.devtools` | on | `%LOCALAPPDATA%\{pip\cache,npm-cache,Yarn\Cache,uv\cache,go-build}`, `~\.cargo\registry\cache`, `~\.gradle\caches` | U |
+| `cache.scoop` | on | `%USERPROFILE%\scoop\cache` (user-level Scoop download cache) | U |
+| `cache.winget` | on | `%TEMP%\WinGet` downloads (Store package cache is report-only) | U |
+| `cache.choco` | on | `%LOCALAPPDATA%\Chocolatey\cache` | U |
+| `recycle_bin` | on | Empties the Recycle Bin after confirmation via PowerShell `Clear-RecycleBin` fallback | U |
+
+Admin-required categories from the spec (Windows Update cache, Delivery
+Optimization, `C:\Windows\Installer`, Prefetch, `Windows.old`, NVIDIA driver
+installers) are **report-only** or out of scope: Dialysis refuses to elevate
+and never deletes outside the user profile. Run Windows' own Storage
+Sense/`cleanmgr` for those. Windows path validation handles drive letters, backslashes,
+case-insensitive roots, `\\?\` verbatim prefixes, UNC paths, and rejects
+reparse points/junctions, alternate data streams, device paths, and reserved
+device names.
+
+### macOS categories (milestone 2)
+
+| Category | Default | Roots / behavior | Priv |
+|---|---|---|---|
+| `cache.user` | on | `~/Library/Caches` allow-list by immediate child (protected bundle IDs skipped; paths owned by other macOS categories are excluded), `~/Library/Logs` | U |
+| `cache.browsers` | on | Safari, Chrome, Firefox, Brave (including `BraveSoftware` and `com.brave.Browser`), Edge caches and app-support `Cache`/`Code Cache`/`GPUCache` dirs; skipped while running | U |
+| `cache.electron` | on | Known Electron app caches under `~/Library/Application Support`, including T3 Code (`t3code-v2`), LM Studio, Trae, OpenCode; skipped while running | U |
+| `cache.devtools` | on | Homebrew cache, `~/.npm`, pnpm store, `~/.bun/install/cache`, `~/.cache` allow-list (opencode/pip/uv/yarn/pnpm/Playwright/deno/…), Yarn/uv/bun, pip/Go/Playwright/puppeteer/JetBrains/deno caches, Cargo/Gradle, Xcode `DerivedData`, CoreSimulator caches | U |
+| `cache.ai_versions` | off (B) | Claude Code / Cursor Agent old version dirs, keeping active symlink target and newest | U |
+| `logs.user` | off (B) | Allow-listed app log directories only | U |
+| `xcode_archives` | off (B) | `~/Library/Developer/Xcode/Archives` (opt-in; may hold release builds) | U |
+| `system.brew` | off (B) | `brew autoremove` behind `--system` | S |
+| `report.snapshots` | off (B) | Report-only APFS/Time Machine local snapshot list (`tmutil listlocalsnapshots /`) | R |
+| `tmp.user` | on | Own files older than 7 days in `/private/tmp` and `DARWIN_USER_CACHE_DIR` | U |
+| `trash` | on | `~/.Trash` (volume trashes under `/Volumes/*/.Trashes` are never touched) | U |
+| `saved_state` | on | `~/Library/Saved Application State` | U |
+| `device_support` | off | `~/Library/Developer/Xcode/iOS DeviceSupport` and `CoreSimulator/Devices` behind tier-B opt-in | U |
+| `rustup_toolchains` | off (B) | Old `~/.rustup/toolchains` directories, keeping the active `rustup` default and newest | U |
+
+`/System`, `/Applications`, `/Library`, `/private/etc`, and `/private/var`
+(except `/private/var/folders`) are protected by the deny-list. Symlinks and
+symlinked ancestors are rejected exactly as on Linux.
+
+### Coverage parity
+
+The measurable matrix against mole (macOS/Linux/Windows branches), BleachBit's
+109 cleaner definitions, BCUninstaller leftover rules, winapp2.ini,
+cleanmgr/Storage Sense, Czkawka, Stacer, gdu/dust/dua, package managers and
+Pearcleaner lives in [`docs/coverage.md`](docs/coverage.md) (with per-corpus and
+overall coverage percentages). The prioritized path-level checklist is
+[`docs/TODO.md`](docs/TODO.md). Windows and macOS catalogs, Linux package-manager
+commands and report-only caches/logs are included; the remaining gaps are
+tracked as unchecked TODO items with explicit exclusions for admin-only and
+privacy-sensitive cleaners.
+
+### Config and whitelist
+
+Dialysis keeps a whitelist at `<home>/.config/dialysis/whitelist` (one
+absolute path per line, `#` comments allowed; `*`/`?` glob patterns also work).
+Whitelisted paths and their children are skipped. With `--mole-whitelist` (or
+in the `mo`/`mole` front-end) `<home>/.config/mole/whitelist` is read too and
+never written. If a whitelist file exists but cannot be read, `clean` aborts
+with exit code `3` (fail closed). The operations log is JSON Lines at
+`~/.local/state/dialysis/history.jsonl` on Linux/macOS and
+`%LOCALAPPDATA%\dialysis\state\history.jsonl` on Windows (override with
+`XDG_STATE_HOME` or `DIALYSIS_STATE_DIR`); disable logging with
+`DIALYSIS_NO_OPLOG=1` (or `MO_NO_OPLOG=1`). Only real removals (`result:
+"removed"`) are appended: dry-run previews, refused and skipped items stay out
+of the log and out of the `status` history counter. `status` reports the last
+clean run's total (`Last cleanup: 3.4 GB · 634 items · <time>`).
+
+---
+
+## Safety model
+
+1. **Fail closed.** Nothing is deleted unless the target is a strict descendant
+   of a declared root after validation. Unknown paths are reported, never
+   guessed.
+2. **Declared roots.** Every category declares its roots; a root itself is
+   never a deletion target.
+3. **Single validation funnel** (`app.safety.validate_candidate`), OS-aware and
+   identical on every platform:
+   - rejects empty, relative, control-character, and `.`/`..` component paths;
+   - on Windows: drive letters, backslashes, case-insensitive roots, UNC
+     paths, `\\?\` verbatim prefixes; rejects alternate data streams, device
+     paths, reserved device names, trailing dots/spaces, and reparse
+     points/junctions;
+   - rejects candidates that are symlinks and any symlink ancestor under the root;
+   - canonicalizes and requires the resolved path to remain strictly under the
+     resolved declared root;
+   - checks a deny-list first: `/`, system roots (`/bin`, `/sbin`, `/usr`
+     except `/usr/local`, `/etc`, `/boot`, `/dev`, `/proc`, `/sys`, `/var/lib`,
+     macOS system paths, `/private/var` except `/private/var/folders`, and
+     `/Volumes/*/.Trashes`), `C:\Windows`, `C:\Program Files`,
+     `C:\Program Files (x86)`, `C:\ProgramData`, drive roots, home itself,
+     `~/.ssh`, `~/.gnupg`, `~/.password-store`, `~/.config` and
+     `~/.local/share` themselves, browser credential files (`Login Data`,
+     `Cookies`, `key4.db`, …), and Windows profile/registry files;
+   - rejects mount points (device mismatch with the parent).
+4. **Dry-run shows the truth.** The same scan feeds the preview and execution;
+   dry-run stops before the deletion funnel.
+5. **Size before delete.** Sizes are measured with a bounded recursive walk
+   that skips symlinks and other filesystems.
+6. **Re-validation at delete time.** `remove_path` runs the validator again
+   immediately before `remove`/`remove_tree` (TOCTOU guard). Recoverable flows
+   can route through the freedesktop Trash helper; `clean` states "permanent"
+   explicitly.
+7. **Confirmation.** Interactive `Proceed? [y/N]`; non-interactive requires
+   `--yes`; running as root is refused.
+8. **Operations log.** JSONL with timestamp, command, category, path, bytes,
+   result, reason, and run id. No network, no telemetry, no self-update.
+9. **Skips are not refusals.** A symlink inside an allow-listed cache (for
+   example Arch's `~/.cache/fontconfig` symlink farm) is skipped and reported,
+   not treated as a safety refusal, and does not fail the exit code.
+10. **Test hooks.** `DIALYSIS_TEST_ROOT` points the whole catalog at a sandbox
+   home; `DIALYSIS_DRY_RUN=1` forces dry-run.
+
+---
+
+## Testing and formal verification
+
+The weight is on deep and adversarial checks rather than shallow unit coverage.
+
+| Layer | Command | What it checks |
+|---|---|---|
+| Blood tests | `blood test` | CLI parsing, path validator adversarial cases, symlink attacks, size accounting, dry-run/real clean invariants, whitelist refusal, JSONL history, headless TUI |
+| Seeded fuzz | `./scripts/fuzz.sh` | Path-validator property fuzz (1000 cases/seed), category-resolver fuzz (200 cases/seed), rule-path property fuzz (400 cases/seed) and alias-name dispatch fuzz (500 cases/seed); override `DIALYSIS_FUZZ_SEEDS=0:64` |
+| End-to-end (Linux) | `./scripts/e2e.sh` | Builds the real binary and drives it against a temp fixture HOME: dry-run deletes nothing, real clean removes only allow-listed paths, history/analyze/status/config JSON, exit codes, unreadable whitelist, a TUI smoke under a real PTY, symlinked `mo`/`mole`/`bleachbit` alias dispatch with mole whitelist protection and honest refusals, BleachBit cleaner scoping and per-browser guarding, Arch-style fontconfig symlink skips, history/last-cleanup totals, malicious-rule rejection, and the 124/143 exit codes |
+| End-to-end (macOS) | `./scripts/e2e-macos.sh` | Runs on the macOS CI runner against a fixture HOME: `~/Library/Caches` allow-list with protected bundle skipping, `~/Library/Logs`, Xcode DerivedData, Homebrew cache, `~/.Trash`, saved state, history/status/config |
+| End-to-end (Windows) | `./scripts/e2e-windows.sh` | Cross-builds `dialysis.exe` on Ubuntu and smoke-runs it under Wine against a `C:\fixture` tree: `%TEMP%`, INetCache, dev-tool/Scoop caches, browser/Electron caches, Recycle Bin dry-run, history/status/config |
+| Drop-in e2e | `./scripts/dropin-e2e.sh` (and `--wine` for `dialysis.exe`) | Installs the built binary through `install.sh` into a temp prefix (local release tarball, no network), asserts the `mo`/`mole`/`bleachbit` aliases and `argv[0]` dispatch, and exercises the mole command surface (`clean --dry-run`, `analyze`/`analyse`, `status`, `history`, `uninstall --list`, `optimize`, `purge`, `installer`, `slim`, `completion`, refusals and exit codes), the BleachBit flags (`--clean`, `--preview`, `--list-cleaners`, `--preset`, `--except`, `--sysinfo`, `--debug-log`, refusals) and the Czkawka-compatible `find` tools and flags against a fixture home |
+| TLA+ model | `./scripts/check-tla.sh` | `specs/cleaner.tla` state machine (`SCAN → PLAN → CONFIRM → DELETE`, plus dry-run/cancel) checked with [everystate](https://github.com/mattzcarey/everystate); invariants: only allow-listed paths deleted, roots never deleted, dry-run and unconfirmed plans never delete. `cleaner_broken.tla` proves the check can fail |
+| Lean 4 proofs | `./scripts/check-lean.sh` | `formal/Cleaner.lean` models root containment and normalization: accepted paths are strictly under a declared root, accepted paths stay under that root after normalization, parent escapes are rejected, and the root itself is never accepted |
+
+CI (`.github/workflows/ci.yml`) runs the Linux layers plus the drop-in install and CLI parity e2e on `ubuntu-latest`, the macOS test + e2e fixture on `macos-latest`, and the Windows cross-build + Wine e2e smoke test and drop-in alias parity (`dropin-e2e.sh --wine`) on `ubuntu-latest` for each PR.
+
+### Failure reports and issues
+
+`scripts/report-failure.mjs` turns a failed subprocess into a GitHub issue (or
+comments on the existing open one, deduplicated by fingerprint). The CI and
+scheduled fuzz workflows call it automatically on failure, with the exact
+command, seed, commit, OS, log tail, and artifact names. See
+[`docs/failure-reports.md`](docs/failure-reports.md) for the report format and
+how to reproduce from an issue.
+
+---
+
+## Release and versioning
+
+- Version starts at **0.0.1** (`package.blood`, `package.json`, `CHANGELOG.md`).
+- [Changesets](https://github.com/changesets/changesets) tracks changes in
+  `.changeset/`; `.github/workflows/changesets.yml` opens a version PR on
+  `main`. Merging it bumps the version and runs `scripts/publish-tag.sh`, which
+  creates `vX.Y.Z` and pushes the tag.
+- Pushing a `v*` tag (or dispatching `release.yml` with a tag) builds
+  `linux-x64`, `linux-arm64`, `windows-x64`, and `macos-arm64`, archives them,
+  writes `SHA256SUMS.txt`, and attaches everything to the GitHub Release.
+- Manual release: bump `package.blood`, `package.json`, and `CHANGELOG.md`, then
+  `git tag vX.Y.Z && git push origin vX.Y.Z`.
+- Cross-compiling notes: Linux builds natively (arm64 on an arm64 runner);
+  `windows-x64` is cross-linked on Ubuntu with `lld`, MSVC/UCRT import libs
+  from `xwin`, and a link-only `BLOOD_CC` wrapper; macOS arm64 builds natively
+  on `macos-latest` (Apple Silicon). `macos-x64` is not shipped for v0.0.1 —
+  `macos-13` is retired and Blood cannot link it from Linux.
+
+---
+
+## Repository layout
+
+```text
+package.blood        Blood manifest (entry app.main, tui dependency)
+src/
+  main.blood         derived CLI subcommands and dispatch
+  platform.blood     OS detection, path flavor, separator and verbatim helpers
+  safety.blood       OS-aware single path-validation funnel, deny-list, whitelist
+  catalog.blood      Linux/Windows/macOS catalogs, scanning, sizing, removal, trash
+  cleaner.blood      category selection, plan/execute pipeline, JSON report
+  commands.blood     analyze/status/history/config, formatting
+  history.blood      JSONL operations log
+  rules.blood        rule-corpus loaders (mcdu/FreeMyDisk TOML, winapp2 INI) + funnel
+  compat.blood       argv[0] front-end detection and exit-code mapping
+  mole_compat.blood  `mo`/`mole` compatibility front-end and whitelist reader
+  bleachbit_compat.blood  `bleachbit` flag surface and cleaner-name aliases
+  tui_view.blood     pkg/tui interactive category list
+tests/
+  catalog_tests.blood    catalog, resolver fuzz and validation tests
+  cli_tests.blood        CLI parsing and dispatch tests
+  safety_tests.blood     path-validator unit/property tests
+  platform_tests.blood   Windows/macOS validator cases and per-OS catalog selection
+  compat_tests.blood     alias dispatch, rule parsing and malicious-rule rejection
+corpora/             bundled MIT mcdu corpus and corpus/format notes
+specs/               TLA+ safety model + everystate configs
+formal/              Lean 4 containment proofs
+scripts/             e2e, fuzz, asset capture, failure reporting
+packaging/           Homebrew, Scoop, AUR templates
+docs/                failure-reporting guide
+assets/              banner/logo and captured screenshots
+```
+
+## License
+
+[PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`)
+— free for personal and other noncommercial use. Commercial use, resale, or
+monetized distribution requires a paid commercial license; see
+[LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) or contact Irfandi M
+<join.mantap@gmail.com>.
+
+Dialysis is a clean-room implementation in Blood; it copies behaviour and
+safety posture from prior art (mole, BleachBit, Czkawka, gdu, dust), never GPL
+code.

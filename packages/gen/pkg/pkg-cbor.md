@@ -1,0 +1,1672 @@
+---
+title: cbor
+description: Early. CBOR encoding and decoding. 175 public items.
+---
+
+```sh
+blood pkg add cbor
+```
+
+This page has the README from [pkg/cbor](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/cbor) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood, zero-`unsafe` RFC 8949 Concise Binary Object Representation (CBOR) encoder, bounded
+decoder, Core Deterministic Encoding (RFC 8949 §4.2) encoder/validator, flat-arena tape DOM
+(`Doc`), owned `Value` tree, and incremental chunked `StreamDecoder` (`namespace cbor`,
+`caps: []`, zero FFI, zero dependencies beyond `std`).
+
+## Architecture & API
+
+Four layers cover streaming, zero-copy DOM, and ergonomic tree workflows without duplicating wire
+rules:
+
+- **Pull / Zero-Copy Streaming Decoder (`decoder.blood`):** `Decoder` (`Copy`) iterates raw CBOR
+  `Event`s via `next` or a block-expanded callback loop (`for_each`), plus typed readers (`u64`,
+  `neg`, `i64`, `bool`, `null`, `f64`, `bytes_slice`, `bytes`, `str_slice`, `text`, `array`,
+  `map`, `tag`, `break_code`, `peek_kind`, `skip`, `expect_end`) and single-pass
+  `validate(data, options)` with zero heap allocations for depth `<= 64` unless unsorted duplicate-key tracking (`reject_duplicate_keys` without both `require_sorted_keys` and unique wire keys via `require_canonical && !allow_indefinite`) is enabled (verified for deterministic depth-1 input via `@budget(max_heap_allocs: 0)`).
+- **Flat-Arena Tape DOM (`doc.blood`):** `Doc` parses one complete CBOR item into a flat
+  16-byte `TapeNode` buffer with zero-copy `(offset, len)` spans for definite byte/text strings,
+  lazy `scratch` concatenation only when indefinite-length strings occur, `O(1)` container
+  skipping (`subtree_end` / `next_sibling`), reusable capacity (`Doc.parse_into`), typed
+  accessors (`as_u64`, `as_neg`, `as_i64`, `as_bool`, `as_f64`, `as_bytes`, `as_str_bytes`,
+  `as_str`, `tag_number`, `tag_child`, `array_iter`, `map_iter`, `get_text`, `get_u64`),
+  RFC 8742 sequence progress (`consumed_bytes`), and direct `Doc.encode` / `Doc.encode_deterministic`.
+- **Incremental Chunked Stream (`stream.blood`):** `StreamDecoder` accepts arbitrarily split
+  chunks via `push` / `try_push` (with non-poisoning `BufferTooLarge` backpressure) and `finish()`,
+  yielding events via `next` or a register-hoisted block-expanded `drain` callback (`Step.NeedMore`
+  / `Step.Eof`) while enforcing container/tag framing, indefinite chunk rules, UTF-8 validity, exact
+  `max_bytes`/`max_items` limits, bounded key memory, semantic duplicate-key rejection, and
+  deterministic key ordering across 1-byte boundaries.
+- **Encoder & Owned Tree (`encoder.blood`, `value.blood`, `float16.blood`):**
+  - `Encoder` writes minimal-width headers across all 8 major types, definite and indefinite
+    containers/strings, explicit `f16_bits` / `f32` / `f64` or RFC 8949 §4.1/4.2.1
+    `float_preferred` (exact binary16/32/64 reduction with canonical NaN `0xf9 0x7e 0x00`),
+    standard `Encoder.value`, and deterministic `Encoder.value_deterministic`.
+  - `Value` + top-level `decode`, `decode_with`, `decode_deterministic`, `encode`, and
+    `encode_deterministic`.
+  - Exact integer-bit `f16_to_f64`, `f16_to_f32`, `f64_to_f16_exact`, `f64_to_f32_exact`, and
+    `f32_fits_f16` (exhaustively verified across all 65,536 `u16` patterns).
+
+## Bounded Decoding & RFC 8949 Compliance
+
+`Options` governs decoding and validation policy (`Decoder.new` checks `max_bytes`, `expect_end` checks `allow_trailing`, and `Decoder` `next`/`for_each`/typed readers enforce `max_items`, `max_string_bytes` including assembled indefinite strings in `bytes`/`text`, `allow_indefinite`, and `require_canonical`, omitting `max_depth`, map-key ordering/uniqueness, and container framing; `bytes_slice`/`str_slice` reject indefinite strings even when `allow_indefinite` is true; `Decoder.skip` enforces container and map-key policy on one item; `validate`, `Doc`, `decode_with`, and `StreamDecoder` enforce the full policy):
+
+| Field | Default (`Options.standard()`) | `Options.deterministic()` |
+| --- | --- | --- |
+| `max_bytes` (slice cap; cumulative decoded cap in `StreamDecoder` and default `try_push` `max_buffer_bytes`, while `push` does not cap buffered bytes) | `16_777_216` (16 MiB) | `16_777_216` |
+| `max_depth` | `64` | `64` |
+| `max_items` | `1_048_576` | `1_048_576` |
+| `max_string_bytes` | `16_777_216` (16 MiB) | `16_777_216` |
+| `allow_indefinite` | `true` | `false` |
+| `require_canonical` | `false` | `true` |
+| `require_sorted_keys` | `false` | `true` |
+| `reject_duplicate_keys` | `false` | `true` |
+| `allow_trailing` | `false` (`true` in `Options.sequence()`) | `false` |
+
+- Rejects hostile length/count allocation bombs (`9a ff ff ff ff`, `ba ff ff ff ff`, etc.) in
+  `O(1)` before reserving memory.
+- Enforces RFC 8949 well-formedness: rejects reserved additional info `28..=30`, indefinite major
+  types `0`/`1`/`6`, simple values `0xf8 0x00..0x1f`, unexpected breaks, odd-length indefinite
+  maps, invalid/nested chunks inside indefinite byte/text strings, and invalid RFC 3629 UTF-8
+  (including multi-byte scalars split across indefinite text chunks).
+- Enforces RFC 8949 §4.2.1 deterministic map key sorting (bytewise lexicographic order of
+  deterministic key encodings) and duplicate-key rejection.
+
+## Example
+
+```blood show
+let enc = cbor.Encoder.new()
+enc.map(2)
+enc.text("id")
+enc.u64(42)
+enc.text("score")
+enc.float_preferred(1.5)
+let wire = enc.finish()
+
+let doc = cbor.Doc.parse_deterministic(wire.view_of())?
+let score_id = doc.get_text(doc.root(), wire.view_of(), "score")
+if score_id is .Some(id) {
+    assert doc.as_f64(id) == .Some(1.5)
+}
+```
+
+## Verification
+
+```sh
+blood check pkg/cbor/
+blood lint pkg/cbor/
+blood test pkg/cbor/
+blood test --release pkg/cbor/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/cbor/decoder.blood](#pkg-cbor-decoder-blood) | 28 |
+| [pkg/cbor/doc.blood](#pkg-cbor-doc-blood) | 44 |
+| [pkg/cbor/encoder.blood](#pkg-cbor-encoder-blood) | 34 |
+| [pkg/cbor/float16.blood](#pkg-cbor-float16-blood) | 6 |
+| [pkg/cbor/stream.blood](#pkg-cbor-stream-blood) | 14 |
+| [pkg/cbor/types.blood](#pkg-cbor-types-blood) | 33 |
+| [pkg/cbor/value.blood](#pkg-cbor-value-blood) | 16 |
+
+## pkg/cbor/decoder.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-Decoder"><a class="ref-name" href="#cbor-Decoder">cbor.Decoder</a></div>
+
+```blood sig
+pub struct Decoder
+```
+
+Forward, zero-copy pull decoder over one CBOR byte slice.
+
+`Decoder` is `Copy`; pass the same `data` slice to every method. On error, the cursor
+position is left unchanged.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-Decoder-array"><a class="ref-name" href="#cbor-Decoder-array">cbor.Decoder.array</a></div>
+
+```blood sig
+pub fn Decoder.array(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
+```
+
+Reads an array header, returning `.Some(len)` for definite arrays or `.None` for indefinite.
+
+<div class="ref-item" id="cbor-Decoder-at"><a class="ref-name" href="#cbor-Decoder-at">cbor.Decoder.at</a></div>
+
+```blood sig
+pub fn Decoder.at(d: Decoder) -> u64
+```
+
+Current byte offset in the input slice.
+
+<div class="ref-item" id="cbor-Decoder-bool"><a class="ref-name" href="#cbor-Decoder-bool">cbor.Decoder.bool</a></div>
+
+```blood sig
+pub fn Decoder.bool(mut d: Decoder, data: [u8]) -> bool fails { Error }
+```
+
+Reads a boolean (`false` or `true`).
+
+<div class="ref-item" id="cbor-Decoder-break_code"><a class="ref-name" href="#cbor-Decoder-break_code">cbor.Decoder.break_code</a></div>
+
+```blood sig
+pub fn Decoder.break_code(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Consumes a break stop code (`0xff`).
+
+<div class="ref-item" id="cbor-Decoder-bytes"><a class="ref-name" href="#cbor-Decoder-bytes">cbor.Decoder.bytes</a></div>
+
+```blood sig
+pub fn Decoder.bytes(mut d: Decoder, data: [u8]) -> Vec<u8> fails { Error }
+```
+
+Reads a definite- or indefinite-length byte string into an owned `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Decoder-bytes_slice"><a class="ref-name" href="#cbor-Decoder-bytes_slice">cbor.Decoder.bytes_slice</a></div>
+
+```blood sig
+pub fn Decoder.bytes_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
+```
+
+Reads a definite-length byte string as a zero-copy borrowed slice into `data`.
+Fails `IndefiniteNotAllowed` if the item is an indefinite-length byte string.
+
+<div class="ref-item" id="cbor-Decoder-expect_end"><a class="ref-name" href="#cbor-Decoder-expect_end">cbor.Decoder.expect_end</a></div>
+
+```blood sig
+pub fn Decoder.expect_end(d: Decoder) fails { Error }
+```
+
+Fails `TrailingBytes` if unread bytes remain (unless `opts.allow_trailing` is true).
+
+<div class="ref-item" id="cbor-Decoder-f64"><a class="ref-name" href="#cbor-Decoder-f64">cbor.Decoder.f64</a></div>
+
+```blood sig
+pub fn Decoder.f64(mut d: Decoder, data: [u8]) -> f64 fails { Error }
+```
+
+Reads an IEEE 754 float of any width (f16, f32, or f64) widened losslessly to `f64`.
+
+<div class="ref-item" id="cbor-Decoder-for_each"><a class="ref-name" href="#cbor-Decoder-for_each">cbor.Decoder.for_each</a></div>
+
+```blood sig
+pub fn Decoder.for_each(mut d: Decoder, data: [u8], on_event: |Event| -> () from { on_event }) fails { Error }
+```
+
+Streams every remaining CBOR `Event` in `data` to `on_event` in a tight register-resident
+block-expanded loop with zero heap allocations, enforcing full RFC 8949 UTF-8 validation and
+the same per-event `d.opts` rules as `Decoder.next` (`max_bytes`, `max_items`,
+`max_string_bytes`, `allow_indefinite`, and `require_canonical`). Because `Decoder` is a
+stateless `Copy` cursor without a container stack, it does not enforce `max_depth`,
+`require_sorted_keys`, `reject_duplicate_keys`, `allow_trailing`, or balanced containers; use
+`validate`, `Doc.parse_with`, or `StreamDecoder` for full container/policy validation.
+Single callback site lets Blood inline `on_event` directly into the decode loop.
+
+<div class="ref-item" id="cbor-Decoder-i64"><a class="ref-name" href="#cbor-Decoder-i64">cbor.Decoder.i64</a></div>
+
+```blood sig
+pub fn Decoder.i64(mut d: Decoder, data: [u8]) -> i64 fails { Error }
+```
+
+Reads a signed 64-bit integer from major type 0 (`0..=i64.MAX`) or major type 1 (`i64.MIN..=-1`).
+
+<div class="ref-item" id="cbor-Decoder-is_empty"><a class="ref-name" href="#cbor-Decoder-is_empty">cbor.Decoder.is_empty</a></div>
+
+```blood sig
+pub fn Decoder.is_empty(d: Decoder) -> bool
+```
+
+True when the cursor has reached the end of the slice.
+
+<div class="ref-item" id="cbor-Decoder-items_read"><a class="ref-name" href="#cbor-Decoder-items_read">cbor.Decoder.items_read</a></div>
+
+```blood sig
+pub fn Decoder.items_read(d: Decoder) -> u64
+```
+
+Number of CBOR items read so far.
+
+<div class="ref-item" id="cbor-Decoder-map"><a class="ref-name" href="#cbor-Decoder-map">cbor.Decoder.map</a></div>
+
+```blood sig
+pub fn Decoder.map(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
+```
+
+Reads a map header, returning `.Some(pairs)` for definite maps or `.None` for indefinite.
+
+<div class="ref-item" id="cbor-Decoder-neg"><a class="ref-name" href="#cbor-Decoder-neg">cbor.Decoder.neg</a></div>
+
+```blood sig
+pub fn Decoder.neg(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads a negative integer argument `n` representing `-1 - n` (major type 1).
+
+<div class="ref-item" id="cbor-Decoder-new"><a class="ref-name" href="#cbor-Decoder-new">cbor.Decoder.new</a></div>
+
+```blood sig
+pub fn Decoder.new(data: [u8], options: Options) -> Decoder fails { Error }
+```
+
+Creates a decoder over `data` with `options`, rejecting inputs larger than `options.max_bytes`.
+
+<div class="ref-item" id="cbor-Decoder-next"><a class="ref-name" href="#cbor-Decoder-next">cbor.Decoder.next</a></div>
+
+```blood sig
+pub fn Decoder.next(mut d: Decoder, data: [u8]) -> Event fails { Error }
+```
+
+Decodes and returns the next low-level CBOR `Event`, advancing the cursor.
+
+The definite non-canonical fast path has a single cold fall-through to `next_slow`, avoiding
+multiple `Result` stack slots while validating non-ASCII text directly without re-decoding.
+
+<div class="ref-item" id="cbor-Decoder-null"><a class="ref-name" href="#cbor-Decoder-null">cbor.Decoder.null</a></div>
+
+```blood sig
+pub fn Decoder.null(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Consumes a `null` item (`0xf6`).
+
+<div class="ref-item" id="cbor-Decoder-options"><a class="ref-name" href="#cbor-Decoder-options">cbor.Decoder.options</a></div>
+
+```blood sig
+pub fn Decoder.options(d: Decoder) -> Options
+```
+
+The decode policy configured on `d`.
+
+<div class="ref-item" id="cbor-Decoder-peek_kind"><a class="ref-name" href="#cbor-Decoder-peek_kind">cbor.Decoder.peek_kind</a></div>
+
+```blood sig
+pub fn Decoder.peek_kind(d: Decoder, data: [u8]) -> Kind fails { Error }
+```
+
+Inspects the `Kind` of the next item without advancing the cursor.
+
+<div class="ref-item" id="cbor-Decoder-remaining"><a class="ref-name" href="#cbor-Decoder-remaining">cbor.Decoder.remaining</a></div>
+
+```blood sig
+pub fn Decoder.remaining(d: Decoder) -> u64
+```
+
+Unread bytes remaining in the input slice.
+
+<div class="ref-item" id="cbor-Decoder-skip"><a class="ref-name" href="#cbor-Decoder-skip">cbor.Decoder.skip</a></div>
+
+```blood sig
+pub fn Decoder.skip(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Skips and fully validates one complete CBOR data item at `d.at`, enforcing `d.opts`
+(RFC 8949 well-formedness, UTF-8, depth, item count, string size, canonical forms, and
+sorted/unique map keys). Uses an inline stack for depth <= 64 (zero heap allocations when
+`!reject_duplicate_keys || (require_sorted_keys && require_canonical && !allow_indefinite)`).
+
+<div class="ref-item" id="cbor-Decoder-standard"><a class="ref-name" href="#cbor-Decoder-standard">cbor.Decoder.standard</a></div>
+
+```blood sig
+pub fn Decoder.standard(data: [u8]) -> Decoder fails { Error }
+```
+
+Creates a decoder over `data` with `Options.standard`.
+
+<div class="ref-item" id="cbor-Decoder-str_slice"><a class="ref-name" href="#cbor-Decoder-str_slice">cbor.Decoder.str_slice</a></div>
+
+```blood sig
+pub fn Decoder.str_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
+```
+
+Reads a definite-length UTF-8 text string as a zero-copy validated `[u8]` slice into `data`.
+Fails `IndefiniteNotAllowed` if the item is an indefinite-length text string.
+
+<div class="ref-item" id="cbor-Decoder-tag"><a class="ref-name" href="#cbor-Decoder-tag">cbor.Decoder.tag</a></div>
+
+```blood sig
+pub fn Decoder.tag(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads a semantic tag header (major type 6), returning its tag number.
+
+<div class="ref-item" id="cbor-Decoder-text"><a class="ref-name" href="#cbor-Decoder-text">cbor.Decoder.text</a></div>
+
+```blood sig
+pub fn Decoder.text(mut d: Decoder, data: [u8]) -> str fails { Error }
+```
+
+Reads a definite- or indefinite-length UTF-8 text string into an owned `str`.
+
+<div class="ref-item" id="cbor-Decoder-u64"><a class="ref-name" href="#cbor-Decoder-u64">cbor.Decoder.u64</a></div>
+
+```blood sig
+pub fn Decoder.u64(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads an unsigned 64-bit integer (major type 0).
+
+<div class="ref-item" id="cbor-validate"><a class="ref-name" href="#cbor-validate">cbor.validate</a></div>
+
+```blood sig
+pub fn validate(data: [u8], options: Options) fails { Error }
+```
+
+Validates one complete CBOR data item without allocating a DOM; when `options.allow_trailing`
+is true, bytes after that first item are left unvalidated (though `data.len` is still checked
+against `options.max_bytes`). Zero heap allocations for depth <= 64 unless unsorted
+duplicate-key tracking is enabled.
+
+
+## pkg/cbor/doc.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-ArrayIter"><a class="ref-name" href="#cbor-ArrayIter">cbor.ArrayIter</a></div>
+
+```blood sig
+pub struct ArrayIter
+```
+
+Forward iterator over the direct elements of an array node.
+
+<div class="ref-item" id="cbor-Doc"><a class="ref-name" href="#cbor-Doc">cbor.Doc</a></div>
+
+```blood sig
+pub struct Doc
+```
+
+Parsed flat-arena CBOR document. Reuse one `Doc` across parses via `Doc.parse_into` to
+amortize buffer allocations to zero in steady state.
+
+<div class="ref-item" id="cbor-MapIter"><a class="ref-name" href="#cbor-MapIter">cbor.MapIter</a></div>
+
+```blood sig
+pub struct MapIter
+```
+
+Forward iterator over the `(key, value)` pairs of a map node.
+
+<div class="ref-item" id="cbor-NodeId"><a class="ref-name" href="#cbor-NodeId">cbor.NodeId</a></div>
+
+```blood sig
+pub struct NodeId
+```
+
+Dense 32-bit index identifying one node inside a `Doc`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-ArrayIter-next"><a class="ref-name" href="#cbor-ArrayIter-next">cbor.ArrayIter.next</a></div>
+
+```blood sig
+pub fn ArrayIter.next(mut it: ArrayIter, doc: Doc) -> Option<NodeId>
+```
+
+Advances `it`, returning the next element's `NodeId`.
+
+<div class="ref-item" id="cbor-Doc-array_iter"><a class="ref-name" href="#cbor-Doc-array_iter">cbor.Doc.array_iter</a></div>
+
+```blood sig
+pub fn Doc.array_iter(doc: Doc, id: NodeId) -> ArrayIter
+```
+
+Starts an iterator over the elements of array node `id` (empty iterator if not an array).
+
+<div class="ref-item" id="cbor-Doc-as_bool"><a class="ref-name" href="#cbor-Doc-as_bool">cbor.Doc.as_bool</a></div>
+
+```blood sig
+pub fn Doc.as_bool(doc: Doc, id: NodeId) -> Option<bool>
+```
+
+Boolean value if `id` is `false` or `true`.
+
+<div class="ref-item" id="cbor-Doc-as_bytes"><a class="ref-name" href="#cbor-Doc-as_bytes">cbor.Doc.as_bytes</a></div>
+
+```blood sig
+pub fn Doc.as_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
+```
+
+Zero-copy borrowed byte slice for a byte-string node (into `data` for definite strings or
+`doc`'s internal scratch buffer for assembled indefinite strings).
+
+<div class="ref-item" id="cbor-Doc-as_f16_bits"><a class="ref-name" href="#cbor-Doc-as_f16_bits">cbor.Doc.as_f16_bits</a></div>
+
+```blood sig
+pub fn Doc.as_f16_bits(doc: Doc, id: NodeId) -> Option<u16>
+```
+
+Raw binary16 bits if `id` is a 16-bit float.
+
+<div class="ref-item" id="cbor-Doc-as_f32"><a class="ref-name" href="#cbor-Doc-as_f32">cbor.Doc.as_f32</a></div>
+
+```blood sig
+pub fn Doc.as_f32(doc: Doc, id: NodeId) -> Option<f32>
+```
+
+`f32` value if `id` is a 16-bit or 32-bit float.
+
+<div class="ref-item" id="cbor-Doc-as_f64"><a class="ref-name" href="#cbor-Doc-as_f64">cbor.Doc.as_f64</a></div>
+
+```blood sig
+pub fn Doc.as_f64(doc: Doc, id: NodeId) -> Option<f64>
+```
+
+`f64` value if `id` is any IEEE 754 float (f16, f32, or f64).
+
+<div class="ref-item" id="cbor-Doc-as_i64"><a class="ref-name" href="#cbor-Doc-as_i64">cbor.Doc.as_i64</a></div>
+
+```blood sig
+pub fn Doc.as_i64(doc: Doc, id: NodeId) -> Option<i64>
+```
+
+Signed 64-bit integer if `id` is major type 0 or 1 and fits in `i64`.
+
+<div class="ref-item" id="cbor-Doc-as_neg"><a class="ref-name" href="#cbor-Doc-as_neg">cbor.Doc.as_neg</a></div>
+
+```blood sig
+pub fn Doc.as_neg(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Negative integer argument `n` (value `-1 - n`) if `id` is major type 1.
+
+<div class="ref-item" id="cbor-Doc-as_simple"><a class="ref-name" href="#cbor-Doc-as_simple">cbor.Doc.as_simple</a></div>
+
+```blood sig
+pub fn Doc.as_simple(doc: Doc, id: NodeId) -> Option<u8>
+```
+
+Simple value byte if `id` is an unassigned simple value.
+
+<div class="ref-item" id="cbor-Doc-as_str"><a class="ref-name" href="#cbor-Doc-as_str">cbor.Doc.as_str</a></div>
+
+```blood sig
+pub fn Doc.as_str(doc: Doc, id: NodeId, data: [u8]) -> Option<str>
+```
+
+Copies a text-string node into an owned `str`.
+
+<div class="ref-item" id="cbor-Doc-as_str_bytes"><a class="ref-name" href="#cbor-Doc-as_str_bytes">cbor.Doc.as_str_bytes</a></div>
+
+```blood sig
+pub fn Doc.as_str_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
+```
+
+Zero-copy borrowed validated UTF-8 slice for a text-string node.
+
+<div class="ref-item" id="cbor-Doc-as_u64"><a class="ref-name" href="#cbor-Doc-as_u64">cbor.Doc.as_u64</a></div>
+
+```blood sig
+pub fn Doc.as_u64(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Unsigned 64-bit integer value if `id` is major type 0.
+
+<div class="ref-item" id="cbor-Doc-consumed_bytes"><a class="ref-name" href="#cbor-Doc-consumed_bytes">cbor.Doc.consumed_bytes</a></div>
+
+```blood sig
+pub fn Doc.consumed_bytes(doc: Doc) -> u64
+```
+
+Number of input bytes consumed by the last successful parse (useful with `allow_trailing`).
+
+<div class="ref-item" id="cbor-Doc-encode"><a class="ref-name" href="#cbor-Doc-encode">cbor.Doc.encode</a></div>
+
+```blood sig
+pub fn Doc.encode(doc: Doc, data: [u8]) -> Vec<u8>
+```
+
+Encodes the entire `doc` into a fresh `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Doc-encode_deterministic"><a class="ref-name" href="#cbor-Doc-encode_deterministic">cbor.Doc.encode_deterministic</a></div>
+
+```blood sig
+pub fn Doc.encode_deterministic(doc: Doc, data: [u8]) -> Vec<u8> fails { Error }
+```
+
+Encodes the entire `doc` in RFC 8949 Section 4.2 Core Deterministic Encoding form.
+
+<div class="ref-item" id="cbor-Doc-encode_deterministic_node_into"><a class="ref-name" href="#cbor-Doc-encode_deterministic_node_into">cbor.Doc.encode_deterministic_node_into</a></div>
+
+```blood sig
+pub fn Doc.encode_deterministic_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder) fails { Error }
+```
+
+Encodes subtree `id` of `doc` in RFC 8949 Section 4.2 Core Deterministic Encoding form
+(definite containers, shortest integers/lengths/tags/floats, canonical NaN `0xf9 0x7e 0x00`,
+map keys sorted bytewise lexicographically, rejecting duplicate map keys).
+
+<div class="ref-item" id="cbor-Doc-encode_node_into"><a class="ref-name" href="#cbor-Doc-encode_node_into">cbor.Doc.encode_node_into</a></div>
+
+```blood sig
+pub fn Doc.encode_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder)
+```
+
+Encodes `doc` (starting at `id`) into `enc` using minimal integers, definite containers,
+and original float widths (preserving wire float widths from `doc`).
+
+<div class="ref-item" id="cbor-Doc-get_text"><a class="ref-name" href="#cbor-Doc-get_text">cbor.Doc.get_text</a></div>
+
+```blood sig
+pub fn Doc.get_text(doc: Doc, id: NodeId, data: [u8], key: str) -> Option<NodeId>
+```
+
+Looks up the first entry in map `id` whose text key equals `key`.
+
+<div class="ref-item" id="cbor-Doc-get_u64"><a class="ref-name" href="#cbor-Doc-get_u64">cbor.Doc.get_u64</a></div>
+
+```blood sig
+pub fn Doc.get_u64(doc: Doc, id: NodeId, key: u64) -> Option<NodeId>
+```
+
+Looks up the first entry in map `id` whose unsigned integer key equals `key`.
+
+<div class="ref-item" id="cbor-Doc-is_empty"><a class="ref-name" href="#cbor-Doc-is_empty">cbor.Doc.is_empty</a></div>
+
+```blood sig
+pub fn Doc.is_empty(doc: Doc) -> bool
+```
+
+True when `doc` has no parsed root node.
+
+<div class="ref-item" id="cbor-Doc-is_null"><a class="ref-name" href="#cbor-Doc-is_null">cbor.Doc.is_null</a></div>
+
+```blood sig
+pub fn Doc.is_null(doc: Doc, id: NodeId) -> bool
+```
+
+True iff `id` is CBOR `null`.
+
+<div class="ref-item" id="cbor-Doc-is_undefined"><a class="ref-name" href="#cbor-Doc-is_undefined">cbor.Doc.is_undefined</a></div>
+
+```blood sig
+pub fn Doc.is_undefined(doc: Doc, id: NodeId) -> bool
+```
+
+True iff `id` is CBOR `undefined`.
+
+<div class="ref-item" id="cbor-Doc-kind"><a class="ref-name" href="#cbor-Doc-kind">cbor.Doc.kind</a></div>
+
+```blood sig
+pub fn Doc.kind(doc: Doc, id: NodeId) -> Kind
+```
+
+Returns the `Kind` of node `id`, or `.Null` if out of range.
+
+<div class="ref-item" id="cbor-Doc-len"><a class="ref-name" href="#cbor-Doc-len">cbor.Doc.len</a></div>
+
+```blood sig
+pub fn Doc.len(doc: Doc, id: NodeId) -> u64
+```
+
+Element count for arrays, pair count for maps, byte length for byte/text strings, else 0.
+
+<div class="ref-item" id="cbor-Doc-map_iter"><a class="ref-name" href="#cbor-Doc-map_iter">cbor.Doc.map_iter</a></div>
+
+```blood sig
+pub fn Doc.map_iter(doc: Doc, id: NodeId) -> MapIter
+```
+
+Starts an iterator over the `(key, value)` pairs of map node `id` (empty if not a map).
+
+<div class="ref-item" id="cbor-Doc-new"><a class="ref-name" href="#cbor-Doc-new">cbor.Doc.new</a></div>
+
+```blood sig
+pub fn Doc.new() -> Doc
+```
+
+An empty `Doc` ready for `Doc.parse_into`.
+
+<div class="ref-item" id="cbor-Doc-next_sibling"><a class="ref-name" href="#cbor-Doc-next_sibling">cbor.Doc.next_sibling</a></div>
+
+```blood sig
+pub fn Doc.next_sibling(doc: Doc, id: NodeId) -> NodeId
+```
+
+Returns the next sibling `NodeId` after `id` in `O(1)`.
+
+<div class="ref-item" id="cbor-Doc-node_count"><a class="ref-name" href="#cbor-Doc-node_count">cbor.Doc.node_count</a></div>
+
+```blood sig
+pub fn Doc.node_count(doc: Doc) -> u64
+```
+
+Number of tape nodes stored in `doc`.
+
+<div class="ref-item" id="cbor-Doc-parse"><a class="ref-name" href="#cbor-Doc-parse">cbor.Doc.parse</a></div>
+
+```blood sig
+pub fn Doc.parse(data: [u8]) -> Doc fails { Error }
+```
+
+Parses one complete CBOR item from `data` under `Options.standard`.
+
+<div class="ref-item" id="cbor-Doc-parse_deterministic"><a class="ref-name" href="#cbor-Doc-parse_deterministic">cbor.Doc.parse_deterministic</a></div>
+
+```blood sig
+pub fn Doc.parse_deterministic(data: [u8]) -> Doc fails { Error }
+```
+
+Parses one complete deterministic CBOR item from `data` under `Options.deterministic`.
+
+<div class="ref-item" id="cbor-Doc-parse_into"><a class="ref-name" href="#cbor-Doc-parse_into">cbor.Doc.parse_into</a></div>
+
+```blood sig
+pub fn Doc.parse_into(mut doc: Doc, data: [u8], options: Options) fails { Error }
+```
+
+Parses `data` into `doc`, clearing previous contents while reusing its backing capacity.
+On error, `doc` is cleared and the error is returned.
+
+<div class="ref-item" id="cbor-Doc-parse_with"><a class="ref-name" href="#cbor-Doc-parse_with">cbor.Doc.parse_with</a></div>
+
+```blood sig
+pub fn Doc.parse_with(data: [u8], options: Options) -> Doc fails { Error }
+```
+
+Parses one complete CBOR item from `data` under `options`.
+
+<div class="ref-item" id="cbor-Doc-root"><a class="ref-name" href="#cbor-Doc-root">cbor.Doc.root</a></div>
+
+```blood sig
+pub fn Doc.root(doc: Doc) -> NodeId
+```
+
+Root node id (index 0).
+
+<div class="ref-item" id="cbor-Doc-subtree_end"><a class="ref-name" href="#cbor-Doc-subtree_end">cbor.Doc.subtree_end</a></div>
+
+```blood sig
+pub fn Doc.subtree_end(doc: Doc, id: NodeId) -> u64
+```
+
+Returns the tape index immediately past the subtree rooted at `id` in `O(1)`.
+
+<div class="ref-item" id="cbor-Doc-tag_child"><a class="ref-name" href="#cbor-Doc-tag_child">cbor.Doc.tag_child</a></div>
+
+```blood sig
+pub fn Doc.tag_child(doc: Doc, id: NodeId) -> Option<NodeId>
+```
+
+The child node wrapped by semantic tag `id`.
+
+<div class="ref-item" id="cbor-Doc-tag_number"><a class="ref-name" href="#cbor-Doc-tag_number">cbor.Doc.tag_number</a></div>
+
+```blood sig
+pub fn Doc.tag_number(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Tag number if `id` is a semantic tag (major type 6).
+
+<div class="ref-item" id="cbor-MapIter-next"><a class="ref-name" href="#cbor-MapIter-next">cbor.MapIter.next</a></div>
+
+```blood sig
+pub fn MapIter.next(mut it: MapIter, doc: Doc) -> Option<(NodeId, NodeId)>
+```
+
+Advances `it`, returning the next `(key_id, value_id)` pair.
+
+<div class="ref-item" id="cbor-NodeId-index"><a class="ref-name" href="#cbor-NodeId-index">cbor.NodeId.index</a></div>
+
+```blood sig
+pub fn NodeId.index(id: NodeId) -> u64
+```
+
+Returns the zero-based tape index of `id`.
+
+<div class="ref-item" id="cbor-NodeId-root"><a class="ref-name" href="#cbor-NodeId-root">cbor.NodeId.root</a></div>
+
+```blood sig
+pub fn NodeId.root() -> NodeId
+```
+
+The root node identifier (`0`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="cbor-Eq_for_NodeId">Eq for cbor.NodeId</code> <code id="cbor-Eq_for_TapeNode">Eq for cbor.TapeNode</code> <code id="cbor-Hash_for_NodeId">Hash for cbor.NodeId</code> <code id="cbor-Ord_for_NodeId">Ord for cbor.NodeId</code> <code id="cbor-Show_for_NodeId">Show for cbor.NodeId</code></p>
+
+
+## pkg/cbor/encoder.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-Encoder"><a class="ref-name" href="#cbor-Encoder">cbor.Encoder</a></div>
+
+```blood sig
+pub struct Encoder
+```
+
+Owning CBOR byte encoder backed by a contiguous `std.bytes.Bytes` buffer.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-Encoder-array"><a class="ref-name" href="#cbor-Encoder-array">cbor.Encoder.array</a></div>
+
+```blood sig
+pub fn Encoder.array(mut e: Encoder, len: u64)
+```
+
+Encodes a definite-length array header (major type 4) for `len` following items.
+
+<div class="ref-item" id="cbor-Encoder-begin_array"><a class="ref-name" href="#cbor-Encoder-begin_array">cbor.Encoder.begin_array</a></div>
+
+```blood sig
+pub fn Encoder.begin_array(mut e: Encoder)
+```
+
+Begins an indefinite-length array (`0x9f`); terminate with `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_bytes"><a class="ref-name" href="#cbor-Encoder-begin_bytes">cbor.Encoder.begin_bytes</a></div>
+
+```blood sig
+pub fn Encoder.begin_bytes(mut e: Encoder)
+```
+
+Begins an indefinite-length byte string (`0x5f`); follow with definite `bytes` chunks and `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_map"><a class="ref-name" href="#cbor-Encoder-begin_map">cbor.Encoder.begin_map</a></div>
+
+```blood sig
+pub fn Encoder.begin_map(mut e: Encoder)
+```
+
+Begins an indefinite-length map (`0xbf`); terminate with `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_text"><a class="ref-name" href="#cbor-Encoder-begin_text">cbor.Encoder.begin_text</a></div>
+
+```blood sig
+pub fn Encoder.begin_text(mut e: Encoder)
+```
+
+Begins an indefinite-length text string (`0x7f`); follow with definite `text` chunks and `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-bool"><a class="ref-name" href="#cbor-Encoder-bool">cbor.Encoder.bool</a></div>
+
+```blood sig
+pub fn Encoder.bool(mut e: Encoder, v: bool)
+```
+
+Encodes a boolean (`0xf4` for `false`, `0xf5` for `true`).
+
+<div class="ref-item" id="cbor-Encoder-bytes"><a class="ref-name" href="#cbor-Encoder-bytes">cbor.Encoder.bytes</a></div>
+
+```blood sig
+pub fn Encoder.bytes(mut e: Encoder, data: [u8])
+```
+
+Encodes a definite-length byte string (major type 2).
+
+<div class="ref-item" id="cbor-Encoder-clear"><a class="ref-name" href="#cbor-Encoder-clear">cbor.Encoder.clear</a></div>
+
+```blood sig
+pub fn Encoder.clear(mut e: Encoder)
+```
+
+Clears written bytes while retaining buffer capacity.
+
+<div class="ref-item" id="cbor-Encoder-end_indef"><a class="ref-name" href="#cbor-Encoder-end_indef">cbor.Encoder.end_indef</a></div>
+
+```blood sig
+pub fn Encoder.end_indef(mut e: Encoder)
+```
+
+Writes the CBOR indefinite-length break stop code (`0xff`).
+
+<div class="ref-item" id="cbor-Encoder-f16_bits"><a class="ref-name" href="#cbor-Encoder-f16_bits">cbor.Encoder.f16_bits</a></div>
+
+```blood sig
+pub fn Encoder.f16_bits(mut e: Encoder, bits: u16)
+```
+
+Encodes an IEEE 754 binary16 float from its raw 16-bit representation (`0xf9` + 2 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-f32"><a class="ref-name" href="#cbor-Encoder-f32">cbor.Encoder.f32</a></div>
+
+```blood sig
+pub fn Encoder.f32(mut e: Encoder, v: f32)
+```
+
+Encodes an IEEE 754 binary32 float unconditionally (`0xfa` + 4 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-f64"><a class="ref-name" href="#cbor-Encoder-f64">cbor.Encoder.f64</a></div>
+
+```blood sig
+pub fn Encoder.f64(mut e: Encoder, v: f64)
+```
+
+Encodes an IEEE 754 binary64 float unconditionally (`0xfb` + 8 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-finish"><a class="ref-name" href="#cbor-Encoder-finish">cbor.Encoder.finish</a></div>
+
+```blood sig
+pub fn Encoder.finish(move e: Encoder) -> Vec<u8>
+```
+
+Consumes the encoder and returns the encoded bytes as `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Encoder-finish_bytes"><a class="ref-name" href="#cbor-Encoder-finish_bytes">cbor.Encoder.finish_bytes</a></div>
+
+```blood sig
+pub fn Encoder.finish_bytes(move e: Encoder) -> std.bytes.Bytes
+```
+
+Consumes the encoder and returns the encoded bytes as `std.bytes.Bytes`.
+
+<div class="ref-item" id="cbor-Encoder-float_preferred"><a class="ref-name" href="#cbor-Encoder-float_preferred">cbor.Encoder.float_preferred</a></div>
+
+```blood sig
+pub fn Encoder.float_preferred(mut e: Encoder, v: f64)
+```
+
+Encodes `v` in the shortest IEEE 754 representation (binary16, binary32, or binary64) that
+preserves its exact value, mapping any NaN to `0xf9 0x7e 0x00` per RFC 8949 Section 4.2.1.
+
+<div class="ref-item" id="cbor-Encoder-from_bytes"><a class="ref-name" href="#cbor-Encoder-from_bytes">cbor.Encoder.from_bytes</a></div>
+
+```blood sig
+pub fn Encoder.from_bytes(move out: std.bytes.Bytes) -> Encoder
+```
+
+Builds an encoder appending to existing bytes.
+
+<div class="ref-item" id="cbor-Encoder-i64"><a class="ref-name" href="#cbor-Encoder-i64">cbor.Encoder.i64</a></div>
+
+```blood sig
+pub fn Encoder.i64(mut e: Encoder, v: i64)
+```
+
+Encodes a signed 64-bit integer using major type 0 for `v >= 0` and major type 1 for `v < 0`.
+
+<div class="ref-item" id="cbor-Encoder-is_empty"><a class="ref-name" href="#cbor-Encoder-is_empty">cbor.Encoder.is_empty</a></div>
+
+```blood sig
+pub fn Encoder.is_empty(e: Encoder) -> bool
+```
+
+True when no bytes have been written.
+
+<div class="ref-item" id="cbor-Encoder-len"><a class="ref-name" href="#cbor-Encoder-len">cbor.Encoder.len</a></div>
+
+```blood sig
+pub fn Encoder.len(e: Encoder) -> u64
+```
+
+Number of encoded bytes written so far.
+
+<div class="ref-item" id="cbor-Encoder-map"><a class="ref-name" href="#cbor-Encoder-map">cbor.Encoder.map</a></div>
+
+```blood sig
+pub fn Encoder.map(mut e: Encoder, len: u64)
+```
+
+Encodes a definite-length map header (major type 5) for `len` following key-value pairs.
+
+<div class="ref-item" id="cbor-Encoder-neg"><a class="ref-name" href="#cbor-Encoder-neg">cbor.Encoder.neg</a></div>
+
+```blood sig
+pub fn Encoder.neg(mut e: Encoder, n: u64)
+```
+
+Encodes a negative integer `-1 - n` (major type 1) in minimal RFC 8949 form.
+
+<div class="ref-item" id="cbor-Encoder-new"><a class="ref-name" href="#cbor-Encoder-new">cbor.Encoder.new</a></div>
+
+```blood sig
+pub fn Encoder.new() -> Encoder
+```
+
+A fresh empty encoder.
+
+<div class="ref-item" id="cbor-Encoder-null"><a class="ref-name" href="#cbor-Encoder-null">cbor.Encoder.null</a></div>
+
+```blood sig
+pub fn Encoder.null(mut e: Encoder)
+```
+
+Encodes `null` (`0xf6`).
+
+<div class="ref-item" id="cbor-Encoder-raw"><a class="ref-name" href="#cbor-Encoder-raw">cbor.Encoder.raw</a></div>
+
+```blood sig
+pub fn Encoder.raw(mut e: Encoder, bytes: [u8])
+```
+
+Appends raw pre-encoded CBOR bytes verbatim without validation.
+
+<div class="ref-item" id="cbor-Encoder-reserve"><a class="ref-name" href="#cbor-Encoder-reserve">cbor.Encoder.reserve</a></div>
+
+```blood sig
+pub fn Encoder.reserve(mut e: Encoder, spare: u64)
+```
+
+Ensures room for at least `spare` additional bytes.
+
+<div class="ref-item" id="cbor-Encoder-simple"><a class="ref-name" href="#cbor-Encoder-simple">cbor.Encoder.simple</a></div>
+
+```blood sig
+pub fn Encoder.simple(mut e: Encoder, v: u8) fails { Error }
+```
+
+Encodes a simple value (major type 7). Rejects reserved range `24..=31` per RFC 8949 Section 3.3.
+
+<div class="ref-item" id="cbor-Encoder-tag"><a class="ref-name" href="#cbor-Encoder-tag">cbor.Encoder.tag</a></div>
+
+```blood sig
+pub fn Encoder.tag(mut e: Encoder, tag: u64)
+```
+
+Encodes a semantic tag header (major type 6) preceding one tagged item.
+
+<div class="ref-item" id="cbor-Encoder-text"><a class="ref-name" href="#cbor-Encoder-text">cbor.Encoder.text</a></div>
+
+```blood sig
+pub fn Encoder.text(mut e: Encoder, s: str)
+```
+
+Encodes a definite-length UTF-8 text string (major type 3).
+
+<div class="ref-item" id="cbor-Encoder-text_bytes"><a class="ref-name" href="#cbor-Encoder-text_bytes">cbor.Encoder.text_bytes</a></div>
+
+```blood sig
+pub fn Encoder.text_bytes(mut e: Encoder, utf8: [u8]) fails { Error }
+```
+
+Validates `utf8` as RFC 3629 UTF-8 and encodes it as a definite-length text string (major type 3).
+
+<div class="ref-item" id="cbor-Encoder-u64"><a class="ref-name" href="#cbor-Encoder-u64">cbor.Encoder.u64</a></div>
+
+```blood sig
+pub fn Encoder.u64(mut e: Encoder, v: u64)
+```
+
+Encodes an unsigned integer (major type 0) in minimal RFC 8949 form.
+
+<div class="ref-item" id="cbor-Encoder-undefined"><a class="ref-name" href="#cbor-Encoder-undefined">cbor.Encoder.undefined</a></div>
+
+```blood sig
+pub fn Encoder.undefined(mut e: Encoder)
+```
+
+Encodes `undefined` (`0xf7`).
+
+<div class="ref-item" id="cbor-Encoder-view_of"><a class="ref-name" href="#cbor-Encoder-view_of">cbor.Encoder.view_of</a></div>
+
+```blood sig
+pub fn Encoder.view_of(e: Encoder) -> [u8]
+```
+
+The encoded bytes written so far, borrowed.
+
+<div class="ref-item" id="cbor-Encoder-with_capacity"><a class="ref-name" href="#cbor-Encoder-with_capacity">cbor.Encoder.with_capacity</a></div>
+
+```blood sig
+pub fn Encoder.with_capacity(cap: u64) -> Encoder
+```
+
+A fresh encoder with room for at least `cap` bytes.
+
+
+## pkg/cbor/float16.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="cbor-CANONICAL_NAN_F16"><a class="ref-name" href="#cbor-CANONICAL_NAN_F16">cbor.CANONICAL_NAN_F16</a></div>
+
+```blood sig
+pub const CANONICAL_NAN_F16: u16
+```
+
+Canonical quiet NaN in IEEE 754 binary16 per RFC 8949 Section 4.2.1 (`0xf9 0x7e 0x00`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-f16_to_f32"><a class="ref-name" href="#cbor-f16_to_f32">cbor.f16_to_f32</a></div>
+
+```blood sig
+pub fn f16_to_f32(bits: u16) -> f32
+```
+
+Converts an IEEE 754 binary16 bit pattern to `f32` losslessly.
+
+<div class="ref-item" id="cbor-f16_to_f64"><a class="ref-name" href="#cbor-f16_to_f64">cbor.f16_to_f64</a></div>
+
+```blood sig
+pub fn f16_to_f64(bits: u16) -> f64
+```
+
+Converts an IEEE 754 binary16 bit pattern to `f64` losslessly (preserving sign of `-0.0`,
+subnormals, infinities, and NaN payloads).
+
+<div class="ref-item" id="cbor-f32_fits_f16"><a class="ref-name" href="#cbor-f32_fits_f16">cbor.f32_fits_f16</a></div>
+
+```blood sig
+pub fn f32_fits_f16(f: f32) -> bool
+```
+
+Returns true iff `f` can be represented in IEEE 754 binary16 without loss of value (including
+any NaN, which canonically encodes as `0xf9 0x7e 0x00`).
+
+<div class="ref-item" id="cbor-f64_to_f16_exact"><a class="ref-name" href="#cbor-f64_to_f16_exact">cbor.f64_to_f16_exact</a></div>
+
+```blood sig
+pub fn f64_to_f16_exact(v: f64) -> Option<u16>
+```
+
+Returns `.Some(bits)` if `v` can be encoded as an IEEE 754 binary16 without loss of value
+(preserving `-0.0` and infinities, and mapping any NaN to `CANONICAL_NAN_F16` `0x7e00`
+per RFC 8949 Section 4.2.1), or `.None` if `v` requires wider precision.
+
+<div class="ref-item" id="cbor-f64_to_f32_exact"><a class="ref-name" href="#cbor-f64_to_f32_exact">cbor.f64_to_f32_exact</a></div>
+
+```blood sig
+pub fn f64_to_f32_exact(v: f64) -> Option<f32>
+```
+
+Returns `.Some(f)` if `v` is representable as `f32` with identical bit value on round-trip
+back to `f64` (returns `.None` for NaN, which prefers binary16 `0x7e00`).
+
+
+## pkg/cbor/stream.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder">cbor.StreamDecoder</a></div>
+
+```blood sig
+pub struct StreamDecoder { buf: std.bytes.Bytes, .. }
+```
+
+Stateful incremental CBOR decoder supporting arbitrary chunk boundaries (including 1 byte
+at a time), full container/tag/indefinite-chunk framing validation, and configurable limits.
+
+Uses an inline 16-level container stack with zero heap stack allocation for definite streams
+without key-order tracking, spilling seamlessly to a general frame stack when indefinite
+containers, depth > 16, or map-key ordering/uniqueness checks are active.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-StreamDecoder-buffer"><a class="ref-name" href="#cbor-StreamDecoder-buffer">cbor.StreamDecoder.buffer</a></div>
+
+```blood sig
+pub fn StreamDecoder.buffer(s: StreamDecoder) -> [u8]
+```
+
+Borrowed backing buffer slice indexed by `Event.Bytes` and `Event.Text` spans returned from
+`StreamDecoder.next`. Valid until the next `push` or `try_push`.
+
+<div class="ref-item" id="cbor-StreamDecoder-buffered_bytes"><a class="ref-name" href="#cbor-StreamDecoder-buffered_bytes">cbor.StreamDecoder.buffered_bytes</a></div>
+
+```blood sig
+pub fn StreamDecoder.buffered_bytes(s: StreamDecoder) -> u64
+```
+
+Number of unread bytes currently buffered.
+
+<div class="ref-item" id="cbor-StreamDecoder-depth"><a class="ref-name" href="#cbor-StreamDecoder-depth">cbor.StreamDecoder.depth</a></div>
+
+```blood sig
+pub fn StreamDecoder.depth(s: StreamDecoder) -> u64
+```
+
+Current container/tag nesting depth.
+
+<div class="ref-item" id="cbor-StreamDecoder-drain"><a class="ref-name" href="#cbor-StreamDecoder-drain">cbor.StreamDecoder.drain</a></div>
+
+```blood sig
+pub fn StreamDecoder.drain(mut s: StreamDecoder, on_event: |Event, [u8]| -> () from { on_event }) -> Step fails { Error }
+```
+
+Drains every complete `Event` currently buffered in `s` to `on_event(event, buffer)` in a
+register-hoisted, block-expanded loop, returning `.NeedMore` or `.Eof` when the buffer is
+exhausted. Enforces the exact same RFC 8949 framing, UTF-8, bounds, and deterministic rules
+as `next`.
+
+<div class="ref-item" id="cbor-StreamDecoder-finish"><a class="ref-name" href="#cbor-StreamDecoder-finish">cbor.StreamDecoder.finish</a></div>
+
+```blood sig
+pub fn StreamDecoder.finish(mut s: StreamDecoder)
+```
+
+Marks physical end of input. Subsequent `next()` calls drain remaining events and either
+return `Step.Eof` or fail `UnexpectedEof` if a token or container is incomplete.
+
+<div class="ref-item" id="cbor-StreamDecoder-is_finished"><a class="ref-name" href="#cbor-StreamDecoder-is_finished">cbor.StreamDecoder.is_finished</a></div>
+
+```blood sig
+pub fn StreamDecoder.is_finished(s: StreamDecoder) -> bool
+```
+
+True after `StreamDecoder.finish` has been called.
+
+<div class="ref-item" id="cbor-StreamDecoder-new"><a class="ref-name" href="#cbor-StreamDecoder-new">cbor.StreamDecoder.new</a></div>
+
+```blood sig
+pub fn StreamDecoder.new() -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `Options.standard`.
+
+<div class="ref-item" id="cbor-StreamDecoder-next"><a class="ref-name" href="#cbor-StreamDecoder-next">cbor.StreamDecoder.next</a></div>
+
+```blood sig
+pub fn StreamDecoder.next(mut s: StreamDecoder) -> Step fails { Error }
+```
+
+Pulls the next `Step` from the incremental stream.
+
+Uses a single cold fall-through to `next_dispatch_slow`, keeping the hot definite path lean
+while validating non-ASCII text directly without re-decoding the header.
+
+<div class="ref-item" id="cbor-StreamDecoder-offset"><a class="ref-name" href="#cbor-StreamDecoder-offset">cbor.StreamDecoder.offset</a></div>
+
+```blood sig
+pub fn StreamDecoder.offset(s: StreamDecoder) -> u64
+```
+
+Absolute byte offset of the next unread byte in the stream.
+
+<div class="ref-item" id="cbor-StreamDecoder-push"><a class="ref-name" href="#cbor-StreamDecoder-push">cbor.StreamDecoder.push</a></div>
+
+```blood sig
+pub fn StreamDecoder.push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
+```
+
+Appends `chunk` to the stream buffer (compacting consumed bytes first). Does not enforce
+`max_buffer_bytes` (use `StreamDecoder.try_push` for bounded buffering); decoding remains
+subject to the cumulative `options.max_bytes` limit (failing `InputTooLarge` unless an earlier
+check applies first, such as `TrailingBytes` after a completed root or
+`ItemLimit`/`StringTooLarge` when a token's first byte still fits).
+
+<div class="ref-item" id="cbor-StreamDecoder-try_push"><a class="ref-name" href="#cbor-StreamDecoder-try_push">cbor.StreamDecoder.try_push</a></div>
+
+```blood sig
+pub fn StreamDecoder.try_push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
+```
+
+Appends `chunk` if unread bytes plus `chunk.len` stays within `max_buffer_bytes`; otherwise
+fails `BufferTooLarge` without mutating or poisoning the decoder.
+
+<div class="ref-item" id="cbor-StreamDecoder-with_buffer_limit"><a class="ref-name" href="#cbor-StreamDecoder-with_buffer_limit">cbor.StreamDecoder.with_buffer_limit</a></div>
+
+```blood sig
+pub fn StreamDecoder.with_buffer_limit(options: Options, max_buffer_bytes: u64) -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `options` and an explicit unread-buffer limit for `try_push`.
+`options.max_bytes` still bounds total cumulative bytes decoded across the stream, while
+`max_buffer_bytes` bounds only currently unread buffered bytes.
+
+<div class="ref-item" id="cbor-StreamDecoder-with_options"><a class="ref-name" href="#cbor-StreamDecoder-with_options">cbor.StreamDecoder.with_options</a></div>
+
+```blood sig
+pub fn StreamDecoder.with_options(options: Options) -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `options` (and `max_buffer_bytes = options.max_bytes` for `try_push`).
+
+
+## pkg/cbor/types.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-Error"><a class="ref-name" href="#cbor-Error">cbor.Error</a></div>
+
+```blood sig
+pub struct Error { at: u64, fault: Fault }
+```
+
+A CBOR error paired with the absolute byte offset `at` where the fault occurred.
+
+<div class="ref-item" id="cbor-Options"><a class="ref-name" href="#cbor-Options">cbor.Options</a></div>
+
+```blood sig
+pub struct Options { max_bytes: u64, max_depth: u64, max_items: u64, max_string_bytes: u64, allow_indefinite: bool, require_canonical: bool, require_sorted_keys: bool, reject_duplicate_keys: bool, allow_trailing: bool }
+```
+
+Bounded decoding and validation policy shared by `Decoder`, `Doc`, `StreamDecoder`,
+`validate`, and `decode_with`.
+
+`Decoder.new` checks `max_bytes`, `Decoder.expect_end` checks `allow_trailing`, and
+`next`, `for_each`, and typed readers enforce `max_items`, `max_string_bytes` (including
+assembled indefinite strings in `bytes` and `text`), `allow_indefinite`, and
+`require_canonical`, while omitting `max_depth`, `require_sorted_keys`,
+`reject_duplicate_keys`, and container framing (`bytes_slice`/`str_slice` reject indefinite
+strings). `Decoder.skip` enforces the full container and map-key policy on a single item,
+while `validate`, `Doc`, `decode_with`, and `StreamDecoder` enforce the full policy
+including `allow_trailing`.
+
+- `max_bytes: u64`: Largest accepted input slice, or maximum cumulative bytes decoded by `StreamDecoder` (which also defaults `try_push`'s `max_buffer_bytes` to `max_bytes` unless overridden via `StreamDecoder.with_buffer_limit`).
+- `max_depth: u64`: Maximum nesting depth of arrays, maps, tags, and indefinite-length strings.
+- `max_items: u64`: Maximum total CBOR data items decoded or skipped.
+- `max_string_bytes: u64`: Maximum byte length of a single byte or text string (including assembled indefinite strings).
+- `allow_indefinite: bool`: Whether indefinite-length byte strings, text strings, arrays, and maps are accepted.
+- `require_canonical: bool`: When true, enforce RFC 8949 Section 4.2.1 preferred minimal encodings for integers, lengths, tags, floats, and canonical NaN (`0xf9 0x7e 0x00`).
+- `require_sorted_keys: bool`: When true, require map keys in strictly ascending RFC 8949 Section 4.2.1 bytewise lexicographic order of their encoded CBOR bytes (implies no byte-identical duplicates; combine with `require_canonical` + `!allow_indefinite` or `reject_duplicate_keys` to also reject semantically equal keys encoded differently).
+- `reject_duplicate_keys: bool`: When true, reject duplicate keys inside any map.
+- `allow_trailing: bool`: When true, permit trailing bytes after the root item (RFC 8742 CBOR sequences).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="cbor-Event"><a class="ref-name" href="#cbor-Event">cbor.Event</a></div>
+
+```blood sig
+pub enum Event { Unsigned { value: u64 }, Negative { value: u64 }, Bytes { start: u64, len: u64 }, BytesIndef, Text { start: u64, len: u64 }, TextIndef, Array { len: std.Option<u64> }, Map { len: std.Option<u64> }, Tag { tag: u64 }, Bool { value: bool }, Null, Undefined, Simple { value: u8 }, Float16 { bits: u16 }, Float32 { value: f32 }, Float64 { value: f64 }, Break }
+```
+
+One pull event emitted by `Decoder.next` or `StreamDecoder.next`.
+
+For `Bytes` and `Text`, `start` and `len` index the slice passed to `Decoder.next`
+(or `StreamDecoder.buffer` until the next `push`). Text payloads are already validated
+as RFC 3629 UTF-8 before the event is returned.
+
+- `Negative { value: u64 }`: Negative integer `-1 - value` (full RFC 8949 range `-2^64 ..= -1`).
+- `Array { len: std.Option<u64> }`: Array header: `.Some(n)` for definite length, `.None` for indefinite length.
+- `Map { len: std.Option<u64> }`: Map header: `.Some(n)` for definite pair count, `.None` for indefinite length.
+
+<div class="ref-item" id="cbor-Fault"><a class="ref-name" href="#cbor-Fault">cbor.Fault</a></div>
+
+```blood sig
+pub enum Fault { UnexpectedEof, ReservedAdditionalInfo { ai: u8 }, InvalidIndefinite { major: u8 }, UnexpectedBreak, InvalidSimpleValue { value: u8 }, InvalidChunk { expected_major: u8, got_major: u8 }, OddMapLength, InvalidUtf8, TrailingBytes, NonCanonicalInteger, NonCanonicalFloat, IndefiniteNotAllowed, UnsortedMapKeys, DuplicateMapKey, InputTooLarge { size: u64, max: u64 }, DepthLimit { max: u64 }, ItemLimit { max: u64 }, StringTooLarge { size: u64, max: u64 }, BufferTooLarge { size: u64, max: u64 }, UnexpectedType { expected: Kind, got: Kind }, IntegerOverflow, WrongState }
+```
+
+Closed failure kind for CBOR decoding, validation, streaming, and deterministic encoding.
+
+<div class="ref-item" id="cbor-FloatWidth"><a class="ref-name" href="#cbor-FloatWidth">cbor.FloatWidth</a></div>
+
+```blood sig
+pub enum FloatWidth { F16, F32, F64 }
+```
+
+Width of an IEEE 754 floating-point value on the wire.
+
+<div class="ref-item" id="cbor-Kind"><a class="ref-name" href="#cbor-Kind">cbor.Kind</a></div>
+
+```blood sig
+pub enum Kind { Unsigned, Negative, Bytes, Text, Array, Map, Tag, Bool, Null, Undefined, Simple, Float16, Float32, Float64, Break }
+```
+
+Logical CBOR item kind surfaced by decoders, `Doc`, and `Value`.
+
+<div class="ref-item" id="cbor-Major"><a class="ref-name" href="#cbor-Major">cbor.Major</a></div>
+
+```blood sig
+pub enum Major { Unsigned, Negative, Bytes, Text, Array, Map, Tag, SimpleOrFloat }
+```
+
+The 8 CBOR major types encoded in the high 3 bits of an initial byte.
+
+<div class="ref-item" id="cbor-Step"><a class="ref-name" href="#cbor-Step">cbor.Step</a></div>
+
+```blood sig
+pub enum Step { Event { event: Event }, NeedMore, Eof }
+```
+
+One step from `StreamDecoder.next`.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="cbor-DEFAULT_MAX_BYTES"><a class="ref-name" href="#cbor-DEFAULT_MAX_BYTES">cbor.DEFAULT_MAX_BYTES</a></div>
+
+```blood sig
+pub const DEFAULT_MAX_BYTES: u64
+```
+
+Default maximum input byte length accepted by decoders (16 MiB).
+
+<div class="ref-item" id="cbor-DEFAULT_MAX_DEPTH"><a class="ref-name" href="#cbor-DEFAULT_MAX_DEPTH">cbor.DEFAULT_MAX_DEPTH</a></div>
+
+```blood sig
+pub const DEFAULT_MAX_DEPTH: u64
+```
+
+Default maximum container/tag nesting depth (arrays, maps, tags, indefinite strings).
+
+<div class="ref-item" id="cbor-DEFAULT_MAX_ITEMS"><a class="ref-name" href="#cbor-DEFAULT_MAX_ITEMS">cbor.DEFAULT_MAX_ITEMS</a></div>
+
+```blood sig
+pub const DEFAULT_MAX_ITEMS: u64
+```
+
+Default maximum total CBOR data items decoded or skipped in one pass.
+
+<div class="ref-item" id="cbor-DEFAULT_MAX_STRING_BYTES"><a class="ref-name" href="#cbor-DEFAULT_MAX_STRING_BYTES">cbor.DEFAULT_MAX_STRING_BYTES</a></div>
+
+```blood sig
+pub const DEFAULT_MAX_STRING_BYTES: u64
+```
+
+Default maximum byte length of a single byte or text string (including assembled indefinite strings).
+
+<div class="ref-item" id="cbor-TAG_BASE64"><a class="ref-name" href="#cbor-TAG_BASE64">cbor.TAG_BASE64</a></div>
+
+```blood sig
+pub const TAG_BASE64: u64
+```
+
+Tag 34: base64-encoded text string.
+
+<div class="ref-item" id="cbor-TAG_BASE64URL"><a class="ref-name" href="#cbor-TAG_BASE64URL">cbor.TAG_BASE64URL</a></div>
+
+```blood sig
+pub const TAG_BASE64URL: u64
+```
+
+Tag 33: base64url-encoded text string.
+
+<div class="ref-item" id="cbor-TAG_BIGFLOAT"><a class="ref-name" href="#cbor-TAG_BIGFLOAT">cbor.TAG_BIGFLOAT</a></div>
+
+```blood sig
+pub const TAG_BIGFLOAT: u64
+```
+
+Tag 5: bigfloat `[exponent, mantissa]` (base 2).
+
+<div class="ref-item" id="cbor-TAG_DATE_TIME_STR"><a class="ref-name" href="#cbor-TAG_DATE_TIME_STR">cbor.TAG_DATE_TIME_STR</a></div>
+
+```blood sig
+pub const TAG_DATE_TIME_STR: u64
+```
+
+Tag 0: standard date/time string (RFC 3339 text string).
+
+<div class="ref-item" id="cbor-TAG_DECIMAL_FRACTION"><a class="ref-name" href="#cbor-TAG_DECIMAL_FRACTION">cbor.TAG_DECIMAL_FRACTION</a></div>
+
+```blood sig
+pub const TAG_DECIMAL_FRACTION: u64
+```
+
+Tag 4: decimal fraction `[exponent, mantissa]`.
+
+<div class="ref-item" id="cbor-TAG_ENCODED_CBOR"><a class="ref-name" href="#cbor-TAG_ENCODED_CBOR">cbor.TAG_ENCODED_CBOR</a></div>
+
+```blood sig
+pub const TAG_ENCODED_CBOR: u64
+```
+
+Tag 24: encoded CBOR data item embedded inside a byte string.
+
+<div class="ref-item" id="cbor-TAG_EPOCH_TIME"><a class="ref-name" href="#cbor-TAG_EPOCH_TIME">cbor.TAG_EPOCH_TIME</a></div>
+
+```blood sig
+pub const TAG_EPOCH_TIME: u64
+```
+
+Tag 1: epoch-based date/time (integer or floating-point seconds since 1970-01-01T00:00Z).
+
+<div class="ref-item" id="cbor-TAG_EXPECTED_BASE16"><a class="ref-name" href="#cbor-TAG_EXPECTED_BASE16">cbor.TAG_EXPECTED_BASE16</a></div>
+
+```blood sig
+pub const TAG_EXPECTED_BASE16: u64
+```
+
+Tag 23: expected later encoding as base16 (hex).
+
+<div class="ref-item" id="cbor-TAG_EXPECTED_BASE64"><a class="ref-name" href="#cbor-TAG_EXPECTED_BASE64">cbor.TAG_EXPECTED_BASE64</a></div>
+
+```blood sig
+pub const TAG_EXPECTED_BASE64: u64
+```
+
+Tag 22: expected later encoding as base64.
+
+<div class="ref-item" id="cbor-TAG_EXPECTED_BASE64URL"><a class="ref-name" href="#cbor-TAG_EXPECTED_BASE64URL">cbor.TAG_EXPECTED_BASE64URL</a></div>
+
+```blood sig
+pub const TAG_EXPECTED_BASE64URL: u64
+```
+
+Tag 21: expected later encoding as base64url (no padding).
+
+<div class="ref-item" id="cbor-TAG_MIME"><a class="ref-name" href="#cbor-TAG_MIME">cbor.TAG_MIME</a></div>
+
+```blood sig
+pub const TAG_MIME: u64
+```
+
+Tag 36: MIME message (RFC 2045 text string).
+
+<div class="ref-item" id="cbor-TAG_NEGATIVE_BIGNUM"><a class="ref-name" href="#cbor-TAG_NEGATIVE_BIGNUM">cbor.TAG_NEGATIVE_BIGNUM</a></div>
+
+```blood sig
+pub const TAG_NEGATIVE_BIGNUM: u64
+```
+
+Tag 3: negative bignum (byte string `n` representing `-1 - n`).
+
+<div class="ref-item" id="cbor-TAG_SELF_DESCRIBED"><a class="ref-name" href="#cbor-TAG_SELF_DESCRIBED">cbor.TAG_SELF_DESCRIBED</a></div>
+
+```blood sig
+pub const TAG_SELF_DESCRIBED: u64
+```
+
+Tag 55799 (`0xd9 0xd9 0xf7`): self-described CBOR magic header.
+
+<div class="ref-item" id="cbor-TAG_UNSIGNED_BIGNUM"><a class="ref-name" href="#cbor-TAG_UNSIGNED_BIGNUM">cbor.TAG_UNSIGNED_BIGNUM</a></div>
+
+```blood sig
+pub const TAG_UNSIGNED_BIGNUM: u64
+```
+
+Tag 2: unsigned bignum (byte string in network byte order).
+
+<div class="ref-item" id="cbor-TAG_URI"><a class="ref-name" href="#cbor-TAG_URI">cbor.TAG_URI</a></div>
+
+```blood sig
+pub const TAG_URI: u64
+```
+
+Tag 32: URI (RFC 3986 text string).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-Event-kind"><a class="ref-name" href="#cbor-Event-kind">cbor.Event.kind</a></div>
+
+```blood sig
+pub fn Event.kind(e: Event) -> Kind
+```
+
+Returns the logical `Kind` of an `Event`.
+
+<div class="ref-item" id="cbor-Major-code"><a class="ref-name" href="#cbor-Major-code">cbor.Major.code</a></div>
+
+```blood sig
+pub fn Major.code(m: Major) -> u8
+```
+
+Returns the 3-bit wire code `0..=7` for `m`.
+
+<div class="ref-item" id="cbor-Major-from_code"><a class="ref-name" href="#cbor-Major-from_code">cbor.Major.from_code</a></div>
+
+```blood sig
+pub fn Major.from_code(code: u8) -> Option<Major>
+```
+
+Converts a 3-bit major code `0..=7` to `Major`.
+
+<div class="ref-item" id="cbor-Options-deterministic"><a class="ref-name" href="#cbor-Options-deterministic">cbor.Options.deterministic</a></div>
+
+```blood sig
+pub fn Options.deterministic() -> Options
+```
+
+Strict RFC 8949 Section 4.2 Core Deterministic Encoding policy: definite-length only,
+shortest integer/length/tag/float forms, canonical NaN, and strictly sorted unique map keys.
+
+<div class="ref-item" id="cbor-Options-sequence"><a class="ref-name" href="#cbor-Options-sequence">cbor.Options.sequence</a></div>
+
+```blood sig
+pub fn Options.sequence() -> Options
+```
+
+Standard limits permitting trailing bytes for RFC 8742 CBOR sequences.
+
+<div class="ref-item" id="cbor-Options-standard"><a class="ref-name" href="#cbor-Options-standard">cbor.Options.standard</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+Standard RFC 8949 limits: 16 MiB input/strings, depth 64, 1,048,576 items, indefinite allowed.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="cbor-Eq_for_Error">Eq for cbor.Error</code> <code id="cbor-Eq_for_Event">Eq for cbor.Event</code> <code id="cbor-Eq_for_Fault">Eq for cbor.Fault</code> <code id="cbor-Eq_for_FloatWidth">Eq for cbor.FloatWidth</code> <code id="cbor-Eq_for_Kind">Eq for cbor.Kind</code> <code id="cbor-Eq_for_Major">Eq for cbor.Major</code> <code id="cbor-Eq_for_Options">Eq for cbor.Options</code> <code id="cbor-Eq_for_Step">Eq for cbor.Step</code> <code id="cbor-Show_for_Error">Show for cbor.Error</code> <code id="cbor-Show_for_Event">Show for cbor.Event</code> <code id="cbor-Show_for_Fault">Show for cbor.Fault</code> <code id="cbor-Show_for_FloatWidth">Show for cbor.FloatWidth</code> <code id="cbor-Show_for_Kind">Show for cbor.Kind</code> <code id="cbor-Show_for_Major">Show for cbor.Major</code> <code id="cbor-Show_for_Options">Show for cbor.Options</code> <code id="cbor-Show_for_Step">Show for cbor.Step</code></p>
+
+
+## pkg/cbor/value.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="cbor-MapEntry"><a class="ref-name" href="#cbor-MapEntry">cbor.MapEntry</a></div>
+
+```blood sig
+pub struct MapEntry { key: Value, value: Value }
+```
+
+One key-value pair inside `Value.Map`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="cbor-Value"><a class="ref-name" href="#cbor-Value">cbor.Value</a></div>
+
+```blood sig
+pub enum Value { Unsigned { v: u64 }, Negative { v: u64 }, Bytes { v: std.Vec<u8> }, Text { v: str }, Array { items: std.Vec<cbor.Value> }, Map { entries: std.Vec<MapEntry> }, Tag { tag: u64, value: std.Box<cbor.Value> }, Bool { v: bool }, Null, Undefined, Simple { v: u8 }, Float { v: f64 } }
+```
+
+An owned RFC 8949 CBOR data item.
+
+Negative integers store the unsigned CBOR argument `n` representing `-1 - n`, preserving the
+full RFC 8949 range `-18446744073709551616 ..= -1`. Use `Value.from_i64` and `Value.as_i64`
+for ordinary signed 64-bit integers.
+
+- `Negative { v: u64 }`: Represents `-1 - v`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="cbor-decode"><a class="ref-name" href="#cbor-decode">cbor.decode</a></div>
+
+```blood sig
+pub fn decode(data: [u8]) -> Value fails { Error }
+```
+
+Decodes one complete CBOR item from `data` into an owned `Value` under `Options.standard`.
+
+<div class="ref-item" id="cbor-decode_deterministic"><a class="ref-name" href="#cbor-decode_deterministic">cbor.decode_deterministic</a></div>
+
+```blood sig
+pub fn decode_deterministic(data: [u8]) -> Value fails { Error }
+```
+
+Decodes one complete deterministic CBOR item (RFC 8949 Section 4.2) into an owned `Value`.
+
+<div class="ref-item" id="cbor-decode_with"><a class="ref-name" href="#cbor-decode_with">cbor.decode_with</a></div>
+
+```blood sig
+pub fn decode_with(data: [u8], options: Options) -> Value fails { Error }
+```
+
+Decodes one complete CBOR item from `data` into an owned `Value` under `options`.
+
+<div class="ref-item" id="cbor-Doc-to_value"><a class="ref-name" href="#cbor-Doc-to_value">cbor.Doc.to_value</a></div>
+
+```blood sig
+pub fn Doc.to_value(doc: Doc, id: NodeId, data: [u8]) -> Value
+```
+
+Converts node `id` of a parsed `Doc` into an owned `Value`.
+
+<div class="ref-item" id="cbor-encode"><a class="ref-name" href="#cbor-encode">cbor.encode</a></div>
+
+```blood sig
+pub fn encode(v: Value) -> Vec<u8> fails { Error }
+```
+
+Encodes `v` to CBOR bytes (preserving map order).
+
+<div class="ref-item" id="cbor-encode_deterministic"><a class="ref-name" href="#cbor-encode_deterministic">cbor.encode_deterministic</a></div>
+
+```blood sig
+pub fn encode_deterministic(v: Value) -> Vec<u8> fails { Error }
+```
+
+Encodes `v` in RFC 8949 Section 4.2 Core Deterministic Encoding form.
+
+<div class="ref-item" id="cbor-Encoder-value"><a class="ref-name" href="#cbor-Encoder-value">cbor.Encoder.value</a></div>
+
+```blood sig
+pub fn Encoder.value(mut enc: Encoder, v: Value) fails { Error }
+```
+
+Encodes `v` into `enc` using minimal integers, definite containers, and preferred floats
+(preserving map entry order without sorting).
+
+<div class="ref-item" id="cbor-Encoder-value_deterministic"><a class="ref-name" href="#cbor-Encoder-value_deterministic">cbor.Encoder.value_deterministic</a></div>
+
+```blood sig
+pub fn Encoder.value_deterministic(mut enc: Encoder, v: Value) fails { Error }
+```
+
+Encodes `v` into `enc` in RFC 8949 Section 4.2 Core Deterministic Encoding form:
+minimal integers/lengths/tags, preferred shortest floats with canonical NaN `0xf9 0x7e 0x00`,
+definite containers, and map keys sorted in bytewise lexicographic order (rejecting duplicates).
+
+<div class="ref-item" id="cbor-Value-as_i64"><a class="ref-name" href="#cbor-Value-as_i64">cbor.Value.as_i64</a></div>
+
+```blood sig
+pub fn Value.as_i64(v: Value) -> Option<i64>
+```
+
+Signed 64-bit integer value if `v` is an integer fitting in `i64`.
+
+<div class="ref-item" id="cbor-Value-from_i64"><a class="ref-name" href="#cbor-Value-from_i64">cbor.Value.from_i64</a></div>
+
+```blood sig
+pub fn Value.from_i64(n: i64) -> Value
+```
+
+Builds a `Value` from a signed 64-bit integer.
+
+<div class="ref-item" id="cbor-Value-get_text"><a class="ref-name" href="#cbor-Value-get_text">cbor.Value.get_text</a></div>
+
+```blood sig
+pub fn Value.get_text(v: Value, key: str) -> Option<Value>
+```
+
+Looks up the first entry in a `Value.Map` with text key `key`.
+
+<div class="ref-item" id="cbor-Value-get_u64"><a class="ref-name" href="#cbor-Value-get_u64">cbor.Value.get_u64</a></div>
+
+```blood sig
+pub fn Value.get_u64(v: Value, key: u64) -> Option<Value>
+```
+
+Looks up the first entry in a `Value.Map` with unsigned integer key `key`.
+
+<div class="ref-item" id="cbor-Value-kind"><a class="ref-name" href="#cbor-Value-kind">cbor.Value.kind</a></div>
+
+```blood sig
+pub fn Value.kind(v: Value) -> Kind
+```
+
+Logical `Kind` of `v`.
+
+<div class="ref-item" id="cbor-Value-tagged"><a class="ref-name" href="#cbor-Value-tagged">cbor.Value.tagged</a></div>
+
+```blood sig
+pub fn Value.tagged(tag: u64, move value: Value) -> Value
+```
+
+Builds a `Value.Tag` wrapping `value`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="cbor-Eq_for_Value">std.Eq for cbor.Value</code></p>
+

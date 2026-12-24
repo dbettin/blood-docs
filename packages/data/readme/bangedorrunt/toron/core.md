@@ -1,0 +1,165 @@
+# toron
+
+Captains that you talk to, each with a crew of coding agents, landing on one main. One program, written in Blood.
+
+    toron app                           open the address it prints
+
+To get it, take the program for your machine (`darwin_arm64`, `linux_amd64` or `linux_arm64`) and the page of the app from the
+[releases](https://github.com/bangedorrunt/toron/releases) into one folder:
+
+    mkdir -p ~/.local/share/toron && cd ~/.local/share/toron
+    from=https://github.com/bangedorrunt/toron/releases/latest/download
+    curl -fL -o toron "$from/toron-darwin_arm64" && chmod +x toron
+    curl -fL "$from/toron-web.tar.gz" | tar xz
+
+`SHA256SUMS` there has the sums. With Blood 0.0.19 and Clang 19 or newer, `tools/build.sh` builds the same from here.
+
+There you add a project (a new one, a folder, a clone from GitHub, or one on another machine), give it a captain and
+say what you want. The captain splits it up, its crew does it, and you are asked only what they cannot settle. The app
+looks after all your projects at once, on a phone too. `toron boot on` starts it whenever you sign in.
+
+A phone reaches it over Tailscale, your own private network: Settings, Who gets in opens the app to your devices there
+and shows a code to scan, good once and for five minutes. Every phone gets a key of its own, can be put out again, and
+has to be let in anew after 30 days away. Nothing is open to the internet. Kept on the home screen it rings when
+something needs you: Apple, Google, Mozilla or Microsoft carries the ring and learns nothing of what it is about (this
+needs `openssl` and `curl`).
+
+Other machines are under Settings, Machines. Paste the address that Rex shows over there, or a login for ssh, and toron
+goes there through Rex, puts itself on it and shows its projects beside yours. The code, the agents and the log of a
+project stay on its machine, and work there goes on without you. With more than one way to a machine the first that
+answers is used, and toron goes back to a better one when that is there again; what you say meanwhile counts once. A
+laptop that sleeps is away, not broken. Over there it takes Rex and the agents you want to use, signed in.
+
+The same from a terminal, for the repository you are in:
+
+    toron doctor                                        whether everything is here
+    toron up
+    toron captain ada claude --crew 3 opencode:MODEL    who talks to you, and what her crew runs on
+    toron ask "What you want done"                      with --plan, you see how before anybody starts
+    toron status
+
+`toron` alone lists the rest. Agents are Claude Code, OpenCode (version 2) or Pi, each in a pane of Rex, herd-core or tmux that you
+can watch and type into. Work lands on the branch that is open when toron first comes up. Go to another one whenever
+you like: agents go on landing there, and never on yours. It stays on this machine until you say
+`git config toron.push origin`: from then on what lands is pushed there, and what others push comes here, checked
+together.
+
+What needs you shows in the app, on its tab and as a notice, and in the first pane, which rings. To be told elsewhere
+too, name a command: `git config toron.notify 'notify-send toron "$TORON_NEED"'`.
+
+A file `.toron-check` at the root of the repository is what everything has to pass to land. Every change an agent makes
+runs it, so keep it quick, a minute at most; what takes longer belongs into the check of the work that needs it. It
+runs in folders of toron's own, where what git ignores stays from one run to the next: have it fetch what your build
+needs, as in `[ -d node_modules ] || npm ci; npm test` or `git submodule update --init`. `.toron-fix` beside it, a
+formatter say, is run on every change before that.
+
+A captain can have a model that **stands in** while its own is at a limit: only one that you named, and it gives way
+when the limit opens. It can have you **look first** before anything goes to main. And a **key** that you keep out of a
+conversation, there or with `toron key NAME`, is in the environment of what agents run, and blanked out where a command
+prints it as it is. A command can still send it somewhere or print it changed, so give a project only keys that its
+code may have.
+
+Wherever a model is chosen, so is **how hard it thinks**: the levels that its harness names for it, and none where it
+names none. In a terminal it goes behind the model: `claude:opus#high`.
+
+**Settings** hold for every project, and a project can have its own for each of those that concern its work: what
+agents are told, what they may run, what everything has to pass, what is pushed, how many a crew has, and commands of
+yours to run by a press. How the app looks, sounds and answers to keys is kept per device.
+
+A harness can have **more than one account**: Settings, Agents and models, Other accounts takes a name and what is
+different for it, like `work: CLAUDE_CONFIG_DIR=~/.claude-work`. It stands on the menu of models then, in a terminal as
+`claude@work:opus`, and its pane asks you to sign in the first time. A limit holds for the one account that reached it.
+
+Agents may use **MCP servers** of yours, in each project only those its settings name: `notes: npx -y some-server`, or an
+https address and its headers, with `$KEY` where a key of the project belongs. toron starts them, passes their tools on
+and keeps their keys to itself; agents see no server of another project, and none that their harness is set up with
+otherwise. What an agent does through one is beyond what toron can undo.
+
+**Automations** have a captain do something again and again: on days at a time, every so often, once, or by a cron line,
+by the clocks of a place you name, also when those change. Each time is an ask like any other, in a new thread or all in
+one, so it can show you its plan first, waits for a limit and never moves to a model you did not name. A time that comes
+while the one before is still at work is skipped, and of those that passed while the machine slept or toron was down one
+is made up for, if you want that. They come only while the machine is awake and toron is up. In a terminal:
+`toron every "0 9 * * 1-5" "See what broke overnight"`.
+
+One can also wait for something **on GitHub**: an issue or a pull request that is opened or gets a label, a comment that
+begins with a word you choose, or checks that fail on main. toron asks GitHub once a minute with this machine's `gh`, so
+nothing has to be open to the internet. Anybody can write there, and an agent may take what it reads for an order. So
+only what somebody wrote who may write to the repository starts one by itself. What strangers write is passed over or,
+if you want that, comes to you first as a question that shows all of it, also what the page would hide; your yes starts
+it with just those words, whatever stands there by then. Agents that can use the internet can still read such pages on
+their own. In a terminal: `toron every "on issue" "Find out what is behind it" --strangers`.
+
+**Workflows** are for what goes the same way each time: a recipe in Markdown, whose steps are words for a captain, scripts,
+questions to you, and waits. What a step came to stands for its name in the steps after it, a script that fails is tried
+again as the recipe says and then waits for your word, and with a schedule in it the recipe starts by itself. Each step
+is written down before and after it is done, so toron goes on where it was when it was ended in between, and no script
+runs a second time without a new try being counted. `toron workflow help` shows how one is written:
+
+    toron workflow keep release.md
+    toron workflow run Release version=1.2
+
+What you type straight into an agent's pane shows in its thread as yours, like what you say in the app.
+
+## How it works
+
+**One tree of asks.** Whatever anybody owes anybody is an ask: work, a question, a review, a note. An agent raises asks
+in pursuit of one it owes. Work ends when it is on main and its own check passes there; nobody can say "done". What
+nobody below can settle climbs, and ends with you.
+
+**No folders.** Agents work on one shared tip: main with every green change on it that has not landed yet. `look` reads
+and runs many things at once. `change` hands in edits and answers with everything they cause: the build, the tests,
+what the program really does, the code that reads what was changed, and what others changed meanwhile. `send` lands it,
+and is refused while a reader of the change has no word from its author.
+
+**One app over many logs.** `toron app` keeps no work itself. It follows the log of every project, here and through Rex on
+other machines, and the page works out from them what stands where, by the same rules.
+
+**Neighbours.** `toron join lib neighbour ../lib` puts another repository's toron at the table. What is asked of `lib`
+goes to the captain there, and what comes of it is the answer here.
+
+**One log.** What happened is a file that only grows. Everything else is worked out from it, by the same rules in the
+program, in the app and in the model checker.
+
+## On a Mac, as an app
+
+`tools/mac.sh` builds `toron.app`: the same pages in a window of its own, drawn by Blood with no browser in it, with an icon
+in the Dock that counts what needs you, a menu bar, notices and the Mac's own glass. It starts toron when you open it and
+ends what it started when you quit; the agents go on. It needs no account with Apple. A copy that a browser fetched has to be
+let in once, under System Settings, Privacy & Security, Open Anyway; one that `curl` or `gh` fetched just opens.
+
+Not there yet: VoiceOver.
+
+## Layout
+
+| Folder | What is in it |
+| --- | --- |
+| `flow` | Cron lines, intervals and clocks that change; needs nothing of toron, so anything can use it |
+| `core` | The rules, their laws and models |
+| `code` | Finds names, readers and places in a repository, in any language |
+| `daemon` | The program: log, server, panes, agents' tools, the tip, the tree that lands |
+| `app`, `web` | The app, and the page it runs in |
+| `desk` | The app of the Mac: reads `web/app.css`, lays out what `app` says, draws it, and takes keys and presses |
+| `play` | Agents that follow a script inside the page, to try the app with nothing installed (`trials page`) |
+| `trials` | toron tried from outside, and [what can happen between the app and the terminal](trials/README.md) |
+| `tools` | Building, and pressing through the app |
+
+## Building and checking
+
+Blood 0.0.19, and Clang 19 or newer for the app.
+
+    BLOOD_CC=clang-20 BLOOD_WASM_LD=wasm-ld-20 sh tools/build.sh toron
+    ln -s "$PWD/toron" ~/.local/bin/toron    the app is read from web/ beside the program itself
+    blood test flow core code app daemon play --release
+    blood test desk && sh tools/mac.sh       on a Mac: toron.app; tools/mac.js then uses it as you would
+    JSDOM=/path/to/node_modules/jsdom tools/app.mjs toron    presses through the whole app, over a real one
+    TORON=$PWD/toron blood test trials --release    what toron has to do for people and agents, scene by scene
+    blood build trials -o /tmp/trials
+    /tmp/trials storm ./toron 30 1 rex       everything that can happen to agents, panes, terminals and toron, at random
+    /tmp/trials landing ./toron 14 1         random work landing while everything is killed at random
+    /tmp/trials neighbours ./toron           two repositories that ask each other, the same way
+    /tmp/trials harness claude ./toron       a real agent program against a scripted model; or opencode, pi
+    /tmp/trials mutants                      plants bugs in the rules; the tests must notice each
+
+What the models prove, they prove for small worlds, walked whole. The program is tied to them by being the same source,
+and by the random runs above.

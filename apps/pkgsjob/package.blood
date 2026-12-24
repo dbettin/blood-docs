@@ -1,0 +1,13 @@
+/// `pkgsjob`: refreshes the package site in place, for an hourly timer on the host.
+/// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through pkgsgen, and never
+/// compiles or runs the packages it reads.
+Package {
+    name: "pkgsjob"
+    src: "."
+    entry: "pkgsjob.main"
+    deps: [
+        Dep { name: "pkglib", source: .Path { path: "../lib" } }
+        Dep { name: "pkgsgen", source: .Path { path: "../gen" } }
+        Dep { name: "pkgsbuild", source: .Path { path: "../build" } }
+    ]
+}

@@ -1,0 +1,101 @@
+# bopenapi
+
+Generate typed [Blood](https://github.com/anomalyco/blood) HTTP clients from OpenAPI 3.0
+and 3.1 documents in YAML or JSON.
+
+## Install
+
+Download the binary for `macos-arm64`, `linux-x86_64` or `linux-arm64` and put it on your
+`PATH`.
+
+```sh
+curl -fsSL https://github.com/fahrradflucht/bopenapi/releases/latest/download/bopenapi-linux-x86_64.tar.gz | tar -xz bopenapi
+```
+
+The binaries need macOS 15, or Linux with glibc 2.34 (Ubuntu 22.04, Debian 12) and, on
+x86-64, a CPU with AVX2.
+
+Or build it from the repository root with Blood 0.0.22 and Clang 16 or newer.
+
+```sh
+blood pkg fetch
+blood build bopenapi.main -o bopenapi
+```
+
+## Generate a client
+
+From your Blood package, add the HTTP dependency and generate a client for
+[`petstore.yaml`](examples/petstore/petstore.yaml).
+
+```sh
+blood pkg add http
+bopenapi generate --out generated petstore.yaml
+```
+
+Each OpenAPI tag becomes an `@derive(http.Api)` service with a client and a server router.
+For example, the `pets` tag gives you `PetsApi`.
+
+```blood
+provide { http.Client.Host, http.Call.FromClient } {
+    let api = petstore.PetsApi.Client { base: petstore.BASE_URL }
+    let pet = api.get_pet("7")?
+}
+```
+
+For bearer authentication, add `http.Client.Bearer(token)` to the `provide` block.
+bopenapi leaves authentication to the caller.
+
+See the [generated client](examples/petstore/generated/petstore.api.blood) and
+[tests](examples/petstore/petstore_tests.blood) for calls against a stubbed HTTP client.
+
+## Keep generated code in sync
+
+`generate` writes `<namespace>.api.blood` and `bopenapi.manifest`. Use a separate output
+directory for each document. The namespace defaults to the spec filename without its
+extension. Override it with `--namespace NAME`.
+
+In CI, run `check` with the same arguments as `generate`.
+
+```sh
+bopenapi check --out generated petstore.yaml
+```
+
+`check` leaves files untouched and exits with `0` if the output is current or `1` if files
+are missing, outdated, or stale. Both commands exit with `2` on errors.
+
+## Limits
+
+- Bundle external references into one document before generating.
+- The generator ignores `readOnly` and `writeOnly`. Generated types don't enforce
+  constraints such as `minLength` or `pattern`.
+- Clients always send a request body when the operation defines one, even if it's optional.
+- Clients buffer uploads in memory and limit responses to 8 MiB.
+- Stripe's full client doesn't compile yet: Blood 0.0.22 runs out of memory at 24 GB. Blood
+  also refuses some nested types ([#2264](https://github.com/anomalyco/blood/issues/2264)).
+
+By default, generation fails if an operation requires an unsupported feature, such as
+multiple parameters in one path segment or a multipart body without known properties.
+Pass `--skip-unsupported` to either command to omit those operations with a warning.
+Unsupported optional parameters can be omitted with a warning even without this flag.
+
+See the [generated code guide](docs/generated-code.md) for schema mappings, forms,
+multipart uploads, large downloads, and error handling.
+
+## Development
+
+Run these from the repository root. `lint` needs the names, or it also covers the
+dependencies, which have findings of their own.
+
+```sh
+blood check && blood test && blood lint gen cli examples/petstore
+```
+
+After changing the generator's output, regenerate the example.
+
+```sh
+bopenapi generate --out examples/petstore/generated examples/petstore/petstore.yaml
+```
+
+## License
+
+[BSD-2-Clause-Patent](LICENSE). You can use the generated code however you like.

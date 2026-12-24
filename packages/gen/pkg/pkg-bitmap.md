@@ -1,0 +1,1325 @@
+---
+title: bitmap
+description: Early. Dense and Roaring bitmaps. 144 public items.
+---
+
+```sh
+blood pkg add bitmap
+```
+
+This page has the README from [pkg/bitmap](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/bitmap) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood dense and Roaring (32-bit and 64-bit) bitmaps with SIMD-accelerated set operations and portable Roaring Format Specification wire interoperability. `caps: []`, zero FFI, zero `unsafe`, no dependencies beyond `std`.
+
+## Types
+
+| Type | Domain | Representation | Wire format |
+| --- | --- | --- | --- |
+| `Dense` | `0..Dense.MAX_BITS` (`2^30`) | Canonical trimmed `Vec<u64>` (no trailing zero words) | Portable little-endian `"BDNS"` v1 |
+| `Roaring` | `0..=u32.MAX` | Sorted `keys: Vec<u16>` + inline `Container` (`Array`, `Bitset`, `Run`); bitsets canonical little-endian (`bit i` at `bytes[i >> 3] & (1 << (i & 7))`) | Standard 32-bit Roaring Portable Spec (`12346` / `12347`) |
+| `Roaring64` | `0..=u64.MAX` | Sorted `highs: Vec<u32>` + `buckets: Vec<Roaring>` | Standard 64-bit Roaring Portable Spec |
+
+## API
+
+### `Dense`
+
+- Construction: `Dense.new`, `with_capacity`, `from_words`, `from_range`, `from_slice`
+- Mutation: `insert`, `remove`, `toggle`, `insert_range`, `remove_range`, `flip_range`, `clear`, `shrink_to_fit`
+- Queries: `contains`, `len`, `word_len`, `is_empty`, `words`, `min`, `max`, `next_set`, `rank`, `select`, `range_cardinality`, `contains_range`
+- Set ops: `union`, `intersection`, `difference`, `symmetric_difference`, `*_with`, `*_count`, `is_disjoint`, `is_subset`, `is_superset`
+- Iteration & codec: `for_each`, `to_vec`, `iter` (`Dense.Iter.next`), `encoded_size`, `encode`, `encode_into`, `decode`, `decode_prefix`
+- Traits: `std.Eq`, `std.Hash`, `std.Default`, `std.Show`
+
+### `Roaring`
+
+- Construction: `Roaring.new`, `with_capacity`, `from_sorted`, `from_slice`, `from_range`, `from_dense`, `to_dense`
+- Mutation: `insert`, `insert_many`, `remove`, `insert_range`, `remove_range`, `flip_range`, `clear`, `run_optimize`, `remove_run_compression`
+- Queries: `contains`, `contains_range`, `len`, `is_empty`, `container_count`, `stats` (`Roaring.Stats`), `min`, `max`, `next_set`, `rank`, `select`, `range_cardinality`
+- Set ops: `union`, `intersection`, `difference`, `symmetric_difference`, `*_with`, `union_many`, `intersection_many`, `*_count`, `is_disjoint`, `is_subset`, `is_superset`
+- Iteration: `for_each`, `to_vec`, `iter` (`Roaring.Iter.next`)
+- Portable wire interop: `portable_size`, `encode_portable`, `encode_portable_into`, `decode_portable`, `decode_portable_prefix`
+  - Strict decoding rejects truncated streams, invalid cookies, unsorted/duplicate keys, mismatched offset tables, unsorted/duplicate array elements, overlapping/adjacent/out-of-bounds runs, header/payload cardinality mismatches, and trailing bytes.
+
+### `Roaring64`
+
+- `new`, `from_sorted`, `is_empty`, `len`, `contains`, `insert`, `remove`, `run_optimize`, `min`, `max`, `rank`, `select`, `union`, `intersection`, `difference`, `symmetric_difference`, `for_each`, `to_vec`, `portable_size`, `encode_portable`, `encode_portable_into`, `decode_portable`, `decode_portable_prefix`
+
+### Traits & allocation
+
+- `Roaring` and `Roaring64`: `std.Eq`, `std.Hash` (representation-independent across `Array`/`Bitset`/`Run`), `std.Default`, `std.Show`.
+- Zero heap allocation (on `Dense`/`Roaring`, and where supported on `Roaring64`): `contains`, `len`, `min`, `max`, `next_set`, `rank`, `select`, `range_cardinality`, `contains_range`, `intersection_count`, `union_count`, `difference_count`, `symmetric_difference_count`, `is_disjoint`, `is_subset`, `is_superset`.
+
+## Example
+
+```blood show
+let a = bitmap.Roaring.from_sorted([1u32, 2u32, 3u32, 100000u32])
+let b = bitmap.Roaring.from_range(2u64, 50000u64)?
+let inter = bitmap.Roaring.intersection(a, b)
+let _ = b.run_optimize()
+let wire = b.encode_portable()
+let decoded = bitmap.Roaring.decode_portable(wire.view_of())?
+assert decoded == b && inter.len() == 2u64
+```
+
+## Limitations
+
+- `Dense` caps backing storage at `Dense.MAX_WORDS = 16_777_216` (`128 MiB`, matching `std.BitSet`); bits must be `< 2^30` (`>= Dense.MAX_BITS` rejected), bounding memory on untrusted indices.
+- `Roaring.decode_portable` recomputes and validates exact popcount for every bitset container, strict monotonicity for every array container, and exact offset table parity on untrusted wire bytes.
+- `Roaring64` stores distinct high-32 buckets in a sorted `Vec<u32>`. Lookups and set merges are `O(log B)` / `O(B)`, and `from_sorted` is `O(n)`, but random single-element insertions across very large numbers of distinct high-32 prefixes incur `O(B)` array shifts.
+- No frozen/mmap zero-copy views or copy-on-write sharing: bitmaps are single-owner values with explicit `.clone()`; frozen zero-copy deserialization is not implemented.
+- Blood's zero-`unsafe` `Vec.filled` zero-initializes newly allocated 8 KiB bitset buffers before SIMD writes overwrite them.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/bitmap/container.blood](#pkg-bitmap-container-blood) | 0 |
+| [pkg/bitmap/dense.blood](#pkg-bitmap-dense-blood) | 53 |
+| [pkg/bitmap/error.blood](#pkg-bitmap-error-blood) | 10 |
+| [pkg/bitmap/portable.blood](#pkg-bitmap-portable-blood) | 5 |
+| [pkg/bitmap/roaring.blood](#pkg-bitmap-roaring-blood) | 52 |
+| [pkg/bitmap/roaring64.blood](#pkg-bitmap-roaring64-blood) | 24 |
+
+## pkg/bitmap/container.blood
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="bitmap-Default_for_Container">std.Default for bitmap.Container</code></p>
+
+
+## pkg/bitmap/dense.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="bitmap-Dense"><a class="ref-name" href="#bitmap-Dense">bitmap.Dense</a></div>
+
+```blood sig
+pub struct Dense
+```
+
+Dynamically growing dense bitmap of `u64` indices packed 64 bits per `u64` word.
+
+Canonical invariant: `words` never retains trailing zero words (`words.len() == 0` or
+`words[words.len() - 1] != 0`).
+
+<div class="ref-item" id="bitmap-Dense-Iter"><a class="ref-name" href="#bitmap-Dense-Iter">bitmap.Dense.Iter</a></div>
+
+```blood sig
+pub struct Dense.Iter
+```
+
+Pull iterator over the set bit indices of a `Dense` bitmap in ascending order.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="bitmap-Dense-MAX_BITS"><a class="ref-name" href="#bitmap-Dense-MAX_BITS">bitmap.Dense.MAX_BITS</a></div>
+
+```blood sig
+pub const Dense.MAX_BITS: u64
+```
+
+Exclusive upper bound on valid bit indices (`1_073_741_824` bits, `0..Dense.MAX_BITS`).
+
+<div class="ref-item" id="bitmap-Dense-MAX_WORDS"><a class="ref-name" href="#bitmap-Dense-MAX_WORDS">bitmap.Dense.MAX_WORDS</a></div>
+
+```blood sig
+pub const Dense.MAX_WORDS: u64
+```
+
+Maximum number of `u64` words a `Dense` bitmap may hold (`16_777_216` words = `128 MiB`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="bitmap-Dense-clear"><a class="ref-name" href="#bitmap-Dense-clear">bitmap.Dense.clear</a></div>
+
+```blood sig
+pub fn Dense.clear(mut d: Dense)
+```
+
+Removes all bits while preserving allocated backing capacity.
+
+<div class="ref-item" id="bitmap-Dense-contains"><a class="ref-name" href="#bitmap-Dense-contains">bitmap.Dense.contains</a></div>
+
+```blood sig
+pub fn Dense.contains(d: Dense, bit: u64) -> bool
+```
+
+Whether bit `bit` is set in `d`.
+
+<div class="ref-item" id="bitmap-Dense-contains_range"><a class="ref-name" href="#bitmap-Dense-contains_range">bitmap.Dense.contains_range</a></div>
+
+```blood sig
+pub fn Dense.contains_range(d: Dense, start: u64, end: u64) -> bool
+```
+
+Whether every bit in half-open `[start, end)` is set in `d`.
+
+<div class="ref-item" id="bitmap-Dense-decode"><a class="ref-name" href="#bitmap-Dense-decode">bitmap.Dense.decode</a></div>
+
+```blood sig
+pub fn Dense.decode(bytes: [u8]) -> Dense fails { Error }
+```
+
+Decodes a `Dense` bitmap from an exact byte slice, rejecting trailing bytes.
+
+<div class="ref-item" id="bitmap-Dense-decode_prefix"><a class="ref-name" href="#bitmap-Dense-decode_prefix">bitmap.Dense.decode_prefix</a></div>
+
+```blood sig
+pub fn Dense.decode_prefix(bytes: [u8]) -> (Dense, u64) fails { Error }
+```
+
+Decodes a `Dense` bitmap from the start of `bytes`, returning `(bitmap, bytes_consumed)`.
+
+<div class="ref-item" id="bitmap-Dense-difference"><a class="ref-name" href="#bitmap-Dense-difference">bitmap.Dense.difference</a></div>
+
+```blood sig
+pub fn Dense.difference(a: Dense, b: Dense) -> Dense
+```
+
+Returns `a \ b` as a new `Dense` bitmap.
+
+<div class="ref-item" id="bitmap-Dense-difference_count"><a class="ref-name" href="#bitmap-Dense-difference_count">bitmap.Dense.difference_count</a></div>
+
+```blood sig
+pub fn Dense.difference_count(a: Dense, b: Dense) -> u64
+```
+
+Cardinality of `a \ b` without allocating.
+
+<div class="ref-item" id="bitmap-Dense-difference_with"><a class="ref-name" href="#bitmap-Dense-difference_with">bitmap.Dense.difference_with</a></div>
+
+```blood sig
+pub fn Dense.difference_with(mut a: Dense, b: Dense)
+```
+
+Replaces `a` with `a \ b` in place.
+
+<div class="ref-item" id="bitmap-Dense-encode"><a class="ref-name" href="#bitmap-Dense-encode">bitmap.Dense.encode</a></div>
+
+```blood sig
+pub fn Dense.encode(d: Dense) -> Vec<u8>
+```
+
+Encodes `d` into a newly allocated portable little-endian byte vector.
+
+<div class="ref-item" id="bitmap-Dense-encode_into"><a class="ref-name" href="#bitmap-Dense-encode_into">bitmap.Dense.encode_into</a></div>
+
+```blood sig
+pub fn Dense.encode_into(d: Dense, mut out: Vec<u8>)
+```
+
+Encodes `d` into portable little-endian bytes (`magic: u32, version: u32, word_len: u64, words: [u64 LE]`).
+
+<div class="ref-item" id="bitmap-Dense-encoded_size"><a class="ref-name" href="#bitmap-Dense-encoded_size">bitmap.Dense.encoded_size</a></div>
+
+```blood sig
+pub fn Dense.encoded_size(d: Dense) -> u64
+```
+
+Encoded byte length of `d` in the portable little-endian `Dense` wire format.
+
+<div class="ref-item" id="bitmap-Dense-flip_range"><a class="ref-name" href="#bitmap-Dense-flip_range">bitmap.Dense.flip_range</a></div>
+
+```blood sig
+pub fn Dense.flip_range(mut d: Dense, start: u64, end: u64)
+```
+
+Flips every bit in half-open `[start, end)` (clamped to `Dense.MAX_BITS`).
+
+<div class="ref-item" id="bitmap-Dense-for_each"><a class="ref-name" href="#bitmap-Dense-for_each">bitmap.Dense.for_each</a></div>
+
+```blood sig
+pub fn Dense.for_each(d: Dense, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every set bit index in ascending order.
+
+<div class="ref-item" id="bitmap-Dense-from_range"><a class="ref-name" href="#bitmap-Dense-from_range">bitmap.Dense.from_range</a></div>
+
+```blood sig
+pub fn Dense.from_range(start: u64, end: u64) -> Dense fails { Error }
+```
+
+Creates a dense bitmap with every bit in half-open `[start, end)` set.
+
+<div class="ref-item" id="bitmap-Dense-from_slice"><a class="ref-name" href="#bitmap-Dense-from_slice">bitmap.Dense.from_slice</a></div>
+
+```blood sig
+pub fn Dense.from_slice(bits: [u64]) -> Dense
+```
+
+Creates a dense bitmap containing all indices in `bits` (ignoring indices `>= Dense.MAX_BITS`).
+
+<div class="ref-item" id="bitmap-Dense-from_words"><a class="ref-name" href="#bitmap-Dense-from_words">bitmap.Dense.from_words</a></div>
+
+```blood sig
+pub fn Dense.from_words(src: [u64]) -> Dense fails { Error }
+```
+
+Creates a dense bitmap from raw little-endian `u64` words (trailing zero words are trimmed).
+
+<div class="ref-item" id="bitmap-Dense-insert"><a class="ref-name" href="#bitmap-Dense-insert">bitmap.Dense.insert</a></div>
+
+```blood sig
+pub fn Dense.insert(mut d: Dense, bit: u64) -> bool
+```
+
+Sets `bit` in `d`, returning `true` iff `bit` was newly inserted (`false` if already set or
+`bit >= Dense.MAX_BITS`).
+
+<div class="ref-item" id="bitmap-Dense-insert_range"><a class="ref-name" href="#bitmap-Dense-insert_range">bitmap.Dense.insert_range</a></div>
+
+```blood sig
+pub fn Dense.insert_range(mut d: Dense, start: u64, end: u64)
+```
+
+Sets every bit in half-open `[start, end)` (clamped to `Dense.MAX_BITS`; no-op when `start >= end`).
+
+<div class="ref-item" id="bitmap-Dense-intersection"><a class="ref-name" href="#bitmap-Dense-intersection">bitmap.Dense.intersection</a></div>
+
+```blood sig
+pub fn Dense.intersection(a: Dense, b: Dense) -> Dense
+```
+
+Returns `a ∩ b` as a new `Dense` bitmap.
+
+<div class="ref-item" id="bitmap-Dense-intersection_count"><a class="ref-name" href="#bitmap-Dense-intersection_count">bitmap.Dense.intersection_count</a></div>
+
+```blood sig
+pub fn Dense.intersection_count(a: Dense, b: Dense) -> u64
+```
+
+Cardinality of `a ∩ b` without allocating.
+
+<div class="ref-item" id="bitmap-Dense-intersection_with"><a class="ref-name" href="#bitmap-Dense-intersection_with">bitmap.Dense.intersection_with</a></div>
+
+```blood sig
+pub fn Dense.intersection_with(mut a: Dense, b: Dense)
+```
+
+Replaces `a` with `a ∩ b` in place.
+
+<div class="ref-item" id="bitmap-Dense-is_disjoint"><a class="ref-name" href="#bitmap-Dense-is_disjoint">bitmap.Dense.is_disjoint</a></div>
+
+```blood sig
+pub fn Dense.is_disjoint(a: Dense, b: Dense) -> bool
+```
+
+Whether `a ∩ b` is empty without allocating.
+
+<div class="ref-item" id="bitmap-Dense-is_empty"><a class="ref-name" href="#bitmap-Dense-is_empty">bitmap.Dense.is_empty</a></div>
+
+```blood sig
+pub fn Dense.is_empty(d: Dense) -> bool
+```
+
+Whether `d` contains zero set bits (`O(1)`).
+
+<div class="ref-item" id="bitmap-Dense-is_subset"><a class="ref-name" href="#bitmap-Dense-is_subset">bitmap.Dense.is_subset</a></div>
+
+```blood sig
+pub fn Dense.is_subset(a: Dense, b: Dense) -> bool
+```
+
+Whether every bit in `a` is also set in `b`.
+
+<div class="ref-item" id="bitmap-Dense-is_superset"><a class="ref-name" href="#bitmap-Dense-is_superset">bitmap.Dense.is_superset</a></div>
+
+```blood sig
+pub fn Dense.is_superset(a: Dense, b: Dense) -> bool
+```
+
+Whether every bit in `b` is also set in `a`.
+
+<div class="ref-item" id="bitmap-Dense-iter"><a class="ref-name" href="#bitmap-Dense-iter">bitmap.Dense.iter</a></div>
+
+```blood sig
+pub fn Dense.iter(d: Dense) -> Dense.Iter
+```
+
+Returns a pull iterator over the set bits of `d` in ascending order.
+
+<div class="ref-item" id="bitmap-Dense-Iter-next"><a class="ref-name" href="#bitmap-Dense-Iter-next">bitmap.Dense.Iter.next</a></div>
+
+```blood sig
+pub fn Dense.Iter.next(mut it: Dense.Iter) -> Option<u64>
+```
+
+Yields the next set bit index from `it`, or `None` when exhausted.
+
+<div class="ref-item" id="bitmap-Dense-len"><a class="ref-name" href="#bitmap-Dense-len">bitmap.Dense.len</a></div>
+
+```blood sig
+pub fn Dense.len(d: Dense) -> u64
+```
+
+Total number of set bits in `d`.
+
+<div class="ref-item" id="bitmap-Dense-max"><a class="ref-name" href="#bitmap-Dense-max">bitmap.Dense.max</a></div>
+
+```blood sig
+pub fn Dense.max(d: Dense) -> Option<u64>
+```
+
+Largest set bit index in `d`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Dense-min"><a class="ref-name" href="#bitmap-Dense-min">bitmap.Dense.min</a></div>
+
+```blood sig
+pub fn Dense.min(d: Dense) -> Option<u64>
+```
+
+Smallest set bit index in `d`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Dense-new"><a class="ref-name" href="#bitmap-Dense-new">bitmap.Dense.new</a></div>
+
+```blood sig
+pub fn Dense.new() -> Dense
+```
+
+Creates an empty dense bitmap without allocating.
+
+<div class="ref-item" id="bitmap-Dense-next_set"><a class="ref-name" href="#bitmap-Dense-next_set">bitmap.Dense.next_set</a></div>
+
+```blood sig
+pub fn Dense.next_set(d: Dense, from: u64) -> Option<u64>
+```
+
+Smallest set bit index `>= from`, or `None` if none exists.
+
+<div class="ref-item" id="bitmap-Dense-range_cardinality"><a class="ref-name" href="#bitmap-Dense-range_cardinality">bitmap.Dense.range_cardinality</a></div>
+
+```blood sig
+pub fn Dense.range_cardinality(d: Dense, start: u64, end: u64) -> u64
+```
+
+Number of set bits in half-open `[start, end)`.
+
+<div class="ref-item" id="bitmap-Dense-rank"><a class="ref-name" href="#bitmap-Dense-rank">bitmap.Dense.rank</a></div>
+
+```blood sig
+pub fn Dense.rank(d: Dense, x: u64) -> u64
+```
+
+Number of set bits `<= x` in `d`.
+
+<div class="ref-item" id="bitmap-Dense-remove"><a class="ref-name" href="#bitmap-Dense-remove">bitmap.Dense.remove</a></div>
+
+```blood sig
+pub fn Dense.remove(mut d: Dense, bit: u64) -> bool
+```
+
+Clears `bit` in `d`, returning `true` iff `bit` was previously set.
+
+<div class="ref-item" id="bitmap-Dense-remove_range"><a class="ref-name" href="#bitmap-Dense-remove_range">bitmap.Dense.remove_range</a></div>
+
+```blood sig
+pub fn Dense.remove_range(mut d: Dense, start: u64, end: u64)
+```
+
+Clears every bit in half-open `[start, end)`.
+
+<div class="ref-item" id="bitmap-Dense-select"><a class="ref-name" href="#bitmap-Dense-select">bitmap.Dense.select</a></div>
+
+```blood sig
+pub fn Dense.select(d: Dense, k: u64) -> Option<u64>
+```
+
+0-based `k`-th smallest set bit in `d`, or `None` when `k >= d.len()`.
+
+<div class="ref-item" id="bitmap-Dense-shrink_to_fit"><a class="ref-name" href="#bitmap-Dense-shrink_to_fit">bitmap.Dense.shrink_to_fit</a></div>
+
+```blood sig
+pub fn Dense.shrink_to_fit(mut d: Dense)
+```
+
+Shrinks the backing word buffer to its active word length.
+
+<div class="ref-item" id="bitmap-Dense-symmetric_difference"><a class="ref-name" href="#bitmap-Dense-symmetric_difference">bitmap.Dense.symmetric_difference</a></div>
+
+```blood sig
+pub fn Dense.symmetric_difference(a: Dense, b: Dense) -> Dense
+```
+
+Returns `a △ b` as a new `Dense` bitmap.
+
+<div class="ref-item" id="bitmap-Dense-symmetric_difference_count"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_count">bitmap.Dense.symmetric_difference_count</a></div>
+
+```blood sig
+pub fn Dense.symmetric_difference_count(a: Dense, b: Dense) -> u64
+```
+
+Cardinality of `a △ b` without allocating.
+
+<div class="ref-item" id="bitmap-Dense-symmetric_difference_with"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_with">bitmap.Dense.symmetric_difference_with</a></div>
+
+```blood sig
+pub fn Dense.symmetric_difference_with(mut a: Dense, b: Dense)
+```
+
+Replaces `a` with `a △ b` in place.
+
+<div class="ref-item" id="bitmap-Dense-to_vec"><a class="ref-name" href="#bitmap-Dense-to_vec">bitmap.Dense.to_vec</a></div>
+
+```blood sig
+pub fn Dense.to_vec(d: Dense) -> Vec<u64>
+```
+
+Collects all set bit indices in ascending order into a `Vec<u64>`.
+
+<div class="ref-item" id="bitmap-Dense-toggle"><a class="ref-name" href="#bitmap-Dense-toggle">bitmap.Dense.toggle</a></div>
+
+```blood sig
+pub fn Dense.toggle(mut d: Dense, bit: u64) -> bool
+```
+
+Flips `bit` in `d`, returning its new state (`true` if now set, `false` if now clear or out of bounds).
+
+<div class="ref-item" id="bitmap-Dense-union"><a class="ref-name" href="#bitmap-Dense-union">bitmap.Dense.union</a></div>
+
+```blood sig
+pub fn Dense.union(a: Dense, b: Dense) -> Dense
+```
+
+Returns `a ∪ b` as a new `Dense` bitmap.
+
+<div class="ref-item" id="bitmap-Dense-union_count"><a class="ref-name" href="#bitmap-Dense-union_count">bitmap.Dense.union_count</a></div>
+
+```blood sig
+pub fn Dense.union_count(a: Dense, b: Dense) -> u64
+```
+
+Cardinality of `a ∪ b` without allocating.
+
+<div class="ref-item" id="bitmap-Dense-union_with"><a class="ref-name" href="#bitmap-Dense-union_with">bitmap.Dense.union_with</a></div>
+
+```blood sig
+pub fn Dense.union_with(mut a: Dense, b: Dense)
+```
+
+Replaces `a` with `a ∪ b` in place.
+
+<div class="ref-item" id="bitmap-Dense-with_capacity"><a class="ref-name" href="#bitmap-Dense-with_capacity">bitmap.Dense.with_capacity</a></div>
+
+```blood sig
+pub fn Dense.with_capacity(bits: u64) -> Dense
+```
+
+Creates an empty dense bitmap with capacity pre-reserved for `bits` bits.
+
+<div class="ref-item" id="bitmap-Dense-word_len"><a class="ref-name" href="#bitmap-Dense-word_len">bitmap.Dense.word_len</a></div>
+
+```blood sig
+pub fn Dense.word_len(d: Dense) -> u64
+```
+
+Number of active `u64` backing words in `d`.
+
+<div class="ref-item" id="bitmap-Dense-words"><a class="ref-name" href="#bitmap-Dense-words">bitmap.Dense.words</a></div>
+
+```blood sig
+pub fn Dense.words(d: Dense) -> [u64]
+```
+
+Borrows the canonical trimmed backing `u64` words of `d`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="bitmap-Default_for_Dense">std.Default for bitmap.Dense</code> <code id="bitmap-Eq_for_Dense">std.Eq for bitmap.Dense</code> <code id="bitmap-Hash_for_Dense">std.Hash for bitmap.Dense</code> <code id="bitmap-Show_for_Dense">std.Show for bitmap.Dense</code></p>
+
+
+## pkg/bitmap/error.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="bitmap-Error"><a class="ref-name" href="#bitmap-Error">bitmap.Error</a></div>
+
+```blood sig
+pub enum Error { UnexpectedEof { at: u64 }, InvalidCookie { cookie: u32 }, UnsupportedVersion { version: u32 }, TooManyContainers { count: u64 }, UnsortedKeys { index: u64 }, InvalidOffset { index: u64, offset: u64 }, InvalidContainerData { index: u64 }, CardinalityMismatch { index: u64, expected: u32, actual: u32 }, TrailingBytes { consumed: u64, total: u64 }, IndexOutOfRange { index: u64 }, InvalidRange { start: u64, end: u64 } }
+```
+
+Errors returned by bitmap codecs and validated operations.
+
+- `UnexpectedEof { at: u64 }`: Input ended before the declared header or payload completed.
+- `InvalidCookie { cookie: u32 }`: Unrecognized magic number or Roaring portable format cookie.
+- `UnsupportedVersion { version: u32 }`: Unsupported format version in a `Dense` encoded stream.
+- `TooManyContainers { count: u64 }`: Declared container, word, or bucket count exceeds the valid upper bound.
+- `UnsortedKeys { index: u64 }`: Container or bucket keys are not strictly ascending.
+- `InvalidOffset { index: u64, offset: u64 }`: Container offset in the portable offset header does not match payload layout.
+- `InvalidContainerData { index: u64 }`: Container payload violates canonical invariants (unsorted array, invalid/adjacent runs, empty bucket).
+- `CardinalityMismatch { index: u64, expected: u32, actual: u32 }`: Container payload cardinality does not match the header's declared cardinality.
+- `TrailingBytes { consumed: u64, total: u64 }`: Unconsumed trailing bytes remained after decoding a complete bitmap.
+- `IndexOutOfRange { index: u64 }`: Bit index exceeds `Dense.MAX_BITS` or `u32.MAX`.
+- `InvalidRange { start: u64, end: u64 }`: Range bounds are invalid (`start > end` or out of representable domain).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="bitmap-ARRAY_MAX_LEN"><a class="ref-name" href="#bitmap-ARRAY_MAX_LEN">bitmap.ARRAY_MAX_LEN</a></div>
+
+```blood sig
+pub const ARRAY_MAX_LEN: u64
+```
+
+Maximum number of elements stored in a Roaring array container before promoting to a bitset.
+
+<div class="ref-item" id="bitmap-BITSET_BYTES"><a class="ref-name" href="#bitmap-BITSET_BYTES">bitmap.BITSET_BYTES</a></div>
+
+```blood sig
+pub const BITSET_BYTES: u64
+```
+
+Number of bytes in a Roaring bitset container (`1024 * 8`).
+
+<div class="ref-item" id="bitmap-BITSET_WORDS"><a class="ref-name" href="#bitmap-BITSET_WORDS">bitmap.BITSET_WORDS</a></div>
+
+```blood sig
+pub const BITSET_WORDS: u64
+```
+
+Number of `u64` words in a Roaring bitset container (`65536 / 64`).
+
+<div class="ref-item" id="bitmap-DENSE_MAGIC"><a class="ref-name" href="#bitmap-DENSE_MAGIC">bitmap.DENSE_MAGIC</a></div>
+
+```blood sig
+pub const DENSE_MAGIC: u32
+```
+
+Magic bytes for `Dense.encode` / `Dense.decode` (`"BDNS"` little-endian = `0x534E4442`).
+
+<div class="ref-item" id="bitmap-DENSE_VERSION"><a class="ref-name" href="#bitmap-DENSE_VERSION">bitmap.DENSE_VERSION</a></div>
+
+```blood sig
+pub const DENSE_VERSION: u32
+```
+
+Current wire format version for `Dense.encode` / `Dense.decode`.
+
+<div class="ref-item" id="bitmap-MAX_CONTAINERS"><a class="ref-name" href="#bitmap-MAX_CONTAINERS">bitmap.MAX_CONTAINERS</a></div>
+
+```blood sig
+pub const MAX_CONTAINERS: u64
+```
+
+Maximum number of containers in a 32-bit Roaring bitmap (`2^16`).
+
+<div class="ref-item" id="bitmap-NO_OFFSET_THRESHOLD"><a class="ref-name" href="#bitmap-NO_OFFSET_THRESHOLD">bitmap.NO_OFFSET_THRESHOLD</a></div>
+
+```blood sig
+pub const NO_OFFSET_THRESHOLD: u64
+```
+
+Container count threshold at which the portable run-format header includes the offset table.
+
+<div class="ref-item" id="bitmap-SERIAL_COOKIE"><a class="ref-name" href="#bitmap-SERIAL_COOKIE">bitmap.SERIAL_COOKIE</a></div>
+
+```blood sig
+pub const SERIAL_COOKIE: u32
+```
+
+Portable Roaring format cookie (low 16 bits) when run containers may be present.
+
+<div class="ref-item" id="bitmap-SERIAL_COOKIE_NO_RUN"><a class="ref-name" href="#bitmap-SERIAL_COOKIE_NO_RUN">bitmap.SERIAL_COOKIE_NO_RUN</a></div>
+
+```blood sig
+pub const SERIAL_COOKIE_NO_RUN: u32
+```
+
+Portable Roaring format cookie when no run containers are present.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="bitmap-Eq_for_Error">std.Eq for bitmap.Error</code> <code id="bitmap-Show_for_Error">std.Show for bitmap.Error</code></p>
+
+
+## pkg/bitmap/portable.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="bitmap-Roaring-decode_portable"><a class="ref-name" href="#bitmap-Roaring-decode_portable">bitmap.Roaring.decode_portable</a></div>
+
+```blood sig
+pub fn Roaring.decode_portable(bytes: [u8]) -> Roaring fails { Error }
+```
+
+Strictly decodes a standard 32-bit Roaring portable bitmap, rejecting any trailing bytes.
+
+<div class="ref-item" id="bitmap-Roaring-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring-decode_portable_prefix">bitmap.Roaring.decode_portable_prefix</a></div>
+
+```blood sig
+pub fn Roaring.decode_portable_prefix(bytes: [u8]) -> (Roaring, u64) fails { Error }
+```
+
+Strictly decodes one standard 32-bit Roaring portable bitmap from the prefix of `bytes`,
+returning `(bitmap, bytes_consumed)`.
+
+Validates header cookies, container count bounds, strictly ascending keys, exact offset table
+consistency (when present), strictly ascending array entries, disjoint non-adjacent runs within
+`0..=65535`, and exact cardinality parity with every container's header descriptor.
+
+<div class="ref-item" id="bitmap-Roaring-encode_portable"><a class="ref-name" href="#bitmap-Roaring-encode_portable">bitmap.Roaring.encode_portable</a></div>
+
+```blood sig
+pub fn Roaring.encode_portable(r: Roaring) -> Vec<u8>
+```
+
+Encodes `r` into a newly allocated standard 32-bit Roaring portable byte vector.
+
+<div class="ref-item" id="bitmap-Roaring-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring-encode_portable_into">bitmap.Roaring.encode_portable_into</a></div>
+
+```blood sig
+pub fn Roaring.encode_portable_into(r: Roaring, mut out: Vec<u8>)
+```
+
+Appends the standard 32-bit Roaring portable encoding of `r` onto `out`.
+
+<div class="ref-item" id="bitmap-Roaring-portable_size"><a class="ref-name" href="#bitmap-Roaring-portable_size">bitmap.Roaring.portable_size</a></div>
+
+```blood sig
+pub fn Roaring.portable_size(r: Roaring) -> u64
+```
+
+Exact serialized byte size of `r` in the standard 32-bit Roaring portable format.
+
+
+## pkg/bitmap/roaring.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="bitmap-Roaring"><a class="ref-name" href="#bitmap-Roaring">bitmap.Roaring</a></div>
+
+```blood sig
+pub struct Roaring
+```
+
+A compressed 32-bit unsigned integer set (`0..=u32.MAX`) storing 16-bit chunks in
+adaptive `Array` (`<= 4096`), `Bitset` (`> 4096`), or `Run` (RLE) containers.
+
+<div class="ref-item" id="bitmap-Roaring-Iter"><a class="ref-name" href="#bitmap-Roaring-Iter">bitmap.Roaring.Iter</a></div>
+
+```blood sig
+pub struct Roaring.Iter
+```
+
+Pull iterator over the elements of a `Roaring` bitmap in ascending order.
+
+<div class="ref-item" id="bitmap-Roaring-Stats"><a class="ref-name" href="#bitmap-Roaring-Stats">bitmap.Roaring.Stats</a></div>
+
+```blood sig
+pub struct Roaring.Stats { container_count: u64, array_containers: u64, bitset_containers: u64, run_containers: u64, array_values: u64, bitset_values: u64, run_values: u64, total_runs: u64, cardinality: u64 }
+```
+
+Summary statistics for a `Roaring` bitmap.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="bitmap-Roaring-clear"><a class="ref-name" href="#bitmap-Roaring-clear">bitmap.Roaring.clear</a></div>
+
+```blood sig
+pub fn Roaring.clear(mut r: Roaring)
+```
+
+Removes all elements from `r`.
+
+<div class="ref-item" id="bitmap-Roaring-container_count"><a class="ref-name" href="#bitmap-Roaring-container_count">bitmap.Roaring.container_count</a></div>
+
+```blood sig
+pub fn Roaring.container_count(r: Roaring) -> u64
+```
+
+Number of active 16-bit containers in `r`.
+
+<div class="ref-item" id="bitmap-Roaring-contains"><a class="ref-name" href="#bitmap-Roaring-contains">bitmap.Roaring.contains</a></div>
+
+```blood sig
+pub fn Roaring.contains(r: Roaring, x: u32) -> bool
+```
+
+Whether `x` is present in `r`.
+
+<div class="ref-item" id="bitmap-Roaring-contains_range"><a class="ref-name" href="#bitmap-Roaring-contains_range">bitmap.Roaring.contains_range</a></div>
+
+```blood sig
+pub fn Roaring.contains_range(r: Roaring, start: u64, end: u64) -> bool
+```
+
+Whether every value in half-open `[start, end)` is present in `r`.
+
+<div class="ref-item" id="bitmap-Roaring-difference"><a class="ref-name" href="#bitmap-Roaring-difference">bitmap.Roaring.difference</a></div>
+
+```blood sig
+pub fn Roaring.difference(a: Roaring, b: Roaring) -> Roaring
+```
+
+Returns `a \ b` as a new `Roaring` bitmap.
+
+<div class="ref-item" id="bitmap-Roaring-difference_count"><a class="ref-name" href="#bitmap-Roaring-difference_count">bitmap.Roaring.difference_count</a></div>
+
+```blood sig
+pub fn Roaring.difference_count(a: Roaring, b: Roaring) -> u64
+```
+
+Exact cardinality of `a \ b` without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-difference_with"><a class="ref-name" href="#bitmap-Roaring-difference_with">bitmap.Roaring.difference_with</a></div>
+
+```blood sig
+pub fn Roaring.difference_with(mut a: Roaring, b: Roaring)
+```
+
+Replaces `a` with `a \ b` in place.
+
+<div class="ref-item" id="bitmap-Roaring-flip_range"><a class="ref-name" href="#bitmap-Roaring-flip_range">bitmap.Roaring.flip_range</a></div>
+
+```blood sig
+pub fn Roaring.flip_range(mut r: Roaring, start: u64, end: u64)
+```
+
+Flips every bit in half-open `[start, end)` (`0 <= start <= end <= 2^32`).
+
+<div class="ref-item" id="bitmap-Roaring-for_each"><a class="ref-name" href="#bitmap-Roaring-for_each">bitmap.Roaring.for_each</a></div>
+
+```blood sig
+pub fn Roaring.for_each(r: Roaring, f: |u32| -> () fails E) fails E
+```
+
+Calls `f` on every element of `r` in ascending order.
+
+<div class="ref-item" id="bitmap-Roaring-from_dense"><a class="ref-name" href="#bitmap-Roaring-from_dense">bitmap.Roaring.from_dense</a></div>
+
+```blood sig
+pub fn Roaring.from_dense(d: Dense) -> Roaring fails { Error }
+```
+
+Converts a `Dense` bitmap into a `Roaring` bitmap (failing `IndexOutOfRange` if any bit `>= 2^32`).
+
+<div class="ref-item" id="bitmap-Roaring-from_range"><a class="ref-name" href="#bitmap-Roaring-from_range">bitmap.Roaring.from_range</a></div>
+
+```blood sig
+pub fn Roaring.from_range(start: u64, end: u64) -> Roaring fails { Error }
+```
+
+Builds a `Roaring` bitmap containing every `u32` in half-open `[start, end)`
+(`0 <= start <= end <= 2^32`).
+
+<div class="ref-item" id="bitmap-Roaring-from_slice"><a class="ref-name" href="#bitmap-Roaring-from_slice">bitmap.Roaring.from_slice</a></div>
+
+```blood sig
+pub fn Roaring.from_slice(xs: [u32]) -> Roaring
+```
+
+Builds a `Roaring` bitmap from an arbitrary (possibly unsorted) slice of `u32` values.
+
+<div class="ref-item" id="bitmap-Roaring-from_sorted"><a class="ref-name" href="#bitmap-Roaring-from_sorted">bitmap.Roaring.from_sorted</a></div>
+
+```blood sig
+pub fn Roaring.from_sorted(xs: [u32]) -> Roaring
+```
+
+Builds a `Roaring` bitmap from a non-decreasing slice of `u32` values (duplicates allowed) in
+linear `O(n)` time without per-element binary search.
+Traps if `xs` is not sorted in non-decreasing order; use `Roaring.from_slice` for unsorted input.
+
+<div class="ref-item" id="bitmap-Roaring-insert"><a class="ref-name" href="#bitmap-Roaring-insert">bitmap.Roaring.insert</a></div>
+
+```blood sig
+pub fn Roaring.insert(mut r: Roaring, x: u32) -> bool
+```
+
+Inserts `x` into `r`, returning `true` iff `x` was newly inserted.
+
+<div class="ref-item" id="bitmap-Roaring-insert_many"><a class="ref-name" href="#bitmap-Roaring-insert_many">bitmap.Roaring.insert_many</a></div>
+
+```blood sig
+pub fn Roaring.insert_many(mut r: Roaring, xs: [u32])
+```
+
+Inserts every value in `xs` into `r`, caching the most recently accessed container index to
+skip repeated high-key binary searches on clustered inputs.
+
+<div class="ref-item" id="bitmap-Roaring-insert_range"><a class="ref-name" href="#bitmap-Roaring-insert_range">bitmap.Roaring.insert_range</a></div>
+
+```blood sig
+pub fn Roaring.insert_range(mut r: Roaring, start: u64, end: u64)
+```
+
+Inserts every value in half-open `[start, end)` (`0 <= start <= end <= 2^32`).
+
+<div class="ref-item" id="bitmap-Roaring-intersection"><a class="ref-name" href="#bitmap-Roaring-intersection">bitmap.Roaring.intersection</a></div>
+
+```blood sig
+pub fn Roaring.intersection(a: Roaring, b: Roaring) -> Roaring
+```
+
+Returns `a ∩ b` as a new `Roaring` bitmap, using galloping key search when container counts are skewed.
+
+<div class="ref-item" id="bitmap-Roaring-intersection_count"><a class="ref-name" href="#bitmap-Roaring-intersection_count">bitmap.Roaring.intersection_count</a></div>
+
+```blood sig
+pub fn Roaring.intersection_count(a: Roaring, b: Roaring) -> u64
+```
+
+Exact cardinality of `a ∩ b` without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-intersection_many"><a class="ref-name" href="#bitmap-Roaring-intersection_many">bitmap.Roaring.intersection_many</a></div>
+
+```blood sig
+pub fn Roaring.intersection_many(bitmaps: [Roaring]) -> Roaring
+```
+
+Computes the intersection of a slice of `Roaring` bitmaps, intersecting smallest inputs first
+and short-circuiting immediately when the intersection becomes empty.
+
+<div class="ref-item" id="bitmap-Roaring-intersection_with"><a class="ref-name" href="#bitmap-Roaring-intersection_with">bitmap.Roaring.intersection_with</a></div>
+
+```blood sig
+pub fn Roaring.intersection_with(mut a: Roaring, b: Roaring)
+```
+
+Replaces `a` with `a ∩ b` in place.
+
+<div class="ref-item" id="bitmap-Roaring-is_disjoint"><a class="ref-name" href="#bitmap-Roaring-is_disjoint">bitmap.Roaring.is_disjoint</a></div>
+
+```blood sig
+pub fn Roaring.is_disjoint(a: Roaring, b: Roaring) -> bool
+```
+
+Whether `a ∩ b == ∅` without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-is_empty"><a class="ref-name" href="#bitmap-Roaring-is_empty">bitmap.Roaring.is_empty</a></div>
+
+```blood sig
+pub fn Roaring.is_empty(r: Roaring) -> bool
+```
+
+Whether `r` contains zero elements (`O(1)`).
+
+<div class="ref-item" id="bitmap-Roaring-is_subset"><a class="ref-name" href="#bitmap-Roaring-is_subset">bitmap.Roaring.is_subset</a></div>
+
+```blood sig
+pub fn Roaring.is_subset(a: Roaring, b: Roaring) -> bool
+```
+
+Whether every element of `a` is contained in `b` (`a ⊆ b`) without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-is_superset"><a class="ref-name" href="#bitmap-Roaring-is_superset">bitmap.Roaring.is_superset</a></div>
+
+```blood sig
+pub fn Roaring.is_superset(a: Roaring, b: Roaring) -> bool
+```
+
+Whether every element of `b` is contained in `a` (`a ⊇ b`) without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-iter"><a class="ref-name" href="#bitmap-Roaring-iter">bitmap.Roaring.iter</a></div>
+
+```blood sig
+pub fn Roaring.iter(r: Roaring) -> Roaring.Iter
+```
+
+Creates a pull iterator over `r` in ascending order.
+
+<div class="ref-item" id="bitmap-Roaring-Iter-next"><a class="ref-name" href="#bitmap-Roaring-Iter-next">bitmap.Roaring.Iter.next</a></div>
+
+```blood sig
+pub fn Roaring.Iter.next(mut it: Roaring.Iter) -> Option<u32>
+```
+
+Yields the next element from `it`, or `None` when exhausted.
+
+<div class="ref-item" id="bitmap-Roaring-len"><a class="ref-name" href="#bitmap-Roaring-len">bitmap.Roaring.len</a></div>
+
+```blood sig
+pub fn Roaring.len(r: Roaring) -> u64
+```
+
+Exact total number of elements in `r` (`O(containers)`).
+
+<div class="ref-item" id="bitmap-Roaring-max"><a class="ref-name" href="#bitmap-Roaring-max">bitmap.Roaring.max</a></div>
+
+```blood sig
+pub fn Roaring.max(r: Roaring) -> Option<u32>
+```
+
+Largest element in `r`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Roaring-min"><a class="ref-name" href="#bitmap-Roaring-min">bitmap.Roaring.min</a></div>
+
+```blood sig
+pub fn Roaring.min(r: Roaring) -> Option<u32>
+```
+
+Smallest element in `r`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Roaring-new"><a class="ref-name" href="#bitmap-Roaring-new">bitmap.Roaring.new</a></div>
+
+```blood sig
+pub fn Roaring.new() -> Roaring
+```
+
+Creates an empty `Roaring` bitmap without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-next_set"><a class="ref-name" href="#bitmap-Roaring-next_set">bitmap.Roaring.next_set</a></div>
+
+```blood sig
+pub fn Roaring.next_set(r: Roaring, from: u32) -> Option<u32>
+```
+
+Smallest element `>= from` in `r`, or `None` if none exists.
+
+<div class="ref-item" id="bitmap-Roaring-range_cardinality"><a class="ref-name" href="#bitmap-Roaring-range_cardinality">bitmap.Roaring.range_cardinality</a></div>
+
+```blood sig
+pub fn Roaring.range_cardinality(r: Roaring, start: u64, end: u64) -> u64
+```
+
+Number of elements in half-open `[start, end)`.
+
+<div class="ref-item" id="bitmap-Roaring-rank"><a class="ref-name" href="#bitmap-Roaring-rank">bitmap.Roaring.rank</a></div>
+
+```blood sig
+pub fn Roaring.rank(r: Roaring, x: u32) -> u64
+```
+
+Number of elements `<= x` in `r` (matching CRoaring's `roaring_bitmap_rank`).
+
+<div class="ref-item" id="bitmap-Roaring-remove"><a class="ref-name" href="#bitmap-Roaring-remove">bitmap.Roaring.remove</a></div>
+
+```blood sig
+pub fn Roaring.remove(mut r: Roaring, x: u32) -> bool
+```
+
+Removes `x` from `r`, returning `true` iff `x` was present.
+
+<div class="ref-item" id="bitmap-Roaring-remove_range"><a class="ref-name" href="#bitmap-Roaring-remove_range">bitmap.Roaring.remove_range</a></div>
+
+```blood sig
+pub fn Roaring.remove_range(mut r: Roaring, start: u64, end: u64)
+```
+
+Removes every value in half-open `[start, end)`.
+
+<div class="ref-item" id="bitmap-Roaring-remove_run_compression"><a class="ref-name" href="#bitmap-Roaring-remove_run_compression">bitmap.Roaring.remove_run_compression</a></div>
+
+```blood sig
+pub fn Roaring.remove_run_compression(mut r: Roaring) -> bool
+```
+
+Converts every `Run` container back into `Array` or `Bitset`. Returns `true` iff any container changed.
+
+<div class="ref-item" id="bitmap-Roaring-run_optimize"><a class="ref-name" href="#bitmap-Roaring-run_optimize">bitmap.Roaring.run_optimize</a></div>
+
+```blood sig
+pub fn Roaring.run_optimize(mut r: Roaring) -> bool
+```
+
+Optimizes every container to its smallest serialized representation (`Array`, `Bitset`, or `Run`).
+Returns `true` iff at least one container is a `Run` container after optimization.
+
+<div class="ref-item" id="bitmap-Roaring-select"><a class="ref-name" href="#bitmap-Roaring-select">bitmap.Roaring.select</a></div>
+
+```blood sig
+pub fn Roaring.select(r: Roaring, k: u64) -> Option<u32>
+```
+
+0-based `k`-th smallest element in `r`, or `None` when `k >= r.len()`
+(matching CRoaring's `roaring_bitmap_select`).
+
+<div class="ref-item" id="bitmap-Roaring-stats"><a class="ref-name" href="#bitmap-Roaring-stats">bitmap.Roaring.stats</a></div>
+
+```blood sig
+pub fn Roaring.stats(r: Roaring) -> Roaring.Stats
+```
+
+Collects container-type and cardinality breakdown statistics for `r`.
+
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference">bitmap.Roaring.symmetric_difference</a></div>
+
+```blood sig
+pub fn Roaring.symmetric_difference(a: Roaring, b: Roaring) -> Roaring
+```
+
+Returns `a △ b` as a new `Roaring` bitmap.
+
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference_count"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_count">bitmap.Roaring.symmetric_difference_count</a></div>
+
+```blood sig
+pub fn Roaring.symmetric_difference_count(a: Roaring, b: Roaring) -> u64
+```
+
+Exact cardinality of `a △ b` without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference_with"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_with">bitmap.Roaring.symmetric_difference_with</a></div>
+
+```blood sig
+pub fn Roaring.symmetric_difference_with(mut a: Roaring, b: Roaring)
+```
+
+Replaces `a` with `a △ b` in place.
+
+<div class="ref-item" id="bitmap-Roaring-to_dense"><a class="ref-name" href="#bitmap-Roaring-to_dense">bitmap.Roaring.to_dense</a></div>
+
+```blood sig
+pub fn Roaring.to_dense(r: Roaring) -> Dense fails { Error }
+```
+
+Converts a `Roaring` bitmap into a `Dense` bitmap (failing `IndexOutOfRange` if `max >= Dense.MAX_BITS`).
+
+<div class="ref-item" id="bitmap-Roaring-to_vec"><a class="ref-name" href="#bitmap-Roaring-to_vec">bitmap.Roaring.to_vec</a></div>
+
+```blood sig
+pub fn Roaring.to_vec(r: Roaring) -> Vec<u32>
+```
+
+Collects all elements of `r` in ascending order into a `Vec<u32>`.
+
+<div class="ref-item" id="bitmap-Roaring-union"><a class="ref-name" href="#bitmap-Roaring-union">bitmap.Roaring.union</a></div>
+
+```blood sig
+pub fn Roaring.union(a: Roaring, b: Roaring) -> Roaring
+```
+
+Returns `a ∪ b` as a new `Roaring` bitmap.
+
+<div class="ref-item" id="bitmap-Roaring-union_count"><a class="ref-name" href="#bitmap-Roaring-union_count">bitmap.Roaring.union_count</a></div>
+
+```blood sig
+pub fn Roaring.union_count(a: Roaring, b: Roaring) -> u64
+```
+
+Exact cardinality of `a ∪ b` without allocating.
+
+<div class="ref-item" id="bitmap-Roaring-union_many"><a class="ref-name" href="#bitmap-Roaring-union_many">bitmap.Roaring.union_many</a></div>
+
+```blood sig
+pub fn Roaring.union_many(bitmaps: [Roaring]) -> Roaring
+```
+
+Computes the union of a slice of `Roaring` bitmaps.
+
+<div class="ref-item" id="bitmap-Roaring-union_with"><a class="ref-name" href="#bitmap-Roaring-union_with">bitmap.Roaring.union_with</a></div>
+
+```blood sig
+pub fn Roaring.union_with(mut a: Roaring, b: Roaring)
+```
+
+Replaces `a` with `a ∪ b` in place.
+
+<div class="ref-item" id="bitmap-Roaring-with_capacity"><a class="ref-name" href="#bitmap-Roaring-with_capacity">bitmap.Roaring.with_capacity</a></div>
+
+```blood sig
+pub fn Roaring.with_capacity(containers: u64) -> Roaring
+```
+
+Creates an empty `Roaring` bitmap with capacity pre-reserved for `containers` 16-bit chunks.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="bitmap-Default_for_Roaring">std.Default for bitmap.Roaring</code> <code id="bitmap-Eq_for_Roaring">std.Eq for bitmap.Roaring</code> <code id="bitmap-Hash_for_Roaring">std.Hash for bitmap.Roaring</code> <code id="bitmap-Roaring-Eq_for_Stats">std.Eq for bitmap.Roaring.Stats</code> <code id="bitmap-Roaring-Show_for_Stats">std.Show for bitmap.Roaring.Stats</code> <code id="bitmap-Show_for_Roaring">std.Show for bitmap.Roaring</code></p>
+
+
+## pkg/bitmap/roaring64.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="bitmap-Roaring64"><a class="ref-name" href="#bitmap-Roaring64">bitmap.Roaring64</a></div>
+
+```blood sig
+pub struct Roaring64
+```
+
+A compressed 64-bit unsigned integer set (`0..=u64.MAX`) grouping values by their high 32 bits
+into canonical non-empty 32-bit `Roaring` bitmaps.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="bitmap-Roaring64-contains"><a class="ref-name" href="#bitmap-Roaring64-contains">bitmap.Roaring64.contains</a></div>
+
+```blood sig
+pub fn Roaring64.contains(r: Roaring64, x: u64) -> bool
+```
+
+Whether `x` is present in `r`.
+
+<div class="ref-item" id="bitmap-Roaring64-decode_portable"><a class="ref-name" href="#bitmap-Roaring64-decode_portable">bitmap.Roaring64.decode_portable</a></div>
+
+```blood sig
+pub fn Roaring64.decode_portable(bytes: [u8]) -> Roaring64 fails { Error }
+```
+
+Strictly decodes a 64-bit Roaring portable bitmap, rejecting trailing bytes.
+
+<div class="ref-item" id="bitmap-Roaring64-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring64-decode_portable_prefix">bitmap.Roaring64.decode_portable_prefix</a></div>
+
+```blood sig
+pub fn Roaring64.decode_portable_prefix(bytes: [u8]) -> (Roaring64, u64) fails { Error }
+```
+
+Strictly decodes a 64-bit Roaring portable bitmap from the prefix of `bytes`.
+
+<div class="ref-item" id="bitmap-Roaring64-difference"><a class="ref-name" href="#bitmap-Roaring64-difference">bitmap.Roaring64.difference</a></div>
+
+```blood sig
+pub fn Roaring64.difference(a: Roaring64, b: Roaring64) -> Roaring64
+```
+
+Returns `a \ b`.
+
+<div class="ref-item" id="bitmap-Roaring64-encode_portable"><a class="ref-name" href="#bitmap-Roaring64-encode_portable">bitmap.Roaring64.encode_portable</a></div>
+
+```blood sig
+pub fn Roaring64.encode_portable(r: Roaring64) -> Vec<u8>
+```
+
+Encodes `r` into a newly allocated 64-bit Roaring portable byte vector.
+
+<div class="ref-item" id="bitmap-Roaring64-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring64-encode_portable_into">bitmap.Roaring64.encode_portable_into</a></div>
+
+```blood sig
+pub fn Roaring64.encode_portable_into(r: Roaring64, mut out: Vec<u8>)
+```
+
+Encodes `r` into the official 64-bit Roaring Format Specification portable wire format.
+
+<div class="ref-item" id="bitmap-Roaring64-for_each"><a class="ref-name" href="#bitmap-Roaring64-for_each">bitmap.Roaring64.for_each</a></div>
+
+```blood sig
+pub fn Roaring64.for_each(r: Roaring64, f: |u64| -> () fails E) fails E
+```
+
+Calls `f` on every element in `r` in ascending order.
+
+<div class="ref-item" id="bitmap-Roaring64-from_sorted"><a class="ref-name" href="#bitmap-Roaring64-from_sorted">bitmap.Roaring64.from_sorted</a></div>
+
+```blood sig
+pub fn Roaring64.from_sorted(xs: [u64]) -> Roaring64
+```
+
+Builds a `Roaring64` bitmap from a non-decreasing slice of `u64` values (duplicates allowed),
+streaming directly by 16-bit container chunks without allocating an intermediate `Vec<u32>` copy.
+Traps if `xs` is not sorted in non-decreasing order.
+
+<div class="ref-item" id="bitmap-Roaring64-insert"><a class="ref-name" href="#bitmap-Roaring64-insert">bitmap.Roaring64.insert</a></div>
+
+```blood sig
+pub fn Roaring64.insert(mut r: Roaring64, x: u64) -> bool
+```
+
+Inserts `x` into `r`, returning `true` iff `x` was newly inserted.
+
+<div class="ref-item" id="bitmap-Roaring64-intersection"><a class="ref-name" href="#bitmap-Roaring64-intersection">bitmap.Roaring64.intersection</a></div>
+
+```blood sig
+pub fn Roaring64.intersection(a: Roaring64, b: Roaring64) -> Roaring64
+```
+
+Returns `a ∩ b`.
+
+<div class="ref-item" id="bitmap-Roaring64-is_empty"><a class="ref-name" href="#bitmap-Roaring64-is_empty">bitmap.Roaring64.is_empty</a></div>
+
+```blood sig
+pub fn Roaring64.is_empty(r: Roaring64) -> bool
+```
+
+Whether `r` contains zero elements (`O(1)`).
+
+<div class="ref-item" id="bitmap-Roaring64-len"><a class="ref-name" href="#bitmap-Roaring64-len">bitmap.Roaring64.len</a></div>
+
+```blood sig
+pub fn Roaring64.len(r: Roaring64) -> u64
+```
+
+Exact total number of elements in `r`.
+
+<div class="ref-item" id="bitmap-Roaring64-max"><a class="ref-name" href="#bitmap-Roaring64-max">bitmap.Roaring64.max</a></div>
+
+```blood sig
+pub fn Roaring64.max(r: Roaring64) -> Option<u64>
+```
+
+Largest element in `r`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Roaring64-min"><a class="ref-name" href="#bitmap-Roaring64-min">bitmap.Roaring64.min</a></div>
+
+```blood sig
+pub fn Roaring64.min(r: Roaring64) -> Option<u64>
+```
+
+Smallest element in `r`, or `None` when empty.
+
+<div class="ref-item" id="bitmap-Roaring64-new"><a class="ref-name" href="#bitmap-Roaring64-new">bitmap.Roaring64.new</a></div>
+
+```blood sig
+pub fn Roaring64.new() -> Roaring64
+```
+
+Creates an empty 64-bit Roaring bitmap without allocating.
+
+<div class="ref-item" id="bitmap-Roaring64-portable_size"><a class="ref-name" href="#bitmap-Roaring64-portable_size">bitmap.Roaring64.portable_size</a></div>
+
+```blood sig
+pub fn Roaring64.portable_size(r: Roaring64) -> u64
+```
+
+Exact serialized byte length in the official 64-bit Roaring portable format.
+
+<div class="ref-item" id="bitmap-Roaring64-rank"><a class="ref-name" href="#bitmap-Roaring64-rank">bitmap.Roaring64.rank</a></div>
+
+```blood sig
+pub fn Roaring64.rank(r: Roaring64, x: u64) -> u64
+```
+
+Number of elements `<= x` in `r`.
+
+<div class="ref-item" id="bitmap-Roaring64-remove"><a class="ref-name" href="#bitmap-Roaring64-remove">bitmap.Roaring64.remove</a></div>
+
+```blood sig
+pub fn Roaring64.remove(mut r: Roaring64, x: u64) -> bool
+```
+
+Removes `x` from `r`, returning `true` iff `x` was present.
+
+<div class="ref-item" id="bitmap-Roaring64-run_optimize"><a class="ref-name" href="#bitmap-Roaring64-run_optimize">bitmap.Roaring64.run_optimize</a></div>
+
+```blood sig
+pub fn Roaring64.run_optimize(mut r: Roaring64) -> bool
+```
+
+Optimizes all underlying 32-bit buckets for run compression.
+
+<div class="ref-item" id="bitmap-Roaring64-select"><a class="ref-name" href="#bitmap-Roaring64-select">bitmap.Roaring64.select</a></div>
+
+```blood sig
+pub fn Roaring64.select(r: Roaring64, k: u64) -> Option<u64>
+```
+
+0-based `k`-th smallest element in `r`, or `None` when `k >= r.len()`.
+
+<div class="ref-item" id="bitmap-Roaring64-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring64-symmetric_difference">bitmap.Roaring64.symmetric_difference</a></div>
+
+```blood sig
+pub fn Roaring64.symmetric_difference(a: Roaring64, b: Roaring64) -> Roaring64
+```
+
+Returns `a △ b`.
+
+<div class="ref-item" id="bitmap-Roaring64-to_vec"><a class="ref-name" href="#bitmap-Roaring64-to_vec">bitmap.Roaring64.to_vec</a></div>
+
+```blood sig
+pub fn Roaring64.to_vec(r: Roaring64) -> Vec<u64>
+```
+
+Collects all elements of `r` in ascending order into a `Vec<u64>`.
+
+<div class="ref-item" id="bitmap-Roaring64-union"><a class="ref-name" href="#bitmap-Roaring64-union">bitmap.Roaring64.union</a></div>
+
+```blood sig
+pub fn Roaring64.union(a: Roaring64, b: Roaring64) -> Roaring64
+```
+
+Returns `a ∪ b`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="bitmap-Default_for_Roaring64">std.Default for bitmap.Roaring64</code> <code id="bitmap-Eq_for_Roaring64">std.Eq for bitmap.Roaring64</code> <code id="bitmap-Hash_for_Roaring64">std.Hash for bitmap.Roaring64</code> <code id="bitmap-Show_for_Roaring64">std.Show for bitmap.Roaring64</code></p>
+

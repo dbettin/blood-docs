@@ -1,0 +1,70 @@
+namespace pkgsgen
+
+// The source browser's files: a copy of each listed package's text files at the commit the site
+// read, under OUT/<page path>/, such as OUT/p/csv/csv.blood. The server reads them from there.
+// Only regular files are copied, so a symlink in a stranger's repository can't bring in a file
+// from this machine.
+
+/// Files larger than this are left out and named in the package's `.skipped` file.
+pub const MAX_SOURCE_FILE: u64 = 1_000_000
+
+/// The files the browser shows: Blood source, manifests and Markdown.
+pub fn is_source_file(name: str) -> bool {
+    let low = std.text.lower(name)
+    low.ends_with(".blood") || low.ends_with(".md")
+}
+
+/// Folders never copied: tool state and other people's code.
+pub fn skip_source_dir(name: str) -> bool {
+    name.starts_with(".") || name == "node_modules" || name == "vendor" || name == "target" || name == "dist"
+}
+
+/// Copies one package folder. Below the top, folders that hold their own package.blood are left
+/// out unless `whole`: they are separate packages with their own pages.
+priv fn copy_source(from: str, to: str, rel: str, whole: bool, mut skipped: Vec<str>) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let n: u64 = 0
+    for e in std.sys.Fs.list(from)? {
+        let src = std.path.join(from, e.name)
+        let here = if rel == "" { e.name.clone() } else { "$rel/${e.name}" }
+        if e.kind is .Dir {
+            if skip_source_dir(e.name) { continue }
+            if !whole && std.sys.Fs.list(src)?.any({ c => c.name == "package.blood" }) { continue }
+            n += copy_source(src, std.path.join(to, e.name), here, whole, mut skipped)?
+        } else if e.kind is .File && is_source_file(e.name) {
+            let st = std.sys.Fs.lstat(src)?
+            if st.len > MAX_SOURCE_FILE {
+                skipped.push(here)
+                continue
+            }
+            std.sys.Fs.make_dir_all(to)?
+            let _ = std.sys.Fs.copy_file(src, std.path.join(to, e.name))?
+            n += 1
+        }
+    }
+    n
+}
+
+/// Writes the snapshot into `out` from Blood's checkout `repo` and the clone cache `cache`, both
+/// at the commits in data/; returns the summary line.
+pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    if std.sys.Fs.exists(out)? { std.sys.Fs.remove_tree(out)? }
+    std.sys.Fs.make_dir_all(out)?
+    let files: u64 = 0
+    let pkgs: u64 = 0
+    for name in ["blood", "community"] {
+        let path = std.path.join(root, "data/$name.json")
+        if !std.sys.Fs.exists(path)? { continue }
+        let all: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
+        for l in all.packages {
+            let from = if l.kind == "blood" { std.path.join(repo, l.path) } else if l.path == "" { std.path.join(cache, l.repo) } else { std.path.join(std.path.join(cache, l.repo), l.path) }
+            if !std.sys.Fs.exists(from)? { continue }
+            let to = std.path.join(out, pkglib.page_path(l))
+            std.sys.Fs.make_dir_all(to)?
+            let skipped: Vec<str> = []
+            files += copy_source(from, to, "", l.kind == "blood", mut skipped)?
+            if !skipped.is_empty() { std.sys.write_text(std.path.join(to, ".skipped"), "${std.text.join(skipped, "\n")}\n")? }
+            pkgs += 1
+        }
+    }
+    "copied $files files of $pkgs packages to $out"
+}

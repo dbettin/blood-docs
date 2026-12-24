@@ -1,0 +1,240 @@
+# Redspine
+
+<p align="center">
+  <img src="assets/redspine-logo-256.png" alt="Redspine logo: a book with a crimson spine" width="170">
+</p>
+
+> [!WARNING]
+> **Personal test project — no guarantees.** Redspine is a random experiment built to try **Blood**; it is not production software. There is no guarantee of maintenance, compatibility, security or fitness for any purpose, and the project may be changed, paused or abandoned at any time. Use at your own risk.
+
+**Redspine** is a self-hosted library of record plus a native Android reader that knows what you have actually read — built as a real-world test of **Blood**.
+
+> **Naming note:** Redspine is the chosen name (Dec 2026). Code, package names, binaries, scripts, environment variables, docs and examples use Redspine / redspine; `docs/research/08-blood-community-ecosystem.md` is kept as the historical research note that led to the name change.
+
+---
+
+## Screenshots
+
+Screenshots show the built-in preview/demo library (The Quiet River fixture plus public-domain classics), not a private library.
+
+| Home | Library |
+|---|---|
+| ![Home in the Redspine Web library](docs/screenshots/web-home.png) | ![Library cover grid](docs/screenshots/web-library.png) |
+| **Book detail** | **Mobile library** |
+| ![Book detail with reading progress and highlights](docs/screenshots/web-book-detail.png) | ![Mobile library layout](docs/screenshots/web-mobile-library.png) |
+| **Options** | **Mobile home** |
+|---|---|
+| ![Options for IRC book requests and metadata providers](docs/screenshots/web-options.png) | ![Mobile home dashboard](docs/screenshots/web-mobile-home.png) |
+
+---
+
+## Download and try it (no Blood toolchain needed)
+
+Prebuilt Linux and Android artifacts are published on the **[Releases page](https://github.com/lifk/Redspine/releases)**:
+
+| Asset | What it is | Start here |
+|---|---|---|
+| `redspine-preview-linux-x86_64.tar.gz` | Self-contained demo: real server + Web admin + EPUB/PDF fixtures, seeded automatically | **Best first test** |
+| `redspine-server-linux-x86_64.tar.gz` | Real server + Web admin + backup helper for your own empty library | For actual use |
+| `redspine-android-arm64-debug.apk` | Debug-signed Android reader (arm64) | Pair from Web admin → Devices |
+| `*.sha256` | Checksums for each asset | `sha256sum -c file.sha256` |
+
+The **`edge`** release is updated from `main` on every push; tagged releases (`v*`) are snapshots. Each asset also appears under the run's Actions artifacts.
+
+**Requirements for the Linux bundles:** Linux x86-64 with glibc 2.39+ (Ubuntu 24.04 or newer) and Python 3 (only for the backup helper). Runtime libraries (libsodium, OpenSSL and their non-glibc dependencies) are bundled in `lib/`. No compiler, Blood toolchain, Node or Docker is required.
+
+### Try the seeded preview bundle
+
+```bash
+tar xzf redspine-preview-linux-x86_64.tar.gz
+cd redspine-preview
+./scripts/preview.sh
+```
+
+Open <http://127.0.0.1:8090/admin/> and sign in with **demo / redspine-demo**. The launcher seeds an EPUB, a PDF and a catalog-only work, and prints a single-use Android pairing code. The demo library is stored in `./.preview`; pass `--reset` for a fresh seed or `--smoke` for a quick health check.
+
+### Run with Docker Compose (server + Web admin)
+
+From the repository root, with Docker installed:
+
+```bash
+cp .env.example .env        # optional: edit port/IRC settings
+docker compose up --build -d
+```
+
+Open <http://127.0.0.1:8080/admin/> and create the owner account on the first visit. Everything is in one container: the Blood server, the JSON API and the embedded Web admin. Data persists in the `redspine-data` named volume (`/data`); the image builds the server with the pinned Blood toolchain, so Docker is the only host requirement.
+
+```bash
+docker compose logs -f redspine   # follow logs
+docker compose down               # stop (data volume is kept)
+docker compose down -v            # stop and delete data/backups volumes
+```
+
+Useful container commands:
+
+```bash
+# Back up the library while the container is running (read-only snapshot under /backups)
+docker compose exec redspine python3 /app/scripts/backup.py backup --data-dir /data --out /backups/latest
+docker compose exec redspine python3 /app/scripts/backup.py verify --backup /backups/latest
+docker compose cp redspine:/backups/latest ./redspine-backup-latest
+```
+
+IRC acquisition is disabled by default; set `REDSPINE_IRC_HOST` (and optional port/channel/CA file) in `.env` and run `docker compose up -d` again to enable it. The server listens on `0.0.0.0` only inside the container network; publish it on a LAN address only behind your own firewall/reverse proxy.
+
+### Run your own library with the server bundle
+
+```bash
+tar xzf redspine-server-linux-x86_64.tar.gz
+cd redspine-server
+./scripts/run-server.sh
+```
+
+Open <http://127.0.0.1:8080/admin/>. The first visit creates the owner account and library. Data lives under `./data/` (`redspine.db` and `blobs/`). For network or internet access, put Caddy/nginx in front for HTTPS and forward to `http://127.0.0.1:8080`; the server binds to loopback only.
+
+---
+
+## What it does
+
+**Web admin**
+
+- Modern near-black Blood Web library (inspired by Runefin, Grimmory and BookOrbit): ambient gradient surfaces, line icons, responsive sidebar/nav, home dashboard with Continue reading, cover-forward library grid with search, work detail hero/edition/copy/reading panels, polished Imports, Activity, Devices, sync-log and Options views.
+- Add books manually or via Open Library, Google Books, optional Hardcover, plus optional scraped Goodreads and Amazon providers, by title, author or ISBN. Candidate results preview title/subtitle, authors, description, cover, rating, publisher, publish date, language, pages, ISBN-10/13, series and genres; Use result fills the Add book form (core fields plus expandable publisher/date/pages/ISBN/series/genres/description fields) and creating the work stores publisher, date, language, pages, ISBNs, series and genres on its edition/work records. Provider ratings are persisted per work during metadata enrichment and exposed as rating filters/sort and score aggregates in catalog lists and detail.
+- Options page to enable/configure IRC book requests in the browser (host, port, channel, search bot, nick, optional CA file and timeout), save optional Google Books API key and Hardcover API token, toggle the Goodreads and Amazon scraped providers, and inspect metadata-provider status. Settings and keys are stored in the database (never returned to the browser), with environment variables still supported as defaults/fallback. The top **Server version** panel shows the running server version so you can see if it is behind.
+- Work detail **Import & update metadata** panel: search providers by optional title/author/ISBN (blank fields reuse the book's title and author), re-enrich, review per-field suggestions with confidence and source, accept claims, lock/unlock fields, and edit title/subtitle/authors/description directly.
+- **Personal libraries and shelves:** create/rename/delete personal libraries and curated shelves/collections, toggle work membership from work detail, and filter the catalog by library or shelf. Libraries/shelves stay private to the single owner (no sharing).
+- **Automatic classification and score filters:** catalog facets group books by author, series and genre (clickable filters); provider ratings from Goodreads/Amazon (and any provider score persisted on enrichment) feed minimum-rating filters (4.0+/4.5+) and rating sort. Combine text search, library/shelf, author, series, genre, rating and sort in the Web and Android catalogs. A quick **Files only** toggle hides catalog-only works that have no readable ebook asset.
+- Upload EPUB/PDF files through a chunked browser upload; background analysis extracts metadata, contents, text coordinates and embedded covers.
+- Staged Imports inbox with review/edit/approve/reject, duplicate detection, and an opt-in auto-approve toggle for complete EPUBs.
+- Rich work detail: editions, copies, assets, synced reading progress and annotations, metadata provenance claims with locks/accept/re-enrich, and interactive cover management.
+- Cover pipeline: provider fetch, embedded EPUB/PDF covers, allowlisted URL replace, local PNG/JPEG/WebP upload, authenticated content-addressed serving with ETag/304, and server-generated `thumb` (180×270 max) and `large` (720×1080 max) JPEG variants used by the Web cards and work detail.
+- Physical copy tracking: add physical copies and edit ownership, condition, location, notes and borrower (`lent_to`), with automatic borrower clearing when returned. Works without an ebook asset can be marked **read** or **unread** from work detail; manual physical reads count toward the dashboard Finished and Unread totals.
+- Jobs screen for durable background jobs (metadata enrichment, cover fetch retries, ingest analysis, IRC acquisition) with run/cancel/retry controls.
+- IRC acquisition: request a book from the Imports screen; the background worker connects over verified TLS, runs the search, shows matching EPUB/PDF/CBZ results in a picker, downloads your selected result via DCC with sender/address/size policy, extracts it safely and stages it in Imports for review. Enable and configure it from the Options page (off by default).
+- Devices screen to create pairing codes, revoke paired Android readers, and inspect/compact the reading sync log (archived ops + snapshot baseline; older cursors resync from a fresh snapshot).
+
+**Android reader**
+
+- Pair with the server using a single-use code; stores the token encrypted in Android Keystore.
+- Connects over HTTPS with platform certificate/hostname verification (optional explicit CA file for private CAs).
+- **Warm charcoal/burgundy UI** (matching the Web app, no blue chrome) and text wrapping that adapts to the measured phone width with ellipsis for clipped titles. **Library / Reading / Settings** bottom navigation: cover-forward 3-column library with real covers, search, filter sheet and Sort chips (Recent/Title/Author), plus a **Reading** tab with counts and a Continue reading hero/progress and a **Settings** tab showing the server version (so you can see if your server is behind), app version, device, sync status and reading preferences.
+- Downloads and reads reflowable EPUB 2/3 books offline with cover and inline illustrations, **immersive text-only reading by default** with **infinite vertical scrolling**, table of contents (nav/NCX/headings), in-book search, page bookmarks, highlights and notes. **Tap the text to open options** (Library, title, Marks, Aa, progress, Contents/Search/Highlight/Bookmark/Refresh) and tap again to hide them; the **Aa Display** panel adjusts font size, line spacing, margins, paragraph spacing, Dark/Sepia/Light theme and Scroll/Pages mode, persisted in app config.
+- Reads PDFs with on-device PDFium rasterization and a Vulkan image pass, plus outline contents, in-book text search, and zoom/pan controls (100–400%); PDF pages open page-first and tap to reveal controls.
+- Syncs reading truth: only content visible for a dwell window counts as read; resume positions are per-device; offline changes queue in a persistent outbox and sync when online.
+
+**Backup helper**
+
+- `scripts/backup.py` makes online-consistent SQLite + blob backups, verifies checksums, detects tampering, and restores into a fresh data directory. See [Backup and restore](#backup-and-restore).
+
+---
+
+## Connect the Android reader
+
+1. Install `redspine-android-arm64-debug.apk` on an arm64 Android device (or an emulator with ARM translation). Debug builds are for testing.
+2. In the Web admin, open **Devices** and create a pairing code.
+3. Open the Redspine app, enter the server base URL (for example `http://192.168.1.20:8080`, or your HTTPS reverse-proxy URL) and the pairing code.
+4. The app pairs, stores the token in Keystore, and loads your library.
+
+For HTTPS, use a certificate trusted by Android or supply a CA file in the app. Plain HTTP is only sensible on a trusted LAN for testing.
+
+---
+
+## Configuration (server)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `REDSPINE_PORT` | `8080` | Listen port (set by `--port`) |
+| `REDSPINE_BIND` | `127.0.0.1` | Listen address (`127.0.0.1` default; `0.0.0.0` for Docker/LAN behind a firewall) |
+| `REDSPINE_DB` | `./data/redspine.db` | SQLite database path |
+| `REDSPINE_BLOB_DIR` | sibling `blobs/` of the DB | Uploaded book and cover blobs |
+| `REDSPINE_WEB_DIR` | packaged `web/` | Web admin static bundle |
+| `REDSPINE_SECURE_COOKIE=1` | off | Mark session cookies Secure when behind HTTPS |
+| `REDSPINE_INGEST_AUTO_APPROVE=1` | off | Default auto-approve for complete EPUB uploads |
+| `REDSPINE_METADATA_FIXTURE=1` | off | Offline deterministic metadata/cover fixture (testing only) |
+| `REDSPINE_IRC_HOST` | unset | Optional IRC server hostname fallback until acquisition is saved in Options |
+| `REDSPINE_IRC_PORT` | `6697` | IRC-over-TLS port |
+| `REDSPINE_IRC_CHANNEL` | `#ebooks` | Search channel (must start with `#`) |
+| `REDSPINE_IRC_BOT` | `search` | Search bot nick |
+| `REDSPINE_IRC_NICK` | `Redspine` | Client nick |
+| `REDSPINE_IRC_CA_FILE` | system trust | Optional explicit CA bundle for private/test CAs |
+| `REDSPINE_IRC_TIMEOUT_MS` | `15000` | Connect/offer timeout in milliseconds |
+| `REDSPINE_IRC_ALLOW_LOOPBACK=1` | off | Allow loopback DCC peers for local mock testing only |
+| `GOOGLE_BOOKS_API_KEY` | unset | Optional Google Books API key (can also be saved in Options; without it lookups fall back to Open Library when Google rate-limits) |
+| `HARDCOVER_API_KEY` | unset | Optional Hardcover GraphQL API token (can also be saved in Options; adds editions, series, genres, pages and covers) |
+| `REDSPINE_GOOGLEBOOKS_FIXTURE=1` | off | Offline deterministic Google Books fixture (testing only) |
+
+Data layout: one SQLite database (`redspine.db`) plus content-addressed blobs for uploads and covers. Keep both together when backing up or moving the library. The server binds loopback only; terminate TLS with a reverse proxy for remote access.
+
+---
+
+## Backup and restore
+
+The backup helper uses only the Python 3 standard library:
+
+```bash
+# consistent online snapshot (server can stay running)
+python3 scripts/backup.py backup --data-dir ./data --out ./backups/latest
+python3 scripts/backup.py verify --backup ./backups/latest
+
+# stop the server before restoring; restore into an empty directory by default
+python3 scripts/backup.py restore --backup ./backups/latest --data-dir ./data-restored
+```
+
+A backup contains `redspine.db`, `blobs/`, and a `manifest.json` with SHA-256 checksums and blob count. `verify` checks every checksum, SQLite integrity, expected tables and unlisted files; `restore` refuses non-empty targets without `--force` and clears stale SQLite WAL/SHM files. Inside the `redspine-server` release bundle, use `./scripts/backup.py` with `--data-dir ./data`.
+
+---
+
+## Import from Calibre
+
+`scripts/calibre_import.py` migrates an existing Calibre library through the public Redspine API without writing to the Calibre folder (Python 3 standard library only):
+
+```bash
+python3 scripts/calibre_import.py \
+  --library "/path/to/Calibre Library" \
+  --base-url http://127.0.0.1:8080 \
+  --username owner --password 'your-password'
+```
+
+- Imports EPUB/PDF files through the upload → analysis → staged-import pipeline, preserving Calibre titles, authors, publisher/language hints, sanitized descriptions and `cover.jpg` covers (uploaded as work covers).
+- Multiple supported formats for one Calibre book become multiple digital assets under one work.
+- Records with only unsupported formats (for example MOBI/AZW3) are imported as catalog-only works so your catalogue is complete; skipped formats are reported in the JSON summary.
+- The source library is opened read-only (`sqlite3` `mode=ro`) and journal writes are refused inside the library folder. A journal (`--journal`, default `~/.local/state/redspine/calibre-import.json`) keeps reruns idempotent. Use `--dry-run` to preview, `--limit`/`--book-id` for partial imports, and `--skip-covers`/`--no-catalog-only`/`--no-description` to tune behavior.
+
+---
+
+## Import from Grimmory (BookLore)
+
+`scripts/grimmory_import.py` migrates a Grimmory / BookLore instance through its public HTTP API into Redspine's public API (read-only on the source; Python 3 standard library only):
+
+```bash
+python3 scripts/grimmory_import.py \
+  --grimmory-url https://booklore.home.luis.quest \
+  --grimmory-username lifk --grimmory-password 'your-grimmory-password' \
+  --base-url http://127.0.0.1:8080 --username owner --password 'your-redspine-password'
+```
+
+- Reads books, metadata, libraries, physical/read status, covers and primary EPUB/PDF files without writing to Grimmory.
+- Creates rich works (title, subtitle, authors, publisher, date, language, pages, validated ISBN-10/13, series/position, genres), physical copies, finished statuses, personal libraries mapped from Grimmory libraries, covers and imported EPUB/PDF assets.
+- Idempotent via a journal (`--journal`, default `~/.local/state/redspine/grimmory-import.json`); `--dry-run`, `--limit`, `--book-id`, `--skip-covers`, `--skip-files`, `--books-json` and `--force` are available.
+
+## Current limits
+
+- **Personal prototype:** single-owner first, no production hardening or multi-user permissions yet. Do not expose it directly to the internet.
+- **PDF reader:** fixed-page reading with outline contents, in-book text search and button/preset zoom-pan (100–400%); PDF rotation, pinch/drag gestures and PDF highlights/notes are not implemented yet.
+- **EPUB reader:** reflowable works; fixed-layout EPUB and comic archives (CBZ/CBR) are not supported.
+- **Metadata providers:** Open Library, Google Books (optional API key), Hardcover (optional API token), and optional scraped Goodreads + Amazon providers (toggleable in Options, enabled by default with graceful fallback when blocked or layouts change), with automatic fallback between providers, expanded candidate fields (description, publisher, publish date, language, pages, ISBN-10/13, series, genres, rating) and offline test fixtures. Current gaps: edition fields are filled at Add book time and provider enrichment covers work-level fields + cover (edition-level re-enrichment is not exposed in the review UI yet); provider ratings are persisted but not merged into one cross-provider average; paid ISBNdb, audiobook/comic specialists and custom external provider HTTP plugins are not implemented.
+- **Acquisition:** IRC search/DCC acquisition is implemented and stages results in Imports for manual review; searches now return a multi-result picker for EPUB/PDF/CBZ matches before downloading the chosen item, and Options saves the server settings in the database (off by default). It still has no IRC SASL/auth options and is tested against a local mock TLS server rather than public IRC networks.
+- **Covers:** server generates thumbnail and large JPEG variants on demand; no client-side crop, additional sizes, or WebP/AVIF output yet.
+- **Android:** emulator-verified; no physical-device test suite yet, and soft-keyboard/IME polish is open.
+- **Calibre import:** read-only migration covers EPUB/PDF assets, catalog-only records for other formats, covers and core metadata; Calibre custom columns, tags/series/ratings and full identifier mapping are not migrated.
+
+---
+
+## Documentation
+
+- **[Development, architecture and verification](docs/DEVELOPMENT.md)** — Blood architecture, build/test commands, CI/release workflows, verification counts, repository layout, product/design decisions, research index and roadmap.
+- [Synthetic benchmarks](docs/benchmarks/README.md) — repeatable binary size, memory/CPU, feature latency and throughput measurements (`scripts/benchmark.sh`)
+- [Design documents](docs/design/) — product, domain model, server, reading/sync, Android, cataloging/acquisition, API contract, roadmap.
+- [Measurements and milestone evidence](docs/measurements/README.md).
+- [Decisions (ADRs)](docs/decisions.md) and [gap register](docs/gap-register.md).
+- [Research notes](docs/research/) (including the historical naming note 08).
+- [Third-party notices](THIRD_PARTY_NOTICES.md). No project license has been chosen yet.

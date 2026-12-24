@@ -1,0 +1,509 @@
+namespace pkglib
+
+// Small tokenizers for the languages the docs show: Blood, shell, Rust, Zig and plain text.
+// Each step names the regex it replaces.
+
+/// Appends `s` with `&`, `<` and `>` escaped.
+pub fn push_escaped(mut out: std.bytes.Bytes, s: [u8]) {
+    let seg: u64 = 0
+    for i in 0..s.len() {
+        let b = s[i]
+        if b == '&' || b == '<' || b == '>' {
+            out.push_bytes(s[seg..i])
+            if b == '&' { out.push_str("&amp;") } else if b == '<' { out.push_str("&lt;") } else { out.push_str("&gt;") }
+            seg = i + 1
+        }
+    }
+    out.push_bytes(s[seg..])
+}
+
+priv fn span(mut out: std.bytes.Bytes, cls: str, text: [u8]) {
+    out.push_str("<span class=\"t-")
+    out.push_str(cls)
+    out.push_str("\">")
+    push_escaped(mut out, text)
+    out.push_str("</span>")
+}
+
+priv fn is_keyword(w: [u8]) -> bool {
+    let s = std.text.from_utf8_lossy(w)
+    match s {
+        "namespace" | "pub" | "priv" | "fn" | "struct" | "enum" | "type" | "where" | "service" | "layer" | "bundle" | "provide" | "needs" | "fails" => true,
+        "fail" | "try" | "catch" | "match" | "if" | "else" | "is" | "let" | "for" | "in" | "while" | "loop" | "continue" | "break" | "return" | "test" | "assert" | "mut" | "move" | "view" | "linear" => true,
+        "impl" | "trait" | "const" | "default" | "from" | "requires" | "ensures" | "scope" | "fork" | "all" | "race" | "race_ok" | "defer" | "errdefer" | "extern" | "dyn" | "self" | "Self" => true,
+        "true" | "false" | "and" | "or" => true,
+        _ => false,
+    }
+}
+
+priv fn is_builtin_type(w: [u8]) -> bool {
+    let s = std.text.from_utf8_lossy(w)
+    match s {
+        "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64" | "f16" | "f32" | "f64" | "bool" | "str" | "buf" | "simd" => true,
+        _ => false,
+    }
+}
+
+priv fn is_alpha(b: u8) -> bool { (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || b == '_' }
+
+priv fn is_digit(b: u8) -> bool { b >= '0' && b <= '9' }
+
+priv fn is_hex(b: u8) -> bool { is_digit(b) || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F') || b == '_' }
+
+/// Whether the byte ends a JavaScript `.` match: `.` stops at line terminators.
+priv fn line_end_len(s: [u8], at: u64) -> u64 {
+    let b = s[at]
+    if b == '\n' || b == '\r' { return 1 }
+    if b == 0xe2 && at + 2 < s.len() && s[at + 1] == 0x80 && (s[at + 2] == 0xa8 || s[at + 2] == 0xa9) { return 3 }
+    0
+}
+
+/// Bytes of the one UTF-16 code unit a regex `.` or `[^x]` takes at `at`, or 0 for a
+/// character outside the BMP, which is two units.
+priv fn unit_len(s: [u8], at: u64) -> u64 {
+    let (c, n) = char_at(s, at)
+    if c > 0xffff { 0 } else { n }
+}
+
+/// `r(#*)"[\s\S]*?"\1`: the end of a raw string at `at`, or 0.
+priv fn raw_string_end(s: [u8], at: u64) -> u64 {
+    if s[at] != 'r' { return 0 }
+    let q = at + 1
+    while q < s.len() && s[q] == '#' { q += 1 }
+    if q >= s.len() || s[q] != '"' { return 0 }
+    let hashes = q - at - 1
+    let i = q + 1
+    while i < s.len() {
+        if s[i] == '"' {
+            let k: u64 = 0
+            while k < hashes && i + 1 + k < s.len() && s[i + 1 + k] == '#' { k += 1 }
+            if k == hashes { return i + 1 + k }
+        }
+        i += 1
+    }
+    0
+}
+
+/// `"""[\s\S]*?"""`
+priv fn block_string_end(s: [u8], at: u64) -> u64 {
+    if !starts_at(s, at, b"\"\"\"") { return 0 }
+    let close = find_from(s, at + 3, b"\"\"\"")
+    if close >= s.len() { 0 } else { close + 3 }
+}
+
+/// `[bc]"(\\.|[^"\\])*"`
+priv fn prefixed_string_end(s: [u8], at: u64) -> u64 {
+    if !(s[at] == 'b' || s[at] == 'c') || at + 1 >= s.len() || s[at + 1] != '"' { return 0 }
+    let i = at + 2
+    while i < s.len() {
+        let b = s[i]
+        if b == '"' { return i + 1 }
+        if b == '\\' {
+            if i + 1 >= s.len() || line_end_len(s, i + 1) > 0 { return 0 }
+            i += 2
+        } else {
+            i += 1
+        }
+    }
+    0
+}
+
+/// `'(\\.|[^'\\])'`
+priv fn char_end(s: [u8], at: u64) -> u64 {
+    if s[at] != '\'' || at + 1 >= s.len() { return 0 }
+    let i = at + 1
+    if s[i] == '\\' {
+        if i + 1 >= s.len() || line_end_len(s, i + 1) > 0 { return 0 }
+        let n = unit_len(s, i + 1)
+        if n == 0 { return 0 }
+        i += 1 + n
+    } else if s[i] == '\'' {
+        return 0
+    } else {
+        let n = unit_len(s, i)
+        if n == 0 { return 0 }
+        i += n
+    }
+    if i < s.len() && s[i] == '\'' { i + 1 } else { 0 }
+}
+
+/// `(0x[0-9a-fA-F_]+|0b[01_]+|\d[\d_]*(\.\d+)?)(u8|u16|...|f64)?`
+priv fn number_end(s: [u8], at: u64) -> u64 {
+    if !is_digit(s[at]) { return 0 }
+    let i = at
+    if starts_at(s, at, b"0x") && at + 2 < s.len() && is_hex(s[at + 2]) {
+        i = at + 2
+        while i < s.len() && is_hex(s[i]) { i += 1 }
+    } else if starts_at(s, at, b"0b") && at + 2 < s.len() && (s[at + 2] == '0' || s[at + 2] == '1' || s[at + 2] == '_') {
+        i = at + 2
+        while i < s.len() && (s[i] == '0' || s[i] == '1' || s[i] == '_') { i += 1 }
+    } else {
+        i = at + 1
+        while i < s.len() && (is_digit(s[i]) || s[i] == '_') { i += 1 }
+        if i + 1 < s.len() && s[i] == '.' && is_digit(s[i + 1]) {
+            i += 2
+            while i < s.len() && is_digit(s[i]) { i += 1 }
+        }
+    }
+    for suffix in ["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64"] {
+        let b: [u8] = suffix
+        if starts_at(s, i, b) { return i + b.len() }
+    }
+    i
+}
+
+/// `=>|->|\?\?|\.\.=|\.\.|==|!=|<=|>=|&&|\|\||[+\-*/%=<>!?|&^~]`
+priv fn op_len(s: [u8], at: u64) -> u64 {
+    for op in ["=>", "->", "??", "..=", "..", "==", "!=", "<=", ">=", "&&", "||"] {
+        let b: [u8] = op
+        if starts_at(s, at, b) { return b.len() }
+    }
+    let c = s[at]
+    if c == '+' || c == '-' || c == '*' || c == '/' || c == '%' || c == '=' || c == '<' || c == '>' || c == '!' || c == '?' || c == '|' || c == '&' || c == '^' || c == '~' { 1 } else { 0 }
+}
+
+/// Blood string with $name and ${expr} interpolation. Returns where it ends.
+priv fn blood_string(mut out: std.bytes.Bytes, s: [u8], at: u64) -> u64 {
+    let j = at + 1
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte('"')
+    while j < s.len() {
+        let c = s[j]
+        if c == '\\' {
+            let n: u64 = if j + 1 < s.len() { 1 + char_at(s, j + 1).1 } else { 1 }
+            buf.push_bytes(s[j..j + n])
+            j += n
+            continue
+        }
+        if c == '"' {
+            buf.push_byte('"')
+            j += 1
+            break
+        }
+        if c == '$' && j + 1 < s.len() && s[j + 1] == '$' {
+            buf.push_bytes(b"$$")
+            j += 2
+            continue
+        }
+        if c == '$' && j + 1 < s.len() && s[j + 1] == '{' {
+            if buf.len() > 0 { span(mut out, "str", buf.view_of()); buf.clear() }
+            let depth: u64 = 1
+            let k = j + 2
+            while k < s.len() && depth > 0 {
+                if s[k] == '{' { depth += 1 } else if s[k] == '}' { depth -= 1 }
+                k += 1
+            }
+            span(mut out, "interp", b"${")
+            // Like src.slice(j + 2, k - 1): an unclosed hole loses its last byte.
+            if k - 1 > j + 2 { blood_into(mut out, s[j + 2..k - 1]) }
+            span(mut out, "interp", b"}")
+            j = k
+            continue
+        }
+        if c == '$' && j + 1 < s.len() && is_alpha(s[j + 1]) {
+            if buf.len() > 0 { span(mut out, "str", buf.view_of()); buf.clear() }
+            let k = j + 1
+            while k < s.len() && is_word(s[k]) { k += 1 }
+            span(mut out, "interp", s[j..k])
+            j = k
+            continue
+        }
+        buf.push_byte(c)
+        j += 1
+    }
+    if buf.len() > 0 { span(mut out, "str", buf.view_of()) }
+    j
+}
+
+/// Highlights Blood source into `out`.
+pub fn blood_into(mut out: std.bytes.Bytes, s: [u8]) {
+    let i: u64 = 0
+    // The last character of the previous significant token, 0 for none yet.
+    let prev: u8 = 0
+    while i < s.len() {
+        let c = s[i]
+        // `//[^\n]*`
+        if c == '/' && i + 1 < s.len() && s[i + 1] == '/' {
+            let e = std.bytes.find_byte(s, i, s.len(), '\n')
+            span(mut out, "com", s[i..e])
+            i = e
+            continue
+        }
+        let e = raw_string_end(s, i)
+        if e == 0 { e = block_string_end(s, i) }
+        if e == 0 { e = prefixed_string_end(s, i) }
+        if e > 0 {
+            span(mut out, "str", s[i..e])
+            i = e
+            continue
+        }
+        if c == '"' {
+            i = blood_string(mut out, s, i)
+            continue
+        }
+        e = char_end(s, i)
+        if e > 0 {
+            span(mut out, "str", s[i..e])
+            i = e
+            continue
+        }
+        // `@[A-Za-z_][\w.]*`
+        if c == '@' && i + 1 < s.len() && is_alpha(s[i + 1]) {
+            e = i + 2
+            while e < s.len() && (is_word(s[e]) || s[e] == '.') { e += 1 }
+            span(mut out, "attr", s[i..e])
+            i = e
+            continue
+        }
+        // `\?\d+`
+        if c == '?' && i + 1 < s.len() && is_digit(s[i + 1]) {
+            e = i + 2
+            while e < s.len() && is_digit(s[e]) { e += 1 }
+            span(mut out, "attr", s[i..e])
+            i = e
+            continue
+        }
+        e = number_end(s, i)
+        if e > 0 {
+            span(mut out, "num", s[i..e])
+            i = e
+            prev = 'm'
+            continue
+        }
+        // `\.([A-Z][A-Za-z0-9_]*)` after anything but a name, number, `)` or `]`.
+        if c == '.' && i + 1 < s.len() && s[i + 1] >= 'A' && s[i + 1] <= 'Z' && !(is_word(prev) || prev == ')' || prev == ']') {
+            e = i + 2
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            out.push_byte('.')
+            span(mut out, "variant", s[i + 1..e])
+            prev = s[e - 1]
+            i = e
+            continue
+        }
+        // `r#[A-Za-z_]\w*`
+        if c == 'r' && i + 2 < s.len() && s[i + 1] == '#' && is_alpha(s[i + 2]) {
+            e = i + 3
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            push_escaped(mut out, s[i..e])
+            prev = s[e - 1]
+            i = e
+            continue
+        }
+        if is_alpha(c) {
+            e = i + 1
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            let w = s[i..e]
+            // A name followed by `(`, after any blanks, is a call.
+            let k = e
+            loop {
+                let n = space_len(s, k)
+                if n == 0 { break }
+                k += n
+            }
+            if is_keyword(w) { span(mut out, "kw", w) }
+            else if is_builtin_type(w) { span(mut out, "ty", w) }
+            else if c >= 'A' && c <= 'Z' { span(mut out, "ty", w) }
+            else if k < s.len() && s[k] == '(' { span(mut out, "fn", w) }
+            else { out.push_bytes(w) }
+            prev = s[e - 1]
+            i = e
+            continue
+        }
+        let n = op_len(s, i)
+        if n > 0 {
+            span(mut out, "op", s[i..i + n])
+            prev = s[i + n - 1]
+            i += n
+            continue
+        }
+        // Any other character, whole, so multibyte text stays intact.
+        let w = space_len(s, i)
+        let len: u64 = if w > 0 { w } else { char_at(s, i).1 }
+        if w == 0 { prev = if c < 0x80 { c } else { 0x80 } }
+        push_escaped(mut out, s[i..i + len])
+        i += len
+    }
+}
+
+/// Highlights Blood source.
+pub fn blood(src: str) -> str {
+    let s: [u8] = src
+    let out = std.bytes.Bytes.with_capacity(s.len() * 3)
+    blood_into(mut out, s)
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// `^["'].*["']$`
+priv fn is_quoted(w: [u8]) -> bool {
+    if w.len() < 2 { return false }
+    let a = w[0]
+    let z = w[w.len() - 1]
+    if !(a == '"' || a == '\'') || !(z == '"' || z == '\'') { return false }
+    for i in 1..w.len() - 1 {
+        if line_end_len(w, i) > 0 { return false }
+    }
+    true
+}
+
+/// Where a trailing ` # comment` starts in `line[from..]` (`(\s+#.*)?$`), or `line.len()`.
+priv fn comment_start(line: [u8], from: u64) -> u64 {
+    let k = from
+    while k < line.len() {
+        let n = space_len(line, k)
+        if n > 0 {
+            let e = k + n
+            loop {
+                let m = space_len(line, e)
+                if m == 0 { break }
+                e += m
+            }
+            if e < line.len() && line[e] == '#' { return k }
+            k = e
+        } else {
+            k += 1
+        }
+    }
+    line.len()
+}
+
+priv fn shell_line(mut out: std.bytes.Bytes, line: [u8]) {
+    // `^(\s*)(.*?)(\s+#.*)?$` fails on a line terminator other than LF.
+    for i in 0..line.len() {
+        if line_end_len(line, i) > 0 {
+            push_escaped(mut out, line)
+            return
+        }
+    }
+    let ws: u64 = 0
+    loop {
+        let n = space_len(line, ws)
+        if n == 0 { break }
+        ws += n
+    }
+    let cs = comment_start(line, ws)
+    let body = line[ws..cs]
+    if body.len() > 0 && body[0] == '#' {
+        span(mut out, "com", line)
+        return
+    }
+    out.push_bytes(line[0..ws])
+    // `body.split(/(\s+)/)`: words with the blank runs between them.
+    let first = true
+    let at: u64 = 0
+    while at <= body.len() {
+        let e = at
+        while e < body.len() && space_len(body, e) == 0 { e += 1 }
+        let w = body[at..e]
+        if w.len() > 0 {
+            if first {
+                first = false
+                span(mut out, "fn", w)
+            } else if w[0] == '-' {
+                span(mut out, "attr", w)
+            } else if w == b"&&" || w == b"|" || w == b";" || w == b">" {
+                first = w != b">"
+                span(mut out, "op", w)
+            } else if is_quoted(w) {
+                span(mut out, "str", w)
+            } else {
+                push_escaped(mut out, w)
+            }
+        }
+        if e >= body.len() { break }
+        let g = e
+        loop {
+            let n = space_len(body, g)
+            if n == 0 { break }
+            g += n
+        }
+        out.push_bytes(body[e..g])
+        at = g
+    }
+    if cs < line.len() { span(mut out, "com", line[cs..]) }
+}
+
+/// Highlights shell commands into `out`: the command, flags, operators, quoted words and comments.
+pub fn shell_into(mut out: std.bytes.Bytes, s: [u8]) {
+    let at: u64 = 0
+    loop {
+        let nl = std.bytes.find_byte(s, at, s.len(), '\n')
+        shell_line(mut out, s[at..nl])
+        if nl >= s.len() { break }
+        out.push_byte('\n')
+        at = nl + 1
+    }
+}
+
+/// Highlights shell commands.
+pub fn shell(src: str) -> str {
+    let s: [u8] = src
+    let out = std.bytes.Bytes.with_capacity(s.len() * 3)
+    shell_into(mut out, s)
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn is_other_keyword(w: [u8], lang: str) -> bool {
+    let s = std.text.from_utf8_lossy(w)
+    let words = if lang == "rust" { "as|async|await|break|const|continue|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while" } else { "and|break|catch|comptime|const|continue|defer|else|enum|errdefer|error|export|extern|false|fn|for|if|inline|null|or|orelse|packed|pub|return|struct|switch|test|true|try|undefined|union|unreachable|var|while" }
+    words.split("|").contains(s)
+}
+
+/// Highlights Rust or Zig source into `out`.
+pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s[i]
+        let e = i + 1
+        if starts_at(s, i, b"//") {
+            e = std.bytes.find_byte(s, i, s.len(), '\n')
+            span(mut out, "com", s[i..e])
+        } else if c == '"' {
+            while e < s.len() && s[e] != '"' { e += if s[e] == '\\' { 2 } else { 1 } }
+            e = std.num.min(e + 1, s.len())
+            span(mut out, "str", s[i..e])
+        } else if c == '\'' && lang == "rust" && i + 2 < s.len() && is_alpha(s[i + 1]) && s[i + 2] != '\'' {
+            // A lifetime, not a character.
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            span(mut out, "attr", s[i..e])
+        } else if c == '\'' {
+            while e < s.len() && s[e] != '\'' { e += if s[e] == '\\' { 2 } else { 1 } }
+            e = std.num.min(e + 1, s.len())
+            span(mut out, "str", s[i..e])
+        } else if starts_at(s, i, b"#[") {
+            e = std.num.min(std.bytes.find_byte(s, i, s.len(), ']') + 1, s.len())
+            span(mut out, "attr", s[i..e])
+        } else if c == '@' {
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            span(mut out, "attr", s[i..e])
+        } else if is_digit(c) {
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            span(mut out, "num", s[i..e])
+        } else if is_alpha(c) {
+            while e < s.len() && is_word(s[e]) { e += 1 }
+            let w = s[i..e]
+            if is_other_keyword(w, lang) { span(mut out, "kw", w) }
+            else if is_builtin_type(w) || w == b"usize" || w == b"void" || w == b"type" || (c >= 'A' && c <= 'Z') { span(mut out, "ty", w) }
+            else if e < s.len() && (s[e] == '(' || starts_at(s, e, b"!(")) { span(mut out, "fn", w) }
+            else { out.push_bytes(w) }
+        } else {
+            push_escaped(mut out, s[i..e])
+        }
+        i = e
+    }
+}
+
+/// Highlights `code` in `lang` into `out`; languages it doesn't know are only escaped.
+pub fn highlight_into(mut out: std.bytes.Bytes, code: [u8], lang: str) {
+    if lang == "blood" { blood_into(mut out, code) }
+    else if lang == "sh" || lang == "shell" || lang == "console" { shell_into(mut out, code) }
+    else if lang == "rust" || lang == "zig" { other_into(mut out, code, lang) }
+    else { push_escaped(mut out, code) }
+}
+
+/// Highlights `code` in `lang` as HTML.
+pub fn highlight(code: str, lang: str) -> str {
+    let s: [u8] = code
+    let out = std.bytes.Bytes.with_capacity(s.len() * 3)
+    highlight_into(mut out, s, lang)
+    std.text.from_utf8_lossy(out.view_of())
+}

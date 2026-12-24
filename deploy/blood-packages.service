@@ -1,0 +1,28 @@
+[Unit]
+Description=Unofficial Blood packages: site, source browser and ratings
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bloodpkgs
+WorkingDirectory=/var/lib/blood-packages
+# Host names the MCP endpoint at /mcp answers to, besides localhost.
+Environment=MCP_HOSTS=blood-docs.exe.xyz
+ExecStart=/opt/blood-packages/pkgsserve 8100 /var/lib/blood-packages/dist /var/lib/blood-packages/ratings.json /var/lib/blood-packages/src
+Restart=always
+RestartSec=2
+MemoryMax=1G
+TasksMax=128
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/blood-packages
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

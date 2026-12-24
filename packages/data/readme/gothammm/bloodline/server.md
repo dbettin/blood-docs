@@ -1,0 +1,105 @@
+# Bloodline
+
+[![Checks](https://github.com/gothammm/bloodline/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/gothammm/bloodline/actions/workflows/check.yml)
+[![Tests](https://img.shields.io/endpoint?url=https://gothammm.github.io/bloodline/tests.json)](https://github.com/gothammm/bloodline/actions/workflows/check.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/gothammm/bloodline/badges/coverage.json)](https://github.com/gothammm/bloodwork)
+[![Docs](https://github.com/gothammm/bloodline/actions/workflows/docs.yml/badge.svg?branch=main)](https://gothammm.github.io/bloodline/)
+[![Blood 0.0.19](https://img.shields.io/badge/Blood-0.0.19-b81937)](https://github.com/anomalyco/blood)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+A small web framework for [Blood](https://github.com/anomalyco/blood). A handler takes a request and returns a response, or fails. Layers wrap handlers to add sessions, logging and security headers. Tests call the app directly, without a server.
+
+```rust
+namespace hello
+
+pub layer App: bl.Web needs { bl.Log } {
+    fn respond(req: bl.Req) -> bl.Resp {
+        bl.access_log(req) { req =>
+            bl.recover(try handle(req))
+        }
+    }
+}
+
+priv fn handle(req: bl.Req) -> bl.Resp fails { bl.Fail } {
+    let name = req.query("name") ?? "world"
+    bl.Resp.text(200, "Hello, ${name}!")
+}
+
+pub fn main() needs { std.sys.Host } fails { std.sys.IoError, http.RouteConflict } {
+    provide { bl.Log.Stderr, App } {
+        bl.server.serve(8080)?
+    }
+}
+
+test "greets by name" {
+    provide { bl.Log.Off, App } {
+        let resp = bl.Web.respond(bl.Req.get("/?name=Ada"))
+        assert resp.status == 200
+        assert resp.body == "Hello, Ada!"
+    }
+}
+```
+
+This is [examples/guide/hello.blood](examples/guide/hello.blood), which the test run compiles and tests. To write your own app, follow [Getting started](https://gothammm.github.io/bloodline/start).
+
+Read the documentation at **https://gothammm.github.io/bloodline/**.
+
+## Examples
+
+| Example | What it shows | Explained in |
+|---|---|---|
+| [Hello](examples/guide/hello.blood) | the smallest app, with its test | [Getting started](https://gothammm.github.io/bloodline/start) |
+| [JSON API](examples/api/api.blood) | annotated endpoints, typed errors, a TypeScript client | [JSON APIs](https://gothammm.github.io/bloodline/api) |
+| [Tasks](examples/tasks) | SQLite, sessions, CSRF protection and tests for the whole app | [Example: a tasks app](https://gothammm.github.io/bloodline/tasks) |
+| [Docs server](docs/serve.blood) | static files and a custom 404 page | [Static files](https://gothammm.github.io/bloodline/files) |
+
+Smaller samples for [routing](examples/guide/routing.blood), [handlers](examples/guide/handlers.blood), [layers and guards](examples/guide/layers.blood), [sessions](examples/guide/sessions.blood) and [logging, health checks and supervision](examples/guide/operations.blood) are in [examples/guide](examples/guide).
+
+Run one from the top of the repository, after the [setup below](#work-on-bloodline):
+
+```sh
+blood run hello.main    # or api.main, or tasks.main
+```
+
+## Status
+
+Blood is pre-alpha, and so is Bloodline. Both change without a compatibility promise, and Blood's cryptography has not been audited. Do not use Bloodline in production. It is tested on Blood 0.0.19 only, on macOS with Apple silicon. [Limits](docs/pages/limits.md) lists what is missing.
+
+## Work on Bloodline
+
+Install Blood 0.0.19 as described in [Getting started](docs/pages/start.md), including the `SDKROOT` step if you use macOS 27. Then, from the top of the repository:
+
+```sh
+blood pkg fetch        # once, to download the locked packages
+blood test             # run the tests
+sh scripts/check.sh    # run the checks CI runs
+```
+
+CI also measures which lines the tests run, with [Bloodwork](https://github.com/gothammm/bloodwork), and fails below 90%. To see the missed lines, build it as its README shows and run:
+
+```sh
+bloodwork core server --exclude core/bench.blood
+```
+
+Build the documentation and serve it at `http://127.0.0.1:8090`. This needs Python 3:
+
+```sh
+python3 docs/build.py
+blood build docs.main -o bin/docs && bin/docs
+```
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `core/` | the framework: requests, responses, routing, layers, guards, sessions, files, supervision |
+| `server/` | runs an app on Blood's HTTP server |
+| `examples/guide/` | the Blood samples in the documentation, with tests |
+| `examples/api/` | a JSON API built with annotations |
+| `examples/tasks/` | a task list with SQLite and sessions |
+| `docs/` | the documentation: pages, theme, build script and server |
+| `scripts/` | the check script |
+
+## License
+
+[MIT](LICENSE)

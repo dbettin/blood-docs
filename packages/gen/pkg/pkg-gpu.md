@@ -1,0 +1,1753 @@
+---
+title: gpu
+description: Building blocks for GPU hosts, with a simulator for tests. 226 public items.
+---
+
+```sh
+blood pkg add gpu
+```
+
+This page has the README from [pkg/gpu](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/gpu) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood, zero-FFI core primitives designed for GPU hosts (such as `pkg/ui` and native or
+WebGPU backends; currently a standalone package with no in-repo consumers). `caps: []`, zero dependencies beyond `std`, zero `unsafe`, and every
+post-construction hot path in the core modules (`layout`, `lease`, `ring`, `cache`, including
+`CacheKey.hash_bytes` and `CacheKey.hash_pair`) carries `@budget(max_heap_allocs: 0)`. The
+in-memory `Gpu.Sim` test layer allocates backing byte vectors and command records for simulation
+and does not rasterize render-pass attachment ops (`ClearColor` / `LoadOp` / `StoreOp`) or
+scan index-buffer contents / `base_vertex` values during `draw_indexed` (it validates index-buffer
+offset/range and vertex-buffer slot 0 presence). Each `provide { Gpu.Sim }` automatically mints a unique `SIM_ISSUER_TAG`-tagged issuer ID via
+`std.sync.next_unique_id()`; passing a `move`-consumed handle into another scope traps instead
+of silently leaking it.
+
+Backend drivers (Metal, D3D12, Vulkan/wgpu, browser WebGPU) stay outside this package and own the
+hardware last mile.
+
+## Modules
+
+| File | Responsibility |
+| --- | --- |
+| `layout.blood` | Checked power-of-two alignment, `RowLayout` 2D texture pitch math, `copy_rows`, `next_cap_pow2`, and `DeviceBox` clipped device-pixel boxes. |
+| `lease.blood` | Exact-fence, generational `LeaseTracker` (`ResourceId`, `Fence`) stamped with a caller-supplied tracker `epoch`, separating slot reuse from deferred release under out-of-order completion. |
+| `ring.blood` | `FrameRing`: N-slot per-frame bump allocator tracking unique busy fences and idle-only growth, decoupled from GPU buffer pointers. |
+| `cache.blood` | `CacheKey` (streaming domain-separated 128-bit BLAKE3), bounded `LruIndex` with optional byte budget, and 48-byte `CacheHeader` binary-cache envelope. |
+| `handles.blood` | Linear handles (`Buffer`, `Texture`, `Shader`, `Pipeline`, `ComputePipeline`, `BindGroup`, `BindGroupBuilder`, `Encoder`, `ComputePass`, `RenderPass`, `CommandBuffer`), usage masks, descriptors, and `Error`. |
+| `service.blood` | Capability-safe `service Gpu` contract with typestate encoder/pass transitions and explicit `Fence` submission. |
+| `sim/sim.blood` (with `sim/{ops,state}.blood`) | Sealed multi-service `Gpu.Sim` layer (`provide { Gpu.Sim }` supplies both `Gpu` and `SimGpuTape`) with automatic `SIM_ISSUER_TAG`-tagged issuer IDs, fault injection, deferred fences, device loss, and canonical `SimOp` tracing. |
+
+## Conventions
+
+- All alignment arguments must be non-zero powers of two (`WEBGPU_ROW_ALIGN = 256`,
+  `WEBGPU_COPY_ALIGN = 4`). Invalid alignments, overflows, and non-finite coordinates fail closed
+  with `.None` / `false` rather than wrapping or trapping. `RowLayout` and `DeviceBox` keep their
+  fields private so invariants hold on every value.
+- Pass a fresh monotonic `epoch` whenever creating a new `LeaseTracker` so delayed callbacks from
+  a prior incarnation sharing `device_gen` cannot retire or release new leases.
+- `LeaseTracker` and `FrameRing` never assume GPU completions arrive in submission order; callers
+  match exact `(epoch, device_gen, serial)` `Fence` values.
+- `LruIndex.insert` never evicts implicitly: check `peek`/`touch` for a miss first (so a duplicate
+  key never displaces an existing entry), then loop on `next_evict`, retire the underlying GPU
+  resource (destroying it only after `LeaseTracker.reclaim` confirms no fence still holds it),
+  call `remove`, and call `insert`.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/gpu/cache.blood](#pkg-gpu-cache-blood) | 24 |
+| [pkg/gpu/handles.blood](#pkg-gpu-handles-blood) | 68 |
+| [pkg/gpu/layout.blood](#pkg-gpu-layout-blood) | 32 |
+| [pkg/gpu/lease.blood](#pkg-gpu-lease-blood) | 16 |
+| [pkg/gpu/ring.blood](#pkg-gpu-ring-blood) | 15 |
+| [pkg/gpu/service.blood](#pkg-gpu-service-blood) | 44 |
+| [pkg/gpu/sim/sim.blood](#pkg-gpu-sim-sim-blood) | 20 |
+| [pkg/gpu/sim/state.blood](#pkg-gpu-sim-state-blood) | 7 |
+
+## pkg/gpu/cache.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="gpu-CacheHeader"><a class="ref-name" href="#gpu-CacheHeader">gpu.CacheHeader</a></div>
+
+```blood sig
+pub struct CacheHeader { magic: u64, version: u64, device_hash: u64, source_hash: u64, payload_bytes: u64, payload_hash: u64 }
+```
+
+Fixed 48-byte versioned envelope for on-disk binary GPU caches (pipelines, LUTs, noise tables).
+
+<div class="ref-item" id="gpu-CacheKey"><a class="ref-name" href="#gpu-CacheKey">gpu.CacheKey</a></div>
+
+```blood sig
+pub struct CacheKey { lo: u64, hi: u64 }
+```
+
+128-bit opaque cache key (16 bytes).
+
+<div class="ref-item" id="gpu-LruIndex"><a class="ref-name" href="#gpu-LruIndex">gpu.LruIndex</a></div>
+
+```blood sig
+pub struct LruIndex
+```
+
+Fixed-capacity LRU index with an optional `byte_budget` (`0` disables byte-budget eviction).
+
+Eviction is explicit: check `peek`/`touch` for a miss first (so a duplicate key never evicts an
+existing entry), then loop on `next_evict(bytes)`, free the caller's backend resource at the
+returned slot, call `remove(slot)`, and call `insert(key, bytes)`. Lookup, recency updates,
+eviction selection, fresh-slot insertion, and clearing are `O(1)` expected; reusing a removed
+slot is `O(log n)` for the freed-slot min-heap (and removal pays the same `O(log n)` to record
+the slot), so `insert` still returns the lowest free slot. Only `LruIndex.new` allocates.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="gpu-CACHE_HEADER_BYTES"><a class="ref-name" href="#gpu-CACHE_HEADER_BYTES">gpu.CACHE_HEADER_BYTES</a></div>
+
+```blood sig
+pub const CACHE_HEADER_BYTES: u64
+```
+
+Byte size of an encoded `CacheHeader`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="gpu-CacheHeader-decode_le"><a class="ref-name" href="#gpu-CacheHeader-decode_le">gpu.CacheHeader.decode_le</a></div>
+
+```blood sig
+pub fn CacheHeader.decode_le(src: [u8]) -> Option<CacheHeader>
+```
+
+Decodes 48 little-endian bytes from `src[0..48]`, or `.None` if `src` is shorter.
+
+<div class="ref-item" id="gpu-CacheHeader-encode_le"><a class="ref-name" href="#gpu-CacheHeader-encode_le">gpu.CacheHeader.encode_le</a></div>
+
+```blood sig
+pub fn CacheHeader.encode_le(h: CacheHeader, mut dst: [u8]) -> bool
+```
+
+Encodes `h` as 48 little-endian bytes into `dst[0..48]`. Returns `false` if `dst` is too small.
+
+<div class="ref-item" id="gpu-CacheHeader-for_payload"><a class="ref-name" href="#gpu-CacheHeader-for_payload">gpu.CacheHeader.for_payload</a></div>
+
+```blood sig
+pub fn CacheHeader.for_payload(magic: u64, version: u64, device_hash: u64, source_hash: u64, payload: [u8]) -> CacheHeader
+```
+
+Builds a `CacheHeader` matching `payload`.
+
+<div class="ref-item" id="gpu-CacheHeader-matches"><a class="ref-name" href="#gpu-CacheHeader-matches">gpu.CacheHeader.matches</a></div>
+
+```blood sig
+pub fn CacheHeader.matches(h: CacheHeader, magic: u64, version: u64, device_hash: u64, source_hash: u64, payload: [u8]) -> bool
+```
+
+Returns `true` iff every metadata field matches and `payload` matches `payload_bytes` and
+`payload_hash`.
+
+<div class="ref-item" id="gpu-CacheHeader-payload_digest"><a class="ref-name" href="#gpu-CacheHeader-payload_digest">gpu.CacheHeader.payload_digest</a></div>
+
+```blood sig
+pub fn CacheHeader.payload_digest(payload: [u8]) -> u64
+```
+
+Computes the 64-bit integrity checksum stored in `CacheHeader.payload_hash`.
+
+<div class="ref-item" id="gpu-CacheKey-from_digest"><a class="ref-name" href="#gpu-CacheKey-from_digest">gpu.CacheKey.from_digest</a></div>
+
+```blood sig
+pub fn CacheKey.from_digest(digest: [u8; 32]) -> CacheKey
+```
+
+<div class="ref-item" id="gpu-CacheKey-from_u64"><a class="ref-name" href="#gpu-CacheKey-from_u64">gpu.CacheKey.from_u64</a></div>
+
+```blood sig
+pub fn CacheKey.from_u64(value: u64) -> CacheKey
+```
+
+<div class="ref-item" id="gpu-CacheKey-hash_bytes"><a class="ref-name" href="#gpu-CacheKey-hash_bytes">gpu.CacheKey.hash_bytes</a></div>
+
+```blood sig
+pub fn CacheKey.hash_bytes(bytes: [u8]) -> CacheKey
+```
+
+Domain-separated 128-bit BLAKE3 key for a single byte payload (zero heap allocation).
+
+<div class="ref-item" id="gpu-CacheKey-hash_pair"><a class="ref-name" href="#gpu-CacheKey-hash_pair">gpu.CacheKey.hash_pair</a></div>
+
+```blood sig
+pub fn CacheKey.hash_pair(first: [u8], second: [u8]) -> CacheKey
+```
+
+Domain-separated 128-bit BLAKE3 key for a pair of byte payloads (e.g. shader source + entry
+point). Length-prefixed and streamed with zero heap allocation so `("ab", "c")` and `("a", "bc")`
+never collide.
+
+<div class="ref-item" id="gpu-LruIndex-byte_budget"><a class="ref-name" href="#gpu-LruIndex-byte_budget">gpu.LruIndex.byte_budget</a></div>
+
+```blood sig
+pub fn LruIndex.byte_budget(c: LruIndex) -> u64
+```
+
+<div class="ref-item" id="gpu-LruIndex-capacity"><a class="ref-name" href="#gpu-LruIndex-capacity">gpu.LruIndex.capacity</a></div>
+
+```blood sig
+pub fn LruIndex.capacity(c: LruIndex) -> u32
+```
+
+<div class="ref-item" id="gpu-LruIndex-clear"><a class="ref-name" href="#gpu-LruIndex-clear">gpu.LruIndex.clear</a></div>
+
+```blood sig
+pub fn LruIndex.clear(mut c: LruIndex)
+```
+
+Removes every entry in expected `O(1)` by advancing the generation stamp; stale table and slot
+entries become unreachable and are reused lazily by later inserts. If the stamp would wrap, all
+generation tags are reset to `0` in place in `O(table_cap + entry_cap)` and the stamp restarts
+at `1`.
+
+<div class="ref-item" id="gpu-LruIndex-insert"><a class="ref-name" href="#gpu-LruIndex-insert">gpu.LruIndex.insert</a></div>
+
+```blood sig
+pub fn LruIndex.insert(mut c: LruIndex, key: CacheKey, bytes: u64) -> Option<u32>
+```
+
+Inserts a new unique `key` accounting for `bytes` into the lowest free slot. Returns `.None`
+if `key` is already present, no slot is free, `used_bytes + bytes` overflows, or `byte_budget`
+would be exceeded (check `peek`/`touch` first, then drain `next_evict` + `remove`). Fresh-slot
+insertion is `O(1)` expected; reusing a removed slot pops the min-heap in `O(log n)`.
+
+<div class="ref-item" id="gpu-LruIndex-len"><a class="ref-name" href="#gpu-LruIndex-len">gpu.LruIndex.len</a></div>
+
+```blood sig
+pub fn LruIndex.len(c: LruIndex) -> u32
+```
+
+<div class="ref-item" id="gpu-LruIndex-new"><a class="ref-name" href="#gpu-LruIndex-new">gpu.LruIndex.new</a></div>
+
+```blood sig
+pub fn LruIndex.new(entry_cap: u32, byte_budget: u64) -> LruIndex
+```
+
+<div class="ref-item" id="gpu-LruIndex-next_evict"><a class="ref-name" href="#gpu-LruIndex-next_evict">gpu.LruIndex.next_evict</a></div>
+
+```blood sig
+pub fn LruIndex.next_evict(c: LruIndex, needed_bytes: u64) -> Option<u32>
+```
+
+Returns the least-recently-used occupied slot that must be evicted before inserting a new entry
+of `needed_bytes`, or `.None` when room already exists (or when the cache is empty / `needed_bytes`
+itself exceeds `byte_budget`).
+
+<div class="ref-item" id="gpu-LruIndex-peek"><a class="ref-name" href="#gpu-LruIndex-peek">gpu.LruIndex.peek</a></div>
+
+```blood sig
+pub fn LruIndex.peek(c: LruIndex, key: CacheKey) -> Option<u32>
+```
+
+Expected `O(1)`. Looks up `key` without modifying recency order.
+
+<div class="ref-item" id="gpu-LruIndex-remove"><a class="ref-name" href="#gpu-LruIndex-remove">gpu.LruIndex.remove</a></div>
+
+```blood sig
+pub fn LruIndex.remove(mut c: LruIndex, slot: u32) -> Option<CacheKey>
+```
+
+Clears `slot` and returns its former key, updating entry and byte counts. Expected `O(1)` for
+table deletion plus `O(log n)` to record the slot in the freed min-heap.
+
+<div class="ref-item" id="gpu-LruIndex-touch"><a class="ref-name" href="#gpu-LruIndex-touch">gpu.LruIndex.touch</a></div>
+
+```blood sig
+pub fn LruIndex.touch(mut c: LruIndex, key: CacheKey) -> Option<u32>
+```
+
+Expected `O(1)`. Looks up `key` and marks its slot most-recently used.
+
+<div class="ref-item" id="gpu-LruIndex-used_bytes"><a class="ref-name" href="#gpu-LruIndex-used_bytes">gpu.LruIndex.used_bytes</a></div>
+
+```blood sig
+pub fn LruIndex.used_bytes(c: LruIndex) -> u64
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_CacheHeader">Eq for gpu.CacheHeader</code> <code id="gpu-Eq_for_CacheKey">Eq for gpu.CacheKey</code> <code id="gpu-Eq_for_LruSlot">Eq for gpu.LruSlot</code> <code id="gpu-Show_for_CacheHeader">Show for gpu.CacheHeader</code> <code id="gpu-Show_for_CacheKey">Show for gpu.CacheKey</code></p>
+
+
+## pkg/gpu/handles.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="gpu-BindGroup"><a class="ref-name" href="#gpu-BindGroup">gpu.BindGroup</a></div>
+
+```blood sig
+pub linear struct BindGroup
+```
+
+Owned resource bind group.
+
+<div class="ref-item" id="gpu-BindGroupBuilder"><a class="ref-name" href="#gpu-BindGroupBuilder">gpu.BindGroupBuilder</a></div>
+
+```blood sig
+pub linear struct BindGroupBuilder
+```
+
+In-progress bind group builder (must be consumed by `build_bind_group` or `discard_bind_group`).
+
+<div class="ref-item" id="gpu-Buffer"><a class="ref-name" href="#gpu-Buffer">gpu.Buffer</a></div>
+
+```blood sig
+pub linear struct Buffer
+```
+
+Owned GPU buffer handle. Carries its issuing provider ID plus immutable `size`, `usage`, and `memory`.
+
+<div class="ref-item" id="gpu-BufferDesc"><a class="ref-name" href="#gpu-BufferDesc">gpu.BufferDesc</a></div>
+
+```blood sig
+pub struct BufferDesc { size: u64, usage: BufferUsage, memory: MemoryHint }
+```
+
+<div class="ref-item" id="gpu-BufferUsage"><a class="ref-name" href="#gpu-BufferUsage">gpu.BufferUsage</a></div>
+
+```blood sig
+pub struct BufferUsage { bits: u32 }
+```
+
+Bitmask declaring how a `Buffer` may be used. `UNIFORM` and `STORAGE` stay distinct so backends
+(such as Apple Silicon AGX) avoid routing divergent table gathers through constant-buffer paths.
+
+<div class="ref-item" id="gpu-ClearColor"><a class="ref-name" href="#gpu-ClearColor">gpu.ClearColor</a></div>
+
+```blood sig
+pub struct ClearColor { r: f32, g: f32, b: f32, a: f32 }
+```
+
+<div class="ref-item" id="gpu-CommandBuffer"><a class="ref-name" href="#gpu-CommandBuffer">gpu.CommandBuffer</a></div>
+
+```blood sig
+pub linear struct CommandBuffer
+```
+
+Finished command buffer ready for `submit` (or `discard_commands`).
+
+<div class="ref-item" id="gpu-ComputePass"><a class="ref-name" href="#gpu-ComputePass">gpu.ComputePass</a></div>
+
+```blood sig
+pub linear struct ComputePass
+```
+
+Active compute pass (must be returned to its `Encoder` via `end_compute`).
+
+<div class="ref-item" id="gpu-ComputePipeline"><a class="ref-name" href="#gpu-ComputePipeline">gpu.ComputePipeline</a></div>
+
+```blood sig
+pub linear struct ComputePipeline
+```
+
+Owned compute pipeline state.
+
+<div class="ref-item" id="gpu-Encoder"><a class="ref-name" href="#gpu-Encoder">gpu.Encoder</a></div>
+
+```blood sig
+pub linear struct Encoder
+```
+
+Active command encoder (must be consumed by `finish`, `discard_encoder`, or a pass `begin_*`).
+
+<div class="ref-item" id="gpu-Pipeline"><a class="ref-name" href="#gpu-Pipeline">gpu.Pipeline</a></div>
+
+```blood sig
+pub linear struct Pipeline
+```
+
+Owned graphics pipeline state.
+
+<div class="ref-item" id="gpu-RenderPass"><a class="ref-name" href="#gpu-RenderPass">gpu.RenderPass</a></div>
+
+```blood sig
+pub linear struct RenderPass
+```
+
+Active render pass (must be returned to its `Encoder` via `end_render`).
+
+<div class="ref-item" id="gpu-RenderPipelineDesc"><a class="ref-name" href="#gpu-RenderPipelineDesc">gpu.RenderPipelineDesc</a></div>
+
+```blood sig
+pub struct RenderPipelineDesc { color_format: TextureFormat, depth_format: std.Option<TextureFormat>, vertex_stride: u32, cull: CullMode, depth_write: bool, depth_compare: CompareOp, alpha_blend: bool, samples: u32 }
+```
+
+<div class="ref-item" id="gpu-Shader"><a class="ref-name" href="#gpu-Shader">gpu.Shader</a></div>
+
+```blood sig
+pub linear struct Shader
+```
+
+Owned compiled shader module.
+
+<div class="ref-item" id="gpu-Texture"><a class="ref-name" href="#gpu-Texture">gpu.Texture</a></div>
+
+```blood sig
+pub linear struct Texture
+```
+
+Owned 2D GPU texture handle. Carries its issuing provider ID plus immutable `desc`.
+
+<div class="ref-item" id="gpu-TextureDesc"><a class="ref-name" href="#gpu-TextureDesc">gpu.TextureDesc</a></div>
+
+```blood sig
+pub struct TextureDesc { width: u32, height: u32, format: TextureFormat, usage: TextureUsage, memory: MemoryHint, mip_levels: u32, samples: u32 }
+```
+
+<div class="ref-item" id="gpu-TextureUsage"><a class="ref-name" href="#gpu-TextureUsage">gpu.TextureUsage</a></div>
+
+```blood sig
+pub struct TextureUsage { bits: u32 }
+```
+
+Bitmask declaring how a `Texture` may be used.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="gpu-CompareOp"><a class="ref-name" href="#gpu-CompareOp">gpu.CompareOp</a></div>
+
+```blood sig
+pub enum CompareOp { Never, Less, Equal, LessEqual, Greater, NotEqual, GreaterEqual, Always }
+```
+
+<div class="ref-item" id="gpu-CullMode"><a class="ref-name" href="#gpu-CullMode">gpu.CullMode</a></div>
+
+```blood sig
+pub enum CullMode { None, Front, Back }
+```
+
+<div class="ref-item" id="gpu-Error"><a class="ref-name" href="#gpu-Error">gpu.Error</a></div>
+
+```blood sig
+pub enum Error { NoDevice, DeviceLost, OutOfMemory, InvalidDesc, InvalidUsage, OutOfBounds, Unaligned, InvalidShader, InvalidPipeline, InvalidHandle, EncoderFailed, SubmitFailed }
+```
+
+<div class="ref-item" id="gpu-IndexFormat"><a class="ref-name" href="#gpu-IndexFormat">gpu.IndexFormat</a></div>
+
+```blood sig
+pub enum IndexFormat { U16, U32 }
+```
+
+<div class="ref-item" id="gpu-LoadOp"><a class="ref-name" href="#gpu-LoadOp">gpu.LoadOp</a></div>
+
+```blood sig
+pub enum LoadOp { Load, Clear }
+```
+
+<div class="ref-item" id="gpu-MemoryHint"><a class="ref-name" href="#gpu-MemoryHint">gpu.MemoryHint</a></div>
+
+```blood sig
+pub enum MemoryHint { DevicePrivate, HostVisible, Readback }
+```
+
+Memory residency hint. Backends map this onto `MTLStorageMode`, D3D12 heap types, or staging.
+
+<div class="ref-item" id="gpu-ShaderFormat"><a class="ref-name" href="#gpu-ShaderFormat">gpu.ShaderFormat</a></div>
+
+```blood sig
+pub enum ShaderFormat { Wgsl, Msl, Spirv, Metallib, Dxil }
+```
+
+Source or binary representation passed to `Gpu.compile_shader`.
+
+<div class="ref-item" id="gpu-StoreOp"><a class="ref-name" href="#gpu-StoreOp">gpu.StoreOp</a></div>
+
+```blood sig
+pub enum StoreOp { Store, Discard }
+```
+
+<div class="ref-item" id="gpu-TextureFormat"><a class="ref-name" href="#gpu-TextureFormat">gpu.TextureFormat</a></div>
+
+```blood sig
+pub enum TextureFormat { R8Unorm, Rg8Uint, R16Float, Rgba8Unorm, Rgba8UnormSrgb, Bgra8Unorm, Bgra8UnormSrgb, Rgba16Float, Rgba32Float, Depth32Float }
+```
+
+Explicit texel encoding. `*Unorm` and `*UnormSrgb` are kept distinct so raw code values are
+never silently conflated with hardware piecewise sRGB decode.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="gpu-BUF_COPY_DST"><a class="ref-name" href="#gpu-BUF_COPY_DST">gpu.BUF_COPY_DST</a></div>
+
+```blood sig
+pub const BUF_COPY_DST: u32
+```
+
+<div class="ref-item" id="gpu-BUF_COPY_SRC"><a class="ref-name" href="#gpu-BUF_COPY_SRC">gpu.BUF_COPY_SRC</a></div>
+
+```blood sig
+pub const BUF_COPY_SRC: u32
+```
+
+<div class="ref-item" id="gpu-BUF_INDEX"><a class="ref-name" href="#gpu-BUF_INDEX">gpu.BUF_INDEX</a></div>
+
+```blood sig
+pub const BUF_INDEX: u32
+```
+
+<div class="ref-item" id="gpu-BUF_INDIRECT"><a class="ref-name" href="#gpu-BUF_INDIRECT">gpu.BUF_INDIRECT</a></div>
+
+```blood sig
+pub const BUF_INDIRECT: u32
+```
+
+<div class="ref-item" id="gpu-BUF_MAP_READ"><a class="ref-name" href="#gpu-BUF_MAP_READ">gpu.BUF_MAP_READ</a></div>
+
+```blood sig
+pub const BUF_MAP_READ: u32
+```
+
+<div class="ref-item" id="gpu-BUF_MAP_WRITE"><a class="ref-name" href="#gpu-BUF_MAP_WRITE">gpu.BUF_MAP_WRITE</a></div>
+
+```blood sig
+pub const BUF_MAP_WRITE: u32
+```
+
+<div class="ref-item" id="gpu-BUF_STORAGE"><a class="ref-name" href="#gpu-BUF_STORAGE">gpu.BUF_STORAGE</a></div>
+
+```blood sig
+pub const BUF_STORAGE: u32
+```
+
+<div class="ref-item" id="gpu-BUF_UNIFORM"><a class="ref-name" href="#gpu-BUF_UNIFORM">gpu.BUF_UNIFORM</a></div>
+
+```blood sig
+pub const BUF_UNIFORM: u32
+```
+
+<div class="ref-item" id="gpu-BUF_VERTEX"><a class="ref-name" href="#gpu-BUF_VERTEX">gpu.BUF_VERTEX</a></div>
+
+```blood sig
+pub const BUF_VERTEX: u32
+```
+
+<div class="ref-item" id="gpu-TEX_COPY_DST"><a class="ref-name" href="#gpu-TEX_COPY_DST">gpu.TEX_COPY_DST</a></div>
+
+```blood sig
+pub const TEX_COPY_DST: u32
+```
+
+<div class="ref-item" id="gpu-TEX_COPY_SRC"><a class="ref-name" href="#gpu-TEX_COPY_SRC">gpu.TEX_COPY_SRC</a></div>
+
+```blood sig
+pub const TEX_COPY_SRC: u32
+```
+
+<div class="ref-item" id="gpu-TEX_RENDER_ATTACHMENT"><a class="ref-name" href="#gpu-TEX_RENDER_ATTACHMENT">gpu.TEX_RENDER_ATTACHMENT</a></div>
+
+```blood sig
+pub const TEX_RENDER_ATTACHMENT: u32
+```
+
+<div class="ref-item" id="gpu-TEX_SAMPLED"><a class="ref-name" href="#gpu-TEX_SAMPLED">gpu.TEX_SAMPLED</a></div>
+
+```blood sig
+pub const TEX_SAMPLED: u32
+```
+
+<div class="ref-item" id="gpu-TEX_STORAGE"><a class="ref-name" href="#gpu-TEX_STORAGE">gpu.TEX_STORAGE</a></div>
+
+```blood sig
+pub const TEX_STORAGE: u32
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="gpu-Buffer-memory"><a class="ref-name" href="#gpu-Buffer-memory">gpu.Buffer.memory</a></div>
+
+```blood sig
+pub fn Buffer.memory(b: Buffer) -> MemoryHint
+```
+
+<div class="ref-item" id="gpu-Buffer-size"><a class="ref-name" href="#gpu-Buffer-size">gpu.Buffer.size</a></div>
+
+```blood sig
+pub fn Buffer.size(b: Buffer) -> u64
+```
+
+<div class="ref-item" id="gpu-Buffer-usage"><a class="ref-name" href="#gpu-Buffer-usage">gpu.Buffer.usage</a></div>
+
+```blood sig
+pub fn Buffer.usage(b: Buffer) -> BufferUsage
+```
+
+<div class="ref-item" id="gpu-BufferDesc-validate"><a class="ref-name" href="#gpu-BufferDesc-validate">gpu.BufferDesc.validate</a></div>
+
+```blood sig
+pub fn BufferDesc.validate(d: BufferDesc) fails { Error }
+```
+
+Checks WebGPU-compatible buffer creation invariants (`size > 0`, known non-empty usage, and no
+illegal combinations of `MAP_READ` / `MAP_WRITE` with other usages).
+
+<div class="ref-item" id="gpu-BufferUsage-empty"><a class="ref-name" href="#gpu-BufferUsage-empty">gpu.BufferUsage.empty</a></div>
+
+```blood sig
+pub fn BufferUsage.empty() -> BufferUsage
+```
+
+<div class="ref-item" id="gpu-BufferUsage-from_bits"><a class="ref-name" href="#gpu-BufferUsage-from_bits">gpu.BufferUsage.from_bits</a></div>
+
+```blood sig
+pub fn BufferUsage.from_bits(bits: u32) -> BufferUsage
+```
+
+<div class="ref-item" id="gpu-BufferUsage-has"><a class="ref-name" href="#gpu-BufferUsage-has">gpu.BufferUsage.has</a></div>
+
+```blood sig
+pub fn BufferUsage.has(u: BufferUsage, flag: u32) -> bool
+```
+
+<div class="ref-item" id="gpu-BufferUsage-is_empty"><a class="ref-name" href="#gpu-BufferUsage-is_empty">gpu.BufferUsage.is_empty</a></div>
+
+```blood sig
+pub fn BufferUsage.is_empty(u: BufferUsage) -> bool
+```
+
+<div class="ref-item" id="gpu-BufferUsage-with"><a class="ref-name" href="#gpu-BufferUsage-with">gpu.BufferUsage.with</a></div>
+
+```blood sig
+pub fn BufferUsage.with(u: BufferUsage, flag: u32) -> BufferUsage
+```
+
+<div class="ref-item" id="gpu-IndexFormat-byte_size"><a class="ref-name" href="#gpu-IndexFormat-byte_size">gpu.IndexFormat.byte_size</a></div>
+
+```blood sig
+pub fn IndexFormat.byte_size(f: IndexFormat) -> u64
+```
+
+<div class="ref-item" id="gpu-max_mip_levels"><a class="ref-name" href="#gpu-max_mip_levels">gpu.max_mip_levels</a></div>
+
+```blood sig
+pub fn max_mip_levels(width: u32, height: u32) -> u32
+```
+
+Maximum valid mip count `1 + floor(log2(max(width, height)))` for non-zero dimensions.
+
+<div class="ref-item" id="gpu-RenderPipelineDesc-validate"><a class="ref-name" href="#gpu-RenderPipelineDesc-validate">gpu.RenderPipelineDesc.validate</a></div>
+
+```blood sig
+pub fn RenderPipelineDesc.validate(d: RenderPipelineDesc) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Texture-desc"><a class="ref-name" href="#gpu-Texture-desc">gpu.Texture.desc</a></div>
+
+```blood sig
+pub fn Texture.desc(t: Texture) -> TextureDesc
+```
+
+<div class="ref-item" id="gpu-Texture-format"><a class="ref-name" href="#gpu-Texture-format">gpu.Texture.format</a></div>
+
+```blood sig
+pub fn Texture.format(t: Texture) -> TextureFormat
+```
+
+<div class="ref-item" id="gpu-Texture-height"><a class="ref-name" href="#gpu-Texture-height">gpu.Texture.height</a></div>
+
+```blood sig
+pub fn Texture.height(t: Texture) -> u32
+```
+
+<div class="ref-item" id="gpu-Texture-usage"><a class="ref-name" href="#gpu-Texture-usage">gpu.Texture.usage</a></div>
+
+```blood sig
+pub fn Texture.usage(t: Texture) -> TextureUsage
+```
+
+<div class="ref-item" id="gpu-Texture-width"><a class="ref-name" href="#gpu-Texture-width">gpu.Texture.width</a></div>
+
+```blood sig
+pub fn Texture.width(t: Texture) -> u32
+```
+
+<div class="ref-item" id="gpu-TextureDesc-total_bytes"><a class="ref-name" href="#gpu-TextureDesc-total_bytes">gpu.TextureDesc.total_bytes</a></div>
+
+```blood sig
+pub fn TextureDesc.total_bytes(d: TextureDesc) -> Option<u64>
+```
+
+Checked total uncompressed byte size across all `mip_levels` and `samples` (returns `.None` on
+overflow, invalid mip count, or zero dimensions).
+
+<div class="ref-item" id="gpu-TextureDesc-validate"><a class="ref-name" href="#gpu-TextureDesc-validate">gpu.TextureDesc.validate</a></div>
+
+```blood sig
+pub fn TextureDesc.validate(d: TextureDesc) fails { Error }
+```
+
+Checks 2D texture creation invariants (non-zero dimensions, bounded `mip_levels`, valid usage
+bits, sample count `1` or `4`, no storage usage on sRGB/depth/multisampled targets, and
+non-overflowing total byte size across all mips and samples).
+
+<div class="ref-item" id="gpu-TextureFormat-bytes_per_pixel"><a class="ref-name" href="#gpu-TextureFormat-bytes_per_pixel">gpu.TextureFormat.bytes_per_pixel</a></div>
+
+```blood sig
+pub fn TextureFormat.bytes_per_pixel(f: TextureFormat) -> u32
+```
+
+<div class="ref-item" id="gpu-TextureFormat-is_blendable"><a class="ref-name" href="#gpu-TextureFormat-is_blendable">gpu.TextureFormat.is_blendable</a></div>
+
+```blood sig
+pub fn TextureFormat.is_blendable(f: TextureFormat) -> bool
+```
+
+Whether core WebGPU supports alpha blending on this format (excludes integer, `Rgba32Float`,
+and depth formats).
+
+<div class="ref-item" id="gpu-TextureFormat-is_depth"><a class="ref-name" href="#gpu-TextureFormat-is_depth">gpu.TextureFormat.is_depth</a></div>
+
+```blood sig
+pub fn TextureFormat.is_depth(f: TextureFormat) -> bool
+```
+
+<div class="ref-item" id="gpu-TextureFormat-is_srgb"><a class="ref-name" href="#gpu-TextureFormat-is_srgb">gpu.TextureFormat.is_srgb</a></div>
+
+```blood sig
+pub fn TextureFormat.is_srgb(f: TextureFormat) -> bool
+```
+
+<div class="ref-item" id="gpu-TextureUsage-empty"><a class="ref-name" href="#gpu-TextureUsage-empty">gpu.TextureUsage.empty</a></div>
+
+```blood sig
+pub fn TextureUsage.empty() -> TextureUsage
+```
+
+<div class="ref-item" id="gpu-TextureUsage-from_bits"><a class="ref-name" href="#gpu-TextureUsage-from_bits">gpu.TextureUsage.from_bits</a></div>
+
+```blood sig
+pub fn TextureUsage.from_bits(bits: u32) -> TextureUsage
+```
+
+<div class="ref-item" id="gpu-TextureUsage-has"><a class="ref-name" href="#gpu-TextureUsage-has">gpu.TextureUsage.has</a></div>
+
+```blood sig
+pub fn TextureUsage.has(u: TextureUsage, flag: u32) -> bool
+```
+
+<div class="ref-item" id="gpu-TextureUsage-is_empty"><a class="ref-name" href="#gpu-TextureUsage-is_empty">gpu.TextureUsage.is_empty</a></div>
+
+```blood sig
+pub fn TextureUsage.is_empty(u: TextureUsage) -> bool
+```
+
+<div class="ref-item" id="gpu-TextureUsage-with"><a class="ref-name" href="#gpu-TextureUsage-with">gpu.TextureUsage.with</a></div>
+
+```blood sig
+pub fn TextureUsage.with(u: TextureUsage, flag: u32) -> TextureUsage
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_BufferDesc">Eq for gpu.BufferDesc</code> <code id="gpu-Eq_for_BufferUsage">Eq for gpu.BufferUsage</code> <code id="gpu-Eq_for_ClearColor">Eq for gpu.ClearColor</code> <code id="gpu-Eq_for_CompareOp">Eq for gpu.CompareOp</code> <code id="gpu-Eq_for_CullMode">Eq for gpu.CullMode</code> <code id="gpu-Eq_for_Error">Eq for gpu.Error</code> <code id="gpu-Eq_for_IndexFormat">Eq for gpu.IndexFormat</code> <code id="gpu-Eq_for_LoadOp">Eq for gpu.LoadOp</code> <code id="gpu-Eq_for_MemoryHint">Eq for gpu.MemoryHint</code> <code id="gpu-Eq_for_RenderPipelineDesc">Eq for gpu.RenderPipelineDesc</code> <code id="gpu-Eq_for_ShaderFormat">Eq for gpu.ShaderFormat</code> <code id="gpu-Eq_for_StoreOp">Eq for gpu.StoreOp</code> <code id="gpu-Eq_for_TextureDesc">Eq for gpu.TextureDesc</code> <code id="gpu-Eq_for_TextureFormat">Eq for gpu.TextureFormat</code> <code id="gpu-Eq_for_TextureUsage">Eq for gpu.TextureUsage</code> <code id="gpu-Show_for_BufferDesc">Show for gpu.BufferDesc</code> <code id="gpu-Show_for_BufferUsage">Show for gpu.BufferUsage</code> <code id="gpu-Show_for_ClearColor">Show for gpu.ClearColor</code> <code id="gpu-Show_for_CompareOp">Show for gpu.CompareOp</code> <code id="gpu-Show_for_CullMode">Show for gpu.CullMode</code> <code id="gpu-Show_for_Error">Show for gpu.Error</code> <code id="gpu-Show_for_IndexFormat">Show for gpu.IndexFormat</code> <code id="gpu-Show_for_LoadOp">Show for gpu.LoadOp</code> <code id="gpu-Show_for_MemoryHint">Show for gpu.MemoryHint</code> <code id="gpu-Show_for_RenderPipelineDesc">Show for gpu.RenderPipelineDesc</code> <code id="gpu-Show_for_ShaderFormat">Show for gpu.ShaderFormat</code> <code id="gpu-Show_for_StoreOp">Show for gpu.StoreOp</code> <code id="gpu-Show_for_TextureDesc">Show for gpu.TextureDesc</code> <code id="gpu-Show_for_TextureFormat">Show for gpu.TextureFormat</code> <code id="gpu-Show_for_TextureUsage">Show for gpu.TextureUsage</code></p>
+
+
+## pkg/gpu/layout.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="gpu-DeviceBox"><a class="ref-name" href="#gpu-DeviceBox">gpu.DeviceBox</a></div>
+
+```blood sig
+pub struct DeviceBox
+```
+
+Validated non-empty half-open device-pixel rectangle `[x0, y0) .. [x1, y1)` (`x0 < x1`, `y0 < y1`).
+
+<div class="ref-item" id="gpu-RowLayout"><a class="ref-name" href="#gpu-RowLayout">gpu.RowLayout</a></div>
+
+```blood sig
+pub struct RowLayout
+```
+
+Validated pitch-linear 2D texture-transfer geometry.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="gpu-WEBGPU_COPY_ALIGN"><a class="ref-name" href="#gpu-WEBGPU_COPY_ALIGN">gpu.WEBGPU_COPY_ALIGN</a></div>
+
+```blood sig
+pub const WEBGPU_COPY_ALIGN: u64
+```
+
+Required byte alignment for WebGPU buffer copy offsets and lengths.
+
+<div class="ref-item" id="gpu-WEBGPU_ROW_ALIGN"><a class="ref-name" href="#gpu-WEBGPU_ROW_ALIGN">gpu.WEBGPU_ROW_ALIGN</a></div>
+
+```blood sig
+pub const WEBGPU_ROW_ALIGN: u32
+```
+
+Required byte alignment for `bytesPerRow` in WebGPU and D3D12 texture-buffer copies.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="gpu-align_up_u32"><a class="ref-name" href="#gpu-align_up_u32">gpu.align_up_u32</a></div>
+
+```blood sig
+pub fn align_up_u32(value: u32, align: u32) -> Option<u32>
+```
+
+Rounds `value` up to a multiple of `align` (a non-zero power of two), or `.None` on overflow
+or an invalid alignment.
+
+<div class="ref-item" id="gpu-align_up_u64"><a class="ref-name" href="#gpu-align_up_u64">gpu.align_up_u64</a></div>
+
+```blood sig
+pub fn align_up_u64(value: u64, align: u64) -> Option<u64>
+```
+
+Rounds `value` up to a multiple of `align` (a non-zero power of two), or `.None` on overflow
+or an invalid alignment.
+
+<div class="ref-item" id="gpu-copy_rows"><a class="ref-name" href="#gpu-copy_rows">gpu.copy_rows</a></div>
+
+```blood sig
+pub fn copy_rows(mut dst: [u8], dst_bpr: u64, src: [u8], src_bpr: u64, row_bytes: u64, rows: u32) -> bool
+```
+
+Copies `rows` strided rows of `row_bytes` bytes each from `src` into `dst`.
+Uses one bulk copy when both sides share a matching tight stride; returns `false` without
+writing when strides are narrower than `row_bytes` or either slice is too small.
+
+<div class="ref-item" id="gpu-DeviceBox-from_pt_rect"><a class="ref-name" href="#gpu-DeviceBox-from_pt_rect">gpu.DeviceBox.from_pt_rect</a></div>
+
+```blood sig
+pub fn DeviceBox.from_pt_rect(x0_pt: f32, y0_pt: f32, x1_pt: f32, y1_pt: f32, pad_px: f32, scale: f32, width: u32, height: u32) -> Option<DeviceBox>
+```
+
+Projects a logical-point rect `[x0_pt, y0_pt) .. [x1_pt, y1_pt)` into device pixels at `scale`
+px/pt, expands outward by `pad_px` (`>= 0`) device pixels before rounding to integer pixel
+bounds, and clips to `[0, width) × [0, height)`. Returns `.None` on non-finite inputs, invalid
+scale/padding, or an empty clipped box.
+
+<div class="ref-item" id="gpu-DeviceBox-height"><a class="ref-name" href="#gpu-DeviceBox-height">gpu.DeviceBox.height</a></div>
+
+```blood sig
+pub fn DeviceBox.height(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-DeviceBox-intersect"><a class="ref-name" href="#gpu-DeviceBox-intersect">gpu.DeviceBox.intersect</a></div>
+
+```blood sig
+pub fn DeviceBox.intersect(a: DeviceBox, b: DeviceBox) -> Option<DeviceBox>
+```
+
+<div class="ref-item" id="gpu-DeviceBox-new"><a class="ref-name" href="#gpu-DeviceBox-new">gpu.DeviceBox.new</a></div>
+
+```blood sig
+pub fn DeviceBox.new(x0: u32, y0: u32, x1: u32, y1: u32) -> Option<DeviceBox>
+```
+
+Constructs a non-empty `DeviceBox`, or `.None` if `x0 >= x1` or `y0 >= y1`.
+
+<div class="ref-item" id="gpu-DeviceBox-union"><a class="ref-name" href="#gpu-DeviceBox-union">gpu.DeviceBox.union</a></div>
+
+```blood sig
+pub fn DeviceBox.union(a: DeviceBox, b: DeviceBox) -> DeviceBox
+```
+
+<div class="ref-item" id="gpu-DeviceBox-width"><a class="ref-name" href="#gpu-DeviceBox-width">gpu.DeviceBox.width</a></div>
+
+```blood sig
+pub fn DeviceBox.width(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-DeviceBox-x0"><a class="ref-name" href="#gpu-DeviceBox-x0">gpu.DeviceBox.x0</a></div>
+
+```blood sig
+pub fn DeviceBox.x0(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-DeviceBox-x1"><a class="ref-name" href="#gpu-DeviceBox-x1">gpu.DeviceBox.x1</a></div>
+
+```blood sig
+pub fn DeviceBox.x1(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-DeviceBox-y0"><a class="ref-name" href="#gpu-DeviceBox-y0">gpu.DeviceBox.y0</a></div>
+
+```blood sig
+pub fn DeviceBox.y0(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-DeviceBox-y1"><a class="ref-name" href="#gpu-DeviceBox-y1">gpu.DeviceBox.y1</a></div>
+
+```blood sig
+pub fn DeviceBox.y1(b: DeviceBox) -> u32
+```
+
+<div class="ref-item" id="gpu-is_pow2_u32"><a class="ref-name" href="#gpu-is_pow2_u32">gpu.is_pow2_u32</a></div>
+
+```blood sig
+pub fn is_pow2_u32(n: u32) -> bool
+```
+
+<div class="ref-item" id="gpu-is_pow2_u64"><a class="ref-name" href="#gpu-is_pow2_u64">gpu.is_pow2_u64</a></div>
+
+```blood sig
+pub fn is_pow2_u64(n: u64) -> bool
+```
+
+<div class="ref-item" id="gpu-next_cap_pow2"><a class="ref-name" href="#gpu-next_cap_pow2">gpu.next_cap_pow2</a></div>
+
+```blood sig
+pub fn next_cap_pow2(current: u64, needed: u64, initial: u64, limit: u64) -> Option<u64>
+```
+
+Next power-of-two capacity holding at least `needed` elements/bytes, starting from at least
+`max(current, initial)` and clamped to `limit`. Returns `.None` when `current > limit` or
+`needed > limit`, and `.Some(current)` when `current` already fits `needed`.
+
+<div class="ref-item" id="gpu-RowLayout-aligned_bpr"><a class="ref-name" href="#gpu-RowLayout-aligned_bpr">gpu.RowLayout.aligned_bpr</a></div>
+
+```blood sig
+pub fn RowLayout.aligned_bpr(l: RowLayout) -> u64
+```
+
+<div class="ref-item" id="gpu-RowLayout-aligned_bpr_u32"><a class="ref-name" href="#gpu-RowLayout-aligned_bpr_u32">gpu.RowLayout.aligned_bpr_u32</a></div>
+
+```blood sig
+pub fn RowLayout.aligned_bpr_u32(l: RowLayout) -> Option<u32>
+```
+
+Aligned row stride narrowed to `u32` for WebGPU/D3D12 copy descriptors.
+
+<div class="ref-item" id="gpu-RowLayout-bytes_per_pixel"><a class="ref-name" href="#gpu-RowLayout-bytes_per_pixel">gpu.RowLayout.bytes_per_pixel</a></div>
+
+```blood sig
+pub fn RowLayout.bytes_per_pixel(l: RowLayout) -> u32
+```
+
+<div class="ref-item" id="gpu-RowLayout-height"><a class="ref-name" href="#gpu-RowLayout-height">gpu.RowLayout.height</a></div>
+
+```blood sig
+pub fn RowLayout.height(l: RowLayout) -> u32
+```
+
+<div class="ref-item" id="gpu-RowLayout-is_tight"><a class="ref-name" href="#gpu-RowLayout-is_tight">gpu.RowLayout.is_tight</a></div>
+
+```blood sig
+pub fn RowLayout.is_tight(l: RowLayout) -> bool
+```
+
+<div class="ref-item" id="gpu-RowLayout-new"><a class="ref-name" href="#gpu-RowLayout-new">gpu.RowLayout.new</a></div>
+
+```blood sig
+pub fn RowLayout.new(width: u32, height: u32, bytes_per_pixel: u32, row_align: u32) -> Option<RowLayout>
+```
+
+Constructs a `RowLayout` after checking `bytes_per_pixel >= 1`, `row_align` is a non-zero
+power of two, and all row/plane byte sizes fit in `u64` without overflow.
+
+<div class="ref-item" id="gpu-RowLayout-row_align"><a class="ref-name" href="#gpu-RowLayout-row_align">gpu.RowLayout.row_align</a></div>
+
+```blood sig
+pub fn RowLayout.row_align(l: RowLayout) -> u32
+```
+
+<div class="ref-item" id="gpu-RowLayout-tight"><a class="ref-name" href="#gpu-RowLayout-tight">gpu.RowLayout.tight</a></div>
+
+```blood sig
+pub fn RowLayout.tight(width: u32, height: u32, bytes_per_pixel: u32) -> Option<RowLayout>
+```
+
+Tightly packed 2D texture layout (`row_align = 1`).
+
+<div class="ref-item" id="gpu-RowLayout-tight_bpr"><a class="ref-name" href="#gpu-RowLayout-tight_bpr">gpu.RowLayout.tight_bpr</a></div>
+
+```blood sig
+pub fn RowLayout.tight_bpr(l: RowLayout) -> u64
+```
+
+<div class="ref-item" id="gpu-RowLayout-tight_bytes"><a class="ref-name" href="#gpu-RowLayout-tight_bytes">gpu.RowLayout.tight_bytes</a></div>
+
+```blood sig
+pub fn RowLayout.tight_bytes(l: RowLayout) -> u64
+```
+
+<div class="ref-item" id="gpu-RowLayout-total_bytes"><a class="ref-name" href="#gpu-RowLayout-total_bytes">gpu.RowLayout.total_bytes</a></div>
+
+```blood sig
+pub fn RowLayout.total_bytes(l: RowLayout) -> u64
+```
+
+<div class="ref-item" id="gpu-RowLayout-width"><a class="ref-name" href="#gpu-RowLayout-width">gpu.RowLayout.width</a></div>
+
+```blood sig
+pub fn RowLayout.width(l: RowLayout) -> u32
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_DeviceBox">Eq for gpu.DeviceBox</code> <code id="gpu-Eq_for_RowLayout">Eq for gpu.RowLayout</code> <code id="gpu-Show_for_DeviceBox">Show for gpu.DeviceBox</code> <code id="gpu-Show_for_RowLayout">Show for gpu.RowLayout</code></p>
+
+
+## pkg/gpu/lease.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="gpu-Fence"><a class="ref-name" href="#gpu-Fence">gpu.Fence</a></div>
+
+```blood sig
+pub struct Fence
+```
+
+Exact submission token. Callbacks are matched by equality, never by a high-water mark.
+
+<div class="ref-item" id="gpu-LeaseTracker"><a class="ref-name" href="#gpu-LeaseTracker">gpu.LeaseTracker</a></div>
+
+```blood sig
+pub struct LeaseTracker
+```
+
+Resident across resize and reload. Pre-allocates for `resources` (live + retiring), `flights`
+(outstanding submissions), and `uses` (distinct `(submission, resource)` pairs). Pass a fresh
+monotonic `epoch` per tracker incarnation so late callbacks from a prior tracker sharing
+`device_gen` can never complete a new submission.
+
+<div class="ref-item" id="gpu-ResourceId"><a class="ref-name" href="#gpu-ResourceId">gpu.ResourceId</a></div>
+
+```blood sig
+pub struct ResourceId
+```
+
+One generation-tagged binding of a logical `slot` on `device_gen` within tracker `epoch`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="gpu-LeaseError"><a class="ref-name" href="#gpu-LeaseError">gpu.LeaseError</a></div>
+
+```blood sig
+pub enum LeaseError { StaleResource, Capacity }
+```
+
+Why `LeaseTracker.submit` refused a submission without altering any tracker state.
+
+- `StaleResource`: A referenced resource is unbound, retired, or belongs to another `epoch` / `device_gen`.
+- `Capacity`: The tracker's fixed flight capacity, `(submission, resource)` capacity, or serial counter is exhausted.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="gpu-LeaseTracker-bind"><a class="ref-name" href="#gpu-LeaseTracker-bind">gpu.LeaseTracker.bind</a></div>
+
+```blood sig
+pub fn LeaseTracker.bind(mut t: LeaseTracker, slot: u32, device_gen: u64) -> Option<ResourceId>
+```
+
+Mints a fresh generation for `slot` on `device_gen`. Returns `.None` if `slot` already has a
+live binding, `resource_cap` is full, or the generation counter is exhausted. Retire the
+previous binding before reusing `slot`.
+
+<div class="ref-item" id="gpu-LeaseTracker-complete"><a class="ref-name" href="#gpu-LeaseTracker-complete">gpu.LeaseTracker.complete</a></div>
+
+```blood sig
+pub fn LeaseTracker.complete(mut t: LeaseTracker, fence: Fence) -> bool
+```
+
+Marks the exact `fence` complete, releasing all leases held by it. Returns `true` for a valid
+outstanding fence (including out-of-order completions), and `false` without side effects for
+unknown, stale, or duplicate fences.
+
+<div class="ref-item" id="gpu-LeaseTracker-epoch"><a class="ref-name" href="#gpu-LeaseTracker-epoch">gpu.LeaseTracker.epoch</a></div>
+
+```blood sig
+pub fn LeaseTracker.epoch(t: LeaseTracker) -> u64
+```
+
+<div class="ref-item" id="gpu-LeaseTracker-in_flight"><a class="ref-name" href="#gpu-LeaseTracker-in_flight">gpu.LeaseTracker.in_flight</a></div>
+
+```blood sig
+pub fn LeaseTracker.in_flight(t: LeaseTracker) -> u64
+```
+
+<div class="ref-item" id="gpu-LeaseTracker-is_live"><a class="ref-name" href="#gpu-LeaseTracker-is_live">gpu.LeaseTracker.is_live</a></div>
+
+```blood sig
+pub fn LeaseTracker.is_live(t: LeaseTracker, id: ResourceId) -> bool
+```
+
+Whether `id` is currently bound and not retired in this tracker.
+
+<div class="ref-item" id="gpu-LeaseTracker-live_count"><a class="ref-name" href="#gpu-LeaseTracker-live_count">gpu.LeaseTracker.live_count</a></div>
+
+```blood sig
+pub fn LeaseTracker.live_count(t: LeaseTracker) -> u64
+```
+
+<div class="ref-item" id="gpu-LeaseTracker-new"><a class="ref-name" href="#gpu-LeaseTracker-new">gpu.LeaseTracker.new</a></div>
+
+```blood sig
+pub fn LeaseTracker.new(epoch: u64, resources: u64, flights: u64, uses: u64) -> LeaseTracker
+```
+
+<div class="ref-item" id="gpu-LeaseTracker-reclaim"><a class="ref-name" href="#gpu-LeaseTracker-reclaim">gpu.LeaseTracker.reclaim</a></div>
+
+```blood sig
+pub fn LeaseTracker.reclaim(mut t: LeaseTracker) -> Option<ResourceId>
+```
+
+Takes the oldest retired, unreferenced binding exactly once for physical device release, in
+FIFO ready-queue order.
+
+<div class="ref-item" id="gpu-LeaseTracker-retire"><a class="ref-name" href="#gpu-LeaseTracker-retire">gpu.LeaseTracker.retire</a></div>
+
+```blood sig
+pub fn LeaseTracker.retire(mut t: LeaseTracker, id: ResourceId) -> bool
+```
+
+Immediately denies future submissions naming `id`. In-flight submissions retain their leases
+until their fences complete. Returns `false` if `id` is unknown or already retired.
+
+<div class="ref-item" id="gpu-LeaseTracker-retire_device"><a class="ref-name" href="#gpu-LeaseTracker-retire_device">gpu.LeaseTracker.retire_device</a></div>
+
+```blood sig
+pub fn LeaseTracker.retire_device(mut t: LeaseTracker, device_gen: u64) -> u64
+```
+
+Retires every live binding minted on `device_gen` (for example after device loss) and returns
+how many were retired.
+
+<div class="ref-item" id="gpu-LeaseTracker-retired_count"><a class="ref-name" href="#gpu-LeaseTracker-retired_count">gpu.LeaseTracker.retired_count</a></div>
+
+```blood sig
+pub fn LeaseTracker.retired_count(t: LeaseTracker) -> u64
+```
+
+<div class="ref-item" id="gpu-LeaseTracker-submit"><a class="ref-name" href="#gpu-LeaseTracker-submit">gpu.LeaseTracker.submit</a></div>
+
+```blood sig
+pub fn LeaseTracker.submit(mut t: LeaseTracker, device_gen: u64, used: [ResourceId]) -> Fence fails { LeaseError }
+```
+
+Atomically validates every entry of `used` is live on `(t.epoch, device_gen)`, checks flight,
+unique use, and serial capacities, and records all distinct leases under a fresh `Fence`. On
+error, leaves `t` completely unchanged.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_Binding">Eq for gpu.Binding</code> <code id="gpu-Eq_for_Fence">Eq for gpu.Fence</code> <code id="gpu-Eq_for_Flight">Eq for gpu.Flight</code> <code id="gpu-Eq_for_LeaseError">Eq for gpu.LeaseError</code> <code id="gpu-Eq_for_ResourceId">Eq for gpu.ResourceId</code> <code id="gpu-Eq_for_Use">Eq for gpu.Use</code> <code id="gpu-Show_for_Fence">Show for gpu.Fence</code> <code id="gpu-Show_for_LeaseError">Show for gpu.LeaseError</code> <code id="gpu-Show_for_ResourceId">Show for gpu.ResourceId</code></p>
+
+
+## pkg/gpu/ring.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="gpu-FrameRing"><a class="ref-name" href="#gpu-FrameRing">gpu.FrameRing</a></div>
+
+```blood sig
+pub struct FrameRing
+```
+
+N-slot round-robin frame ring. Only `FrameRing.new` allocates.
+
+<div class="ref-item" id="gpu-RingSlice"><a class="ref-name" href="#gpu-RingSlice">gpu.RingSlice</a></div>
+
+```blood sig
+pub struct RingSlice { slot: u32, offset: u64, size: u64 }
+```
+
+One aligned sub-allocation inside `FrameRing`'s active slot.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="gpu-FRAME_RING_MAX_SLOTS"><a class="ref-name" href="#gpu-FRAME_RING_MAX_SLOTS">gpu.FRAME_RING_MAX_SLOTS</a></div>
+
+```blood sig
+pub const FRAME_RING_MAX_SLOTS: u32
+```
+
+Maximum number of slots accepted by `FrameRing.new`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="gpu-FrameRing-active_fence"><a class="ref-name" href="#gpu-FrameRing-active_fence">gpu.FrameRing.active_fence</a></div>
+
+```blood sig
+pub fn FrameRing.active_fence(r: FrameRing) -> Option<Fence>
+```
+
+The outstanding `Fence` guarding the active slot, if the GPU has not yet released it.
+
+<div class="ref-item" id="gpu-FrameRing-active_slot"><a class="ref-name" href="#gpu-FrameRing-active_slot">gpu.FrameRing.active_slot</a></div>
+
+```blood sig
+pub fn FrameRing.active_slot(r: FrameRing) -> u32
+```
+
+<div class="ref-item" id="gpu-FrameRing-alloc"><a class="ref-name" href="#gpu-FrameRing-alloc">gpu.FrameRing.alloc</a></div>
+
+```blood sig
+pub fn FrameRing.alloc(mut r: FrameRing, size: u64, align: u64) -> Option<RingSlice>
+```
+
+Sub-allocates `size` bytes aligned to `align` (a non-zero power of two) from the active slot.
+Returns `.None` without advancing the cursor if the slot is busy, `align` is invalid, `offset +
+size` overflows, or the slot lacks room.
+
+<div class="ref-item" id="gpu-FrameRing-complete"><a class="ref-name" href="#gpu-FrameRing-complete">gpu.FrameRing.complete</a></div>
+
+```blood sig
+pub fn FrameRing.complete(mut r: FrameRing, fence: Fence) -> bool
+```
+
+Releases the slot guarded by the exact `fence`. Returns `true` for a matching outstanding slot
+(including out-of-order completions), and `false` if no slot holds `fence`.
+
+<div class="ref-item" id="gpu-FrameRing-finish_frame"><a class="ref-name" href="#gpu-FrameRing-finish_frame">gpu.FrameRing.finish_frame</a></div>
+
+```blood sig
+pub fn FrameRing.finish_frame(mut r: FrameRing, fence: Fence) -> bool
+```
+
+Seals the active slot under a unique `fence`, rotates to the next slot, and resets the bump
+cursor. Returns `false` without mutating state if the active slot is still busy or if another
+slot is already guarded by `fence`.
+
+<div class="ref-item" id="gpu-FrameRing-grow_active"><a class="ref-name" href="#gpu-FrameRing-grow_active">gpu.FrameRing.grow_active</a></div>
+
+```blood sig
+pub fn FrameRing.grow_active(mut r: FrameRing, needed: u64, initial: u64, limit: u64) -> Option<u64>
+```
+
+Grows the active slot's recorded capacity to hold at least `needed` bytes via `next_cap_pow2`
+(starting from `initial`, clamped to `limit`; rejects `needed > limit` or `current > limit`).
+Only allowed while the slot is idle and empty (`cursor == 0`) so no previously returned
+`RingSlice` offsets are invalidated.
+
+<div class="ref-item" id="gpu-FrameRing-is_active_busy"><a class="ref-name" href="#gpu-FrameRing-is_active_busy">gpu.FrameRing.is_active_busy</a></div>
+
+```blood sig
+pub fn FrameRing.is_active_busy(r: FrameRing) -> bool
+```
+
+<div class="ref-item" id="gpu-FrameRing-new"><a class="ref-name" href="#gpu-FrameRing-new">gpu.FrameRing.new</a></div>
+
+```blood sig
+pub fn FrameRing.new(slot_count: u32, initial_cap: u64) -> Option<FrameRing>
+```
+
+Creates a ring with `slot_count` (`1..=FRAME_RING_MAX_SLOTS`) idle slots, each initialized to
+`initial_cap` bytes. Returns `.None` when `slot_count` is zero or exceeds `FRAME_RING_MAX_SLOTS`.
+
+<div class="ref-item" id="gpu-FrameRing-remaining"><a class="ref-name" href="#gpu-FrameRing-remaining">gpu.FrameRing.remaining</a></div>
+
+```blood sig
+pub fn FrameRing.remaining(r: FrameRing) -> u64
+```
+
+<div class="ref-item" id="gpu-FrameRing-slot_cap"><a class="ref-name" href="#gpu-FrameRing-slot_cap">gpu.FrameRing.slot_cap</a></div>
+
+```blood sig
+pub fn FrameRing.slot_cap(r: FrameRing, slot: u32) -> u64
+```
+
+<div class="ref-item" id="gpu-FrameRing-slot_count"><a class="ref-name" href="#gpu-FrameRing-slot_count">gpu.FrameRing.slot_count</a></div>
+
+```blood sig
+pub fn FrameRing.slot_count(r: FrameRing) -> u32
+```
+
+<div class="ref-item" id="gpu-FrameRing-used"><a class="ref-name" href="#gpu-FrameRing-used">gpu.FrameRing.used</a></div>
+
+```blood sig
+pub fn FrameRing.used(r: FrameRing) -> u64
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_RingSlice">Eq for gpu.RingSlice</code> <code id="gpu-Show_for_RingSlice">Show for gpu.RingSlice</code></p>
+
+
+## pkg/gpu/service.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="gpu-Gpu"><a class="ref-name" href="#gpu-Gpu">gpu.Gpu</a></div>
+
+```blood sig
+pub service Gpu
+```
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="gpu-Gpu-begin_bind_group"><a class="ref-name" href="#gpu-Gpu-begin_bind_group">gpu.Gpu.begin_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.begin_bind_group() -> BindGroupBuilder fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-begin_compute"><a class="ref-name" href="#gpu-Gpu-begin_compute">gpu.Gpu.begin_compute</a></div>
+
+```blood sig
+fn gpu.Gpu.begin_compute(move e: Encoder) -> ComputePass fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-begin_encoder"><a class="ref-name" href="#gpu-Gpu-begin_encoder">gpu.Gpu.begin_encoder</a></div>
+
+```blood sig
+fn gpu.Gpu.begin_encoder() -> Encoder fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-begin_render"><a class="ref-name" href="#gpu-Gpu-begin_render">gpu.Gpu.begin_render</a></div>
+
+```blood sig
+fn gpu.Gpu.begin_render(move e: Encoder, target: Texture, load: LoadOp, store: StoreOp, clear: ClearColor) -> RenderPass fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-bind_buffer"><a class="ref-name" href="#gpu-Gpu-bind_buffer">gpu.Gpu.bind_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.bind_buffer(mut bg: BindGroupBuilder, binding: u32, b: Buffer, offset: u64, size: u64) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-bind_texture"><a class="ref-name" href="#gpu-Gpu-bind_texture">gpu.Gpu.bind_texture</a></div>
+
+```blood sig
+fn gpu.Gpu.bind_texture(mut bg: BindGroupBuilder, binding: u32, t: Texture) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-build_bind_group"><a class="ref-name" href="#gpu-Gpu-build_bind_group">gpu.Gpu.build_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.build_bind_group(move bg: BindGroupBuilder) -> BindGroup fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-compile_shader"><a class="ref-name" href="#gpu-Gpu-compile_shader">gpu.Gpu.compile_shader</a></div>
+
+```blood sig
+fn gpu.Gpu.compile_shader(format: ShaderFormat, bytes: [u8]) -> Shader fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-copy_buf_to_tex"><a class="ref-name" href="#gpu-Gpu-copy_buf_to_tex">gpu.Gpu.copy_buf_to_tex</a></div>
+
+```blood sig
+fn gpu.Gpu.copy_buf_to_tex(mut e: Encoder, src: Buffer, src_off: u64, layout: RowLayout, dst: Texture) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-copy_buffer"><a class="ref-name" href="#gpu-Gpu-copy_buffer">gpu.Gpu.copy_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.copy_buffer(mut e: Encoder, src: Buffer, src_off: u64, dst: Buffer, dst_off: u64, len: u64) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-copy_tex_to_buf"><a class="ref-name" href="#gpu-Gpu-copy_tex_to_buf">gpu.Gpu.copy_tex_to_buf</a></div>
+
+```blood sig
+fn gpu.Gpu.copy_tex_to_buf(mut e: Encoder, src: Texture, dst: Buffer, dst_off: u64, layout: RowLayout) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-create_buffer"><a class="ref-name" href="#gpu-Gpu-create_buffer">gpu.Gpu.create_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.create_buffer(desc: BufferDesc) -> Buffer fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-create_compute_pipeline"><a class="ref-name" href="#gpu-Gpu-create_compute_pipeline">gpu.Gpu.create_compute_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.create_compute_pipeline(shader: Shader, entry: str) -> ComputePipeline fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-create_render_pipeline"><a class="ref-name" href="#gpu-Gpu-create_render_pipeline">gpu.Gpu.create_render_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.create_render_pipeline(shader: Shader, vs_entry: str, fs_entry: str, desc: RenderPipelineDesc) -> Pipeline fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-create_texture"><a class="ref-name" href="#gpu-Gpu-create_texture">gpu.Gpu.create_texture</a></div>
+
+```blood sig
+fn gpu.Gpu.create_texture(desc: TextureDesc) -> Texture fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-destroy_bind_group"><a class="ref-name" href="#gpu-Gpu-destroy_bind_group">gpu.Gpu.destroy_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_bind_group(move g: BindGroup)
+```
+
+<div class="ref-item" id="gpu-Gpu-destroy_buffer"><a class="ref-name" href="#gpu-Gpu-destroy_buffer">gpu.Gpu.destroy_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_buffer(move b: Buffer)
+```
+
+Consumes and destroys `b`. Traps if `b` was issued by a different `Gpu` provider scope.
+
+<div class="ref-item" id="gpu-Gpu-destroy_compute_pipeline"><a class="ref-name" href="#gpu-Gpu-destroy_compute_pipeline">gpu.Gpu.destroy_compute_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_compute_pipeline(move p: ComputePipeline)
+```
+
+<div class="ref-item" id="gpu-Gpu-destroy_render_pipeline"><a class="ref-name" href="#gpu-Gpu-destroy_render_pipeline">gpu.Gpu.destroy_render_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_render_pipeline(move p: Pipeline)
+```
+
+<div class="ref-item" id="gpu-Gpu-destroy_shader"><a class="ref-name" href="#gpu-Gpu-destroy_shader">gpu.Gpu.destroy_shader</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_shader(move s: Shader)
+```
+
+<div class="ref-item" id="gpu-Gpu-destroy_texture"><a class="ref-name" href="#gpu-Gpu-destroy_texture">gpu.Gpu.destroy_texture</a></div>
+
+```blood sig
+fn gpu.Gpu.destroy_texture(move t: Texture)
+```
+
+<div class="ref-item" id="gpu-Gpu-device_gen"><a class="ref-name" href="#gpu-Gpu-device_gen">gpu.Gpu.device_gen</a></div>
+
+```blood sig
+fn gpu.Gpu.device_gen() -> u64
+```
+
+Current monotonic device generation (increments on device loss / recovery).
+
+<div class="ref-item" id="gpu-Gpu-discard_bind_group"><a class="ref-name" href="#gpu-Gpu-discard_bind_group">gpu.Gpu.discard_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.discard_bind_group(move bg: BindGroupBuilder)
+```
+
+<div class="ref-item" id="gpu-Gpu-discard_commands"><a class="ref-name" href="#gpu-Gpu-discard_commands">gpu.Gpu.discard_commands</a></div>
+
+```blood sig
+fn gpu.Gpu.discard_commands(move cmd: CommandBuffer)
+```
+
+<div class="ref-item" id="gpu-Gpu-discard_encoder"><a class="ref-name" href="#gpu-Gpu-discard_encoder">gpu.Gpu.discard_encoder</a></div>
+
+```blood sig
+fn gpu.Gpu.discard_encoder(move e: Encoder)
+```
+
+<div class="ref-item" id="gpu-Gpu-dispatch"><a class="ref-name" href="#gpu-Gpu-dispatch">gpu.Gpu.dispatch</a></div>
+
+```blood sig
+fn gpu.Gpu.dispatch(mut p: ComputePass, x: u32, y: u32, z: u32) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-draw"><a class="ref-name" href="#gpu-Gpu-draw">gpu.Gpu.draw</a></div>
+
+```blood sig
+fn gpu.Gpu.draw(mut p: RenderPass, vertices: u32, instances: u32, first_vertex: u32, first_instance: u32) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-draw_indexed"><a class="ref-name" href="#gpu-Gpu-draw_indexed">gpu.Gpu.draw_indexed</a></div>
+
+```blood sig
+fn gpu.Gpu.draw_indexed(mut p: RenderPass, indices: u32, instances: u32, first_index: u32, base_vertex: i32, first_instance: u32) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-end_compute"><a class="ref-name" href="#gpu-Gpu-end_compute">gpu.Gpu.end_compute</a></div>
+
+```blood sig
+fn gpu.Gpu.end_compute(move p: ComputePass) -> Encoder fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-end_render"><a class="ref-name" href="#gpu-Gpu-end_render">gpu.Gpu.end_render</a></div>
+
+```blood sig
+fn gpu.Gpu.end_render(move p: RenderPass) -> Encoder fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-finish"><a class="ref-name" href="#gpu-Gpu-finish">gpu.Gpu.finish</a></div>
+
+```blood sig
+fn gpu.Gpu.finish(move e: Encoder) -> CommandBuffer fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-poll_fence"><a class="ref-name" href="#gpu-Gpu-poll_fence">gpu.Gpu.poll_fence</a></div>
+
+```blood sig
+fn gpu.Gpu.poll_fence(fence: Fence) -> bool
+```
+
+<div class="ref-item" id="gpu-Gpu-read_buffer"><a class="ref-name" href="#gpu-Gpu-read_buffer">gpu.Gpu.read_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.read_buffer(b: Buffer, offset: u64, mut dst: [u8]) -> u64 fails { Error }
+```
+
+Reads `dst.len()` bytes starting at `offset` (both multiples of `WEBGPU_COPY_ALIGN`; `b`
+must carry `BUF_MAP_READ` or `BUF_COPY_SRC`). Returns the number of bytes read.
+
+<div class="ref-item" id="gpu-Gpu-set_compute_bind_group"><a class="ref-name" href="#gpu-Gpu-set_compute_bind_group">gpu.Gpu.set_compute_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.set_compute_bind_group(mut p: ComputePass, index: u32, group: BindGroup) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_compute_pipeline"><a class="ref-name" href="#gpu-Gpu-set_compute_pipeline">gpu.Gpu.set_compute_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.set_compute_pipeline(mut p: ComputePass, pipe: ComputePipeline) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_index_buffer"><a class="ref-name" href="#gpu-Gpu-set_index_buffer">gpu.Gpu.set_index_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.set_index_buffer(mut p: RenderPass, b: Buffer, format: IndexFormat, offset: u64, size: u64) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_render_bind_group"><a class="ref-name" href="#gpu-Gpu-set_render_bind_group">gpu.Gpu.set_render_bind_group</a></div>
+
+```blood sig
+fn gpu.Gpu.set_render_bind_group(mut p: RenderPass, index: u32, group: BindGroup) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_render_pipeline"><a class="ref-name" href="#gpu-Gpu-set_render_pipeline">gpu.Gpu.set_render_pipeline</a></div>
+
+```blood sig
+fn gpu.Gpu.set_render_pipeline(mut p: RenderPass, pipe: Pipeline) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_scissor"><a class="ref-name" href="#gpu-Gpu-set_scissor">gpu.Gpu.set_scissor</a></div>
+
+```blood sig
+fn gpu.Gpu.set_scissor(mut p: RenderPass, rect: DeviceBox) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-set_vertex_buffer"><a class="ref-name" href="#gpu-Gpu-set_vertex_buffer">gpu.Gpu.set_vertex_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.set_vertex_buffer(mut p: RenderPass, slot: u32, b: Buffer, offset: u64, size: u64) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-submit"><a class="ref-name" href="#gpu-Gpu-submit">gpu.Gpu.submit</a></div>
+
+```blood sig
+fn gpu.Gpu.submit(move cmd: CommandBuffer) -> Fence fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-wait_fence"><a class="ref-name" href="#gpu-Gpu-wait_fence">gpu.Gpu.wait_fence</a></div>
+
+```blood sig
+fn gpu.Gpu.wait_fence(fence: Fence) fails { Error }
+```
+
+<div class="ref-item" id="gpu-Gpu-write_buffer"><a class="ref-name" href="#gpu-Gpu-write_buffer">gpu.Gpu.write_buffer</a></div>
+
+```blood sig
+fn gpu.Gpu.write_buffer(mut b: Buffer, offset: u64, bytes: [u8]) fails { Error }
+```
+
+Writes `bytes` at `offset` (both `offset` and `bytes.len()` must be multiples of
+`WEBGPU_COPY_ALIGN`, and `b` must carry `BUF_COPY_DST`).
+
+
+## pkg/gpu/sim/sim.blood
+
+<p class="ref-kind">Services</p>
+
+<div class="ref-item" id="gpu-SimGpuTape"><a class="ref-name" href="#gpu-SimGpuTape">gpu.SimGpuTape</a></div>
+
+```blood sig
+pub service SimGpuTape
+```
+
+Sealed test-control and inspection service provided alongside `Gpu` by `Gpu.Sim`.
+
+<p class="ref-kind">Layers</p>
+
+<div class="ref-item" id="gpu-Gpu-Sim"><a class="ref-name" href="#gpu-Gpu-Sim">gpu.Gpu.Sim</a></div>
+
+```blood sig
+pub layer Gpu.Sim(): Gpu, SimGpuTape
+```
+
+Deterministic in-memory `Gpu` and `SimGpuTape` layer.
+Each `provide { Gpu.Sim }` constructs isolated state with a unique `issuer_id`.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="gpu-SimGpuTape-clear_ops"><a class="ref-name" href="#gpu-SimGpuTape-clear_ops">gpu.SimGpuTape.clear_ops</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.clear_ops()
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-complete_fence"><a class="ref-name" href="#gpu-SimGpuTape-complete_fence">gpu.SimGpuTape.complete_fence</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.complete_fence(fence: Fence) -> bool
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-in_flight_fences"><a class="ref-name" href="#gpu-SimGpuTape-in_flight_fences">gpu.SimGpuTape.in_flight_fences</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.in_flight_fences() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-inject_fault"><a class="ref-name" href="#gpu-SimGpuTape-inject_fault">gpu.SimGpuTape.inject_fault</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.inject_fault(kind: SimFaultKind, skip: u32, count: u32)
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-issuer_id"><a class="ref-name" href="#gpu-SimGpuTape-issuer_id">gpu.SimGpuTape.issuer_id</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.issuer_id() -> u64
+```
+
+Unique `SIM_ISSUER_TAG`-tagged issuer ID for this `provide { Gpu.Sim }` scope.
+
+<div class="ref-item" id="gpu-SimGpuTape-live_bind_builders"><a class="ref-name" href="#gpu-SimGpuTape-live_bind_builders">gpu.SimGpuTape.live_bind_builders</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_bind_builders() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_bind_groups"><a class="ref-name" href="#gpu-SimGpuTape-live_bind_groups">gpu.SimGpuTape.live_bind_groups</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_bind_groups() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_buffers"><a class="ref-name" href="#gpu-SimGpuTape-live_buffers">gpu.SimGpuTape.live_buffers</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_buffers() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_encoders"><a class="ref-name" href="#gpu-SimGpuTape-live_encoders">gpu.SimGpuTape.live_encoders</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_encoders() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_pipelines"><a class="ref-name" href="#gpu-SimGpuTape-live_pipelines">gpu.SimGpuTape.live_pipelines</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_pipelines() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_shaders"><a class="ref-name" href="#gpu-SimGpuTape-live_shaders">gpu.SimGpuTape.live_shaders</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_shaders() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-live_textures"><a class="ref-name" href="#gpu-SimGpuTape-live_textures">gpu.SimGpuTape.live_textures</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.live_textures() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-op_count"><a class="ref-name" href="#gpu-SimGpuTape-op_count">gpu.SimGpuTape.op_count</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.op_count() -> u64
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-ops"><a class="ref-name" href="#gpu-SimGpuTape-ops">gpu.SimGpuTape.ops</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.ops() -> std.Vec<SimOp>
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-recover_device"><a class="ref-name" href="#gpu-SimGpuTape-recover_device">gpu.SimGpuTape.recover_device</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.recover_device() -> bool
+```
+
+Recovers from a lost device, bumping `device_gen`. Returns `false` if not currently lost.
+
+<div class="ref-item" id="gpu-SimGpuTape-set_auto_complete"><a class="ref-name" href="#gpu-SimGpuTape-set_auto_complete">gpu.SimGpuTape.set_auto_complete</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.set_auto_complete(on: bool)
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-set_max_alloc_bytes"><a class="ref-name" href="#gpu-SimGpuTape-set_max_alloc_bytes">gpu.SimGpuTape.set_max_alloc_bytes</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.set_max_alloc_bytes(bytes: u64)
+```
+
+<div class="ref-item" id="gpu-SimGpuTape-trigger_device_loss"><a class="ref-name" href="#gpu-SimGpuTape-trigger_device_loss">gpu.SimGpuTape.trigger_device_loss</a></div>
+
+```blood sig
+fn gpu.SimGpuTape.trigger_device_loss()
+```
+
+
+## pkg/gpu/sim/state.blood
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="gpu-SimFaultKind"><a class="ref-name" href="#gpu-SimFaultKind">gpu.SimFaultKind</a></div>
+
+```blood sig
+pub enum SimFaultKind { CreateBuffer, CreateTexture, CompileShader, CreatePipeline, BeginEncoder, BeginCompute, BeginRender, FinishEncoder, Submit }
+```
+
+Operations that `SimGpuTape.inject_fault` can make fail deterministically.
+
+<div class="ref-item" id="gpu-SimOp"><a class="ref-name" href="#gpu-SimOp">gpu.SimOp</a></div>
+
+```blood sig
+pub enum SimOp { CreateBuffer { id: u64, size: u64 }, DestroyBuffer { id: u64 }, WriteBuffer { id: u64, offset: u64, len: u64 }, ReadBuffer { id: u64, offset: u64, len: u64 }, CreateTexture { id: u64, width: u32, height: u32, format: TextureFormat }, DestroyTexture { id: u64 }, CompileShader { id: u64, format: ShaderFormat, len: u64 }, DestroyShader { id: u64 }, CreateComputePipeline { id: u64 }, DestroyComputePipeline { id: u64 }, CreateRenderPipeline { id: u64 }, DestroyRenderPipeline { id: u64 }, CopyBuffer { src: u64, dst: u64, len: u64 }, CopyBufToTex { src: u64, dst: u64, width: u32, height: u32 }, CopyTexToBuf { src: u64, dst: u64, width: u32, height: u32 }, Dispatch { x: u32, y: u32, z: u32 }, Draw { vertices: u32, instances: u32 }, DrawIndexed { indices: u32, instances: u32 }, Submit { fence: Fence }, CompleteFence { fence: Fence }, DeviceLost { device_gen: u64 } }
+```
+
+Canonical trace record appended by `Gpu.Sim` for resource lifecycle ops, submitted commands,
+fences, and device loss. Note: `ClearColor` / `LoadOp` / `StoreOp` are validated on
+`begin_render`, not rasterized into texture bytes; bind-group builder and encoder-state setters
+are validated in place and do not emit separate trace rows.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="gpu-SIM_DEFAULT_MAX_ALLOC"><a class="ref-name" href="#gpu-SIM_DEFAULT_MAX_ALLOC">gpu.SIM_DEFAULT_MAX_ALLOC</a></div>
+
+```blood sig
+pub const SIM_DEFAULT_MAX_ALLOC: u64
+```
+
+Default per-allocation cap in `Gpu.Sim` (64 MiB) so huge test requests return `OutOfMemory`.
+
+<div class="ref-item" id="gpu-SIM_HANDLE_TAG"><a class="ref-name" href="#gpu-SIM_HANDLE_TAG">gpu.SIM_HANDLE_TAG</a></div>
+
+```blood sig
+pub const SIM_HANDLE_TAG: u64
+```
+
+<div class="ref-item" id="gpu-SIM_ISSUER_TAG"><a class="ref-name" href="#gpu-SIM_ISSUER_TAG">gpu.SIM_ISSUER_TAG</a></div>
+
+```blood sig
+pub const SIM_ISSUER_TAG: u64
+```
+
+Reserved top bit distinguishing `Gpu.Sim` issuers and handles from future native backend IDs
+(native backends reserve bit 63 = 0).
+
+<div class="ref-item" id="gpu-WEBGPU_STORAGE_OFFSET_ALIGN"><a class="ref-name" href="#gpu-WEBGPU_STORAGE_OFFSET_ALIGN">gpu.WEBGPU_STORAGE_OFFSET_ALIGN</a></div>
+
+```blood sig
+pub const WEBGPU_STORAGE_OFFSET_ALIGN: u64
+```
+
+Minimum byte alignment for `BUF_STORAGE` bindings (WebGPU default).
+
+<div class="ref-item" id="gpu-WEBGPU_UNIFORM_OFFSET_ALIGN"><a class="ref-name" href="#gpu-WEBGPU_UNIFORM_OFFSET_ALIGN">gpu.WEBGPU_UNIFORM_OFFSET_ALIGN</a></div>
+
+```blood sig
+pub const WEBGPU_UNIFORM_OFFSET_ALIGN: u64
+```
+
+Minimum byte alignment for `BUF_UNIFORM` bindings (WebGPU default).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="gpu-Eq_for_SimBindEntry">Eq for gpu.SimBindEntry</code> <code id="gpu-Eq_for_SimCmd">Eq for gpu.SimCmd</code> <code id="gpu-Eq_for_SimFault">Eq for gpu.SimFault</code> <code id="gpu-Eq_for_SimFaultKind">Eq for gpu.SimFaultKind</code> <code id="gpu-Eq_for_SimFence">Eq for gpu.SimFence</code> <code id="gpu-Eq_for_SimFenceStatus">Eq for gpu.SimFenceStatus</code> <code id="gpu-Eq_for_SimObj">Eq for gpu.SimObj</code> <code id="gpu-Eq_for_SimOp">Eq for gpu.SimOp</code> <code id="gpu-Eq_for_SimRenderPipe">Eq for gpu.SimRenderPipe</code> <code id="gpu-Eq_for_SimVbSlot">Eq for gpu.SimVbSlot</code> <code id="gpu-Show_for_SimFaultKind">Show for gpu.SimFaultKind</code> <code id="gpu-Show_for_SimOp">Show for gpu.SimOp</code> <code id="gpu-SimIndexed_for_SimBindSet">SimIndexed for gpu.SimBindSet</code> <code id="gpu-SimIndexed_for_SimBuf">SimIndexed for gpu.SimBuf</code> <code id="gpu-SimIndexed_for_SimEncoder">SimIndexed for gpu.SimEncoder</code> <code id="gpu-SimIndexed_for_SimObj">SimIndexed for gpu.SimObj</code> <code id="gpu-SimIndexed_for_SimRenderPipe">SimIndexed for gpu.SimRenderPipe</code> <code id="gpu-SimIndexed_for_SimTex">SimIndexed for gpu.SimTex</code></p>
+

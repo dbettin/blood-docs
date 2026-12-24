@@ -1,0 +1,827 @@
+---
+title: blood_core
+description: Shared types for assets, snapshots and caches. 97 public items.
+---
+
+```sh
+blood pkg add blood_core
+```
+
+This page has the README from [pkg/core](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/core) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Relocatable workspace member (`namespace blood_core`) providing shared value types and content-addressed helpers for assets, snapshots, caching, identity, and queries. Consumers can mount this directory under any name.
+
+## Files
+
+- `assets.blood` — relative UTF-8 asset paths and namespace path mapping
+- `cache.blood`, `store.blood` — content-addressed digests and storage helpers
+- `identity.blood`, `query.blood`, `snapshot.blood` — identifiers, queries, and snapshot records
+
+## Tests
+
+```sh
+blood check pkg/core/
+blood test pkg/core/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/core/assets.blood](#pkg-core-assets-blood) | 13 |
+| [pkg/core/cache.blood](#pkg-core-cache-blood) | 7 |
+| [pkg/core/identity.blood](#pkg-core-identity-blood) | 17 |
+| [pkg/core/query.blood](#pkg-core-query-blood) | 25 |
+| [pkg/core/snapshot.blood](#pkg-core-snapshot-blood) | 12 |
+| [pkg/core/store.blood](#pkg-core-store-blood) | 23 |
+
+## pkg/core/assets.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="blood_core-AssetEntry"><a class="ref-name" href="#blood_core-AssetEntry">blood_core.AssetEntry</a></div>
+
+```blood sig
+pub struct AssetEntry { spec: AssetSpec, blob: ContentDigest }
+```
+
+<div class="ref-item" id="blood_core-AssetSpec"><a class="ref-name" href="#blood_core-AssetSpec">blood_core.AssetSpec</a></div>
+
+```blood sig
+pub struct AssetSpec { path: WorkspacePath, kind: AssetKind, mode: FileMode, stability: Stability }
+```
+
+<div class="ref-item" id="blood_core-WorkspacePath"><a class="ref-name" href="#blood_core-WorkspacePath">blood_core.WorkspacePath</a></div>
+
+```blood sig
+pub struct WorkspacePath
+```
+
+Slash-separated, case-preserving, relative UTF-8. Physical alias resolution belongs to the host.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="blood_core-AssetKind"><a class="ref-name" href="#blood_core-AssetKind">blood_core.AssetKind</a></div>
+
+```blood sig
+pub enum AssetKind { Text, Binary }
+```
+
+Ordinary files are path-addressed. Blood source is derived from bindings.
+
+<div class="ref-item" id="blood_core-FileMode"><a class="ref-name" href="#blood_core-FileMode">blood_core.FileMode</a></div>
+
+```blood sig
+pub enum FileMode { Regular, Executable, Symlink }
+```
+
+<div class="ref-item" id="blood_core-Stability"><a class="ref-name" href="#blood_core-Stability">blood_core.Stability</a></div>
+
+```blood sig
+pub enum Stability { Sealed, HostVolatile }
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="blood_core-asset_key"><a class="ref-name" href="#blood_core-asset_key">blood_core.asset_key</a></div>
+
+```blood sig
+pub fn asset_key(path: WorkspacePath) -> InputKey
+```
+
+A lookup subscribes to a path even when no blob exists there yet.
+
+<div class="ref-item" id="blood_core-asset_metadata"><a class="ref-name" href="#blood_core-asset_metadata">blood_core.asset_metadata</a></div>
+
+```blood sig
+pub fn asset_metadata(path: WorkspacePath) -> InputKey
+```
+
+<div class="ref-item" id="blood_core-blob_id"><a class="ref-name" href="#blood_core-blob_id">blood_core.blob_id</a></div>
+
+```blood sig
+pub fn blob_id(bytes: [u8]) -> ContentDigest
+```
+
+<div class="ref-item" id="blood_core-namespace_path"><a class="ref-name" href="#blood_core-namespace_path">blood_core.namespace_path</a></div>
+
+```blood sig
+pub fn namespace_path(ns: str) -> Option<WorkspacePath>
+```
+
+Relative to the package source root. An unnamed scope cannot alias a named one.
+
+<div class="ref-item" id="blood_core-path_id"><a class="ref-name" href="#blood_core-path_id">blood_core.path_id</a></div>
+
+```blood sig
+pub fn path_id(path: WorkspacePath) -> ContentDigest
+```
+
+The one path identity every asset lookup subscribes to.
+
+<div class="ref-item" id="blood_core-WorkspacePath-parse"><a class="ref-name" href="#blood_core-WorkspacePath-parse">blood_core.WorkspacePath.parse</a></div>
+
+```blood sig
+pub fn WorkspacePath.parse(text: str) -> Option<WorkspacePath>
+```
+
+One byte scan: no segment list is allocated, and an empty, dot or dot-dot segment fails.
+
+<div class="ref-item" id="blood_core-WorkspacePath-text"><a class="ref-name" href="#blood_core-WorkspacePath-text">blood_core.WorkspacePath.text</a></div>
+
+```blood sig
+pub fn WorkspacePath.text(path: WorkspacePath) -> view str from { path }
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="blood_core-bind_Pack_for_WorkspacePath">bind.Pack for blood_core.WorkspacePath</code> <code id="blood_core-Eq_for_AssetEntry">Eq for blood_core.AssetEntry</code> <code id="blood_core-Eq_for_AssetKind">Eq for blood_core.AssetKind</code> <code id="blood_core-Eq_for_AssetSpec">Eq for blood_core.AssetSpec</code> <code id="blood_core-Eq_for_FileMode">Eq for blood_core.FileMode</code> <code id="blood_core-Eq_for_Stability">Eq for blood_core.Stability</code> <code id="blood_core-Eq_for_WorkspacePath">Eq for blood_core.WorkspacePath</code> <code id="blood_core-Hash_for_WorkspacePath">Hash for blood_core.WorkspacePath</code> <code id="blood_core-Ord_for_WorkspacePath">Ord for blood_core.WorkspacePath</code> <code id="blood_core-Pack_for_AssetEntry">bind.Pack for blood_core.AssetEntry</code> <code id="blood_core-Pack_for_AssetKind">bind.Pack for blood_core.AssetKind</code> <code id="blood_core-Pack_for_AssetSpec">bind.Pack for blood_core.AssetSpec</code> <code id="blood_core-Pack_for_FileMode">bind.Pack for blood_core.FileMode</code> <code id="blood_core-Pack_for_Stability">bind.Pack for blood_core.Stability</code></p>
+
+
+## pkg/core/cache.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="blood_core-cache_key"><a class="ref-name" href="#blood_core-cache_key">blood_core.cache_key</a></div>
+
+```blood sig
+pub fn cache_key(probe: Probe, move reads: Vec<Read>) -> CacheKey fails { ReadFault }
+```
+
+Sort by *encoded selector bytes*, not by numeric word order. Equal repetitions
+collapse; two different observations of one selector cannot inhabit one pin.
+An already canonical list is kept as is. Otherwise any order among equal selectors gives
+the same key: equal reads collapse, and two different ones stay adjacent and fail.
+
+<div class="ref-item" id="blood_core-facet_digest"><a class="ref-name" href="#blood_core-facet_digest">blood_core.facet_digest</a></div>
+
+```blood sig
+pub fn facet_digest(packed_output: [u8]) -> ContentDigest
+```
+
+The one facet answer identity, so its domain tag is stated once.
+
+<div class="ref-item" id="blood_core-input_digest"><a class="ref-name" href="#blood_core-input_digest">blood_core.input_digest</a></div>
+
+```blood sig
+pub fn input_digest(bytes: [u8]) -> ContentDigest
+```
+
+<div class="ref-item" id="blood_core-judgment"><a class="ref-name" href="#blood_core-judgment">blood_core.judgment</a></div>
+
+```blood sig
+pub fn judgment(key: CacheKey) -> ContentDigest fails { ReadFault }
+```
+
+Reject noncanonical wire input. Never repair a decoded candidate into a hit.
+
+<div class="ref-item" id="blood_core-projection"><a class="ref-name" href="#blood_core-projection">blood_core.projection</a></div>
+
+```blood sig
+pub fn projection(output: Output) -> Projection
+```
+
+Hashes the packed output without packing it, so a projection allocates nothing.
+
+<div class="ref-item" id="blood_core-ready_digest"><a class="ref-name" href="#blood_core-ready_digest">blood_core.ready_digest</a></div>
+
+```blood sig
+pub fn ready_digest(facet: Facet, payload: [u8]) -> ContentDigest
+```
+
+Hashes a borrowed `.Ready` facet payload without copying it into an owned `Output`.
+
+<div class="ref-item" id="blood_core-request_id"><a class="ref-name" href="#blood_core-request_id">blood_core.request_id</a></div>
+
+```blood sig
+pub fn request_id(probe: Probe) -> ContentDigest
+```
+
+
+## pkg/core/identity.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="blood_core-CacheSpace"><a class="ref-name" href="#blood_core-CacheSpace">blood_core.CacheSpace</a></div>
+
+```blood sig
+pub struct CacheSpace { toolchain: ContentDigest, format: u32 }
+```
+
+A toolchain and wire format shared by all targets and runners.
+
+<div class="ref-item" id="blood_core-ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest">blood_core.ContentDigest</a></div>
+
+```blood sig
+pub struct ContentDigest { a: u64, b: u64, c: u64, d: u64 }
+```
+
+Same word layout and bind.Pack representation as blood.Hash.
+
+<div class="ref-item" id="blood_core-DefId"><a class="ref-name" href="#blood_core-DefId">blood_core.DefId</a></div>
+
+```blood sig
+pub struct DefId { hi: u64, lo: u64 }
+```
+
+Permanent definition identity. Only the snapshot owner allocates both words.
+
+<div class="ref-item" id="blood_core-DomainDigest"><a class="ref-name" href="#blood_core-DomainDigest">blood_core.DomainDigest</a></div>
+
+```blood sig
+pub struct DomainDigest { space: CacheSpace, policy: ContentDigest }
+```
+
+Rules include the ordered stage certificates and std identity.
+
+<div class="ref-item" id="blood_core-InputKey"><a class="ref-name" href="#blood_core-InputKey">blood_core.InputKey</a></div>
+
+```blood sig
+pub struct InputKey { subject: Subject, kind: InputKind, argument: std.Option<ContentDigest> }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="blood_core-InputKind"><a class="ref-name" href="#blood_core-InputKind">blood_core.InputKind</a></div>
+
+```blood sig
+pub enum InputKind { Form, Binding, Candidates, Membership, AssetBytes, AssetMetadata, Environment, Parameter }
+```
+
+<div class="ref-item" id="blood_core-Subject"><a class="ref-name" href="#blood_core-Subject">blood_core.Subject</a></div>
+
+```blood sig
+pub enum Subject { Member (DefId), Bucket (ContentDigest), Group (ContentDigest), Root (ContentDigest), Asset (ContentDigest) }
+```
+
+Content-addressed descriptors name stable questions, never their current answers.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="blood_core-CACHE_FORMAT"><a class="ref-name" href="#blood_core-CACHE_FORMAT">blood_core.CACHE_FORMAT</a></div>
+
+```blood sig
+pub const CACHE_FORMAT: u32
+```
+
+Format 33 adds `FrontTypesAnswer.Checked.impl_written_ops`,
+`BodyMemberKind.ImplOps.written_ops`, and `UnitBody.source_name` so `@deriver`-generated
+impls that omit defaulted trait methods inherit the trait's default bodies and source ownership.
+Format 32 adds generic contract proofs to TypedCore and flags them in CheckedUnit.
+Format 31 adds `PkgMeta.deps` and `PkgMeta.test_deps`, `SigShellRow.{derived_companion,
+derived_primary, is_private}`, `StdRow.reserved_members`, and `CandidateBucket.{PubMember, PrivMember}`,
+bumping `PROBE_VERSION` to 21, `K2_MANIFEST_VERSION` to 5 (`b2.drive.k2-sysroot.v5`),
+`b2.drive.std-file.v8`, `b2.drive.k2-std-rows.v3`, `b2.drive.checkout-policy.v3`,
+`b2.drive.checkout-content.v6`, and `b2.query.candidates.v4`.
+Format 30 carries source binder indices in BIR and layer members in source maps
+(BIR wire v31, `b2.solved-unit.v19`, `b2.query.seal.v32`, `b2.query.selection.v26`).
+Format 29 adds explicit `CCallback.ctx_param: Option<u8>` and `CSignature.ctx_params: Vec<u8>`
+(BIR wire v29, `b2.solved-unit.v17`, `b2.query.seal.v30`, `b2.query.selection.v24`).
+Format 28 added `@budget(..., runtime: bool)` and `BirOp.BufPushWithinCap` (BIR wire v28,
+`b2.sig.v15`, `b2.cfg.v8`, `b2.block.expand.cfg.v8`, `b2.block.inst.cfg.v8`,
+`b2.cfg.instance.v8`, `b2.solved-unit.v16`, `b2.query.seal.v29`, `b2.query.selection.v23`).
+Format 27 added `FnHeader.inline_never` and `FnHeader.target_features` (`b2.cfg.v7`,
+`b2.block.expand.cfg.v7`, `b2.block.inst.cfg.v7`, `b2.cfg.instance.v7`,
+`b2.solved-unit.v15`, `b2.query.seal.v28`, `b2.query.selection.v22`).
+Format 26 adds `PkgMeta.name` (`compiler/ir/trust.blood`) so ingest enforces external-package
+namespace ownership, bumping `PROBE_VERSION` to 18, `K2_MANIFEST_VERSION` to 4
+(`b2.drive.k2-sysroot.v4`), `b2.drive.checkout-policy.v2`, and `b2.drive.checkout-content.v5`.
+Format 25 adds cooperative interruption (`BirTerminator.Interrupt`, `BirOp.InterruptTake`, BIR wire v26,
+`b2.cfg.v6`, `b2.facts-sig.v13`, `b2.solved-unit.v14`, `EFTD`, `scan-table.v14`).
+Format 24 adds `SigGeneric.default` (`b2.sig.v14`, `b2.sig.shell.v3`) for trailing default
+generic type arguments on `struct`, `enum`, and `trait` declarations.
+Format 23 adds `FailureSet.fail_exit_owner` (`EFTC`, `scan-table.v11` / `BLST` v12) so `$own` move twins of fallible functions share their base function's `fail_exit` symbol, on top of format 22 (`FrontBodyKind.Trait` and `SigNode.Trait.defaults`, `b2.sig.v13`, `b2.sig.shell.v2`), format 21 (`BirField.private`, BIR wire v25, `b2.solved-unit.v13`, `EFTB`), format 20 (`SigNode.Fn.defaults` and the empty `SigOp.defaults` slot, `b2.sig.v12`, for trailing default function parameters), format 19 (`ProvideCheck.in_nested_body` so `Access` agrees with `Check` on excluding nested `BodyAmbient.Inherit` closures and forked tasks from the direct-dep FFI waiver), format 18 (`FactsSig.host_reach` / `b2.facts-sig.v12` and `FrontTypesAnswer.Checked.provides`), format 17 (`SigShellRow.interpolator` for `@interpolator` enforcement across modules), format 16 (`UnitAbi.callback_results` for canonical `UnitRef.CallbackResult` layouts reachable from an instance's ABI or failure set), and format 15 (raw 32 B/16 B pack digests and DefIds, sorted delta-encoded memo reads, omitted trailing empty Diagnostics, content-deduplicated output blobs, deduplicated bloom bands, `ContractEffects.default_layer`, and Release `UnitBody` bound to `b2.query.checked-unit.v1`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="blood_core-ContentDigest-append_le"><a class="ref-name" href="#blood_core-ContentDigest-append_le">blood_core.ContentDigest.append_le</a></div>
+
+```blood sig
+pub fn ContentDigest.append_le(h: ContentDigest, mut out: std.bytes.Bytes)
+```
+
+The 32-byte little-endian word layout every on-disk frame and trailer uses.
+
+<div class="ref-item" id="blood_core-ContentDigest-is_zero"><a class="ref-name" href="#blood_core-ContentDigest-is_zero">blood_core.ContentDigest.is_zero</a></div>
+
+```blood sig
+pub fn ContentDigest.is_zero(h: ContentDigest) -> bool
+```
+
+<div class="ref-item" id="blood_core-ContentDigest-load_le"><a class="ref-name" href="#blood_core-ContentDigest-load_le">blood_core.ContentDigest.load_le</a></div>
+
+```blood sig
+pub fn ContentDigest.load_le(raw: [u8], at: u64) -> Option<ContentDigest>
+```
+
+Reads the 32 bytes at `at`; `.None` when fewer remain.
+
+<div class="ref-item" id="blood_core-ContentDigest-zero"><a class="ref-name" href="#blood_core-ContentDigest-zero">blood_core.ContentDigest.zero</a></div>
+
+```blood sig
+pub fn ContentDigest.zero() -> ContentDigest
+```
+
+The all-zero digest names no blob; stores use it for an empty root.
+
+<div class="ref-item" id="blood_core-digest"><a class="ref-name" href="#blood_core-digest">blood_core.digest</a></div>
+
+```blood sig
+pub fn digest(tag: str, bytes: [u8]) -> ContentDigest
+```
+
+<div class="ref-item" id="blood_core-domain"><a class="ref-name" href="#blood_core-domain">blood_core.domain</a></div>
+
+```blood sig
+pub fn domain(space: CacheSpace, rules: ContentDigest, target_options: ContentDigest, runtime: ContentDigest) -> DomainDigest
+```
+
+<div class="ref-item" id="blood_core-packed"><a class="ref-name" href="#blood_core-packed">blood_core.packed</a></div>
+
+```blood sig
+pub fn packed<T: bind.Pack>(value: T) -> Vec<u8>
+```
+
+<div class="ref-item" id="blood_core-unpacked"><a class="ref-name" href="#blood_core-unpacked">blood_core.unpacked</a></div>
+
+```blood sig
+pub fn unpacked<T: bind.Pack>(bytes: [u8]) -> T fails { Malformed }
+```
+
+The inverse of `packed`: exactly one value, and a trailing byte is malformed.
+Refuses messages over 16 MiB; a larger record needs `unpacked_within`.
+
+<div class="ref-item" id="blood_core-unpacked_within"><a class="ref-name" href="#blood_core-unpacked_within">blood_core.unpacked_within</a></div>
+
+```blood sig
+pub fn unpacked_within<T: bind.Pack>(bytes: [u8], max_bytes: u64) -> T fails { Malformed }
+```
+
+`unpacked` under the caller's own byte budget instead of the default 16 MiB cap.
+Still exactly one value: bytes past `max_bytes` or past the last argument are malformed.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="blood_core-Eq_for_CacheSpace">Eq for blood_core.CacheSpace</code> <code id="blood_core-Eq_for_ContentDigest">std.Eq for blood_core.ContentDigest</code> <code id="blood_core-Eq_for_DefId">std.Eq for blood_core.DefId</code> <code id="blood_core-Eq_for_DomainDigest">Eq for blood_core.DomainDigest</code> <code id="blood_core-Eq_for_InputKey">std.Eq for blood_core.InputKey</code> <code id="blood_core-Eq_for_InputKind">std.Eq for blood_core.InputKind</code> <code id="blood_core-Eq_for_Subject">std.Eq for blood_core.Subject</code> <code id="blood_core-Hash_for_CacheSpace">Hash for blood_core.CacheSpace</code> <code id="blood_core-Hash_for_ContentDigest">std.Hash for blood_core.ContentDigest</code> <code id="blood_core-Hash_for_DefId">std.Hash for blood_core.DefId</code> <code id="blood_core-Hash_for_DomainDigest">Hash for blood_core.DomainDigest</code> <code id="blood_core-Hash_for_InputKey">Hash for blood_core.InputKey</code> <code id="blood_core-Hash_for_InputKind">std.Hash for blood_core.InputKind</code> <code id="blood_core-Hash_for_Subject">Hash for blood_core.Subject</code> <code id="blood_core-Ord_for_ContentDigest">Ord for blood_core.ContentDigest</code> <code id="blood_core-Ord_for_DefId">Ord for blood_core.DefId</code> <code id="blood_core-Ord_for_InputKind">Ord for blood_core.InputKind</code> <code id="blood_core-Pack_for_CacheSpace">bind.Pack for blood_core.CacheSpace</code> <code id="blood_core-Pack_for_ContentDigest">bind.Pack for blood_core.ContentDigest</code> <code id="blood_core-Pack_for_DefId">bind.Pack for blood_core.DefId</code> <code id="blood_core-Pack_for_DomainDigest">bind.Pack for blood_core.DomainDigest</code> <code id="blood_core-Pack_for_InputKey">bind.Pack for blood_core.InputKey</code> <code id="blood_core-Pack_for_InputKind">bind.Pack for blood_core.InputKind</code> <code id="blood_core-Pack_for_Subject">bind.Pack for blood_core.Subject</code></p>
+
+
+## pkg/core/query.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="blood_core-Query"><a class="ref-name" href="#blood_core-Query">blood_core.Query</a></div>
+
+```blood sig
+pub trait Query<S, T>
+```
+
+Pin via S inside the engine. A caller cannot substitute its own change list.
+Only the host holding both fences may publish a root's proposal.
+
+<div class="ref-item" id="blood_core-Reads"><a class="ref-name" href="#blood_core-Reads">blood_core.Reads</a></div>
+
+```blood sig
+pub trait Reads
+```
+
+The producer sees this capability alone. A peer records an ordered call site,
+not an observation of a prior peer value. Gaps are sticky across the wave.
+
+<div class="ref-item" id="blood_core-Stage"><a class="ref-name" href="#blood_core-Stage">blood_core.Stage</a></div>
+
+```blood sig
+pub trait Stage<R>
+```
+
+Implement generically for R: Reads. No source, cache or filesystem in scope.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="blood_core-CacheEntry"><a class="ref-name" href="#blood_core-CacheEntry">blood_core.CacheEntry</a></div>
+
+```blood sig
+pub struct CacheEntry { key: CacheKey, outputs: std.Vec<Projection>, peers: std.Vec<OutputKey> }
+```
+
+Evidence is data, never a permission to serve a hit.
+
+<div class="ref-item" id="blood_core-CacheKey"><a class="ref-name" href="#blood_core-CacheKey">blood_core.CacheKey</a></div>
+
+```blood sig
+pub struct CacheKey { probe: Probe, reads: std.Vec<Read> }
+```
+
+Canonical wire: reads are non-empty and strictly ascend by packed selector, so no empty,
+unsorted, duplicate or contradictory key decodes. Fields stay readable for in-memory callers.
+
+<div class="ref-item" id="blood_core-Output"><a class="ref-name" href="#blood_core-Output">blood_core.Output</a></div>
+
+```blood sig
+pub struct Output { facet: Facet, answer: Answer }
+```
+
+<div class="ref-item" id="blood_core-OutputKey"><a class="ref-name" href="#blood_core-OutputKey">blood_core.OutputKey</a></div>
+
+```blood sig
+pub struct OutputKey { provider: Product, facet: Facet }
+```
+
+<div class="ref-item" id="blood_core-Probe"><a class="ref-name" href="#blood_core-Probe">blood_core.Probe</a></div>
+
+```blood sig
+pub struct Probe { domain: DomainDigest, product: Product }
+```
+
+Local form and parameters are ordinary observations, recorded once.
+
+<div class="ref-item" id="blood_core-Product"><a class="ref-name" href="#blood_core-Product">blood_core.Product</a></div>
+
+```blood sig
+pub struct Product { subject: Subject, phase: Phase, specialization: std.Option<ContentDigest> }
+```
+
+<div class="ref-item" id="blood_core-Projection"><a class="ref-name" href="#blood_core-Projection">blood_core.Projection</a></div>
+
+```blood sig
+pub struct Projection { facet: Facet, digest: ContentDigest }
+```
+
+<div class="ref-item" id="blood_core-Proposal"><a class="ref-name" href="#blood_core-Proposal">blood_core.Proposal</a></div>
+
+```blood sig
+pub struct Proposal { fence: PublishFence, outputs: std.Vec<Output>, evidence: Evidence }
+```
+
+<div class="ref-item" id="blood_core-Read"><a class="ref-name" href="#blood_core-Read">blood_core.Read</a></div>
+
+```blood sig
+pub struct Read { selector: Selector, seen: Presence }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="blood_core-Answer"><a class="ref-name" href="#blood_core-Answer">blood_core.Answer</a></div>
+
+```blood sig
+pub enum Answer { Ready (std.Vec<u8>), Rejected (std.Vec<u8>), Passed (std.Vec<u8>), Failed (std.Vec<u8>), Blocked (std.Vec<u8>) }
+```
+
+<div class="ref-item" id="blood_core-Evidence"><a class="ref-name" href="#blood_core-Evidence">blood_core.Evidence</a></div>
+
+```blood sig
+pub enum Evidence { Tracked (CacheEntry), RunOnly (Gap) }
+```
+
+<div class="ref-item" id="blood_core-Facet"><a class="ref-name" href="#blood_core-Facet">blood_core.Facet</a></div>
+
+```blood sig
+pub enum Facet { Generated, Members, Signature, Effects, Abi, TypedCore, ControlFlowLoan, CheckedUnit, EmbeddedBody, BakedValue, Behavior, Object, LinkInputs, Executable, Verdict, Diagnostics, Calls, Parameters, Failure, StepEdges, Body, DevRow, DevInput, TestCones, Fields, TestManifest }
+```
+
+<div class="ref-item" id="blood_core-Gap"><a class="ref-name" href="#blood_core-Gap">blood_core.Gap</a></div>
+
+```blood sig
+pub enum Gap { Unsealed, UnknownReach }
+```
+
+<div class="ref-item" id="blood_core-Phase"><a class="ref-name" href="#blood_core-Phase">blood_core.Phase</a></div>
+
+```blood sig
+pub enum Phase { Expand, Members, Contract, Access, Check, Emit, Behavior, Link, Test, Bake, Instance, Verify, Unit, CountedUnit }
+```
+
+Wire tags, not a scheduling order.
+
+<div class="ref-item" id="blood_core-Presence"><a class="ref-name" href="#blood_core-Presence">blood_core.Presence</a></div>
+
+```blood sig
+pub enum Presence { Absent, Present (ContentDigest) }
+```
+
+<div class="ref-item" id="blood_core-ReadFault"><a class="ref-name" href="#blood_core-ReadFault">blood_core.ReadFault</a></div>
+
+```blood sig
+pub enum ReadFault { Need (Product), Unavailable, Inconsistent }
+```
+
+<div class="ref-item" id="blood_core-Selector"><a class="ref-name" href="#blood_core-Selector">blood_core.Selector</a></div>
+
+```blood sig
+pub enum Selector { Input (InputKey), Output (OutputKey) }
+```
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="blood_core-Query-evaluate"><a class="ref-name" href="#blood_core-Query-evaluate">blood_core.Query.evaluate</a></div>
+
+```blood sig
+fn blood_core.Query.evaluate(mut engine: Self, source: S, stage: T, probe: Probe) -> Proposal from {} fails { ReadFault, SourceFault }
+```
+
+<div class="ref-item" id="blood_core-Reads-observe"><a class="ref-name" href="#blood_core-Reads-observe">blood_core.Reads.observe</a></div>
+
+```blood sig
+fn blood_core.Reads.observe(mut ctx: Self, selector: Selector) -> std.Option<Answer> from {} fails { ReadFault }
+```
+
+<div class="ref-item" id="blood_core-Reads-peer"><a class="ref-name" href="#blood_core-Reads-peer">blood_core.Reads.peer</a></div>
+
+```blood sig
+fn blood_core.Reads.peer(mut ctx: Self, target: OutputKey)
+```
+
+<div class="ref-item" id="blood_core-Reads-untracked"><a class="ref-name" href="#blood_core-Reads-untracked">blood_core.Reads.untracked</a></div>
+
+```blood sig
+fn blood_core.Reads.untracked(mut ctx: Self, reason: Gap)
+```
+
+<div class="ref-item" id="blood_core-Stage-produce"><a class="ref-name" href="#blood_core-Stage-produce">blood_core.Stage.produce</a></div>
+
+```blood sig
+fn blood_core.Stage.produce(stage: Self, mut ctx: R, product: Product) -> std.Vec<Output> from {} fails { ReadFault }
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="blood_core-bind_Pack_for_CacheKey">bind.Pack for blood_core.CacheKey</code> <code id="blood_core-Eq_for_Answer">Eq for blood_core.Answer</code> <code id="blood_core-Eq_for_CacheEntry">Eq for blood_core.CacheEntry</code> <code id="blood_core-Eq_for_CacheKey">Eq for blood_core.CacheKey</code> <code id="blood_core-Eq_for_Facet">Eq for blood_core.Facet</code> <code id="blood_core-Eq_for_Gap">Eq for blood_core.Gap</code> <code id="blood_core-Eq_for_Output">Eq for blood_core.Output</code> <code id="blood_core-Eq_for_OutputKey">Eq for blood_core.OutputKey</code> <code id="blood_core-Eq_for_Phase">Eq for blood_core.Phase</code> <code id="blood_core-Eq_for_Presence">Eq for blood_core.Presence</code> <code id="blood_core-Eq_for_Probe">Eq for blood_core.Probe</code> <code id="blood_core-Eq_for_Product">Eq for blood_core.Product</code> <code id="blood_core-Eq_for_Projection">Eq for blood_core.Projection</code> <code id="blood_core-Eq_for_Read">Eq for blood_core.Read</code> <code id="blood_core-Eq_for_ReadFault">Eq for blood_core.ReadFault</code> <code id="blood_core-Eq_for_Selector">Eq for blood_core.Selector</code> <code id="blood_core-Hash_for_Facet">Hash for blood_core.Facet</code> <code id="blood_core-Hash_for_OutputKey">Hash for blood_core.OutputKey</code> <code id="blood_core-Hash_for_Phase">Hash for blood_core.Phase</code> <code id="blood_core-Hash_for_Presence">Hash for blood_core.Presence</code> <code id="blood_core-Hash_for_Probe">Hash for blood_core.Probe</code> <code id="blood_core-Hash_for_Product">Hash for blood_core.Product</code> <code id="blood_core-Hash_for_Read">Hash for blood_core.Read</code> <code id="blood_core-Hash_for_Selector">Hash for blood_core.Selector</code> <code id="blood_core-Ord_for_Facet">Ord for blood_core.Facet</code> <code id="blood_core-Ord_for_Phase">Ord for blood_core.Phase</code> <code id="blood_core-Pack_for_Answer">bind.Pack for blood_core.Answer</code> <code id="blood_core-Pack_for_CacheEntry">bind.Pack for blood_core.CacheEntry</code> <code id="blood_core-Pack_for_Facet">bind.Pack for blood_core.Facet</code> <code id="blood_core-Pack_for_Output">bind.Pack for blood_core.Output</code> <code id="blood_core-Pack_for_OutputKey">bind.Pack for blood_core.OutputKey</code> <code id="blood_core-Pack_for_Phase">bind.Pack for blood_core.Phase</code> <code id="blood_core-Pack_for_Presence">bind.Pack for blood_core.Presence</code> <code id="blood_core-Pack_for_Probe">bind.Pack for blood_core.Probe</code> <code id="blood_core-Pack_for_Product">bind.Pack for blood_core.Product</code> <code id="blood_core-Pack_for_Projection">bind.Pack for blood_core.Projection</code> <code id="blood_core-Pack_for_Read">bind.Pack for blood_core.Read</code> <code id="blood_core-Pack_for_Selector">bind.Pack for blood_core.Selector</code></p>
+
+
+## pkg/core/snapshot.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="blood_core-SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource">blood_core.SnapshotSource</a></div>
+
+```blood sig
+pub trait SnapshotSource
+```
+
+Pure reads on an admitted, pinned image. Enumerate only for cold/recovery paths.
+Only a settled miss has no bytes. A stale pin or an unreadable fact fails.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="blood_core-CheckoutGen"><a class="ref-name" href="#blood_core-CheckoutGen">blood_core.CheckoutGen</a></div>
+
+```blood sig
+pub struct CheckoutGen { value: u64 }
+```
+
+<div class="ref-item" id="blood_core-Input"><a class="ref-name" href="#blood_core-Input">blood_core.Input</a></div>
+
+```blood sig
+pub struct Input { bytes: std.Option<[u8]>, stability: Stability }
+```
+
+Stability travels with the borrow, including a negative host probe.
+
+<div class="ref-item" id="blood_core-PublishFence"><a class="ref-name" href="#blood_core-PublishFence">blood_core.PublishFence</a></div>
+
+```blood sig
+pub struct PublishFence { scope: ContentDigest, head: SnapshotId, generation: CheckoutGen, exact: ContentDigest }
+```
+
+Scope binds a branch to its checkout owner (or native transaction owner).
+
+<div class="ref-item" id="blood_core-SnapshotId"><a class="ref-name" href="#blood_core-SnapshotId">blood_core.SnapshotId</a></div>
+
+```blood sig
+pub struct SnapshotId { root: ContentDigest }
+```
+
+<div class="ref-item" id="blood_core-SnapshotView"><a class="ref-name" href="#blood_core-SnapshotView">blood_core.SnapshotView</a></div>
+
+```blood sig
+pub struct SnapshotView { fence: PublishFence, delta: Delta }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="blood_core-DefEvent"><a class="ref-name" href="#blood_core-DefEvent">blood_core.DefEvent</a></div>
+
+```blood sig
+pub enum DefEvent { Create (DefId), Rename { id: DefId, before: ContentDigest, after: ContentDigest }, Delete (DefId) }
+```
+
+A removed and recreated binding produces Delete(old) and Create(fresh), even at one path.
+
+<div class="ref-item" id="blood_core-Delta"><a class="ref-name" href="#blood_core-Delta">blood_core.Delta</a></div>
+
+```blood sig
+pub enum Delta { Reconcile, Changes { base: SnapshotId, touched: std.Vec<InputKey>, events: std.Vec<DefEvent> } }
+```
+
+Only K2 supplies the exact keys whose final state differs, including tombstones.
+
+<div class="ref-item" id="blood_core-SourceFault"><a class="ref-name" href="#blood_core-SourceFault">blood_core.SourceFault</a></div>
+
+```blood sig
+pub enum SourceFault { Superseded, Unavailable, Corrupt, Conflict, Exhausted }
+```
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="blood_core-SnapshotSource-fetch"><a class="ref-name" href="#blood_core-SnapshotSource-fetch">blood_core.SnapshotSource.fetch</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.fetch(source: Self, at: SnapshotId, key: InputKey) -> Input from source fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-SnapshotSource-keys"><a class="ref-name" href="#blood_core-SnapshotSource-keys">blood_core.SnapshotSource.keys</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.keys(source: Self, at: SnapshotId) -> std.Vec<InputKey> from {} fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-SnapshotSource-pin"><a class="ref-name" href="#blood_core-SnapshotSource-pin">blood_core.SnapshotSource.pin</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.pin(source: Self, base: std.Option<SnapshotId>) -> SnapshotView from {} fails { SourceFault }
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="blood_core-Eq_for_CheckoutGen">Eq for blood_core.CheckoutGen</code> <code id="blood_core-Eq_for_DefEvent">Eq for blood_core.DefEvent</code> <code id="blood_core-Eq_for_PublishFence">Eq for blood_core.PublishFence</code> <code id="blood_core-Eq_for_SnapshotId">Eq for blood_core.SnapshotId</code> <code id="blood_core-Eq_for_SourceFault">Eq for blood_core.SourceFault</code> <code id="blood_core-Hash_for_SnapshotId">Hash for blood_core.SnapshotId</code> <code id="blood_core-Ord_for_SnapshotId">Ord for blood_core.SnapshotId</code> <code id="blood_core-Pack_for_CheckoutGen">bind.Pack for blood_core.CheckoutGen</code> <code id="blood_core-Pack_for_DefEvent">bind.Pack for blood_core.DefEvent</code> <code id="blood_core-Pack_for_PublishFence">bind.Pack for blood_core.PublishFence</code> <code id="blood_core-Pack_for_SnapshotId">bind.Pack for blood_core.SnapshotId</code></p>
+
+
+## pkg/core/store.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="blood_core-BloodStore"><a class="ref-name" href="#blood_core-BloodStore">blood_core.BloodStore</a></div>
+
+```blood sig
+pub trait BloodStore
+```
+
+The sole writer, bound to one target branch. Failure leaves the root untouched.
+A batch describes one proposed state relative to its base. Validate final claims,
+never intermediate spellings. Conflicting writes to one cell are invalid.
+Ok describes the next logical state; the host must durably install it before acknowledging.
+
+<div class="ref-item" id="blood_core-Catalog"><a class="ref-name" href="#blood_core-Catalog">blood_core.Catalog</a></div>
+
+```blood sig
+pub trait Catalog
+```
+
+Cold traversal for projection and inspection. Hot queries use only SnapshotSource.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="blood_core-ContentHash"><a class="ref-name" href="#blood_core-ContentHash">blood_core.ContentHash</a></div>
+
+```blood sig
+pub struct ContentHash { blob: ContentDigest }
+```
+
+<div class="ref-item" id="blood_core-DefContent"><a class="ref-name" href="#blood_core-DefContent">blood_core.DefContent</a></div>
+
+```blood sig
+pub struct DefContent { form: std.Vec<u8>, slots: std.Vec<DefId> }
+```
+
+One immutable blob per definition. Its form includes documentation for
+the definition and its members, local names and type-parameter names.
+Each slot names a definition; only the snapshot selects its body.
+Slots are in semantic use order, including repeats, never sorted.
+
+<div class="ref-item" id="blood_core-DefDraft"><a class="ref-name" href="#blood_core-DefDraft">blood_core.DefDraft</a></div>
+
+```blood sig
+pub struct DefDraft { form: std.Vec<u8>, slots: std.Vec<DraftTarget> }
+```
+
+<div class="ref-item" id="blood_core-DefEntry"><a class="ref-name" href="#blood_core-DefEntry">blood_core.DefEntry</a></div>
+
+```blood sig
+pub struct DefEntry { id: DefId, content: ContentHash, name: DefName }
+```
+
+Join the content and name indexes by DefId; a rename leaves the blob alone.
+
+<div class="ref-item" id="blood_core-DefName"><a class="ref-name" href="#blood_core-DefName">blood_core.DefName</a></div>
+
+```blood sig
+pub struct DefName { pkg: str, ns: str, label: str }
+```
+
+Logical package and namespace govern lookup. The label may itself be dotted
+(e.g. a method); it never supplies a namespace or a file name.
+
+<div class="ref-item" id="blood_core-DraftId"><a class="ref-name" href="#blood_core-DraftId">blood_core.DraftId</a></div>
+
+```blood sig
+pub struct DraftId { index: u32 }
+```
+
+Batch-local handles allow forward references and mutually recursive creations.
+FromParent requires a verified source branch; it cannot revive a retired id.
+
+<div class="ref-item" id="blood_core-Snapshot"><a class="ref-name" href="#blood_core-Snapshot">blood_core.Snapshot</a></div>
+
+```blood sig
+pub struct Snapshot { image: WorkspaceImage, indexes: ContentDigest, parents: Parents }
+```
+
+Reverting bytes may recover the same image, but never erases revision ancestry.
+
+<div class="ref-item" id="blood_core-WorkspaceImage"><a class="ref-name" href="#blood_core-WorkspaceImage">blood_core.WorkspaceImage</a></div>
+
+```blood sig
+pub struct WorkspaceImage { definitions: ContentDigest, bindings: ContentDigest, assets: ContentDigest }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="blood_core-AssetClash"><a class="ref-name" href="#blood_core-AssetClash">blood_core.AssetClash</a></div>
+
+```blood sig
+pub enum AssetClash { Path, Contents, DeleteEdit, Mode, Policy }
+```
+
+<div class="ref-item" id="blood_core-Birth"><a class="ref-name" href="#blood_core-Birth">blood_core.Birth</a></div>
+
+```blood sig
+pub enum Birth { Fresh (DraftId), FromParent { parent: SnapshotId, id: DefId } }
+```
+
+<div class="ref-item" id="blood_core-Conflict"><a class="ref-name" href="#blood_core-Conflict">blood_core.Conflict</a></div>
+
+```blood sig
+pub enum Conflict { UnknownBase (SnapshotId), InvalidBatch, Definition { id: DefId, part: DefClash }, Asset { path: WorkspacePath, part: AssetClash }, Unrepresentable (WorkspacePath) }
+```
+
+<div class="ref-item" id="blood_core-DefClash"><a class="ref-name" href="#blood_core-DefClash">blood_core.DefClash</a></div>
+
+```blood sig
+pub enum DefClash { Name, Body, DeleteEdit, MissingTarget }
+```
+
+<div class="ref-item" id="blood_core-DraftTarget"><a class="ref-name" href="#blood_core-DraftTarget">blood_core.DraftTarget</a></div>
+
+```blood sig
+pub enum DraftTarget { Bound (DefId), Local (DraftId) }
+```
+
+<div class="ref-item" id="blood_core-EditOp"><a class="ref-name" href="#blood_core-EditOp">blood_core.EditOp</a></div>
+
+```blood sig
+pub enum EditOp { CreateDef { birth: Birth, name: DefName, body: DefDraft }, UpdateDef { id: DefId, body: DefDraft }, RenameDef { id: DefId, name: DefName }, DeleteDef (DefId), PutAsset { spec: AssetSpec, bytes: std.Vec<u8> }, DeleteAsset (WorkspacePath) }
+```
+
+The closed content mutation vocabulary. Bytes enter with the edit, never via a side put.
+
+<div class="ref-item" id="blood_core-Parents"><a class="ref-name" href="#blood_core-Parents">blood_core.Parents</a></div>
+
+```blood sig
+pub enum Parents { Genesis, One (SnapshotId), Merge { left: SnapshotId, right: SnapshotId } }
+```
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="blood_core-BloodStore-commit_batch"><a class="ref-name" href="#blood_core-BloodStore-commit_batch">blood_core.BloodStore.commit_batch</a></div>
+
+```blood sig
+fn blood_core.BloodStore.commit_batch(mut store: Self, base_snapshot: Snapshot, move edits: std.Vec<EditOp>) -> std.Result<Snapshot, Conflict> from {}
+```
+
+<div class="ref-item" id="blood_core-Catalog-assets"><a class="ref-name" href="#blood_core-Catalog-assets">blood_core.Catalog.assets</a></div>
+
+```blood sig
+fn blood_core.Catalog.assets(store: Self, at: Snapshot) -> std.Vec<AssetEntry> from {} fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-Catalog-blob"><a class="ref-name" href="#blood_core-Catalog-blob">blood_core.Catalog.blob</a></div>
+
+```blood sig
+fn blood_core.Catalog.blob(store: Self, id: ContentDigest) -> [u8] from store fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-Catalog-definitions"><a class="ref-name" href="#blood_core-Catalog-definitions">blood_core.Catalog.definitions</a></div>
+
+```blood sig
+fn blood_core.Catalog.definitions(store: Self, at: Snapshot) -> std.Vec<DefEntry> from {} fails { SourceFault }
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="blood_core-content_hash"><a class="ref-name" href="#blood_core-content_hash">blood_core.content_hash</a></div>
+
+```blood sig
+pub fn content_hash(body: DefContent) -> ContentHash
+```
+
+<div class="ref-item" id="blood_core-Snapshot-id"><a class="ref-name" href="#blood_core-Snapshot-id">blood_core.Snapshot.id</a></div>
+
+```blood sig
+pub fn Snapshot.id(s: Snapshot) -> SnapshotId
+```
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="blood_core-Eq_for_AssetClash">Eq for blood_core.AssetClash</code> <code id="blood_core-Eq_for_Birth">Eq for blood_core.Birth</code> <code id="blood_core-Eq_for_Conflict">Eq for blood_core.Conflict</code> <code id="blood_core-Eq_for_ContentHash">Eq for blood_core.ContentHash</code> <code id="blood_core-Eq_for_DefClash">Eq for blood_core.DefClash</code> <code id="blood_core-Eq_for_DefContent">Eq for blood_core.DefContent</code> <code id="blood_core-Eq_for_DefDraft">Eq for blood_core.DefDraft</code> <code id="blood_core-Eq_for_DefEntry">Eq for blood_core.DefEntry</code> <code id="blood_core-Eq_for_DefName">Eq for blood_core.DefName</code> <code id="blood_core-Eq_for_DraftId">Eq for blood_core.DraftId</code> <code id="blood_core-Eq_for_DraftTarget">Eq for blood_core.DraftTarget</code> <code id="blood_core-Eq_for_EditOp">Eq for blood_core.EditOp</code> <code id="blood_core-Eq_for_Parents">Eq for blood_core.Parents</code> <code id="blood_core-Eq_for_Snapshot">Eq for blood_core.Snapshot</code> <code id="blood_core-Eq_for_WorkspaceImage">Eq for blood_core.WorkspaceImage</code> <code id="blood_core-Hash_for_ContentHash">Hash for blood_core.ContentHash</code> <code id="blood_core-Hash_for_DefName">Hash for blood_core.DefName</code> <code id="blood_core-Hash_for_DraftId">Hash for blood_core.DraftId</code> <code id="blood_core-Ord_for_ContentHash">Ord for blood_core.ContentHash</code> <code id="blood_core-Ord_for_DefName">Ord for blood_core.DefName</code> <code id="blood_core-Ord_for_DraftId">Ord for blood_core.DraftId</code> <code id="blood_core-Pack_for_Birth">bind.Pack for blood_core.Birth</code> <code id="blood_core-Pack_for_ContentHash">bind.Pack for blood_core.ContentHash</code> <code id="blood_core-Pack_for_DefContent">bind.Pack for blood_core.DefContent</code> <code id="blood_core-Pack_for_DefDraft">bind.Pack for blood_core.DefDraft</code> <code id="blood_core-Pack_for_DefEntry">bind.Pack for blood_core.DefEntry</code> <code id="blood_core-Pack_for_DefName">bind.Pack for blood_core.DefName</code> <code id="blood_core-Pack_for_DraftId">bind.Pack for blood_core.DraftId</code> <code id="blood_core-Pack_for_DraftTarget">bind.Pack for blood_core.DraftTarget</code> <code id="blood_core-Pack_for_EditOp">bind.Pack for blood_core.EditOp</code> <code id="blood_core-Pack_for_Parents">bind.Pack for blood_core.Parents</code> <code id="blood_core-Pack_for_Snapshot">bind.Pack for blood_core.Snapshot</code> <code id="blood_core-Pack_for_WorkspaceImage">bind.Pack for blood_core.WorkspaceImage</code></p>
+

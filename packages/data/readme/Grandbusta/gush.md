@@ -1,0 +1,180 @@
+# Gush 🩸
+
+**Fast npm installs from a shared store.** Gush installs, adds and removes packages like npm
+and writes the same `package-lock.json`, but downloads each package once per machine, clones
+it into `node_modules` instead of copying, and only touches what changed since the last
+install. With a warm cache it's 13× faster than npm, 6× faster than pnpm and 3× faster than
+bun, and a second project costs about 10 MB of disk instead of 500.
+
+![npm vs Gush installing the same Next.js app with a warm cache: npm 4.33s, Gush 0.27s](docs/demo.gif)
+
+It's written in [Blood](https://github.com/anomalyco/blood) and ships as a single ~2.8 MB binary.
+It's a community project and not affiliated with Anomaly.
+
+```console
+$ gush install
+Installed 403 packages in 293ms: 403 from store, 117 skipped for other platforms
+
+$ gush install
+Already up to date: 403 packages (2ms)
+```
+
+> **Status: early.** Gush installs real projects (Next.js, Vite, esbuild, sharp, npm
+> workspaces) on macOS, but Blood itself is pre-alpha. Keep npm around while trying it.
+
+## Benchmarks
+
+Installing a Next.js app (403 packages):
+
+| | npm | Yarn | pnpm | bun | **Gush** |
+|---|---:|---:|---:|---:|---:|
+| Warm cache | 3.94 s | 3.50 s | 1.88 s | 0.89 s | **0.29 s** |
+| Nothing changed | 0.24 s | 0.14 s | 0.25 s | 0.03 s | **0.02 s** |
+| Disk used by 3 projects | 1.6 GB | 1.6 GB | 63 MB | 30 MB | **30 MB** |
+
+**With a warm cache, Gush is 13× faster than npm, 12× faster than Yarn, 6× faster than pnpm
+and 3× faster than bun.**
+
+<sub>Apple Silicon Mac, Node 26.15, npm 11.21, Yarn 1.22, pnpm 10.20, bun 1.2; each tool with
+its own cache, best of 3 runs. First-time installs (downloading everything) depend mostly on
+your network and are about even across npm, pnpm, bun and Gush.</sub>
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Grandbusta/gush/main/install.sh | sh
+```
+
+This downloads the latest release for macOS (Apple Silicon) or Linux (x64, arm64), checks
+its SHA-256, and puts `gush` in `~/.gush/bin`. Linux builds need glibc 2.35 or newer.
+
+To build from source instead, install [Blood](https://github.com/anomalyco/blood) 0.0.22, then:
+
+```sh
+git clone https://github.com/Grandbusta/gush.git && cd gush
+blood build gush.main -o gush
+```
+
+## Usage
+
+```sh
+gush install                 # install; resolves package.json first if the lockfile is missing or stale
+gush install react zod@^3    # add packages (also: gush add)
+gush add -D typescript       # dev dependency (-O optional, -E exact version)
+gush remove lodash           # remove packages (also: rm, uninstall)
+gush update                  # newest versions your ranges allow (or: gush update react)
+gush add user/repo#v2        # GitHub (also github:, gitlab:, bitbucket:, git+https://…, #semver:^2)
+gush add ../my-lib           # a local folder (symlinked, like npm)
+gush add ./pkg-1.0.0.tgz     # a local tarball, or a tarball URL
+gush ci                      # install exactly what package-lock.json says; never changes it
+gush run build               # run a package.json script (with prebuild/postbuild), or just: gush build
+gush run                     # list the scripts
+gush x tsc --noEmit          # run a command from node_modules/.bin
+gush x cowsay@1.5.0 hi       # or install it once into a cache and run it, like npx
+gush ci --omit=dev           # production install
+gush ci --ignore-scripts     # don't run install scripts
+gush ci -C path/to/app       # install another folder
+gush store status            # how many packages the store holds
+gush store prune             # delete the store (it refills on the next install)
+```
+
+Gush writes a standard `package-lock.json` (v3) that npm reads as its own: on the test
+projects below, the lockfile Gush resolves matches npm's entry for entry, `npm ls` reports no
+problems, and `npm ci` installs from it without changing it.
+
+## How it works
+
+1. **Resolves when needed.** If `package-lock.json` is missing or no longer matches
+   `package.json`, Gush builds the dependency tree npm would: npm-compatible semver, the same
+   processing order and hoisting, conflicts nested at the highest safe folder, peers kept
+   compatible, `npm:` aliases and workspaces. Versions already in the lockfile are kept when
+   they still fit, and package metadata is fetched in parallel and cached (with ETags).
+   `gush ci` skips this and refuses a stale lockfile, like `npm ci`.
+2. **Picks the right packages for this machine.** Packages built for other OSes and CPUs
+   (`os`/`cpu` in the lockfile) are skipped, so you get `@esbuild/darwin-arm64` and not the other 24.
+3. **Downloads only what the store lacks.** A pool of workers each takes the next package,
+   downloads it, checks it, and unpacks it while the others keep downloading. Failures that may
+   be temporary (timeouts, dropped connections, 5xx, 429) are retried. Every tarball is
+   **checked against its SHA-512 integrity hash** before use.
+4. **Unpacks once into the store** (`~/.gush/store`, or `$GUSH_HOME`), atomically. Paths that
+   escape the package and links inside tarballs are refused, as npm does.
+5. **Clones into `node_modules`.** On APFS (macOS) each package folder is a copy-on-write
+   clone: it takes almost no extra disk space, and editing a file in `node_modules` never
+   changes the store or other projects. Elsewhere Gush falls back to hard links, then copies.
+   Top-level packages are cloned into place by the download workers the moment they're
+   unpacked; nested ones follow, a depth level at a time, in parallel. Packages for other
+   platforms are skipped, along with anything only they need.
+6. **Handles git, folder and tarball dependencies like npm.** Git refs, tags and
+   `#semver:` ranges are pinned to a commit with `git ls-remote`. GitHub repositories download
+   as tarballs (no git needed), others use a shallow fetch. A `prepare` script runs first, with
+   the repository's dependencies installed, and the result is packed by npm's rules (`files`,
+   `.npmignore`/`.gitignore`). Local folders are symlinked; local and remote tarballs are
+   hashed like registry ones. Committed versions stay pinned until `gush update`.
+7. **Links `.bin` commands** and makes them executable.
+8. **Runs install scripts** (`preinstall`, `install`, `postinstall`, plus `node-gyp rebuild` for
+   native addons), deepest packages first, independent ones side by side.
+9. **Caches what install scripts built.** After esbuild's or sharp's script runs once, the
+   built package is kept in the store, keyed by package, platform, CPU, Node binary and the exact
+   dependencies it resolves. Next time it's cloned pre-built and the script is skipped.
+10. **Remembers what it installed** (`node_modules/.gush-state`). The next run compares it with
+   the lockfile and only adds, removes or replaces the difference.
+
+## Overrides
+
+`overrides` in package.json work as in npm: replace a package everywhere (`"cookie": "0.7.2"`),
+only inside one package's tree (`"debug": { "ms": "2.1.3" }`), only for some versions
+(`"send@0.19.0": { "mime": "1.4.1" }`), or reuse the project's own spec (`"qs": "$qs"`). As in
+npm, an override that contradicts one of the project's direct dependencies is refused, and the
+lockfile keeps each package's declared ranges while the tree uses the overridden versions.
+
+## Bun projects
+
+In a project with `bun.lock` and no `package-lock.json`, `gush install` and `gush ci` install
+exactly what `bun.lock` pins, in the same layout Bun uses, and never change it (use `bun add` /
+`bun remove` to change dependencies). `catalog:` and `workspace:` versions, `patchedDependencies`
+and `trustedDependencies` (only those packages run install scripts) work as in Bun. On OpenCode,
+Gush installs the same 1,700+ packages as Bun with identical file contents, patches included.
+
+## pnpm projects
+
+In a project with `pnpm-lock.yaml` (format 9, from pnpm 9 and newer) and no `package-lock.json`,
+`gush install` and `gush ci` build pnpm's own layout from it: each package once under
+`node_modules/.pnpm`, linked into the projects that depend on it, with pnpm's hoisting into
+`node_modules/.pnpm/node_modules`. Install scripts run only for `allowBuilds` /
+`onlyBuiltDependencies`, and `hoist`, `hoistPattern`, `publicHoistPattern` and
+`shamefullyHoist` are honored. On vuejs/core the result is identical to pnpm's: the same 492
+packages (folder names and file contents), 1,280 links and 154 commands, about 4× faster with a
+warm cache. To change dependencies, use `pnpm add` / `pnpm remove`.
+
+`patchedDependencies` (Bun's, `pnpm.patchedDependencies`, and pnpm-workspace.yaml's) also apply
+in npm projects.
+
+## Proxies, registries and certificates
+
+Gush reads the same settings as npm, from the project's `.npmrc`, then `~/.npmrc`, then the
+environment:
+
+| Setting | `.npmrc` | Environment |
+|---|---|---|
+| HTTPS proxy | `https-proxy` (or `proxy`) | `HTTPS_PROXY` (or `HTTP_PROXY`) |
+| HTTP proxy | `proxy` | `HTTP_PROXY` |
+| Hosts to reach directly | `noproxy` | `NO_PROXY` |
+| Extra trusted CA certificates | `cafile` | `NODE_EXTRA_CA_CERTS` |
+| Registry | `registry`, `@scope:registry` | |
+| Registry tokens | `//host/:_authToken`, `//host/:_auth` | `${VAR}` expansion |
+
+Proxies are used through HTTP `CONNECT` tunnels, so TLS still runs end to end and
+certificates are checked against the real registry. The proxy resolves host names, so
+installs work on networks that block outside DNS. Credentials go in the proxy URL
+(`http://user:pass@proxy:8080`, percent-encoded). `NO_PROXY` takes host names and domains
+(`.corp.example` also matches its subdomains) or `*`. A `cafile` is added to the system's
+trusted roots, for proxies that re-sign TLS with a company certificate. Git dependencies use
+the same proxy settings.
+
+## Development
+
+```sh
+blood test --all-reaching   # unit tests
+blood check && blood lint
+blood build gush.main -o gush
+```

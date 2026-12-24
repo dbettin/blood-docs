@@ -1,0 +1,231 @@
+<p align="center">
+  <img src="docs/assets/cover.png" alt="Vlad open under the notch, with copied texts and images in a mosaic" width="860">
+</p>
+
+<p align="center">
+  <a href="https://github.com/chrx3/vlad/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/chrx3/vlad?label=release&color=b3161f"></a>
+  <img alt="macOS 26 or later, Apple Silicon" src="https://img.shields.io/badge/macOS-26%2B%20%C2%B7%20Apple%20Silicon-1f2a37">
+  <a href="https://github.com/anomalyco/blood"><img alt="Written in Blood" src="https://img.shields.io/badge/written%20in-Blood-b3161f"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1f2a37"></a>
+</p>
+
+<p align="center"><a href="https://vlad.chrsx3.com">vlad.chrsx3.com</a> · <b>English</b> · <a href="README.es.md">Español</a></p>
+
+Vlad keeps every text, image and file you copy, and copies it again with one click. It
+lives in a glass island fused with the notch, or floats wherever you leave it.
+
+<p align="center">
+  <img src="docs/assets/movimiento.webp" alt="The island opens from the notch, comes loose as a drop, opens floating and goes back to the edge" width="620">
+</p>
+
+## What it does
+
+- **Unlimited history** of texts, images, links, colours and files, in an even grid, with
+  the icon of the app each one came from.
+- **All from the keyboard:** Control + Option + V, type to search, Enter to copy.
+- **Drag a card** into another app, the Finder or a terminal.
+- **Preview** with the space bar, and copy the text inside an image.
+- **Pin** what you use all the time and **undo** a deletion.
+- **Find anything on your Mac** from the same search: apps, folders, files, what is
+  written inside documents, and system settings.
+- **Launch things** with Option + Space: apps, files, copies, sums, commands and the web,
+  in a single field.
+- **Take screenshots** with Control + Option + S, or just the text in them: they fly to the
+  notch, hang there for you to drag, and stay in the history.
+- **Notch or pill:** without a notch it draws one, and as a pill it hides until the pointer
+  goes up to it.
+- **Convert files** by dropping them on the island: images, documents, PDF, tables, audio
+  and video.
+- **Make it yours:** colour, strength, glass, text size and motion, seen as you change them.
+- **English and Spanish.**
+- **Private:** everything stays on your Mac. What password managers mark as secret is not
+  kept, and you can ignore any app.
+- **Light:** under 6 MB, and next to no processor use at rest.
+
+| Floating | Preview |
+|---|---|
+| ![Vlad as a floating panel](site/media/float-en.webp) | ![A copied image, enlarged](site/media/peek-en.webp) |
+| **Find on your Mac** | **Convert** |
+| ![Files of the Mac that match a word](site/media/find-en.webp) | ![The formats an image can become](site/media/convert-en.webp) |
+
+## Install
+
+It needs **macOS 26 or later** on **Apple Silicon**. There is no Windows version.
+
+**With Homebrew**
+
+```sh
+brew tap chrx3/vlad https://github.com/chrx3/vlad
+brew install --cask chrx3/vlad/vlad
+```
+
+**By hand**
+
+1. Download the `.dmg` from the [latest release](https://github.com/chrx3/vlad/releases/latest).
+2. Open it and drag Vlad to Applications.
+3. Open Vlad. macOS will say it could not verify it, as the app is not notarized by Apple.
+4. Go to **System Settings → Privacy & Security**, scroll down to Vlad and choose
+   **Open Anyway**. Only the first time.
+
+Instead of step 4 you can also remove the download mark:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Vlad.app
+```
+
+Vlad does not show in the Dock: look for it at the top edge of the screen. If it is
+already open and you open it again, it shows its panel. To start it with your Mac, turn on
+**Open at Login** in its settings; it comes turned off.
+
+## Shortcuts
+
+| Action | How |
+|---|---|
+| Open or close | Control + Option + V (⌃⌥V), or click the island |
+| See the last copy without opening | Rest the pointer on the docked island |
+| Hide the island until you need it | Settings → Appearance → Floating Pill; it comes out when the pointer goes up to it |
+| See the welcome tour again | Settings → General → Welcome Tour; it has sound, and M mutes it |
+| Take a screenshot | The camera at the top, or Control + Option + S (⌃⌥S); drag, or Space for a window. It hangs from the notch for a few seconds: drag it anywhere |
+| Open or close the launcher | Option + Space (⌥Space) |
+| Copy again | Click a card |
+| Delete a copy | ✕, when the pointer is over it; you have 6 s to undo |
+| Pin or unpin | The pin, when the pointer is over it, or right click |
+| Stop keeping what an app copies | Right click one of its cards; undone in the settings |
+| Resize the panel | Drag its corners or edges |
+| See a whole copy | Right click, first entries of the menu |
+| Search | Click the search field |
+| Take it off the edge, or back | Drag its upper part |
+
+Opened with ⌃⌥V, Vlad takes the keyboard. Opened with the pointer, it does not until you
+click the search field. Closing gives it back, so ⌘V pastes where you were.
+
+| With the keyboard | Key |
+|---|---|
+| Search | Type, or ⌘F |
+| Choose a card | Arrows, Home, End, Page Up and Page Down |
+| Copy the chosen one and close | Enter |
+| Copy one of the nine latest in view | ⌘1 to ⌘9 (hold ⌘ to see the numbers) |
+| Preview the chosen one | Space bar |
+| Previous or next, in the preview | ← and → |
+| Delete the chosen one | Backspace (with an empty search) or ⌘⌫ |
+| Copy the chosen one without closing | ⌘C |
+| Pin or unpin the chosen one | ⌘P |
+| Undo a deletion | ⌘Z |
+| Change the filter | Tab and ⇧Tab |
+| Settings | ⌘, |
+| Size | ⌘+, ⌘- and ⌘0 |
+| One step back, or close | Esc |
+| Close the panel (Vlad stays open) | ⌘W or ⌘Q |
+
+## The launcher
+
+Option + Space opens the island as a launcher, with your last used apps and the commands.
+Type and press Enter:
+
+| What you type | What Enter does |
+|---|---|
+| An app, a folder, a file or a system setting | Opens it; ⌘Enter shows it in the Finder |
+| A sum: `200+19%`, `(3+4)*2`, `2^10` | Copies the answer |
+| Something you copied | Copies it again |
+| A web address: `github.com` | Opens it in your browser |
+| Take a Screenshot, Take a Full Screenshot, Copy Text from Screen | Leaves it on the clipboard and in the history |
+| Lock Screen, Turn Off Display, Sleep, Clipboard History, Vlad Settings | Runs it |
+| Anything else | Searches it on Google, always the last row |
+
+↑ and ↓ (or Tab) choose, ⌘1 to ⌘9 open one of those in view, ⌘Y is Quick Look, ⌘⌥C copies
+the path and Esc clears the text and then closes. ⌃⌥V goes from the launcher to the
+history.
+
+It learns from you: what you choose after typing something comes first the next time.
+**Settings → General** forgets it all with one button, and there you also choose another
+shortcut: Space with ⌥, ⌥⇧, ⌃⌥ or ⌘, or none. If macOS or another app already uses it, it
+says so.
+
+## Find things on your Mac
+
+Type two letters or more. **All** shows your copies first and the best of your Mac below;
+the **Mac** filter shows the whole list, in groups. From the third letter it also looks
+inside documents.
+
+| With a result chosen | Key or gesture |
+|---|---|
+| Open | Enter, or click |
+| Quick Look | Space bar |
+| Show in the Finder | ⌘Enter |
+| Copy the file | ⌘C |
+| Copy its path | ⌘⌥C |
+| Take it to another app | Drag it |
+| All of the above | Right click |
+
+Vlad keeps no index of its own: it asks Spotlight, so it stays light, and it shares its
+limits. Hidden files, `/opt` (Homebrew), `/private` and the inside of apps are not there,
+nor what you exclude from Spotlight. If recent files are missing, `mdutil -s /` tells how
+the index is doing. macOS may ask before letting it see Desktop, Documents or Downloads.
+What you search here is neither kept nor sent anywhere. The launcher keeps, on your Mac,
+what you typed before opening something, and sends it out only if you choose the row that
+searches the web or opens an address.
+
+## Convert files
+
+Drop one or more files on the island and choose a format, or right click a card and go to
+**Convert to**.
+
+| From | To |
+|---|---|
+| PNG, JPG, HEIC, TIFF, GIF, BMP, WebP, AVIF, SVG, RAW, ICNS, ICO, PSD, TGA, EXR | PNG, JPG, HEIC, TIFF, GIF, BMP, PDF, ICNS, AVIF, JPEG 2000, PSD, ICO, TGA; several images into one PDF |
+| TXT, Markdown, RTF, RTFD, DOC, DOCX, ODT, HTML, webarchive | Each other, and PDF in pages |
+| PDF | TXT, PNG and JPG by page, DOCX and RTF (text only) |
+| CSV, TSV, JSON | Each other, and an HTML table |
+| Audio | M4A, WAV, AIFF, CAF |
+| Video | MOV, MP4, M4V, and its sound |
+
+What gets lost is written under each format. In DOC and DOCX, lists, links and tables end
+up as plain text. The result stays next to the original, or in Downloads when it cannot be
+written there, and nothing is ever overwritten. With `ffmpeg`, `pandoc` or LibreOffice
+installed, their formats show up too; Vlad installs nothing. It all happens on your Mac.
+
+## Good to know
+
+- **Your data** is in `~/Library/Application Support/Vlad/`, readable only by your user and
+  **not encrypted**. The error log is `~/Library/Logs/Vlad.log` (64 KB at most). Nothing
+  leaves your Mac but what you choose to search or open on the web.
+- **Passwords** are skipped only when their app marks them as secret.
+- **Ignored apps:** what counts is the app in front when something is copied. Copies made by
+  an app in the background cannot be told apart.
+- **Terminals** may run a text of several lines when you drop it, just as when you paste it.
+- **Apps that only take files** refuse a dragged text: copy and paste it instead.
+- **The glass** uses a macOS option Apple does not document, so a system update could
+  change how it looks.
+- This is an early version.
+
+## Build
+
+About three quarters of Vlad are [Blood](https://github.com/anomalyco/blood). The rest is
+Objective-C, in `native/`, for the glass and everything specific to macOS. GitHub does not
+know Blood yet, so its language bar leaves it out. With Blood in `~/.blood` and the
+Xcode tools:
+
+```sh
+sh tools/app.sh          # builds build/Vlad.app, signed ad hoc
+sh tools/dmg.sh          # and the .dmg as well
+blood check && blood test
+sh tools/check.sh        # the native side, on a private pasteboard
+```
+
+To sign with your own identity: `VLAD_SIGN="Apple Development: …" sh tools/app.sh`. With the
+ad hoc signature, macOS may ask for permissions again after each build.
+
+The icon is ready in `tools/Vlad.icns`; after changing `tools/icon.m`, `sh tools/icon.sh`
+draws it again. Read [`DESIGN.md`](DESIGN.md) before touching the interface.
+
+| Variable for testing | Effect |
+|---|---|
+| `VLAD_HOME` | Another folder for the history |
+| `VLAD_BOARD` | A private pasteboard with that name |
+| `VLAD_FLOAT` | Starts floating |
+| `VLAD_SHOTS` | Draws PNGs into that folder, without a window |
+| `VLAD_DOWNLOADS` | Another folder instead of Downloads for what is converted |
+
+## License
+
+[MIT](LICENSE)

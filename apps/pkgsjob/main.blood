@@ -1,0 +1,103 @@
+namespace pkgsjob
+
+// Finds packages on GitHub again, copies their source and rebuilds the site, all next to the live
+// copies, then swaps each one in. `pkgsjob SITE CHECKOUT CACHE SRC DIST`: SITE is the site folder
+// whose data/ gets rewritten, CHECKOUT Blood's repository at the release tag, CACHE the clone
+// cache, and SRC and DIST the folders pkgsserve serves. Blood's own packages only change with a
+// release, so the job leaves data/blood.json alone. pkgsserve reads DIST when it starts, so
+// restart it afterwards.
+
+const USAGE: str = "usage: pkgsjob SITE CHECKOUT CACHE SRC DIST\n"
+
+/// Whether a scan found so many fewer packages than the last one that GitHub probably failed
+/// part way, more than a tenth fewer.
+pub fn shrank(before: u64, after: u64) -> bool {
+    after * 10 < before * 9
+}
+
+priv fn count(site: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let path = std.path.join(site, "data/community.json")
+    if !std.sys.Fs.exists(path)? { return 0 }
+    let all: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
+    all.packages.len()
+}
+
+/// Copies regular files and folders from `from` into `to`.
+priv fn copy_tree(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(to)?
+    for e in std.sys.Fs.list(from)? {
+        let src = std.path.join(from, e.name)
+        if e.kind is .Dir {
+            copy_tree(src, std.path.join(to, e.name))?
+        } else if e.kind is .File {
+            let _ = std.sys.Fs.copy_file(src, std.path.join(to, e.name))?
+        }
+    }
+}
+
+priv fn clear(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(path)? { std.sys.Fs.remove_tree(path)? }
+}
+
+/// Puts `fresh` where `live` is in one step, so the server never sees a missing folder, and
+/// deletes the old copy.
+priv fn swap_in(fresh: str, live: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(live)? {
+        std.sys.Fs.exchange(fresh, live)?
+        std.sys.Fs.remove_tree(fresh)?
+    } else {
+        std.sys.Fs.rename(fresh, live)?
+    }
+}
+
+pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    if args.len() != 5 {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    let site = args[0].clone()
+    let checkout = args[1].clone()
+    let cache = args[2].clone()
+    let src = args[3].clone()
+    let dist = args[4].clone()
+    let next_site = "$site.next"
+    let next_src = "$src.next"
+    let next_dist = "$dist.next"
+    try {
+        clear(next_site)?
+        clear(next_src)?
+        clear(next_dist)?
+        copy_tree(site, next_site)?
+        let before = count(site)?
+        if pkgsgen.run(["community", next_site.clone(), cache.clone()]) != 0 { return 1 }
+        let after = count(next_site)?
+        if shrank(before, after) {
+            std.sys.Stdio.eprintln("pkgsjob: the scan found $after community packages, down from $before, so the site stays as it was")
+            return 1
+        }
+        if pkgsgen.run(["source", next_site.clone(), next_src.clone(), checkout, cache]) != 0 { return 1 }
+        if pkgsbuild.run([next_site.clone(), next_dist.clone()]) != 0 { return 1 }
+        swap_in(next_site, site)?
+        swap_in(next_src, src)?
+        swap_in(next_dist, dist)?
+        std.sys.Stdio.write_out("pkgsjob: $after community packages, was $before\n")?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("pkgsjob: ${std.text.show(kind)}: $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("pkgsjob: data/community.json is not valid UTF-8")
+            1
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("pkgsjob: bad JSON in data/community.json at byte $at: expected $expected")
+            1
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    run(std.os.args())
+}

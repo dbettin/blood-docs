@@ -1,0 +1,99 @@
+namespace pkgsserve
+
+// Mapping request targets to files in the built site, as the docs server does.
+
+/// The content type for a file name, by extension.
+pub fn content_type(path: str) -> str {
+    let ext = extname(path)
+    if ext == ".html" { return "text/html; charset=utf-8" }
+    if ext == ".css" { return "text/css" }
+    if ext == ".js" { return "text/javascript" }
+    if ext == ".json" { return "application/json" }
+    if ext == ".svg" { return "image/svg+xml" }
+    if ext == ".woff2" { return "font/woff2" }
+    if ext == ".png" { return "image/png" }
+    if ext == ".md" { return "text/markdown; charset=utf-8" }
+    if ext == ".txt" { return "text/plain; charset=utf-8" }
+    "application/octet-stream"
+}
+
+/// Node's `path.extname`: the last `.` of the last segment onward, or "" for none, a leading dot
+/// or `..`.
+pub fn extname(path: str) -> str {
+    let n = path.len()
+    let start: u64 = 0
+    let dot: u64 = n
+    for i in 0..n {
+        let c = path.byte(i)
+        if c == '/' {
+            start = i + 1
+            dot = n
+        } else if c == '.' {
+            dot = i
+        }
+    }
+    if dot == n || dot == start { return "" }
+    if path[start..n] == ".." { return "" }
+    path[dot..n].clone()
+}
+
+fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
+
+fn is_dot_dot(seg: str) -> bool {
+    if seg.len() != 2 && seg.len() != 4 && seg.len() != 6 { return false }
+    let low = seg.replace("%2E", "%2e")
+    low == ".." || low == ".%2e" || low == "%2e." || low == "%2e%2e"
+}
+
+/// The pathname a WHATWG URL parser gives a request target: `\` is a separator and `.`/`..`
+/// segments (also percent-encoded) are resolved, still percent-encoded otherwise.
+pub fn url_pathname(target: str) -> str {
+    let segs: Vec<str> = []
+    let parts = target.replace("\\", "/").split("/")
+    let count = parts.len()
+    for i in 1..count {
+        let seg = parts[i].clone()
+        let last = i + 1 == count
+        if is_dot_dot(seg) {
+            let _ = segs.pop() ?? ""
+            if last { segs.push("") }
+        } else if is_dot(seg) {
+            if last { segs.push("") }
+        } else {
+            segs.push(seg)
+        }
+    }
+    "/${std.text.join(segs, "/")}"
+}
+
+/// Node's `path.normalize` for an absolute POSIX path: `.`, `..` and repeated slashes go, `..`
+/// stops at the root and a trailing slash stays.
+pub fn normalize(path: str) -> str {
+    let out: Vec<str> = []
+    for seg in path.split("/") {
+        if seg == "" || seg == "." { continue }
+        if seg == ".." {
+            let _ = out.pop() ?? ""
+            continue
+        }
+        out.push(seg.clone())
+    }
+    if out.is_empty() { return "/" }
+    let joined = "/${std.text.join(out, "/")}"
+    if path.ends_with("/") { joined.push("/") }
+    joined
+}
+
+/// The file under the site folder for a request target and `Accept` header, starting with `/`.
+/// Fails when the path doesn't decode to UTF-8 text.
+pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
+    let decoded = std.text.from_utf8(std.enc.percent_decode_bytes(std.bytes.of_str(url_pathname(target)))?)?
+    let path = normalize(decoded)
+    if path.ends_with("/") { path.push("index.html") }
+    if extname(path) == "" { path.push(".html") }
+    // Agents that ask for Markdown get the page's .md twin.
+    if path.ends_with(".html") && accept.contains("text/markdown") {
+        path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
+    }
+    path
+}

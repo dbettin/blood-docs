@@ -1,0 +1,30 @@
+[Unit]
+Description=Unofficial Blood packages: find packages on GitHub again and rebuild the site
+After=network-online.target
+Wants=network-online.target
+# Without a token there is nothing to scan with, so skip the run, not fail it.
+ConditionPathExists=/etc/blood-packages/github.env
+
+[Service]
+Type=oneshot
+User=bloodpkgs
+WorkingDirectory=/var/lib/blood-packages
+Environment=HOME=/var/lib/blood-packages
+# GH_TOKEN=... for gh: a GitHub token that can read public repositories.
+EnvironmentFile=/etc/blood-packages/github.env
+ExecStart=/opt/blood-packages/pkgsjob /var/lib/blood-packages/site /var/lib/blood-packages/blood-src /var/lib/blood-packages/cache /var/lib/blood-packages/src /var/lib/blood-packages/dist
+# The server reads the site when it starts. "+" runs this one line as root.
+ExecStartPost=+/bin/systemctl restart blood-packages.service
+TimeoutStartSec=2h
+Nice=10
+MemoryMax=2G
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/blood-packages
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true

@@ -1,0 +1,344 @@
+# Rain
+
+An agent-first web framework for [Blood](https://github.com/anomalyco/blood). Rain generates typed APIs backed by SQLite (default) or PostgreSQL, a migration history, OpenAPI 3.1 and isolated HTTP tests. The CLI and generated server are written in Blood.
+
+[Developer site](https://bloodrain.dev/) · [Guides](https://bloodrain.dev/docs) · [Agent reference](https://bloodrain.dev/llms.txt) · [Website source](https://github.com/abradburne/rain-website)
+
+[Benchmark SQLite writes](https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md) and review [checkpoint latency](OPERATIONS.md#sqlite-checkpoint-latency) before changing `RAIN_SQLITE_CHECKPOINT_PAGES`. See `rain inspect` for the accepted range.
+
+## Debug a web request
+
+Run `rain doctor` and `rain watch --once --errors`. Give the response’s X-Request-ID to `rain explain ID` to see where it failed and which jobs followed. Use `rain replay ID` to compare a synthetic request in memory or `rain replay ID --test` to generate a Blood test. See [debugging and privacy](DEBUGGING.md).
+
+## Start with an API
+
+Install Blood 0.0.22 and put `blood` on your PATH. From this checkout on macOS or Linux, build the CLI and create an app outside the repository.
+
+```sh
+mkdir -p "$HOME/.local/bin"
+blood build -o "$HOME/.local/bin/rain"
+export PATH="$HOME/.local/bin:$PATH"
+cd ~
+rain new studio
+cd studio
+rain generate model User name:string
+rain generate model Project name:string creator_id:User
+rain generate model Assignment project_id:Project user_id:User
+rain generate unique Assignment project_id user_id
+rain generate model Task project_id:Project creator_id:User body:string
+rain generate add Task sent_at:integer --dry-run
+rain generate add Task sent_at:integer
+rain plan
+rain test --json
+rain migrate
+rain serve
+```
+
+Use singular PascalCase names. Table and collection names lowercase the model and append s. Fields start with a lowercase letter and accept lowercase letters, digits and underscores. Declare 1–32 fields. All are required. Rain assigns integer ids. Scalar types are `string`, `integer`, `boolean` and `float`. A field like `creator_id:User` targets an earlier model and generates an indexed foreign key. Deleting a referenced parent fails with HTTP 409. An assignment is a join model with a composite unique index.
+
+| Request | Result |
+| --- | --- |
+| GET /tasks | First 100 tasks by id |
+| POST /tasks | Create a task |
+| GET, PUT, DELETE /tasks/1 | Read, fully replace or delete |
+| GET /projects/1/tasks | Latest 100 tasks in project 1, newest first |
+| GET /tasks/1/relationships/creator_id | The user who created task 1 |
+| GET /openapi.json | Same document as `rain routes` |
+
+`rain inspect` lists exact paths and typed functions including `tasks_by_project_id` and `parent_tasks_creator_id`. Call them from any Blood function with `needs { sql.Db }`. The second reference to the same parent gets a `/by_FIELD` suffix on its collection path.
+
+## Agent workflow
+
+Start in the app directory. Read AGENTS.md and follow the relevant section of the Rain skill. These commands read source files without connecting to a database or executing the project.
+
+```sh
+rain context
+rain context find task
+rain context model Task
+rain context route createTask
+rain generate model Note body:string --dry-run --brief
+rain verify --plan
+```
+
+The Task example uses the plain CRUD tracker above. In a web project look up the public operationId from `rain context routes`. A model can exist without a public route. Use `rain help COMMAND` for syntax, `rain inspect` for the complete model inventory and `rain routes` for OpenAPI.
+
+1. Review the proposed SQL. A brief CRUD preview includes the generated client changes. Check client_comparison.ok for removed or changed signatures even when the dry run succeeds. Omit --brief for the full proposed CRUD contract. Web previews return contract set to null because model generation leaves web.json alone.
+2. Remove both preview flags to apply a single change. Repeating an identical command leaves the project unchanged. Commit rain_generated.blood intact. Its first line records the migration history.
+3. Use `rain test --list -k TEXT` to find tests after locking dependencies. Run `rain test --brief -k TEXT` during development and `rain verify` for the full handoff. Use trusted projects for tests. First tests can resolve Blood dependencies. Commit package.lock. A failing report can include rerun_argv for a focused full diagnostic. Pass that array to a process API without a shell.
+4. Review `rain plan` and `rain status`. Back up before migration. Each pending version and checksum commit in one transaction. Earlier successful versions remain after a failure. Fix the cause and resume with one migrator.
+
+Read [Agent workflows](AGENT_WORKFLOWS.md) for paging, failure handling, coverage boundaries and measured token counts on Ember.
+
+## Migration limits
+
+Rain 0.0.1 supports forward-only table creation, scalar column additions, indexes and unique constraints via unique indexes. Added columns backfill with zero or an empty string. Define required references when creating a table. Review uniqueness against existing data first. No automatic down migrations, arbitrary SQL editing or schema introspection. Checksums verify migration history, not manual changes to live tables.
+
+## Accounts, authorization and WebSockets
+
+Run `rain web` from a new app before customizing main.blood. It adds a browser sign-in page, a policy file, an OpenAPI document and the Blood server runtime. Run `rain migrate` afterward, even with no models. The accounts and sessions tables are provisioned separately from the model history. Open http://127.0.0.1:3000 after `rain serve`.
+
+```sh
+rain new portal
+cd portal
+rain web
+rain inspect
+rain views --check
+rain migrate
+rain serve
+```
+
+- First get /auth/csrf, then send the returned token in X-CSRF-Token on writes with the same cookies. POST JSON with `name` and `password` to /auth/register or /auth/login. Passwords must be 12–256 bytes. GET /auth/me reads the current principal. POST /auth/logout revokes the session. Send Origin http://127.0.0.1:3000 on writes and WebSocket upgrades. Use the session cookie, and never put credentials in a URL.
+- Web apps **deny model routes by default**. In web_app.blood implement web_allowed for specific operations, web_action for server-owned fields and web_subscribe for each channel. web_registered runs inside the registration transaction. Edit web.json alongside the policy. This document drives both rain routes and the authenticated /openapi.json response. rain inspect also lists internal model operations. Those are distinct from public routes.
+- Connect a browser WebSocket to /live/{topic}. The default policy permits the signed-in user's numeric id. Call `live_change([topic],[])?` inside the transaction that writes the change. Each web process polls the shared database every 200 ms while it has connected peers. A changed event on connection or update means the client should fetch authorized data over HTTP. Notifications can coalesce. The channel handles control frames and only delivers server notifications. Use HTTP for mutations. Clients must reconnect after disconnects.
+- Run `rain test --json` and test the live server. The generated CRUD tests exercise model operations in isolation and bypass the web policy. Test access rules separately.
+
+### Restrict audiences and test policies
+
+Inside a generated web app, use `can_manage(Access { audience, owner, member })` to require a participating owner. Choose `.Open` for a public directory, `.Restricted` for selected accounts and `.Fixed` for a group whose membership cannot be changed. Enforce read permissions in the database query and independently in web_subscribe. Rain does not infer model permissions from a field name.
+
+`account_set(actor.id, selected)` returns a sorted, distinct vector including the actor, or None for nonpositive ids or over 256 selected entries. Validate the accounts against your database. Encode the result as JSON for a stable unique key and perform lookup and creation inside one write transaction.
+
+For an audience change, call `live_change([topic],affected_accounts)?` within the same write transaction. Each connection may combine up to eight distinct authorized subscriptions. Ember uses `api.subscribe(["me",0,roomId])`. Losing permission for any topic closes that connection. Refetch membership and reconnect with the current set.
+
+```blood
+test "protected resource" {
+    provide { WebTests } {
+        migrate()?
+        web_schema()?
+        let cookie = test_session("Ada")?
+        assert as_user(cookie, .Get, "/auth/me").status == 200
+        assert as_user(cookie, .Post, "/auth/logout").status == 204
+        assert as_user(cookie, .Get, "/auth/me").status == 401
+    }
+}
+```
+
+WebTests uses in-memory SQLite and the same cookie lookup, routes and application policy as the listening server. Use `as_user(cookie, method, path, body)` for JSON writes. The adapter skips the network, host/origin validation and WebSocket framing. Test those with browser sessions. `rain web --source` prints the current runtime to stdout so agents can diff it against an installed rain_web.blood without changing files.
+
+## Views
+
+Put trusted HTML in views/*.rain. A file named home.rain containing `<h1>Hello, {@name}</h1>` compiles to `view_home(name)`. Each distinct text binding becomes a string parameter sorted by binding name. Rain escapes values in text nodes. Bindings inside tags, comments, script and style are rejected. Use Blood functions for logic. There is no arbitrary expression evaluation or raw insertion from user input.
+
+`rain views` writes rain_views.blood and rain_client.ts. `rain views --check` reports stale files without rewriting them. Test and serve refresh the generated file. Commit the sources and output together. This is a small context scanner, not a full HTML parser. Inspired by [Herb](https://herb-tools.dev/) and [HEEx](https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html).
+
+## Runtime boundaries
+
+The server uses Blood's unaudited Argon2id and WebSocket helpers on plain loopback HTTP. Both session modes use HttpOnly SameSite=Strict cookies and an eight-hour lifetime. Login, registration and recovery share a limit of six attempts per name and 60 total per minute in the database. The socket hub supports up to 256 local connections and checks session and topic authorization on updates and periodically. Production requires RAIN_REGISTRATION set to closed, invite or open. Development defaults to open. See [account controls and upgrades](OPERATIONS.md). Use disposable credentials for development. See [operations](OPERATIONS.md) for single-host production configuration with external TLS. To recover a verified account, follow the [operator recovery guide](OPERATIONS.md#recover-an-account). A signed-out user submits a private code and new password through the sign-in page. Successful recovery terminates every session for that account.
+
+See [AGENTS.md](AGENTS.md) for development and verification commands.
+
+## Activity and notification delivery
+
+Run `rain migrate` to install the runtime tables alongside sessions. They are idempotent web infrastructure outside the app migration count. Use the same application service for server-rendered pages and JSON clients.
+
+1. Set x-rain-route to true on extra operations in web.json. Authorize the session and topic in `web_allowed`. Implement the handler in `web_action`, document it in web.json and compile with `rain views`.
+2. In the write transaction, call `record_activity(recipient, topic, event_id, actor, targeted, fallback)` for each authorized recipient. Use increasing positive IDs within a topic. The actor is skipped. Delivery is idempotent. Choose everything, mentions (targeted events only) or nothing. The pending table stores IDs and an alert flag. It grows with unread events times recipients.
+3. Within the transaction call `live_change([],[recipient])?`. Treat the socket as an invalidation. Fetch `activity(account, topic, fallback)` on connect, change and reconnect. It returns unread, alerts, first_id, latest_id and preference. Derive account from the session. Verify access even when the client already holds a live connection.
+4. Validate that the acknowledged event belongs to the topic. In a write transaction call `read_through(account, topic, event_id)`. Earlier acknowledgements cannot erase newer activity. Use `set_preference(account, topic, value)` for future deliveries. Call `forget_activity(account, topic)` in the transaction removing access.
+5. For a dual-format endpoint, branch on `wants_fragment(req)` (HX-Request true or text/html first in Accept). Render a compiled, escaped view for HTML and a typed response for JSON. Wrap both with `private_variant` to set Vary. The listener sends private, no-store. Same-origin SPA clients use the session cookie and fetch JSON. No frontend runtime is required. This is a small opt-in convention, without full media negotiation or an Inertia protocol adapter.
+
+### Session boundary
+
+Use `rain access status ID` to inspect suspension, unexpired grants and pending recovery on the operator host without printing credentials. See [how to verify revocation](OPERATIONS.md#verify-access-without-issuing-a-secret).
+
+A generated web app selects a Blood `Sessions` provider on startup. Both built-in providers use a 30-minute idle timeout and an eight-hour absolute lifetime, a fresh cookie on login and registration, and immediate logout revocation. A provider supplies `issue(id, verified_salt) -> Option<str>`, `resolve(raw, refresh)` and `revoke(raw)`. To implement another store, provide a layer implementing those operations around `serve_sessions()`. Check that the account is active and the verified salt is still current in the transaction that publishes a session. Return `.None` if either check fails. Both built-in stores do this so a sign-in racing a password reset cannot resurrect an old credential. HTTP and live subscriptions use the same resolver. Only authenticated HTTP activity refreshes idle time, at most once per minute. WebSocket checks and still_authorized(user, req) recheck access without refreshing it. Never log raw cookies or keys.
+
+| RAIN_SESSION_STORE | Cookie | Server state |
+| --- | --- | --- |
+| database (default) | Random 32-byte token | SHA-256 digest, account and expiry in the selected database |
+| cookie | Authenticated AES-256-GCM envelope containing account ID and expiry | Account lookup and active session fingerprints with activity and expiry in the database |
+
+Cookie mode uses the design of an encrypted cookie store with Rain's own wire format. It is neither Rails wire-compatible nor stateless. Both stores require an active fingerprint. Authenticated HTTP activity refreshes it at most once a minute. A socket alone cannot extend it. On each resolution Rain checks suspension and loads the current account. Login and logout retire the presented cookie, and active sockets are invalidated. Store changes do not erase existing data. Returning to an earlier store or restoring an old key can re-enable unexpired sessions. Do not reuse retired keys.
+
+Set `RAIN_SESSION_STORE=cookie` and inject a dedicated random 32-byte key encoded as 64 hexadecimal characters in `RAIN_SESSION_KEY`. Keep the same secret across restarts and instances sharing a database. For an ephemeral local run on macOS, use the following command from a migrated app.
+
+```sh
+RAIN_SESSION_STORE=cookie RAIN_SESSION_KEY="$(openssl rand -hex 32)" rain serve
+```
+
+A missing or malformed key in cookie mode or an unknown store prevents startup. Changing the key signs everyone out. There is no multi-key rotation window. Both modes use HttpOnly, SameSite=Strict and Path=/. Development uses `rain_session` and `rain_csrf`. Production sets Secure behind a local HTTPS proxy and uses the host-only names `__Host-rain_session` and `__Host-rain_csrf`. Both modes ignore the other namespace. Visiting the sign-in page with an expired session clears that cookie and creates a fresh guest seed. Blood cryptography is unaudited.
+
+### Request pipeline
+
+The live listener checks Host and enforces the configured Origin on writes and WebSocket upgrades. Repeated security headers such as Cookie and X-CSRF-Token are rejected before middleware. A matched HTTP request passes through CSRF verification, `web_before(req)`, session and route policy, then the handler. Returning `.Some(response)` from the before hook short-circuits dispatch. `web_after(req, move response)` can decorate success, rejection and database error responses. Socket upgrades use the separate subscription policy. Both the listener and WebTests apply private no-store, nosniff and frame denial. Cross-Origin-Resource-Policy and Referrer-Policy default to same-origin.
+
+Rain generates a Content-Security-Policy for HTML. Scripts may come from the same origin or match a static script body in the trusted templates or framework browser helper. Inline event attributes, plug-ins, foreign form targets and base URL overrides are blocked. Use `addEventListener` and rerun `rain views` when scripts change. The compiler hashes source text before rendering. It never adds untrusted rendered strings to the policy. To set a different policy, return the header from `web_after` and review the full replacement in a browser.
+
+GET /auth/csrf returns a JSON token. Retain the browser cookies and send the token in X-CSRF-Token on every write, including login, signup, recovery and logout. A guest uses a short-lived HttpOnly seed cookie. Once signed in the token derives from the current opaque or encrypted session cookie. Sign-in and registration clear the guest seed. Logout clears both cookies. Fetch a fresh token after each transition. In production the authenticated `/openapi.json` endpoint advertises the deployed cookie name. The local contract keeps the default name and records the deployment name in `x-rain-production-name`. The starter forms, TypeScript client and WebTests helper handle this automatically. URL-encoded native POST forms use exactly one hidden _csrf field instead. Sending both the field and header fails CSRF verification. Sign-in, registration and recovery accept up to 8,192 bytes of JSON or URL-encoded form data with no query string. JSON credential keys must be unique. Never transmit the token in a URL.
+
+For validation, collect failures in `let fields = Validation {}` with `fields.length("title",title,1,96)` (UTF-8 bytes) or `fields.require("status",allowed,"invalid_choice")`. Return `fields.response()` when `!fields.errors.is_empty()`. The 422 JSON response carries code, message and errors with field and code. Malformed JSON is handled separately.
+
+### Layouts, components and navigation
+
+Run `rain views --check` to get the compiled function signatures and asset version as JSON. A stale client, template or contract makes the check fail. Regenerate with `rain views` and run `blood check` to verify the calling code. The version covers the installed runtime, templates and public contract. Run `rain migrate` for the flash table even if no application migrations are pending.
+
+Each template returns `Markup`. Bind a string with `{@title}` and a rendered component with `{+body}`. A component can compose another component or accumulate children with `Markup.append`. For example, save the following as views/card.rain.
+
+```html
+<section><h2>{@title}</h2>{+body}</section>
+```
+
+Pass a compiled component with `view_card(view_logout(csrf), "Account")`. Arguments follow generated binding names in sorted order, so moving a binding preserves its position in the function signature. The compiler rejects mixed text and slot names, malformed bindings and interpolation in tags, comments, scripts and styles. Templates and manually constructed Markup are trusted source. Never wrap request data in a Markup literal. Compose text through escaped bindings.
+
+For a list of cards, write each one into the same HTML buffer. The generated `append_view_card` takes the buffer first and uses the same escaping and slot types as `view_card`.
+
+```blood
+let cards = http.HtmlBuf.new()
+for task in tasks { append_view_card(mut cards,Markup {},task.body) }
+let content = Markup { html:cards.finish().into_str() }
+```
+
+The default layout takes content, flash text, runtime and title in order. Keep the rain-page and rain-flash IDs and place the runtime slot after the page. Register persistent listeners in the layout. Scripts in swapped content are not initialized automatically.
+
+Use `render_page(req,component,title,props,content)` after authorization. Only pass client-visible props. The same renderer handles these requests.
+
+| Request | Result |
+| --- | --- |
+| Browser GET | Full HTML with initial metadata available through Rain.page |
+| HX-Request true | Body HTML only, without draining flash |
+| X-Inertia true | JSON with component, props, URL, title, version, flash and rendered HTML |
+| Accept application/json | The same JSON fields for API consumers |
+| Stale X-Inertia-Version on a visit | 409 with X-Inertia-Location for a full reload |
+
+For a JSON resource offering an optional HTML representation use `wants_fragment(req)`, `fragment_response(content)` and `private_variant(response)`. Apply the same authorization rules before negotiating the representation.
+
+- `<a href="/projects/1" data-rain-visit>Open</a>` or `Rain.visit('/projects/1')` performs a same-origin visit with back and forward navigation. Cancel rain:render to update your own UI from event.detail. Listen for rain:page after rendering. Rain.page holds the latest metadata. This is a Rain protocol inspired by Inertia. It does not implement the official client adapter or partial prop reloads.
+- `<a href="/projects" data-rain-target="#list">Refresh</a>` or `Rain.fragment('/projects','#list')` requests HTML. Choose replace, append, prepend or refresh with data-mode or a third argument. The newest request for a target wins. A fourth argument can check whether the result is still current. A successful update emits rain:fragment.
+- For repeated GETs, authorize and render the current HTML before returning `refresh_fragment(req,content)` from the HTML branch. Call `Rain.fragment('/projects','#list','refresh')`. Rain keeps a digest per target and URL in memory. On an exact repeat the server returns 204 and no body. The helper returns false and keeps the current DOM, including focus and client-side decorations. A cleared target, changed URL or changed HTML gets a full replacement. Use replace to reset local edits. This saves transfer and DOM work. It still runs authorization, SQL and rendering.
+- If the document already contains that exact fragment, include `fragment_digest(content)` in a client-visible page prop. Immediately after mounting the server HTML call `Rain.seedFragment('/projects','#list',Rain.page.props.list_digest)` and then refresh as usual. This can save the first duplicate transfer too. Use the exact GET URL, including any cursor. Digesting the page slot adds CPU work even when JavaScript is disabled.
+- Use a native POST form with a compiled csrf_field slot. Parse URL-encoded fields with `form_fields(req)` and use `form_value(pairs, name)` for a scalar. It returns `.None` for missing or repeated values. Validate each field and derive identities from the session. Return a 303 to an application-owned URL on success. Keep same-origin referrers enabled for native posts.
+- Add data-rain-form when the action also accepts JSON. Rain.submit sends a fresh CSRF header and flat string fields. Use data-redirect for full navigation or data-visit for an in-page visit. Handle rain:success or rain:error for custom behavior. The default handler marks invalid controls and fills the form's role=alert. Files, repeated names and nested JSON require a custom handler.
+- Set a one-time message with `set_flash(flash_key(req),message)?` before redirecting. The latest message wins per session or guest seed. On SQLite a missing flash needs only a read. Consuming an existing message still uses an atomic delete. The next page GET or visit consumes it. Messages expire in five minutes and are limited to 1024 bytes. `Rain.announce(message)` displays local feedback without persistence.
+
+### Typed routing and clients
+
+The public web.json contract drives `rain views`. Each HTTP operation gets a `WebRoute` variant named Op_ followed by its operationId. Use `typed_route(req)` in web_allowed and web_action. It returns None for undocumented operations and invalid path IDs. For example, an operationId of readThrough at PUT /rooms/{id}/read produces `.Op_readThrough(id)` with an i64. Put `"x-rain-route": true` on a new operation to register a custom endpoint. Existing CRUD and framework routes are already registered. Declaring a route grants no access.
+
+```sh
+rain views
+rain views --check
+rain client --check
+rain test --json
+```
+
+Web generation writes rain_views.blood and rain_client.ts. In a plain CRUD app use `rain client` explicitly after model changes. Commit generated files. Both checks return JSON and fail on drift. The TypeScript module exposes `paths`, `api` and `RainError` with status and data. It uses same-origin fetch and native WebSocket. Vue, React and Svelte can import it directly. This example assumes the app exposes room_messages and readThrough.
+
+```ts
+import { api, paths } from './rain_client'
+const address = paths.room_messages(7)
+const messages = await api.room_messages(7)
+if (messages.length) await api.readThrough(7, { message_id: messages[0].id })
+```
+
+The supported OpenAPI subset covers GET, POST, PUT, DELETE, literal path segments, one positive integer {id}, the built-in live topic, JSON objects, required and optional fields, arrays, string enums and local references. For an optional HTML refresh on a JSON route, document `X-Rain-Fragment` as a header with `required: false` and a string schema, plus a 204 response. JSON clients omit it. Keep the header out of logs and URLs. Missing response types become unknown. The client checks path IDs for JS safe integer range. Response types are compile-time declarations. Use server validation for untrusted input. This is a browser client, without a frontend framework dependency or an Inertia protocol implementation.
+
+### Retry writes safely
+
+For JSON POSTs and their native forms, [write receipts](WRITES.md) let you retry a lost response for 24 hours. Inspect `rain context route OPERATION_ID` for `x-rain-idempotency`. A client generates one `newWriteKey()` per intent. The server calls `write_once` inside the authorized transaction. Ember uses this for messages so a retry cannot duplicate search entries, alerts or queued work.
+
+## Queries, validation and transactional jobs
+
+Run `rain inspect` for the model inventory, relationships and job commands. In the starter schema above, use typed methods with bound values inside a function with sql.Db and sql.Error.
+
+```blood
+let q = TaskQuery {}
+q.eq_project_id(project_id)
+q.order_id(true)
+q.page(50)?
+let total = q.count()?
+let tasks = q.all()?
+let creators = preload_tasks_creator_id(tasks)?
+```
+
+Filters combine with AND. Numeric fields also support gt and lt. Count ignores pagination. First respects offset. Pages accept 1–1000 rows. Use `preload_tasks_by_project_id(projects)` for grouped children. Both directions use bound IN queries in batches of 400. Scope the input and authorize related records before serialization.
+
+Use `filter` for a bound SQL predicate. Rain groups it in parentheses before combining it with other filters. Use `select` to embed the query in a larger statement without a separate fetch. For example, given an authorized project and a cursor, this query gets its newest matching tasks before joining the creators.
+
+```blood
+let q = TaskQuery {}
+q.eq_project_id(project_id)
+q.filter(sql"id < $cursor")
+q.order_id(true)
+q.page(50)?
+let page = q.select()
+let creators = sql"SELECT u.* FROM ($page) t JOIN users u ON u.id=t.creator_id ORDER BY t.id DESC".query_as<User>()?
+```
+
+Keep authorization predicates inside the page query, bind request values through SQL templates and specify the final order on the outer query. For frequent latest-by-project reads, preview `rain generate index Task project_id id --dry-run --brief`. Remove both flags to append the non-unique index, review `rain plan` and run `rain migrate`. Indexes cost disk space and extra work on writes. Measure before adding one.
+
+Edit `validate_model` in models.blood. Match `.ForTask(draft)` and call `errors.length("body",draft.body.trim(),1,4096)` or `errors.require`. Draft validation feeds generated saves and field-level HTTP 422 errors. Preserve database constraints for race safety. Use `insert_all_tasks` for a standalone atomic batch.
+
+To make a write and job indivisible, use Blood's transaction provider. Define the corresponding handler in jobs.blood before enqueueing.
+
+```blood
+sql.tx_write(|mut tx: sql.Tx| {
+    provide { sql.InTx(tx.id()) } {
+        let .Some(task) = save_tasks(.None,draft)? else { fail sql.Error.Internal }
+        let _ = enqueue(JobSpec {
+            worker:"index_task", key:std.text.show(task.id), args:std.json.encode(task.id),
+        },now)?
+    }
+})?
+```
+
+Use Unix seconds for now. Keep application code in models.blood and jobs.blood. Compare generated code with `rain models --source` and `rain jobs --source`. See [development, release and queue operations](OPERATIONS.md).
+
+## Databases and releases
+
+Leave both database variables unset for SQLite at rain.db. Set RAIN_DB for another SQLite file or inject RAIN_DATABASE_URL for PostgreSQL. Supplying both fails. This chooses a database for the entire process, including sessions, migrations and jobs. It does not move existing data. Use `rain plan` for SQLite SQL and `rain plan --postgres` for PostgreSQL SQL.
+
+Use `rain runtime --check` for an inventory of generated runtime hashes and app-owned files. Review main.blood separately, as custom entrypoints are allowed. Run `rain deploy` in a web app to generate Linux service units and example settings. Run `rain release` on the target platform to check those files, verify generated code, test and build. It prints a JSON manifest. Use `rain ready` and `rain metrics` to inspect a running installation's database. See [operations](OPERATIONS.md) for setup, request events and limits.
+
+## Files and full-text search
+
+Install `rain web` and run `rain migrate`. The web layer creates file storage, recent searches and an index in the selected database. Use `rain content` for the JSON limits and `rain content --source` to compare the runtime with rain_content.blood. These helpers do not publish routes or authorize access automatically.
+
+### Attach a file
+
+Files live in the application database by default. See [Storage](STORAGE.md) for custom adapters, private S3 buckets, direct browser uploads, resumable 32 MiB uploads, background image variants and cleanup. Use `rain storage explain` to inspect partial uploads and image jobs.
+
+Give a custom POST operation in web.json an application/octet-stream request body and a required X-Rain-Filename header. Use the percent-encoded UTF-8 basename. The generated TypeScript method accepts a browser File and adds the filename and CSRF headers. Give the download GET operation an application/octet-stream response for a typed Blob result. Run `rain views` to regenerate server bindings and client. Check the authenticated user's right to write before saving.
+
+```blood
+let name = upload_name(req) ?? return http.Response.empty(422)
+let file = prepare_file(name,req.body_bytes())?
+// Inside sql.InTx, recheck permission and create the parent record before attaching
+attach("documents",record.id,file)?
+index_text("documents",record.id,name)?
+```
+
+Use a stable app-defined space and a positive record ID. One file fits each space and ID pair. The body is raw bytes. This buffered transport supports 1 byte through 2 MiB per file. Empty names, dot-prefixed names, path separators, ASCII control characters and names over 180 bytes are rejected. Set storage quotas and abuse controls before opening uploads to strangers. There is no content scanning, multipart parser or streaming backend.
+
+Check read access to the parent record on every request. `download("documents",id)?` verifies SHA-256 before returning an attachment with its encoded filename. The filename and MIME type are untrusted. Never use a client filename as a filesystem path or render its contents as trusted HTML. Use `detach` and `unindex` in your deletion transaction. Back up the database and any external originals together.
+
+### Search within policy
+
+Index the final plain text on creation and edits in the same transaction. Use `matching_ids` as a subquery with permission predicates applied before pagination.
+
+```blood
+let matches = matching_ids("documents",query)?
+let rows = sql"SELECT * FROM documents WHERE owner_id=$account AND id IN ($matches) ORDER BY id DESC LIMIT 100".query_as<Document>()?
+```
+
+Validate with `search_terms` first. Input is limited to 200 bytes and 16 terms. Words are matched together and operator words are treated as data. SQLite uses FTS5 with external content. PostgreSQL uses a GIN expression index with the simple dictionary. Tokenization and accents can differ between engines. Neither engine extracts text inside binary files. Apps can call `remember_search`, `recent_searches` and `clear_searches` with a session-derived account ID. The ten most recent distinct phrases are kept. Avoid sending search phrases to access logs.
+
+## Verifying a change
+
+Run `rain verify --plan` to see the applicable checks without executing the app or tests. Run `rain verify` before handing off a change. It checks the generated runtime, the web views and client together, installed deploy templates, tests and Blood type checking. Plain CRUD projects check their generated client when present. Commit package.lock first. Full verification runs project tests and uses the Blood build cache. It does not migrate the database, regenerate sources, build a release or start services.
+
+```sh
+rain verify --plan views/chat.rain
+rain verify rain_client.ts
+rain verify deploy/Caddyfile.example
+rain verify
+```
+
+Use project-relative paths. Explicit client or deploy changes can skip compilation. Template changes still run tests and type checking. Unknown paths select the full set. Paths are hints supplied by the caller, never a scan of the Git diff. Inspect the ran array and exit status. The first failure stops the run. Use rain runtime --check for hash details or rain test --json for a full failing test report.
+
+## Compare a public API before regenerating clients
+
+From a trusted baseline checkout, save `rain routes > before.json`. In the proposed checkout run `rain client --compare before.json` with the baseline file available. This reads the two public OpenAPI contracts, generates their client signatures in memory and reports operation IDs and changed dimensions. No code is written. Follow with `rain client --check` to check the checked-in TypeScript.
+
+Additions alone exit zero. A removed operation or a change to its path, method, argument types, result type or selected success status exits one for review. A rename appears as removal and addition. The report includes counts, up to 32 operations and an omitted count. Use the same Rain version and project type on both sides.
+
+This is a conservative comparison of generated signatures. Reordered properties or enum values may need review. Changes outside those signatures, including permissions, validation constraints, other response statuses, schemas represented as unknown and runtime behavior, need separate tests. Only use trusted project contracts.

@@ -1,0 +1,172 @@
+# Blood Oath
+
+Accounts and sign-in for apps written in [Blood](https://blood-lang.org), in the spirit of Better Auth. **[Read the docs](https://oath.bloodpkgs.org)**
+
+**Not for real users.** Blood is early pre-alpha, and its cryptography and TLS are unaudited. So is this library. Use it for demos and development. [What has to change first](https://github.com/baronunread/blood-oath/issues/15).
+
+## What works
+
+- Sign up with e-mail and password, confirm the address, sign in, sign out.
+- Forgot, reset and change password.
+- See where you are signed in. End one session, or all the others.
+- GitHub sign-in, and adding or removing it. It never joins accounts by e-mail address.
+- Growing waiting times after wrong passwords. A stranger can't use them to keep someone out: a browser that has signed in since the last password change, or that used a mailed reset link, has a count of its own.
+- A letter to the owner when their password or a way to sign in changes.
+- SQLite and PostgreSQL, next to your own tables.
+- An [Effect client](client/README.md) for the browser.
+
+| Folder | What it is | What it can reach |
+|---|---|---|
+| `oath` | The rules and the tables. Knows nothing about HTTP | Clock, random numbers |
+| `oath.http` | Routes, cookies and cross-site checks for Blood's HTTP server | What that server needs |
+| `oath.github` | The three requests to GitHub | Network |
+| `client` | The browser client, `blood-oath` on npm | |
+| `example` | A whole small app | |
+| `checks` | Tests against both databases and over HTTP | |
+| `proofs` | [Models of the rules](proofs/README.md), checked in every order of events | |
+
+## Install
+
+You need Blood 0.0.22, and Clang 16 or newer, which Blood uses to link programs. These two files are a whole app. There is no release yet, so they follow `main`; `package.lock` keeps you on the commit you first got.
+
+`package.blood` says what the app uses and what each package may reach:
+
+```blood
+Package {
+    name: "app"
+    entry: "app.main"
+    deps: [
+        Dep { name: "oath", source: .Git { url: "https://github.com/baronunread/blood-oath.git", branch: "main", path: "oath" }, caps: [.Clock, .Random] }
+        Dep { name: "oath.http", source: .Git { url: "https://github.com/baronunread/blood-oath.git", branch: "main", path: "oath.http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "log", source: .Blood, caps: [.Clock, .Env, .Fs, .Stdio] }
+        Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["oath", "sql"], caps: [.Clock] }
+        Grant { via: ["sql.sqlite", "bsqlite"], caps: [.Clock, .Fs, .Stdio] }
+    ]
+}
+```
+
+`main.blood` is the app:
+
+```blood
+namespace app
+
+/// Prints letters instead of sending them. A real app puts them in a queue here.
+layer Letters: oath.Mailer needs { std.sys.Stdio } {
+    fn send(mail: oath.Mail) -> () fails { oath.MailError } {
+        std.sys.Stdio.eprintln("--- to ${mail.to}: ${mail.subject()}\n${mail.text()}---")
+    }
+}
+
+layer Pages: http.Exchange needs { oath.Auth } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } { b.add(.Get, "/", 1)? }
+
+    fn handle(meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        .Reply(if meta.route_id == 1 { home(req) } else { http.unmatched_response(req) ?? http.Response.status(404) })
+    }
+}
+
+fn home(req: http.Request) -> http.Response needs { oath.Auth } {
+    try {
+        let .Some(now) = oath.http.session(req)? else { return http.Response.text(200, "Nobody is signed in.") }
+        http.Response.text(200, "Hello ${now.user.email}")
+    } catch { _ => http.Response.status(500) }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, sql.Error, oath.Error, oath.ConfigError, http.RouteConflict, http.WorkerLimitExceeded } {
+    provide { std.sys.Host, std.tasks.PoolTasks, std.Log.Null, sql.sqlite.Open("app.db", sql.sqlite.OpenOptions {}) } {
+        let _ = oath.migrate()?
+        let config = oath.Config { origin: "http://localhost:3000" }
+        provide { log.Stderr(log.Stderr.Config {}), Letters, oath.Github.None, oath.Auth.With(config), Pages } {
+            oath.http.serve(3000, oath.http.Options {})?
+        }
+    }
+}
+```
+
+```sh
+blood pkg lock && blood run app.main
+```
+
+`blood pkg update` gets a newer Blood Oath. CI builds these two files and signs someone up on every push.
+
+- **GitHub sign-in:** add `oath.github` like `oath.http`, and see the example.
+- **PostgreSQL:** take `sql.pg` instead of `sql.sqlite`. Its lines are in [workspace.blood](workspace.blood) and [checks/package.blood](checks/package.blood).
+- **Your pages:** `bun add blood-oath effect` gets the [browser client](client/README.md).
+
+## Run the example
+
+You need [Bun](https://bun.sh) as well.
+
+```sh
+(cd client && bun install && bun run build)
+(cd example/web && bun install && bun run build)
+blood build example -o example-app && ./example-app
+```
+
+Open http://localhost:3000. Letters are printed in the terminal instead of sent.
+
+For GitHub sign-in, make an OAuth app under [github.com/settings/developers](https://github.com/settings/developers) with the callback address `http://localhost:3000/api/auth/callback/github`, and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+## Set it up
+
+This is the setup block of [example/example.blood](example/example.blood), which also has GitHub and pages of its own:
+
+```blood
+provide { log.Stderr(log.Stderr.Config {}), Terminal, http.ClientFetch(http.ClientFetchConfig.default()), oath.github.Live(github()), oath.Auth.With(config()), Pages(html, script) } {
+    oath.http.serve(PORT, options)?
+}
+```
+
+| You bring | What it is |
+|---|---|
+| `Terminal` | Your `oath.Mailer`. Put the letter in a queue and return at once. Sending it there and then makes known and unknown addresses take different times |
+| `Pages` | Your own pages, an `http.Exchange`. Our routes are added under `/api/auth` |
+| `config()` | `oath.Config`. Only `origin` is required: the address people use, such as `https://app.example.com` |
+| `github()` | `oath.github.Config`. To leave GitHub out, provide `oath.Github.None` and drop the HTTP client |
+| `options` | `oath.http.Options`. **Set `client_header`** to the header in which your proxy writes the client's address, such as `CF-Connecting-IP` |
+| Tables | Call `oath.migrate()` at every start, before `sql.migrate`. It has a list of its own, so number your tables as you like |
+
+In a handler:
+
+```blood
+let .Some(now) = oath.http.session(req)? else { return http.Response.status(401) }
+// now.user.id, now.user.email
+```
+
+- In a handler that changes something, check `oath.http.from_our_pages(req)` too. Without it another site could send the request for your user.
+- Your page needs routes for `/confirm`, `/reset`, and errors from GitHub (`/?error=...`). `oath.Config` can change all three.
+- Route ids from `0x4F41_0000` up are ours. Blood refuses to start on a clash.
+- `oath.http.serve` runs the auth routes on threads of their own, so hashing doesn't hold up your pages. `serve_with` is for apps that already use worker routes, event streams or a ticker.
+- [example/package.blood](example/package.blood) and [workspace.blood](workspace.blood) show the access each package has to be given.
+
+## What to know
+
+- **Put it behind a proxy.** Blood's HTTP server doesn't tell a handler who is calling. With `client_header` each address gets 60 auth requests at once and one a second after that. Without it one computer can use up every thread, try one password on many addresses, send many letters or fill the disk. The proxy must replace the header, and nobody may reach the server around the proxy. Blood's server also stops accepting anyone at about 11,000 open connections, which only a proxy can prevent.
+- **A stolen cookie is powerful for 15 minutes after sign-in.** Its thief can remove one of two ways to sign in. The owner gets a letter, and a password reset lets them back in and ends the thief's session.
+- **GitHub can be added only when its primary address is the user's.** Otherwise that thief could add a GitHub account of their own and keep it.
+- **Avoid failed transactions on a big SQLite file.** After a rollback, Blood's SQLite can read a whole table and its index again before the next write to it. With 420 MB that took 0.4 seconds in a small test, and we saw 3 seconds in ours. [Reported](https://github.com/anomalyco/blood/issues/3785). We avoid it where people can cause it. Your own code may not.
+- **A stranger can stop someone from signing up.** The limit on letters to one mailbox is shared by everyone who asks. They would have to keep asking, and GitHub sign-up still works.
+- **Two people in one browser:** it remembers only the one who signed in last. The other has to wait like a stranger when somebody is guessing their password.
+- **A user has at most 100 sessions.** A new one ends the one unused for longest.
+- **SQLite can forget the last moment.** After a power cut, a session ended just before may be back.
+- **GitHub sign-in was tried with one real account.** Adding GitHub to an account that has a password, and removing it, ran only against a stand-in.
+- One origin per server, no e-mail change and no account deletion yet. [What is planned](https://github.com/baronunread/blood-oath/issues).
+- [client/CONTRACT.md](client/CONTRACT.md) has every route, cookie and error.
+
+## Tests
+
+```sh
+PG_URL="postgres://user:password@127.0.0.1:5432/scratch?sslmode=disable" blood test
+(cd client && bun test)
+```
+
+`PG_URL` must point to a scratch database. **The tests drop its `oath_` tables.** [CI](.github/workflows/ci.yml) runs all of this on every push, and the example app in three browsers.
+
+[Docs](https://oath.bloodpkgs.org) · [Plan](PLAN.md) · [Security](SECURITY.md) · [blood-oath.dev](https://blood-oath.dev) · MIT

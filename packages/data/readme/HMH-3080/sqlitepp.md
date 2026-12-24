@@ -1,0 +1,345 @@
+<p align="center">
+  <img src="assets/sqlitepp-logo.png" alt="Sqlite++ logo" width="220">
+</p>
+
+<h1 align="center">Sqlite++</h1>
+
+<p align="center">
+  <b>An optimistic multi-writer, embedded SQL database for single-server apps — built in Blood.</b><br>
+  Multiple processes write to the same local database concurrently, without SQLite WAL's single-writer bottleneck.
+</p>
+
+<p align="center">
+  <img alt="Blood" src="https://img.shields.io/badge/language-Blood-blue">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-119%20Blood%20%2B%2029%20driver%20tests-brightgreen">
+  <img alt="Drivers" src="https://img.shields.io/badge/drivers-C%20%C2%B7%20Python%20%C2%B7%20Node%20%C2%B7%20Go-informational">
+  <img alt="Status" src="https://img.shields.io/badge/status-prototype%20%E2%86%92%20v1.0-orange">
+</p>
+
+<p>
+  <a href="https://hmh-3080.github.io/sqlitepp/"><b>Landing page and benchmark explorer</b></a>
+  · built with Astro in <code>site/</code>
+</p>
+
+> **Scope:** local, embedded, single-server database. It targets SQLite WAL's real pain points — one writer at a time, `SQLITE_BUSY` retries, and transaction locks held across app work — not distributed systems and not SQLite byte-format compatibility.
+
+---
+
+## ✨ Why Sqlite++?
+
+SQLite WAL allows many readers, but **only one writer at a time** per database. Even writers touching completely independent tables or rows serialize behind the writer lock.
+
+Sqlite++ takes the optimistic route:
+
+- **Snapshot transactions** + optimistic page-level conflict validation.
+- **Row-level leaf merge** for disjoint inline row updates on the same leaf page.
+- **Parallel commit staging** into per-writer lane files, published through a short process-shared spin/futex lock with group-commit-friendly WAL sync outside the lock.
+- **Online incremental checkpoint** at the oldest active snapshot horizon, with WAL compaction, lane GC, and automatic lane quotas.
+- **Embedded drivers**: stateful C ABI, Python DB-API 2.0, Node (N-API), Go (cgo).
+
+---
+
+## 🚀 Performance highlights
+
+Latest paired benchmarks on one Linux host (12 logical cores, 13 GiB RAM, temp files on `/tmp` tmpfs; full history and methodology in [BENCHMARKS.md](BENCHMARKS.md)).
+
+### Multi-writer engine vs SQLite3 WAL — 16 workers × 2000 short explicit transactions
+
+| phase | Sqlite++ | SQLite3 WAL | Sqlite++ ratio | Sqlite++ conflicts | SQLite3 busy retries |
+|---|---:|---:|---:|---:|---:|
+| disjoint (worker-owned tables) | **39,279 tx/s** | 26,220 tx/s | **1.50×** | 0 | 466,139 |
+| ranges (disjoint rows in shared table) | **42,118 tx/s** | 24,738 tx/s | **1.70×** | 0 | 531,797 |
+| hot leaf (different rows, same page) | **33,043 tx/s** | 23,118 tx/s | **1.43×** | 0 | 641,965 |
+
+> **Real-disk check:** repeating this exact `16 × 2000` workload on the local NVMe (encrypted btrfs, full fsync) measured **788 / 668 / 698 tx/s** vs SQLite3 **158 / 159 / 156 tx/s** (**4.20–4.99×**), 0 conflicts; see [BENCHMARKS.md](BENCHMARKS.md) for environment and caveats.
+
+### Realistic read-modify-write app — 8 workers × 50 tx, 2 ms work inside transaction
+
+| metric | Sqlite++ | SQLite3 WAL (`BEGIN IMMEDIATE`) | Ratio |
+|---|---:|---:|---:|
+| throughput | **3,593 tx/s** | 294 tx/s | **12.22×** |
+| average latency | **2.18 ms** | 13.40 ms | **6.15× lower** |
+| max latency | **2.46 ms** | 1.23 s | ~500× lower |
+| conflicts / retries | 0 | 0 | — |
+
+SQLite3 holds its single writer lock for the whole transaction including application think time; Sqlite++ overlaps work and commits optimistically.
+
+### Heavy batched writes — 16 workers × 300 tx × 32 rows/tx
+
+| phase | Sqlite++ | SQLite3 WAL | Sqlite++ ratio | Sqlite++ conflicts | SQLite3 busy retries |
+|---|---:|---:|---:|---:|---:|
+| `batch_tables` | **29,268 tx/s** (936,591 row-writes/s) | 24,980 tx/s | **1.17×** | 0 | 72,638 |
+| `batch_shared` | **24,505 tx/s** (784,189 row-writes/s) | 20,309 tx/s | **1.21×** | 0 | 110,906 |
+| `batch_insert` | **7,510 tx/s** (240,323 row-writes/s) | 6,623 tx/s | **1.13×** | 0 | 404,473 |
+
+### Strong web stress — 16 writers × 3,000 virtual clients, local NVMe
+
+3,000 pre-seeded users/accounts, 16 cluster/uvicorn workers, k6 3,000 VUs × 5 s mixed read/order/transfer traffic; same schema/API for SQLite3 WAL:
+
+| stack | metric | Sqlite++ | SQLite3 WAL | ratio |
+|---|---|---:|---:|---:|
+| Express | req/s | **2,028** | 601 | **3.38×** |
+| Express | failed checks | **0** | 12 (0.22%) | — |
+| Express | avg / p95 latency | **1.15 s / 5.16 s** | 3.33 s / 5.97 s | avg 2.90× lower |
+| FastAPI | req/s | **2,447** | 531 | **4.61×** |
+| FastAPI | failed checks | **0** | 0 | — |
+| FastAPI | avg / p95 latency | **0.96 s / 1.53 s** | 3.65 s / 8.45 s | avg 3.78× lower |
+
+Balance conserved, checkpoint during load and backup/restore PASS for all four runs; high VU load exceeds the p95<1.5s k6 threshold on the 12-core host (FastAPI Sqlite++ p95 1.53 s after removing the global RLock via a per-worker pool). Full tables/caveats in [BENCHMARKS.md](BENCHMARKS.md).
+
+**Go direct stress (no HTTP layer):** 16 writers × 3,000 client goroutines, mixed reads/order transactions on local NVMe, median of 3. **After performance pass 3 (P4)** (nested ordered composite indexes, ORDER BY index, EXPLAIN QUERY PLAN, plus pass-1/2 caches/join pushdown/leaf merge): Sqlite++ **2,364 req/s** (2,239/2,364/2,442), p95 **1.32 s**, max 3.38 s, retries ~305, 0 failures, invariants OK vs SQLite3 Go 410 req/s (410/316/441, noisy run), p95 8.62 s, max 9.40 s = **5.77×** throughput / **6.56× lower p95**. Run-to-run NVMe spread is ~±7–15% on this noisy encrypted 89%-full btrfs host. Composite prefix join micro read dropped 151 µs → **17.7 µs**; CLI `--bench` composite equality 43k–56k ops/s. See [examples/go_stress_bench/README.md](examples/go_stress_bench/README.md) and [BENCHMARKS.md](BENCHMARKS.md).
+
+### Realistic mixed OLTP + analytics workload — local NVMe
+
+`examples/real_workload_bench.py`: 8 worker processes × 150 requests (1,200 total; 55% point/join/correlated-subquery/grouped-scan reads, 45% explicit order transactions with balance+stock updates and insert), Python driver layer, SQLite3 WAL FULL + `BEGIN IMMEDIATE` + `busy_timeout=5000`:
+
+| engine | req/s (median of 3) | reads | writes | retries/conflicts | p50 | p95 | max | invariant |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Sqlite++ | **924** (854/924/1061) | 659 | 541 | 15 | 1.80 ms | 11.88 ms | 483.16 ms | OK |
+| SQLite3 WAL | 383 (328/383/410) | 659 | 541 | 0 | 0.31 ms | 6.22 ms | 2,540.50 ms | OK |
+| ratio | **2.41×** | | | | | | | |
+
+Cross-engine final tables identical on every repeat.
+
+On tmpfs, SQLite3 still wins tiny-query reads (before the passes: 5,852 vs 1,523 req/s at `8 × 100`); after pass 3 the Go `4 × 20` gap is ~2× (5,868 vs 11,532 req/s on a noisy run), since fsync is nearly free there. Full methodology/caveats in [BENCHMARKS.md](BENCHMARKS.md).
+
+### Web app samples — FastAPI + Express under k6, 8 workers × 32 VUs × 5s
+
+Equivalent apps on **ordinary SQLite3** (WAL, `synchronous=FULL`, `busy_timeout=5000`, `BEGIN IMMEDIATE`) run the exact same k6 workload and checks.
+
+**Mixed traffic (reads + order inserts + transfers, 16 accounts):**
+
+| stack | Sqlite++ | SQLite3 | Sqlite++ ratio | Sqlite++ p95 | SQLite3 p95 | Sqlite++ max | SQLite3 max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FastAPI 8 workers | **3,739 req/s** | 3,115 | **1.20×** | **20.30 ms** | 35.62 ms | **111 ms** | 630 ms |
+| Express 8 workers | **9,075 req/s** | 6,993 | **1.30×** | **7.37 ms** | 14.37 ms | **45 ms** | 137 ms |
+
+**Write-heavy — atomic transfers only, 256 accounts:**
+
+| stack | Sqlite++ | SQLite3 | Sqlite++ ratio | Sqlite++ p95 | SQLite3 p95 | Sqlite++ max | SQLite3 max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FastAPI 8 workers | **3,333 req/s** | 1,577 | **2.11×** | **20.17 ms** | 83.72 ms | **67.5 ms** | 1,130 ms |
+| Express 8 workers | **5,850 req/s** | 4,083 | **1.43×** | **10.78 ms** | 27.50 ms | **44.2 ms** | 207 ms |
+
+All runs: **0 HTTP failures**, balance conserved, checkpoint during traffic `Done`, backup/restore verification **PASS**.
+
+> **Honest note:** at low concurrency (2 workers) on simple CRUD traffic, ordinary SQLite is faster at the app layer (FastAPI 2,296 vs 1,907 req/s; Express 6,373 vs 2,674) because its mature C/C++ library and native drivers dominate per-request overhead. As worker concurrency and write contention rise (8 workers), SQLite's single-writer lock queues requests and Sqlite++'s optimistic multi-writer design leads throughput and tail latency. Both comparisons are on tmpfs, single sample.
+
+<details>
+<summary><b>Reproduce benchmarks & fairness caveats</b></summary>
+
+```sh
+blood build sqlpp.main -o /tmp/sqlpp
+
+# Engine-level paired comparisons
+python3 examples/compare_sqlite3.py --workers 16 --txns 2000 --sqlpp /tmp/sqlpp
+python3 examples/compare_real_app.py --workers 8 --txns 50 --think-us 2000 --sqlpp /tmp/sqlpp
+python3 examples/compare_heavy.py --workers 16 --txns 300 --batch 32 --sqlpp /tmp/sqlpp
+
+# Web samples (Sqlite++ and ordinary SQLite equivalents)
+blood build sqlpp --emit cdylib -o /tmp/libsqlpp.so
+SQLPP_LIBRARY=/tmp/libsqlpp.so ./node/build.sh
+python3 examples/web/loadtest.py --app fastapi --python /path/to/venv/bin/python --workers 8 --vus 32 --duration 5s
+python3 examples/web/loadtest.py --app fastapi-sqlite --python /path/to/venv/bin/python --workers 8 --vus 32 --duration 5s --mix mixed --accounts 16
+python3 examples/web/loadtest.py --app fastapi --python /path/to/venv/bin/python --workers 8 --vus 32 --duration 5s --mix transfers --accounts 256
+# same with --app express / express-sqlite
+```
+
+- Numbers are tmpfs, single sample, 16 workers on 12 logical cores; includes process spawn/HTTP overhead.
+- SQLite3 runs `synchronous=FULL`, `wal_autocheckpoint=0` (engine tests) and `busy_timeout=0` with immediate retry; SQLite's "conflicts" are lock retries, not Sqlite++ stale-snapshot conflicts.
+- Web load-test servers use synchronous Python/Node handlers and app-level retry loops; SQLite apps use `busy_timeout=5000`. Real-disk results (fsync-dominated, noisy on this host) are recorded in [BENCHMARKS.md](BENCHMARKS.md).
+
+</details>
+
+---
+
+## ⚡ Quick start
+
+```sh
+# CLI
+blood build sqlpp.main -o sqlpp
+
+./sqlpp app.db "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO users VALUES (1, 'Alice'); SELECT * FROM users;"
+./sqlpp app.db < examples/demo.sql          # schema/indexes/joins/aggregates/subqueries/VACUUM
+./sqlpp --repl notes.db < examples/repl_demo.txt
+./sqlpp --bench                            # single-process timed stages
+./sqlpp --bench-writers 16 2000            # cross-process optimistic writers
+```
+
+```sh
+# Run all checks
+blood check
+blood lint *.blood
+blood test          # 119 Blood tests
+
+# Stateful C ABI library + header
+blood build sqlpp --emit cdylib --emit-header include/sqlpp.h -o /tmp/libsqlpp.so
+```
+
+**Drivers** (tests: 14 Python + 7 Node + 8 Go):
+
+```sh
+# Python DB-API 2.0
+PYTHONPATH=python SQLPP_LIBRARY=/tmp/libsqlpp.so python3 -m unittest discover -s python/tests
+
+# Node N-API addon + sync wrapper
+SQLPP_LIBRARY=/tmp/libsqlpp.so ./node/build.sh
+node --test node/test/sqlpp.test.mjs
+
+# Go cgo package
+(cd go/sqlpp && CGO_LDFLAGS="-L/tmp -Wl,-rpath,/tmp" go test ./...)
+```
+
+**Web samples + k6 load tests:** [examples/web/README.md](examples/web/README.md) (`FastAPI`, `Express`, ordinary SQLite equivalents, `loadtest.py` runner).
+
+---
+
+## 🧩 What works today
+
+### Engine & storage
+- 4096-byte pages, WAL v2 with per-record CRC-32 + commit records, torn-tail/header recovery, snapshot reads.
+- Optimistic multi-writer commits (`Snapshot` / `Serializable`), first-committer page validation, Snapshot leaf merge for disjoint inline row updates on a shared leaf.
+- Main-file checksum sidecar (`-sum`, per-page CRC), poisoned-handle state on IO failures, directory fsync on open.
+- Online/incremental checkpoint at the oldest active snapshot horizon, compact WAL tail + consolidated lane file, snapshot-epoch lane GC, lane quota with automatic checkpoint (default 64 MiB).
+- **Shared WAL-direct commits** (default): dirty pages are appended as full WAL page records under the publish lock and covered by one group WAL fsync, eliminating per-writer lane fsync; legacy per-writer append-only lane files (`-lane-<id>`) remain supported opt-in (`Engine.set_wal_direct/e,false`) with CRC-32 payloads verified on open/recovery/runtime reads. Process-shared hybrid spin/futex lock (`-shm`) with flock fallback on virtual FS; 256-slot snapshot registry + file-backed `-meta` (v2) fallback for SimFs tests.
+- **Explicit cross-process leader/follower WAL group commit**: writers register WAL ends under the publish lock; one elected process fsyncs for all pending writers and wakes followers via a shm futex; sync failures poison callers; checkpoints flush pending WAL durability before rotating the WAL inode. Dead-owner recovery treats zombie PIDs as dead (`/proc/<pid>/stat` state `Z`). Sync modes are configurable via Engine/Db/C ABI/Python (`FULL` default, `NORMAL` skips per-commit WAL fsync, `OFF` skips commit fsyncs; checkpoints still sync main/WAL/sum); `--bench-profile` reports per-stage commit breakdown (lane write/sync, lock, refresh, publish, WAL sync).
+
+### SQL layer
+- B+tree tables keyed by hidden rowid / `INTEGER PRIMARY KEY`; per-table/per-index `TMET` root metadata pages; overflow chains; leaf merges; freelist reuse; `VACUUM`. **Ordered single/composite secondary indexes** use nested B-trees (one level per indexed column) with leading-column equality/range scans, full-tuple equality/UNIQUE, and ordered `ORDER BY` scans for all-INT indexes (same direction) with LIMIT early stop; `EXPLAIN QUERY PLAN` is supported via CLI/SQL, prepared statements and drivers (columns `id,parent,notused,detail`).
+- SQL DDL: `CREATE TABLE` with `NOT NULL`/`UNIQUE`/`DEFAULT`/`AUTOINCREMENT`/column & table `CHECK`/`REFERENCES` and table `FOREIGN KEY`, `CREATE [UNIQUE] INDEX` (with `IF NOT EXISTS`), `CREATE VIEW`/`DROP VIEW` (`IF NOT EXISTS`/`IF EXISTS`), `DROP TABLE/INDEX` (`IF EXISTS`), `ALTER ADD COLUMN`, `ALTER RENAME TO`, `ALTER RENAME [COLUMN] ... TO ...`, `VACUUM`, session `BEGIN/COMMIT/ROLLBACK`.
+- Scalar expressions across WHERE/JOIN ON/HAVING/GROUP BY/ORDER BY/SELECT projections/UPDATE SET (M7a-4): arithmetic `+ - * / %`, unary `-`, string concat `||`, parentheses, searched and simple-form `CASE [expr] WHEN ... THEN ... ELSE ... END`, `CAST(expr AS INTEGER|TEXT|REAL|BLOB)`, `COALESCE`/`IFNULL`/`NULLIF`, and functions `lower/upper/length/substr/trim/ltrim/rtrim/abs/round`; aggregate expressions like `SUM(x) + 1` in SELECT/HAVING/ORDER BY; `IN`/`BETWEEN`/`LIKE` with scalar left operands; `?` parameters bind inside expressions; arithmetic/string/comparison SQL NULL semantics (division/modulo by zero → NULL).
+- Queries: `SELECT [DISTINCT]`, `INNER/LEFT/RIGHT/FULL/CROSS JOIN`, comma joins and `USING(...)`, `WHERE` with three-valued NULL logic, uncorrelated & correlated `IN`/`EXISTS` and scalar subqueries (arbitrary scalar left sides), derived tables, non-recursive CTEs (`WITH`, multiple, column lists), views, `UNION`/`INTERSECT`/`EXCEPT` (`ALL`/`DISTINCT`), `GROUP BY`/`HAVING` over expressions, `COUNT/SUM/AVG/MIN/MAX` plus aggregate expressions, `ORDER BY` expressions/aggregates/aliases/ordinals and `LIMIT/OFFSET`, aliases/qualified columns.
+- DML: `INSERT` with column defaults/explicit `DEFAULT` and `ON CONFLICT ... DO NOTHING` / `DO UPDATE SET ... [WHERE ...]` using `excluded.col`; `UPDATE` supports expressions/IPK moves; `DELETE` supports scalar/correlated predicates; constraints (`CHECK`, immediate `FOREIGN KEY` restrict, `NOT NULL`, `UNIQUE`) enforced on writes.
+- Prepared statements with `?` bind parameters in values (including `DEFAULT`), `UPDATE`/UPSERT assignments/WHERE, `DELETE`/`SELECT` predicates, `IN`/`BETWEEN`, correlated/scalar subqueries, CTEs/views, JOIN `ON`, `LIKE` patterns and `LIMIT`/`OFFSET` (currently binds by cloning the AST per execution — plan cache is roadmap; identifiers/DDL remain literal-only).
+- Constraints: `NOT NULL`, `UNIQUE` (auto single-column indexes), `DEFAULT`, `AUTOINCREMENT` (persistent monotonic sequence), column/table `CHECK`, immediate `FOREIGN KEY`/`REFERENCES` restrict enforcement.
+
+### Embedding & tooling
+- **Stateful C ABI** (`c_api_state.blood`, declarations in `include/sqlpp.h`): opaque connection/statement handles, `prepare/bind/step/reset/columns`, transactions, error codes/messages, checkpoint/backup, lane quota and sync-mode config (`sqlpp_set_sync_mode`/`sqlpp_sync_mode`).
+- **Python** DB-API 2.0 driver (`python/sqlpp/`): connections/cursors, qmark bindings, transactions, `executemany`/`executescript`, fetch/iteration, exception hierarchy, context manager, `sync_mode`/`set_sync_mode`.
+- **Node** N-API addon + synchronous wrapper (`node/sqlpp.js`): `connect`, prepared statements, transactions, backup/checkpoint, error classes.
+- **Go** cgo package (`go/sqlpp`): `Open/Run/Query/Prepare`, transactions, materialized `Rows`/`Scan`, typed errors.
+- Interactive CLI/REPL with `.tables`, `.schema`, `.stats`, `.integrity_check`, `.dump`, `.backup`, `.restore`, `.checkpoint`.
+- Benchmark harnesses + differential SQL test + web samples with k6 + multi-process kill/respawn soak harness (`examples/soak_test.py`).
+
+<details>
+<summary><b>Detailed limits & roadmap gaps</b></summary>
+
+- **Types:** `NULL`, `INTEGER`, `TEXT`, `REAL` (f64; integer literals/params are coerced to REAL in REAL columns), `BLOB` (hex `X'...'` literals + bind APIs), including REAL/BLOB compare/order/aggregate (SUM/AVG numeric; integer AVG remains integer division) and hash-based secondary/unique index maintenance (planner falls back to table scan for REAL/BLOB predicates).
+- **Not supported yet:** recursive CTEs; `CREATE VIEW` column lists; binary CAT7 databases (CAT8 magic bumped for nested ordered indexes; no migration yet); `INSERT OR REPLACE`/`INSERT OR IGNORE`/`RETURNING`/`INSERT ... SELECT`; foreign-key actions (`ON DELETE CASCADE`/`SET NULL`, deferred FKs — only immediate restrict), table-level composite `UNIQUE(...)`/`PRIMARY KEY(...)` declarations (use `CREATE UNIQUE INDEX` / single-column PK); aggregate calls over expressions (`SUM(x * y)` — arguments remain column refs/`*`); correlated compound/set-operation subqueries; `alias.*`; `ALTER TABLE DROP COLUMN`; placeholders in identifiers/DDL; SAVEPOINT; SQLite byte-format compatibility; multi-node/distributed.
+- **Driver limits:** rows materialized on first step; synchronous Python/Node/Go APIs; Python/Node/Go drivers cache prepared statements (64 per connection/db; explicit prepared statements also available); no JSON/date types; UPDATE expressions/aggregate expression rules follow the SQL subset above.
+- **Durability/performance:** benchmarks include tmpfs and cautious local encrypted-btrfs NVMe (single-sample); `NORMAL`/`OFF` sync modes trade power-loss durability for speed (only `FULL` is power-loss-safe; checkpoints still sync), and `WAL-direct` shared commits grow the WAL by full pages until checkpoint (64 MiB default quota). `backup_to` requires no active transaction to produce a complete binary main-file copy (checkpoint can run online while traffic is active). `.integrity_check` verifies catalog/table-row/index-tree consistency including nested composite indexes but is not a full page-fault/checkpoint staleness audit; 256 fixed snapshot slots remain; persistent/shared page cache and full plan cache still roadmap.
+- **Scope:** single-server embedded database. See [DESIGN.md](DESIGN.md) for architecture, file formats, protocol and detailed limitations; [BENCHMARKS.md](BENCHMARKS.md) for full results and caveats.
+
+</details>
+
+---
+
+## 🧑‍💻 API at a glance
+
+**Blood**
+
+```blood
+let db = sqlpp.Db.open_shared("app.db")?
+let _ = db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")?
+let _ = db.exec("INSERT INTO users VALUES (1, 'Alice')")?
+let prepared = sqlpp.prepare_sql("SELECT name FROM users WHERE id = ?")?
+let _ = db.exec_prepared(prepared, [sqlpp.Value.Int(1)])?
+sqlpp.Db.close(move db)
+```
+
+**Python DB-API 2.0**
+
+```python
+import sqlpp
+conn = sqlpp.connect("/tmp/app.db", shared=True)
+conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
+conn.execute("INSERT INTO users VALUES (?, ?)", (1, "alice"))
+print(conn.execute("SELECT name FROM users WHERE id = ?", (1,)).fetchone())
+conn.close()
+```
+
+**Node**
+
+```js
+const sqlpp = require("./node/sqlpp.js");
+const db = sqlpp.connect("/tmp/app.db", { shared: true });
+db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)");
+db.run("INSERT INTO users VALUES (?, ?)", [1, "alice"]);
+console.log(db.all("SELECT id, name FROM users WHERE id = ?", [1]));
+db.close();
+```
+
+**Go**
+
+```go
+db, _ := sqlpp.Open("/tmp/app.db")
+defer db.Close()
+db.Exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
+db.Run("INSERT INTO users VALUES (?, ?)", 1, "alice")
+rows, _ := db.Query("SELECT id, name FROM users WHERE id = ?", 1)
+for rows.Next() {
+    var id int64
+    var name any
+    rows.Scan(&id, &name)
+    fmt.Println(id, name)
+}
+```
+
+**C ABI** (see `include/sqlpp.h`)
+
+```c
+uint64_t conn = 0;
+sqlpp_open((const uint8_t *)path, strlen(path), SQLPP_OPEN_SHARED, &conn);
+sqlpp_exec(conn, (const uint8_t *)sql, strlen(sql));
+uint64_t stmt = 0;
+sqlpp_prepare(conn, (const uint8_t *)"SELECT name FROM users WHERE id = ?", 34, &stmt);
+sqlpp_bind_i64(stmt, 1, 1);
+while (sqlpp_step(stmt) == SQLPP_ROW) { /* sqlpp_column_text(...) */ }
+sqlpp_stmt_close(stmt);
+sqlpp_close(conn);
+```
+
+---
+
+## 🗂 Project layout
+
+| Path | What it contains |
+|---|---|
+| `engine.blood`, `wal.blood` | page store, versions/snapshots, optimistic commit, checkpoint/GC, locks, lane staging, WAL v2 codec |
+| `storage.blood`, `btree.blood` | row/catalog/overflow codecs, `CAT8`/`TMET`, ordered B+tree |
+| `sql.blood`, `db.blood` | SQL lexer/parser/prepared AST, execution, transactions, drivers-facing `Db` |
+| `main.blood`, `bench.blood` | CLI/REPL and benchmark harnesses |
+| `c_api.blood`, `c_api_state.blood` | one-shot `sqlpp_query` + stateful C ABI |
+| `python/`, `node/`, `go/sqlpp/` | Python DB-API, Node N-API/addon JS wrapper, Go cgo package |
+| `examples/`, `examples/web/` | CLI/demo scripts, comparison harnesses, FastAPI/Express samples, k6 load tests + SQLite equivalents |
+| `site/` | Astro landing page and benchmark explorer (deployed to GitHub Pages, built by `.github/workflows/deploy-pages.yml`) |
+| `*_tests.blood` | 100 Blood tests (engine/SQL/B-tree/storage/cache/shared/crash/fault/model/CLI/C API) |
+| `DESIGN.md`, `BENCHMARKS.md` | architecture/file formats/limits and full benchmark history/methodology |
+
+### CLI commands
+
+| Command | Effect |
+|---|---|
+| `.tables` | sorted table names |
+| `.schema [TABLE]` | `CREATE TABLE`/explicit index SQL |
+| `.dump [FILE]` | SQL dump (or to file) |
+| `.backup FILE` | checkpoint + binary main-file copy (requires no active transaction) |
+| `.restore FILE` | restore SQL dump or binary backup |
+| `.checkpoint` | run online/checkpoint |
+| `--bench`, `--bench-writers`, `--bench-scaling`, `--bench-app`, `--bench-profile`, `--bench-heavy` | built-in benchmarks |
+
+---
+
+## 📚 Documentation
+
+- [DESIGN.md](DESIGN.md) — on-disk formats, protocol, concurrency/checkpoint design, limitations.
+- [BENCHMARKS.md](BENCHMARKS.md) — full benchmark methodology, raw results, SQLite3 comparisons, real-disk caveats.
+- [examples/README.md](examples/README.md) — walkthroughs and latest benchmark/load-test tables.
+- [examples/web/README.md](examples/web/README.md) — FastAPI/Express samples, SQLite equivalents, k6 load tests.
+- [python/README.md](python/README.md) · [node/README.md](node/README.md) · [go/README.md](go/README.md) — driver docs.
+
+## 🙏 Why Blood?
+
+- Ownership/linear descriptors keep page buffers and file handles leak-free without GC.
+- Deterministic `std.sys.MemFs`/`std.sim.SimFs` + `pkg/verify` make crash/lock/checkpoint protocols model-checkable.
+- Blood already carries `pkg/bsqlite` (a pure-Blood SQLite 3 engine); Sqlite++ keeps its own lighter storage/SQL subset to focus on the multi-writer design first.

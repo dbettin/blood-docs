@@ -1,0 +1,245 @@
+# Neoblood
+
+A modal terminal editor written in [Blood](https://blood-lang.org/). Browse a project, keep edits in tabs and review changes in a split. It also has an in-memory demo for trying responsive layouts and reviewing a change from a Blood extension.
+
+[Product roadmap](docs/roadmap.md) · [Deliver a GitHub ticket with Braki](docs/delivery.md) · [Runnable graph](workflows/deliver.braki)
+
+![Neoblood welcome screen with the split drop and hand-cut lettering](docs/welcome.png)
+
+## Start with the keys
+
+After [building](#start-on-linux-or-ubuntu-in-wsl), run `make install-user` once. This adds a launcher in `~/.local/bin` linked to this checkout. Keep it on PATH. Run `make` again after switching branches. The launcher keeps your project's working directory and discovers the optional private ACP clients.
+
+```sh
+neoblood             # press t for the editable tutor
+neoblood .           # browse this project
+neoblood README.md   # open a file directly
+neoblood --demo      # agent and workflow demo
+```
+
+Press Esc to return to normal mode. **Space shows the shortcut menu**. Use `Space t` to practice, `Space ?` to search the guide, `Ctrl-P` to find a file and `Ctrl-W` to reveal pane controls. These are sequences. Release the modifier before typing the next letter.
+
+![The built-in shortcuts](docs/keys.png)
+
+## Five-minute tour
+
+Run `make demo` in Ubuntu. A 120 × 28 terminal gives the editing and review panes room to sit together. In a small window, the dock moves below the code. Use `./neoblood` for the animated startup and press `d` to enter the same demo.
+
+1. Press `W` to run [repair.braki](examples/repair.braki) in a temporary Blood project. This needs the Braki CLI on PATH. The initial sample runs entirely offline.
+2. Read each request and type `:yes` or `:no`. Braki runs the approved steps, inspects the sample, asks about the change and tests the fix. Try `:log`, `:tasks` and `:cancel`. Typing still edits the buffer while work proceeds.
+3. Review the red and green lines. Use `:accept` to apply, `u` to undo or `:reject` to discard. Any intervening edit invalidates the proposal.
+4. Press `Space e` to explore the project, `v` to open a split and `\` for commands. Try `:extension`, `:lsp` on a Blood package and `:git` inside a repository.
+5. Try `:opencode` or `:acp codex` to check a provider connection. A prompt is a separate, explicit action. See the [provider setup](#opencode-and-acp).
+
+![Braki run after two passing tests with inline review](docs/workbench.png)
+
+Use `:plan` to inspect [the milestone delivery graph](workflows/deliver.braki) without dispatching agents. `:plan path/to/file.braki` previews another trusted graph. `:flow` (or `W`) only runs the bundled repair graph on the original demo. The adapter recognizes its exact prompts and verifies the expected two-test result. Braki may retain logs in its own state directory. The [stack guide](docs/demo-stack.md) covers scope, limitations, review order, updating dependent PRs and a proposed upstream permission API.
+
+## Start on Linux or Ubuntu in WSL
+
+Use a recent Linux distribution with procfs, such as Ubuntu 24.04, on Intel Haswell, AMD Zen or newer hardware. Keep the checkout on the Linux filesystem, for example in `~/repos/neoblood`. Install [Blood 0.0.22 for Linux x86-64](https://github.com/anomalyco/blood/releases/tag/v0.0.22), Clang 16 or newer, Git and Make. The first build may need GitHub access to fetch the dependencies in [package.lock](package.lock).
+
+```sh
+cd ~/repos/neoblood
+make
+./neoblood notes.txt
+```
+
+Press `i`, type a line, press `Esc`, then type `:wq` and press Enter. A missing file is created only on save. Use `./neoblood -- -notes` for a filename starting with a dash.
+
+| Keys | Action |
+| --- | --- |
+| `h j k l` or arrows | Move in normal mode |
+| `0`, `$`, `G` | Go to the start of the line, end of the line or last line |
+| `i`, `a`, `Esc` | Insert before the cursor, append after it or return to normal mode |
+| `x`, `r`, `u`, `Ctrl-R` | Delete or replace a grapheme, undo a group, redo |
+| `f F t T`, `; ,` | Find or stop before a character, repeat or reverse |
+| `W B E`, `^` | Whitespace-delimited words and first nonblank |
+| `Ctrl-D/U`, `Ctrl-F/B` | Half-page and full-page movement |
+| `V`, `D C Y`, `s S` | Visual lines, delete or change to end, yank line, substitute |
+| `gcc` / visual `gc` | Toggle line comments |
+| `gd`, `K` | Show definition results and hover documentation in the task dock |
+| `gt`, `gT` | Next and previous buffer |
+| `w b e`, `gg G`, `3j`, `2dw`, `diw`, `ciw` | Word and line motions, counts and objects |
+| `v`, `d c y`, `p P`, `"ayy`, `"ap` | Select, delete, change, copy and paste with an optional named register |
+| `/text`, `?text`, `n N`, `ma`, `'a`, `Ctrl-O` | Literal search, mark and return |
+| `.`, `:42`, `:map H 0` | Repeat a simple edit, jump to a line or remap a key |
+| `Space` | Show the shortcut menu, then type a listed sequence |
+| `Space ?` / `:help` | Search keys and commands |
+| `Space z` | Toggle focus mode and the side panels |
+| `Space e` | Browse files |
+| `Space cc` / `Space ct` | Toggle comments or trim whitespace on a selection |
+| `Space s` | Save the active file |
+| `:w` or `Ctrl-S` | Save |
+| `:q`, normal-mode `q` or `Ctrl-C` | Quit if there are no unsaved file changes |
+| `:wq`, `:q!` | Save and quit, or discard changes and quit |
+
+Insert mode accepts UTF-8 text, Enter, Backspace, Tab and bracketed paste. A paste is one undo step. Tabs display as four cells. This is native modal editing with selected Vim bindings. It does not provide full Vim compatibility. In documents `f` finds a character. Use `Space e` for the explorer. The demo reserves `W` for Braki and `p` for its patch.
+
+### File handling
+
+Use regular UTF-8 files up to 1 MiB. The editor preserves a UTF-8 BOM, LF or CRLF style, and whether the text ends in a newline. It rejects mixed line endings, unsupported control characters and symlinks in the file path.
+
+Saving an existing file checks its contents against the last load or save before replacing it atomically. A failed `:wq` leaves the editor open. A new file uses a private staging file and a hard link so a concurrent creator keeps the name. Use a filesystem with hard-link support.
+
+File edits checkpoint into private `~/.neoblood-recovery` snapshots. After interruption use `:recover` or explicitly discard with `:forget!`. For a disk conflict, write a new copy with `:w NEW` and reload with `:e!`. Saves refuse hard links, extended attributes and ownership changes. A concurrent writer can still race the final rename. Recovery is unavailable if another session holds the slot or the state directory is inaccessible.
+
+The demo keeps one named register, one mark, a previous jump and one session mapping. Repeat covers simple edits. Search is literal. Vim regexes, macros and persistent histories are outside this slice.
+
+## Try the welcome screen
+
+Run `./neoblood` for the welcome screen. Press `n` for a memory-only scratch buffer, `d` for the review demo, `?` for the key guide or `q` to quit. Press Esc to leave the guide. A modified scratch buffer requires `:q!` to discard it. Start with a filename when you want to save your work.
+
+[render.blood](https://github.com/kbrock84/render.blood) draws the mark and the sample workflow diagram. Neoblood keeps the keyboard, caret, menus and messages in the terminal grid. [Watch the startup animation](docs/neoblood-drip.png). A scratch cuts across the underside of the wordmark. Blood drips from the cut and settles after 4.4 seconds. You can press a key at any time.
+
+- Use a direct Kitty or Ghostty terminal for automatic graphics. Detection uses the terminal environment. For another compatible terminal, try `NEOBLOOD_GRAPHICS=1 ./neoblood`.
+- `NEOBLOOD_GRAPHICS=0 ./neoblood` uses the [half-block version](docs/cells.png). Multiplexers also use the cell layout. Small screens and `NO_COLOR=1` get plain text.
+- `NEOBLOOD_MOTION=0 ./neoblood` displays the final mark immediately.
+
+## Extensions and shortcuts
+
+Press `Space` once to see the next keys. Press `Space ?` to search the key guide or `\` for commands. Type to filter, move with the arrows or Ctrl-N / Ctrl-P, then press Enter. Esc backs out. `:extensions` shows contributions and `:reload` loads your [personal keymap](docs/extensions.md). Try `vj` then `Space cc` to comment two lines. Undo the whole change with `u`.
+
+## Find anything
+
+From normal mode use `Ctrl-P` or `Space ff` for fuzzy file search, `Space fg` for live literal grep, and `Space fb` for open buffers including unsaved work. The Ex commands are `:find`, `:grep` and `:buffers`. In a picker, type to filter, Ctrl-N/P to move, Ctrl-U to clear, Enter to open, Ctrl-V to split and Esc to return. A wide terminal shows a read-only preview.
+
+![Project file picker](docs/finder.png)
+
+Project search needs Python 3.11+. Install ripgrep (`rg`) for fast results and full ignore-file syntax. A built-in scanner handles common glob exclusions when ripgrep is unavailable. Negation rules are ignored by that fallback. The root is the directory where you launch Neoblood. Searches use files on disk, honor ignore rules and skip hidden paths and symlinks. Grep uses smart case and a 1 MiB file limit. Results are capped at 120 and file discovery examines at most 50,000 paths. Buffer switching works offline without either tool.
+
+## Move between panes
+
+![Focus on the right after opening a C file on the left](docs/windows.png)
+
+Try `:vs examples/pulse.c` from the demo. The new file is on the left. Press Ctrl-W, release it and press l to go right. Ctrl-W h returns to the left. The active pane is marked EDIT. The other pane shows VIEW until you enter it.
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl-W v` or `:vs [file]` | Open two panes side by side |
+| `Ctrl-W s` or `:sp [file]` | Stack two panes |
+| `Ctrl-W h j k l` | Focus left, down, up or right |
+| `Ctrl-W w` or `Ctrl-W p` | Cycle focus, including a visible task dock |
+| `Ctrl-W c` or `:close` | Close the focused view |
+| `Ctrl-W o` or `:only` | Keep just the current editor visible |
+| `:e FILE` | Open a file in the focused pane |
+| `:bn`, `:bp`, `:b#` | Next, previous or alternate buffer |
+
+The layout supports two editor views. A split without a filename shares the document and undo history and keeps separate cursor positions. A narrow terminal temporarily shows the active buffer only. While split, `:q` and `:q!` close a view and keep buffers in `Space fb`. When you focus the task dock, use j/k to scroll, n for the next task, and Esc to resume editing. Hiding the dock leaves tasks running.
+
+## Explore a project
+
+![Native browser with Blood syntax preview](docs/project.png)
+
+Press `Space e` to browse the current directory. The editor keeps your changes and cursor in a tab. Press `\` for commands. Use `:tab` to cycle, `:other` to return to the previous view and `:split` to open an editable second view. Quitting closes one tab. Narrow windows collapse the split automatically.
+
+| In Files | Action |
+| --- | --- |
+| `j k`, `Enter`, `h`, `v` | Move, open, go up or open beside the current buffer |
+| `/`, `.`, `s`, `-` | Fuzzy filter, toggle hidden entries, reverse sort or set an ignore substring |
+| `Space`, `o`, `b`, `B` | Mark entries, open marked files, bookmark a directory or return |
+| `J K`, `R`, `Esc` | Scroll the read-only preview, refresh disk state or cancel |
+| `a m c D` | Create, move or rename, copy, or trash a regular file. Confirm the target with `y`. |
+| `L i t S` | Cycle layouts, toggle icons, switch accent or save workspace preferences |
+
+Trash moves a file to a hidden `.trash-` sibling. Show hidden files and move it back to restore. Close a file before moving it. Destinations are relative to the displayed directory. Operations refuse existing targets and symlink parents. Preview reads at most 8 KiB, binary mode shows up to 512 bytes, and copies are limited to 8 MiB. The workspace holds up to 25 editors.
+
+## Try the language servers
+
+On Linux x86-64 with Node.js 22+, npm, curl and unzip, run `make demo-languages` once. It installs clangd, Marksman, Pyright, TypeScript, Bash, YAML, JSON, HTML and CSS servers under `~/.local/share/neoblood/languages-v1`, then checks real symbols and diagnostics. Blood uses its own `blood lsp`. No shell edits are required. Marksman runs with .NET invariant globalization so it works on minimal WSL installations.
+
+Run `make demo`, press `Space e` and open `examples/pulse.c` or `examples/pulse.md`. Try `:symbols`, `:lsp` and `:hover` where supported. In C, change a variable name without saving and try `:lsp` again. You can also open either file directly with `./neoblood examples/pulse.c`. File type selects the tool. Settings under `servers` in your tools.json override the presets. Use language servers on trusted projects, as servers can load project settings and dependencies.
+
+## Work with snapshots
+
+Open a Blood package, position the cursor, then use `:lsp` for diagnostics, `:hover`, `:definition`, `:symbols` or `:folds`. The dock shows results with their source. Each request starts a fresh server with the in-memory snapshot. Editing or changing tabs marks old results stale. Use `:git` for project status. Press `[` and `]` to scroll, `:tasks` to fold the dock, `:next` to switch tasks, `:cancel` to stop one and `:restart` to stop the worker before reconnecting. Up to eight tasks can be pending.
+
+Try `:extension` in `--demo` to run the [Blood width guard](examples/guard.blood) in a temporary working directory. Review the patch and use `:accept` or `:reject`. Acceptance requires the entire diff to fit on screen, the original buffer and an unchanged revision. Press `u` to undo. The ordinary demo keys work with the dock hidden.
+
+The optional adapters need Python 3.11+ at `/usr/bin/python3` and the `adapters` and `examples` directories beside the binary. Offline editing has no Python dependency. In `~/.config/neoblood/tools.json`, configure trusted tools with argument arrays. A process has the user's filesystem privileges. The protocol limits editor operations, not OS access. The bundled guard uses the snapshot and response types in its source. External extensions have 12 seconds to return a UTF-8 JSON line. Their messages remain text and edits require approval.
+
+```json
+{
+  "servers": {"typescript": ["typescript-language-server", "--stdio"]},
+  "extensions": {"audit": ["/absolute/path/to/my-blood-extension"]}
+}
+```
+
+Run `:extension audit` to choose a configured command. Language tools start on request. They never automatically load project-supplied commands.
+
+## OpenCode and ACP
+
+Use `Ctrl-G` from normal mode to compose `:chat opencode `. Type a prompt and press Enter. To choose a different agent, type `:chat codex` or `:chat NAME@MODEL`. A bare connection sends no prompt. Wait for **ready** and press `Ctrl-G` to reply through `:say` on the same session. Scroll with `[` and `]`. End the conversation with `:cancel`. Sessions close after five idle minutes. Starting Neoblood never starts an agent.
+
+Prompts only include the text you type by default. For a single edit turn type `:chat opencode @buffer Suggest a fix`. This stages a copy, ends the session after the turn and lets you review a change with `:accept` or `:reject`. Follow-ups cannot add a buffer. Use trusted providers. Local agent tools run with your system privileges.
+
+
+![Live two-turn ACP conversation in Neoblood](docs/agent.png)
+
+On Linux x86-64, run `make demo-clients` once with Linux Node.js 22+ and npm, then `make demo`. This installs optional clients in `~/.local/share/neoblood/clients-v1`. It leaves shell startup files untouched. Already installed clients take priority. A direct launch uses your existing PATH.
+
+Run `:opencode` or `:acp codex` to verify the provider and list advertised models without sending a prompt. Sign in through the provider CLI. To connect an existing ChatGPT subscription with OpenCode v2 in WSL, run `opencode auth login openai --method chatgpt-token-sharing` and complete the browser approval. Check `opencode auth list`, then use `:opencode` to inspect model IDs and `:chat opencode@MODEL` to choose one. In `tools.json`, optional `"agents": {"local": ["/path/to/client", "acp"]}` entries add named providers. Use trusted executables only. Each one runs as you, in a fresh temporary directory. This isolates session state and staged edits, but is not an OS sandbox.
+
+- `:opencode Explain incremental parsing` starts a new turn with just that text. Select a model with `:acp opencode@MODEL prompt`.
+- `:acp local @buffer Review this code` includes up to 64 KiB of the active buffer. Omit `@buffer` to send no file. Check for sensitive data first.
+- Follow streamed text and tool activity. Answer a visible request with `:yes` for one use or `:no` to deny. Ambiguous options, oversized prompts and persistent grants are refused.
+- A completed turn can offer a change to the staged file. Review it with `:tasks`, then `:accept` or `:reject`. The provider cannot commit edits through this interface. The original document must still match and the entire diff must fit.
+- Start another task to work concurrently, switch with `:next`, or `:cancel`. Run the command again for a fresh connection. These commands end after one turn. Use `python3 tools/live_acp.py` for an opt-in handshake with both presets and no model prompt.
+
+## Try the review layout
+
+Run `./neoblood --demo` to skip the welcome screen. The demo edits an in-memory scratch buffer. The guided Braki run uses a temporary project. Start with a wide terminal, then resize it to see the outline collapse and the activity pane move below the code.
+
+The Braki diagram uses the cell size reported by your terminal. If the diagram looks stretched and your terminal bridge omits pixel sizes, you can set the width and height explicitly. For example, use `RENDER_CELL=13x29 ./neoblood --demo` for 13 by 29 pixel cells.
+
+![Demo showing the outline, code, suggested edit and activity at 148 × 25](docs/wide.png)
+
+[See the same session at 80 × 24](docs/compact.png)
+
+The sample code subtracts a six-cell gutter from a four-column viewport. Press `y` to accept the suggested fix, then `u` to undo. Press `p` to propose it again, `x` to change the line and `y` to try the old suggestion. The editor rejects the stale change. Use `n` to dismiss a proposal.
+
+The sample extension is compiled in. The ACP pane starts offline. Ctrl-G opens an OpenCode prompt. Press Enter to connect or send and Esc to discard a draft. Use W for the local Braki run.
+
+## Architecture
+
+[Compare Neovim and Neoblood](docs/architecture.svg) · [Editable Braki diagram](docs/architecture.braki) · [PNG preview](docs/architecture.png) · [Feasibility report](docs/feasibility.md)
+
+[The CLI](src/main.blood) selects the welcome screen, a file or the demo. The rest of the code is organized by responsibility within the `neoblood` namespace.
+
+| Source | Responsibility |
+| --- | --- |
+| [Core](src/core/) | Cursor, modal edits, history and revision checks for proposals |
+| [Workspace](src/workspace/) | File snapshots, save safeguards and command handling |
+| [Terminal](src/terminal/) | Input decoding, responsive layout, syntax highlighting and frame rendering |
+| [Extensions](src/extensions/) | Example Blood command that proposes a guarded edit |
+| [Agents](src/agents/) | Task queue, revision checks, visible decisions and live ACP sessions |
+| [Adapters](adapters/) | Optional stdio protocols, isolated snapshots and Braki event relay |
+| [Demo](src/demo/) | Scratch buffer and measurement probe |
+
+The [deferred Neovim compatibility layer](docs/feasibility.md#deferred-neovim-compatibility) would run selected plugin commands in headless Neovim and return proposed edits for review. The editor runs independently of Neovim.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `make` | Fetch locked dependencies and build the release binary |
+| `make dev` or `make run` | Build a development binary or build and open the welcome screen |
+| `make test` | Run Blood tests |
+| `make check` | Run tests, type checks and lint |
+| `make workflow-test` | Run the offline repair fixture with the Braki CLI on PATH |
+| `make smoke` | Exercise files, the review demo and welcome screen in isolated terminals |
+| `make ci` | Run all editor checks and three terminal suites |
+| `make measure` | Measure terminal frame sizes and document edit costs |
+| `make diagrams` | Validate the architecture, example and delivery workflow |
+| `make delivery-plan` | Inspect the Braki workflow without contacting agents |
+| `make delivery-test` | Exercise the graph offline with real Braki and fake GitHub and agent commands |
+
+The terminal tests need Python 3, tmux and Neovim. [The file suite](tools/files.py) uses temporary files. [The demo suite](tools/smoke.py) compares an edit with clean Neovim and tests resizing. [The welcome suite](tools/welcome.py) decodes Kitty packets from a pseudo-terminal, checks idle behavior and exercises fallbacks. For an optional column comparison run `nvim --clean -n -i NONE --headless +'luafile tools/columns.lua' +qa!`.
+
+If the sources are on `/mnt/c`, run `python3 tools/build.py` from Ubuntu. The helper stages a fresh Linux build to avoid a package verification failure on the Windows mount. It runs `make check build` and copies the Linux executable back. A native Linux checkout keeps the incremental cache between builds.
+
+Braki is optional. Use `make diagrams BRAKI=braki.exe` with the Windows CLI in WSL. To inspect the example plan without executing steps, run `braki run examples/review.braki --plan --agent gpt --json`. Braki 0.1.0-beta.1 printed the plan on stderr and left stdout empty in the original test.
+
+## License
+
+Neoblood is licensed under [Apache 2.0](LICENSE). See the [Blood license](third_party/blood/LICENSE) and [third-party notices](third_party/blood/THIRD-PARTY-NOTICES.md) for the toolchain and libraries.

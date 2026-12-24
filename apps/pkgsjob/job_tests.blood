@@ -1,0 +1,10 @@
+namespace pkgsjob
+
+test "a scan that lost more than a tenth of the packages is refused" {
+    assert !shrank(2959, 2959)
+    assert !shrank(2959, 3100)
+    assert !shrank(1000, 900)
+    assert shrank(1000, 899)
+    assert shrank(2959, 0)
+    assert !shrank(0, 0)
+}

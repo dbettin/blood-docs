@@ -1,0 +1,1929 @@
+---
+title: tree_sitter
+description: Runs Tree-sitter grammars, with incremental edits. 248 public items.
+---
+
+```sh
+blood pkg add tree_sitter
+```
+
+This page has the README from [pkg/tree_sitter](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/tree_sitter) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+An incremental GLR parser runtime for Tree-sitter ABI 14/15 `.bstb` v2 tables, building full concrete syntax trees for navigation, folding, structural editing, and syntax highlighting. Complements `pkg/syntax`, which is a lightweight, zero-allocation, line-oriented lexer for fast coloring without a tree.
+
+**Status:** `alpha` · `deps: []` · zero `unsafe` · zero FFI · parsing and `query_new*_with_key` are pure; `query_new` / `query_new_bytes` need `std.sys.Random`
+
+## Quick start
+
+```blood show
+fn parse_and_edit(table_bytes: [u8], old_src: [u8], new_src: [u8]) -> std.bytes.Bytes fails { tree_sitter.BadTable } {
+    let lang = tree_sitter.load_language(table_bytes)?
+    let p = tree_sitter.parser_new()
+    let _ = tree_sitter.parser_set_scanner(mut p, lang)
+
+    let tree = tree_sitter.parse_fresh(mut p, lang, old_src)
+    let old_root = tree.root
+
+    let edit = tree_sitter.InputEdit {
+        start_byte: 4,
+        old_end_byte: 5,
+        new_end_byte: 7,
+        start_point: tree_sitter.point_for_offset(old_src, 4),
+        old_end_point: tree_sitter.point_for_offset(old_src, 5),
+        new_end_point: tree_sitter.point_for_offset(new_src, 7),
+    }
+    let edited = tree_sitter.parser_edit_tree(mut p, mut tree, old_root, edit)
+    // Persistent COW reparse keeps `old_root` intact in `tree`; use `parse_incremental`
+    // instead when you no longer need prior snapshots and want suffix compaction.
+    let new_root = tree_sitter.parse_incremental_from(mut p, mut tree, lang, new_src, edited)
+
+    let out = std.bytes.Bytes.with_capacity(256)
+    tree_sitter.write_sexp_root(tree, new_root, lang, mut out)
+    out
+}
+```
+
+## Supported vs Missing
+
+| Area | Status | Notes |
+|---|---|---|
+| Full GLR split and merge | Supported | Flat deterministic stack (`det_stack`) promotes lazily to an arena-indexed GSS on shift/reduce or reduce/reduce conflicts and demotes once versions merge. |
+| Dynamic precedence | Supported | Signed `i16` per-action `dynamic_precedence` with sparse parallel storage when a grammar uses it. |
+| Tree-sitter ABI 14 & 15 tables | Supported | Compact `.bstb` v2 binary loader (`load_language`) with dense expansion under `DENSE_TABLE_LIMIT` and `small_parse_table` fallback. |
+| Load-time & parse-time hardening | Supported | `MAX_LARGE_TABLE_CELLS` (16M) cap, incremental RLE decode with expansion-bound check, empty non-EOF start rejection, `O(n)` prefix-sum Unicode range and `small_parse_table` validation, and zero-width step progress guards (`MAX_ZERO_WIDTH_STEPS = 4096`). |
+| Keyword lexing & reserved words | Supported | `keyword_capture_token` extraction, `keyword_lex` DFA, and ABI 15 `reserved_word_set_id` filtering. |
+| `Point` (`TSPoint`) tracking | Supported | 32-byte `Node` with inline sparse `PointExtent` (zero overhead for single-line nodes), `point_add`/`point_sub`/`point_sat_sub`/`point_for_offset`, and `write_points_root`. |
+| Persistent COW edits & reuse | Supported | `parser_edit_tree` clones only the edited spine; `parse_incremental_from` preserves prior roots, while `parse_incremental` compacts live suffixes. Day-Stout-Warren balancing keeps repetition spines balanced. |
+| External scanner interface | Supported | `ExtScanner` dispatch with per-node serialized state across GLR forks, reuse, and compaction. |
+| Upstream grammar parity | Supported | Verified byte-identical S-expressions against `libtree-sitter` on JSON (ABI 14), regex (ABI 15), C (ABI 15), and JavaScript (ABI 15). |
+| `TSQuery` engine | Supported | Iterative `.scm` query compiler (`query_new` / `query_new_bytes` keyed via `std.sys.Random`, plus pure deterministic `query_new_with_key` / `query_new_bytes_with_key` taking a `std.crypto.SipKey`) and lazy `QueryCursor` matcher (`query_cursor_next_match` / `query_cursor_next_capture`) with explicit depth/table/match limits, byte/point/containing ranges, `query_disable_pattern` / `query_disable_capture`, and zero-dep predicate evaluation (`query_eval_predicates`, with caller-supplied `TextMatcher` and `PropertyProvider` hooks for regex and property predicates). |
+| Minimum-cost error recovery | Missing | Uses deterministic panic-mode fallback rather than full minimum-cost repair. |
+| Non-contiguous included ranges | Missing | Parses a single contiguous byte slice (`[u8]`). |
+| UTF-16 input | Missing | Expects UTF-8 byte slices. |
+| Bundled external scanners beyond JS | Missing | Only the pure-Blood JavaScript scanner is bundled; other grammars requiring external scanners return `false` from `parser_set_scanner`. |
+| Runtime grammar compilation | Missing | Grammars must be pre-extracted into `.bstb` v2 tables ahead of time. |
+
+## Choosing between `pkg/tree_sitter` and `pkg/syntax`
+
+Use `pkg/tree_sitter` when you need a concrete syntax tree, named/field-indexed nodes, incremental reparsing after edits, code folding, or structural navigation. Use `pkg/syntax` when you only need fast, single-pass, line-oriented token tones for display.
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/tree_sitter/gss.blood](#pkg-tree-sitter-gss-blood) | 34 |
+| [pkg/tree_sitter/parser.blood](#pkg-tree-sitter-parser-blood) | 8 |
+| [pkg/tree_sitter/query_cursor.blood](#pkg-tree-sitter-query-cursor-blood) | 35 |
+| [pkg/tree_sitter/query.blood](#pkg-tree-sitter-query-blood) | 50 |
+| [pkg/tree_sitter/scanner.blood](#pkg-tree-sitter-scanner-blood) | 12 |
+| [pkg/tree_sitter/sexp.blood](#pkg-tree-sitter-sexp-blood) | 3 |
+| [pkg/tree_sitter/table.blood](#pkg-tree-sitter-table-blood) | 32 |
+| [pkg/tree_sitter/tree.blood](#pkg-tree-sitter-tree-blood) | 74 |
+
+## pkg/tree_sitter/gss.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-Gss"><a class="ref-name" href="#tree_sitter-Gss">tree_sitter.Gss</a></div>
+
+```blood sig
+pub struct Gss { nodes: std.Vec<StackNode>, links: std.Vec<StackLink>, heads: std.Vec<StackHead>, slices: std.Vec<GssSlice>, slice_trees: std.Vec<u32>, .. }
+```
+
+- `links: std.Vec<StackLink>`: Flat stride-`MAX_LINK_COUNT` link table (`node_id * 8 + i`).
+
+<div class="ref-item" id="tree_sitter-GssSlice"><a class="ref-name" href="#tree_sitter-GssSlice">tree_sitter.GssSlice</a></div>
+
+```blood sig
+pub struct GssSlice { version: u32, start: u32, len: u32 }
+```
+
+<div class="ref-item" id="tree_sitter-StackHead"><a class="ref-name" href="#tree_sitter-StackHead">tree_sitter.StackHead</a></div>
+
+```blood sig
+pub struct StackHead { node: u32, node_count_at_last_error: u32, last_ext_token: u32, lookahead_paused: u32, status: u8 }
+```
+
+<div class="ref-item" id="tree_sitter-StackLink"><a class="ref-name" href="#tree_sitter-StackLink">tree_sitter.StackLink</a></div>
+
+```blood sig
+pub struct StackLink { node: u32, subtree: u32, is_pending: bool }
+```
+
+<div class="ref-item" id="tree_sitter-StackNode"><a class="ref-name" href="#tree_sitter-StackNode">tree_sitter.StackNode</a></div>
+
+```blood sig
+pub struct StackNode { state: u16, link_count: u16, pos: u32, error_cost: u32, node_count: u32, dyn_prec: i32 }
+```
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="tree_sitter-ERROR_COST_PER_RECOVERY"><a class="ref-name" href="#tree_sitter-ERROR_COST_PER_RECOVERY">tree_sitter.ERROR_COST_PER_RECOVERY</a></div>
+
+```blood sig
+pub const ERROR_COST_PER_RECOVERY: u32
+```
+
+<div class="ref-item" id="tree_sitter-ERROR_COST_PER_SKIPPED_TREE"><a class="ref-name" href="#tree_sitter-ERROR_COST_PER_SKIPPED_TREE">tree_sitter.ERROR_COST_PER_SKIPPED_TREE</a></div>
+
+```blood sig
+pub const ERROR_COST_PER_SKIPPED_TREE: u32
+```
+
+<div class="ref-item" id="tree_sitter-GSS_NONE"><a class="ref-name" href="#tree_sitter-GSS_NONE">tree_sitter.GSS_NONE</a></div>
+
+```blood sig
+pub const GSS_NONE: u32
+```
+
+<div class="ref-item" id="tree_sitter-MAX_COST_DIFFERENCE"><a class="ref-name" href="#tree_sitter-MAX_COST_DIFFERENCE">tree_sitter.MAX_COST_DIFFERENCE</a></div>
+
+```blood sig
+pub const MAX_COST_DIFFERENCE: u32
+```
+
+<div class="ref-item" id="tree_sitter-MAX_ITERATOR_COUNT"><a class="ref-name" href="#tree_sitter-MAX_ITERATOR_COUNT">tree_sitter.MAX_ITERATOR_COUNT</a></div>
+
+```blood sig
+pub const MAX_ITERATOR_COUNT: u64
+```
+
+<div class="ref-item" id="tree_sitter-MAX_LINK_COUNT"><a class="ref-name" href="#tree_sitter-MAX_LINK_COUNT">tree_sitter.MAX_LINK_COUNT</a></div>
+
+```blood sig
+pub const MAX_LINK_COUNT: u64
+```
+
+<div class="ref-item" id="tree_sitter-MAX_VERSION_COUNT"><a class="ref-name" href="#tree_sitter-MAX_VERSION_COUNT">tree_sitter.MAX_VERSION_COUNT</a></div>
+
+```blood sig
+pub const MAX_VERSION_COUNT: u32
+```
+
+<div class="ref-item" id="tree_sitter-MAX_VERSION_COUNT_OVERFLOW"><a class="ref-name" href="#tree_sitter-MAX_VERSION_COUNT_OVERFLOW">tree_sitter.MAX_VERSION_COUNT_OVERFLOW</a></div>
+
+```blood sig
+pub const MAX_VERSION_COUNT_OVERFLOW: u32
+```
+
+<div class="ref-item" id="tree_sitter-STATUS_ACTIVE"><a class="ref-name" href="#tree_sitter-STATUS_ACTIVE">tree_sitter.STATUS_ACTIVE</a></div>
+
+```blood sig
+pub const STATUS_ACTIVE: u8
+```
+
+<div class="ref-item" id="tree_sitter-STATUS_HALTED"><a class="ref-name" href="#tree_sitter-STATUS_HALTED">tree_sitter.STATUS_HALTED</a></div>
+
+```blood sig
+pub const STATUS_HALTED: u8
+```
+
+<div class="ref-item" id="tree_sitter-STATUS_PAUSED"><a class="ref-name" href="#tree_sitter-STATUS_PAUSED">tree_sitter.STATUS_PAUSED</a></div>
+
+```blood sig
+pub const STATUS_PAUSED: u8
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-gss_alloc_node"><a class="ref-name" href="#tree_sitter-gss_alloc_node">tree_sitter.gss_alloc_node</a></div>
+
+```blood sig
+pub fn gss_alloc_node(mut g: Gss, tree: Tree, prev: u32, subtree: u32, is_pending: bool, state: u16) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-gss_can_merge"><a class="ref-name" href="#tree_sitter-gss_can_merge">tree_sitter.gss_can_merge</a></div>
+
+```blood sig
+pub fn gss_can_merge(g: Gss, tree: Tree, v1: u32, v2: u32) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-gss_clear"><a class="ref-name" href="#tree_sitter-gss_clear">tree_sitter.gss_clear</a></div>
+
+```blood sig
+pub fn gss_clear(mut g: Gss)
+```
+
+<div class="ref-item" id="tree_sitter-gss_error_cost"><a class="ref-name" href="#tree_sitter-gss_error_cost">tree_sitter.gss_error_cost</a></div>
+
+```blood sig
+pub fn gss_error_cost(g: Gss, version: u32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-gss_halt"><a class="ref-name" href="#tree_sitter-gss_halt">tree_sitter.gss_halt</a></div>
+
+```blood sig
+pub fn gss_halt(mut g: Gss, version: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_halted_count"><a class="ref-name" href="#tree_sitter-gss_halted_count">tree_sitter.gss_halted_count</a></div>
+
+```blood sig
+pub fn gss_halted_count(g: Gss) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-gss_has_advanced_since_error"><a class="ref-name" href="#tree_sitter-gss_has_advanced_since_error">tree_sitter.gss_has_advanced_since_error</a></div>
+
+```blood sig
+pub fn gss_has_advanced_since_error(g: Gss, tree: Tree, version: u32) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-gss_merge"><a class="ref-name" href="#tree_sitter-gss_merge">tree_sitter.gss_merge</a></div>
+
+```blood sig
+pub fn gss_merge(mut g: Gss, tree: Tree, v1: u32, v2: u32) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-gss_new"><a class="ref-name" href="#tree_sitter-gss_new">tree_sitter.gss_new</a></div>
+
+```blood sig
+pub fn gss_new() -> Gss
+```
+
+<div class="ref-item" id="tree_sitter-gss_node_count_since_error"><a class="ref-name" href="#tree_sitter-gss_node_count_since_error">tree_sitter.gss_node_count_since_error</a></div>
+
+```blood sig
+pub fn gss_node_count_since_error(mut g: Gss, version: u32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-gss_pause"><a class="ref-name" href="#tree_sitter-gss_pause">tree_sitter.gss_pause</a></div>
+
+```blood sig
+pub fn gss_pause(mut g: Gss, version: u32, lookahead: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_pop_all"><a class="ref-name" href="#tree_sitter-gss_pop_all">tree_sitter.gss_pop_all</a></div>
+
+```blood sig
+pub fn gss_pop_all(mut g: Gss, tree: Tree, version: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_pop_count"><a class="ref-name" href="#tree_sitter-gss_pop_count">tree_sitter.gss_pop_count</a></div>
+
+```blood sig
+pub fn gss_pop_count(mut g: Gss, tree: Tree, version: u32, count: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_pop_pending"><a class="ref-name" href="#tree_sitter-gss_pop_pending">tree_sitter.gss_pop_pending</a></div>
+
+```blood sig
+pub fn gss_pop_pending(mut g: Gss, tree: Tree, version: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_push"><a class="ref-name" href="#tree_sitter-gss_push">tree_sitter.gss_push</a></div>
+
+```blood sig
+pub fn gss_push(mut g: Gss, tree: Tree, version: u32, subtree: u32, is_pending: bool, state: u16)
+```
+
+<div class="ref-item" id="tree_sitter-gss_remove_version"><a class="ref-name" href="#tree_sitter-gss_remove_version">tree_sitter.gss_remove_version</a></div>
+
+```blood sig
+pub fn gss_remove_version(mut g: Gss, version: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_renumber_version"><a class="ref-name" href="#tree_sitter-gss_renumber_version">tree_sitter.gss_renumber_version</a></div>
+
+```blood sig
+pub fn gss_renumber_version(mut g: Gss, v1: u32, v2: u32)
+```
+
+<div class="ref-item" id="tree_sitter-gss_swap_versions"><a class="ref-name" href="#tree_sitter-gss_swap_versions">tree_sitter.gss_swap_versions</a></div>
+
+```blood sig
+pub fn gss_swap_versions(mut g: Gss, v1: u32, v2: u32)
+```
+
+
+## pkg/tree_sitter/parser.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-Parser"><a class="ref-name" href="#tree_sitter-Parser">tree_sitter.Parser</a></div>
+
+```blood sig
+pub struct Parser { det_last_ext: u32, gss: Gss, scanner: ExtScanner, ext_buf: std.Vec<u8>, cache_token: u32, cache_pos: u32, cache_last_ext: u32, reuse_last_ext: u32, trailing_extras: std.Vec<u32>, trailing_extras2: std.Vec<u32>, tmp_children: std.Vec<u32>, bal_stack: std.Vec<u32>, rot_stack: std.Vec<u32>, edit_stack: std.Vec<CowEditEntry>, cmp_stack: std.Vec<u32>, cmp_left: std.Vec<u32>, cmp_right: std.Vec<u32>, cmp_rep: std.Vec<u32>, compact: CompactScratch, finished_tree: u32, accept_count: u32, last_reused_nodes: u64, last_lexed_tokens: u64, .. }
+```
+
+- `last_reused_nodes: u64`: Count of subtrees reused during the most recent parse.
+- `last_lexed_tokens: u64`: Count of tokens freshly lexed during the most recent parse.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-parse_fresh"><a class="ref-name" href="#tree_sitter-parse_fresh">tree_sitter.parse_fresh</a></div>
+
+```blood sig
+pub fn parse_fresh(mut p: Parser, lang: Language, src: [u8]) -> Tree
+```
+
+Fresh parse of `src` into a newly allocated flat-arena `Tree`.
+
+<div class="ref-item" id="tree_sitter-parse_incremental"><a class="ref-name" href="#tree_sitter-parse_incremental">tree_sitter.parse_incremental</a></div>
+
+```blood sig
+pub fn parse_incremental(mut p: Parser, mut tree: Tree, lang: Language, src: [u8], edited_root: u32, live_hint: u64)
+```
+
+Incremental reparse updating `tree.root` when the caller no longer retains prior snapshots
+(equivalent to C's `next = parse(tree); ts_tree_delete(tree); tree = next;`).
+
+<div class="ref-item" id="tree_sitter-parse_incremental_from"><a class="ref-name" href="#tree_sitter-parse_incremental_from">tree_sitter.parse_incremental_from</a></div>
+
+```blood sig
+pub fn parse_incremental_from(mut p: Parser, mut tree: Tree, lang: Language, src: [u8], edited_root: u32) -> u32
+```
+
+Incremental reparse reusing untouched subtrees from `edited_root`, keeping any previous
+persistent root untouched in `tree` (returns the new root id; does not compact or clear).
+
+<div class="ref-item" id="tree_sitter-parser_edit_tree"><a class="ref-name" href="#tree_sitter-parser_edit_tree">tree_sitter.parser_edit_tree</a></div>
+
+```blood sig
+pub fn parser_edit_tree(mut p: Parser, mut tree: Tree, old_root: u32, edit: InputEdit) -> u32
+```
+
+Apply a persistent copy-on-write edit to `old_root` reusing `p`'s internal edit stack.
+`old_root` and all its descendants remain completely immutable; returns the edited root id.
+
+<div class="ref-item" id="tree_sitter-parser_new"><a class="ref-name" href="#tree_sitter-parser_new">tree_sitter.parser_new</a></div>
+
+```blood sig
+pub fn parser_new() -> Parser
+```
+
+<div class="ref-item" id="tree_sitter-parser_root_child_count"><a class="ref-name" href="#tree_sitter-parser_root_child_count">tree_sitter.parser_root_child_count</a></div>
+
+```blood sig
+pub fn parser_root_child_count(mut p: Parser, tree: Tree, lang: Language) -> u32
+```
+
+Count direct visible children of `tree.root` reusing `p`'s scratch buffer.
+
+<div class="ref-item" id="tree_sitter-parser_set_scanner"><a class="ref-name" href="#tree_sitter-parser_set_scanner">tree_sitter.parser_set_scanner</a></div>
+
+```blood sig
+pub fn parser_set_scanner(mut p: Parser, lang: Language) -> bool
+```
+
+
+## pkg/tree_sitter/query_cursor.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="tree_sitter-PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider">tree_sitter.PropertyProvider</a></div>
+
+```blood sig
+pub trait PropertyProvider
+```
+
+Caller-supplied property oracle for `#is?` and `#is-not?` predicates.
+`capture` carries the optional `@name` operand (e.g. `(#is? @x local)`).
+
+<div class="ref-item" id="tree_sitter-TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher">tree_sitter.TextMatcher</a></div>
+
+```blood sig
+pub trait TextMatcher
+```
+
+Caller-supplied regex matcher for `#match?`, `#not-match?`, `#any-match?`, `#any-not-match?`.
+`regex_id` is the interned `StringId` in `Query`, allowing callers to pre-compile matchers
+indexed by `regex_id.index()` before iterating. Matches are unanchored (substring search).
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-NoProperties"><a class="ref-name" href="#tree_sitter-NoProperties">tree_sitter.NoProperties</a></div>
+
+```blood sig
+pub struct NoProperties
+```
+
+Default `PropertyProvider` reporting all properties absent (`#is-not?` passes, `#is?` fails).
+
+<div class="ref-item" id="tree_sitter-NoRegexMatcher"><a class="ref-name" href="#tree_sitter-NoRegexMatcher">tree_sitter.NoRegexMatcher</a></div>
+
+```blood sig
+pub struct NoRegexMatcher
+```
+
+Default `TextMatcher` returning `false` for every regex predicate when no regex engine is wired.
+
+<div class="ref-item" id="tree_sitter-QueryCapture"><a class="ref-name" href="#tree_sitter-QueryCapture">tree_sitter.QueryCapture</a></div>
+
+```blood sig
+pub struct QueryCapture { node: QueryNode, capture: CaptureId }
+```
+
+One captured node within a `QueryMatch`.
+
+<div class="ref-item" id="tree_sitter-QueryCaptureHit"><a class="ref-name" href="#tree_sitter-QueryCaptureHit">tree_sitter.QueryCaptureHit</a></div>
+
+```blood sig
+pub struct QueryCaptureHit { info: QueryMatch, capture_index: u16 }
+```
+
+One capture returned in document order by `query_cursor_next_capture`.
+
+<div class="ref-item" id="tree_sitter-QueryCursor"><a class="ref-name" href="#tree_sitter-QueryCursor">tree_sitter.QueryCursor</a></div>
+
+```blood sig
+pub struct QueryCursor
+```
+
+Reusable stateful cursor executing compiled `Query` objects against `Tree`s.
+Holds no borrowed references; callers must pass the same `(q, tree, lang)` throughout an
+`exec`..exhaustion run without clearing or compacting `tree`.
+
+<div class="ref-item" id="tree_sitter-QueryMatch"><a class="ref-name" href="#tree_sitter-QueryMatch">tree_sitter.QueryMatch</a></div>
+
+```blood sig
+pub struct QueryMatch { id: u32, pattern: PatternId, capture_count: u16, .. }
+```
+
+One completed (or definite in-progress) match returned by `query_cursor_next_match` or
+wrapped inside `QueryCaptureHit`. Read its captures with `query_cursor_captures(c, m)`.
+
+<div class="ref-item" id="tree_sitter-QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode">tree_sitter.QueryNode</a></div>
+
+```blood sig
+pub struct QueryNode { id: u32, start_byte: u32, end_byte: u32, start_point: Point, end_point: Point, symbol: u16, alias_symbol: u16, flags: u16, .. }
+```
+
+Resolved, copyable handle to one visible CST node occurrence (analogous to C `TSNode`).
+Valid while `tree` is not cleared or compacted (`parse_incremental_from` preserves frozen ids).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="tree_sitter-PropertyProvider-has_property"><a class="ref-name" href="#tree_sitter-PropertyProvider-has_property">tree_sitter.PropertyProvider.has_property</a></div>
+
+```blood sig
+fn tree_sitter.PropertyProvider.has_property(s: Self, capture: std.Option<CaptureId>, key: [u8], value: std.Option<[u8]>) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-TextMatcher-is_match"><a class="ref-name" href="#tree_sitter-TextMatcher-is_match">tree_sitter.TextMatcher.is_match</a></div>
+
+```blood sig
+fn tree_sitter.TextMatcher.is_match(mut s: Self, regex_id: StringId, text: [u8]) -> bool
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-query_cursor_captures"><a class="ref-name" href="#tree_sitter-query_cursor_captures">tree_sitter.query_cursor_captures</a></div>
+
+```blood sig
+pub fn query_cursor_captures(c: QueryCursor, m: QueryMatch) -> [QueryCapture] from { c }
+```
+
+Return the borrowed capture slice for `m`, valid until the next `next_match`, `next_capture`,
+or `exec` call on `c`.
+
+<div class="ref-item" id="tree_sitter-query_cursor_did_exceed_match_limit"><a class="ref-name" href="#tree_sitter-query_cursor_did_exceed_match_limit">tree_sitter.query_cursor_did_exceed_match_limit</a></div>
+
+```blood sig
+pub fn query_cursor_did_exceed_match_limit(c: QueryCursor) -> bool
+```
+
+Return whether `c` evicted an in-progress match due to `match_limit` during the latest run.
+
+<div class="ref-item" id="tree_sitter-query_cursor_exec"><a class="ref-name" href="#tree_sitter-query_cursor_exec">tree_sitter.query_cursor_exec</a></div>
+
+```blood sig
+pub fn query_cursor_exec(mut c: QueryCursor, tree: Tree, root_id: u32)
+```
+
+Begin iterating matches rooted at `root_id` (assumed at tree root offset `0`; use
+`query_cursor_exec_at` for a non-root `QueryNode` so coordinates remain absolute).
+
+<div class="ref-item" id="tree_sitter-query_cursor_exec_at"><a class="ref-name" href="#tree_sitter-query_cursor_exec_at">tree_sitter.query_cursor_exec_at</a></div>
+
+```blood sig
+pub fn query_cursor_exec_at(mut c: QueryCursor, tree: Tree, node: QueryNode)
+```
+
+Begin iterating matches rooted at `node`, preserving its absolute byte/point position and alias.
+
+<div class="ref-item" id="tree_sitter-query_cursor_exec_root"><a class="ref-name" href="#tree_sitter-query_cursor_exec_root">tree_sitter.query_cursor_exec_root</a></div>
+
+```blood sig
+pub fn query_cursor_exec_root(mut c: QueryCursor, tree: Tree)
+```
+
+Begin iterating matches starting at `tree`'s root node.
+
+<div class="ref-item" id="tree_sitter-query_cursor_match_limit"><a class="ref-name" href="#tree_sitter-query_cursor_match_limit">tree_sitter.query_cursor_match_limit</a></div>
+
+```blood sig
+pub fn query_cursor_match_limit(c: QueryCursor) -> u32
+```
+
+Return the active match limit for `c`.
+
+<div class="ref-item" id="tree_sitter-query_cursor_new"><a class="ref-name" href="#tree_sitter-query_cursor_new">tree_sitter.query_cursor_new</a></div>
+
+```blood sig
+pub fn query_cursor_new() -> QueryCursor
+```
+
+Allocate a new reusable `QueryCursor` with unbounded range, depth, and match limit.
+
+<div class="ref-item" id="tree_sitter-query_cursor_next_capture"><a class="ref-name" href="#tree_sitter-query_cursor_next_capture">tree_sitter.query_cursor_next_capture</a></div>
+
+```blood sig
+pub fn query_cursor_next_capture(mut c: QueryCursor, q: Query, tree: Tree, lang: Language) -> Option<QueryCaptureHit>
+```
+
+Return the next capture ordered by `(start_byte, pattern_index, discovery_order)`
+(matches `ts_query_cursor_next_capture`).
+Each match retains at most `65,535` captures (`std.u16.MAX`). Zero-width captures whose end
+lies at `included_range.start` (including `0..0` under the default range) are skipped, matching
+`query.c:3642-3645` and `4794-4802` (while `query_cursor_next_match` retains them).
+
+<div class="ref-item" id="tree_sitter-query_cursor_next_match"><a class="ref-name" href="#tree_sitter-query_cursor_next_match">tree_sitter.query_cursor_next_match</a></div>
+
+```blood sig
+pub fn query_cursor_next_match(mut c: QueryCursor, q: Query, tree: Tree, lang: Language) -> Option<QueryMatch>
+```
+
+Return the next completed match in FIFO discovery order (matches `ts_query_cursor_next_match`).
+Each match retains at most `65,535` captures (`std.u16.MAX`).
+
+<div class="ref-item" id="tree_sitter-query_cursor_remove_match"><a class="ref-name" href="#tree_sitter-query_cursor_remove_match">tree_sitter.query_cursor_remove_match</a></div>
+
+```blood sig
+pub fn query_cursor_remove_match(mut c: QueryCursor, match_id: u32)
+```
+
+Remove a pending or in-progress match with `match_id` so none of its remaining captures yield.
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_byte_range"><a class="ref-name" href="#tree_sitter-query_cursor_set_byte_range">tree_sitter.query_cursor_set_byte_range</a></div>
+
+```blood sig
+pub fn query_cursor_set_byte_range(mut c: QueryCursor, start: u32, end: u32) -> bool
+```
+
+Restrict returned matches/captures to intersect `[start, end)`. Passing `end == 0` removes
+the upper bound (`std.u32.MAX`). Returns `false` if `start > end`.
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_containing_byte_range"><a class="ref-name" href="#tree_sitter-query_cursor_set_containing_byte_range">tree_sitter.query_cursor_set_containing_byte_range</a></div>
+
+```blood sig
+pub fn query_cursor_set_containing_byte_range(mut c: QueryCursor, start: u32, end: u32) -> bool
+```
+
+Restrict matching nodes to lie completely within `[start, end)`. Passing `end == 0` unbounds.
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_containing_point_range"><a class="ref-name" href="#tree_sitter-query_cursor_set_containing_point_range">tree_sitter.query_cursor_set_containing_point_range</a></div>
+
+```blood sig
+pub fn query_cursor_set_containing_point_range(mut c: QueryCursor, start: Point, end: Point) -> bool
+```
+
+Restrict matching nodes to lie completely within `[start, end)`. Passing `end == (0, 0)` unbounds.
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_match_limit"><a class="ref-name" href="#tree_sitter-query_cursor_set_match_limit">tree_sitter.query_cursor_set_match_limit</a></div>
+
+```blood sig
+pub fn query_cursor_set_match_limit(mut c: QueryCursor, limit: u32)
+```
+
+Set the maximum number of simultaneous in-progress/pending capture lists tracked by `c`.
+When finite, total in-progress states added or copied without captures are also capped at `limit * 64 + 64` (clamped to
+`1_048_576`) to prevent unbounded memory growth on uncaptured branching queries.
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_max_start_depth"><a class="ref-name" href="#tree_sitter-query_cursor_set_max_start_depth">tree_sitter.query_cursor_set_max_start_depth</a></div>
+
+```blood sig
+pub fn query_cursor_set_max_start_depth(mut c: QueryCursor, depth: Option<u32>)
+```
+
+Cap the visible depth at which new patterns may begin (`Some(0)` matches only at the root).
+
+<div class="ref-item" id="tree_sitter-query_cursor_set_point_range"><a class="ref-name" href="#tree_sitter-query_cursor_set_point_range">tree_sitter.query_cursor_set_point_range</a></div>
+
+```blood sig
+pub fn query_cursor_set_point_range(mut c: QueryCursor, start: Point, end: Point) -> bool
+```
+
+Restrict returned matches/captures to intersect `[start, end)`. Passing `end == (0, 0)` removes
+the upper bound. Returns `false` if `start > end`.
+
+<div class="ref-item" id="tree_sitter-query_eval_exact_predicates"><a class="ref-name" href="#tree_sitter-query_eval_exact_predicates">tree_sitter.query_eval_exact_predicates</a></div>
+
+```blood sig
+pub fn query_eval_exact_predicates(q: Query, pat: PatternId, captures: [QueryCapture], src: [u8]) -> bool
+```
+
+Evaluate exact and property-less predicates (`NoRegexMatcher` + `NoProperties`).
+
+<div class="ref-item" id="tree_sitter-query_eval_predicates"><a class="ref-name" href="#tree_sitter-query_eval_predicates">tree_sitter.query_eval_predicates</a></div>
+
+```blood sig
+pub fn query_eval_predicates<M: TextMatcher, P: PropertyProvider>(q: Query, pat: PatternId, captures: [QueryCapture], src: [u8], mut matcher: M, props: P) -> bool
+```
+
+Evaluate all standard predicates attached to `pat` (`#eq?`, `#not-eq?`, `#any-eq?`,
+`#any-not-eq?`, `#match?`, `#not-match?`, `#any-match?`, `#any-not-match?`, `#any-of?`,
+`#not-any-of?`, `#is?`, `#is-not?`). Directives such as `#set!`, `#strip!`, `#offset!`, and
+`#select-adjacent!` are ignored here and remain accessible via `query_predicates_for_pattern`.
+
+Universal (`all`) predicates require every captured node (or every pair in `c1 x c2` for
+capture-to-capture `#eq?` / `#not-eq?`) to satisfy the condition, returning `true` vacuously
+when 0 nodes or pairs exist. Existential (`any-*`) predicates require at least one captured
+node (or at least one pair in `c1 x c2`) to satisfy the condition, returning `false` when no
+node/pair matches (including empty captures). Note: this intentionally differs from pinned
+Rust `tree-sitter @ dd909459` (`lib/binding_rust/lib.rs:3536-3590`), which zips capture lists
+in lockstep with an equal-length check for `EqCapture` and returns `true` at the end of
+`EqString` / `MatchString` / equal-length `EqCapture` when no element matches.
+
+Known predicates with invalid arity or operand kinds return `false` (fail closed). Nodes whose
+byte span lies outside `src` resolve to the empty slice `""` without trapping.
+
+<div class="ref-item" id="tree_sitter-query_eval_text_predicates"><a class="ref-name" href="#tree_sitter-query_eval_text_predicates">tree_sitter.query_eval_text_predicates</a></div>
+
+```blood sig
+pub fn query_eval_text_predicates<M: TextMatcher>(q: Query, pat: PatternId, captures: [QueryCapture], src: [u8], mut matcher: M) -> bool
+```
+
+Evaluate predicates using `matcher` and `NoProperties` (`#is-not?` passes, `#is?` fails).
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_error"><a class="ref-name" href="#tree_sitter-QueryNode-is_error">tree_sitter.QueryNode.is_error</a></div>
+
+```blood sig
+pub fn QueryNode.is_error(n: QueryNode) -> bool
+```
+
+Return whether `n` is an `ERROR` node.
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_extra"><a class="ref-name" href="#tree_sitter-QueryNode-is_extra">tree_sitter.QueryNode.is_extra</a></div>
+
+```blood sig
+pub fn QueryNode.is_extra(n: QueryNode) -> bool
+```
+
+Return whether `n` is an extra node (such as whitespace or a comment).
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_missing"><a class="ref-name" href="#tree_sitter-QueryNode-is_missing">tree_sitter.QueryNode.is_missing</a></div>
+
+```blood sig
+pub fn QueryNode.is_missing(n: QueryNode) -> bool
+```
+
+Return whether `n` is a synthetic `MISSING` node.
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_named"><a class="ref-name" href="#tree_sitter-QueryNode-is_named">tree_sitter.QueryNode.is_named</a></div>
+
+```blood sig
+pub fn QueryNode.is_named(n: QueryNode) -> bool
+```
+
+Return whether `n` is a named visible node (after applying any parent-assigned alias).
+
+<div class="ref-item" id="tree_sitter-QueryNode-kind_symbol"><a class="ref-name" href="#tree_sitter-QueryNode-kind_symbol">tree_sitter.QueryNode.kind_symbol</a></div>
+
+```blood sig
+pub fn QueryNode.kind_symbol(n: QueryNode) -> u16
+```
+
+Return `n.alias_symbol` when aliased, or `n.symbol` otherwise (matches `ts_node_symbol`
+prior to `public_symbol` canonicalization).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="tree_sitter-Eq_for_QcStep">Eq for tree_sitter.QcStep</code> <code id="tree_sitter-Eq_for_QueryCaptureHit">Eq for tree_sitter.QueryCaptureHit</code> <code id="tree_sitter-Eq_for_QueryMatch">Eq for tree_sitter.QueryMatch</code> <code id="tree_sitter-PropertyProvider_for_NoProperties">PropertyProvider for tree_sitter.NoProperties</code> <code id="tree_sitter-TextMatcher_for_NoRegexMatcher">TextMatcher for tree_sitter.NoRegexMatcher</code></p>
+
+
+## pkg/tree_sitter/query.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-BadQuery"><a class="ref-name" href="#tree_sitter-BadQuery">tree_sitter.BadQuery</a></div>
+
+```blood sig
+pub struct BadQuery { offset: u32, kind: QueryErrorKind }
+```
+
+Compilation error with the 0-based byte offset in the query source.
+
+<div class="ref-item" id="tree_sitter-CaptureId"><a class="ref-name" href="#tree_sitter-CaptureId">tree_sitter.CaptureId</a></div>
+
+```blood sig
+pub struct CaptureId
+```
+
+Zero-based index of a distinct capture name within a `Query`.
+
+<div class="ref-item" id="tree_sitter-PatternId"><a class="ref-name" href="#tree_sitter-PatternId">tree_sitter.PatternId</a></div>
+
+```blood sig
+pub struct PatternId
+```
+
+Zero-based index of a compiled pattern within a `Query`.
+
+<div class="ref-item" id="tree_sitter-Query"><a class="ref-name" href="#tree_sitter-Query">tree_sitter.Query</a></div>
+
+```blood sig
+pub struct Query
+```
+
+Compiled Tree-sitter query. Reusable across trees and cursors; mutate only via
+`query_disable_pattern` and `query_disable_capture`.
+
+<div class="ref-item" id="tree_sitter-QueryProperty"><a class="ref-name" href="#tree_sitter-QueryProperty">tree_sitter.QueryProperty</a></div>
+
+```blood sig
+pub struct QueryProperty { kind: PropertyKind, key: StringId, value: std.Option<StringId>, capture: std.Option<CaptureId> }
+```
+
+Parsed `#set!`, `#is?`, or `#is-not?` property predicate entry.
+
+<div class="ref-item" id="tree_sitter-StringId"><a class="ref-name" href="#tree_sitter-StringId">tree_sitter.StringId</a></div>
+
+```blood sig
+pub struct StringId
+```
+
+Zero-based index of a distinct predicate string literal or operator within a `Query`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="tree_sitter-PropertyKind"><a class="ref-name" href="#tree_sitter-PropertyKind">tree_sitter.PropertyKind</a></div>
+
+```blood sig
+pub enum PropertyKind { Set, AssertTrue, AssertFalse }
+```
+
+Directive kind extracted by `query_pattern_properties_into`.
+
+<div class="ref-item" id="tree_sitter-Quantifier"><a class="ref-name" href="#tree_sitter-Quantifier">tree_sitter.Quantifier</a></div>
+
+```blood sig
+pub enum Quantifier { Zero, ZeroOrOne, ZeroOrMore, One, OneOrMore }
+```
+
+Static capture multiplicity for a `(PatternId, CaptureId)` pair (matches `TSQuantifier`).
+
+<div class="ref-item" id="tree_sitter-QueryErrorKind"><a class="ref-name" href="#tree_sitter-QueryErrorKind">tree_sitter.QueryErrorKind</a></div>
+
+```blood sig
+pub enum QueryErrorKind { Syntax, NodeType, Field, Capture, Structure, Language }
+```
+
+Category of error reported by `query_new` / `query_new_bytes`.
+
+<div class="ref-item" id="tree_sitter-QueryPredicateStep"><a class="ref-name" href="#tree_sitter-QueryPredicateStep">tree_sitter.QueryPredicateStep</a></div>
+
+```blood sig
+pub enum QueryPredicateStep { Done, Capture (CaptureId), Text (StringId) }
+```
+
+One element in a pattern's flat predicate stream (matches `TSQueryPredicateStep`).
+
+<div class="ref-item" id="tree_sitter-SymbolType"><a class="ref-name" href="#tree_sitter-SymbolType">tree_sitter.SymbolType</a></div>
+
+```blood sig
+pub enum SymbolType { Regular, Anonymous, Supertype, Auxiliary }
+```
+
+Visibility/role classification of a grammar symbol (matches `TSSymbolType`).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="tree_sitter-META_SUPERTYPE"><a class="ref-name" href="#tree_sitter-META_SUPERTYPE">tree_sitter.META_SUPERTYPE</a></div>
+
+```blood sig
+pub const META_SUPERTYPE: u8
+```
+
+Symbol metadata bit identifying a hidden supertype node in `Language.symbol_meta`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-CaptureId-from_u32"><a class="ref-name" href="#tree_sitter-CaptureId-from_u32">tree_sitter.CaptureId.from_u32</a></div>
+
+```blood sig
+pub fn CaptureId.from_u32(raw: u32) -> CaptureId
+```
+
+Construct a `CaptureId` from a raw `u32` index.
+
+<div class="ref-item" id="tree_sitter-CaptureId-index"><a class="ref-name" href="#tree_sitter-CaptureId-index">tree_sitter.CaptureId.index</a></div>
+
+```blood sig
+pub fn CaptureId.index(id: CaptureId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-CaptureId-raw_u32"><a class="ref-name" href="#tree_sitter-CaptureId-raw_u32">tree_sitter.CaptureId.raw_u32</a></div>
+
+```blood sig
+pub fn CaptureId.raw_u32(id: CaptureId) -> u32
+```
+
+Return the raw `u32` capture index.
+
+<div class="ref-item" id="tree_sitter-lang_abi_version"><a class="ref-name" href="#tree_sitter-lang_abi_version">tree_sitter.lang_abi_version</a></div>
+
+```blood sig
+pub fn lang_abi_version(lang: Language) -> u32
+```
+
+Return the Tree-sitter ABI version of `lang` (14 or 15).
+
+<div class="ref-item" id="tree_sitter-lang_field_count"><a class="ref-name" href="#tree_sitter-lang_field_count">tree_sitter.lang_field_count</a></div>
+
+```blood sig
+pub fn lang_field_count(lang: Language) -> u32
+```
+
+Return the number of named fields in `lang` (excluding slot 0).
+
+<div class="ref-item" id="tree_sitter-lang_field_id_for_name"><a class="ref-name" href="#tree_sitter-lang_field_id_for_name">tree_sitter.lang_field_id_for_name</a></div>
+
+```blood sig
+pub fn lang_field_id_for_name(lang: Language, name: [u8]) -> Option<u16>
+```
+
+Look up a 1-based field id by `name` (matches `ts_language_field_id_for_name`).
+
+<div class="ref-item" id="tree_sitter-lang_field_name"><a class="ref-name" href="#tree_sitter-lang_field_name">tree_sitter.lang_field_name</a></div>
+
+```blood sig
+pub fn lang_field_name(lang: Language, id: u16) -> Option<[u8]> from { lang }
+```
+
+Return the field name bytes for 1-based `id`, or `.None` if `id == 0` or out of range.
+
+<div class="ref-item" id="tree_sitter-lang_name"><a class="ref-name" href="#tree_sitter-lang_name">tree_sitter.lang_name</a></div>
+
+```blood sig
+pub fn lang_name(lang: Language) -> [u8] from { lang }
+```
+
+Return the grammar's UTF-8 name bytes.
+
+<div class="ref-item" id="tree_sitter-lang_symbol_count"><a class="ref-name" href="#tree_sitter-lang_symbol_count">tree_sitter.lang_symbol_count</a></div>
+
+```blood sig
+pub fn lang_symbol_count(lang: Language) -> u32
+```
+
+Return `symbol_count + alias_count` (matches `ts_language_symbol_count`).
+
+<div class="ref-item" id="tree_sitter-lang_symbol_for_name"><a class="ref-name" href="#tree_sitter-lang_symbol_for_name">tree_sitter.lang_symbol_for_name</a></div>
+
+```blood sig
+pub fn lang_symbol_for_name(lang: Language, name: [u8], is_named: bool) -> Option<u16>
+```
+
+Look up a visible or supertype symbol by `(name, is_named)`, returning the lowest-index
+canonical symbol id (matches `ts_language_symbol_for_name`).
+
+<div class="ref-item" id="tree_sitter-lang_symbol_name"><a class="ref-name" href="#tree_sitter-lang_symbol_name">tree_sitter.lang_symbol_name</a></div>
+
+```blood sig
+pub fn lang_symbol_name(lang: Language, sym: u16) -> Option<[u8]> from { lang }
+```
+
+Return the decoded name bytes of `sym`, including `"ERROR"` and `"_ERROR"`.
+
+<div class="ref-item" id="tree_sitter-lang_symbol_type"><a class="ref-name" href="#tree_sitter-lang_symbol_type">tree_sitter.lang_symbol_type</a></div>
+
+```blood sig
+pub fn lang_symbol_type(lang: Language, sym: u16) -> SymbolType
+```
+
+Return the `SymbolType` of `sym` (matches `ts_language_symbol_type`).
+
+<div class="ref-item" id="tree_sitter-PatternId-from_u16"><a class="ref-name" href="#tree_sitter-PatternId-from_u16">tree_sitter.PatternId.from_u16</a></div>
+
+```blood sig
+pub fn PatternId.from_u16(raw: u16) -> PatternId
+```
+
+Construct a `PatternId` from a raw `u16` index.
+
+<div class="ref-item" id="tree_sitter-PatternId-index"><a class="ref-name" href="#tree_sitter-PatternId-index">tree_sitter.PatternId.index</a></div>
+
+```blood sig
+pub fn PatternId.index(id: PatternId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-PatternId-raw_u16"><a class="ref-name" href="#tree_sitter-PatternId-raw_u16">tree_sitter.PatternId.raw_u16</a></div>
+
+```blood sig
+pub fn PatternId.raw_u16(id: PatternId) -> u16
+```
+
+Return the raw `u16` pattern index.
+
+<div class="ref-item" id="tree_sitter-query_capture_count"><a class="ref-name" href="#tree_sitter-query_capture_count">tree_sitter.query_capture_count</a></div>
+
+```blood sig
+pub fn query_capture_count(q: Query) -> u32
+```
+
+Return the number of distinct capture names in `q`.
+
+<div class="ref-item" id="tree_sitter-query_capture_index_for_name"><a class="ref-name" href="#tree_sitter-query_capture_index_for_name">tree_sitter.query_capture_index_for_name</a></div>
+
+```blood sig
+pub fn query_capture_index_for_name(q: Query, name: [u8]) -> Option<CaptureId>
+```
+
+Look up the `CaptureId` for `name` (without the leading `@`).
+
+<div class="ref-item" id="tree_sitter-query_capture_name"><a class="ref-name" href="#tree_sitter-query_capture_name">tree_sitter.query_capture_name</a></div>
+
+```blood sig
+pub fn query_capture_name(q: Query, id: CaptureId) -> [u8] from { q }
+```
+
+Return the name bytes of capture `id` (without the leading `@`).
+
+<div class="ref-item" id="tree_sitter-query_capture_quantifier"><a class="ref-name" href="#tree_sitter-query_capture_quantifier">tree_sitter.query_capture_quantifier</a></div>
+
+```blood sig
+pub fn query_capture_quantifier(q: Query, pat: PatternId, cap: CaptureId) -> Quantifier
+```
+
+Return the static quantifier of `cap` within `pat`.
+
+<div class="ref-item" id="tree_sitter-query_disable_capture"><a class="ref-name" href="#tree_sitter-query_disable_capture">tree_sitter.query_disable_capture</a></div>
+
+```blood sig
+pub fn query_disable_capture(mut q: Query, name: [u8])
+```
+
+Remove capture `name` from all steps while keeping existing `CaptureId` indices stable.
+
+<div class="ref-item" id="tree_sitter-query_disable_pattern"><a class="ref-name" href="#tree_sitter-query_disable_pattern">tree_sitter.query_disable_pattern</a></div>
+
+```blood sig
+pub fn query_disable_pattern(mut q: Query, pat: PatternId)
+```
+
+Disable `pat` so future cursor executions skip it with zero runtime dispatch cost.
+
+<div class="ref-item" id="tree_sitter-query_is_pattern_non_local"><a class="ref-name" href="#tree_sitter-query_is_pattern_non_local">tree_sitter.query_is_pattern_non_local</a></div>
+
+```blood sig
+pub fn query_is_pattern_non_local(q: Query, pat: PatternId) -> bool
+```
+
+Return whether `pat` may span multiple sibling nodes across a range boundary.
+Conservatively returns `!is_rooted` (regardless of disable state, matching
+`ts_query_is_pattern_non_local`; static reachability analysis is deferred).
+
+<div class="ref-item" id="tree_sitter-query_is_pattern_rooted"><a class="ref-name" href="#tree_sitter-query_is_pattern_rooted">tree_sitter.query_is_pattern_rooted</a></div>
+
+```blood sig
+pub fn query_is_pattern_rooted(q: Query, pat: PatternId) -> bool
+```
+
+Return whether every entry branch of `pat` has a single root node.
+
+<div class="ref-item" id="tree_sitter-query_new"><a class="ref-name" href="#tree_sitter-query_new">tree_sitter.query_new</a></div>
+
+```blood sig
+pub fn query_new(lang: Language, src: str) -> Query needs { std.sys.Random } fails { BadQuery, std.sys.IoError }
+```
+
+Compile a `.scm` query string against `lang`, drawing a fresh 128-bit `SipKey` from
+[`std.sys.Random`](std-rand.html#std-sys-Random) to key temporary intern and symbol-canonicalization tables.
+For deterministic compilation or callers without [`std.sys.Random`](std-rand.html#std-sys-Random), use `query_new_with_key`.
+
+<div class="ref-item" id="tree_sitter-query_new_bytes"><a class="ref-name" href="#tree_sitter-query_new_bytes">tree_sitter.query_new_bytes</a></div>
+
+```blood sig
+pub fn query_new_bytes(lang: Language, src: [u8]) -> Query needs { std.sys.Random } fails { BadQuery, std.sys.IoError }
+```
+
+Compile a UTF-8 `.scm` query byte slice against `lang`, drawing a fresh 128-bit `SipKey`
+from [`std.sys.Random`](std-rand.html#std-sys-Random) to key temporary intern and symbol-canonicalization tables.
+For deterministic compilation or callers without [`std.sys.Random`](std-rand.html#std-sys-Random), use
+`query_new_bytes_with_key`.
+
+<div class="ref-item" id="tree_sitter-query_new_bytes_with_key"><a class="ref-name" href="#tree_sitter-query_new_bytes_with_key">tree_sitter.query_new_bytes_with_key</a></div>
+
+```blood sig
+pub fn query_new_bytes_with_key(lang: Language, src: [u8], key: std.crypto.SipKey) -> Query fails { BadQuery }
+```
+
+Compile a UTF-8 `.scm` query byte slice against `lang` using an explicit 128-bit `SipKey`
+for temporary intern and symbol-canonicalization tables (deterministic; requires no
+capabilities).
+
+<div class="ref-item" id="tree_sitter-query_new_with_key"><a class="ref-name" href="#tree_sitter-query_new_with_key">tree_sitter.query_new_with_key</a></div>
+
+```blood sig
+pub fn query_new_with_key(lang: Language, src: str, key: std.crypto.SipKey) -> Query fails { BadQuery }
+```
+
+Compile a `.scm` query string against `lang` using an explicit 128-bit `SipKey`
+(deterministic; requires no capabilities).
+
+<div class="ref-item" id="tree_sitter-query_pattern_byte_range"><a class="ref-name" href="#tree_sitter-query_pattern_byte_range">tree_sitter.query_pattern_byte_range</a></div>
+
+```blood sig
+pub fn query_pattern_byte_range(q: Query, pat: PatternId) -> (u32, u32)
+```
+
+Return `(start_byte, end_byte)` of `pat` in the original query source.
+
+<div class="ref-item" id="tree_sitter-query_pattern_count"><a class="ref-name" href="#tree_sitter-query_pattern_count">tree_sitter.query_pattern_count</a></div>
+
+```blood sig
+pub fn query_pattern_count(q: Query) -> u32
+```
+
+Return the number of compiled patterns in `q`.
+
+<div class="ref-item" id="tree_sitter-query_pattern_properties_into"><a class="ref-name" href="#tree_sitter-query_pattern_properties_into">tree_sitter.query_pattern_properties_into</a></div>
+
+```blood sig
+pub fn query_pattern_properties_into(q: Query, pat: PatternId, mut out: Vec<QueryProperty>)
+```
+
+Append all valid `#set!`, `#is?`, and `#is-not?` property directives for `pat` into `out`.
+Matches Rust `tree-sitter` `parse_property`: requires 1–3 arguments, at most one capture, and
+1–2 string arguments (`key` and optional `value`); malformed directives are skipped.
+
+<div class="ref-item" id="tree_sitter-query_predicates_for_pattern"><a class="ref-name" href="#tree_sitter-query_predicates_for_pattern">tree_sitter.query_predicates_for_pattern</a></div>
+
+```blood sig
+pub fn query_predicates_for_pattern(q: Query, pat: PatternId) -> [QueryPredicateStep] from { q }
+```
+
+Return the raw predicate step slice attached to `pat`.
+
+<div class="ref-item" id="tree_sitter-query_public_symbol"><a class="ref-name" href="#tree_sitter-query_public_symbol">tree_sitter.query_public_symbol</a></div>
+
+```blood sig
+pub fn query_public_symbol(q: Query, sym: u16) -> u16
+```
+
+Return the canonical public symbol id synthesized for `sym` (matches `ts_language_public_symbol`).
+
+<div class="ref-item" id="tree_sitter-query_string_count"><a class="ref-name" href="#tree_sitter-query_string_count">tree_sitter.query_string_count</a></div>
+
+```blood sig
+pub fn query_string_count(q: Query) -> u32
+```
+
+Return the number of distinct predicate string values in `q`.
+
+<div class="ref-item" id="tree_sitter-query_string_value"><a class="ref-name" href="#tree_sitter-query_string_value">tree_sitter.query_string_value</a></div>
+
+```blood sig
+pub fn query_string_value(q: Query, id: StringId) -> [u8] from { q }
+```
+
+Return the decoded bytes of predicate string `id`.
+
+<div class="ref-item" id="tree_sitter-StringId-from_u32"><a class="ref-name" href="#tree_sitter-StringId-from_u32">tree_sitter.StringId.from_u32</a></div>
+
+```blood sig
+pub fn StringId.from_u32(raw: u32) -> StringId
+```
+
+Construct a `StringId` from a raw `u32` index.
+
+<div class="ref-item" id="tree_sitter-StringId-index"><a class="ref-name" href="#tree_sitter-StringId-index">tree_sitter.StringId.index</a></div>
+
+```blood sig
+pub fn StringId.index(id: StringId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-StringId-raw_u32"><a class="ref-name" href="#tree_sitter-StringId-raw_u32">tree_sitter.StringId.raw_u32</a></div>
+
+```blood sig
+pub fn StringId.raw_u32(id: StringId) -> u32
+```
+
+Return the raw `u32` string index.
+
+<div class="ref-item" id="tree_sitter-tree_root"><a class="ref-name" href="#tree_sitter-tree_root">tree_sitter.tree_root</a></div>
+
+```blood sig
+pub fn tree_root(tree: Tree) -> Option<u32>
+```
+
+Return the root node id of `tree`, or `.None` when empty.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="tree_sitter-Eq_for_BadQuery">Eq for tree_sitter.BadQuery</code> <code id="tree_sitter-Eq_for_CaptureId">Eq for tree_sitter.CaptureId</code> <code id="tree_sitter-Eq_for_ParseKind">Eq for tree_sitter.ParseKind</code> <code id="tree_sitter-Eq_for_PatternId">Eq for tree_sitter.PatternId</code> <code id="tree_sitter-Eq_for_PropertyKind">Eq for tree_sitter.PropertyKind</code> <code id="tree_sitter-Eq_for_Quantifier">Eq for tree_sitter.Quantifier</code> <code id="tree_sitter-Eq_for_QueryErrorKind">Eq for tree_sitter.QueryErrorKind</code> <code id="tree_sitter-Eq_for_QueryPredicateStep">Eq for tree_sitter.QueryPredicateStep</code> <code id="tree_sitter-Eq_for_QueryProperty">Eq for tree_sitter.QueryProperty</code> <code id="tree_sitter-Eq_for_StringId">Eq for tree_sitter.StringId</code> <code id="tree_sitter-Eq_for_SymbolType">Eq for tree_sitter.SymbolType</code> <code id="tree_sitter-Hash_for_CaptureId">Hash for tree_sitter.CaptureId</code> <code id="tree_sitter-Hash_for_PatternId">Hash for tree_sitter.PatternId</code> <code id="tree_sitter-Hash_for_StringId">Hash for tree_sitter.StringId</code> <code id="tree_sitter-Ord_for_CaptureId">Ord for tree_sitter.CaptureId</code> <code id="tree_sitter-Ord_for_PatternId">Ord for tree_sitter.PatternId</code> <code id="tree_sitter-Ord_for_StringId">Ord for tree_sitter.StringId</code> <code id="tree_sitter-Show_for_BadQuery">Show for tree_sitter.BadQuery</code> <code id="tree_sitter-Show_for_CaptureId">Show for tree_sitter.CaptureId</code> <code id="tree_sitter-Show_for_PatternId">Show for tree_sitter.PatternId</code> <code id="tree_sitter-Show_for_PropertyKind">Show for tree_sitter.PropertyKind</code> <code id="tree_sitter-Show_for_Quantifier">Show for tree_sitter.Quantifier</code> <code id="tree_sitter-Show_for_QueryErrorKind">Show for tree_sitter.QueryErrorKind</code> <code id="tree_sitter-Show_for_StringId">Show for tree_sitter.StringId</code> <code id="tree_sitter-Show_for_SymbolType">Show for tree_sitter.SymbolType</code></p>
+
+
+## pkg/tree_sitter/scanner.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-ExtLexer"><a class="ref-name" href="#tree_sitter-ExtLexer">tree_sitter.ExtLexer</a></div>
+
+```blood sig
+pub struct ExtLexer
+```
+
+<div class="ref-item" id="tree_sitter-ExtScanner"><a class="ref-name" href="#tree_sitter-ExtScanner">tree_sitter.ExtScanner</a></div>
+
+```blood sig
+pub struct ExtScanner
+```
+
+<div class="ref-item" id="tree_sitter-Utf8Char"><a class="ref-name" href="#tree_sitter-Utf8Char">tree_sitter.Utf8Char</a></div>
+
+```blood sig
+pub struct Utf8Char { cp: u32, width: u32, valid: bool }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="tree_sitter-ScannerKind"><a class="ref-name" href="#tree_sitter-ScannerKind">tree_sitter.ScannerKind</a></div>
+
+```blood sig
+pub enum ScannerKind { None, JavaScript }
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-decode_utf8"><a class="ref-name" href="#tree_sitter-decode_utf8">tree_sitter.decode_utf8</a></div>
+
+```blood sig
+pub fn decode_utf8(src: [u8], pos: u64) -> Utf8Char
+```
+
+<div class="ref-item" id="tree_sitter-ext_lexer_start"><a class="ref-name" href="#tree_sitter-ext_lexer_start">tree_sitter.ext_lexer_start</a></div>
+
+```blood sig
+pub fn ext_lexer_start(src: [u8], start_pos: u32) -> ExtLexer
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_deserialize"><a class="ref-name" href="#tree_sitter-ext_scanner_deserialize">tree_sitter.ext_scanner_deserialize</a></div>
+
+```blood sig
+pub fn ext_scanner_deserialize(mut s: ExtScanner, _bytes: [u8])
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_for_lang"><a class="ref-name" href="#tree_sitter-ext_scanner_for_lang">tree_sitter.ext_scanner_for_lang</a></div>
+
+```blood sig
+pub fn ext_scanner_for_lang(lang: Language) -> ExtScanner
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_is_supported"><a class="ref-name" href="#tree_sitter-ext_scanner_is_supported">tree_sitter.ext_scanner_is_supported</a></div>
+
+```blood sig
+pub fn ext_scanner_is_supported(lang: Language) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_reset"><a class="ref-name" href="#tree_sitter-ext_scanner_reset">tree_sitter.ext_scanner_reset</a></div>
+
+```blood sig
+pub fn ext_scanner_reset(mut _s: ExtScanner)
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_scan"><a class="ref-name" href="#tree_sitter-ext_scanner_scan">tree_sitter.ext_scanner_scan</a></div>
+
+```blood sig
+pub fn ext_scanner_scan(mut s: ExtScanner, lang: Language, ext_lex_state: u16, mut lex: ExtLexer, src: [u8]) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-ext_scanner_serialize"><a class="ref-name" href="#tree_sitter-ext_scanner_serialize">tree_sitter.ext_scanner_serialize</a></div>
+
+```blood sig
+pub fn ext_scanner_serialize(s: ExtScanner, mut buf: Vec<u8>)
+```
+
+
+## pkg/tree_sitter/sexp.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-write_points_root"><a class="ref-name" href="#tree_sitter-write_points_root">tree_sitter.write_points_root</a></div>
+
+```blood sig
+pub fn write_points_root(tree: Tree, root: u32, lang: Language, mut out: std.bytes.Bytes)
+```
+
+Emit `<type> <srow>:<scol>-<erow>:<ecol>\n` for every named visible node using 0-based row and byte-column points.
+
+<div class="ref-item" id="tree_sitter-write_sexp"><a class="ref-name" href="#tree_sitter-write_sexp">tree_sitter.write_sexp</a></div>
+
+```blood sig
+pub fn write_sexp(tree: Tree, lang: Language, mut out: std.bytes.Bytes)
+```
+
+<div class="ref-item" id="tree_sitter-write_sexp_root"><a class="ref-name" href="#tree_sitter-write_sexp_root">tree_sitter.write_sexp_root</a></div>
+
+```blood sig
+pub fn write_sexp_root(tree: Tree, root: u32, lang: Language, mut out: std.bytes.Bytes)
+```
+
+Format `root` as a single-line S-expression matching C `ts_node_string(root)`.
+
+
+## pkg/tree_sitter/table.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-ActionEntry"><a class="ref-name" href="#tree_sitter-ActionEntry">tree_sitter.ActionEntry</a></div>
+
+```blood sig
+pub struct ActionEntry { start: u32, count: u8, reusable: u8 }
+```
+
+<div class="ref-item" id="tree_sitter-BadTable"><a class="ref-name" href="#tree_sitter-BadTable">tree_sitter.BadTable</a></div>
+
+```blood sig
+pub struct BadTable { msg: str }
+```
+
+<div class="ref-item" id="tree_sitter-FieldMapEntry"><a class="ref-name" href="#tree_sitter-FieldMapEntry">tree_sitter.FieldMapEntry</a></div>
+
+```blood sig
+pub struct FieldMapEntry { field_id: u16, child_index: u8, inherited: u8 }
+```
+
+<div class="ref-item" id="tree_sitter-FieldMapSlice"><a class="ref-name" href="#tree_sitter-FieldMapSlice">tree_sitter.FieldMapSlice</a></div>
+
+```blood sig
+pub struct FieldMapSlice { index: u16, length: u16 }
+```
+
+<div class="ref-item" id="tree_sitter-Language"><a class="ref-name" href="#tree_sitter-Language">tree_sitter.Language</a></div>
+
+```blood sig
+pub struct Language
+```
+
+<div class="ref-item" id="tree_sitter-LexDfa"><a class="ref-name" href="#tree_sitter-LexDfa">tree_sitter.LexDfa</a></div>
+
+```blood sig
+pub struct LexDfa
+```
+
+<div class="ref-item" id="tree_sitter-LexMode"><a class="ref-name" href="#tree_sitter-LexMode">tree_sitter.LexMode</a></div>
+
+```blood sig
+pub struct LexMode { lex_state: u16, ext_lex_state: u16, reserved_word_set_id: u16 }
+```
+
+<div class="ref-item" id="tree_sitter-LexRange"><a class="ref-name" href="#tree_sitter-LexRange">tree_sitter.LexRange</a></div>
+
+```blood sig
+pub struct LexRange
+```
+
+<div class="ref-item" id="tree_sitter-LexState"><a class="ref-name" href="#tree_sitter-LexState">tree_sitter.LexState</a></div>
+
+```blood sig
+pub struct LexState
+```
+
+<div class="ref-item" id="tree_sitter-StrSpan"><a class="ref-name" href="#tree_sitter-StrSpan">tree_sitter.StrSpan</a></div>
+
+```blood sig
+pub struct StrSpan { off: u32, len: u16 }
+```
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="tree_sitter-Action"><a class="ref-name" href="#tree_sitter-Action">tree_sitter.Action</a></div>
+
+```blood sig
+pub enum Action { Shift { state: u16, extra: bool, repetition: bool }, Reduce { symbol: u16, child_count: u8, production_id: u16, dyn_prec: i16 }, Accept, Recover }
+```
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="tree_sitter-LEX_NO_ACCEPT"><a class="ref-name" href="#tree_sitter-LEX_NO_ACCEPT">tree_sitter.LEX_NO_ACCEPT</a></div>
+
+```blood sig
+pub const LEX_NO_ACCEPT: u16
+```
+
+<div class="ref-item" id="tree_sitter-LEX_NO_TRANS"><a class="ref-name" href="#tree_sitter-LEX_NO_TRANS">tree_sitter.LEX_NO_TRANS</a></div>
+
+```blood sig
+pub const LEX_NO_TRANS: u16
+```
+
+<div class="ref-item" id="tree_sitter-LEX_SKIP_FLAG"><a class="ref-name" href="#tree_sitter-LEX_SKIP_FLAG">tree_sitter.LEX_SKIP_FLAG</a></div>
+
+```blood sig
+pub const LEX_SKIP_FLAG: u16
+```
+
+<div class="ref-item" id="tree_sitter-LEX_STATE_MASK"><a class="ref-name" href="#tree_sitter-LEX_STATE_MASK">tree_sitter.LEX_STATE_MASK</a></div>
+
+```blood sig
+pub const LEX_STATE_MASK: u16
+```
+
+<div class="ref-item" id="tree_sitter-LEX_USE_RANGES"><a class="ref-name" href="#tree_sitter-LEX_USE_RANGES">tree_sitter.LEX_USE_RANGES</a></div>
+
+```blood sig
+pub const LEX_USE_RANGES: u16
+```
+
+<div class="ref-item" id="tree_sitter-META_NAMED"><a class="ref-name" href="#tree_sitter-META_NAMED">tree_sitter.META_NAMED</a></div>
+
+```blood sig
+pub const META_NAMED: u8
+```
+
+<div class="ref-item" id="tree_sitter-META_VISIBLE"><a class="ref-name" href="#tree_sitter-META_VISIBLE">tree_sitter.META_VISIBLE</a></div>
+
+```blood sig
+pub const META_VISIBLE: u8
+```
+
+<div class="ref-item" id="tree_sitter-STATE_ERROR"><a class="ref-name" href="#tree_sitter-STATE_ERROR">tree_sitter.STATE_ERROR</a></div>
+
+```blood sig
+pub const STATE_ERROR: u16
+```
+
+<div class="ref-item" id="tree_sitter-STATE_NONE"><a class="ref-name" href="#tree_sitter-STATE_NONE">tree_sitter.STATE_NONE</a></div>
+
+```blood sig
+pub const STATE_NONE: u16
+```
+
+<div class="ref-item" id="tree_sitter-SYM_EOF"><a class="ref-name" href="#tree_sitter-SYM_EOF">tree_sitter.SYM_EOF</a></div>
+
+```blood sig
+pub const SYM_EOF: u16
+```
+
+<div class="ref-item" id="tree_sitter-SYM_ERROR"><a class="ref-name" href="#tree_sitter-SYM_ERROR">tree_sitter.SYM_ERROR</a></div>
+
+```blood sig
+pub const SYM_ERROR: u16
+```
+
+<div class="ref-item" id="tree_sitter-SYM_ERROR_REPEAT"><a class="ref-name" href="#tree_sitter-SYM_ERROR_REPEAT">tree_sitter.SYM_ERROR_REPEAT</a></div>
+
+```blood sig
+pub const SYM_ERROR_REPEAT: u16
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-dfa_range_action"><a class="ref-name" href="#tree_sitter-dfa_range_action">tree_sitter.dfa_range_action</a></div>
+
+```blood sig
+pub fn dfa_range_action(dfa: LexDfa, ls: LexState, cp: u32) -> u16
+```
+
+<div class="ref-item" id="tree_sitter-lang_action_entry"><a class="ref-name" href="#tree_sitter-lang_action_entry">tree_sitter.lang_action_entry</a></div>
+
+```blood sig
+pub fn lang_action_entry(lang: Language, state: u16, symbol: u16) -> ActionEntry
+```
+
+<div class="ref-item" id="tree_sitter-lang_ext_valid"><a class="ref-name" href="#tree_sitter-lang_ext_valid">tree_sitter.lang_ext_valid</a></div>
+
+```blood sig
+pub fn lang_ext_valid(lang: Language, ext_lex_state: u16, tok_idx: u16) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-lang_has_actions"><a class="ref-name" href="#tree_sitter-lang_has_actions">tree_sitter.lang_has_actions</a></div>
+
+```blood sig
+pub fn lang_has_actions(lang: Language, state: u16, symbol: u16) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-lang_is_reserved_word"><a class="ref-name" href="#tree_sitter-lang_is_reserved_word">tree_sitter.lang_is_reserved_word</a></div>
+
+```blood sig
+pub fn lang_is_reserved_word(lang: Language, state: u16, symbol: u16) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-lang_lookup"><a class="ref-name" href="#tree_sitter-lang_lookup">tree_sitter.lang_lookup</a></div>
+
+```blood sig
+pub fn lang_lookup(lang: Language, state: u16, symbol: u16) -> u16
+```
+
+<div class="ref-item" id="tree_sitter-lang_name_eq"><a class="ref-name" href="#tree_sitter-lang_name_eq">tree_sitter.lang_name_eq</a></div>
+
+```blood sig
+pub fn lang_name_eq(lang: Language, expected: str) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-lang_next_state"><a class="ref-name" href="#tree_sitter-lang_next_state">tree_sitter.lang_next_state</a></div>
+
+```blood sig
+pub fn lang_next_state(lang: Language, state: u16, symbol: u16) -> u16
+```
+
+<div class="ref-item" id="tree_sitter-load_language"><a class="ref-name" href="#tree_sitter-load_language">tree_sitter.load_language</a></div>
+
+```blood sig
+pub fn load_language(data: [u8]) -> Language fails { BadTable }
+```
+
+
+## pkg/tree_sitter/tree.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="tree_sitter-CompactScratch"><a class="ref-name" href="#tree_sitter-CompactScratch">tree_sitter.CompactScratch</a></div>
+
+```blood sig
+pub struct CompactScratch { remap: std.Vec<u32>, work: std.Vec<u32>, nodes: std.Vec<Node>, children: std.Vec<u32>, dp: std.Vec<i32> }
+```
+
+<div class="ref-item" id="tree_sitter-CowEditEntry"><a class="ref-name" href="#tree_sitter-CowEditEntry">tree_sitter.CowEditEntry</a></div>
+
+```blood sig
+pub struct CowEditEntry { parent_child_slot: u64, node_id: u32, start_byte: u32, old_end_byte: u32, new_end_byte: u32, start_pt: Point, old_end_pt: Point, new_end_pt: Point }
+```
+
+<div class="ref-item" id="tree_sitter-ExtSpan"><a class="ref-name" href="#tree_sitter-ExtSpan">tree_sitter.ExtSpan</a></div>
+
+```blood sig
+pub struct ExtSpan { off: u32, len: u16 }
+```
+
+<div class="ref-item" id="tree_sitter-InputEdit"><a class="ref-name" href="#tree_sitter-InputEdit">tree_sitter.InputEdit</a></div>
+
+```blood sig
+pub struct InputEdit { start_byte: u32, old_end_byte: u32, new_end_byte: u32, start_point: Point, old_end_point: Point, new_end_point: Point }
+```
+
+<div class="ref-item" id="tree_sitter-Node"><a class="ref-name" href="#tree_sitter-Node">tree_sitter.Node</a></div>
+
+```blood sig
+pub struct Node
+```
+
+Strictly 32-byte CST node (2 nodes per 64-byte cache line).
+For leaves without `FLAG_HAS_NEWLINE`, `children_start` stores the auxiliary word
+(`ext_span_idx` when `FLAG_IS_EXT_LEAF`, `lookahead_char` when `FLAG_IS_ERROR`, else `NODE_NONE`).
+For leaves with `FLAG_HAS_NEWLINE`, `tree.children[children_start..+4]` holds `PointExtent`,
+followed by the optional 5th auxiliary word when `FLAG_IS_EXT_LEAF` or `FLAG_IS_ERROR` is set.
+
+<div class="ref-item" id="tree_sitter-Point"><a class="ref-name" href="#tree_sitter-Point">tree_sitter.Point</a></div>
+
+```blood sig
+pub struct Point { row: u32, col: u32 }
+```
+
+<div class="ref-item" id="tree_sitter-PointExtent"><a class="ref-name" href="#tree_sitter-PointExtent">tree_sitter.PointExtent</a></div>
+
+```blood sig
+pub struct PointExtent { pad_row: u32, pad_col: u32, size_row: u32, size_col: u32 }
+```
+
+<div class="ref-item" id="tree_sitter-Tree"><a class="ref-name" href="#tree_sitter-Tree">tree_sitter.Tree</a></div>
+
+```blood sig
+pub struct Tree
+```
+
+<div class="ref-item" id="tree_sitter-TreeStats"><a class="ref-name" href="#tree_sitter-TreeStats">tree_sitter.TreeStats</a></div>
+
+```blood sig
+pub struct TreeStats { visible: u64, named: u64 }
+```
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="tree_sitter-CHILD_COUNT_WIDE"><a class="ref-name" href="#tree_sitter-CHILD_COUNT_WIDE">tree_sitter.CHILD_COUNT_WIDE</a></div>
+
+```blood sig
+pub const CHILD_COUNT_WIDE: u16
+```
+
+Sentinel stored in `Node.child_count` when a node has >= 65,535 children;
+the exact `u32` count is stored at `tree.children[node.children_start]`,
+followed immediately by the child node ids.
+
+<div class="ref-item" id="tree_sitter-FLAG_DEPENDS_ON_COL"><a class="ref-name" href="#tree_sitter-FLAG_DEPENDS_ON_COL">tree_sitter.FLAG_DEPENDS_ON_COL</a></div>
+
+```blood sig
+pub const FLAG_DEPENDS_ON_COL: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_EXT_STATE_CHANGED"><a class="ref-name" href="#tree_sitter-FLAG_EXT_STATE_CHANGED">tree_sitter.FLAG_EXT_STATE_CHANGED</a></div>
+
+```blood sig
+pub const FLAG_EXT_STATE_CHANGED: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_EXTRA"><a class="ref-name" href="#tree_sitter-FLAG_EXTRA">tree_sitter.FLAG_EXTRA</a></div>
+
+```blood sig
+pub const FLAG_EXTRA: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_FRAGILE"><a class="ref-name" href="#tree_sitter-FLAG_FRAGILE">tree_sitter.FLAG_FRAGILE</a></div>
+
+```blood sig
+pub const FLAG_FRAGILE: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_FRAGILE_LEFT"><a class="ref-name" href="#tree_sitter-FLAG_FRAGILE_LEFT">tree_sitter.FLAG_FRAGILE_LEFT</a></div>
+
+```blood sig
+pub const FLAG_FRAGILE_LEFT: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_FRAGILE_RIGHT"><a class="ref-name" href="#tree_sitter-FLAG_FRAGILE_RIGHT">tree_sitter.FLAG_FRAGILE_RIGHT</a></div>
+
+```blood sig
+pub const FLAG_FRAGILE_RIGHT: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_HAS_CHANGES"><a class="ref-name" href="#tree_sitter-FLAG_HAS_CHANGES">tree_sitter.FLAG_HAS_CHANGES</a></div>
+
+```blood sig
+pub const FLAG_HAS_CHANGES: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_HAS_ERROR"><a class="ref-name" href="#tree_sitter-FLAG_HAS_ERROR">tree_sitter.FLAG_HAS_ERROR</a></div>
+
+```blood sig
+pub const FLAG_HAS_ERROR: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_HAS_EXT_TOKEN"><a class="ref-name" href="#tree_sitter-FLAG_HAS_EXT_TOKEN">tree_sitter.FLAG_HAS_EXT_TOKEN</a></div>
+
+```blood sig
+pub const FLAG_HAS_EXT_TOKEN: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_HAS_NEWLINE"><a class="ref-name" href="#tree_sitter-FLAG_HAS_NEWLINE">tree_sitter.FLAG_HAS_NEWLINE</a></div>
+
+```blood sig
+pub const FLAG_HAS_NEWLINE: u16
+```
+
+When set, a 4-`u32` `PointExtent` (pad_row, pad_col, size_row, size_col) is stored in
+`tree.children` (at `children_start` for leaves, or immediately after child ids for
+internal nodes). Nodes without this flag have single-line extents `(0, pad_bytes)` and
+`(0, size_bytes)` with zero extra storage.
+
+<div class="ref-item" id="tree_sitter-FLAG_HAS_VIS_COUNT"><a class="ref-name" href="#tree_sitter-FLAG_HAS_VIS_COUNT">tree_sitter.FLAG_HAS_VIS_COUNT</a></div>
+
+```blood sig
+pub const FLAG_HAS_VIS_COUNT: u16
+```
+
+When set on a hidden internal node, one extra `u32` holding its cached visible
+child count is stored in `tree.children` right after its children (and after any
+4-word `PointExtent` suffix when `FLAG_HAS_NEWLINE` is also set).
+
+<div class="ref-item" id="tree_sitter-FLAG_IS_ERROR"><a class="ref-name" href="#tree_sitter-FLAG_IS_ERROR">tree_sitter.FLAG_IS_ERROR</a></div>
+
+```blood sig
+pub const FLAG_IS_ERROR: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_IS_EXT_LEAF"><a class="ref-name" href="#tree_sitter-FLAG_IS_EXT_LEAF">tree_sitter.FLAG_IS_EXT_LEAF</a></div>
+
+```blood sig
+pub const FLAG_IS_EXT_LEAF: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_IS_KEYWORD"><a class="ref-name" href="#tree_sitter-FLAG_IS_KEYWORD">tree_sitter.FLAG_IS_KEYWORD</a></div>
+
+```blood sig
+pub const FLAG_IS_KEYWORD: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_IS_MISSING"><a class="ref-name" href="#tree_sitter-FLAG_IS_MISSING">tree_sitter.FLAG_IS_MISSING</a></div>
+
+```blood sig
+pub const FLAG_IS_MISSING: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_NAMED"><a class="ref-name" href="#tree_sitter-FLAG_NAMED">tree_sitter.FLAG_NAMED</a></div>
+
+```blood sig
+pub const FLAG_NAMED: u16
+```
+
+<div class="ref-item" id="tree_sitter-FLAG_VISIBLE"><a class="ref-name" href="#tree_sitter-FLAG_VISIBLE">tree_sitter.FLAG_VISIBLE</a></div>
+
+```blood sig
+pub const FLAG_VISIBLE: u16
+```
+
+<div class="ref-item" id="tree_sitter-NODE_NONE"><a class="ref-name" href="#tree_sitter-NODE_NONE">tree_sitter.NODE_NONE</a></div>
+
+```blood sig
+pub const NODE_NONE: u32
+```
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="tree_sitter-compact_scratch_new"><a class="ref-name" href="#tree_sitter-compact_scratch_new">tree_sitter.compact_scratch_new</a></div>
+
+```blood sig
+pub fn compact_scratch_new() -> CompactScratch
+```
+
+<div class="ref-item" id="tree_sitter-hidden_vis_child_count"><a class="ref-name" href="#tree_sitter-hidden_vis_child_count">tree_sitter.hidden_vis_child_count</a></div>
+
+```blood sig
+pub fn hidden_vis_child_count(tree: Tree, n: Node) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-leaf_aux"><a class="ref-name" href="#tree_sitter-leaf_aux">tree_sitter.leaf_aux</a></div>
+
+```blood sig
+pub fn leaf_aux(tree: Tree, n: Node) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-node_child_count"><a class="ref-name" href="#tree_sitter-node_child_count">tree_sitter.node_child_count</a></div>
+
+```blood sig
+pub fn node_child_count(tree: Tree, n: Node) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-node_children_start"><a class="ref-name" href="#tree_sitter-node_children_start">tree_sitter.node_children_start</a></div>
+
+```blood sig
+pub fn node_children_start(n: Node) -> u64
+```
+
+<div class="ref-item" id="tree_sitter-node_depends_on_col"><a class="ref-name" href="#tree_sitter-node_depends_on_col">tree_sitter.node_depends_on_col</a></div>
+
+```blood sig
+pub fn node_depends_on_col(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_dyn_prec"><a class="ref-name" href="#tree_sitter-node_dyn_prec">tree_sitter.node_dyn_prec</a></div>
+
+```blood sig
+pub fn node_dyn_prec(tree: Tree, id: u32) -> i32
+```
+
+<div class="ref-item" id="tree_sitter-node_has_changes"><a class="ref-name" href="#tree_sitter-node_has_changes">tree_sitter.node_has_changes</a></div>
+
+```blood sig
+pub fn node_has_changes(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_has_error"><a class="ref-name" href="#tree_sitter-node_has_error">tree_sitter.node_has_error</a></div>
+
+```blood sig
+pub fn node_has_error(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_has_ext_token"><a class="ref-name" href="#tree_sitter-node_has_ext_token">tree_sitter.node_has_ext_token</a></div>
+
+```blood sig
+pub fn node_has_ext_token(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_error"><a class="ref-name" href="#tree_sitter-node_is_error">tree_sitter.node_is_error</a></div>
+
+```blood sig
+pub fn node_is_error(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_ext_leaf"><a class="ref-name" href="#tree_sitter-node_is_ext_leaf">tree_sitter.node_is_ext_leaf</a></div>
+
+```blood sig
+pub fn node_is_ext_leaf(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_extra"><a class="ref-name" href="#tree_sitter-node_is_extra">tree_sitter.node_is_extra</a></div>
+
+```blood sig
+pub fn node_is_extra(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_fragile"><a class="ref-name" href="#tree_sitter-node_is_fragile">tree_sitter.node_is_fragile</a></div>
+
+```blood sig
+pub fn node_is_fragile(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_keyword"><a class="ref-name" href="#tree_sitter-node_is_keyword">tree_sitter.node_is_keyword</a></div>
+
+```blood sig
+pub fn node_is_keyword(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_missing"><a class="ref-name" href="#tree_sitter-node_is_missing">tree_sitter.node_is_missing</a></div>
+
+```blood sig
+pub fn node_is_missing(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_named"><a class="ref-name" href="#tree_sitter-node_is_named">tree_sitter.node_is_named</a></div>
+
+```blood sig
+pub fn node_is_named(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_repetition"><a class="ref-name" href="#tree_sitter-node_is_repetition">tree_sitter.node_is_repetition</a></div>
+
+```blood sig
+pub fn node_is_repetition(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_is_visible"><a class="ref-name" href="#tree_sitter-node_is_visible">tree_sitter.node_is_visible</a></div>
+
+```blood sig
+pub fn node_is_visible(n: Node) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-node_point_extent"><a class="ref-name" href="#tree_sitter-node_point_extent">tree_sitter.node_point_extent</a></div>
+
+```blood sig
+pub fn node_point_extent(tree: Tree, n: Node) -> PointExtent
+```
+
+<div class="ref-item" id="tree_sitter-node_total_bytes"><a class="ref-name" href="#tree_sitter-node_total_bytes">tree_sitter.node_total_bytes</a></div>
+
+```blood sig
+pub fn node_total_bytes(n: Node) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-point_add"><a class="ref-name" href="#tree_sitter-point_add">tree_sitter.point_add</a></div>
+
+```blood sig
+pub fn point_add(a: Point, b: Point) -> Point
+```
+
+<div class="ref-item" id="tree_sitter-point_for_offset"><a class="ref-name" href="#tree_sitter-point_for_offset">tree_sitter.point_for_offset</a></div>
+
+```blood sig
+pub fn point_for_offset(src: [u8], offset: u32) -> Point
+```
+
+<div class="ref-item" id="tree_sitter-point_sat_sub"><a class="ref-name" href="#tree_sitter-point_sat_sub">tree_sitter.point_sat_sub</a></div>
+
+```blood sig
+pub fn point_sat_sub(a_bytes: u32, a_pt: Point, b_bytes: u32, b_pt: Point) -> Point
+```
+
+<div class="ref-item" id="tree_sitter-point_sub"><a class="ref-name" href="#tree_sitter-point_sub">tree_sitter.point_sub</a></div>
+
+```blood sig
+pub fn point_sub(a: Point, b: Point) -> Point
+```
+
+<div class="ref-item" id="tree_sitter-point_zero"><a class="ref-name" href="#tree_sitter-point_zero">tree_sitter.point_zero</a></div>
+
+```blood sig
+pub fn point_zero() -> Point
+```
+
+<div class="ref-item" id="tree_sitter-tree_clear"><a class="ref-name" href="#tree_sitter-tree_clear">tree_sitter.tree_clear</a></div>
+
+```blood sig
+pub fn tree_clear(mut tree: Tree)
+```
+
+<div class="ref-item" id="tree_sitter-tree_clone_leaf_extra"><a class="ref-name" href="#tree_sitter-tree_clone_leaf_extra">tree_sitter.tree_clone_leaf_extra</a></div>
+
+```blood sig
+pub fn tree_clone_leaf_extra(mut tree: Tree, leaf_id: u32, extra: bool) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_clone_leaf_symbol"><a class="ref-name" href="#tree_sitter-tree_clone_leaf_symbol">tree_sitter.tree_clone_leaf_symbol</a></div>
+
+```blood sig
+pub fn tree_clone_leaf_symbol(mut tree: Tree, lang: Language, leaf_id: u32, new_sym: u16) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_compact"><a class="ref-name" href="#tree_sitter-tree_compact">tree_sitter.tree_compact</a></div>
+
+```blood sig
+pub fn tree_compact(mut tree: Tree, live_hint: u64)
+```
+
+Compact reachable nodes from `tree.root` into fresh arena buffers so long sequences
+of incremental edits keep memory strictly O(live nodes).
+
+<div class="ref-item" id="tree_sitter-tree_compact_suffix"><a class="ref-name" href="#tree_sitter-tree_compact_suffix">tree_sitter.tree_compact_suffix</a></div>
+
+```blood sig
+pub fn tree_compact_suffix(mut tree: Tree, mut sc: CompactScratch)
+```
+
+Generational L1/L2-hot suffix compaction: compacts only nodes `>= base_nodes` and
+children `>= base_children`, reusing `sc` with zero heap allocations once warmed.
+Caller must ensure no snapshot root older than `tree.root` is retained and
+`tree.ext_spans.len() == tree.base_ext_spans`.
+
+<div class="ref-item" id="tree_sitter-tree_compare"><a class="ref-name" href="#tree_sitter-tree_compare">tree_sitter.tree_compare</a></div>
+
+```blood sig
+pub fn tree_compare(tree: Tree, left_root: u32, right_root: u32, mut pair_stack: Vec<u32>, mut left_items: Vec<u32>, mut right_items: Vec<u32>, mut rep_work: Vec<u32>) -> i32
+```
+
+Lexicographic structural comparison matching `ts_subtree_compare` (including repetition flattening).
+Returns -1 if `left` wins (earlier), 1 if `right` wins, 0 if identical.
+
+<div class="ref-item" id="tree_sitter-tree_edit_cow_with"><a class="ref-name" href="#tree_sitter-tree_edit_cow_with">tree_sitter.tree_edit_cow_with</a></div>
+
+```blood sig
+pub fn tree_edit_cow_with(mut tree: Tree, mut stack: Vec<CowEditEntry>, old_root: u32, edit: InputEdit) -> u32
+```
+
+Persistent copy-on-write edit of `old_root`, matching `ts_tree_copy` + `ts_subtree_edit`
+(including `TSPoint` extents and column-dependent invalidation).
+All nodes reachable from `old_root` remain completely immutable; returns the new root id.
+
+<div class="ref-item" id="tree_sitter-tree_ext_span_of"><a class="ref-name" href="#tree_sitter-tree_ext_span_of">tree_sitter.tree_ext_span_of</a></div>
+
+```blood sig
+pub fn tree_ext_span_of(tree: Tree, ext_leaf_id: u32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_ext_state_eq"><a class="ref-name" href="#tree_sitter-tree_ext_state_eq">tree_sitter.tree_ext_state_eq</a></div>
+
+```blood sig
+pub fn tree_ext_state_eq(tree: Tree, a_id: u32, b_id: u32) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-tree_ext_state_eq_bytes"><a class="ref-name" href="#tree_sitter-tree_ext_state_eq_bytes">tree_sitter.tree_ext_state_eq_bytes</a></div>
+
+```blood sig
+pub fn tree_ext_state_eq_bytes(tree: Tree, ext_leaf_id: u32, bytes: [u8]) -> bool
+```
+
+<div class="ref-item" id="tree_sitter-tree_freeze_base"><a class="ref-name" href="#tree_sitter-tree_freeze_base">tree_sitter.tree_freeze_base</a></div>
+
+```blood sig
+pub fn tree_freeze_base(mut tree: Tree)
+```
+
+<div class="ref-item" id="tree_sitter-tree_last_external_token"><a class="ref-name" href="#tree_sitter-tree_last_external_token">tree_sitter.tree_last_external_token</a></div>
+
+```blood sig
+pub fn tree_last_external_token(tree: Tree, node_id: u32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_new"><a class="ref-name" href="#tree_sitter-tree_new">tree_sitter.tree_new</a></div>
+
+```blood sig
+pub fn tree_new(node_cap: u64, child_cap: u64, has_dyn_prec: bool) -> Tree
+```
+
+<div class="ref-item" id="tree_sitter-tree_new_error_leaf"><a class="ref-name" href="#tree_sitter-tree_new_error_leaf">tree_sitter.tree_new_error_leaf</a></div>
+
+```blood sig
+pub fn tree_new_error_leaf(mut tree: Tree, parse_state: u16, pad_bytes: u32, size_bytes: u32, lookahead_bytes: u32, lookahead_char: u32, pe: PointExtent) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_new_leaf"><a class="ref-name" href="#tree_sitter-tree_new_leaf">tree_sitter.tree_new_leaf</a></div>
+
+```blood sig
+pub fn tree_new_leaf(mut tree: Tree, lang: Language, symbol: u16, parse_state: u16, pad_bytes: u32, size_bytes: u32, lookahead_bytes: u32, pe: PointExtent, extra_flags: u16, ext_span_idx: u32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_new_node"><a class="ref-name" href="#tree_sitter-tree_new_node">tree_sitter.tree_new_node</a></div>
+
+```blood sig
+pub fn tree_new_node(mut tree: Tree, lang: Language, symbol: u16, production_id: u16, parse_state: u16, children_start: u32, child_count: u32, extra_flags: u16, dyn_prec_delta: i32) -> u32
+```
+
+<div class="ref-item" id="tree_sitter-tree_stats"><a class="ref-name" href="#tree_sitter-tree_stats">tree_sitter.tree_stats</a></div>
+
+```blood sig
+pub fn tree_stats(tree: Tree, lang: Language) -> TreeStats
+```
+
+Count visible and named CST nodes matching `ts_tree_cursor` traversal in C libtree-sitter.
+
+<div class="ref-item" id="tree_sitter-tree_store_ext_state"><a class="ref-name" href="#tree_sitter-tree_store_ext_state">tree_sitter.tree_store_ext_state</a></div>
+
+```blood sig
+pub fn tree_store_ext_state(mut tree: Tree, bytes: [u8]) -> u32 requires bytes.len() <= std.u16.MAX.to_u64() && (bytes.len() == 0u64 || (tree.ext_blob.len() <= std.u32.MAX_U64 - bytes.len() && tree.ext_spans.len() < NODE_NONE.to_u64()))
+```
+
+Appends non-empty serialized external-scanner state to `tree.ext_blob` and returns its
+`tree.ext_spans` index, or `NODE_NONE` when `bytes` is empty. Guards against `ExtSpan.len`
+(`u16`) truncation, `ExtSpan.off` (`u32`) overflow, and `NODE_NONE` span-index aliasing.
+
+<div class="ref-item" id="tree_sitter-tree_summarize_node"><a class="ref-name" href="#tree_sitter-tree_summarize_node">tree_sitter.tree_summarize_node</a></div>
+
+```blood sig
+pub fn tree_summarize_node(mut tree: Tree, lang: Language, node_id: u32)
+```
+
+<div class="ref-item" id="tree_sitter-tree_visible_child_count_with"><a class="ref-name" href="#tree_sitter-tree_visible_child_count_with">tree_sitter.tree_visible_child_count_with</a></div>
+
+```blood sig
+pub fn tree_visible_child_count_with(tree: Tree, lang: Language, node_id: u32, mut work: Vec<u32>) -> u32
+```
+
+Count direct visible children of `node_id` (descending through hidden nodes, matching `ts_node_child_count`).
+

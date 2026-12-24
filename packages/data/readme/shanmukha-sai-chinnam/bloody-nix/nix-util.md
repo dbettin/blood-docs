@@ -1,0 +1,64 @@
+<p align="center">
+  <img src="docs/assets/bloody-nix-logo.svg" alt="bloody-nix logo" width="180" />
+</p>
+
+<h1 align="center">🩸 bloody-nix</h1>
+
+<p align="center">
+  An incremental port of <a href="https://github.com/NixOS/nix">Nix</a> (C++) to <a href="https://github.com/anomalyco/blood">Blood</a>.<br/>
+  <sub>Ported with <a href="https://antigravity.google/">Antigravity 2.x</a> · Helium</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/shanmukha-sai-chinnam/bloody-nix/actions/workflows/ci.yml">
+    <img src="https://github.com/shanmukha-sai-chinnam/bloody-nix/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <a href="https://shanmukha-sai-chinnam.github.io/bloody-nix/">
+    <img src="https://img.shields.io/badge/demo-bloody--nix-9e0014?style=flat" alt="Live Page" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-LGPL--2.1--or--later-4c1?style=flat" alt="License" />
+  </a>
+</p>
+
+## Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| Phase 1 | Easy `libutil` (18 / 18 files · 3,136 C++ lines) | Complete · 61 / 61 baseline |
+| Phase 2 | Local check runner + GitHub Actions CI | Complete · CI passing |
+| Phase 3 | Hashing + NAR (`hash`, `nar` via `std.crypto` + `std.hash.Blake3`) | Complete · verified vs `nix 2.35.6` |
+| Phase 4 | Benchmarks vs `clang++ -O3` + OpenSSL 3.5.9 | Complete · see [benchmarks](docs/benchmarks.md) |
+| Phase 5 | Medium `libutil` + `bloody-nix-hash` CLI (25 units ported) | Complete · 145 / 145 tests |
+| Phase 6 | Split into 6.1–6.6 (6.1: 11 `.cc` + 10 `.hh` ported) | In progress · 188 / 188 tests |
+
+| Package | Contents | Verification |
+|---|---|---|
+| `nix_util` | 66 modules (`55` `.cc`-backed + `alignment`, `ansicolor`, `chunked_vector`, `lru_cache`, `memo`, `pool`, `repair_flag`, `sort`, `split`, `topo_sort`, `with_top`): see [roadmap](docs/roadmap.md) for the full 1-to-1 inventory against `upstream/nix/src/libutil` | 188 / 188 passing |
+| `bloody_nix_hash` | Standalone CLI (`file`, `path`, `convert`; 339 KB release binary, zero C FFI) | 13 / 13 exact matches vs `nix 2.35.6` (MD5, SHA-1, SHA-256, SHA-512, BLAKE3) |
+
+Reference C++ commit: `NixOS/nix` `1e58ec10a440517a3ff81decac8d501f369ac3d6`.
+
+## Quick Start
+
+```sh
+./scripts/check.sh              # check, lint, VM + native tests, CLI smoke test, docs check
+./scripts/check.sh --sanitizers # also run --guard, --ubsan, and --asan
+blood build bloody_nix_hash.main --release -o dist/bloody-nix-hash
+./dist/bloody-nix-hash path --type blake3 --sri ./nix-util
+```
+
+`scripts/check.sh` runs `blood check`, `blood lint`, `BLOOD_TEST_VM=1 blood test --release` (VM lane for pure tests, native for host tests), `blood test --engine native --release`, builds and smoke-tests `bloody-nix-hash`, and validates `docs/` assets and module counts.
+
+> On NixOS-WSL (`ld.bfd` binutils `2.46` + `clang 21`), bare `blood test` (`--engine native --dev`) hits a TLS link mismatch in `libblood_std`. Use `./scripts/check.sh` or `--release`.
+
+## Docs
+
+- [Roadmap](docs/roadmap.md) — phase plan, C++ line counts, and remaining modules
+- [Architecture](docs/architecture.md) — layout, conventions, and intentional C++ differences
+- [Benchmarks](docs/benchmarks.md) — `BaseNix32`, SHA-256, and NAR performance vs C++/OpenSSL
+- [AGENTS.md](AGENTS.md) — porting rules, Blood `0.0.19` gotchas, and `.agents/` skills/hooks
+
+## License
+
+`bloody-nix` is licensed under the [GNU Lesser General Public License v2.1 or later](LICENSE) (`LGPL-2.1-or-later`), matching upstream [NixOS/nix](https://github.com/NixOS/nix) (`1e58ec10a440517a3ff81decac8d501f369ac3d6`). See [SECURITY.md](SECURITY.md) for reporting issues.

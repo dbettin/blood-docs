@@ -1,0 +1,1949 @@
+---
+title: redis
+description: Early. A Redis client. 211 public items.
+---
+
+```sh
+blood pkg add redis
+```
+
+This page has the README from [pkg/redis](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/redis) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood RESP2/RESP3 bounded incremental codec and Redis client (`namespace redis`). Zero `unsafe` and zero C FFI; depends on `std`, `pkg/tls`, and `pkg/tls/io` for optional TLS 1.3 (`rediss://`) connections. Host I/O flows through `std.sys.{Net, Dns, Poll, Clock, Random, TlsRoots}`.
+
+> **Pre-1.0 / unaudited TLS:** TLS 1.3 (`rediss://`, `TlsMode.Require`, `TlsMode.VerifyFull`) runs on `pkg/tls` and `pkg/tls/io`, a custom pure-Blood TLS 1.3 implementation that has not yet undergone an independent external security audit (see `pkg/tls/README.md` and `SECURITY.md`).
+
+## Modules
+
+- `error.blood` — `ServerErrorKind` (`Err`, `WrongType`, `NoAuth`, `WrongPass`, `NoPerm`, `Moved`, `Ask`, `ClusterDown`, `Loading`, `ReadOnly`, `Busy`, `Oom`, `NoScript`, `TryAgain`, `ExecAbort`, `CrossSlot`, `Custom`), compact 24-byte `ServerError` (`parse`, `from_owned`, `code`, `message`, `kind`, and `is_*` predicates), `ProtocolError`, and uniform `Error`.
+- `resp.blood` — `Protocol` (`Resp2`, `Resp3`), bounded `Limits`, compact 32-byte owned `Value` / 64-byte `MapEntry` tree covering all RESP2 and RESP3 wire types (`Null`, `SimpleString`, `SimpleError`, `Int`, `Bulk`, `Array`, `Bool`, `Double`, `BigNumber`, `BulkError`, `Verbatim(VerbatimString)`, `Map`, `Set`, `Push`, `Attributed(Vec<AttributedValue>)`), compact 16-byte-per-node flat reusable `RespTape` (`TapeNode`, `TapeKind`, `O(1)` `next_sibling`, `to_value`), and zero-intermediate-allocation wire encoders (`encode_cmd1`–`encode_cmd4`, `encode_cmd_strs`, `encode_cmd_args`, `encode_value`, `encode_bulk_*`).
+- `decoder.blood` — bounded, zero-rescan incremental RESP2/RESP3 state-machine `Decoder` (`decode_tape`, `decode_value`, `decode_one`, `decode_one_with`). Handles arbitrary chunk splits (down to 1 byte) in `O(N)` total work, RESP3 streamed strings (`$?` / `;N` / `;0`) and streamed aggregates (`*?`, `%?`, `~?` terminated by `.`), and fast-path single-pass decoding for complete primitives and flat arrays.
+- `config.blood` — `TlsMode`, `Config` (with `std.Show` always redacting `password` as `"<REDACTED>"`), `validate_config`, and `Config.from_url` for `redis://` and `rediss://` URIs (IPv4, bracketed IPv6 `[::1]`, percent-decoded userinfo/query, db path, protocol version, and timeouts).
+- `transport.blood` — linear `TcpTransport` over `std.sys.Net` (IPv4 and IPv6 via `std.sys.Dns` and `std.sys.IpAddr`), optional TLS 1.3 upgrade via `pkg/tls/io`, deadline-enforced I/O via `std.sys.Poll` + `std.sys.Clock`, and interleaved non-blocking flush for large pipelines (`> 16 KiB` or with a write deadline).
+- `client.blood` — linear `Client` (`connect`, `connect_url`, `connect_with_roots`, `connect_with_fd`, `close`), RESP3 `HELLO 3` / RESP2 `AUTH`+`CLIENT SETNAME`+`SELECT` startup handshake, reusable `tx`/`rx` buffers, bounded out-of-band RESP3 push queue (`pop_push`, `next_push`, `queued_pushes`, `dropped_pushes`), and fail-closed framing synchronization.
+- `commands.blood` — typed Redis command methods on `Client`: `cmd`, `cmd_raw`, `cmd_strs`, `ping`, `ping_msg`, `echo`, `select`, `dbsize`, `flushdb`, `get`, `get_str`, `get_i64`, `get_f64`, `set`, `set_bytes`, `set_ex`, `set_nx`, `set_with` (`SetOptions`), `mget`, `mget_str`, `mset`, `append`, `getdel`, `incr`, `incr_by`, `incr_by_float`, `decr`, `decr_by`, `del`, `del_many`, `exists`, `expire`, `pexpire`, `ttl`, `pttl`, `persist`, `key_type`, `scan` (`ScanResult`), `hget`, `hget_str`, `hset`, `hdel`, `hlen`, `hgetall`, `hincrby`, `lpush`, `rpush`, `lpop`, `rpop`, `llen`, `lrange`, `sadd`, `srem`, `sismember`, `scard`, `smembers`, `zadd`, `zscore`, `zcard`, `zrange_with_scores` (`ScoredMember`), `publish`, `subscribe`, `unsubscribe`, `multi`, `exec`, `discard_tx`, `watch`, `unwatch`, and `eval`.
+- `pipeline.blood` — linear `Pipeline` that pre-encodes commands directly into a contiguous wire buffer (`std.bytes.Bytes`) as methods are called, executed via `Client.exec_pipeline` (`Vec<Result<Value, ServerError>>`), `Client.exec_pipeline_tape` (zero per-reply allocations into a reusable `RespTape`), or `Client.exec_pipeline_ok`.
+
+## Protocol & Safety Invariants
+
+- **Bounded decoding (`Limits`):** `Decoder` enforces `max_depth` (default `64`, hard ceiling `512`), `max_bulk_len` (default `512 MiB`), `max_aggregate_len` (default `1_048_576`), `max_frame_bytes` (default `64 MiB`), and `max_line_len` (default `64 KiB`) before allocating. Bare `\r` or `\n`, invalid trailers, negative lengths `< -1`, invalid UTF-8 in text frames, malformed verbatim headers, and odd-length streamed maps fail with typed `Error.Protocol(ProtocolError)`.
+- **Fail-closed framing:** Any I/O error, timeout, buffer-limit breach, or RESP protocol error marks `Client.is_closed() == true` so a desynchronized socket can never be reused. Server-level command errors (`-` / `!`) return `Error.Server(ServerError)` (or `Result.Err(ServerError)` per pipeline slot) while keeping the connection synchronized and open.
+- **Deadlock-free pipelining:** Pipelines larger than `16 KiB` (or with `write_timeout_ms > 0`) interleave non-blocking reads while writing so send/receive socket buffers cannot deadlock, bounded by `Config.max_pipeline_rx_bytes` (default `64 MiB`).
+- **Bounded out-of-band push inbox:** RESP3 `>` push frames arriving during ordinary commands are queued into a bounded `std.VecDeque` (default `1024`, configurable via `Config.max_queued_pushes`), with a cumulative `16 MiB` byte cap, evicting the oldest entry and incrementing `dropped_pushes` when full. Oversized pushes are dropped without evicting existing entries.
+
+## Example
+
+```blood show
+let client = redis.Client.connect_url("redis://127.0.0.1:6379/0?protocol=3")?
+defer client.close()
+
+client.set("greeting", "hello")?
+let value = client.get_str("greeting")? // .Some("hello")
+
+let pipe = redis.Pipeline.new()
+pipe.incr("visits")
+pipe.get("greeting")
+let replies = client.exec_pipeline(move pipe)?
+```
+
+## Limitations
+
+- Single-connection client; connection pooling (`pkg/pool`), Sentinel discovery, and automatic Cluster `MOVED`/`ASK` slot routing are not yet built in (`ServerError.kind()` exposes parsed `Moved`/`Ask` slot and address for caller-side routing).
+- `Client` is a synchronous blocking client (no multiplexed concurrent callers on one connection); use one `Client` per task or a pool.
+- TLS 1.3 relies on `pkg/tls` / `pkg/tls/io` (unaudited; supports TLS 1.3 only, no TLS 1.2 or client-cert mTLS yet).
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/redis/client.blood](#pkg-redis-client-blood) | 14 |
+| [pkg/redis/commands.blood](#pkg-redis-commands-blood) | 72 |
+| [pkg/redis/config.blood](#pkg-redis-config-blood) | 4 |
+| [pkg/redis/decoder.blood](#pkg-redis-decoder-blood) | 10 |
+| [pkg/redis/error.blood](#pkg-redis-error-blood) | 18 |
+| [pkg/redis/pipeline.blood](#pkg-redis-pipeline-blood) | 30 |
+| [pkg/redis/resp.blood](#pkg-redis-resp-blood) | 60 |
+| [pkg/redis/transport.blood](#pkg-redis-transport-blood) | 3 |
+
+## pkg/redis/client.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-Client"><a class="ref-name" href="#redis-Client">redis.Client</a></div>
+
+```blood sig
+pub linear struct Client
+```
+
+Linear Redis client connection. Must be closed with `Client.close`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-Client-client_id"><a class="ref-name" href="#redis-Client-client_id">redis.Client.client_id</a></div>
+
+```blood sig
+pub fn Client.client_id(c: Client) -> i64
+```
+
+Server-assigned client connection ID reported by `HELLO 3` (`0` in RESP2 mode).
+
+<div class="ref-item" id="redis-Client-close"><a class="ref-name" href="#redis-Client-close">redis.Client.close</a></div>
+
+```blood sig
+pub fn Client.close(move c: Client) needs { std.sys.Net, std.sys.Poll }
+```
+
+Closes the underlying TCP/TLS socket cleanly.
+
+<div class="ref-item" id="redis-Client-connect"><a class="ref-name" href="#redis-Client-connect">redis.Client.connect</a></div>
+
+```blood sig
+pub fn Client.connect(config: Config) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+```
+
+Connects to a Redis server using `config` and system TLS trust roots (when TLS is enabled).
+
+<div class="ref-item" id="redis-Client-connect_url"><a class="ref-name" href="#redis-Client-connect_url">redis.Client.connect_url</a></div>
+
+```blood sig
+pub fn Client.connect_url(url: str) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+```
+
+Connects to a Redis server using a `redis://` or `rediss://` URI.
+
+<div class="ref-item" id="redis-Client-connect_with_fd"><a class="ref-name" href="#redis-Client-connect_with_fd">redis.Client.connect_with_fd</a></div>
+
+```blood sig
+pub fn Client.connect_with_fd(config: Config, move fd: std.os.Fd) -> Client needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Wraps an already-connected socket descriptor (`std.os.Fd`) and runs the Redis startup handshake
+(useful for `std.sim.SimNet` tests and custom transports).
+
+<div class="ref-item" id="redis-Client-connect_with_roots"><a class="ref-name" href="#redis-Client-connect_with_roots">redis.Client.connect_with_roots</a></div>
+
+```blood sig
+pub fn Client.connect_with_roots(config: Config, move roots: tls.TrustStore) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error }
+```
+
+Connects to a Redis server using `config` and an explicit `tls.TrustStore`.
+
+<div class="ref-item" id="redis-Client-dropped_pushes"><a class="ref-name" href="#redis-Client-dropped_pushes">redis.Client.dropped_pushes</a></div>
+
+```blood sig
+pub fn Client.dropped_pushes(c: Client) -> u64
+```
+
+Number of out-of-band RESP3 push frames dropped because the queue count or byte limit was reached.
+
+<div class="ref-item" id="redis-Client-is_closed"><a class="ref-name" href="#redis-Client-is_closed">redis.Client.is_closed</a></div>
+
+```blood sig
+pub fn Client.is_closed(c: Client) -> bool
+```
+
+True once the connection has suffered a fatal I/O, timeout, or framing error and cannot be reused.
+
+<div class="ref-item" id="redis-Client-next_push"><a class="ref-name" href="#redis-Client-next_push">redis.Client.next_push</a></div>
+
+```blood sig
+pub fn Client.next_push(mut c: Client) -> Vec<Value> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Reads the next out-of-band RESP3 Push frame (returning immediately if one is already queued,
+or waiting for incoming server frames in Pub/Sub mode).
+
+<div class="ref-item" id="redis-Client-pop_push"><a class="ref-name" href="#redis-Client-pop_push">redis.Client.pop_push</a></div>
+
+```blood sig
+pub fn Client.pop_push(mut c: Client) -> Option<Vec<Value>>
+```
+
+Pops the oldest queued out-of-band RESP3 push frame without performing I/O.
+
+<div class="ref-item" id="redis-Client-protocol"><a class="ref-name" href="#redis-Client-protocol">redis.Client.protocol</a></div>
+
+```blood sig
+pub fn Client.protocol(c: Client) -> Protocol
+```
+
+Active wire protocol (`Protocol.Resp2` or `Protocol.Resp3`).
+
+<div class="ref-item" id="redis-Client-queued_pushes"><a class="ref-name" href="#redis-Client-queued_pushes">redis.Client.queued_pushes</a></div>
+
+```blood sig
+pub fn Client.queued_pushes(c: Client) -> u64
+```
+
+Number of buffered out-of-band RESP3 push frames awaiting consumption.
+
+<div class="ref-item" id="redis-Client-server_version"><a class="ref-name" href="#redis-Client-server_version">redis.Client.server_version</a></div>
+
+```blood sig
+pub fn Client.server_version(c: Client) -> str
+```
+
+Server version reported by `HELLO 3` (empty when connected in RESP2 mode).
+
+
+## pkg/redis/commands.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-ScanResult"><a class="ref-name" href="#redis-ScanResult">redis.ScanResult</a></div>
+
+```blood sig
+pub struct ScanResult { cursor: u64, keys: std.Vec<str> }
+```
+
+Cursor and keys returned by `Client.scan`.
+
+<div class="ref-item" id="redis-ScoredMember"><a class="ref-name" href="#redis-ScoredMember">redis.ScoredMember</a></div>
+
+```blood sig
+pub struct ScoredMember { member: str, score: f64 }
+```
+
+Member and score returned by `Client.zrange_with_scores`.
+
+<div class="ref-item" id="redis-SetOptions"><a class="ref-name" href="#redis-SetOptions">redis.SetOptions</a></div>
+
+```blood sig
+pub struct SetOptions { ex_seconds: std.Option<u64>, px_millis: std.Option<u64>, nx: bool, xx: bool, keep_ttl: bool, get: bool }
+```
+
+Options for `Client.set_with`.
+
+- `ex_seconds: std.Option<u64>`: Expire time in seconds (`EX`).
+- `px_millis: std.Option<u64>`: Expire time in milliseconds (`PX`).
+- `nx: bool`: Only set the key if it does not already exist (`NX`).
+- `xx: bool`: Only set the key if it already exists (`XX`).
+- `keep_ttl: bool`: Retain existing TTL (`KEEPTTL`).
+- `get: bool`: Return the old value stored at key (`GET`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-Client-append"><a class="ref-name" href="#redis-Client-append">redis.Client.append</a></div>
+
+```blood sig
+pub fn Client.append(mut c: Client, key: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`APPEND <key> <value>` — returns new byte length.
+
+<div class="ref-item" id="redis-Client-cmd"><a class="ref-name" href="#redis-Client-cmd">redis.Client.cmd</a></div>
+
+```blood sig
+pub fn Client.cmd(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Sends an arbitrary command encoded from `args`, returning the server's `Value` reply.
+Server error replies (`-` / `!`) fail with `Error.Server`.
+
+<div class="ref-item" id="redis-Client-cmd_raw"><a class="ref-name" href="#redis-Client-cmd_raw">redis.Client.cmd_raw</a></div>
+
+```blood sig
+pub fn Client.cmd_raw(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Sends an arbitrary command encoded from `args`, returning the raw `Value` (including
+`SimpleError`, `BulkError`, and `Attributed` wrappers without converting errors into `fail`).
+
+<div class="ref-item" id="redis-Client-cmd_strs"><a class="ref-name" href="#redis-Client-cmd_strs">redis.Client.cmd_strs</a></div>
+
+```blood sig
+pub fn Client.cmd_strs(mut c: Client, args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Sends an arbitrary command from string arguments, returning the server's `Value` reply.
+
+<div class="ref-item" id="redis-Client-dbsize"><a class="ref-name" href="#redis-Client-dbsize">redis.Client.dbsize</a></div>
+
+```blood sig
+pub fn Client.dbsize(mut c: Client) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DBSIZE`.
+
+<div class="ref-item" id="redis-Client-decr"><a class="ref-name" href="#redis-Client-decr">redis.Client.decr</a></div>
+
+```blood sig
+pub fn Client.decr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DECR <key>`.
+
+<div class="ref-item" id="redis-Client-decr_by"><a class="ref-name" href="#redis-Client-decr_by">redis.Client.decr_by</a></div>
+
+```blood sig
+pub fn Client.decr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DECRBY <key> <delta>`.
+
+<div class="ref-item" id="redis-Client-del"><a class="ref-name" href="#redis-Client-del">redis.Client.del</a></div>
+
+```blood sig
+pub fn Client.del(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DEL <key>` — returns number of removed keys (`0` or `1`).
+
+<div class="ref-item" id="redis-Client-del_many"><a class="ref-name" href="#redis-Client-del_many">redis.Client.del_many</a></div>
+
+```blood sig
+pub fn Client.del_many(mut c: Client, keys: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DEL <keys...>`.
+
+<div class="ref-item" id="redis-Client-discard_tx"><a class="ref-name" href="#redis-Client-discard_tx">redis.Client.discard_tx</a></div>
+
+```blood sig
+pub fn Client.discard_tx(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`DISCARD`.
+
+<div class="ref-item" id="redis-Client-echo"><a class="ref-name" href="#redis-Client-echo">redis.Client.echo</a></div>
+
+```blood sig
+pub fn Client.echo(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`ECHO <message>`.
+
+<div class="ref-item" id="redis-Client-eval"><a class="ref-name" href="#redis-Client-eval">redis.Client.eval</a></div>
+
+```blood sig
+pub fn Client.eval(mut c: Client, script: str, keys: [str], args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`EVAL <script> <keys.len()> <keys...> <args...>`.
+
+<div class="ref-item" id="redis-Client-exec"><a class="ref-name" href="#redis-Client-exec">redis.Client.exec</a></div>
+
+```blood sig
+pub fn Client.exec(mut c: Client) -> Option<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`EXEC` — returns `.None` if aborted by a watched key, or `.Some(results)`.
+
+<div class="ref-item" id="redis-Client-exists"><a class="ref-name" href="#redis-Client-exists">redis.Client.exists</a></div>
+
+```blood sig
+pub fn Client.exists(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`EXISTS <key>`.
+
+<div class="ref-item" id="redis-Client-expire"><a class="ref-name" href="#redis-Client-expire">redis.Client.expire</a></div>
+
+```blood sig
+pub fn Client.expire(mut c: Client, key: str, seconds: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`EXPIRE <key> <seconds>` — returns `true` if timeout was set.
+
+<div class="ref-item" id="redis-Client-flushdb"><a class="ref-name" href="#redis-Client-flushdb">redis.Client.flushdb</a></div>
+
+```blood sig
+pub fn Client.flushdb(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`FLUSHDB`.
+
+<div class="ref-item" id="redis-Client-get"><a class="ref-name" href="#redis-Client-get">redis.Client.get</a></div>
+
+```blood sig
+pub fn Client.get(mut c: Client, key: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`GET <key>` returning raw bytes or `.None`.
+
+<div class="ref-item" id="redis-Client-get_f64"><a class="ref-name" href="#redis-Client-get_f64">redis.Client.get_f64</a></div>
+
+```blood sig
+pub fn Client.get_f64(mut c: Client, key: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`GET <key>` parsed as `Option<f64>`.
+
+<div class="ref-item" id="redis-Client-get_i64"><a class="ref-name" href="#redis-Client-get_i64">redis.Client.get_i64</a></div>
+
+```blood sig
+pub fn Client.get_i64(mut c: Client, key: str) -> Option<i64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`GET <key>` parsed as `Option<i64>`.
+
+<div class="ref-item" id="redis-Client-get_str"><a class="ref-name" href="#redis-Client-get_str">redis.Client.get_str</a></div>
+
+```blood sig
+pub fn Client.get_str(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`GET <key>` returning UTF-8 `str` or `.None`.
+
+<div class="ref-item" id="redis-Client-getdel"><a class="ref-name" href="#redis-Client-getdel">redis.Client.getdel</a></div>
+
+```blood sig
+pub fn Client.getdel(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`GETDEL <key>`.
+
+<div class="ref-item" id="redis-Client-hdel"><a class="ref-name" href="#redis-Client-hdel">redis.Client.hdel</a></div>
+
+```blood sig
+pub fn Client.hdel(mut c: Client, key: str, field: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HDEL <key> <field>`.
+
+<div class="ref-item" id="redis-Client-hget"><a class="ref-name" href="#redis-Client-hget">redis.Client.hget</a></div>
+
+```blood sig
+pub fn Client.hget(mut c: Client, key: str, field: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HGET <key> <field>` returning raw bytes or `.None`.
+
+<div class="ref-item" id="redis-Client-hget_str"><a class="ref-name" href="#redis-Client-hget_str">redis.Client.hget_str</a></div>
+
+```blood sig
+pub fn Client.hget_str(mut c: Client, key: str, field: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HGET <key> <field>` returning UTF-8 `str` or `.None`.
+
+<div class="ref-item" id="redis-Client-hgetall"><a class="ref-name" href="#redis-Client-hgetall">redis.Client.hgetall</a></div>
+
+```blood sig
+pub fn Client.hgetall(mut c: Client, key: str) -> Vec<(str, str)> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HGETALL <key>` — handles both RESP3 `Map` and RESP2 flat `Array`.
+
+<div class="ref-item" id="redis-Client-hincrby"><a class="ref-name" href="#redis-Client-hincrby">redis.Client.hincrby</a></div>
+
+```blood sig
+pub fn Client.hincrby(mut c: Client, key: str, field: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HINCRBY <key> <field> <delta>`.
+
+<div class="ref-item" id="redis-Client-hlen"><a class="ref-name" href="#redis-Client-hlen">redis.Client.hlen</a></div>
+
+```blood sig
+pub fn Client.hlen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HLEN <key>`.
+
+<div class="ref-item" id="redis-Client-hset"><a class="ref-name" href="#redis-Client-hset">redis.Client.hset</a></div>
+
+```blood sig
+pub fn Client.hset(mut c: Client, key: str, field: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`HSET <key> <field> <value>` — returns number of newly added fields.
+
+<div class="ref-item" id="redis-Client-incr"><a class="ref-name" href="#redis-Client-incr">redis.Client.incr</a></div>
+
+```blood sig
+pub fn Client.incr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`INCR <key>`.
+
+<div class="ref-item" id="redis-Client-incr_by"><a class="ref-name" href="#redis-Client-incr_by">redis.Client.incr_by</a></div>
+
+```blood sig
+pub fn Client.incr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`INCRBY <key> <delta>`.
+
+<div class="ref-item" id="redis-Client-incr_by_float"><a class="ref-name" href="#redis-Client-incr_by_float">redis.Client.incr_by_float</a></div>
+
+```blood sig
+pub fn Client.incr_by_float(mut c: Client, key: str, delta: f64) -> f64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`INCRBYFLOAT <key> <delta>`.
+
+<div class="ref-item" id="redis-Client-key_type"><a class="ref-name" href="#redis-Client-key_type">redis.Client.key_type</a></div>
+
+```blood sig
+pub fn Client.key_type(mut c: Client, key: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`TYPE <key>`.
+
+<div class="ref-item" id="redis-Client-llen"><a class="ref-name" href="#redis-Client-llen">redis.Client.llen</a></div>
+
+```blood sig
+pub fn Client.llen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`LLEN <key>`.
+
+<div class="ref-item" id="redis-Client-lpop"><a class="ref-name" href="#redis-Client-lpop">redis.Client.lpop</a></div>
+
+```blood sig
+pub fn Client.lpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`LPOP <key>`.
+
+<div class="ref-item" id="redis-Client-lpush"><a class="ref-name" href="#redis-Client-lpush">redis.Client.lpush</a></div>
+
+```blood sig
+pub fn Client.lpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`LPUSH <key> <values...>`.
+
+<div class="ref-item" id="redis-Client-lrange"><a class="ref-name" href="#redis-Client-lrange">redis.Client.lrange</a></div>
+
+```blood sig
+pub fn Client.lrange(mut c: Client, key: str, start: i64, stop: i64) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`LRANGE <key> <start> <stop>`.
+
+<div class="ref-item" id="redis-Client-mget"><a class="ref-name" href="#redis-Client-mget">redis.Client.mget</a></div>
+
+```blood sig
+pub fn Client.mget(mut c: Client, keys: [str]) -> Vec<Option<Vec<u8>>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`MGET <keys...>` returning raw `Option<Vec<u8>>` per requested key.
+
+<div class="ref-item" id="redis-Client-mget_str"><a class="ref-name" href="#redis-Client-mget_str">redis.Client.mget_str</a></div>
+
+```blood sig
+pub fn Client.mget_str(mut c: Client, keys: [str]) -> Vec<Option<str>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`MGET <keys...>` returning one `Option<str>` per requested key.
+
+<div class="ref-item" id="redis-Client-mset"><a class="ref-name" href="#redis-Client-mset">redis.Client.mset</a></div>
+
+```blood sig
+pub fn Client.mset(mut c: Client, pairs: [(str, str)]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`MSET <k1 v1 k2 v2 ...>`.
+
+<div class="ref-item" id="redis-Client-multi"><a class="ref-name" href="#redis-Client-multi">redis.Client.multi</a></div>
+
+```blood sig
+pub fn Client.multi(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`MULTI`.
+
+<div class="ref-item" id="redis-Client-persist"><a class="ref-name" href="#redis-Client-persist">redis.Client.persist</a></div>
+
+```blood sig
+pub fn Client.persist(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PERSIST <key>`.
+
+<div class="ref-item" id="redis-Client-pexpire"><a class="ref-name" href="#redis-Client-pexpire">redis.Client.pexpire</a></div>
+
+```blood sig
+pub fn Client.pexpire(mut c: Client, key: str, millis: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PEXPIRE <key> <millis>`.
+
+<div class="ref-item" id="redis-Client-ping"><a class="ref-name" href="#redis-Client-ping">redis.Client.ping</a></div>
+
+```blood sig
+pub fn Client.ping(mut c: Client) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PING` — returns `"PONG"`.
+
+<div class="ref-item" id="redis-Client-ping_msg"><a class="ref-name" href="#redis-Client-ping_msg">redis.Client.ping_msg</a></div>
+
+```blood sig
+pub fn Client.ping_msg(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PING <message>` — echoes `message`.
+
+<div class="ref-item" id="redis-Client-pttl"><a class="ref-name" href="#redis-Client-pttl">redis.Client.pttl</a></div>
+
+```blood sig
+pub fn Client.pttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PTTL <key>`.
+
+<div class="ref-item" id="redis-Client-publish"><a class="ref-name" href="#redis-Client-publish">redis.Client.publish</a></div>
+
+```blood sig
+pub fn Client.publish(mut c: Client, channel: str, message: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`PUBLISH <channel> <message>` — returns number of receiving subscribers.
+
+<div class="ref-item" id="redis-Client-rpop"><a class="ref-name" href="#redis-Client-rpop">redis.Client.rpop</a></div>
+
+```blood sig
+pub fn Client.rpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`RPOP <key>`.
+
+<div class="ref-item" id="redis-Client-rpush"><a class="ref-name" href="#redis-Client-rpush">redis.Client.rpush</a></div>
+
+```blood sig
+pub fn Client.rpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`RPUSH <key> <values...>`.
+
+<div class="ref-item" id="redis-Client-sadd"><a class="ref-name" href="#redis-Client-sadd">redis.Client.sadd</a></div>
+
+```blood sig
+pub fn Client.sadd(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SADD <key> <members...>`.
+
+<div class="ref-item" id="redis-Client-scan"><a class="ref-name" href="#redis-Client-scan">redis.Client.scan</a></div>
+
+```blood sig
+pub fn Client.scan(mut c: Client, cursor: u64, pattern: Option<str>, count: Option<u64>) -> ScanResult needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SCAN <cursor> [MATCH <pattern>] [COUNT <count>]`.
+
+<div class="ref-item" id="redis-Client-scard"><a class="ref-name" href="#redis-Client-scard">redis.Client.scard</a></div>
+
+```blood sig
+pub fn Client.scard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SCARD <key>`.
+
+<div class="ref-item" id="redis-Client-select"><a class="ref-name" href="#redis-Client-select">redis.Client.select</a></div>
+
+```blood sig
+pub fn Client.select(mut c: Client, db: u32) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SELECT <db>`.
+
+<div class="ref-item" id="redis-Client-set"><a class="ref-name" href="#redis-Client-set">redis.Client.set</a></div>
+
+```blood sig
+pub fn Client.set(mut c: Client, key: str, value: str) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SET <key> <value>` (UTF-8 string value).
+
+<div class="ref-item" id="redis-Client-set_bytes"><a class="ref-name" href="#redis-Client-set_bytes">redis.Client.set_bytes</a></div>
+
+```blood sig
+pub fn Client.set_bytes(mut c: Client, key: str, value: [u8]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SET <key> <value>` (binary byte slice value).
+
+<div class="ref-item" id="redis-Client-set_ex"><a class="ref-name" href="#redis-Client-set_ex">redis.Client.set_ex</a></div>
+
+```blood sig
+pub fn Client.set_ex(mut c: Client, key: str, value: str, seconds: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SET <key> <value> EX <seconds>`.
+
+<div class="ref-item" id="redis-Client-set_nx"><a class="ref-name" href="#redis-Client-set_nx">redis.Client.set_nx</a></div>
+
+```blood sig
+pub fn Client.set_nx(mut c: Client, key: str, value: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SET <key> <value> NX` — returns `true` if set, `false` if key already existed.
+
+<div class="ref-item" id="redis-Client-set_with"><a class="ref-name" href="#redis-Client-set_with">redis.Client.set_with</a></div>
+
+```blood sig
+pub fn Client.set_with(mut c: Client, key: str, value: [u8], options: SetOptions) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SET <key> <value> [EX|PX|NX|XX|KEEPTTL|GET]` returning the raw reply (`SimpleString("OK")`,
+`Null`, or previous bulk string when `opts.get` is set).
+
+<div class="ref-item" id="redis-Client-sismember"><a class="ref-name" href="#redis-Client-sismember">redis.Client.sismember</a></div>
+
+```blood sig
+pub fn Client.sismember(mut c: Client, key: str, member: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SISMEMBER <key> <member>`.
+
+<div class="ref-item" id="redis-Client-smembers"><a class="ref-name" href="#redis-Client-smembers">redis.Client.smembers</a></div>
+
+```blood sig
+pub fn Client.smembers(mut c: Client, key: str) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SMEMBERS <key>` — handles both RESP3 `Set` and RESP2 `Array`.
+
+<div class="ref-item" id="redis-Client-srem"><a class="ref-name" href="#redis-Client-srem">redis.Client.srem</a></div>
+
+```blood sig
+pub fn Client.srem(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SREM <key> <members...>`.
+
+<div class="ref-item" id="redis-Client-subscribe"><a class="ref-name" href="#redis-Client-subscribe">redis.Client.subscribe</a></div>
+
+```blood sig
+pub fn Client.subscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`SUBSCRIBE <channels...>` — sends the subscription request and reads one `"subscribe"`
+confirmation frame per channel straight from the wire (returned as push/array payloads),
+parking any interleaved non-confirmation frames in the FIFO push inbox (within
+`max_queued_pushes`) and failing closed with `Error.TypeMismatch` on an unexpected frame type.
+
+<div class="ref-item" id="redis-Client-ttl"><a class="ref-name" href="#redis-Client-ttl">redis.Client.ttl</a></div>
+
+```blood sig
+pub fn Client.ttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`TTL <key>` (`-2` if missing, `-1` if no expiry, else remaining seconds).
+
+<div class="ref-item" id="redis-Client-unsubscribe"><a class="ref-name" href="#redis-Client-unsubscribe">redis.Client.unsubscribe</a></div>
+
+```blood sig
+pub fn Client.unsubscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`UNSUBSCRIBE <channels...>` — sends the unsubscribe request and reads one `"unsubscribe"`
+confirmation frame per named channel straight from the wire, parking any interleaved
+non-confirmation frames in the FIFO push inbox (within `max_queued_pushes`). With no channels,
+pipelines a zero-argument `PING` reply barrier after `UNSUBSCRIBE` and loops until that
+barrier arrives (`+PONG` or RESP2 Pub/Sub `["pong", ""]`), so active pattern/shard
+subscriptions cannot prevent completion; `NOPERM` on the barrier `PING` after confirmations
+returns the confirmations, while an `UNSUBSCRIBE` server error drains the barrier and fails.
+Unexpected reply types fail closed with `Error.TypeMismatch` and set `is_closed()`.
+
+<div class="ref-item" id="redis-Client-unwatch"><a class="ref-name" href="#redis-Client-unwatch">redis.Client.unwatch</a></div>
+
+```blood sig
+pub fn Client.unwatch(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`UNWATCH`.
+
+<div class="ref-item" id="redis-Client-watch"><a class="ref-name" href="#redis-Client-watch">redis.Client.watch</a></div>
+
+```blood sig
+pub fn Client.watch(mut c: Client, keys: [str]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`WATCH <keys...>`.
+
+<div class="ref-item" id="redis-Client-zadd"><a class="ref-name" href="#redis-Client-zadd">redis.Client.zadd</a></div>
+
+```blood sig
+pub fn Client.zadd(mut c: Client, key: str, score: f64, member: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`ZADD <key> <score> <member>`.
+
+<div class="ref-item" id="redis-Client-zcard"><a class="ref-name" href="#redis-Client-zcard">redis.Client.zcard</a></div>
+
+```blood sig
+pub fn Client.zcard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`ZCARD <key>`.
+
+<div class="ref-item" id="redis-Client-zrange_with_scores"><a class="ref-name" href="#redis-Client-zrange_with_scores">redis.Client.zrange_with_scores</a></div>
+
+```blood sig
+pub fn Client.zrange_with_scores(mut c: Client, key: str, start: i64, stop: i64) -> Vec<ScoredMember> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`ZRANGE <key> <start> <stop> WITHSCORES` — handles both RESP3 nested `[member, score]` pairs
+and RESP2 flat `[member, score, ...]` arrays.
+
+<div class="ref-item" id="redis-Client-zscore"><a class="ref-name" href="#redis-Client-zscore">redis.Client.zscore</a></div>
+
+```blood sig
+pub fn Client.zscore(mut c: Client, key: str, member: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+`ZSCORE <key> <member>`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_ScanResult">Eq for redis.ScanResult</code> <code id="redis-Eq_for_ScoredMember">Eq for redis.ScoredMember</code> <code id="redis-Eq_for_SetOptions">Eq for redis.SetOptions</code> <code id="redis-Show_for_ScanResult">Show for redis.ScanResult</code> <code id="redis-Show_for_ScoredMember">Show for redis.ScoredMember</code> <code id="redis-Show_for_SetOptions">Show for redis.SetOptions</code></p>
+
+
+## pkg/redis/config.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-Config"><a class="ref-name" href="#redis-Config">redis.Config</a></div>
+
+```blood sig
+pub struct Config { host: str, port: u16, username: str, password: str, db: u32, protocol: Protocol, client_name: str, tls: TlsMode, connect_timeout_ms: u64, read_timeout_ms: u64, write_timeout_ms: u64, limits: Limits, max_pipeline_rx_bytes: u64, max_queued_pushes: u64 }
+```
+
+Parameters controlling a Redis client connection.
+`std.Show` always redacts `password` as `"<REDACTED>"`.
+
+- `max_pipeline_rx_bytes: u64`: Maximum receive bytes buffered while flushing a pipeline (default `64 MiB`).
+- `max_queued_pushes: u64`: Maximum out-of-band RESP3 push frames queued before dropping oldest (default `1024`).
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="redis-TlsMode"><a class="ref-name" href="#redis-TlsMode">redis.TlsMode</a></div>
+
+```blood sig
+pub enum TlsMode { Disable, Require, VerifyFull }
+```
+
+TLS policy for connecting to a Redis server.
+
+`Require` and `VerifyFull` both verify the server certificate chain and identity against
+`tls.TrustStore` via `pkg/tls/io`. `VerifyFull` additionally requires a DNS hostname (rejecting
+IP literals) and a non-empty trust store.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-Config-from_url"><a class="ref-name" href="#redis-Config-from_url">redis.Config.from_url</a></div>
+
+```blood sig
+pub fn Config.from_url(url: str) -> Config fails { Error }
+```
+
+Parses a `redis://` or `rediss://` URI into a validated `Config`.
+
+Supported syntax: `redis[s]://[username[:password]@]host[:port][/db][?params]`.
+Supported query parameters: `protocol` (`2` or `3`), `db`, `client_name`,
+`connect_timeout_ms`, `read_timeout_ms`, `write_timeout_ms`, `tls` (`disable`, `require`, `verify-full`).
+
+<div class="ref-item" id="redis-validate_config"><a class="ref-name" href="#redis-validate_config">redis.validate_config</a></div>
+
+```blood sig
+pub fn validate_config(config: Config) fails { Error }
+```
+
+Validates a `Config` before dialing or negotiating with Redis.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_TlsMode">Eq for redis.TlsMode</code> <code id="redis-Show_for_Config">std.Show for redis.Config</code> <code id="redis-Show_for_TlsMode">Show for redis.TlsMode</code></p>
+
+
+## pkg/redis/decoder.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-Decoder"><a class="ref-name" href="#redis-Decoder">redis.Decoder</a></div>
+
+```blood sig
+pub struct Decoder
+```
+
+Bounded incremental RESP2/RESP3 stream decoder.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="redis-DecodeStep"><a class="ref-name" href="#redis-DecodeStep">redis.DecodeStep</a></div>
+
+```blood sig
+pub enum DecodeStep { NeedMore, Complete (u64) }
+```
+
+Result of feeding a chunk into `Decoder.decode_tape`.
+
+- `NeedMore`: More bytes are needed; caller's cursor has been advanced over every byte consumed so far.
+- `Complete (u64)`: One complete RESP2/RESP3 frame was decoded into `tape`, rooted at `root`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-decode_one"><a class="ref-name" href="#redis-decode_one">redis.decode_one</a></div>
+
+```blood sig
+pub fn decode_one(input: [u8]) -> Option<(Value, u64)> fails { Error }
+```
+
+Decodes one complete RESP2/RESP3 `Value` from `input` using default `Limits`, returning
+`.Some((value, bytes_consumed))` or `.None` if `input` is incomplete.
+
+<div class="ref-item" id="redis-decode_one_with"><a class="ref-name" href="#redis-decode_one_with">redis.decode_one_with</a></div>
+
+```blood sig
+pub fn decode_one_with(input: [u8], limits: Limits) -> Option<(Value, u64)> fails { Error }
+```
+
+Decodes one complete RESP2/RESP3 `Value` from `input` under custom `Limits`.
+
+<div class="ref-item" id="redis-Decoder-decode_tape"><a class="ref-name" href="#redis-Decoder-decode_tape">redis.Decoder.decode_tape</a></div>
+
+```blood sig
+pub fn Decoder.decode_tape(mut d: Decoder, input: [u8], mut pos: u64, mut tape: RespTape) -> DecodeStep fails { Error }
+```
+
+Feeds `input[pos..]` into `d`, advancing `pos` as bytes are consumed.
+
+Returns `DecodeStep.Complete(root_idx)` once a complete RESP2/RESP3 frame has been appended to
+`tape` (leaving any trailing bytes for subsequent frames untouched at `pos`), or
+`DecodeStep.NeedMore` when more bytes are required. On any protocol error, `d` is reset and
+the typed `Error.Protocol` is returned.
+
+<div class="ref-item" id="redis-Decoder-decode_value"><a class="ref-name" href="#redis-Decoder-decode_value">redis.Decoder.decode_value</a></div>
+
+```blood sig
+pub fn Decoder.decode_value(mut d: Decoder, input: [u8], mut pos: u64) -> Option<Value> fails { Error }
+```
+
+Incrementally decodes the next owned `Value` from `input[pos..]`, advancing `pos`.
+
+Decodes complete frames directly into `Value` without an intermediate tape copy; falls back to
+`d`'s reusable `RespTape` only for fragmented, streamed, or >16-deep frames.
+
+<div class="ref-item" id="redis-Decoder-limits"><a class="ref-name" href="#redis-Decoder-limits">redis.Decoder.limits</a></div>
+
+```blood sig
+pub fn Decoder.limits(d: Decoder) -> Limits
+```
+
+Returns the active `Limits` enforced by `d`.
+
+<div class="ref-item" id="redis-Decoder-new"><a class="ref-name" href="#redis-Decoder-new">redis.Decoder.new</a></div>
+
+```blood sig
+pub fn Decoder.new() -> Decoder
+```
+
+Creates a `Decoder` with default bounded `Limits`.
+
+<div class="ref-item" id="redis-Decoder-reset"><a class="ref-name" href="#redis-Decoder-reset">redis.Decoder.reset</a></div>
+
+```blood sig
+pub fn Decoder.reset(mut d: Decoder)
+```
+
+Resets any in-progress partial frame state while keeping allocated buffers for reuse.
+
+<div class="ref-item" id="redis-Decoder-with_limits"><a class="ref-name" href="#redis-Decoder-with_limits">redis.Decoder.with_limits</a></div>
+
+```blood sig
+pub fn Decoder.with_limits(limits: Limits) -> Decoder
+```
+
+Creates a `Decoder` enforcing custom `Limits`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_BulkRole">Eq for redis.BulkRole</code> <code id="redis-Eq_for_DecodeState">Eq for redis.DecodeState</code> <code id="redis-Eq_for_DecodeStep">Eq for redis.DecodeStep</code> <code id="redis-Eq_for_StreamChunkStep">Eq for redis.StreamChunkStep</code> <code id="redis-Show_for_DecodeStep">Show for redis.DecodeStep</code></p>
+
+
+## pkg/redis/error.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-ServerError"><a class="ref-name" href="#redis-ServerError">redis.ServerError</a></div>
+
+```blood sig
+pub struct ServerError { raw: str }
+```
+
+Compact 24-byte structured error returned by a Redis server in a Simple Error (`-`) or
+Bulk Error (`!`) frame.
+
+Stores only the raw wire message (`24` bytes) so `Value.SimpleError` / `Value.BulkError`
+keep `sizeof(Value)` at `32` bytes. Call `.code()`, `.message()`, `.kind()`, or the `is_*`
+predicates to inspect the error.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="redis-Error"><a class="ref-name" href="#redis-Error">redis.Error</a></div>
+
+```blood sig
+pub enum Error { Config (str), Io (str), Timeout (str), Protocol (ProtocolError), Server (ServerError), Auth (str), Tls (str), TypeMismatch { expected: str, got: str }, Closed, BufferLimit (str), Unsupported (str) }
+```
+
+Uniform typed error returned by `pkg/redis` codec and client operations.
+
+<div class="ref-item" id="redis-ProtocolError"><a class="ref-name" href="#redis-ProtocolError">redis.ProtocolError</a></div>
+
+```blood sig
+pub enum ProtocolError { InvalidTypePrefix (u8), InvalidLineEnding, InvalidInteger, InvalidFloat, InvalidBoolean, InvalidBigNumber, InvalidLength, InvalidVerbatimFormat, InvalidUtf8, InvalidStreamChunk, UnexpectedStreamEnd, MaxDepthExceeded, MaxBulkLenExceeded, MaxAggregateLenExceeded, MaxFrameBytesExceeded, MaxLineLenExceeded, UnexpectedEof }
+```
+
+Wire-level RESP2/RESP3 framing or validation error.
+
+<div class="ref-item" id="redis-ServerErrorKind"><a class="ref-name" href="#redis-ServerErrorKind">redis.ServerErrorKind</a></div>
+
+```blood sig
+pub enum ServerErrorKind { Err, WrongType, NoAuth, WrongPass, NoPerm, Moved { slot: u16, addr: str }, Ask { slot: u16, addr: str }, ClusterDown, Loading, ReadOnly, Busy, Oom, NoScript, TryAgain, ExecAbort, CrossSlot, Custom (str) }
+```
+
+Classified Redis server error prefix (`ERR`, `WRONGTYPE`, `MOVED`, `ASK`, etc.).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-ServerError-code"><a class="ref-name" href="#redis-ServerError-code">redis.ServerError.code</a></div>
+
+```blood sig
+pub fn ServerError.code(e: ServerError) -> str
+```
+
+Returns the error prefix token (e.g. `"ERR"`, `"WRONGTYPE"`, `"MOVED"`).
+
+<div class="ref-item" id="redis-ServerError-from_owned"><a class="ref-name" href="#redis-ServerError-from_owned">redis.ServerError.from_owned</a></div>
+
+```blood sig
+pub fn ServerError.from_owned(move raw: str) -> ServerError
+```
+
+Constructs a `ServerError` taking ownership of `raw` without cloning.
+
+<div class="ref-item" id="redis-ServerError-is_ask"><a class="ref-name" href="#redis-ServerError-is_ask">redis.ServerError.is_ask</a></div>
+
+```blood sig
+pub fn ServerError.is_ask(e: ServerError) -> bool
+```
+
+True when the server returned a cluster `ASK` redirection.
+
+<div class="ref-item" id="redis-ServerError-is_auth"><a class="ref-name" href="#redis-ServerError-is_auth">redis.ServerError.is_auth</a></div>
+
+```blood sig
+pub fn ServerError.is_auth(e: ServerError) -> bool
+```
+
+True when the server returned `NOAUTH`, `WRONGPASS`, or `NOPERM`.
+
+<div class="ref-item" id="redis-ServerError-is_cluster_down"><a class="ref-name" href="#redis-ServerError-is_cluster_down">redis.ServerError.is_cluster_down</a></div>
+
+```blood sig
+pub fn ServerError.is_cluster_down(e: ServerError) -> bool
+```
+
+True when the server returned `CLUSTERDOWN`.
+
+<div class="ref-item" id="redis-ServerError-is_loading"><a class="ref-name" href="#redis-ServerError-is_loading">redis.ServerError.is_loading</a></div>
+
+```blood sig
+pub fn ServerError.is_loading(e: ServerError) -> bool
+```
+
+True when the server returned `LOADING`.
+
+<div class="ref-item" id="redis-ServerError-is_moved"><a class="ref-name" href="#redis-ServerError-is_moved">redis.ServerError.is_moved</a></div>
+
+```blood sig
+pub fn ServerError.is_moved(e: ServerError) -> bool
+```
+
+True when the server returned a cluster `MOVED` redirection.
+
+<div class="ref-item" id="redis-ServerError-is_noscript"><a class="ref-name" href="#redis-ServerError-is_noscript">redis.ServerError.is_noscript</a></div>
+
+```blood sig
+pub fn ServerError.is_noscript(e: ServerError) -> bool
+```
+
+True when the server returned `NOSCRIPT`.
+
+<div class="ref-item" id="redis-ServerError-is_readonly"><a class="ref-name" href="#redis-ServerError-is_readonly">redis.ServerError.is_readonly</a></div>
+
+```blood sig
+pub fn ServerError.is_readonly(e: ServerError) -> bool
+```
+
+True when the server returned `READONLY`.
+
+<div class="ref-item" id="redis-ServerError-is_try_again"><a class="ref-name" href="#redis-ServerError-is_try_again">redis.ServerError.is_try_again</a></div>
+
+```blood sig
+pub fn ServerError.is_try_again(e: ServerError) -> bool
+```
+
+True when the server returned `TRYAGAIN`.
+
+<div class="ref-item" id="redis-ServerError-is_wrong_type"><a class="ref-name" href="#redis-ServerError-is_wrong_type">redis.ServerError.is_wrong_type</a></div>
+
+```blood sig
+pub fn ServerError.is_wrong_type(e: ServerError) -> bool
+```
+
+True when the server returned a `WRONGTYPE` error.
+
+<div class="ref-item" id="redis-ServerError-kind"><a class="ref-name" href="#redis-ServerError-kind">redis.ServerError.kind</a></div>
+
+```blood sig
+pub fn ServerError.kind(e: ServerError) -> ServerErrorKind
+```
+
+Returns the classified `ServerErrorKind` for `e`.
+
+<div class="ref-item" id="redis-ServerError-message"><a class="ref-name" href="#redis-ServerError-message">redis.ServerError.message</a></div>
+
+```blood sig
+pub fn ServerError.message(e: ServerError) -> str
+```
+
+Returns the detail text following the error prefix token, or `""` when absent.
+
+<div class="ref-item" id="redis-ServerError-parse"><a class="ref-name" href="#redis-ServerError-parse">redis.ServerError.parse</a></div>
+
+```blood sig
+pub fn ServerError.parse(raw: str) -> ServerError
+```
+
+Parses raw Redis error text (e.g. `"WRONGTYPE Operation against..."` or `"MOVED 3999 127.0.0.1:6381"`).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_Error">Eq for redis.Error</code> <code id="redis-Eq_for_ProtocolError">Eq for redis.ProtocolError</code> <code id="redis-Eq_for_ServerError">Eq for redis.ServerError</code> <code id="redis-Eq_for_ServerErrorKind">Eq for redis.ServerErrorKind</code> <code id="redis-Show_for_Error">Show for redis.Error</code> <code id="redis-Show_for_ProtocolError">Show for redis.ProtocolError</code> <code id="redis-Show_for_ServerError">Show for redis.ServerError</code> <code id="redis-Show_for_ServerErrorKind">Show for redis.ServerErrorKind</code></p>
+
+
+## pkg/redis/pipeline.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-Pipeline"><a class="ref-name" href="#redis-Pipeline">redis.Pipeline</a></div>
+
+```blood sig
+pub linear struct Pipeline { buf: std.bytes.Bytes, .. }
+```
+
+Linear batch of pre-encoded Redis commands.
+Consume via `Client.exec_pipeline`, `Client.exec_pipeline_tape`, `Client.exec_pipeline_ok`,
+or drop via `Pipeline.discard`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-Client-exec_pipeline"><a class="ref-name" href="#redis-Client-exec_pipeline">redis.Client.exec_pipeline</a></div>
+
+```blood sig
+pub fn Client.exec_pipeline(mut c: Client, move p: Pipeline) -> Vec<Result<Value, ServerError>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Executes every command in `p` in one pipelined batch, returning one `Result<Value, ServerError>`
+per queued command in submission order.
+
+Server-level command errors (such as `WRONGTYPE` or `ERR`) are captured in their individual
+`Result.Err(ServerError)` slots without aborting subsequent commands or closing the connection.
+Transport, timeout, buffer-limit, and protocol errors close the connection and fail with `Error`.
+
+<div class="ref-item" id="redis-Client-exec_pipeline_ok"><a class="ref-name" href="#redis-Client-exec_pipeline_ok">redis.Client.exec_pipeline_ok</a></div>
+
+```blood sig
+pub fn Client.exec_pipeline_ok(mut c: Client, move p: Pipeline) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Executes every command in `p` in one pipelined batch, draining all replies to keep the
+connection synchronized and failing with the first `Error.Server` if any slot returned an error.
+
+<div class="ref-item" id="redis-Client-exec_pipeline_tape"><a class="ref-name" href="#redis-Client-exec_pipeline_tape">redis.Client.exec_pipeline_tape</a></div>
+
+```blood sig
+pub fn Client.exec_pipeline_tape(mut c: Client, move p: Pipeline, mut tape: RespTape) -> Vec<u64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+```
+
+Executes every command in `p` in one pipelined batch, decoding all replies directly into the
+reusable flat `RespTape` `tape` and returning the root node index of each reply in submission
+order.
+
+Clears `tape` before decoding (retaining its capacities). Zero per-reply heap allocations occur
+once `tape` is warmed. Out-of-band RESP3 `Push` frames are routed to `c`'s push queue; outer
+`Attribute` frames are unwrapped to their value node index. Server errors remain inspectable as
+`TapeKind.SimpleError` / `TapeKind.BulkError` nodes inside `tape`.
+
+<div class="ref-item" id="redis-Pipeline-cmd"><a class="ref-name" href="#redis-Pipeline-cmd">redis.Pipeline.cmd</a></div>
+
+```blood sig
+pub fn Pipeline.cmd(mut p: Pipeline, args: [Arg])
+```
+
+Queues an arbitrary command from `Arg` values.
+
+An empty `args` slice is not encoded and does not increment `len`, but marks `p` as
+non-empty (`is_empty()` returns `false`) and causes execution (`exec_pipeline*`) to fail
+with `Error.Config` without sending any bytes.
+
+<div class="ref-item" id="redis-Pipeline-cmd_strs"><a class="ref-name" href="#redis-Pipeline-cmd_strs">redis.Pipeline.cmd_strs</a></div>
+
+```blood sig
+pub fn Pipeline.cmd_strs(mut p: Pipeline, args: [str])
+```
+
+Queues an arbitrary command from string slices.
+
+An empty `args` slice is not encoded and does not increment `len`, but marks `p` as
+non-empty (`is_empty()` returns `false`) and causes execution (`exec_pipeline*`) to fail
+with `Error.Config` without sending any bytes.
+
+<div class="ref-item" id="redis-Pipeline-decr"><a class="ref-name" href="#redis-Pipeline-decr">redis.Pipeline.decr</a></div>
+
+```blood sig
+pub fn Pipeline.decr(mut p: Pipeline, key: str)
+```
+
+Queues `DECR <key>`.
+
+<div class="ref-item" id="redis-Pipeline-del"><a class="ref-name" href="#redis-Pipeline-del">redis.Pipeline.del</a></div>
+
+```blood sig
+pub fn Pipeline.del(mut p: Pipeline, key: str)
+```
+
+Queues `DEL <key>`.
+
+<div class="ref-item" id="redis-Pipeline-discard"><a class="ref-name" href="#redis-Pipeline-discard">redis.Pipeline.discard</a></div>
+
+```blood sig
+pub fn Pipeline.discard(move p: Pipeline)
+```
+
+Discards an unexecuted `Pipeline` without touching any connection.
+
+<div class="ref-item" id="redis-Pipeline-exists"><a class="ref-name" href="#redis-Pipeline-exists">redis.Pipeline.exists</a></div>
+
+```blood sig
+pub fn Pipeline.exists(mut p: Pipeline, key: str)
+```
+
+Queues `EXISTS <key>`.
+
+<div class="ref-item" id="redis-Pipeline-expire"><a class="ref-name" href="#redis-Pipeline-expire">redis.Pipeline.expire</a></div>
+
+```blood sig
+pub fn Pipeline.expire(mut p: Pipeline, key: str, seconds: i64)
+```
+
+Queues `EXPIRE <key> <seconds>`.
+
+<div class="ref-item" id="redis-Pipeline-get"><a class="ref-name" href="#redis-Pipeline-get">redis.Pipeline.get</a></div>
+
+```blood sig
+pub fn Pipeline.get(mut p: Pipeline, key: str)
+```
+
+Queues `GET <key>`.
+
+<div class="ref-item" id="redis-Pipeline-hget"><a class="ref-name" href="#redis-Pipeline-hget">redis.Pipeline.hget</a></div>
+
+```blood sig
+pub fn Pipeline.hget(mut p: Pipeline, key: str, field: str)
+```
+
+Queues `HGET <key> <field>`.
+
+<div class="ref-item" id="redis-Pipeline-hset"><a class="ref-name" href="#redis-Pipeline-hset">redis.Pipeline.hset</a></div>
+
+```blood sig
+pub fn Pipeline.hset(mut p: Pipeline, key: str, field: str, value: str)
+```
+
+Queues `HSET <key> <field> <value>`.
+
+<div class="ref-item" id="redis-Pipeline-incr"><a class="ref-name" href="#redis-Pipeline-incr">redis.Pipeline.incr</a></div>
+
+```blood sig
+pub fn Pipeline.incr(mut p: Pipeline, key: str)
+```
+
+Queues `INCR <key>`.
+
+<div class="ref-item" id="redis-Pipeline-incr_by"><a class="ref-name" href="#redis-Pipeline-incr_by">redis.Pipeline.incr_by</a></div>
+
+```blood sig
+pub fn Pipeline.incr_by(mut p: Pipeline, key: str, delta: i64)
+```
+
+Queues `INCRBY <key> <delta>`.
+
+<div class="ref-item" id="redis-Pipeline-is_empty"><a class="ref-name" href="#redis-Pipeline-is_empty">redis.Pipeline.is_empty</a></div>
+
+```blood sig
+pub fn Pipeline.is_empty(p: Pipeline) -> bool
+```
+
+True when `p` contains no queued commands and has not been poisoned by an empty
+`Pipeline.cmd` or `Pipeline.cmd_strs` call.
+
+Returns `false` when `p` is poisoned even if `len() == 0`, so callers guarding execution on
+`is_empty()` do not discard it before `exec_pipeline*` surfaces `Error.Config`.
+
+<div class="ref-item" id="redis-Pipeline-len"><a class="ref-name" href="#redis-Pipeline-len">redis.Pipeline.len</a></div>
+
+```blood sig
+pub fn Pipeline.len(p: Pipeline) -> u64
+```
+
+Number of queued non-empty commands in `p`.
+
+Empty slices passed to `Pipeline.cmd` or `Pipeline.cmd_strs` are excluded from `len`
+and `wire_bytes`, while still causing `Pipeline.is_empty` to return `false` and
+`exec_pipeline*` to fail with `Error.Config`.
+
+<div class="ref-item" id="redis-Pipeline-lpush"><a class="ref-name" href="#redis-Pipeline-lpush">redis.Pipeline.lpush</a></div>
+
+```blood sig
+pub fn Pipeline.lpush(mut p: Pipeline, key: str, value: str)
+```
+
+Queues `LPUSH <key> <value>`.
+
+<div class="ref-item" id="redis-Pipeline-new"><a class="ref-name" href="#redis-Pipeline-new">redis.Pipeline.new</a></div>
+
+```blood sig
+pub fn Pipeline.new() -> Pipeline
+```
+
+Creates an empty `Pipeline`.
+
+<div class="ref-item" id="redis-Pipeline-ping"><a class="ref-name" href="#redis-Pipeline-ping">redis.Pipeline.ping</a></div>
+
+```blood sig
+pub fn Pipeline.ping(mut p: Pipeline)
+```
+
+Queues `PING`.
+
+<div class="ref-item" id="redis-Pipeline-rpush"><a class="ref-name" href="#redis-Pipeline-rpush">redis.Pipeline.rpush</a></div>
+
+```blood sig
+pub fn Pipeline.rpush(mut p: Pipeline, key: str, value: str)
+```
+
+Queues `RPUSH <key> <value>`.
+
+<div class="ref-item" id="redis-Pipeline-sadd"><a class="ref-name" href="#redis-Pipeline-sadd">redis.Pipeline.sadd</a></div>
+
+```blood sig
+pub fn Pipeline.sadd(mut p: Pipeline, key: str, member: str)
+```
+
+Queues `SADD <key> <member>`.
+
+<div class="ref-item" id="redis-Pipeline-set"><a class="ref-name" href="#redis-Pipeline-set">redis.Pipeline.set</a></div>
+
+```blood sig
+pub fn Pipeline.set(mut p: Pipeline, key: str, value: str)
+```
+
+Queues `SET <key> <value>`.
+
+<div class="ref-item" id="redis-Pipeline-set_bytes"><a class="ref-name" href="#redis-Pipeline-set_bytes">redis.Pipeline.set_bytes</a></div>
+
+```blood sig
+pub fn Pipeline.set_bytes(mut p: Pipeline, key: str, value: [u8])
+```
+
+Queues `SET <key> <value>` with binary bytes.
+
+<div class="ref-item" id="redis-Pipeline-set_ex"><a class="ref-name" href="#redis-Pipeline-set_ex">redis.Pipeline.set_ex</a></div>
+
+```blood sig
+pub fn Pipeline.set_ex(mut p: Pipeline, key: str, value: str, seconds: u64)
+```
+
+Queues `SET <key> <value> EX <seconds>`.
+
+<div class="ref-item" id="redis-Pipeline-ttl"><a class="ref-name" href="#redis-Pipeline-ttl">redis.Pipeline.ttl</a></div>
+
+```blood sig
+pub fn Pipeline.ttl(mut p: Pipeline, key: str)
+```
+
+Queues `TTL <key>`.
+
+<div class="ref-item" id="redis-Pipeline-wire_bytes"><a class="ref-name" href="#redis-Pipeline-wire_bytes">redis.Pipeline.wire_bytes</a></div>
+
+```blood sig
+pub fn Pipeline.wire_bytes(p: Pipeline) -> u64
+```
+
+Encoded wire byte length currently buffered in `p`.
+
+<div class="ref-item" id="redis-Pipeline-with_capacity"><a class="ref-name" href="#redis-Pipeline-with_capacity">redis.Pipeline.with_capacity</a></div>
+
+```blood sig
+pub fn Pipeline.with_capacity(byte_cap: u64) -> Pipeline
+```
+
+Creates an empty `Pipeline` with pre-reserved wire buffer capacity.
+
+<div class="ref-item" id="redis-Pipeline-zadd"><a class="ref-name" href="#redis-Pipeline-zadd">redis.Pipeline.zadd</a></div>
+
+```blood sig
+pub fn Pipeline.zadd(mut p: Pipeline, key: str, score: f64, member: str)
+```
+
+Queues `ZADD <key> <score> <member>`.
+
+
+## pkg/redis/resp.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-AttributedValue"><a class="ref-name" href="#redis-AttributedValue">redis.AttributedValue</a></div>
+
+```blood sig
+pub struct AttributedValue { attrs: std.Vec<MapEntry>, value: Value }
+```
+
+Payload behind `Value.Attributed`, stored out-of-line so `sizeof(Value)` stays `32` bytes.
+
+<div class="ref-item" id="redis-Limits"><a class="ref-name" href="#redis-Limits">redis.Limits</a></div>
+
+```blood sig
+pub struct Limits { max_depth: u64, max_bulk_len: u64, max_aggregate_len: u64, max_frame_bytes: u64, max_line_len: u64 }
+```
+
+Hard safety limits enforced by the incremental RESP2/RESP3 decoder before allocating.
+
+- `max_depth: u64`: Maximum nesting depth of arrays, maps, sets, pushes, and attributes (default `64`, hard ceiling `512`).
+- `max_bulk_len: u64`: Maximum byte length of a single bulk string, bulk error, verbatim string, or streamed string (default `512 MiB`).
+- `max_aggregate_len: u64`: Maximum element count (or pair count for maps/attributes) of a single aggregate (default `1_048_576`).
+- `max_frame_bytes: u64`: Maximum cumulative wire bytes consumed for one top-level RESP frame (default `64 MiB`).
+- `max_line_len: u64`: Maximum line length before `\r\n` for headers, simple strings, errors, and numbers (default `64 KiB`).
+
+<div class="ref-item" id="redis-MapEntry"><a class="ref-name" href="#redis-MapEntry">redis.MapEntry</a></div>
+
+```blood sig
+pub struct MapEntry { key: Value, value: Value }
+```
+
+Key-value pair in a RESP3 Map (`%`) or Attribute (`|`) (`64` bytes — one cache line).
+
+<div class="ref-item" id="redis-RespTape"><a class="ref-name" href="#redis-RespTape">redis.RespTape</a></div>
+
+```blood sig
+pub struct RespTape
+```
+
+Reusable flat-arena RESP2/RESP3 decoded buffer.
+
+Decoding into a `RespTape` stores all nodes in one contiguous `Vec<TapeNode>` (`16 B/node`)
+and all string/bulk bytes in one contiguous `std.bytes.Bytes` slab, avoiding per-value heap
+allocations. Call `RespTape.clear` between frames or pipeline batches to retain capacity.
+
+<div class="ref-item" id="redis-TapeNode"><a class="ref-name" href="#redis-TapeNode">redis.TapeNode</a></div>
+
+```blood sig
+pub struct TapeNode
+```
+
+Compact 16-byte flat node inside a `RespTape` (4 nodes per 64-byte cache line).
+
+`meta` packs the 4-bit `TapeKind` tag in bits `0..4` and the secondary value `b`
+(byte length or next-sibling node index) in bits `4..64`. `payload` holds `a`
+(`i64` bits, `f64` bits, `bool` `0`/`1`, byte offset in `tape.data`, or container count).
+
+<div class="ref-item" id="redis-VerbatimString"><a class="ref-name" href="#redis-VerbatimString">redis.VerbatimString</a></div>
+
+```blood sig
+pub struct VerbatimString
+```
+
+Compact 24-byte RESP3 verbatim string storing validated `"<3-byte-fmt>:<data>"` wire bytes.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="redis-Arg"><a class="ref-name" href="#redis-Arg">redis.Arg</a></div>
+
+```blood sig
+pub enum Arg { Str (str), Bytes (std.Vec<u8>), Int (i64), Uint (u64), Float (f64) }
+```
+
+Argument passed to generic `Client.cmd` / `Pipeline.cmd` calls.
+
+<div class="ref-item" id="redis-Protocol"><a class="ref-name" href="#redis-Protocol">redis.Protocol</a></div>
+
+```blood sig
+pub enum Protocol { Resp2, Resp3 }
+```
+
+Wire protocol version negotiated with the Redis server.
+
+<div class="ref-item" id="redis-TapeKind"><a class="ref-name" href="#redis-TapeKind">redis.TapeKind</a></div>
+
+```blood sig
+pub enum TapeKind { Null, SimpleString, SimpleError, Int, Bulk, Array, Bool, Double, BigNumber, BulkError, Verbatim, Map, Set, Push, Attribute }
+```
+
+Kind of a single node stored in a flat `RespTape`.
+
+<div class="ref-item" id="redis-Value"><a class="ref-name" href="#redis-Value">redis.Value</a></div>
+
+```blood sig
+pub enum Value { Null, SimpleString (str), SimpleError (ServerError), Int (i64), Bulk (std.Vec<u8>), Array (std.Vec<redis.Value>), Bool (bool), Double (f64), BigNumber (str), BulkError (ServerError), Verbatim (VerbatimString), Map (std.Vec<MapEntry>), Set (std.Vec<redis.Value>), Push (std.Vec<redis.Value>), Attributed (std.Vec<AttributedValue>) }
+```
+
+Compact 32-byte owned RESP2/RESP3 value tree.
+
+Every variant payload fits in `<= 24` bytes (`sizeof(Value) == 32`, `sizeof(MapEntry) == 64`).
+
+- `Attributed (std.Vec<AttributedValue>)`: RESP3 attribute map (`|`) attached to a single inner value (always length `1`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-encode_array_header"><a class="ref-name" href="#redis-encode_array_header">redis.encode_array_header</a></div>
+
+```blood sig
+pub fn encode_array_header(mut out: std.bytes.Bytes, argc: u64)
+```
+
+Appends a RESP array header (`*<argc>\r\n`) to `out`.
+
+<div class="ref-item" id="redis-encode_bulk_bytes"><a class="ref-name" href="#redis-encode_bulk_bytes">redis.encode_bulk_bytes</a></div>
+
+```blood sig
+pub fn encode_bulk_bytes(mut out: std.bytes.Bytes, data: [u8])
+```
+
+Appends a single RESP bulk string (`$<len>\r\n<bytes>\r\n`) to `out`.
+
+<div class="ref-item" id="redis-encode_bulk_i64"><a class="ref-name" href="#redis-encode_bulk_i64">redis.encode_bulk_i64</a></div>
+
+```blood sig
+pub fn encode_bulk_i64(mut out: std.bytes.Bytes, n: i64)
+```
+
+Formats `n` as a RESP bulk string directly into `out` without heap allocation.
+
+<div class="ref-item" id="redis-encode_bulk_str"><a class="ref-name" href="#redis-encode_bulk_str">redis.encode_bulk_str</a></div>
+
+```blood sig
+pub fn encode_bulk_str(mut out: std.bytes.Bytes, s: str)
+```
+
+Appends a single RESP bulk string from a `str` to `out`.
+
+<div class="ref-item" id="redis-encode_bulk_u64"><a class="ref-name" href="#redis-encode_bulk_u64">redis.encode_bulk_u64</a></div>
+
+```blood sig
+pub fn encode_bulk_u64(mut out: std.bytes.Bytes, n: u64)
+```
+
+Formats `n` as a RESP bulk string directly into `out` without heap allocation.
+
+<div class="ref-item" id="redis-encode_cmd_args"><a class="ref-name" href="#redis-encode_cmd_args">redis.encode_cmd_args</a></div>
+
+```blood sig
+pub fn encode_cmd_args(mut out: std.bytes.Bytes, args: [Arg])
+```
+
+Encodes a Redis command from a slice of `Arg` values into `out`.
+
+<div class="ref-item" id="redis-encode_cmd_strs"><a class="ref-name" href="#redis-encode_cmd_strs">redis.encode_cmd_strs</a></div>
+
+```blood sig
+pub fn encode_cmd_strs(mut out: std.bytes.Bytes, args: [str])
+```
+
+Encodes a Redis command from a slice of `str` arguments into `out`.
+
+<div class="ref-item" id="redis-encode_cmd1"><a class="ref-name" href="#redis-encode_cmd1">redis.encode_cmd1</a></div>
+
+```blood sig
+pub fn encode_cmd1(mut out: std.bytes.Bytes, a0: [u8])
+```
+
+Encodes a 1-argument Redis command in a single `write_spare`.
+
+<div class="ref-item" id="redis-encode_cmd2"><a class="ref-name" href="#redis-encode_cmd2">redis.encode_cmd2</a></div>
+
+```blood sig
+pub fn encode_cmd2(mut out: std.bytes.Bytes, a0: [u8], a1: [u8])
+```
+
+Encodes a 2-argument Redis command (e.g. `GET key`, `INCR key`) in a single `write_spare`.
+
+<div class="ref-item" id="redis-encode_cmd3"><a class="ref-name" href="#redis-encode_cmd3">redis.encode_cmd3</a></div>
+
+```blood sig
+pub fn encode_cmd3(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8])
+```
+
+Encodes a 3-argument Redis command (e.g. `SET key val`, `HGET k f`) in a single `write_spare`.
+
+<div class="ref-item" id="redis-encode_cmd4"><a class="ref-name" href="#redis-encode_cmd4">redis.encode_cmd4</a></div>
+
+```blood sig
+pub fn encode_cmd4(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8], a3: [u8])
+```
+
+Encodes a 4-argument Redis command (e.g. `HSET k f v`, `SETEX k ttl v`) in a single `write_spare`.
+
+<div class="ref-item" id="redis-encode_value"><a class="ref-name" href="#redis-encode_value">redis.encode_value</a></div>
+
+```blood sig
+pub fn encode_value(mut out: std.bytes.Bytes, val: Value, proto: Protocol) fails { Error }
+```
+
+Serializes any RESP2/RESP3 `Value` into `out` under `proto`.
+
+In `Protocol.Resp2`, `Value.Null` encodes as `$-1\r\n` and RESP3-only types (`Bool`, `Double`,
+`BigNumber`, `BulkError`, `Verbatim`, `Map`, `Set`, `Push`, `Attributed`) fail with
+`Error.Unsupported`. In `Protocol.Resp3`, all types serialize natively.
+
+<div class="ref-item" id="redis-Limits-default"><a class="ref-name" href="#redis-Limits-default">redis.Limits.default</a></div>
+
+```blood sig
+pub fn Limits.default() -> Limits
+```
+
+Returns the default bounded `Limits`.
+
+<div class="ref-item" id="redis-RespTape-bool_of"><a class="ref-name" href="#redis-RespTape-bool_of">redis.RespTape.bool_of</a></div>
+
+```blood sig
+pub fn RespTape.bool_of(t: RespTape, idx: u64) -> bool
+```
+
+Returns the `bool` payload of a `Bool` node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-bytes_of"><a class="ref-name" href="#redis-RespTape-bytes_of">redis.RespTape.bytes_of</a></div>
+
+```blood sig
+pub fn RespTape.bytes_of(t: RespTape, idx: u64) -> [u8]
+```
+
+Borrows the raw payload bytes of a string/bulk/error/bignumber/verbatim node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-clear"><a class="ref-name" href="#redis-RespTape-clear">redis.RespTape.clear</a></div>
+
+```blood sig
+pub fn RespTape.clear(mut t: RespTape)
+```
+
+Clears all nodes and payload bytes while keeping allocated capacities for reuse.
+
+<div class="ref-item" id="redis-RespTape-data_len"><a class="ref-name" href="#redis-RespTape-data_len">redis.RespTape.data_len</a></div>
+
+```blood sig
+pub fn RespTape.data_len(t: RespTape) -> u64
+```
+
+Number of payload bytes currently stored in `t`.
+
+<div class="ref-item" id="redis-RespTape-double_of"><a class="ref-name" href="#redis-RespTape-double_of">redis.RespTape.double_of</a></div>
+
+```blood sig
+pub fn RespTape.double_of(t: RespTape, idx: u64) -> f64
+```
+
+Returns the `f64` payload of a `Double` node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-int_of"><a class="ref-name" href="#redis-RespTape-int_of">redis.RespTape.int_of</a></div>
+
+```blood sig
+pub fn RespTape.int_of(t: RespTape, idx: u64) -> i64
+```
+
+Returns the `i64` payload of an `Int` node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-len"><a class="ref-name" href="#redis-RespTape-len">redis.RespTape.len</a></div>
+
+```blood sig
+pub fn RespTape.len(t: RespTape) -> u64
+```
+
+Number of nodes currently stored in `t`.
+
+<div class="ref-item" id="redis-RespTape-new"><a class="ref-name" href="#redis-RespTape-new">redis.RespTape.new</a></div>
+
+```blood sig
+pub fn RespTape.new() -> RespTape
+```
+
+Creates an empty `RespTape`.
+
+<div class="ref-item" id="redis-RespTape-next_sibling"><a class="ref-name" href="#redis-RespTape-next_sibling">redis.RespTape.next_sibling</a></div>
+
+```blood sig
+pub fn RespTape.next_sibling(t: RespTape, idx: u64) -> u64
+```
+
+Returns the index immediately past the subtree rooted at `idx` in `O(1)`.
+
+<div class="ref-item" id="redis-RespTape-node"><a class="ref-name" href="#redis-RespTape-node">redis.RespTape.node</a></div>
+
+```blood sig
+pub fn RespTape.node(t: RespTape, idx: u64) -> TapeNode
+```
+
+Returns the `TapeNode` at `idx`.
+
+<div class="ref-item" id="redis-RespTape-str_of"><a class="ref-name" href="#redis-RespTape-str_of">redis.RespTape.str_of</a></div>
+
+```blood sig
+pub fn RespTape.str_of(t: RespTape, idx: u64) -> str fails { Error }
+```
+
+Decodes a UTF-8 `str` copy of a string/bulk/error/bignumber/verbatim node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-to_value"><a class="ref-name" href="#redis-RespTape-to_value">redis.RespTape.to_value</a></div>
+
+```blood sig
+pub fn RespTape.to_value(t: RespTape, idx: u64) -> Value fails { Error }
+```
+
+Materializes the subtree rooted at `idx` into an owned `Value`.
+
+<div class="ref-item" id="redis-RespTape-verbatim_format_bytes"><a class="ref-name" href="#redis-RespTape-verbatim_format_bytes">redis.RespTape.verbatim_format_bytes</a></div>
+
+```blood sig
+pub fn RespTape.verbatim_format_bytes(t: RespTape, idx: u64) -> [u8]
+```
+
+Borrows the 3-byte format tag of a `Verbatim` node at `idx`.
+
+<div class="ref-item" id="redis-RespTape-with_capacity"><a class="ref-name" href="#redis-RespTape-with_capacity">redis.RespTape.with_capacity</a></div>
+
+```blood sig
+pub fn RespTape.with_capacity(node_cap: u64, byte_cap: u64) -> RespTape
+```
+
+Creates an empty `RespTape` with pre-reserved node and byte slab capacities.
+
+<div class="ref-item" id="redis-TapeNode-a"><a class="ref-name" href="#redis-TapeNode-a">redis.TapeNode.a</a></div>
+
+```blood sig
+pub fn TapeNode.a(n: TapeNode) -> u64
+```
+
+Returns the element/pair count (for containers) or byte offset (for string/bulk nodes).
+
+<div class="ref-item" id="redis-TapeNode-b"><a class="ref-name" href="#redis-TapeNode-b">redis.TapeNode.b</a></div>
+
+```blood sig
+pub fn TapeNode.b(n: TapeNode) -> u64
+```
+
+Returns the next-sibling index (for containers) or byte length (for string/bulk nodes).
+
+<div class="ref-item" id="redis-TapeNode-kind"><a class="ref-name" href="#redis-TapeNode-kind">redis.TapeNode.kind</a></div>
+
+```blood sig
+pub fn TapeNode.kind(n: TapeNode) -> TapeKind
+```
+
+Returns the `TapeKind` of `n`.
+
+<div class="ref-item" id="redis-Value-attributed"><a class="ref-name" href="#redis-Value-attributed">redis.Value.attributed</a></div>
+
+```blood sig
+pub fn Value.attributed(move attrs: Vec<MapEntry>, move value: Value) -> Value
+```
+
+Constructs a `Value.Attributed` wrapping `value` with attribute map `attrs`.
+
+<div class="ref-item" id="redis-Value-check_error"><a class="ref-name" href="#redis-Value-check_error">redis.Value.check_error</a></div>
+
+```blood sig
+pub fn Value.check_error(move v: Value) -> Value fails { Error }
+```
+
+Fails with `Error.Server` if `v` is a server error; otherwise returns the unwrapped value.
+
+<div class="ref-item" id="redis-Value-into_array"><a class="ref-name" href="#redis-Value-into_array">redis.Value.into_array</a></div>
+
+```blood sig
+pub fn Value.into_array(move v: Value) -> Vec<Value> fails { Error }
+```
+
+Extracts elements from an `Array`, `Set`, or `Push` (`Null` becomes an empty `Vec`).
+
+<div class="ref-item" id="redis-Value-into_bool"><a class="ref-name" href="#redis-Value-into_bool">redis.Value.into_bool</a></div>
+
+```blood sig
+pub fn Value.into_bool(move v: Value) -> bool fails { Error }
+```
+
+Extracts a `bool` from a RESP3 `Bool`, integer (`0` = false, non-zero = true), or `"OK"`/`"1"`/`"0"`.
+
+<div class="ref-item" id="redis-Value-into_bytes"><a class="ref-name" href="#redis-Value-into_bytes">redis.Value.into_bytes</a></div>
+
+```blood sig
+pub fn Value.into_bytes(move v: Value) -> Vec<u8> fails { Error }
+```
+
+Extracts raw bytes from a `Bulk`, `SimpleString`, or `Verbatim`.
+
+<div class="ref-item" id="redis-Value-into_f64"><a class="ref-name" href="#redis-Value-into_f64">redis.Value.into_f64</a></div>
+
+```blood sig
+pub fn Value.into_f64(move v: Value) -> f64 fails { Error }
+```
+
+Extracts an `f64` from a `Double`, `Int`, or parses float text from a `Bulk` or `SimpleString`.
+
+<div class="ref-item" id="redis-Value-into_i64"><a class="ref-name" href="#redis-Value-into_i64">redis.Value.into_i64</a></div>
+
+```blood sig
+pub fn Value.into_i64(move v: Value) -> i64 fails { Error }
+```
+
+Extracts an `i64` from an `Int`, or parses decimal text from a `Bulk` or `SimpleString`.
+
+<div class="ref-item" id="redis-Value-into_map"><a class="ref-name" href="#redis-Value-into_map">redis.Value.into_map</a></div>
+
+```blood sig
+pub fn Value.into_map(move v: Value) -> Vec<MapEntry> fails { Error }
+```
+
+Extracts key-value pairs from a RESP3 `Map`, or a RESP2 even-length flat `Array`.
+
+<div class="ref-item" id="redis-Value-into_opt_bytes"><a class="ref-name" href="#redis-Value-into_opt_bytes">redis.Value.into_opt_bytes</a></div>
+
+```blood sig
+pub fn Value.into_opt_bytes(move v: Value) -> Option<Vec<u8>> fails { Error }
+```
+
+Extracts `Option<Vec<u8>>` (`None` for `Value.Null`).
+
+<div class="ref-item" id="redis-Value-into_opt_str"><a class="ref-name" href="#redis-Value-into_opt_str">redis.Value.into_opt_str</a></div>
+
+```blood sig
+pub fn Value.into_opt_str(move v: Value) -> Option<str> fails { Error }
+```
+
+Extracts `Option<str>` (`None` for `Value.Null`).
+
+<div class="ref-item" id="redis-Value-into_str"><a class="ref-name" href="#redis-Value-into_str">redis.Value.into_str</a></div>
+
+```blood sig
+pub fn Value.into_str(move v: Value) -> str fails { Error }
+```
+
+Extracts an owned `str` from a `SimpleString`, `Bulk`, `Verbatim`, or `BigNumber`.
+
+<div class="ref-item" id="redis-Value-is_error"><a class="ref-name" href="#redis-Value-is_error">redis.Value.is_error</a></div>
+
+```blood sig
+pub fn Value.is_error(v: Value) -> bool
+```
+
+True when `v` is a `SimpleError` or `BulkError`.
+
+<div class="ref-item" id="redis-Value-is_null"><a class="ref-name" href="#redis-Value-is_null">redis.Value.is_null</a></div>
+
+```blood sig
+pub fn Value.is_null(v: Value) -> bool
+```
+
+True when `v` is `Value.Null`.
+
+<div class="ref-item" id="redis-Value-type_name"><a class="ref-name" href="#redis-Value-type_name">redis.Value.type_name</a></div>
+
+```blood sig
+pub fn Value.type_name(v: Value) -> str
+```
+
+Short human-readable RESP type name for `v` (used in `Error.TypeMismatch`).
+
+<div class="ref-item" id="redis-Value-unwrap_attributed"><a class="ref-name" href="#redis-Value-unwrap_attributed">redis.Value.unwrap_attributed</a></div>
+
+```blood sig
+pub fn Value.unwrap_attributed(move v: Value) -> Value
+```
+
+Unwraps any outer `Value.Attributed` wrappers, returning the underlying value.
+
+<div class="ref-item" id="redis-VerbatimString-data"><a class="ref-name" href="#redis-VerbatimString-data">redis.VerbatimString.data</a></div>
+
+```blood sig
+pub fn VerbatimString.data(v: VerbatimString) -> [u8]
+```
+
+Borrows the payload bytes following the 4-byte `"fmt:"` prefix.
+
+<div class="ref-item" id="redis-VerbatimString-format"><a class="ref-name" href="#redis-VerbatimString-format">redis.VerbatimString.format</a></div>
+
+```blood sig
+pub fn VerbatimString.format(v: VerbatimString) -> str
+```
+
+Returns the 3-byte format tag (e.g. `"txt"`, `"mkd"`).
+
+<div class="ref-item" id="redis-VerbatimString-new"><a class="ref-name" href="#redis-VerbatimString-new">redis.VerbatimString.new</a></div>
+
+```blood sig
+pub fn VerbatimString.new(format: str, data: [u8]) -> VerbatimString fails { Error }
+```
+
+Constructs a validated `VerbatimString` from a 3-byte UTF-8 `format` tag and payload `data`.
+
+<div class="ref-item" id="redis-VerbatimString-raw_bytes"><a class="ref-name" href="#redis-VerbatimString-raw_bytes">redis.VerbatimString.raw_bytes</a></div>
+
+```blood sig
+pub fn VerbatimString.raw_bytes(v: VerbatimString) -> [u8]
+```
+
+Borrows the raw `"fmt:data"` wire bytes.
+
+<div class="ref-item" id="redis-VerbatimString-to_data_vec"><a class="ref-name" href="#redis-VerbatimString-to_data_vec">redis.VerbatimString.to_data_vec</a></div>
+
+```blood sig
+pub fn VerbatimString.to_data_vec(v: VerbatimString) -> Vec<u8>
+```
+
+Returns an owned copy of the payload bytes (without the `"fmt:"` prefix).
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_Arg">Eq for redis.Arg</code> <code id="redis-Eq_for_AttributedValue">Eq for redis.AttributedValue</code> <code id="redis-Eq_for_Limits">Eq for redis.Limits</code> <code id="redis-Eq_for_MapEntry">Eq for redis.MapEntry</code> <code id="redis-Eq_for_Protocol">Eq for redis.Protocol</code> <code id="redis-Eq_for_TapeKind">Eq for redis.TapeKind</code> <code id="redis-Eq_for_TapeNode">Eq for redis.TapeNode</code> <code id="redis-Eq_for_Value">Eq for redis.Value</code> <code id="redis-Eq_for_VerbatimString">Eq for redis.VerbatimString</code> <code id="redis-Show_for_Arg">Show for redis.Arg</code> <code id="redis-Show_for_AttributedValue">Show for redis.AttributedValue</code> <code id="redis-Show_for_Limits">Show for redis.Limits</code> <code id="redis-Show_for_MapEntry">Show for redis.MapEntry</code> <code id="redis-Show_for_Protocol">Show for redis.Protocol</code> <code id="redis-Show_for_TapeKind">Show for redis.TapeKind</code> <code id="redis-Show_for_TapeNode">Show for redis.TapeNode</code> <code id="redis-Show_for_Value">Show for redis.Value</code> <code id="redis-Show_for_VerbatimString">Show for redis.VerbatimString</code></p>
+
+
+## pkg/redis/transport.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="redis-TcpTransport"><a class="ref-name" href="#redis-TcpTransport">redis.TcpTransport</a></div>
+
+```blood sig
+pub linear struct TcpTransport
+```
+
+Linear wrapper around an open TCP socket descriptor.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="redis-TcpTransport-close"><a class="ref-name" href="#redis-TcpTransport-close">redis.TcpTransport.close</a></div>
+
+```blood sig
+pub fn TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
+```
+
+Closes the underlying socket descriptor, suppressing close-time errors.
+
+<div class="ref-item" id="redis-TcpTransport-new"><a class="ref-name" href="#redis-TcpTransport-new">redis.TcpTransport.new</a></div>
+
+```blood sig
+pub fn TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
+```
+
+Wraps an already-connected `std.os.Fd` as a `TcpTransport`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="redis-Eq_for_ReadyFlags">Eq for redis.ReadyFlags</code> <code id="redis-Eq_for_RemainingTimeout">Eq for redis.RemainingTimeout</code> <code id="redis-Eq_for_TryRead">Eq for redis.TryRead</code></p>
+

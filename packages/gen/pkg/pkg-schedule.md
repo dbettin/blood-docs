@@ -1,0 +1,895 @@
+---
+title: schedule
+description: Retry and repeat schedules with jitter. 83 public items.
+---
+
+```sh
+blood pkg add schedule
+```
+
+This page has the README from [pkg/schedule](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/schedule) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood, zero-allocation, composable retry and repeat schedules with an inline fixed-capacity AST, epoch-stamped state bound into `Driver`, saturating `u64` nanosecond math, deterministic jitter, and no FFI. Only the runners need a capability, `std.sys.Clock`, so the package declares `caps: [.Clock]`.
+
+## Files
+
+- `schedule.blood` — schedule AST and combinators
+- `driver.blood`, `run.blood` — epoch-stamped execution driver and runner helpers (`retry`, `retry_if`, `retry_with_hint`, `retry_with`, `retry_with_budget`); `retry_with_budget` charges budget tokens only for `Step.Continue` retries, never the terminal `Step.Done` failure
+- `budget.blood` — zero-allocation inline-atomic `RetryBudget` token bucket borrowed directly by `retry_with_budget`; wrap it in `Shared.new(budget)` when escaping ownership is needed
+- `cron.blood`, `cron/parse.blood`, `cron/search.blood`, `math.blood` — cron schedules and saturating nanosecond math
+
+## Tests
+
+```sh
+blood check pkg/schedule/
+blood test pkg/schedule/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/schedule/budget.blood](#pkg-schedule-budget-blood) | 10 |
+| [pkg/schedule/cron.blood](#pkg-schedule-cron-blood) | 14 |
+| [pkg/schedule/driver.blood](#pkg-schedule-driver-blood) | 10 |
+| [pkg/schedule/math.blood](#pkg-schedule-math-blood) | 12 |
+| [pkg/schedule/run.blood](#pkg-schedule-run-blood) | 7 |
+| [pkg/schedule/schedule.blood](#pkg-schedule-schedule-blood) | 30 |
+
+## pkg/schedule/budget.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="schedule-RetryBudget"><a class="ref-name" href="#schedule-RetryBudget">schedule.RetryBudget</a></div>
+
+```blood sig
+pub struct RetryBudget
+```
+
+Shared, thread-safe saturating token bucket for retry spend and recovery.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-RetryBudget-available"><a class="ref-name" href="#schedule-RetryBudget-available">schedule.RetryBudget.available</a></div>
+
+```blood sig
+pub fn RetryBudget.available(b: RetryBudget) -> u64
+```
+
+Current token balance of `b` (`Acquire` ordering).
+
+<div class="ref-item" id="schedule-RetryBudget-capacity"><a class="ref-name" href="#schedule-RetryBudget-capacity">schedule.RetryBudget.capacity</a></div>
+
+```blood sig
+pub fn RetryBudget.capacity(b: RetryBudget) -> u64
+```
+
+Configured maximum balance of `b`.
+
+<div class="ref-item" id="schedule-RetryBudget-close"><a class="ref-name" href="#schedule-RetryBudget-close">schedule.RetryBudget.close</a></div>
+
+```blood sig
+pub fn RetryBudget.close(move b: RetryBudget)
+```
+
+Consumes `b` and discards its remaining balance, matching [`std.sync.WaitFlag.close`](std-sync.html#std-sync-WaitFlag-close).
+
+<div class="ref-item" id="schedule-RetryBudget-deposit"><a class="ref-name" href="#schedule-RetryBudget-deposit">schedule.RetryBudget.deposit</a></div>
+
+```blood sig
+pub fn RetryBudget.deposit(b: RetryBudget, amount: u64) -> u64
+```
+
+Adds `amount` to `b`'s balance, saturating at `capacity`, and returns the new balance.
+
+<div class="ref-item" id="schedule-RetryBudget-new"><a class="ref-name" href="#schedule-RetryBudget-new">schedule.RetryBudget.new</a></div>
+
+```blood sig
+pub fn RetryBudget.new(capacity: u64, reward: u64) -> RetryBudget
+```
+
+Creates a budget with a full initial balance of `capacity` and `reward` tokens granted per
+successful call using zero heap allocations and zero FDs.
+
+<div class="ref-item" id="schedule-RetryBudget-record_success"><a class="ref-name" href="#schedule-RetryBudget-record_success">schedule.RetryBudget.record_success</a></div>
+
+```blood sig
+pub fn RetryBudget.record_success(b: RetryBudget) -> u64
+```
+
+Deposits `b`'s configured `reward`, saturating at `capacity`, and returns the new balance.
+
+<div class="ref-item" id="schedule-RetryBudget-reward"><a class="ref-name" href="#schedule-RetryBudget-reward">schedule.RetryBudget.reward</a></div>
+
+```blood sig
+pub fn RetryBudget.reward(b: RetryBudget) -> u64
+```
+
+Configured tokens deposited by each `RetryBudget.record_success`.
+
+<div class="ref-item" id="schedule-RetryBudget-try_spend"><a class="ref-name" href="#schedule-RetryBudget-try_spend">schedule.RetryBudget.try_spend</a></div>
+
+```blood sig
+pub fn RetryBudget.try_spend(b: RetryBudget, cost: u64) -> bool
+```
+
+Atomically spends `cost` tokens when `available >= cost`, returning `true` on success.
+
+Returns `false` leaving the balance unchanged when fewer than `cost` tokens remain. Spending
+`0` tokens always returns `true` without touching the balance.
+
+<div class="ref-item" id="schedule-RetryBudget-with_initial"><a class="ref-name" href="#schedule-RetryBudget-with_initial">schedule.RetryBudget.with_initial</a></div>
+
+```blood sig
+pub fn RetryBudget.with_initial(capacity: u64, initial: u64, reward: u64) -> RetryBudget
+```
+
+Creates a budget with `initial` tokens clamped to `capacity` and `reward` tokens granted per
+successful call using zero heap allocations and zero FDs.
+
+
+## pkg/schedule/cron.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="schedule-CronError"><a class="ref-name" href="#schedule-CronError">schedule.CronError</a></div>
+
+```blood sig
+pub struct CronError { kind: CronErrorKind, field: CronField, at: u64 }
+```
+
+Typed parse or validation failure returned by `CronSchedule.parse`.
+
+- `kind: CronErrorKind`: Failure category.
+- `field: CronField`: Field in which the failure occurred.
+- `at: u64`: Zero-based byte offset in the input string where the failure was detected.
+
+<div class="ref-item" id="schedule-CronSchedule"><a class="ref-name" href="#schedule-CronSchedule">schedule.CronSchedule</a></div>
+
+```blood sig
+pub struct CronSchedule
+```
+
+Compact 24-byte bitmask representation of a validated 5-field POSIX cron expression.
+
+Construct via `CronSchedule.parse`. `CronSchedule` is `Copy`, `Eq`, `Hash`, `Show`,
+`Portable`, and `Shareable`. `std.Show` renders the canonical 5-field expression that
+round-trips back to an equal `CronSchedule`.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="schedule-CronErrorKind"><a class="ref-name" href="#schedule-CronErrorKind">schedule.CronErrorKind</a></div>
+
+```blood sig
+pub enum CronErrorKind { Empty, TooLong, WrongFieldCount, UnknownPreset, EmptyItem, InvalidSyntax, OutOfRange, ReversedRange, InvalidStep, ImpossibleDate }
+```
+
+Category of a `CronError` returned by `CronSchedule.parse`.
+
+- `Empty`: Input was empty or contained only ASCII whitespace.
+- `TooLong`: Input exceeded `MAX_CRON_LEN` bytes.
+- `WrongFieldCount`: Expression did not contain five whitespace-separated fields (or a `@preset` had extras).
+- `UnknownPreset`: `@`-prefixed preset was not one of the seven supported presets.
+- `EmptyItem`: A comma-separated list item was empty (for example `1,,2` or `,1`).
+- `InvalidSyntax`: Unexpected character, duplicate `-`/`/`, empty range bound, or unknown name.
+- `OutOfRange`: A numeric value fell outside the field's legal bounds.
+- `ReversedRange`: A range had `start > end` (for example `10-5` or `7-2`).
+- `InvalidStep`: A `/step` suffix was `0`, missing, non-numeric, or overflowed `u64`.
+- `ImpossibleDate`: No calendar date can ever satisfy the parsed month and day-of-month masks.
+
+<div class="ref-item" id="schedule-CronField"><a class="ref-name" href="#schedule-CronField">schedule.CronField</a></div>
+
+```blood sig
+pub enum CronField { Expression, Minute, Hour, DayOfMonth, Month, DayOfWeek }
+```
+
+Which slot of a 5-field cron expression a `CronError` refers to.
+
+- `Expression`: Whole expression (empty, too long, wrong field count, or `@preset`).
+- `Minute`: Minute field (`0..=59`).
+- `Hour`: Hour field (`0..=23`).
+- `DayOfMonth`: Day-of-month field (`1..=31`).
+- `Month`: Month field (`1..=12`, or `JAN`–`DEC`).
+- `DayOfWeek`: Day-of-week field (`0..=7`, where `0` and `7` are Sunday, or `SUN`–`SAT`).
+
+<div class="ref-item" id="schedule-FoldPolicy"><a class="ref-name" href="#schedule-FoldPolicy">schedule.FoldPolicy</a></div>
+
+```blood sig
+pub enum FoldPolicy { First, Second, Both }
+```
+
+Policy for resolving a scheduled local wall-clock minute that occurs more than once because a
+backward UTC-offset transition (such as a DST fall-back) repeated it.
+
+- `First`: Fire only on the earliest UTC instant mapping to that local wall-clock minute (pre-fold).
+- `Second`: Fire only on the latest UTC instant mapping to that local wall-clock minute (post-fold).
+- `Both`: Fire on every distinct UTC instant mapping to that local wall-clock minute, in UTC order.
+
+<div class="ref-item" id="schedule-GapPolicy"><a class="ref-name" href="#schedule-GapPolicy">schedule.GapPolicy</a></div>
+
+```blood sig
+pub enum GapPolicy { Skip, ShiftForward }
+```
+
+Policy for resolving a scheduled local wall-clock minute that does not exist because a forward
+UTC-offset transition (such as a DST spring-forward) jumped over it.
+
+- `Skip`: Skip the nonexistent occurrence and continue searching for the next matching wall time.
+- `ShiftForward`: Fire at the forward transition instant (the earliest whole-second UTC instant strictly after `after_ns` where the post-gap offset takes effect).
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="schedule-MAX_CRON_LEN"><a class="ref-name" href="#schedule-MAX_CRON_LEN">schedule.MAX_CRON_LEN</a></div>
+
+```blood sig
+pub const MAX_CRON_LEN: u64
+```
+
+Maximum byte length accepted by `CronSchedule.parse`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-CronSchedule-matches"><a class="ref-name" href="#schedule-CronSchedule-matches">schedule.CronSchedule.matches</a></div>
+
+```blood sig
+pub fn CronSchedule.matches(s: CronSchedule, dt: std.time.DateTime) -> bool
+```
+
+Returns whether the civil date-time `dt` matches `s` at minute resolution (ignoring seconds
+and sub-second nanoseconds).
+
+<div class="ref-item" id="schedule-CronSchedule-matches_at_offset"><a class="ref-name" href="#schedule-CronSchedule-matches_at_offset">schedule.CronSchedule.matches_at_offset</a></div>
+
+```blood sig
+pub fn CronSchedule.matches_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> bool
+```
+
+Returns whether `epoch_ns` (UTC nanoseconds since 1970-01-01T00:00:00Z) matches `s` when viewed
+at fixed UTC offset `offset_secs` (seconds east of UTC; pass `0` for UTC), at minute
+resolution. Returns `false` if `offset_secs` shifts the civil date outside `std.time`'s
+`i32`-year range.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_at_offset"><a class="ref-name" href="#schedule-CronSchedule-next_after_at_offset">schedule.CronSchedule.next_after_at_offset</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` when evaluated
+on a wall clock at a **fixed** UTC offset `offset_secs` (seconds east of UTC, matching
+`std.time.at_offset`).
+
+This helper is strictly fixed-offset and is **not** DST-aware: it never observes time-zone
+transitions, spring-forward gaps, or fall-back folds. Use `CronSchedule.next_after_with_offset`
+when evaluating against a time zone whose UTC offset varies over time.
+
+The returned instant always lands on an exact local minute boundary (`second == 0, nano == 0`).
+Returns `Option.None` if the next matching instant overflows `i64` nanoseconds or if
+`offset_secs` shifts the civil date outside `std.time`'s `i32`-year range.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_utc"><a class="ref-name" href="#schedule-CronSchedule-next_after_utc">schedule.CronSchedule.next_after_utc</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_utc(s: CronSchedule, epoch_ns: i64) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` (at UTC offset
+`0`, with `second == 0, nano == 0`), or `Option.None` if it exceeds `std.i64.MAX`.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_with_offset"><a class="ref-name" href="#schedule-CronSchedule-next_after_with_offset">schedule.CronSchedule.next_after_with_offset</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_with_offset(s: CronSchedule, after_ns: i64, offset_at_utc: i64 -> i32, gap: GapPolicy, fold: FoldPolicy) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `after_ns` evaluated
+against a time-varying UTC offset callback `offset_at_utc` (returning seconds east of UTC for a
+given UTC epoch-nanosecond timestamp, clamped to `[-18h, +18h]`).
+
+Unlike `next_after_at_offset`, this helper is zone/DST-aware: it resolves spring-forward gaps
+using `gap` (`GapPolicy.Skip` or `GapPolicy.ShiftForward`) and fall-back folds using `fold`
+(`FoldPolicy.First`, `FoldPolicy.Second`, or `FoldPolicy.Both`), and supports fractional
+offsets (such as `+05:30`, `+05:45`, or 30-minute DST transitions) as well as large swings up
+to `[-18h, +18h]`.
+
+This needs no capabilities, and `pkg/schedule` embeds no IANA time-zone database; callers pass a
+pure offset lookup or adapt `std.sys.Clock.zone_offset` (for example handling `IoError` at the
+call site).
+Probes are strictly bounded and returned instants are always strictly greater than `after_ns`,
+returning `Option.None` if no matching whole-second instant fits in signed `i64` nanoseconds or
+if a pathological offset callback exhausts the iteration bound (`8_192`).
+
+<div class="ref-item" id="schedule-CronSchedule-parse"><a class="ref-name" href="#schedule-CronSchedule-parse">schedule.CronSchedule.parse</a></div>
+
+```blood sig
+pub fn CronSchedule.parse(expr: str) -> CronSchedule fails { CronError }
+```
+
+Parses a 5-field POSIX cron expression (`min hour dom month dow`) or `@`-preset (`@yearly`,
+`@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`, `@hourly`).
+
+Rejects empty inputs, inputs longer than `MAX_CRON_LEN`, wrong field counts, unknown presets,
+step `0`, out-of-range values, reversed ranges, trailing tokens, and impossible calendar dates
+(such as `0 0 30 2 *` or `0 0 31 4 *`).
+
+<div class="ref-item" id="schedule-CronSchedule-upcoming"><a class="ref-name" href="#schedule-CronSchedule-upcoming">schedule.CronSchedule.upcoming</a></div>
+
+```blood sig
+pub fn CronSchedule.upcoming(s: CronSchedule, after_ns: i64, offset_secs: i64, count: u64) -> Vec<i64>
+```
+
+Returns up to `count` strictly increasing UTC epoch-nanosecond firing times strictly after
+`after_ns`, evaluated at a **fixed** UTC offset `offset_secs` (seconds east of UTC).
+
+This helper is strictly fixed-offset and is **not** DST-aware; for a time-varying zone offset
+(including DST gaps and folds), call `CronSchedule.next_after_with_offset` repeatedly. Stops
+early if `next_after_at_offset` returns `Option.None`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="schedule-Eq_for_CronError">std.Eq for schedule.CronError</code> <code id="schedule-Eq_for_CronErrorKind">std.Eq for schedule.CronErrorKind</code> <code id="schedule-Eq_for_CronField">std.Eq for schedule.CronField</code> <code id="schedule-Eq_for_CronSchedule">std.Eq for schedule.CronSchedule</code> <code id="schedule-Eq_for_DayMatch">std.Eq for schedule.DayMatch</code> <code id="schedule-Eq_for_FoldPolicy">std.Eq for schedule.FoldPolicy</code> <code id="schedule-Eq_for_GapPolicy">std.Eq for schedule.GapPolicy</code> <code id="schedule-Hash_for_CronSchedule">std.Hash for schedule.CronSchedule</code> <code id="schedule-Hash_for_DayMatch">std.Hash for schedule.DayMatch</code> <code id="schedule-Show_for_CronError">std.Show for schedule.CronError</code> <code id="schedule-Show_for_CronErrorKind">std.Show for schedule.CronErrorKind</code> <code id="schedule-Show_for_CronField">std.Show for schedule.CronField</code> <code id="schedule-Show_for_CronSchedule">std.Show for schedule.CronSchedule</code> <code id="schedule-Show_for_FoldPolicy">std.Show for schedule.FoldPolicy</code> <code id="schedule-Show_for_GapPolicy">std.Show for schedule.GapPolicy</code></p>
+
+
+## pkg/schedule/driver.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="schedule-Driver"><a class="ref-name" href="#schedule-Driver">schedule.Driver</a></div>
+
+```blood sig
+pub struct Driver
+```
+
+Stateful, zero-allocation executor binding one `Schedule` to its own execution slots.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-Driver-new"><a class="ref-name" href="#schedule-Driver-new">schedule.Driver.new</a></div>
+
+```blood sig
+pub fn Driver.new(move s: Schedule) -> Driver
+```
+
+Creates a `Driver` that owns `s`; its origin anchors to the first `Driver.step` timestamp.
+
+<div class="ref-item" id="schedule-Driver-new_at"><a class="ref-name" href="#schedule-Driver-new_at">schedule.Driver.new_at</a></div>
+
+```blood sig
+pub fn Driver.new_at(move s: Schedule, now_ns: u64) -> Driver
+```
+
+Creates a `Driver` that owns `s` with its origin anchored immediately at `now_ns`.
+
+<div class="ref-item" id="schedule-Driver-reset"><a class="ref-name" href="#schedule-Driver-reset">schedule.Driver.reset</a></div>
+
+```blood sig
+pub fn Driver.reset(mut d: Driver)
+```
+
+Resets `d` to its initial unstarted state (origin re-anchors on the next `step`).
+
+<div class="ref-item" id="schedule-Driver-reset_at"><a class="ref-name" href="#schedule-Driver-reset_at">schedule.Driver.reset_at</a></div>
+
+```blood sig
+pub fn Driver.reset_at(mut d: Driver, now_ns: u64)
+```
+
+Resets `d` and anchors its origin immediately at `now_ns`.
+
+<div class="ref-item" id="schedule-Driver-step"><a class="ref-name" href="#schedule-Driver-step">schedule.Driver.step</a></div>
+
+```blood sig
+pub fn Driver.step(mut d: Driver, now_ns: u64, entropy: u64, delay_hint_ns: Option<u64>) -> Step
+```
+
+Advances `d` at monotonic timestamp `now_ns` (backward readings clamp to the previous timestamp)
+using `entropy` for jitter and optional `delay_hint_ns` (such as HTTP `Retry-After`).
+`delay_hint_ns` applies `max(computed, hint)` outside `jittered`/`intersect`/`union` and is
+clamped/checked by any enclosing `capped` or `max_elapsed`.
+
+<div class="ref-item" id="schedule-Driver-steps"><a class="ref-name" href="#schedule-Driver-steps">schedule.Driver.steps</a></div>
+
+```blood sig
+pub fn Driver.steps(d: Driver) -> u64
+```
+
+Number of `Step.Continue` transitions emitted since creation or the last `reset`.
+
+<div class="ref-item" id="schedule-dry_run"><a class="ref-name" href="#schedule-dry_run">schedule.dry_run</a></div>
+
+```blood sig
+pub fn dry_run(s: Schedule, start_ns: u64, max_steps: u64, seed: u64) -> Vec<Step>
+```
+
+Runs `s` in virtual time from `start_ns` using deterministic SplitMix64 entropy (`seed`),
+returning up to `max_steps` `Step.Continue` entries and stopping when `Step.Done` is reached
+(the terminal `Step.Done` is not appended).
+
+<div class="ref-item" id="schedule-Schedule-start"><a class="ref-name" href="#schedule-Schedule-start">schedule.Schedule.start</a></div>
+
+```blood sig
+pub fn Schedule.start(s: Schedule) -> Driver
+```
+
+Starts a new `Driver` borrowing `s` (leaving `s` reusable); origin anchors on the first step.
+
+<div class="ref-item" id="schedule-Schedule-start_at"><a class="ref-name" href="#schedule-Schedule-start_at">schedule.Schedule.start_at</a></div>
+
+```blood sig
+pub fn Schedule.start_at(s: Schedule, now_ns: u64) -> Driver
+```
+
+Starts a new `Driver` borrowing `s` with its origin anchored at `now_ns`.
+
+
+## pkg/schedule/math.blood
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="schedule-BPS_SCALE"><a class="ref-name" href="#schedule-BPS_SCALE">schedule.BPS_SCALE</a></div>
+
+```blood sig
+pub const BPS_SCALE: u64
+```
+
+Basis-point denominator representing `1.0x` (`10_000` bps = 100%).
+
+<div class="ref-item" id="schedule-HOUR"><a class="ref-name" href="#schedule-HOUR">schedule.HOUR</a></div>
+
+```blood sig
+pub const HOUR: u64
+```
+
+Nanoseconds per hour (`3_600_000_000_000`).
+
+<div class="ref-item" id="schedule-MAX_JITTER_BPS"><a class="ref-name" href="#schedule-MAX_JITTER_BPS">schedule.MAX_JITTER_BPS</a></div>
+
+```blood sig
+pub const MAX_JITTER_BPS: u16
+```
+
+Maximum basis-point multiplier accepted by `Jitter.Range` (`20_000` bps = 200%).
+
+<div class="ref-item" id="schedule-MIN"><a class="ref-name" href="#schedule-MIN">schedule.MIN</a></div>
+
+```blood sig
+pub const MIN: u64
+```
+
+Nanoseconds per minute (`60_000_000_000`).
+
+<div class="ref-item" id="schedule-MS"><a class="ref-name" href="#schedule-MS">schedule.MS</a></div>
+
+```blood sig
+pub const MS: u64
+```
+
+Nanoseconds per millisecond (`1_000_000`).
+
+<div class="ref-item" id="schedule-SEC"><a class="ref-name" href="#schedule-SEC">schedule.SEC</a></div>
+
+```blood sig
+pub const SEC: u64
+```
+
+Nanoseconds per second (`1_000_000_000`).
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-hours"><a class="ref-name" href="#schedule-hours">schedule.hours</a></div>
+
+```blood sig
+pub fn hours(n: u64) -> u64
+```
+
+Converts `n` hours to nanoseconds, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-mins"><a class="ref-name" href="#schedule-mins">schedule.mins</a></div>
+
+```blood sig
+pub fn mins(n: u64) -> u64
+```
+
+Converts `n` minutes to nanoseconds, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-ms"><a class="ref-name" href="#schedule-ms">schedule.ms</a></div>
+
+```blood sig
+pub fn ms(n: u64) -> u64
+```
+
+Converts `n` milliseconds to nanoseconds, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-sample_inclusive"><a class="ref-name" href="#schedule-sample_inclusive">schedule.sample_inclusive</a></div>
+
+```blood sig
+pub fn sample_inclusive(lo: u64, hi: u64, word: u64) -> u64
+```
+
+Maps `word` linearly onto the closed interval `[lo, hi]` (`0` -> `lo`, `std.u64.MAX` -> `hi`).
+Returns `lo` when `lo >= hi`. Never overflows or loops.
+
+<div class="ref-item" id="schedule-sat_shl_u64"><a class="ref-name" href="#schedule-sat_shl_u64">schedule.sat_shl_u64</a></div>
+
+```blood sig
+pub fn sat_shl_u64(base: u64, shift: u64) -> u64
+```
+
+`base << shift`, saturating at `std.u64.MAX` when `shift >= 64` or the shifted value overflows.
+
+<div class="ref-item" id="schedule-secs"><a class="ref-name" href="#schedule-secs">schedule.secs</a></div>
+
+```blood sig
+pub fn secs(n: u64) -> u64
+```
+
+Converts `n` seconds to nanoseconds, saturating at `std.u64.MAX`.
+
+
+## pkg/schedule/run.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-repeat"><a class="ref-name" href="#schedule-repeat">schedule.repeat</a></div>
+
+```blood sig
+pub fn repeat<T>(sched: Schedule, seed: u64, op: u64 -> T) -> T needs { std.sys.Clock }
+```
+
+Runs `op(attempt)` at least once (starting at `attempt = 0`), sleeping between runs while
+`sched` yields `Step.Continue`, and returns the final value once `sched` yields `Step.Done`.
+
+<div class="ref-item" id="schedule-repeat_while"><a class="ref-name" href="#schedule-repeat_while">schedule.repeat_while</a></div>
+
+```blood sig
+pub fn repeat_while<T>(sched: Schedule, seed: u64, op: u64 -> T, keep_going: T -> bool) -> T needs { std.sys.Clock }
+```
+
+Like `repeat`, but inspects each output by view with `keep_going` before stepping `sched` and
+returns that value immediately without sleeping when `keep_going` returns `false`.
+
+<div class="ref-item" id="schedule-retry"><a class="ref-name" href="#schedule-retry">schedule.retry</a></div>
+
+```blood sig
+pub fn retry<T, E>(sched: Schedule, seed: u64, op: u64 -> Result<T, E>) -> Result<T, E> needs { std.sys.Clock }
+```
+
+Runs `op(attempt)` starting at `attempt = 0` and retries while `op` returns `Result.Err` and
+`sched` yields `Step.Continue`. Returns the first `Result.Ok` immediately without sleeping, or
+the final `Result.Err` once `sched` yields `Step.Done`.
+
+<div class="ref-item" id="schedule-retry_if"><a class="ref-name" href="#schedule-retry_if">schedule.retry_if</a></div>
+
+```blood sig
+pub fn retry_if<T, E>(sched: Schedule, seed: u64, op: u64 -> Result<T, E>, should_retry: E -> bool) -> Result<T, E> needs { std.sys.Clock }
+```
+
+Like `retry`, but inspects each error by view with `should_retry` before stepping `sched` and
+returns `Result.Err` immediately without sleeping when `should_retry` returns `false`.
+
+<div class="ref-item" id="schedule-retry_with"><a class="ref-name" href="#schedule-retry_with">schedule.retry_with</a></div>
+
+```blood sig
+pub fn retry_with<T, E>(sched: Schedule, seed: u64, op: u64 -> Result<T, E>, should_retry: E -> bool, hint_ns: E -> Option<u64>) -> Result<T, E> needs { std.sys.Clock }
+```
+
+Unified retry runner: drives `op(attempt)` from `attempt = 0` over `sched` with per-error
+retry eligibility and delay hints.
+
+On `Result.Ok` the value returns immediately. On `Result.Err(error)`:
+1. returns `Result.Err` immediately without stepping or sleeping when `!should_retry(error)`;
+2. extracts `hint_ns(error)` and steps/sleeps via `step_and_sleep`, returning `Result.Err`
+   immediately when `sched` yields `Step.Done`.
+
+Existing `retry`, `retry_if`, and `retry_with_hint` keep their own loops because Blood's
+`block_expand` rejects forwarding a closure formal to another callback parameter; all five
+share `step_and_sleep`.
+
+<div class="ref-item" id="schedule-retry_with_budget"><a class="ref-name" href="#schedule-retry_with_budget">schedule.retry_with_budget</a></div>
+
+```blood sig
+pub fn retry_with_budget<T, E>(sched: Schedule, seed: u64, budget: RetryBudget, op: u64 -> Result<T, E>, should_retry: E -> bool, hint_ns: E -> Option<u64>, cost: E -> u64) -> Result<T, E> needs { std.sys.Clock }
+```
+
+Like `retry_with`, but gates each retry on a borrowed shared `RetryBudget` and charges
+`cost(error)` tokens before sleeping.
+
+`budget` is borrowed directly (zero refcount overhead and no `Option` wrapping); callers
+needing escaping ownership wrap it in `std.sync.Shared.new(budget)`.
+
+On `Result.Ok` the value returns immediately and `budget` is replenished once via
+`RetryBudget.record_success` (including on attempt `0`, so healthy calls refill a borrowable
+bucket). On `Result.Err(error)`:
+1. returns `Result.Err` immediately without spending or sleeping when `!should_retry(error)`;
+2. computes `hint_ns(error)` and advances `d.step(std.sys.Clock.now(), rng.next(), hint)`;
+3. returns `Result.Err` immediately when `sched` yields `Step.Done` without spending budget
+   or calling `cost(error)`;
+4. on `Step.Continue`, spends `cost(error)` via `RetryBudget.try_spend` and returns
+   `Result.Err` immediately without sleeping when the budget cannot cover it;
+5. otherwise sleeps via `sleep_delay` and continues with `attempt + 1`.
+
+<div class="ref-item" id="schedule-retry_with_hint"><a class="ref-name" href="#schedule-retry_with_hint">schedule.retry_with_hint</a></div>
+
+```blood sig
+pub fn retry_with_hint<T, E>(sched: Schedule, seed: u64, op: u64 -> Result<T, E>, hint_ns: E -> Option<u64>) -> Result<T, E> needs { std.sys.Clock }
+```
+
+Like `retry`, but extracts an optional per-error nanosecond delay hint (such as HTTP
+`Retry-After`) and forwards it as `Driver.step`'s `delay_hint_ns` (`max(computed, hint)`
+outside `jittered`/`intersect`/`union`, clamped and checked by any enclosing `capped` or
+`max_elapsed`).
+
+
+## pkg/schedule/schedule.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="schedule-Error"><a class="ref-name" href="#schedule-Error">schedule.Error</a></div>
+
+```blood sig
+pub struct Error { kind: ErrorKind, nodes: u16, slots: u16 }
+```
+
+Validation or capacity failure returned while constructing or composing a `Schedule`.
+
+<div class="ref-item" id="schedule-Schedule"><a class="ref-name" href="#schedule-Schedule">schedule.Schedule</a></div>
+
+```blood sig
+pub struct Schedule
+```
+
+Immutable, pure-data retry/repeat schedule. Call `s.start()` or `Driver.new(move s)` to run it.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="schedule-ErrorKind"><a class="ref-name" href="#schedule-ErrorKind">schedule.ErrorKind</a></div>
+
+```blood sig
+pub enum ErrorKind { TooLarge, InvalidParam }
+```
+
+Category of an `Error`.
+
+- `TooLarge`: Composing the schedule would exceed `MAX_NODES` or `MAX_SLOTS`.
+- `InvalidParam`: A constructor or combinator parameter was out of range (for example `factor_den == 0` or an invalid `Jitter.Range`).
+
+<div class="ref-item" id="schedule-Jitter"><a class="ref-name" href="#schedule-Jitter">schedule.Jitter</a></div>
+
+```blood sig
+pub enum Jitter { Full, Equal, Decorrelated, Range { min_bps: u16, max_bps: u16 } }
+```
+
+Randomization strategy applied by `Schedule.jittered`.
+
+- `Full`: Uniformly draws in `[0, delay]`.
+- `Equal`: Uniformly draws in `[delay / 2, delay]`.
+- `Decorrelated`: AWS decorrelated jitter: `min(cap, rand(delay, max(delay, prev * 3)))`.
+- `Range { min_bps: u16, max_bps: u16 }`: Uniformly draws in `[delay * min_bps / 10_000, delay * max_bps / 10_000]` (`0 <= min_bps <= max_bps <= MAX_JITTER_BPS`).
+
+<div class="ref-item" id="schedule-Step"><a class="ref-name" href="#schedule-Step">schedule.Step</a></div>
+
+```blood sig
+pub enum Step { Continue { delay_ns: u64, next_at_ns: u64, step: u64 }, Done }
+```
+
+Outcome of advancing a `Driver` by one step.
+
+- `Continue { delay_ns: u64, next_at_ns: u64, step: u64 }`: Wait `delay_ns` nanoseconds (until `next_at_ns`); `step` is the 0-based continuation index.
+- `Done`: The schedule is exhausted for the current epoch.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="schedule-MAX_NODES"><a class="ref-name" href="#schedule-MAX_NODES">schedule.MAX_NODES</a></div>
+
+```blood sig
+pub const MAX_NODES: u64
+```
+
+Maximum number of AST nodes stored inline inside one `Schedule`.
+
+<div class="ref-item" id="schedule-MAX_SLOTS"><a class="ref-name" href="#schedule-MAX_SLOTS">schedule.MAX_SLOTS</a></div>
+
+```blood sig
+pub const MAX_SLOTS: u64
+```
+
+Maximum number of stateful execution slots referenced by one `Schedule`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="schedule-exponential"><a class="ref-name" href="#schedule-exponential">schedule.exponential</a></div>
+
+```blood sig
+pub fn exponential(base_ns: u64) -> Schedule
+```
+
+Exponential backoff with factor 2: `base_ns * 2^step`, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-exponential_ratio"><a class="ref-name" href="#schedule-exponential_ratio">schedule.exponential_ratio</a></div>
+
+```blood sig
+pub fn exponential_ratio(base_ns: u64, factor_num: u64, factor_den: u64) -> Schedule fails { Error }
+```
+
+Rational exponential backoff: starts at `base_ns` and scales by `factor_num / factor_den` each
+step using wide integer arithmetic, saturating at `std.u64.MAX`. Fails `InvalidParam` if
+`factor_den == 0`.
+
+<div class="ref-item" id="schedule-fibonacci"><a class="ref-name" href="#schedule-fibonacci">schedule.fibonacci</a></div>
+
+```blood sig
+pub fn fibonacci(one_ns: u64) -> Schedule
+```
+
+Fibonacci backoff: `one_ns * F(step + 1)` (`1, 1, 2, 3, 5, ...`), saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-fixed"><a class="ref-name" href="#schedule-fixed">schedule.fixed</a></div>
+
+```blood sig
+pub fn fixed(interval_ns: u64) -> Schedule
+```
+
+Phase-locked periodic schedule anchored to the driver's origin. Skips missed ticks in O(1)
+and emits `0` once on overrun (no catch-up burst). `interval_ns == 0` yields `forever()`.
+
+<div class="ref-item" id="schedule-forever"><a class="ref-name" href="#schedule-forever">schedule.forever</a></div>
+
+```blood sig
+pub fn forever() -> Schedule
+```
+
+Always continues with `0` delay.
+
+<div class="ref-item" id="schedule-linear"><a class="ref-name" href="#schedule-linear">schedule.linear</a></div>
+
+```blood sig
+pub fn linear(base_ns: u64) -> Schedule
+```
+
+Linear backoff: `base_ns * (step + 1)`, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="schedule-never"><a class="ref-name" href="#schedule-never">schedule.never</a></div>
+
+```blood sig
+pub fn never() -> Schedule
+```
+
+Immediately yields `Step.Done` (0 retries).
+
+<div class="ref-item" id="schedule-once"><a class="ref-name" href="#schedule-once">schedule.once</a></div>
+
+```blood sig
+pub fn once() -> Schedule
+```
+
+Continues once with `0` delay, then yields `Step.Done` (1 retry).
+
+<div class="ref-item" id="schedule-recurs"><a class="ref-name" href="#schedule-recurs">schedule.recurs</a></div>
+
+```blood sig
+pub fn recurs(n: u64) -> Schedule
+```
+
+Continues with `0` delay while `step < n`, then yields `Step.Done`.
+
+<div class="ref-item" id="schedule-Schedule-and_then"><a class="ref-name" href="#schedule-Schedule-and_then">schedule.Schedule.and_then</a></div>
+
+```blood sig
+pub fn Schedule.and_then(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` until it returns `Step.Done`, then anchors `b` at that handoff timestamp and step 0.
+
+<div class="ref-item" id="schedule-Schedule-capped"><a class="ref-name" href="#schedule-Schedule-capped">schedule.Schedule.capped</a></div>
+
+```blood sig
+pub fn Schedule.capped(s: Schedule, max_ns: u64) -> Schedule fails { Error }
+```
+
+Clamps delays emitted by `s` (and any `delay_hint_ns` applied inside it) to at most `max_ns`.
+
+<div class="ref-item" id="schedule-Schedule-intersect"><a class="ref-name" href="#schedule-Schedule-intersect">schedule.Schedule.intersect</a></div>
+
+```blood sig
+pub fn Schedule.intersect(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` and `b` together: waits the longer delay and stops when either stops.
+
+<div class="ref-item" id="schedule-Schedule-jittered"><a class="ref-name" href="#schedule-Schedule-jittered">schedule.Schedule.jittered</a></div>
+
+```blood sig
+pub fn Schedule.jittered(s: Schedule, kind: Jitter) -> Schedule fails { Error }
+```
+
+Applies `kind` jitter to `s`. Fails `InvalidParam` when `Jitter.Range` has
+`min_bps > max_bps` or `max_bps > MAX_JITTER_BPS`.
+
+<div class="ref-item" id="schedule-Schedule-max_elapsed"><a class="ref-name" href="#schedule-Schedule-max_elapsed">schedule.Schedule.max_elapsed</a></div>
+
+```blood sig
+pub fn Schedule.max_elapsed(s: Schedule, limit_ns: u64) -> Schedule fails { Error }
+```
+
+Stops with `Step.Done` whenever waiting the emitted delay would push elapsed time past
+`limit_ns` (proactive: never shortens a delay to squeeze under the limit).
+
+<div class="ref-item" id="schedule-Schedule-min_delay"><a class="ref-name" href="#schedule-Schedule-min_delay">schedule.Schedule.min_delay</a></div>
+
+```blood sig
+pub fn Schedule.min_delay(s: Schedule, min_ns: u64) -> Schedule fails { Error }
+```
+
+Raises delays emitted by `s` to at least `min_ns`.
+
+<div class="ref-item" id="schedule-Schedule-node_count"><a class="ref-name" href="#schedule-Schedule-node_count">schedule.Schedule.node_count</a></div>
+
+```blood sig
+pub fn Schedule.node_count(s: Schedule) -> u64
+```
+
+Number of AST nodes in `s` (`1..=MAX_NODES`).
+
+<div class="ref-item" id="schedule-Schedule-reset_after"><a class="ref-name" href="#schedule-Schedule-reset_after">schedule.Schedule.reset_after</a></div>
+
+```blood sig
+pub fn Schedule.reset_after(s: Schedule, idle_ns: u64) -> Schedule fails { Error }
+```
+
+Resets `s` (and all stateful descendants inside it) when `now_ns - last_step_ns >= idle_ns`.
+
+<div class="ref-item" id="schedule-Schedule-slot_count"><a class="ref-name" href="#schedule-Schedule-slot_count">schedule.Schedule.slot_count</a></div>
+
+```blood sig
+pub fn Schedule.slot_count(s: Schedule) -> u64
+```
+
+Number of stateful execution slots required by `s` (`0..=MAX_SLOTS`).
+
+<div class="ref-item" id="schedule-Schedule-union"><a class="ref-name" href="#schedule-Schedule-union">schedule.Schedule.union</a></div>
+
+```blood sig
+pub fn Schedule.union(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` and `b` together: waits the shorter delay and stops only when both stop.
+
+<div class="ref-item" id="schedule-Schedule-uses_jitter"><a class="ref-name" href="#schedule-Schedule-uses_jitter">schedule.Schedule.uses_jitter</a></div>
+
+```blood sig
+pub fn Schedule.uses_jitter(s: Schedule) -> bool
+```
+
+Whether `s` contains at least one `Jittered` node.
+
+<div class="ref-item" id="schedule-Schedule-with_recurs"><a class="ref-name" href="#schedule-Schedule-with_recurs">schedule.Schedule.with_recurs</a></div>
+
+```blood sig
+pub fn Schedule.with_recurs(s: Schedule, n: u64) -> Schedule fails { Error }
+```
+
+Limits `s` to at most `n` continuations (`s.intersect(recurs(n))`).
+
+<div class="ref-item" id="schedule-spaced"><a class="ref-name" href="#schedule-spaced">schedule.spaced</a></div>
+
+```blood sig
+pub fn spaced(delay_ns: u64) -> Schedule
+```
+
+Always continues with a fixed `delay_ns` sleep after each step.
+
+<div class="ref-item" id="schedule-windowed"><a class="ref-name" href="#schedule-windowed">schedule.windowed</a></div>
+
+```blood sig
+pub fn windowed(interval_ns: u64) -> Schedule
+```
+
+Sleeps until the next `interval_ns` window boundary after the driver's origin (`1..=interval_ns`).
+`interval_ns == 0` yields `forever()`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="schedule-Eq_for_Error">std.Eq for schedule.Error</code> <code id="schedule-Eq_for_ErrorKind">std.Eq for schedule.ErrorKind</code> <code id="schedule-Eq_for_Jitter">std.Eq for schedule.Jitter</code> <code id="schedule-Eq_for_Node">std.Eq for schedule.Node</code> <code id="schedule-Eq_for_Schedule">std.Eq for schedule.Schedule</code> <code id="schedule-Eq_for_Step">std.Eq for schedule.Step</code> <code id="schedule-Hash_for_Jitter">std.Hash for schedule.Jitter</code> <code id="schedule-Ord_for_Jitter">std.Ord for schedule.Jitter</code> <code id="schedule-Show_for_Error">std.Show for schedule.Error</code> <code id="schedule-Show_for_ErrorKind">std.Show for schedule.ErrorKind</code> <code id="schedule-Show_for_Jitter">std.Show for schedule.Jitter</code> <code id="schedule-Show_for_Schedule">std.Show for schedule.Schedule</code> <code id="schedule-Show_for_Step">std.Show for schedule.Step</code></p>
+

@@ -1,0 +1,270 @@
+namespace pkgsbuild
+
+// The HTML around every page, and the parts of a package page: the header with the install
+// command, the facts, the score and the ratings, and the cards on the browse page.
+
+pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly."
+
+/// What the shell wraps. `md` is the page's Markdown twin, `/p/csv.md`, or "".
+pub struct Shell {
+    pub title: str
+    pub description: str
+    pub body: str
+    pub md: str = ""
+    pub current: str = ""
+    pub body_class: str = ""
+}
+
+priv fn nav_link(mut out: std.bytes.Bytes, href: str, label: str, current: str, key: str) {
+    out.push_str("<a href=\"$href\"")
+    if current == key { out.push_str(" aria-current=\"page\"") }
+    out.push_str(">$label</a>")
+}
+
+/// The whole HTML document for a page.
+pub fn shell(s: Shell, logo: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.body.len() + 8192)
+    out.push_str(r##"<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"##)
+    push_esc(mut out, s.title)
+    out.push_str(r##"</title>
+<meta name="generator" content="Unofficial Blood packages, not affiliated with the Blood language project">
+<meta name="description" content=""##)
+    push_esc(mut out, s.description)
+    out.push_str(r##"">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preload" href="/assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/pkgs.css">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/packages.json" title="Every package as JSON">"##)
+    if s.md != "" { out.push_str("\n<link rel=\"alternate\" type=\"text/markdown\" href=\"${s.md}\">") }
+    out.push_str(r##"
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="pk "##)
+    out.push_str(s.body_class)
+    out.push_str(r##"">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Blood packages home">"##)
+    out.push_str(logo)
+    out.push_str(r##"<span class="brand-docs">packages</span></a>
+  <span class="unofficial" title="Not affiliated with the Blood language project">unofficial</span>
+  <button class="search-btn" type="button" aria-label="Search packages and their APIs"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search packages</span><kbd>/</kbd></button>
+  <nav class="top-links" aria-label="Site">
+    <a class="version" href="https://github.com/anomalyco/blood/releases/tag/v"##)
+    out.push_str(pkglib.BLOOD_VERSION)
+    out.push_str(r##"" target="_blank" rel="noopener" title="The Blood release these packages were read from">v"##)
+    out.push_str(pkglib.BLOOD_VERSION)
+    out.push_str("</a>\n    ")
+    nav_link(mut out, "/", "Browse", s.current, "browse")
+    nav_link(mut out, "/scoring.html", "Scoring", s.current, "scoring")
+    nav_link(mut out, "/publish.html", "Publish", s.current, "publish")
+    out.push_str(r##"
+    <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+  </nav>
+</header>
+"##)
+    out.push_str(s.body)
+    out.push_str(r##"
+<footer class="site-note">
+  <nav class="foot-links" aria-label="More">
+    <a href="/llms.txt" title="Every package as Markdown for AI agents">llms.txt</a>
+    <a href="/packages.json" title="Every package and its score as JSON">packages.json</a>
+    <a href="/scoring.html">How scores work</a>
+    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
+    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood on GitHub</a>
+  </nav>
+  <b>Unofficial.</b> This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. Package code belongs to its authors and was not reviewed here. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
+<div class="search" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <input type="search" placeholder="Search: csv, http, sqlite, Cursor…" autocomplete="off" spellcheck="false">
+    <ol class="search-results"></ol>
+    <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
+  </div>
+</div>
+<script src="/assets/pkgs.js" defer></script>
+</body>
+</html>
+"##)
+    to_text(out)
+}
+
+/// A package's page under the site root, `/p/csv.html`.
+pub fn href_of(l: pkglib.Listing) -> str {
+    "/${pkglib.page_path(l)}.html"
+}
+
+/// The score as a ring with the number in it. `big` for the package page.
+pub fn ring(total: u64, big: bool) -> str {
+    let size: u64 = if big { 92 } else { 44 }
+    let tone = if total >= 70 { "hi" } else if total >= 40 { "mid" } else { "lo" }
+    // pathLength 100 makes the dash the score itself.
+    "<span class=\"ring $tone${if big { " big" } else { "" }}\" title=\"Score $total of 100\" style=\"--s:$total\"><svg viewBox=\"0 0 36 36\" width=\"$size\" height=\"$size\" aria-hidden=\"true\"><circle class=\"track\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/><circle class=\"fill\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/></svg><b>$total</b></span>"
+}
+
+/// The small marks a package can carry.
+pub fn flags(l: pkglib.Listing) -> str {
+    let out = std.bytes.Bytes.new()
+    if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's own repository\">Blood's own</span>") }
+    if l.early { out.push_str("<span class=\"tag early\" title=\"Blood's package list marks it early: the least tested and used\">early</span>") }
+    if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
+    if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">native</span>") }
+    if l.program { out.push_str("<span class=\"tag\" title=\"Has an entry point, so it builds a program\">app</span>") }
+    to_text(out)
+}
+
+/// One card in the browse list. Its data attributes are what the list's filters read.
+pub fn card(l: pkglib.Listing, s: pkglib.Score) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("<li class=\"card\" data-id=\"")
+    push_esc(mut out, l.id)
+    out.push_str("\" data-kind=\"${l.kind}\" data-score=\"${s.total}\" data-stars=\"${l.stars}\" data-updated=\"")
+    push_esc(mut out, l.updated)
+    out.push_str("\" data-cat=\"")
+    push_esc(mut out, l.category)
+    out.push_str("\" data-flags=\"")
+    if l.early { out.push_str(" early") }
+    if l.unaudited { out.push_str(" unaudited") }
+    if l.native { out.push_str(" native") }
+    if l.program { out.push_str(" app") }
+    if l.caps_open || !l.caps.is_empty() { out.push_str(" caps") }
+    out.push_str("\" data-text=\"")
+    push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
+    out.push_str("\"><a href=\"${href_of(l)}\">")
+    out.push_str(ring(s.total, false))
+    out.push_str("<span class=\"card-main\"><span class=\"card-name\">")
+    push_esc(mut out, l.name)
+    out.push_str("</span>")
+    if l.kind == "community" {
+        out.push_str("<span class=\"card-repo\">")
+        push_esc(mut out, l.id)
+        out.push_str("</span>")
+    }
+    out.push_str("<span class=\"card-about\">")
+    push_esc(mut out, if l.about == "" { "No description." } else { l.about.replace("`", "") })
+    out.push_str("</span><span class=\"card-tags\">${flags(l)}")
+    if l.category != "" {
+        out.push_str("<span class=\"tag cat\">")
+        push_esc(mut out, l.category)
+        out.push_str("</span>")
+    }
+    if l.kind == "community" && l.stars > 0 { out.push_str("<span class=\"tag star\" title=\"GitHub stars\">★ ${l.stars}</span>") }
+    out.push_str("<span class=\"tag rated\" data-rating hidden></span></span></span></a></li>\n")
+    to_text(out)
+}
+
+priv fn fact(mut out: std.bytes.Bytes, label: str, html: str) {
+    out.push_str("<tr><th>$label</th><td>$html</td></tr>")
+}
+
+/// Links for a package's dependencies: ours when the site lists them, GitHub otherwise.
+priv fn dep_links(l: pkglib.Listing, pages: Map<str, str>) -> str {
+    if l.deps.is_empty() { return "None" }
+    let parts: Vec<str> = []
+    for d in l.deps {
+        let shown = if d.starts_with("blood:") { d[6..d.len()].clone() } else if d.starts_with("git:") { d[4..d.len()].clone() } else { d.clone() }
+        let link = if pages.lookup(d) is .Some(h) { "<a href=\"$h\">${esc(shown)}</a>" } else if d.starts_with("git:") {
+            let bits = shown.split("/")
+            if bits.len() >= 2 { "<a href=\"https://github.com/${esc(bits[0])}/${esc(bits[1])}\" target=\"_blank\" rel=\"noopener\">${esc(shown)}</a>" } else { esc(shown) }
+        } else { "<code>${esc(shown)}</code>" }
+        parts.push(link)
+    }
+    std.text.join(parts, ", ")
+}
+
+/// What a manifest lets a package use, in words.
+pub fn caps_text(l: pkglib.Listing) -> str {
+    if l.caps_open { return "Not limited: the manifest sets no <code>caps</code>, so it may use whatever its code asks for. Blood still gives an added package only what your <code>Dep</code> grants." }
+    if l.caps.is_empty() { return "Nothing: <code>caps: []</code>, so it can't touch files, the network or other processes." }
+    let shown: Vec<str> = []
+    for c in l.caps { shown.push("<code>.${esc(c)}</code>") }
+    std.text.join(shown, " ")
+}
+
+/// The header of a package page: install command, warnings, facts, score and ratings.
+pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(8192)
+    out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">")
+    if l.kind == "blood" {
+        out.push_str("Blood's own")
+        if l.category != "" { out.push_str(" · ${esc(l.category)}") }
+    } else {
+        out.push_str("Community · ")
+        push_esc(mut out, l.repo)
+    }
+    out.push_str("</div><details class=\"agent-menu\" data-md=\"$md\" data-title=\"")
+    push_esc(mut out, l.name)
+    out.push_str(r##""><summary class="act"><span class="am-label">Copy for agent</span></summary><div class="am-items"><button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button><button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this package</small></button><a href=""##)
+    out.push_str("$md\">View Markdown<small>Opens the .md twin</small></a></div></details></div>\n<h1>")
+    push_esc(mut out, l.name)
+    out.push_str("</h1>\n")
+    if l.about != "" {
+        out.push_str("<p class=\"lede\">")
+        push_esc(mut out, l.about.replace("`", ""))
+        out.push_str("</p>\n")
+    }
+    out.push_str("<div class=\"pk-tags\">${flags(l)}</div>\n")
+    if l.unaudited {
+        out.push_str("<aside class=\"callout warning\"><div class=\"callout-label\">Careful</div><p>This package is, or builds on, Blood's cryptography or TLS, which Blood itself calls early pre-alpha and unaudited. Don't use it in production.</p></aside>\n")
+    }
+    if l.early {
+        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Early</div><p>Blood's package list marks this one early: it has had the least testing and use, so expect more bugs and changes.</p></aside>\n")
+    }
+    if l.kind == "community" {
+        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. This site read it as text and never compiled or ran it. Read what it asks for before you add it.</p></aside>\n")
+    }
+    out.push_str("<figure class=\"code install\"><figcaption><span class=\"lang\">add it</span><button class=\"copy\" type=\"button\" aria-label=\"Copy command\">copy</button></figcaption><pre><code>")
+    pkglib.highlight_into(mut out, l.install, "sh")
+    out.push_str("</code></pre></figure>\n")
+
+    // Score and ratings side by side.
+    out.push_str("<section class=\"pk-grades\"><div class=\"grade\"><div class=\"grade-title\">Score</div>")
+    out.push_str(ring(s.total, true))
+    out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"/scoring.html\">how it works</a>.</p></div>")
+    out.push_str("<div class=\"grade rating\" data-rate=\"")
+    push_esc(mut out, l.id)
+    out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="radiogroup" aria-label="Rate this package">"##)
+    for n in 1..6 {
+        out.push_str("<button type=\"button\" role=\"radio\" aria-checked=\"false\" data-n=\"$n\" aria-label=\"$n of 5\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 17.02 6.28 20.2l1.3-6.37L2.8 9.45l6.45-.75z\"/></svg></button>")
+    }
+    out.push_str(r##"</div><p class="grade-note" data-summary>No ratings yet. Ratings come only from people who use this site.</p></div></section>
+"##)
+
+    // Facts.
+    out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
+    let repo_url = if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
+    fact(mut out, "Source", "<a href=\"/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
+    fact(mut out, "License", if l.license != "" { esc(l.license) } else { "None that GitHub recognises" })
+    fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
+    if l.kind == "community" { fact(mut out, "GitHub stars", "${l.stars}") }
+    fact(mut out, "Can use", caps_text(l))
+    if l.native { fact(mut out, "Native code", "Links C code, so adding it needs <code>--allow-ffi</code>.") }
+    fact(mut out, "Depends on", dep_links(l, pages))
+    if !l.members.is_empty() {
+        let ms: Vec<str> = []
+        for m in l.members { ms.push("<code>${esc(m)}</code>") }
+        fact(mut out, "Also here", std.text.join(ms, " "))
+    }
+    fact(mut out, "Size", "${l.files} files, ${l.lines} lines, ${l.items} public items")
+    out.push_str("</tbody></table></div>\n")
+    to_text(out)
+}
+
+/// The score's lines as a table, for the end of a package page.
+pub fn score_table(s: pkglib.Score) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
+    for p in s.parts {
+        out.push_str("<tr><td>${esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${esc(p.detail)}</td></tr>")
+    }
+    out.push_str("</tbody></table></div>\n")
+    to_text(out)
+}

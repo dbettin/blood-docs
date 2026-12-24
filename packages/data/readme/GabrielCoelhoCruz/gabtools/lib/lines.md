@@ -1,0 +1,81 @@
+# gabtools
+
+Small command line tools for working with coding agents, written in [Blood](https://blood-lang.org).
+
+| Tool | What it does | Instead of |
+|---|---|---|
+| `look` | Finds text and shows a few lines of each file, or prints line ranges | `grep -rn ... \| head`, `sed -n` |
+| `files` | Finds files by name, largest or newest first | `find`, `fd` |
+| `tally` | Counts equal lines | `sort \| uniq -c \| sort -rn` |
+| `nums` | Sum, mean, median and percentiles of a column | an `awk` script |
+| `jslook` | The shape of a JSON or JSONL file: paths, types, counts, an example | `jq` |
+| `gabjq` | `jq` filters, on all cores | `jq` |
+| `gabcsv` | Counts, picks, filters, sorts and converts CSV | a script |
+| `gabsed` | A `sed` with GNU's everyday additions | `sed` |
+| `gabawk` | A POSIX `awk` | `awk` |
+| `gabtoml` | TOML to JSON, and edits that keep comments and order | a script |
+| `gabsql` | Asks SQLite files with `SELECT`, and never writes to them | `sqlite3` |
+| `gabmd` | Markdown for a terminal or as HTML | `glow`, `cmark` |
+| `gabcat` | Prints files with syntax colours | `bat` |
+| `loc` | Lines of code, comments and blanks by language | `cloc`, `tokei` |
+| `pick` | A fuzzy filter from input to output, the best first | `fzf --filter` |
+| `race` | Times commands in turns, and says when a difference is only noise | `hyperfine` |
+| `dif` | Differences between two files | `diff -u` |
+| `gitlook` | Branch, changes and last commits in one answer | `git status`, `git diff --stat`, `git log` |
+| `ghlook` | A pull request in one answer: failed checks, reviews, open threads, comments | `gh pr view`, `gh pr checks` |
+| `procs` | Programs by memory or processor time, and who listens on which port | `ps`, `lsof` |
+| `weigh` | The largest folders and files | `du` |
+| `onbox` | Runs a command for this git checkout on another machine | `rsync` and `ssh` |
+| `shrink` | Packs and unpacks gzip files, keeps the original | `gzip` |
+| `img` | Size of an image, or a smaller copy | `sips` |
+| `fetch` | Gets a page over https | `curl` |
+| `core` | 39 everyday commands, such as `sort`, `wc`, `cp`, `tr`, `date` and `b3`: see `core --help` | the macOS ones |
+| `gsh` | A shell for bash scripts that reads the whole script before it runs any of it | `sh` |
+| `agentstat` | Counts tool calls, errors and skills in Claude Code history | a script |
+| `web/webcount` | A WebAssembly module of 4 KB that counts lines, words and bytes | |
+
+```sh
+look useState src               # 5 lines a file, 60 in all, and the full count
+look src/app.ts:10-40 b.ts:7    # these lines
+ghlook 42                       # or a link; -R owner/repo
+procs :3000                     # who listens there
+onbox myserver -b dist -- make release
+```
+
+Each tool has `--help`.
+
+## Install
+
+`./install.sh` builds the tools and links them into `~/.local/bin`. For Linux on x86-64, `./linux.sh FOLDER` builds small static files that start faster; it needs Blood 0.0.22, clang, lld and musl. `web/build.sh` builds the WebAssembly module and needs `brew install lld`.
+
+## Numbers
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/numbers-dark.svg">
+  <img src="docs/numbers-light.svg" width="760" alt="Bars for ten jobs. gabtools is fastest at searching a 36 MB file, 1.7 ms beside 6.3 ms for ripgrep, at replacing with a pattern, counting by a field, taking one field of each JSON record, joining two SQLite tables, turning Markdown into HTML, sorting words and counting to 300,000 in a shell. The Blood repository's tools are faster at finding files by name and counting lines of code.">
+</picture>
+
+Fastest in 38 of 52 jobs, level in 8, behind in 6. [All numbers](docs/numbers.md), or see them as [bars](https://gabrielcoelhocruz.github.io/gabtools/).
+
+Linux on an Intel i5-13600K, 24 December 2026. "Blood repo" is the tools in Blood's own repository, such as `bgrep` and `bsort`. "Maria" is [Maria's tools](https://github.com/maria-rcks), which don't run on macOS. Many of the gabtools jobs run on all cores, so they use more processor time than a tool on one core. On a Mac the tools start more slowly, because macOS doesn't allow static programs.
+
+## Known differences
+
+- `look` counts matching lines, leaves out binary files, and follows `.gitignore`. `-a` searches everything but binary files.
+- `tally` compares whole lines. `uniq` stops at a zero byte.
+- `core` refuses options it doesn't know. `bench/core_check.py` makes random calls beside the macOS tools. `cut` and `uniq` end a last line that the file leaves open, as GNU's do.
+- `gsh` refuses what it doesn't know, such as `eval`, `source`, `select` and `<( )`, before it runs anything. `bench/gsh_check.py` compares it with bash. Don't use it as `/bin/sh`.
+- `gabsed`, `gabawk` and `gabjq` refuse what they don't know in the same way. In a group with `|`, `gabsed` takes the longest choice, as POSIX and macOS do, and GNU's the first. `gabawk` counts bytes, not letters.
+- `gabsql` reads one `SELECT`. It refuses window functions, JSON functions, UTF-16 databases and a few more. A sum of decimals over a join can differ from SQLite's in the last digits.
+- `gabtoml` writes dates, `inf` and `nan` as text in JSON. `fmt` ends lines with `\n`.
+- `gabmd` leaves out raw HTML and links such as `javascript:` unless `--unsafe-html` is given. It has no footnotes.
+- `gabcat` gives a code block inside Markdown one colour.
+- `core rm` never removes `/`, `.`, `..`, the home folder or one above it.
+- `fetch` uses Blood's own TLS, which nobody has audited, and the certificate list in `/etc/ssl/cert.pem`. Don't send secrets with it.
+- `onbox` keeps files with names like `.env` or `*.pem` here. It goes by the name only. A file deleted here stays on the other machine.
+- `procs` can't see processes of other users.
+- `shrink` writes files over 1 MB as several gzip members, which every gunzip joins.
+
+## Work on it
+
+`blood test && blood check && blood lint`, then `bench/core_check.py` (again with `BIG=80000` for the parallel code), the other `bench/*_check.py` (`tree_check.py` needs a folder). `lib/lines` reads, splits and sorts large texts on all cores. `lib/tree` walks folders, with every worker working as it goes. `linux/memory.c` is the memory for the static build. `bench/three.py --json FILE` runs the race on Linux, and `bench/chart.py FILE` draws the charts and pages in `docs` from it.

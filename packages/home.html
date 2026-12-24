@@ -1,0 +1,35 @@
+<main id="main" class="browse">
+  <section class="pk-hero">
+    <div class="drops" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Blood packages</h1>
+    <p class="lede">{{TOTAL}} packages for the Blood language: {{OWN_COUNT}} that ship with Blood {{BLOOD}} and {{COMMUNITY_COUNT}} from GitHub. Each one has the command to add it, what it may use, and a score you can check line by line.</p>
+    <p class="hero-note">Blood has no central registry. This is an unofficial index. Community packages were read as text here, never compiled or run.</p>
+  </section>
+
+  <section class="controls" aria-label="Filter packages">
+    <label class="filter"><span class="sr">Filter</span><input type="search" id="q" placeholder="Filter by name or description" autocomplete="off" spellcheck="false"></label>
+    <div class="chips" role="tablist" aria-label="Which packages">
+      <button type="button" class="chip" data-kind="all" aria-pressed="true">All <small>{{TOTAL}}</small></button>
+      <button type="button" class="chip" data-kind="blood" aria-pressed="false">Blood's own <small>{{OWN_COUNT}}</small></button>
+      <button type="button" class="chip" data-kind="community" aria-pressed="false">Community <small>{{COMMUNITY_COUNT}}</small></button>
+    </div>
+    <div class="selects">
+      <label>Category <select id="cat"><option value="">Any</option>{{CATEGORIES}}</select></label>
+      <label>Sort <select id="sort">
+        <option value="score">Score</option>
+        <option value="rating">Rating</option>
+        <option value="updated">Recently changed</option>
+        <option value="stars">GitHub stars</option>
+        <option value="name">Name</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="libs"> Libraries only</label>
+      <label class="check"><input type="checkbox" id="safe"> No native code or unaudited crypto</label>
+      <label class="check"><input type="checkbox" id="nocaps"> Asks for nothing</label>
+    </div>
+    <p class="count" aria-live="polite"><span id="shown">{{TOTAL}}</span> shown</p>
+  </section>
+
+  <ol class="cards" id="cards">
+{{OWN_CARDS}}{{COMMUNITY_CARDS}}  </ol>
+  <p class="empty" hidden>Nothing matches. Try fewer words or another filter.</p>
+</main>

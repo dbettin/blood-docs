@@ -1,0 +1,144 @@
+# jxl.blood
+
+A JPEG XL encoder, lossy and lossless, written in [Blood](https://blood-lang.org). It takes an image
+file and returns a JPEG XL file, as a command-line tool or a WebAssembly module with no host imports.
+It keeps transparency and color profiles, and turns photos upright. Reading other formats and
+resizing are Blood too, through its `image` package.
+
+There is also a decoder for still pictures. It reads the encoder's own files and nearly all that
+libjxl's `cjxl` makes, lossy or lossless, including the JPEG files it repacks.
+
+This is an experiment: Blood is pre-alpha, and so is this.
+
+## Build
+
+You need Blood 0.0.21 and Clang 16 or newer. The WebAssembly build also needs `wasm-ld`, which
+`BLOOD_WASM_LD` can point to.
+
+```sh
+mkdir -p out
+blood build bjxl.main -o out/bjxl
+blood build jxl.wasm.c_convert --emit cdylib --target wasm32-unknown-unknown -o out/jxl.wasm
+```
+
+Add `--opt z` to the second build for a module about a fifth smaller after gzip.
+
+## Use
+
+```sh
+out/bjxl photo.jpg photo.jxl          # quality 90
+out/bjxl photo.jpg small.jxl 80 1920  # quality 80, longest side 1920
+out/bjxl logo.png logo.jxl 100        # lossless
+out/bjxl photo.jxl photo.png          # back to PNG
+```
+
+```js
+import { readFileSync, writeFileSync } from "node:fs";
+import { convert } from "./wasm/convert.mjs";
+
+const module = new WebAssembly.Module(readFileSync("out/jxl.wasm"));
+writeFileSync("photo.jxl", convert(module, readFileSync("photo.jpg"), { quality: 90, maxSide: 1920 }));
+```
+
+`decode` shows the result in browsers that can't read JPEG XL. In Chromium, a 6 megapixel photo takes
+0.9 s at quality 90, so call it in a worker.
+
+```js
+import { decode } from "./wasm/convert.mjs";
+
+const module = await WebAssembly.compileStreaming(fetch("jxl.wasm"));
+const { rgba, width, height } = decode(module, new Uint8Array(await (await fetch("photo.jxl")).arrayBuffer()));
+context.putImageData(new ImageData(rgba, width, height), 0, 0);
+```
+
+`decode` also returns `icc`, the color profile. A canvas ignores it, so colors outside sRGB look off
+there.
+
+## Use from Blood
+
+`jxl` encodes pixels you already have. It has no dependencies and needs no capabilities.
+
+```sh
+blood pkg add github:jfalava/jxl.blood@v0.6.0 --path jxl
+```
+
+```blood
+/// Four bytes per pixel: red, green, blue, alpha. The empty bytes mean sRGB, or hold an ICC profile.
+fn save(rgba: [u8], width: u32, height: u32) -> Vec<u8> fails { jxl.Error } {
+    jxl.encode(rgba, width, height, jxl.distance_for_quality(90.0), b"")?
+}
+```
+
+`jxl.decode` is the way back, and `jxl.probe` only reads the size and the profile.
+
+```blood
+/// `rgba`, `width`, `height` and `icc`, as `encode` takes them. Refuses files above 50 megapixels.
+fn load(file: [u8]) -> jxl.Picture fails { jxl.DecodeError } { jxl.decode(file, 50_000_000)? }
+```
+
+`jxl.encode`, `jxl.distance_for_quality`, `jxl.Error`, `jxl.decode`, `jxl.Picture`, `jxl.probe`,
+`jxl.Info` and `jxl.DecodeError` are the API. Blood 0.0.21 can't hide the other public names, which can change at any
+time.
+
+`jxl.convert` takes an image file instead. Call `jxl.convert.convert(file, max_side, distance)`.
+
+```sh
+blood pkg add github:jfalava/jxl.blood@v0.6.0 --path convert --name jxl.convert
+```
+
+## Progressive loading
+
+A decoder that draws partly loaded files shows the whole picture early. It starts blurred, then has
+coarse detail everywhere, then is final. This works for lossy images above 256 pixels on a side
+without transparency. A 2268x1512 photo at quality 90 appears after 27% of the file. Files are 1 to
+4% larger than with a single pass, and the final pixels are the same.
+
+## Packages
+
+| Package | What it does |
+| --- | --- |
+| `jxl` | RGBA pixels to a JPEG XL codestream, and back. No dependencies. |
+| `jxl.convert` (in `convert/`) | Image file to JPEG XL: decode, shrink, turn upright, encode. Also JPEG XL to PNG. |
+| `bjxl` (in `cli/`) | The command-line tool. |
+| `jxl.wasm` (in `wasm/`) | The WebAssembly exports and their JavaScript loader. |
+
+## Limits
+
+- Pixels are read as 8-bit, so a 16-bit PNG loses its extra precision even at quality 100.
+- Color profiles come from ICC data in JPEG, PNG and WebP files. PNG's `gAMA`, `cHRM` and `cICP`
+  chunks are ignored. Lossy files read pixels as sRGB when the profile is for gray or CMYK, or is
+  made of lookup tables.
+- At the same visual quality, files are larger than those of libjxl's `cjxl` at its default effort. In
+  my tests that was about 7% for photos and 19% for screenshots. Text drawings came out level.
+- Lossless screenshots land close to lossless WebP. Over 8 pages, files were between 35% smaller and
+  23% larger, and 9% smaller in total.
+- Lossless photos skip the search for repeats. It would save up to 2% and take five times as long.
+- The decoder fails with `Unsupported` on animation, layers, previews, CMYK, the HDR curves PQ and HLG,
+  premultiplied transparency, any extra channel but transparency, floating point, and more than 16
+  bits.
+- It also refuses lossy files with added noise, splines, blocks above 64x64, a picture stored at a
+  quarter or an eighth of its size, a brightness other than the usual 255 nits, or custom filters or
+  quantization tables. `cjxl` only makes such files if you ask, for example with
+  `--photon_noise_iso`, `--resampling=4`, `--intensity_target` or `--progressive_dc=2`.
+- Of the 27 pictures in libjxl's conformance suite, it reads 13. They are there to cover rare features.
+- A JPEG that `cjxl` repacked decodes to pixels. Only `djxl` can give you the JPEG file back.
+- Decoded pixels have 8 bits per channel. Files with more get rounded, and gray becomes RGB.
+- The decoder needs the whole file, so it can't show a progressive one early.
+
+## Test
+
+```sh
+blood test
+npm install --no-save jxl-oxide-wasm@0.12.6
+node wasm/check.mjs out/jxl.wasm out/bjxl
+```
+
+The last one decodes the encoder's output with libjxl's `djxl`, with jxl-oxide and with this
+decoder, natively and in WebAssembly. It also makes files with `cjxl` and decodes those. Lossless
+pixels have to be exact. Lossy ones have to be within 1 of `djxl`'s.
+
+## Licence
+
+[MIT](LICENSE). The encoder in `jxl/` is a port of
+[libjxl-tiny](https://github.com/libjxl/libjxl-tiny), whose BSD licence and patent grant also apply:
+see [jxl/NOTICE](jxl/NOTICE).

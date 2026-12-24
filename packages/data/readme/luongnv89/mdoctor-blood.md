@@ -1,0 +1,280 @@
+# mdoctor-blood
+
+[mdoctor](https://github.com/luongnv89/mdoctor), rewritten in [Blood](https://github.com/anomalyco/blood): one small native program that checks the health of a Mac or Linux machine and cleans up caches safely.
+
+> **Early version.** Blood is pre-alpha and changes without notice, so this project pins compiler 0.0.21. For everyday use, prefer the original mdoctor.
+
+```console
+$ mdoctor check -m disk
+╭─ [1/1] Disk health & free space ─────────────────────────────────────╮
+│ • info  Root filesystem usage: 84%                                   │
+│         ████████████████░░░░ 84%                                     │
+│ • info  78.09 GB free of 494.37 GB                                   │
+│ ! warn  Disk is getting full (>= 80%).                               │
+╰──────────────────────────────────────────────────────────────────────╯
+╭─ Health ─────────────────────────────────────────────────────────────╮
+│ Score     ███████████████████░ 96/100 (Excellent)                    │
+│ Warnings  1                                                          │
+│ Failures  0                                                          │
+╰──────────────────────────────────────────────────────────────────────╯
+╭─ Next steps ─────────────────────────────────────────────────────────╮
+│ 1.  Plan to free space on / soon (currently 84% used).               │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+## Install
+
+This installs the latest release as `~/.local/bin/mdoctor`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/luongnv89/mdoctor-blood/main/install.sh | sh
+```
+
+You need macOS 15+ on Apple Silicon, or Linux on x86-64 or arm64 with glibc 2.34+ (Ubuntu 22.04, Debian 12 or newer). Later, `mdoctor update` gets a newer release.
+
+The program is called `mdoctor`, like the original. If you use both, choose another name or folder:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/luongnv89/mdoctor-blood/main/install.sh | sh -s -- --name mdoctor-blood --dir ~/bin
+```
+
+`MDOCTOR_BINARY_NAME` and `MDOCTOR_BIN_DIR` do the same. The installer never uses `sudo` and never replaces a file that is not this program.
+
+It installs a file only if its SHA-256 checksum is the one in the release. That shows the download is intact, not who made it: the checksum comes from the same place. You can also download the program and `SHA256SUMS` yourself from the [releases](https://github.com/luongnv89/mdoctor-blood/releases).
+
+### Update
+
+```sh
+mdoctor update --check   # only says whether there is a newer release
+mdoctor update           # installs it
+```
+
+This replaces the program you run with the latest release, wherever it is and whatever its name. A program you built from source is replaced too when it is older than the release. It is not replaced when it is up to date or newer.
+
+The new program is downloaded with `curl` into a private folder beside the installed one. It takes its place only if its SHA-256 checksum is the one in the release and it runs on your machine. If anything fails, or you press Ctrl-C, the installed version stays as it was. Only `kill -9` or a crash can leave a `.mdoctor-update.*` folder behind; you can delete it.
+
+`update` never uses `sudo`, so it needs write access to the folder of the program.
+
+### Uninstall
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/luongnv89/mdoctor-blood/main/uninstall.sh | sh
+```
+
+Add the same `--name` and `--dir` if you chose them. This removes the program and nothing else. Your scores, the [reports](#report) and the cleanup log in `~/.mdoctor-blood` and your whitelist in `~/.config/mdoctor`, which the original also uses, are kept.
+
+### Build from source
+
+You need macOS 15+ on Apple Silicon with the Xcode Command Line Tools, or Linux with glibc 2.27+ and Clang 16+.
+
+1. [Install Blood](https://github.com/anomalyco/blood#get-started).
+2. Build the program:
+
+   ```sh
+   git clone https://github.com/luongnv89/mdoctor-blood && cd mdoctor-blood
+   blood build mdoctor.main -o ./mdoctor
+   ./mdoctor check
+   ```
+
+If you also use the original, give this one another name with `-o`.
+
+## Use
+
+| Command | What it does |
+|---|---|
+| `mdoctor` | Lists the commands with their risk. |
+| `mdoctor check` | Runs every health check and gives a score. Saves the score and a [report](#report), and changes nothing else. |
+| `mdoctor check -m disk` | Runs one check. |
+| `mdoctor check --json` | Writes JSON with the same fields as the original. |
+| `mdoctor clean` | Lists what a cleanup would delete. Deletes nothing. |
+| `mdoctor clean --force` | Deletes those items, after asking. `--yes` skips the question. Ends with the counts for each module and writes a [log](#cleanup-log). |
+| `mdoctor clean --interactive` | Shows a numbered list of the cleanup modules first and covers only those you choose, such as `1,3` or `all`. An empty answer cancels. With `--force` it still asks before deleting. |
+| `mdoctor fix dns` | Prints the commands that fix a problem. Never runs them. |
+| `mdoctor fix all` | Prints the commands of every target except `timemachine`. |
+| `mdoctor diagnose` | Finds out why a machine is slow: CPU, memory, swap, disk, zombies, open files and connections. Prints remedies, critical ones first. Never runs them. |
+| `mdoctor benchmark` | Measures disk write and read, DNS lookup, HTTPS fetch and gzip speed. Writes a 256 MB file and removes it. |
+| `mdoctor update` | Installs the latest release after verifying it. `--check` only says whether there is a newer one. |
+| `mdoctor info` | Shows the user, the shell, the CPU, the system, memory and disk, and the versions of installed tools such as Git, pip and Java. |
+| `mdoctor list` | Lists all modules. |
+| `mdoctor history` | Shows the last 10 scores, `mdoctor history 30` the last 30: how each differs from the run before, its rating, and whether the newest one dropped. |
+| `mdoctor help` | Shows the commands with their options, and the risk of each cleanup module and fix target. |
+| `mdoctor help clean` | Shows the help for one command, like `mdoctor clean --help`. |
+
+`--debug` works with every command. It writes a line to stderr for each program mdoctor ran, so `--json` output stays valid:
+
+```console
+$ mdoctor check -m disk --json --debug > report.json
+[DEBUG] duration_ms=2 result=exit:0 command=df -Pk /
+```
+
+`result` is `exit:` with the exit status, `timed-out`, `not-started` or `stopped` (by a signal to mdoctor). Programs that run together are listed when all of them have ended.
+
+A full check pings 1.1.1.1 and github.com, looks up google.com, and asks your package managers for updates. It saves the score in `~/.mdoctor-blood/history.jsonl` and a [report](#report).
+
+### Report
+
+A full check, also with `--json`, saves a Markdown report as `~/.mdoctor-blood/report.md`. `check -m` saves none. The report has the score, the next steps and every finding. When a package manager reports something, such as problems found by `brew doctor` or a list of outdated packages, its complete output is in the report too, so you don't have to run it again.
+
+- The report before it is kept as `report.1.md`. There are never more than two.
+- Tool output can hold private details, such as your user name, folders and installed packages, so only you can read the files. Read a report before you share it.
+- Without `--json`, the last line of the output says where the report is.
+- If the report can't be saved, mdoctor says why on stderr. The exit status doesn't change.
+
+### Output on a terminal and in a pipe
+
+On a terminal, `check`, `clean`, `list`, `history`, `info`, `fix`, `diagnose` and `benchmark` draw boxes, tables and meters that fit its width. Below 30 columns there are no frames. The commands that `fix` prints are never framed or wrapped, so you can copy them.
+
+In a pipe or a file the output is plain text: no boxes, no colors unless `FORCE_COLOR` is on, and the same lines whatever the width. `list` and `history` are then separated by tabs. `--json` is never styled.
+
+`history` writes one line per run, the oldest first: time, score, `up`, `down`, `same` or `-`, rating, warnings and failures. `-` is only for the oldest run that was kept. A drop of the newest score, or that there is no history yet, is reported on stderr:
+
+```console
+$ mdoctor history 2 2> /dev/null | cut -f 2,3
+81	up
+74	down
+```
+
+### Environment variables
+
+These work as in the original. An option wins over its variable, and an empty value is the same as none.
+
+| Variable | Meaning |
+|---|---|
+| `MDOCTOR_ASSUME_YES` | `true` skips the question of `clean --force`, like `--yes`. Without `--force` it changes nothing |
+| `DAYS_OLD_OVERRIDE` | Age limit in whole days for `clean`, like `--days` |
+| `MDOCTOR_CLEANUP_WHITELIST_FILE` | Whitelist to use instead of `~/.config/mdoctor/cleanup_whitelist` |
+| `MDOCTOR_DEBUG` | `true` does the same as `--debug` |
+| `NO_COLOR`, `MDOCTOR_NO_COLOR` | Any value turns colors off, like `--no-color`. The boxes stay, and every status is also a word |
+| `FORCE_COLOR` | Any value but `0`, `false`, `no` and `off` writes colors also to a pipe or with `TERM=dumb`. The two above win over it. A pipe still gets no boxes |
+| `TERM` | `dumb` gives a terminal the plain text without colors, unless `FORCE_COLOR` is on |
+| `COLUMNS` | Width of the boxes instead of that of the terminal, from 20 to 1000. A value that is not a whole number above 0 is ignored |
+| `LC_ALL`, `LC_CTYPE`, `LANG` | The first one that isn't empty must name UTF-8, or a terminal gets only ASCII characters. Names of your own files are shown as they are |
+
+For on and off, `true`, `1`, `yes` and `y` mean on, and `false`, `0`, `no` and `n` mean off, in any case.
+
+A value of the first two that can't be understood stops `clean` with status 2, also in a preview. In `MDOCTOR_DEBUG` it is reported and ignored.
+
+`MDOCTOR_PREFLIGHT_ONLY` stops the original before it deletes. This version has no such step, so `clean --force` is refused while it is on.
+
+[Benchmark](#benchmark) has two variables of its own.
+
+### Exit status
+
+| Status | Meaning |
+|---|---|
+| 0 | Done. Also a preview, a cancelled menu, a "no" to the question whether to delete, and `check`, `diagnose` or `benchmark` whatever they find, also when a benchmark test failed or was skipped |
+| 1 | Something failed: a file could not be read or deleted, the whitelist can't be used, a benchmark could not remove its test files, or an update failed. Also `clean --force` when nobody answered the question or there was no terminal to ask it |
+| 2 | Wrong command line, unknown command or module, wrong answer to the menu, or a variable that `clean` can't understand. Nothing was done |
+| 129, 130, 131, 143 | A HUP, INT (Ctrl-C), QUIT or TERM signal stopped `benchmark` or `update` |
+
+### Benchmark
+
+`mdoctor benchmark` uses `dd`, `nslookup`, `curl` and `gzip`, one after another. Two variables change what it measures:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `MDOCTOR_BENCH_HOST` | Host to look up and to fetch over HTTPS. It can't start with `-` | `example.com` |
+| `MDOCTOR_BENCH_DIR` | Existing, writable folder for the test files | `~/.cache/mdoctor`, on a Mac `~/Library/Caches/mdoctor` |
+
+A disk test that would measure memory is skipped with the reason: the folder is on a file system in memory, or `dd` can't flush the file or read it past the page cache.
+
+The test files are in a private folder of their own. They are removed at the end, and also when you press Ctrl-C or the run gets a HUP, TERM or QUIT signal. Only `kill -9` or a crash can leave a `mdoctor-bench.*` folder behind; you can delete it.
+
+`MDOCTOR_BENCH_DIR` can't be a system folder, your home folder itself, one of its standard folders such as `Documents`, or anything in `/tmp`. Then the disk and gzip tests are skipped; no other folder is used instead.
+
+## How deleting is kept safe
+
+All deleting is done in [`src/safety.blood`](src/safety.blood). A benchmark and an update remove only the files they made. For everything else there is one function, and it removes a path only if:
+
+- it is strictly inside one of 20 known cache, log or trash folders in your home directory, after links in its parent folders are resolved
+- it is not a protected folder and not a symbolic link
+- your whitelist covers neither it nor anything inside it
+- you passed `--force` and confirmed
+
+On Linux, crash reports and core dumps in `/var/crash` and `/var/lib/systemd/coredump` are list-only: `clean` shows the ones older than 30 days with their size and never deletes them, also with `--force`. Core dumps in `~/.local/share/apport` are only listed too; old crash reports there are deleted. A folder that can't be read is reported, and `sudo` is not used.
+
+After you confirm, mdoctor plans again and deletes only what is in both plans. An app you opened in the meantime keeps its cache.
+
+To protect a path, add it to `~/.config/mdoctor/cleanup_whitelist`, one per line. This is the same file the original uses. If a line can't be understood, mdoctor refuses to clean anything.
+
+If something can't be deleted, mdoctor shows the reason and what to look at next, and goes on with the rest. A folder that could not be deleted may still have lost part of its contents.
+
+Deleted items don't go to the Trash and can't be restored. Caches are rebuilt when needed, but these are not, so look for them in the preview:
+
+- iOS device backups older than 90 days
+- Xcode archives older than 30 days
+- old logs and crash reports, and whatever is in the Trash
+
+### Cleanup log
+
+A forced run adds one JSON object per line to `~/.mdoctor-blood/cleanup.jsonl`, right after each deletion:
+
+```json
+{"timestamp":"2026-01-02T03:04:05Z","module":"trash","path":"/home/ada/.local/share/Trash/files/old","outcome":"deleted","reason":""}
+```
+
+`outcome` is `deleted`, `failed` or `skipped`. For the last two, `reason` says why. Skipped is what mdoctor left alone, such as the cache of a running app, and what changed after the preview.
+
+- A file holds at most 1 MiB. Then it becomes `cleanup.jsonl.1`, which replaces the one before, so there are never more than two.
+- The paths are private, so only you can read the files.
+- If the log can't be written, mdoctor says so once and goes on without it. It deletes the same items either way, and the exit status doesn't change.
+
+## Compared with the original
+
+| | Original (Bash) | This version |
+|---|---|---|
+| `check` | 20 modules on macOS, 18 on Debian and Arch | The same modules, with a few findings left out (see below) |
+| `clean` | 14 modules on macOS | 9: trash, caches, logs, downloads (lists only), crash_reports (lists only in the Linux system folders), ios_backups, browser, xcode, dev_caches |
+| `fix` | 9 targets on macOS | The same targets. `wifi` says when it finds no Wi-Fi interface instead of assuming `en0`, and `pacman` doesn't list unmerged configuration files |
+| `diagnose` | Yes | The same default limits. A signal that can't be read is shown as unavailable, never as healthy |
+| `benchmark` | Yes | The same tests and sizes. `/tmp` is refused also when `MDOCTOR_BENCH_DIR` names it, and a failed `dd` is shown as failed, not as a speed |
+| `update` | From the channel `stable` or `main` | Only to the latest release. There is no `--channel`: the `main` branch has no built programs to download |
+| `clean --interactive` | Yes | Yes, with the cleanup modules this version has |
+
+Other differences:
+
+- **Nothing that deletes through another program.** Cleaning Docker, git worktrees, simulators, Homebrew or system packages is left out, because the path checks can't cover it. So are old `node_modules` and build output.
+- **Exit status 2 for a wrong command line.** The original mostly uses 1.
+- **An answer from a pipe doesn't count.** `echo y | mdoctor clean --force` is refused with status 1. Use `--yes` or `MDOCTOR_ASSUME_YES=true`.
+- **An unclear `MDOCTOR_ASSUME_YES` stops the run.** The original warns and asks.
+- **`history 2` compares its first line too.** The original writes `-` there, also when there was an earlier run.
+- **`FORCE_COLOR` draws no boxes in a pipe.** The original draws them there too. This version only adds colors to the plain text.
+- **Scores can differ.** The formula is the same, but a large folder counts once instead of once more for each large folder inside it.
+- **Less is collected.** Public IP address and Wi-Fi signal are not looked up, and no `sudo` is used.
+
+### Speed
+
+One benchmark on one Mac, over the modules both versions have (medians):
+
+| | Original (Bash) | This version |
+|---|---|---|
+| `version` (startup) | 47 ms | 3 ms |
+| `check -m disk` | 79 ms | 6 ms |
+| `check -m security` | 351 ms | 108 ms |
+| `check -m homebrew` | 8.71 s | 7.55 s |
+| `clean -m logs` (preview) | 179 ms | 50 ms |
+
+Checks that mostly wait for other programs gain little: `updates` takes about 20 s in both. For some modules, such as `storage`, the two versions do different work, so their times can't be compared directly. [All results, method and caveats](docs/benchmark.md).
+
+## Status
+
+| | macOS (Apple Silicon) | Ubuntu 24.04 (arm64) | Arch |
+|---|---|---|---|
+| Tests, build, `check`, `clean` preview | Run | Run | Not run |
+| `clean --force` on real files | **Not run yet** | Run in a container | Not run |
+| `benchmark` | **Not run yet** | Run | Not run |
+| Install and uninstall scripts, `update` | **Not run yet** | Run with a made-up release | Not run |
+
+On macOS, deleting is tested only against an in-memory file system. The Arch reports are tested only with made-up sample output.
+
+## Work on it
+
+```sh
+blood test                  # all tests; none of them touches your files
+blood check && blood lint   # before you commit
+sh tests/install_test.sh ./mdoctor   # install, update and uninstall, in a temporary folder
+```
+
+A check never starts a process itself. It lists the commands it needs, they all run in one parallel batch, and the report is made from their answers. That is why the Linux reports can be tested on a Mac. [AGENTS.md](AGENTS.md) shows how to add a check.
+
+[MIT license](LICENSE)

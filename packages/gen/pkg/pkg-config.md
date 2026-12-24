@@ -1,0 +1,756 @@
+---
+title: config
+description: Settings merged from `.env` and TOML, with secrets kept out of errors. 66 public items.
+---
+
+```sh
+blood pkg add config
+```
+
+This page has the README from [pkg/config](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/config) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+
+Pure-Blood configuration core: `.env` and TOML parsing, provenance-tracked snapshots, deterministic layered merging, and secret-safe accumulated error reporting over `std.Redacted<T>` and [`pkg/toml`](pkg-toml). No FFI; the in-memory parsers and snapshot merging require no capabilities, while file and environment loaders on `Loader` / `load_*` declare `std.sys.Fs` and `std.sys.Env`.
+
+## Snapshots
+
+`Snapshot` offers borrowed zero-copy string lookup via `Snapshot.get_str(s, key) -> Option<view str>`, generic typed decoding via `Snapshot.get<T: Value>(s, key) -> Option<T>`, and required decoding via `Snapshot.require<T: Value>(s, key) -> T`. Absent keys return `None` from `get` and fail `Missing` from `require`; invalid present values fail with a redacted `InvalidValue` issue. A custom `Value` decoder that returns an empty `Error` is normalized to a redacted `InvalidValue` issue carrying the key and origin, matching `Snapshot.decode<C>`; non-empty custom errors propagate unchanged.
+
+## Typed decode (`@derive(config.Config)`)
+
+Annotate a struct with `@derive(config.Config)` and decode via `Snapshot.decode<C>(s)` or `Loader.decode<C>(move loader)`. `Snapshot.decode<C>(s)` evaluates every field in declaration order (checking required fields, optional fields, and present defaulted fields) and returns a single `config.Error` accumulating all missing and invalid field issues before constructing the struct, so field default initializers are not evaluated if decoding fails. `Loader.decode<C>(move loader)` accumulates prior source read/parse errors via `Loader.finish` (stopping before decode if any occurred), and otherwise accumulates all decode issues via the same pass; neither echoes invalid raw values, and if a custom `Value` decoder fails with an empty `config.Error`, the derived code appends a redacted `InvalidValue` issue carrying the active key and its origin.
+
+- Fields support `@config.Config(key: "broker.port", env: "PORT")` (`env` is an alternate key already loaded into the `Snapshot`, not a direct `std.sys.Env` lookup — callers load it first, e.g. via `Loader.with_env_keys` / `load_env_keys`; checked before `key`, which defaults to the field name, and a present but invalid `env` value fails rather than falling back to `key`), standard field default initializers (e.g. `host: str = "127.0.0.1"`), and `Option<T>`.
+- Built-in `Value` impls cover `str`, `bool`, `u16`, `u64`, `i64`, and `std.Redacted<str>`.
+
+## Loader
+
+Build a layered loader by chaining consuming `with_*` methods, for example `Loader.new().with_defaults(pairs).with_dotenv_str(text, ".env").with_toml_str(text, "app.toml").with_override_pairs(overrides)`. Available layers are `with_defaults`, `with_snapshot`, `with_dotenv_file(path, optional: bool = false)`, `with_dotenv_str`, `with_toml_file(path, optional: bool = false)`, `with_toml_str`, `with_env_keys`, `with_env_prefixed`, and `with_override_pairs`. File layers default `optional` to `false` (a missing file records a `Missing` issue) and accept a positional `true` argument (for example `with_dotenv_file(path, true)`) to skip absent files; the free functions `load_dotenv_file(path, optional: bool = false)` and `load_toml_file(path, optional: bool = false)` behave the same way. `Loader.finish(move loader)` returns the merged `Snapshot` or every accumulated issue, and `Loader.decode<C>(move loader)` finishes and decodes into `C`.
+
+## Files
+
+- `dotenv.blood`, `toml_source.blood` — `.env` and TOML source loaders
+- `loader.blood`, `snapshot.blood` — layered merge and immutable snapshots
+- `origin.blood`, `error.blood` — provenance tracking and error reporting
+- `derive_config.blood` — `@derive(config.Config)`, `ConfigAttrs`, `Config`, and `Value` decoders
+- `internal/derive.blood` — runtime helpers used by derived code (`new_err`, `req`, `opt`, `opt_if_present`, `finish_err`, `unwrap_req`, `apply_opt`)
+
+## Tests
+
+```sh
+blood check pkg/config/
+blood test pkg/config/
+```
+
+## API
+
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+
+| File | Items |
+|---|---|
+| [pkg/config/derive_config.blood](#pkg-config-derive-config-blood) | 6 |
+| [pkg/config/dotenv.blood](#pkg-config-dotenv-blood) | 2 |
+| [pkg/config/error.blood](#pkg-config-error-blood) | 8 |
+| [pkg/config/internal/derive.blood](#pkg-config-internal-derive-blood) | 7 |
+| [pkg/config/loader.blood](#pkg-config-loader-blood) | 21 |
+| [pkg/config/origin.blood](#pkg-config-origin-blood) | 11 |
+| [pkg/config/snapshot.blood](#pkg-config-snapshot-blood) | 9 |
+| [pkg/config/toml_source.blood](#pkg-config-toml-source-blood) | 2 |
+
+## pkg/config/derive_config.blood
+
+<p class="ref-kind">Traits</p>
+
+<div class="ref-item" id="config-Config"><a class="ref-name" href="#config-Config">config.Config</a></div>
+
+```blood sig
+pub trait Config
+```
+
+Typed configuration decoder derived via `@derive(config.Config)`.
+
+<div class="ref-item" id="config-Value"><a class="ref-name" href="#config-Value">config.Value</a></div>
+
+```blood sig
+pub trait Value
+```
+
+Typed decoder for one raw configuration value.
+
+Implementations must use `loader_invalid_err` (or return the same redacted `Issue`) so
+invalid raw values are never echoed in diagnostics.
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-ConfigAttrs"><a class="ref-name" href="#config-ConfigAttrs">config.ConfigAttrs</a></div>
+
+```blood sig
+pub struct ConfigAttrs { key: str, env: str }
+```
+
+Attribute keys accepted inside `@config.Config(...)` on struct fields.
+
+- `key: str`: Explicit dotted snapshot key (defaults to the field's own name).
+- `env: str`: Optional alternate key checked first before `key` (for example `"PORT"`).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="config-Config-from_snapshot"><a class="ref-name" href="#config-Config-from_snapshot">config.Config.from_snapshot</a></div>
+
+```blood sig
+fn config.Config.from_snapshot(snapshot: Snapshot) -> Self from {} fails { Error }
+```
+
+Decodes `Self` from an immutable configuration snapshot, collecting every missing and
+invalid field issue in struct declaration order into one `Error`.
+
+<div class="ref-item" id="config-Value-from_config"><a class="ref-name" href="#config-Value-from_config">config.Value.from_config</a></div>
+
+```blood sig
+fn config.Value.from_config(raw: str, key: str, origin: Origin) -> Self from {} fails { Error }
+```
+
+Decodes `raw`; `key` and `origin` describe where the value came from.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-derive_config"><a class="ref-name" href="#config-derive_config">config.derive_config</a></div>
+
+```blood sig
+pub fn derive_config(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.Refused }
+```
+
+Compile-time deriver for `@derive(config.Config)`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-Value_for_bool">Value for bool</code> <code id="config-Value_for_i64">Value for i64</code> <code id="config-Value_for_Redacted_str">Value for std.Redacted&lt;str></code> <code id="config-Value_for_str">Value for str</code> <code id="config-Value_for_u16">Value for u16</code> <code id="config-Value_for_u64">Value for u64</code></p>
+
+
+## pkg/config/dotenv.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-dotenv-Entry"><a class="ref-name" href="#config-dotenv-Entry">config.dotenv.Entry</a></div>
+
+```blood sig
+pub struct Entry { key: str, value: str, line: u64, col: u64 }
+```
+
+One parsed `.env` assignment with the 1-based `line:col` where its key starts.
+
+Intentionally omits `std.Show` so raw values are not printed implicitly.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-dotenv-parse"><a class="ref-name" href="#config-dotenv-parse">config.dotenv.parse</a></div>
+
+```blood sig
+pub fn parse(text: str, label: str) -> Vec<Entry> fails { config.Error }
+```
+
+Parses `.env` text tagged with `label`, preserving duplicate keys in source order.
+
+Accumulates all syntax issues before failing with [`config.Error`](pkg-config.html#config-Error); no raw value text,
+invalid key text, or line content is echoed into any reported error.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-dotenv-Eq_for_DotEnvCursor">std.Eq for config.dotenv.DotEnvCursor</code> <code id="config-dotenv-Eq_for_Entry">std.Eq for config.dotenv.Entry</code></p>
+
+
+## pkg/config/error.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-Error"><a class="ref-name" href="#config-Error">config.Error</a></div>
+
+```blood sig
+pub struct Error { issues: std.Vec<Issue> }
+```
+
+Every issue collected during a parse or decode pass so callers see all failures at once.
+
+<div class="ref-item" id="config-Issue"><a class="ref-name" href="#config-Issue">config.Issue</a></div>
+
+```blood sig
+pub struct Issue { key: str, kind: IssueKind, message: str, origin: std.Option<Origin>, secret: bool }
+```
+
+One configuration problem paired with its optional provenance.
+
+When `secret` is `true`, `Issue.invalid_value` never copies `raw` (or its length) into
+`message`, writing `<REDACTED>` instead.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="config-IssueKind"><a class="ref-name" href="#config-IssueKind">config.IssueKind</a></div>
+
+```blood sig
+pub enum IssueKind { Missing, InvalidValue, InvalidSyntax, UnknownKey, DuplicateKey }
+```
+
+Category of a single configuration parsing or validation issue.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-Error-is_empty"><a class="ref-name" href="#config-Error-is_empty">config.Error.is_empty</a></div>
+
+```blood sig
+pub fn Error.is_empty(err: Error) -> bool
+```
+
+Whether `err` holds zero issues.
+
+<div class="ref-item" id="config-Error-len"><a class="ref-name" href="#config-Error-len">config.Error.len</a></div>
+
+```blood sig
+pub fn Error.len(err: Error) -> u64
+```
+
+Number of accumulated issues in `err`.
+
+<div class="ref-item" id="config-Error-new"><a class="ref-name" href="#config-Error-new">config.Error.new</a></div>
+
+```blood sig
+pub fn Error.new() -> Error
+```
+
+Creates an empty `Error`.
+
+<div class="ref-item" id="config-Error-push"><a class="ref-name" href="#config-Error-push">config.Error.push</a></div>
+
+```blood sig
+pub fn Error.push(mut err: Error, move issue: Issue)
+```
+
+Appends one `Issue` to `err`.
+
+<div class="ref-item" id="config-Issue-invalid_value"><a class="ref-name" href="#config-Issue-invalid_value">config.Issue.invalid_value</a></div>
+
+```blood sig
+pub fn Issue.invalid_value(key: str, expected: str, raw: str, move origin: Option<Origin>, secret: bool) -> Issue
+```
+
+Builds an `InvalidValue` issue. When `secret` is `true`, `raw` is omitted entirely and
+replaced with `<REDACTED>` so sensitive values never enter error text.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-Eq_for_Error">std.Eq for config.Error</code> <code id="config-Eq_for_Issue">std.Eq for config.Issue</code> <code id="config-Eq_for_IssueKind">std.Eq for config.IssueKind</code> <code id="config-Show_for_Error">std.Show for config.Error</code> <code id="config-Show_for_Issue">std.Show for config.Issue</code> <code id="config-Show_for_IssueKind">std.Show for config.IssueKind</code></p>
+
+
+## pkg/config/internal/derive.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-internal-apply_opt"><a class="ref-name" href="#config-internal-apply_opt">config.internal.apply_opt</a></div>
+
+```blood sig
+pub fn apply_opt<T>(mut slot: T, move v: Option<T>)
+```
+
+Replaces `slot` with `v` when `v` is `Some`, leaving the field's native default otherwise.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-finish_err"><a class="ref-name" href="#config-internal-finish_err">config.internal.finish_err</a></div>
+
+```blood sig
+pub fn finish_err(move err: config.Error) fails { config.Error }
+```
+
+Fails with every accumulated issue in `err` when non-empty.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-new_err"><a class="ref-name" href="#config-internal-new_err">config.internal.new_err</a></div>
+
+```blood sig
+pub fn new_err() -> config.Error
+```
+
+Creates an empty accumulated configuration error.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-opt"><a class="ref-name" href="#config-internal-opt">config.internal.opt</a></div>
+
+```blood sig
+pub fn opt<T: config.Value>(s: config.Snapshot, key: str, env: str, mut err: config.Error) -> Option<T>
+```
+
+Decodes optional `key` (or first-present non-empty `env`) as `Option<T>`, recording nothing
+when absent and appending every decode issue when present but malformed.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-opt_if_present"><a class="ref-name" href="#config-internal-opt_if_present">config.internal.opt_if_present</a></div>
+
+```blood sig
+pub fn opt_if_present<T: config.Value>(s: config.Snapshot, key: str, env: str, mut err: config.Error) -> Option<Option<T>>
+```
+
+Decodes optional `key` only when `has_key` sees it present or overridden by `env`, returning
+`None` when absent and otherwise `Some` of the result of `opt`.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-req"><a class="ref-name" href="#config-internal-req">config.internal.req</a></div>
+
+```blood sig
+pub fn req<T: config.Value>(s: config.Snapshot, key: str, env: str, mut err: config.Error) -> Option<T>
+```
+
+Decodes required `key` (or first-present non-empty `env`) as `Option<T>`, recording `Missing`
+when absent or appending every decode issue when present but malformed.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+<div class="ref-item" id="config-internal-unwrap_req"><a class="ref-name" href="#config-internal-unwrap_req">config.internal.unwrap_req</a></div>
+
+```blood sig
+pub fn unwrap_req<T>(move v: Option<T>, key: str) -> T fails { config.Error }
+```
+
+Unwraps a successfully decoded required value, failing `Missing` if the slot is absent.
+
+Runtime helper emitted by `@derive(config.Config)`.
+
+
+## pkg/config/loader.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-Loader"><a class="ref-name" href="#config-Loader">config.Loader</a></div>
+
+```blood sig
+pub struct Loader
+```
+
+Accumulating, layered configuration builder.
+
+Sources are merged in the order they are added: later sources win on conflicting keys and keep
+their winning `Origin`. Errors from `.env` and TOML reads and parses are accumulated so
+`Loader.finish` reports every failing source at once without echoing secret values.
+
+Intentionally omits `std.Show` so raw values inside the staged `Snapshot` are never printed
+implicitly.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-load_dotenv_file"><a class="ref-name" href="#config-load_dotenv_file">config.load_dotenv_file</a></div>
+
+```blood sig
+pub fn load_dotenv_file(path: str, optional: bool = false) -> Snapshot needs { std.sys.Fs } fails { Error }
+```
+
+Reads and parses a `.env` file at `path` via `std.sys.Fs.read_text` and
+`parse_dotenv_config`, tagging every entry and diagnostic with `path`.
+
+When `optional` is `true` and the file is absent (`IoKind.NotFound`), returns an empty
+`Snapshot`. All other I/O failures (such as permission denied or a directory) and invalid
+UTF-8 still fail with a `Error` that never echoes file contents.
+
+<div class="ref-item" id="config-load_env_keys"><a class="ref-name" href="#config-load_env_keys">config.load_env_keys</a></div>
+
+```blood sig
+pub fn load_env_keys(keys: [str]) -> Snapshot needs { std.sys.Env }
+```
+
+Reads each environment variable named in `keys` from `std.sys.Env` via `load_env_prefixed`
+with an empty prefix.
+
+<div class="ref-item" id="config-load_env_prefixed"><a class="ref-name" href="#config-load_env_prefixed">config.load_env_prefixed</a></div>
+
+```blood sig
+pub fn load_env_prefixed(prefix: str, keys: [str]) -> Snapshot needs { std.sys.Env }
+```
+
+Reads each logical key in `keys` from `std.sys.Env` by looking up `prefix + key`, storing
+present values under `key` (exact case, matching `config.dotenv` and `Snapshot`) with
+provenance recording the full environment variable name.
+
+`std.sys.Env` exposes single-key `var(name)` without full-environment enumeration, so callers
+declare the exact keys to read instead of scanning unrelated environment variables. Unset
+variables are omitted; variables set to `""` are preserved as empty strings.
+
+<div class="ref-item" id="config-Loader-decode"><a class="ref-name" href="#config-Loader-decode">config.Loader.decode</a></div>
+
+```blood sig
+pub fn Loader.decode<C: Config>(move loader: Loader) -> C from {} fails { Error }
+```
+
+Finishes `loader` and decodes the merged `Snapshot` into `C` via `Config`.
+
+<div class="ref-item" id="config-Loader-finish"><a class="ref-name" href="#config-Loader-finish">config.Loader.finish</a></div>
+
+```blood sig
+pub fn Loader.finish(move loader: Loader) -> Snapshot fails { Error }
+```
+
+Consumes `loader` and returns the merged `Snapshot`, or fails with a single `Error`
+containing every accumulated `Issue`.
+
+<div class="ref-item" id="config-Loader-new"><a class="ref-name" href="#config-Loader-new">config.Loader.new</a></div>
+
+```blood sig
+pub fn Loader.new() -> Loader
+```
+
+Creates an empty `Loader` with no sources and no recorded errors.
+
+<div class="ref-item" id="config-Loader-with_defaults"><a class="ref-name" href="#config-Loader-with_defaults">config.Loader.with_defaults</a></div>
+
+```blood sig
+pub fn Loader.with_defaults(move loader: Loader, move pairs: Vec<(str, str)>) -> Loader
+```
+
+Merges `pairs` as entries tagged with `Origin.Default` (`Origin.default_val`), returning
+the updated loader.
+
+<div class="ref-item" id="config-Loader-with_dotenv_file"><a class="ref-name" href="#config-Loader-with_dotenv_file">config.Loader.with_dotenv_file</a></div>
+
+```blood sig
+pub fn Loader.with_dotenv_file(move loader: Loader, path: str, optional: bool = false) -> Loader needs { std.sys.Fs }
+```
+
+Loads a `.env` file via `load_dotenv_file` and merges it, or appends its issues on failure,
+returning the updated loader. When `optional` is `true` and the file is absent, nothing is
+merged.
+
+<div class="ref-item" id="config-Loader-with_dotenv_str"><a class="ref-name" href="#config-Loader-with_dotenv_str">config.Loader.with_dotenv_str</a></div>
+
+```blood sig
+pub fn Loader.with_dotenv_str(move loader: Loader, text: str, label: str) -> Loader
+```
+
+Parses inline `.env` `text` tagged with `label` via `parse_dotenv_config` and merges
+it, or appends its issues on failure, returning the updated loader.
+
+<div class="ref-item" id="config-Loader-with_env_keys"><a class="ref-name" href="#config-Loader-with_env_keys">config.Loader.with_env_keys</a></div>
+
+```blood sig
+pub fn Loader.with_env_keys(move loader: Loader, keys: [str]) -> Loader needs { std.sys.Env }
+```
+
+Loads the listed keys from `std.sys.Env` via `load_env_keys` and merges them, returning the
+updated loader.
+
+<div class="ref-item" id="config-Loader-with_env_prefixed"><a class="ref-name" href="#config-Loader-with_env_prefixed">config.Loader.with_env_prefixed</a></div>
+
+```blood sig
+pub fn Loader.with_env_prefixed(move loader: Loader, prefix: str, keys: [str]) -> Loader needs { std.sys.Env }
+```
+
+Loads the listed keys prefixed by `prefix` from `std.sys.Env` via `load_env_prefixed` and
+merges them under their unprefixed names, returning the updated loader.
+
+<div class="ref-item" id="config-Loader-with_override_pairs"><a class="ref-name" href="#config-Loader-with_override_pairs">config.Loader.with_override_pairs</a></div>
+
+```blood sig
+pub fn Loader.with_override_pairs(move loader: Loader, move pairs: Vec<(str, str)>) -> Loader
+```
+
+Merges `pairs` tagged with `Origin.Inline` (`"override"`) as the next higher-precedence
+layer, returning the updated loader.
+
+<div class="ref-item" id="config-Loader-with_snapshot"><a class="ref-name" href="#config-Loader-with_snapshot">config.Loader.with_snapshot</a></div>
+
+```blood sig
+pub fn Loader.with_snapshot(move loader: Loader, move snap: Snapshot) -> Loader
+```
+
+Merges a pre-built `Snapshot` as the next higher-precedence layer, returning the updated
+loader.
+
+<div class="ref-item" id="config-Loader-with_toml_file"><a class="ref-name" href="#config-Loader-with_toml_file">config.Loader.with_toml_file</a></div>
+
+```blood sig
+pub fn Loader.with_toml_file(move loader: Loader, path: str, optional: bool = false) -> Loader needs { std.sys.Fs }
+```
+
+Loads a TOML file via `load_toml_file` and merges its flattened keys, or appends its issues
+on failure, returning the updated loader. When `optional` is `true` and the file is absent,
+nothing is merged.
+
+<div class="ref-item" id="config-Loader-with_toml_str"><a class="ref-name" href="#config-Loader-with_toml_str">config.Loader.with_toml_str</a></div>
+
+```blood sig
+pub fn Loader.with_toml_str(move loader: Loader, text: str, source_name: str) -> Loader
+```
+
+Parses inline TOML `text` tagged with `source_name` via `parse_toml_config` and merges its
+flattened keys, or appends its issues on failure, returning the updated loader.
+
+<div class="ref-item" id="config-parse_bool"><a class="ref-name" href="#config-parse_bool">config.parse_bool</a></div>
+
+```blood sig
+pub fn parse_bool(raw: str) -> Option<bool>
+```
+
+Parses a boolean string ASCII case-insensitively with no whitespace trimming.
+
+Accepts `"true"`, `"1"`, and `"yes"` as `true`, and `"false"`, `"0"`, and `"no"` as `false`.
+Returns `None` for every other input (including `""`, `"on"`, and `"off"`).
+
+<div class="ref-item" id="config-parse_dotenv_config"><a class="ref-name" href="#config-parse_dotenv_config">config.parse_dotenv_config</a></div>
+
+```blood sig
+pub fn parse_dotenv_config(text: str, label: str) -> Snapshot fails { Error }
+```
+
+Parses `.env` text tagged with `label` into an immutable `Snapshot`. Later entries win
+when a key is repeated, retaining the winning entry's provenance.
+
+<div class="ref-item" id="config-Snapshot-decode"><a class="ref-name" href="#config-Snapshot-decode">config.Snapshot.decode</a></div>
+
+```blood sig
+pub fn Snapshot.decode<C: Config>(s: Snapshot) -> C from {} fails { Error }
+```
+
+Decodes `s` into `C` via its `Config` implementation.
+
+<div class="ref-item" id="config-Snapshot-get"><a class="ref-name" href="#config-Snapshot-get">config.Snapshot.get</a></div>
+
+```blood sig
+pub fn Snapshot.get<T: Value>(s: Snapshot, key: str) -> Option<T> from {} fails { Error }
+```
+
+Decodes `key` as `T` via `Value`, returning `None` when absent and failing with a redacted
+`InvalidValue` `Error` when present but invalid. A custom `Value` decoder that fails with an
+empty `Error` is normalized to a redacted `InvalidValue` issue carrying `key` and its origin;
+non-empty custom errors propagate unchanged.
+
+<div class="ref-item" id="config-Snapshot-require"><a class="ref-name" href="#config-Snapshot-require">config.Snapshot.require</a></div>
+
+```blood sig
+pub fn Snapshot.require<T: Value>(s: Snapshot, key: str) -> T from {} fails { Error }
+```
+
+Decodes `key` as a required `T` via `Value`, failing `Missing` when absent or `InvalidValue`
+when present but invalid.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-Eq_for_FileFormat">std.Eq for config.FileFormat</code></p>
+
+
+## pkg/config/origin.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-Location"><a class="ref-name" href="#config-Location">config.Location</a></div>
+
+```blood sig
+pub struct Location
+```
+
+Opaque, strictly positive (1-based) source line and column.
+
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="config-Origin"><a class="ref-name" href="#config-Origin">config.Origin</a></div>
+
+```blood sig
+pub enum Origin { Default { key: str }, File { label: str, key: str, location: std.Option<Location> }, DotEnv { label: str, key: str, location: std.Option<Location> }, Env { name: str }, Cli { name: str }, Inline { label: str, key: str } }
+```
+
+Tagged provenance for one configuration entry or diagnostic. Each variant carries only the
+metadata that actually applies to its source; `Location` is optional and never fabricated as
+`0:0`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-Location-col"><a class="ref-name" href="#config-Location-col">config.Location.col</a></div>
+
+```blood sig
+pub fn Location.col(loc: Location) -> u64
+```
+
+1-based column number.
+
+<div class="ref-item" id="config-Location-line"><a class="ref-name" href="#config-Location-line">config.Location.line</a></div>
+
+```blood sig
+pub fn Location.line(loc: Location) -> u64
+```
+
+1-based line number.
+
+<div class="ref-item" id="config-Location-new"><a class="ref-name" href="#config-Location-new">config.Location.new</a></div>
+
+```blood sig
+pub fn Location.new(line: u64, col: u64) -> Option<Location>
+```
+
+Returns `Some` when both `line` and `col` are `>= 1`, or `None` when either is zero.
+
+<div class="ref-item" id="config-Origin-cli"><a class="ref-name" href="#config-Origin-cli">config.Origin.cli</a></div>
+
+```blood sig
+pub fn Origin.cli(name: str) -> Origin
+```
+
+Provenance for command-line flag or argument `name`.
+
+<div class="ref-item" id="config-Origin-default_val"><a class="ref-name" href="#config-Origin-default_val">config.Origin.default_val</a></div>
+
+```blood sig
+pub fn Origin.default_val(key: str) -> Origin
+```
+
+Provenance for a built-in default value of `key`.
+
+<div class="ref-item" id="config-Origin-dotenv"><a class="ref-name" href="#config-Origin-dotenv">config.Origin.dotenv</a></div>
+
+```blood sig
+pub fn Origin.dotenv(label: str, key: str, location: Option<Location>) -> Origin
+```
+
+Provenance for `key` (or a keyless syntax/I/O diagnostic) from `.env` input `label`.
+
+<div class="ref-item" id="config-Origin-env"><a class="ref-name" href="#config-Origin-env">config.Origin.env</a></div>
+
+```blood sig
+pub fn Origin.env(name: str) -> Origin
+```
+
+Provenance for process environment variable `name` (physical variable name).
+
+<div class="ref-item" id="config-Origin-file"><a class="ref-name" href="#config-Origin-file">config.Origin.file</a></div>
+
+```blood sig
+pub fn Origin.file(label: str, key: str, location: Option<Location>) -> Origin
+```
+
+Provenance for `key` (or a keyless file-level diagnostic) read from structured file `label`.
+
+<div class="ref-item" id="config-Origin-inline"><a class="ref-name" href="#config-Origin-inline">config.Origin.inline</a></div>
+
+```blood sig
+pub fn Origin.inline(label: str, key: str) -> Origin
+```
+
+Provenance for an inline `(key, value)` entry tagged with source `label`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-Eq_for_Location">std.Eq for config.Location</code> <code id="config-Eq_for_Origin">std.Eq for config.Origin</code> <code id="config-Show_for_Origin">std.Show for config.Origin</code></p>
+
+
+## pkg/config/snapshot.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="config-Snapshot"><a class="ref-name" href="#config-Snapshot">config.Snapshot</a></div>
+
+```blood sig
+pub struct Snapshot
+```
+
+Insertion-ordered, immutable map from logical configuration key to raw value and `Origin`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-Snapshot-contains"><a class="ref-name" href="#config-Snapshot-contains">config.Snapshot.contains</a></div>
+
+```blood sig
+pub fn Snapshot.contains(s: Snapshot, key: str) -> bool
+```
+
+Whether `s` holds an entry for `key`.
+
+<div class="ref-item" id="config-Snapshot-from_pairs"><a class="ref-name" href="#config-Snapshot-from_pairs">config.Snapshot.from_pairs</a></div>
+
+```blood sig
+pub fn Snapshot.from_pairs(move pairs: Vec<(str, str)>, label: str) -> Snapshot
+```
+
+Builds a `Snapshot` from `(key, value)` pairs tagged with `Origin.Inline` and `label`.
+When a key appears more than once, the later entry wins while keeping its first position.
+
+<div class="ref-item" id="config-Snapshot-get_str"><a class="ref-name" href="#config-Snapshot-get_str">config.Snapshot.get_str</a></div>
+
+```blood sig
+pub fn Snapshot.get_str(s: Snapshot, key: str) -> Option<view str>
+```
+
+Borrows the raw value string stored under `key`, or `None` when absent.
+
+<div class="ref-item" id="config-Snapshot-is_empty"><a class="ref-name" href="#config-Snapshot-is_empty">config.Snapshot.is_empty</a></div>
+
+```blood sig
+pub fn Snapshot.is_empty(s: Snapshot) -> bool
+```
+
+Whether `s` holds zero entries.
+
+<div class="ref-item" id="config-Snapshot-len"><a class="ref-name" href="#config-Snapshot-len">config.Snapshot.len</a></div>
+
+```blood sig
+pub fn Snapshot.len(s: Snapshot) -> u64
+```
+
+Number of distinct keys stored in `s`.
+
+<div class="ref-item" id="config-Snapshot-merge"><a class="ref-name" href="#config-Snapshot-merge">config.Snapshot.merge</a></div>
+
+```blood sig
+pub fn Snapshot.merge(move low: Snapshot, move high: Snapshot) -> Snapshot
+```
+
+<div class="ref-item" id="config-Snapshot-new"><a class="ref-name" href="#config-Snapshot-new">config.Snapshot.new</a></div>
+
+```blood sig
+pub fn Snapshot.new() -> Snapshot
+```
+
+Creates an empty `Snapshot` with no heap allocations.
+
+<div class="ref-item" id="config-Snapshot-origin"><a class="ref-name" href="#config-Snapshot-origin">config.Snapshot.origin</a></div>
+
+```blood sig
+pub fn Snapshot.origin(s: Snapshot, key: str) -> Option<view Origin>
+```
+
+Borrows the winning `Origin` stored under `key`, or `None` when absent.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="config-Eq_for_Snapshot">std.Eq for config.Snapshot</code> <code id="config-Eq_for_Stamped">std.Eq for config.Stamped</code></p>
+
+
+## pkg/config/toml_source.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="config-load_toml_file"><a class="ref-name" href="#config-load_toml_file">config.load_toml_file</a></div>
+
+```blood sig
+pub fn load_toml_file(path: str, optional: bool = false) -> Snapshot needs { std.sys.Fs } fails { Error }
+```
+
+Reads and parses a TOML file at `path` via `std.sys.Fs.read_text` and `parse_toml_config`,
+tagging every entry and diagnostic with `path` and `Origin.File`.
+
+When `optional` is `true` and the file is absent (`IoKind.NotFound`), returns an empty
+`Snapshot`. All other I/O failures (such as a directory or permission denied), invalid
+UTF-8, duplicate flattened keys, and TOML syntax errors still fail with an opaque `Error`
+naming `path`.
+
+<div class="ref-item" id="config-parse_toml_config"><a class="ref-name" href="#config-parse_toml_config">config.parse_toml_config</a></div>
+
+```blood sig
+pub fn parse_toml_config(text: str, source_name: str) -> Snapshot fails { Error }
+```
+
+Parses TOML `text` tagged with `source_name` and flattens it into an ordered `Snapshot`
+using deterministic depth-first pre-order traversal over `toml.Value`'s insertion-ordered
+tables. Rejects duplicate flattened keys within the same document with a redacted
+`IssueKind.DuplicateKey` rather than letting traversal order decide the winner. Every
+flattened value carries `Origin.File` provenance with no line/column location, since
+`toml.Value` does not retain per-entry spans.
+
+Parse failures report the 1-based `line:col` from `pkg/toml` with the fixed opaque message
+`"invalid TOML syntax"` so raw TOML keys or values are never echoed into errors.
+
