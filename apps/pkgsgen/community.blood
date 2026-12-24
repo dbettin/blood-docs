@@ -399,9 +399,12 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     // A full run writes every README again, so ones for packages no longer listed go.
     if only == "" && std.sys.Fs.exists(readmes)? { std.sys.Fs.remove_tree(readmes)? }
     let done: u64 = 0
+    // A renamed repository answers to its old name too, so two candidates can be one repository.
+    let seen: Set<str> = Set.new()
     for f in facts {
         done += 1
-        if f.skip { continue }
+        if f.skip || seen.contains(f.full) { continue }
+        let _ = seen.insert(f.full.clone())
         let dir = std.path.join(cache, f.full)
         let date = try { fetch_repo(f.full, f.branch_oid, dir)? } catch {
             Failed { why } => {
