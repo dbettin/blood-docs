@@ -166,6 +166,20 @@ pub fn score(l: Listing, today: i64) -> Score {
     Score { total, parts }
 }
 
+/// The site's path under its host from `BASE`, such as `/packages`, without a trailing slash: ""
+/// for the root, or `.None` when it isn't a path of letters, digits, `-`, `_`, `.` and `/`.
+pub fn base_path(text: str) -> Option<str> {
+    let b = text.trim()
+    while b.ends_with("/") { b = b[0..b.len() - 1].clone() }
+    if b == "" { return .Some("") }
+    if !b.starts_with("/") || b.contains("//") || b.contains("/.") { return .None }
+    for i in 0..b.len() {
+        let c = b.byte(i)
+        if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '/') { return .None }
+    }
+    .Some(b)
+}
+
 /// A page path for a listing, without the extension: `p/csv` or `gh/owner/repo/path`.
 pub fn page_path(l: Listing) -> str {
     if l.kind == "blood" { "p/${l.id}" } else { "gh/${l.id}" }

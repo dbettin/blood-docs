@@ -13,6 +13,8 @@ pub struct Shell {
     pub md: str = ""
     pub current: str = ""
     pub body_class: str = ""
+    /// Where the site sits under its host, such as `/packages`, or "" for the root.
+    pub base: str = ""
 }
 
 priv fn nav_link(mut out: std.bytes.Bytes, href: str, label: str, current: str, key: str) {
@@ -36,23 +38,23 @@ pub fn shell(s: Shell, logo: str) -> str {
 <meta name="description" content=""##)
     push_esc(mut out, s.description)
     out.push_str(r##"">
-<link rel="icon" href="/assets/favicon.svg">
-<link rel="preload" href="/assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/pkgs.css">
-<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-<link rel="alternate" type="application/json" href="/packages.json" title="Every package as JSON">"##)
+<link rel="icon" href="{{BASE}}/assets/favicon.svg">
+<link rel="preload" href="{{BASE}}/assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{BASE}}/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{BASE}}/assets/site.css">
+<link rel="stylesheet" href="{{BASE}}/assets/pkgs.css">
+<link rel="alternate" type="text/plain" href="{{BASE}}/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="{{BASE}}/packages.json" title="Every package as JSON">"##.replace("{{BASE}}", s.base))
     if s.md != "" { out.push_str("\n<link rel=\"alternate\" type=\"text/markdown\" href=\"${s.md}\">") }
     out.push_str(r##"
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body class="pk "##)
+<body data-base="{{BASE}}" class="pk "##.replace("{{BASE}}", s.base))
     out.push_str(s.body_class)
     out.push_str(r##"">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="brand" href="/" aria-label="Blood packages home">"##)
+  <a class="brand" href="{{BASE}}/" aria-label="Blood packages home">"##.replace("{{BASE}}", s.base))
     out.push_str(logo)
     out.push_str(r##"<span class="brand-docs">packages</span></a>
   <span class="unofficial" title="Not affiliated with the Blood language project">unofficial</span>
@@ -63,9 +65,9 @@ pub fn shell(s: Shell, logo: str) -> str {
     out.push_str(r##"" target="_blank" rel="noopener" title="The Blood release these packages were read from">v"##)
     out.push_str(pkglib.BLOOD_VERSION)
     out.push_str("</a>\n    ")
-    nav_link(mut out, "/", "Browse", s.current, "browse")
-    nav_link(mut out, "/scoring.html", "Scoring", s.current, "scoring")
-    nav_link(mut out, "/publish.html", "Publish", s.current, "publish")
+    nav_link(mut out, "${s.base}/", "Browse", s.current, "browse")
+    nav_link(mut out, "${s.base}/scoring.html", "Scoring", s.current, "scoring")
+    nav_link(mut out, "${s.base}/publish.html", "Publish", s.current, "publish")
     out.push_str(r##"
     <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
   </nav>
@@ -75,9 +77,9 @@ pub fn shell(s: Shell, logo: str) -> str {
     out.push_str(r##"
 <footer class="site-note">
   <nav class="foot-links" aria-label="More">
-    <a href="/llms.txt" title="Every package as Markdown for AI agents">llms.txt</a>
-    <a href="/packages.json" title="Every package and its score as JSON">packages.json</a>
-    <a href="/scoring.html">How scores work</a>
+    <a href="{{BASE}}/llms.txt" title="Every package as Markdown for AI agents">llms.txt</a>
+    <a href="{{BASE}}/packages.json" title="Every package and its score as JSON">packages.json</a>
+    <a href="{{BASE}}/scoring.html">How scores work</a>
     <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
     <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood on GitHub</a>
   </nav>
@@ -89,16 +91,16 @@ pub fn shell(s: Shell, logo: str) -> str {
     <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
-<script src="/assets/pkgs.js" defer></script>
+<script src="{{BASE}}/assets/pkgs.js" defer></script>
 </body>
 </html>
-"##)
+"##.replace("{{BASE}}", s.base))
     to_text(out)
 }
 
-/// A package's page under the site root, `/p/csv.html`.
-pub fn href_of(l: pkglib.Listing) -> str {
-    "/${pkglib.page_path(l)}.html"
+/// A package's page under the site's base, `/p/csv.html` or `/packages/p/csv.html`.
+pub fn href_of(base: str, l: pkglib.Listing) -> str {
+    "$base/${pkglib.page_path(l)}.html"
 }
 
 /// The score as a ring with the number in it. `big` for the package page.
@@ -121,7 +123,7 @@ pub fn flags(l: pkglib.Listing) -> str {
 }
 
 /// One card in the browse list. Its data attributes are what the list's filters read.
-pub fn card(l: pkglib.Listing, s: pkglib.Score) -> str {
+pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<li class=\"card\" data-id=\"")
     push_esc(mut out, l.id)
@@ -137,7 +139,7 @@ pub fn card(l: pkglib.Listing, s: pkglib.Score) -> str {
     if l.caps_open || !l.caps.is_empty() { out.push_str(" caps") }
     out.push_str("\" data-text=\"")
     push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
-    out.push_str("\"><a href=\"${href_of(l)}\">")
+    out.push_str("\"><a href=\"${href_of(base, l)}\">")
     out.push_str(ring(s.total, false))
     out.push_str("<span class=\"card-main\"><span class=\"card-name\">")
     push_esc(mut out, l.name)
@@ -189,7 +191,7 @@ pub fn caps_text(l: pkglib.Listing) -> str {
 }
 
 /// The header of a package page: install command, warnings, facts, score and ratings.
-pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>) -> str {
+pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>) -> str {
     let out = std.bytes.Bytes.with_capacity(8192)
     out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">")
     if l.kind == "blood" {
@@ -227,7 +229,7 @@ pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str,
     // Score and ratings side by side.
     out.push_str("<section class=\"pk-grades\"><div class=\"grade\"><div class=\"grade-title\">Score</div>")
     out.push_str(ring(s.total, true))
-    out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"/scoring.html\">how it works</a>.</p></div>")
+    out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"$base/scoring.html\">how it works</a>.</p></div>")
     out.push_str("<div class=\"grade rating\" data-rate=\"")
     push_esc(mut out, l.id)
     out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="radiogroup" aria-label="Rate this package">"##)
@@ -240,7 +242,7 @@ pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str,
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
     let repo_url = if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
-    fact(mut out, "Source", "<a href=\"/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Source", "<a href=\"$base/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
     fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
     fact(mut out, "License", if l.license != "" { esc(l.license) } else { "None that GitHub recognises" })
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
@@ -259,9 +261,9 @@ pub fn package_head(l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str,
 }
 
 /// The score's lines as a table, for the end of a package page.
-pub fn score_table(s: pkglib.Score) -> str {
+pub fn score_table(base: str, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
-    out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
+    out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
     for p in s.parts {
         out.push_str("<tr><td>${esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${esc(p.detail)}</td></tr>")
     }

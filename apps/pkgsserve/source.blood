@@ -4,17 +4,17 @@ namespace pkgsserve
 // Files come from the snapshot `pkgsgen source` writes.
 
 /// Each package in the built site's packages.json as a srcview tree, by page path such as `p/csv`.
-pub fn load_src(dist: str) -> Map<str, srcview.Tree> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+pub fn load_src(dist: str, base: str) -> Map<str, srcview.Tree> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let out: Map<str, srcview.Tree> = Map.new()
     let ps = std.json.Cursor.new(std.sys.Fs.read_text(std.path.join(dist, "packages.json"))?).field("packages")?
     while ps.next_elem()? is .Some(p) {
         let url = p.field("url")?.as_str()?
-        if !url.starts_with("/") || !url.ends_with(".html") { continue }
+        if !url.starts_with("$base/") || !url.ends_with(".html") { continue }
         let pkg = p.field("package")?
         let kind = pkg.field("kind")?.as_str()?
         let repo = pkg.field("repo")?.as_str()?
         let rev = pkg.opt_str("rev")? ?? ""
-        out.insert(url[1..url.len() - 5].clone(), srcview.Tree {
+        out.insert(url[base.len() + 1..url.len() - 5].clone(), srcview.Tree {
             name: pkg.field("name")?.as_str()?,
             label: if kind == "blood" { "Blood's own" } else { repo.clone() },
             repo,

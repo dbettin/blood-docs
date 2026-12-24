@@ -2,6 +2,8 @@
   const $ = (s, el = document) => el.querySelector(s)
   const $$ = (s, el = document) => [...el.querySelectorAll(s)]
   const root = document.documentElement
+  // Where the site sits under its host, such as /packages, or '' at the root.
+  const BASE = document.body.dataset.base || ''
   const store = {
     get: (k) => { try { return localStorage.getItem(k) } catch { return null } },
     set: (k, v) => { try { localStorage.setItem(k, v) } catch {} },
@@ -31,7 +33,7 @@
     const label = $('.am-label', box) || btn
     box.open = false
     const url = new URL(box.dataset.md, location.href).href
-    const llms = new URL('/llms.txt', location.href).href
+    const llms = new URL(`${BASE}/llms.txt`, location.href).href
     const text = btn.dataset.act === 'copy-md'
       ? await fetch(box.dataset.md).then((r) => r.text()).catch(() => '')
       : `Read ${url} (the Blood package "${box.dataset.title}" on an unofficial package index) and use it to help me. ` +
@@ -66,7 +68,7 @@
     if (r.n < 3) return `${r.n} ${r.n === 1 ? 'rating' : 'ratings'} so far. The average shows from three.`
     return `${(r.sum / r.n).toFixed(1)} of 5 from ${r.n} ratings.`
   }
-  const ratings = fetch('/api/ratings').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+  const ratings = fetch(`${BASE}/api/ratings`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
 
   const box = $('[data-rate]')
   if (box) {
@@ -81,7 +83,7 @@
       const group = $('.stars', box)
       group.setAttribute('aria-busy', 'true')
       try {
-        const res = await fetch('/api/rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, stars: n, voter }) })
+        const res = await fetch(`${BASE}/api/rate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, stars: n, voter }) })
         if (res.status === 429) {
           const mins = Math.max(1, Math.ceil((Number(res.headers.get('retry-after')) || 60) / 60))
           note.textContent = `That's a lot of ratings from here. Try again in ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`
@@ -183,7 +185,7 @@
     if (index) return
     index = []
     for (const file of ['search', 'search-items']) {
-      const es = await fetch(`/assets/${file}.json`).then((r) => r.json()).catch(() => [])
+      const es = await fetch(`${BASE}/assets/${file}.json`).then((r) => r.json()).catch(() => [])
       index = index.concat(es.map((e) => ({ ...e, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), item: file === 'search-items' })))
       if (!search.hidden && input.value) run()
     }
