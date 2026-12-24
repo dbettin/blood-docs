@@ -10,6 +10,8 @@ $ mdoctor check -m disk
 │ • info  Root filesystem usage: 84%                                   │
 │         ████████████████░░░░ 84%                                     │
 │ • info  78.09 GB free of 494.37 GB                                   │
+│ • info  df: /dev/disk3s5, size 494.37 GB, used 409.98 GB, available  │
+│         78.09 GB, 84%, mounted on /System/Volumes/Data               │
 │ ! warn  Disk is getting full (>= 80%).                               │
 ╰──────────────────────────────────────────────────────────────────────╯
 ╭─ Health ─────────────────────────────────────────────────────────────╮
@@ -23,6 +25,8 @@ $ mdoctor check -m disk
 ```
 
 ## Install
+
+> **There is no release yet**, so the installer and `mdoctor update` can't install anything and say so. Until the first release, [build it from source](#build-from-source).
 
 This installs the latest release as `~/.local/bin/mdoctor`:
 
@@ -80,6 +84,8 @@ If you also use the original, give this one another name with `-o`.
 
 ## Use
 
+The [guidebook](docs/guidebook.md) says which command fits which problem.
+
 | Command | What it does |
 |---|---|
 | `mdoctor` | Lists the commands with their risk. |
@@ -119,6 +125,24 @@ A full check, also with `--json`, saves a Markdown report as `~/.mdoctor-blood/r
 - Tool output can hold private details, such as your user name, folders and installed packages, so only you can read the files. Read a report before you share it.
 - Without `--json`, the last line of the output says where the report is.
 - If the report can't be saved, mdoctor says why on stderr. The exit status doesn't change.
+
+### Storage
+
+`mdoctor check -m storage` measures these folders with `du` and names the large ones:
+
+- caches, app data, `~/.local` and the other folders in your home directory whose name starts with a dot, and `~/go`
+- on a Mac also `~/Library/Developer`, `~/Library/CloudStorage` and the applications in `/Applications` and in the folders directly in it
+- the environments of Miniconda and Anaconda
+- `node_modules`, `venv`, `.venv` and build output in `~/Projects`, `~/projects`, `~/code`, `~/workspace`, `~/dev` and `~/src`, up to 6 levels deep. A folder such as `target` or `build` is build output only when the file of its project, such as `Cargo.toml`, is beside it
+- the scratch files of Claude Code in `/tmp`
+
+The total has each of these folders once, also those too small for a line of their own. Links are left out, and so are single files directly in `~/.cache`, `~/.local` and the like.
+
+A file that several folders share by a hard link counts once in the total. For this, one more `du` measures all the folders together. The line of each folder can still include the file, so the lines can add up to more than the total. If that `du` doesn't finish within 2 minutes or misses a folder, the total is the sum of the separate sizes, and the output says that a shared file can be in it more than once.
+
+What Docker uses is shown when Docker is running. It is not in the total, because the same bytes can be in one of the folders.
+
+A folder that can't be measured within 2 minutes is named and is not in the total. A next step names an `mdoctor clean` module only when that module cleans the folder, and says so when it cleans only a part of it.
 
 ### Output on a terminal and in a pipe
 
@@ -163,9 +187,9 @@ A value of the first two that can't be understood stops `clean` with status 2, a
 | Status | Meaning |
 |---|---|
 | 0 | Done. Also a preview, a cancelled menu, a "no" to the question whether to delete, and `check`, `diagnose` or `benchmark` whatever they find, also when a benchmark test failed or was skipped |
-| 1 | Something failed: a file could not be read or deleted, the whitelist can't be used, a benchmark could not remove its test files, or an update failed. Also `clean --force` when nobody answered the question or there was no terminal to ask it |
+| 1 | Something failed: a file could not be read or deleted, a tool could not clean its cache, the whitelist can't be used, a benchmark could not remove its test files, or an update failed. Also `clean --force` when nobody answered the question or there was no terminal to ask it |
 | 2 | Wrong command line, unknown command or module, wrong answer to the menu, or a variable that `clean` can't understand. Nothing was done |
-| 129, 130, 131, 143 | A HUP, INT (Ctrl-C), QUIT or TERM signal stopped `benchmark` or `update` |
+| 129, 130, 131, 143 | A HUP, INT (Ctrl-C), QUIT or TERM signal stopped `benchmark` or `update`, or `clean --force` while a tool cleaned its cache |
 
 ### Benchmark
 
@@ -184,36 +208,53 @@ The test files are in a private folder of their own. They are removed at the end
 
 ## How deleting is kept safe
 
-All deleting is done in [`src/safety.blood`](src/safety.blood). A benchmark and an update remove only the files they made. For everything else there is one function, and it removes a path only if:
+Where a tool has a command that cleans its own cache, and that command can be held to one folder, mdoctor runs it, such as `pip3 cache purge` for pip. It deletes files itself only for the rest. When a tool is missing or fails, mdoctor says so and never deletes the files instead.
 
-- it is strictly inside one of 20 known cache, log or trash folders in your home directory, after links in its parent folders are resolved
-- it is not a protected folder and not a symbolic link
+mdoctor's own deleting is all in [`src/safety.blood`](src/safety.blood). A benchmark and an update remove only the files they made. For everything else there is one function, and it removes a path only if:
+
+- it is strictly inside one of 15 known cache, log or trash folders in your home directory, after links in its parent folders are resolved
+- it is not a protected folder, not a symbolic link and not in a cache that only its tool may clean
 - your whitelist covers neither it nor anything inside it
 - you passed `--force` and confirmed
 
+A command of a tool follows the same rules, in [`src/tools.blood`](src/tools.blood):
+
+- The preview shows the whole command, the folders it cleans and their size.
+- The command names its folder itself, so it cleans the folder in the preview and no other, whatever the settings of the tool say.
+- It is not run if your whitelist covers the folder or anything inside it, or if the folder is outside the known ones.
+- It gets no option such as `--force` that turns off a check of the tool.
+- None needs `sudo`. One that does would have to say so, and would fail instead of asking for a password.
+- If it fails, takes more than 10 minutes or removes nothing, that is a failure.
+
+The [safety guide](docs/safety.md#caches-that-their-own-tool-cleans) lists the commands, and why npm, pnpm, conda and others have none here.
+
 On Linux, crash reports and core dumps in `/var/crash` and `/var/lib/systemd/coredump` are list-only: `clean` shows the ones older than 30 days with their size and never deletes them, also with `--force`. Core dumps in `~/.local/share/apport` are only listed too; old crash reports there are deleted. A folder that can't be read is reported, and `sudo` is not used.
 
-After you confirm, mdoctor plans again and deletes only what is in both plans. An app you opened in the meantime keeps its cache.
+After you confirm, mdoctor plans again and deletes only what is in both plans, and runs only the commands that are in both. An app you opened in the meantime keeps its cache.
 
-To protect a path, add it to `~/.config/mdoctor/cleanup_whitelist`, one per line. This is the same file the original uses. If a line can't be understood, mdoctor refuses to clean anything.
+To protect a path, add it to `~/.config/mdoctor/cleanup_whitelist`, one per line. This is the same file the original uses. Then look for "protected by your whitelist" in a [preview](docs/safety.md#protect-a-path): a comment behind a path or a typing mistake gives no message, and the path isn't protected. If a line is not a full path, mdoctor refuses to clean anything.
 
 If something can't be deleted, mdoctor shows the reason and what to look at next, and goes on with the rest. A folder that could not be deleted may still have lost part of its contents.
 
-Deleted items don't go to the Trash and can't be restored. Caches are rebuilt when needed, but these are not, so look for them in the preview:
+Deleted items don't go to the Trash and can't be restored. Most caches are made or downloaded again when needed, but these are not, so look for them in the preview:
 
 - iOS device backups older than 90 days
 - Xcode archives older than 30 days
 - old logs and crash reports, and whatever is in the Trash
+- your own packages that `mvn install` put in `~/.m2/repository`
+
+The [safety and recovery guide](docs/safety.md) says what each module deletes, how to protect a path, and what to do when something you need is gone.
 
 ### Cleanup log
 
-A forced run adds one JSON object per line to `~/.mdoctor-blood/cleanup.jsonl`, right after each deletion:
+A forced run adds one JSON object per line to `~/.mdoctor-blood/cleanup.jsonl`, right after each deletion or command:
 
 ```json
-{"timestamp":"2026-01-02T03:04:05Z","module":"trash","path":"/home/ada/.local/share/Trash/files/old","outcome":"deleted","reason":""}
+{"timestamp":"2026-01-02T03:04:05Z","module":"trash","path":"/home/ada/.local/share/Trash/files/old","outcome":"deleted","reason":"","command":""}
+{"timestamp":"2026-01-02T03:04:06Z","module":"dev_caches","path":"/home/ada/.cache/pip","outcome":"cleaned","reason":"","command":"env PIP_CACHE_DIR=/home/ada/.cache/pip pip3 cache purge"}
 ```
 
-`outcome` is `deleted`, `failed` or `skipped`. For the last two, `reason` says why. Skipped is what mdoctor left alone, such as the cache of a running app, and what changed after the preview.
+`outcome` is `deleted`, `cleaned`, `failed` or `skipped`. For the last two, `reason` says why. `cleaned` means that the tool's own `command` removed files in the folder, which can still be there. A command has one line for each folder it cleans, and counts as one item. Skipped is what mdoctor left alone, such as the cache of a running app, and what changed after the preview.
 
 - A file holds at most 1 MiB. Then it becomes `cleanup.jsonl.1`, which replaces the one before, so there are never more than two.
 - The paths are private, so only you can read the files.
@@ -230,17 +271,20 @@ A forced run adds one JSON object per line to `~/.mdoctor-blood/cleanup.jsonl`, 
 | `benchmark` | Yes | The same tests and sizes. `/tmp` is refused also when `MDOCTOR_BENCH_DIR` names it, and a failed `dd` is shown as failed, not as a speed |
 | `update` | From the channel `stable` or `main` | Only to the latest release. There is no `--channel`: the `main` branch has no built programs to download |
 | `clean --interactive` | Yes | Yes, with the cleanup modules this version has |
+| Skill for AI agents | Yes, with a script that installs mdoctor | [Yes](skills/mdoctor-blood/SKILL.md), without a script. It leaves deleting to you |
 
 Other differences:
 
-- **Nothing that deletes through another program.** Cleaning Docker, git worktrees, simulators, Homebrew or system packages is left out, because the path checks can't cover it. So are old `node_modules` and build output.
+- **Caches are cleaned by their own tool where that is safe.** The original deletes the folders of pip, uv and others itself. This version runs [the command of the tool](docs/safety.md#caches-that-their-own-tool-cleans), and leaves the caches of pnpm and conda alone.
+- **Some cleanups are left out.** Docker, git worktrees, simulators, Homebrew, system packages, old `node_modules` and build output.
 - **Exit status 2 for a wrong command line.** The original mostly uses 1.
 - **An answer from a pipe doesn't count.** `echo y | mdoctor clean --force` is refused with status 1. Use `--yes` or `MDOCTOR_ASSUME_YES=true`.
 - **An unclear `MDOCTOR_ASSUME_YES` stops the run.** The original warns and asks.
 - **`history 2` compares its first line too.** The original writes `-` there, also when there was an earlier run.
 - **`FORCE_COLOR` draws no boxes in a pipe.** The original draws them there too. This version only adds colors to the plain text.
-- **Scores can differ.** The formula is the same, but a large folder counts once instead of once more for each large folder inside it.
-- **Less is collected.** Public IP address and Wi-Fi signal are not looked up, and no `sudo` is used.
+- **Scores can differ.** The formula is the same, but a large folder counts once instead of once more for each large folder inside it, and the applications over 1 GB are one warning that names them all. Docker that is installed but can't be reached is a warning in both `devtools` and `containers`, as in the original, so it costs 8 points in a full check. Pending updates on Arch are a warning only in `updates`; `pacman` just gives their number, where the original warns a second time.
+- **The network check tells a little more.** Dropped packets are also counted on Linux, and proxies set in environment variables are also reported on macOS: the names of the variables, never their values.
+- **Less is collected.** Public IP address and Wi-Fi signal are not looked up, and no `sudo` is used. So firewall rules that only root can read are not counted.
 
 ### Speed
 
@@ -275,6 +319,8 @@ blood check && blood lint   # before you commit
 sh tests/install_test.sh ./mdoctor   # install, update and uninstall, in a temporary folder
 ```
 
-A check never starts a process itself. It lists the commands it needs, they all run in one parallel batch, and the report is made from their answers. That is why the Linux reports can be tested on a Mac. [AGENTS.md](AGENTS.md) shows how to add a check.
+A check never starts a process itself. It lists the commands it needs, they all run in one parallel batch, and the report is made from their answers. That is why the Linux reports can be tested on a Mac. [AGENTS.md](AGENTS.md) shows how to add a check, and [CONTRIBUTING.md](CONTRIBUTING.md) how to set up and open a pull request.
+
+[Changelog](CHANGELOG.md) · [Report a security problem](SECURITY.md)
 
 [MIT license](LICENSE)

@@ -8,7 +8,7 @@
 <p align="center"><b>Android-first, code-first 2D game framework written in Blood.</b></p>
 
 <p align="center">
-  <a href="#status--limits"><img src="https://img.shields.io/badge/status-work_in_progress-C4122F?style=flat&labelColor=16090C" alt="Work in progress"></a>
+
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C4122F?style=flat&labelColor=16090C" alt="MIT license"></a>
   <a href="https://blood-lang.org"><img src="https://img.shields.io/badge/Blood-0.0.22-C4122F?style=flat&labelColor=16090C" alt="Blood 0.0.22"></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Android-API_28%2B_arm64-C4122F?style=flat&labelColor=16090C" alt="Android API 28+ arm64"></a>
@@ -29,9 +29,9 @@ No visual editor, no JavaScript runtime, no WebView, no third-party game engine 
   <code>hero.aseprite</code> zlib-decompressed inside Blood on Android, running at 120 FPS on Vulkan.
 </td>
 <td width="33%" align="center" valign="top">
-  <img src="docs/assets/demo-hero-tapped.png" width="230" alt="Hero reversed on touch with coral tint, pure-Blood bitmap HUD, and live drag reticle"><br>
-  <b>Touch, drag &amp; bitmap HUD</b><br>
-  4–8 ms touch-to-Blood latency, multi-touch drag reticle, pure-Blood 5×7 HUD, and 8.0 ms <code>AAudio</code> mixer.
+  <img src="docs/assets/demo-gem-catcher.png" width="230" alt="Gem Catcher sample game with smooth SDF text, rotated hazard shard, and 3 Aseprite sprites"><br>
+  <b>Playable sample &amp; SDF UI</b><br>
+  <code>gem-catcher</code> with 3 packed Aseprite sprites, rotated hazards, smooth SDF text, and safe-area HUD.
 </td>
 <td width="33%" align="center" valign="top">
   <img src="docs/assets/demo-stress-1000.png" width="230" alt="1000 animated pixel-art sprites rendered in one batched draw call"><br>
@@ -68,6 +68,10 @@ blood2d build examples/moving-hero --renderer gles3
 blood2d build examples/moving-hero --release --aab
 blood2d run examples/moving-hero --sprites 1000
 
+# Run a debug build under the active Khronos validation layer (0 errors required)
+blood2d validate examples/gem-catcher
+blood2d validate examples/moving-hero --sprites 1000
+
 # Final deliverables land at build/outputs/apk/ and build/outputs/aab/ (override with --out <dir>)
 
 # Scaffold a new game (inside a game folder, just run `blood2d run`)
@@ -100,12 +104,12 @@ Any `.ase`/`.aseprite` or image file (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, 
 
 | Module | Contents |
 | --- | --- |
-| `blood2d/math` | `Vec2`, `Rect`, `Color` (with `from_hex` / `with_alpha`), scalar helpers |
+| `blood2d/math` | `Vec2`, `Rect`, `Color`, `Viewport` (`Contain`/`Cover`/`Stretch`), `SafeInsets`, `Camera2D` (pan/zoom/bounds/shake), scalar helpers |
 | `blood2d/collision` | AABB, `Circle`, and rect–circle overlap checks |
 | `blood2d/input` | Android `MotionEvent` decoding + 4-pointer `TouchTracker` (`Down`/`Move`/`Up`/`Cancel`) |
 | `blood2d/scene` | `SceneKind` lifecycle enum (`Menu`, `Playing`, `Paused`, `GameOver`) |
-| `blood2d/core` | Clamped delta-time stepping and `@repr(C)` `FrameSnapshot` (ABI v7) |
-| `blood2d/graphics` | `@repr(C)` `DrawCmd` sprite/quad batcher, strip UVs, and run-length 5×7 bitmap text/HUD (`draw_text`, `draw_u32`) |
+| `blood2d/core` | Clamped delta-time stepping and `@repr(C)` `FrameSnapshot` (ABI v8) |
+| `blood2d/graphics` | `@repr(C)` `DrawCmd` (`68` B with rotation/pivot), strip UVs, 5×7 HUD, `BitmapFont`, `CMD_SDF`, word wrap/alignment & button hit-testing |
 | `blood2d/animation` | `LoopMode` (`Forward`, `Reverse`, `PingPong`) and `Clip.sample()` |
 | `blood2d/audio` | One-shot `SFX_*` event bitmask (`trigger`, `has`, `drain`) |
 | `blood2d/assets` | Image sniffer, pure-Blood Aseprite parser with zlib decompression, `ShelfPacker` atlas builder (`blit_rgba_into`), and 64-entry `AssetTable` with atlas UV sub-rects (`frame_uv`) |
@@ -120,6 +124,16 @@ Any `.ase`/`.aseprite` or image file (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, 
 </p>
 
 See [docs/vulkan-evaluation.md](docs/vulkan-evaluation.md) for measured Vulkan vs GLES 3.0 numbers and caveats.
+
+## Blood2D vs Godot 4.8
+
+<p align="center">
+  <a href="docs/benchmark-vs-godot.md">
+    <img src="assets/benchmark-vs-godot.svg" width="840" alt="Blood2D vs Godot 4.8 benchmark: 10.6x smaller APK (2.3 MiB vs 24.7 MiB), 61% less total RAM (101.4 MiB vs 261.1 MiB), 14.9x smaller native heap, 3.2x faster cold start to ready, both locked at 120 FPS. Click for full report.">
+  </a>
+</p>
+
+<p align="center"><sub>Click the chart to open <a href="docs/benchmark-vs-godot.md">docs/benchmark-vs-godot.md</a> (full methodology, raw metrics, and caveats).</sub></p>
 
 ## Repository layout
 
@@ -139,20 +153,10 @@ idea.md           Specification & roadmap
 This project is actively **work in progress**. Known gaps today:
 
 - Android `arm64-v8a` only (API 28+); no iOS, desktop, or x86_64 emulator ABI yet.
-- Tested on two physical Qualcomm Adreno devices (**OnePlus CPH2793 / Adreno 825 / Android 16** and **vivo V2247 / Adreno 610 / Android 15**); non-Adreno GPUs (Mali, PowerVR, Xclipse) and Vulkan validation layers are not tested yet.
+- Tested on two physical Qualcomm Adreno devices (**OnePlus CPH2793 / Adreno 825 / Android 16** and **vivo V2247 / Adreno 610 / Android 15**); non-Adreno GPUs (Mali, PowerVR, Xclipse) are not tested yet. Active `VK_LAYER_KHRONOS_validation` runs (`blood2d validate`) pass with zero errors/warnings on Adreno 825.
 - Packed sprite atlas supports up to `64` named assets (`AssetTable`) in a single power-of-two page up to `2048×2048`; larger images spill onto standalone GPU slots `2..31`.
-- No Gradle Wrapper (`gradlew`) committed yet (`tools/blood2d` uses cached Gradle `8.x` or system `gradle`).
+- Gradle wrapper (`runtime/android/gradlew`, Gradle `8.14.5`) is committed (`blood2d` prefers it over cached/system Gradle).
 - Blood itself is pre-alpha (`v0.0.22`) with breaking changes expected before `1.0`.
-
-### Next on the roadmap
-- [x] Named asset registry (`assets.find("hero.aseprite")`) & per-asset Aseprite clip timing
-- [x] Multi-touch `Down`/`Move`/`Up`/`Cancel` forwarding & pure-Blood `TouchTracker`
-- [x] Pure-Blood 5×7 bitmap text & numeric HUD primitives (`draw_text`, `draw_u32`)
-- [x] Full playable sample game (`examples/gem-catcher`: 3 Aseprite assets, collision, scoring, scenes, SFX, multi-touch)
-- [x] Shelf-packed sprite atlas & per-asset UV sub-rects (ABI v7, 64 named assets)
-- [ ] Custom font/SDF text support
-- [ ] Vulkan validation-layer checks & GPU timestamp queries
-- [ ] Non-Adreno device benchmarks & release-mode APK profiling
 
 ## Contributing & License
 

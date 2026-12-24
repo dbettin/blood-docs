@@ -5,21 +5,21 @@
 
 A C library that Linux programs can use in place of glibc, written in [Blood](https://blood-lang.org). busybox, Lua, SQLite, zstd and redis link with it unchanged.
 
-**Do not rely on it yet:** faults that could crash a program were fixed on December 24, 2026, and the independent check of the fixes is still running. [Known faults](STATUS.md#known-faults). Never put it in place of a system's own C library.
+**Young, and checked:** on December 24, 2026, commit e343a5a passed an independent check that attacked it below real logins, on a Debian started by systemd. Processors without AVX-512 were only emulated, and no program has run on it for days. [What was checked, and what is known to differ](STATUS.md#checked-by-somebody-else). Try it in a container or a virtual machine first.
 
 ## How much faster
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/numbers-dark.svg">
-  <img src="docs/numbers-light.svg" alt="Start a small program: blibc 190 µs, musl 203 µs, glibc 391 µs. Read a 17 digit number: blibc 22 ns, LLVM 49 ns, glibc 77 ns, musl 204 ns. Search with a regex: blibc 34 µs, glibc 65 µs, musl 306 µs. SQLite, 60,000 rows: glibc 120 ms, blibc 124 ms, musl 170 ms. Heap, 16 busy threads: mimalloc 271 ms, blibc 321 ms, tcmalloc 365 ms, jemalloc 567 ms, glibc 569 ms, musl 5.2 s. Lua, 400,000 tables: blibc 188 ms, glibc 204 ms, musl 223 ms." width="760">
+  <img src="docs/numbers-light.svg" alt="Start a small program: blibc 70 µs, musl 72 µs, glibc 138 µs. Read a 17 digit number: blibc 14.5 ns, LLVM 37 ns, glibc 60 ns, musl 145 ns. Search with a regex: blibc 22 µs, glibc 35 µs, musl 195 µs. SQLite, 60,000 rows: glibc 96 ms, blibc 100 ms, musl 136 ms. Heap, 16 busy threads: mimalloc 171 ms, blibc 263 ms, tcmalloc 310 ms, jemalloc 357 ms, glibc 438 ms, musl 6.5 s. Lua, 400,000 tables: blibc 168 ms, glibc 180 ms, musl 220 ms." width="760">
 </picture>
 
-Fastest in 231 of 1,194 tests, tied in 400, behind in 563. Behind mostly in handling text on processors without AVX-512. Measured before the last fixes. [All numbers](docs/table.md)
+Fastest in 385 of 1,195 tests, tied in 447, behind in 363. Behind mostly in mathematics, which was measured before its last changes, and in handling text on processors without AVX-512. [All numbers](docs/table.md)
 
 ## Build
 
 ```sh
-build/build.sh        # needs Blood 0.0.20, clang, lld and LLVM 18 or newer, Python 3 and binutils
+build/build.sh        # needs Blood 0.0.22, clang, lld and LLVM 18 or newer, Python 3 and binutils
 ```
 
 [Linking a program with it](docs/guide.md#build)

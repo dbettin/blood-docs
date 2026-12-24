@@ -1,6 +1,6 @@
 # progs
 
-The `progs.dat` format, which holds a compiled QuakeC program. The other packages here share it.
+The `progs.dat` format, which holds a compiled QuakeC program. The compiler, the VM and the server here share it.
 
 ```text
 let program = progs.Program.from_bytes(bytes)?      // every number in it is checked

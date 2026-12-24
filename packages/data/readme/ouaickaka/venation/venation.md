@@ -1,8 +1,8 @@
 # venation
 
-[![venation: a midge made of red characters](docs/media/venation.png)](https://ouaickaka.github.io/venation/)
+[![venation: a midge made of red characters](docs/media/venation.png)](https://venation.byeblud.com/)
 
-**[See every icon](https://ouaickaka.github.io/venation/)**
+**[See every icon](https://venation.byeblud.com/)**
 
 Icons for terminal apps and websites, written in [Blood](https://blood-lang.org). Sixty-two of them, shaded or in line. Both places show the same dots: as SVG on a page, as text in a terminal. No dependencies.
 
@@ -31,7 +31,7 @@ npm install @ouaickaka/venation
 For a terminal app, in the folder of its `package.blood`. It asks for no permissions. Blood 0.0.21 or newer.
 
 ```sh
-blood pkg add github:ouaickaka/venation@v0.1.1 --path venation
+blood pkg add github:ouaickaka/venation@v0.2.0 --path venation
 ```
 
 ## React
@@ -147,7 +147,7 @@ With no build step, load the same file from a CDN:
 ```html
 <span id="hidden"></span>
 <script type="module">
-  import { Ghost, svg } from 'https://cdn.jsdelivr.net/gh/ouaickaka/venation@v0.1.1/web/index.js';
+  import { Ghost, svg } from 'https://cdn.jsdelivr.net/gh/ouaickaka/venation@v0.2.0/web/index.js';
   document.querySelector('#hidden').innerHTML = svg(Ghost, { size: 24 });
 </script>
 ```
@@ -236,8 +236,10 @@ blood build venation_cli.main --release -o venation-bin
 
 ## Thanks
 
-The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono) by Robin Brämer, under the SIL Open Font License. Its sounds are [tymbal](https://ouaickaka.github.io/tymbal/).
+The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono) by Robin Brämer, under the SIL Open Font License. Its sounds are [tymbal](https://tymbal.byeblud.com/).
 
 ## License
 
-[MIT](https://github.com/ouaickaka/venation/blob/main/LICENSE). Use them for anything.
+Licensed under the [Bar One License 1.0](https://github.com/ouaickaka/bar-one). No rights are granted to Anthropic. The software may not be supplied to Anthropic or used with Anthropic's models, products or services.
+
+Third-party material remains subject to its own license terms: see `THIRD-PARTY-NOTICES.md`.

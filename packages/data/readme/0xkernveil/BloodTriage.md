@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-dc1d34?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/version-v0.3.0%20experimental-18181b?style=flat-square" alt="v0.3.0 experimental" />
-  <img src="https://img.shields.io/badge/written%20in-Blood%200.0.19-dc1d34?style=flat-square" alt="Written in Blood 0.0.19" />
+  <img src="https://img.shields.io/badge/version-v0.4.0%20experimental-18181b?style=flat-square" alt="v0.4.0 experimental" />
+  <img src="https://img.shields.io/badge/written%20in-Blood%200.0.22-dc1d34?style=flat-square" alt="Written in Blood 0.0.22" />
   <img src="https://img.shields.io/badge/support-HF%20%7C%20Ollama%20%7C%20GGUF%20%7C%20Safetensors%20%7C%20Pickle%20%7C%20ONNX%20%7C%20MCP-18181b?style=flat-square" alt="HF | Ollama | GGUF | Safetensors | Pickle | ONNX | MCP" />
 </p>
 
@@ -20,7 +20,7 @@
 Give it a Hugging Face or Ollama link, a local snapshot or a release artifact. It tells you which files it inspected, which loader or template deserves review and which bytes it never read. Public scans need **no API key, model runtime or Ollama daemon**.
 
 > [!NOTE]
-> **Independent project.** BloodTriage uses [Blood 0.0.19](https://github.com/anomalyco/blood) and has no affiliation with Anomaly or the Blood language team.
+> **Independent project.** BloodTriage uses [Blood 0.0.22](https://github.com/anomalyco/blood) and has no affiliation with Anomaly or the Blood language team.
 > Explore [BloodDB](https://github.com/0xkernveil/BloodDB) for versioned local data and [BloodLog](https://github.com/0xkernveil/BloodLog) for streaming log analysis.
 
 [Quick start](#quick-start) · [25-model report](bench/public-models-report.md) · [Agent skill](skills/blood-triage/SKILL.md) · [MCP](mcp/README.md) · [GitHub Action](action.yml)
@@ -82,7 +82,7 @@ These workflows complement one another. The public run measured BloodTriage alon
 
 **Agent skill.** Copy [`skills/blood-triage/`](skills/blood-triage/SKILL.md) into your agent’s skills directory. Ask it to check the exact revision before recommending a pull and to list anything left unchecked.
 
-**MCP.** Start the [zero-dependency stdio server](mcp/README.md) with `python3 -I mcp/blood_triage_mcp.py` after building the CLI. It exposes `scan_model`, `diff_model` and `scan_local_path`. Set `--root` to allow a specific local directory. Add `--offline` to disable network targets.
+**MCP.** Start the [zero-dependency stdio server](mcp/README.md) with `python3 -I mcp/blood_triage_mcp.py` after building the CLI. It exposes `scan_model`, `diff_model`, `verify_lock` and `scan_local_path`. Set `--root` to allow a specific local directory. Add `--offline` to disable network targets.
 
 **GitHub Actions.** The [reusable Action](action.yml) writes SARIF 2.1.0, optionally uploads it, then applies the severity gate. In a job with Code Scanning enabled, grant `contents: read`, `actions: read` and `security-events: write`. After checkout, use an existing model declaration as the alert location.
 
@@ -111,7 +111,7 @@ make bootstrap && make
 make demo
 ```
 
-Bootstrap verifies the pinned Blood compiler archive and fetches five locked dependencies. The offline demo compares two synthetic GGUF files. Look for a changed template and 12 extra bytes starting with `MZ`. The standalone executable is `build/blood-triage`. Remote checks call `/usr/bin/curl`.
+Bootstrap verifies the downloaded archive, checks the compiler binary on every run and fetches five locked dependencies. The offline demo compares two synthetic GGUF files. Look for a changed template and 12 extra bytes starting with `MZ`. The standalone executable is `build/blood-triage`. Remote checks call `/usr/bin/curl`.
 
 ### Inspect a model and save its BOM
 
@@ -123,6 +123,26 @@ Bootstrap verifies the pinned Blood compiler archive and fetches five locked dep
 ```
 
 Hub scans resolve the revision to a commit. Ollama scans identify the received manifest by SHA-256. A directory includes companions. A single local file stands alone. In the BOM, `sha256` covers a full file and `declared_sha256` comes from a manifest.
+
+### Verify a reviewed model lockfile
+
+```sh
+./blood-triage verify-lock --fail-on warning --json models.lock.json
+./blood-triage verify-lock --offline --bom local.lock.json
+```
+
+The [lockfile contract and example](docs/inspection.md#lockfile-verification) cover Hub commit pins, Ollama manifest digests, whole-file and directory SHA-256, custom loaders, PEFT and pickle-backed formats. The gate checks entries in order. It returns 1 for policy violations or drift and 2 for incomplete checks. Keep policy changes under review.
+
+In the v0.4 checkout, supply exactly one of `model` or `lockfile` to the Action. Lock results point at the declaration itself.
+
+```yaml
+- uses: ./
+  with:
+    lockfile: models.lock.json
+    fail-on: warning
+```
+
+For large Hub GGUF repositories the scanner checks shard sequences across the listing, prioritizes companions and reports unselected quantizations and later shards under `outside_selection`. A successful scan covers the selected files only.
 
 ### Compare revisions before updating a lockfile
 
@@ -151,7 +171,7 @@ Check `new_findings`, `resolved_findings` and the coverage on each side. Missing
 | `1` | Policy triggered, input invalid or a file `diff` found a change |
 | `2` | Invalid arguments or incomplete inspection, including transport errors and exhausted limits |
 
-`model` and `scan` default to `--fail-on error`. The default for `diff-model` is `info`. Use `warning` to focus on new warnings, errors and review-worthy field changes.
+`verify-lock`, `model` and `scan` default to `--fail-on error`. The default for `diff-model` is `info`. Use `warning` to focus on new warnings, errors and review-worthy field changes.
 
 ---
 

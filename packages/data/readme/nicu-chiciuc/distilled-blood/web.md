@@ -46,6 +46,11 @@ answers, every declared failure, answers of the wrong shape, servers that recove
 wait, move or drop the connection. What arrives at the server, how long each SDK waits and what
 the caller gets have to be the same. Only the clock and the dice are fixed.
 
+**Operations from every SDK** (`bun run test:operations`). A typed SDK shows the engine only what
+its own API needs. So the same comparison runs operations as plain data, taken from all of
+Distilled's SDKs. `tests/sdk/choose.ts` picks the fewest that have, between them, every kind of
+member, type and error that any of them has.
+
 **Distilled's own tests** (`bun run test:engine [file ...]`). Its test files run unmodified with
 the Blood engine in place of its REST engine. They are TypeScript, so
 `tests/upstream/protocol-rest.ts` passes values between the two languages. On every run:
@@ -61,6 +66,13 @@ credentials are still Distilled's. The side-by-side runs cover Blood's.
 
 **Blood's own tests** (`bun run test:blood`) are for what has no counterpart in Distilled.
 
+**Whether any of this looks at Blood** (`bun run test:faults [file ...]`). A test can pass
+because something around it does the work, or because nothing checks the answer. So this breaks
+the Blood code in every small way, one at a time: a comparison turned around, a number one
+higher, a statement left out. Each fault has to fail one of the tests above. One that nothing
+notices fails the run, unless `tests/faults/harmless.txt` says why it makes no difference.
+It takes long, so GitHub shares it between machines on every pull request.
+
 The compiler version is in `src/blood.ts`, the Distilled revision in `src/distilled.ts`.
 
 ## What is missing
@@ -68,7 +80,8 @@ The compiler version is in `src/blood.ts`, the Distilled revision in `src/distil
 - Uploading or downloading files, multipart forms and streamed responses.
 - Walking through pages. A caller asks for the next page by hand.
 - Errors that Distilled matches with a regular expression.
-- Header values outside ASCII, which Blood's HTTP client can't send.
+- Most header values with a character outside ASCII. Blood's HTTP client refuses to send them.
+- Checking an answer against its schema without reading it into a type, as Distilled can.
 - SDKs with a protocol of their own instead of `restProtocol`, Cloudflare and AWS among them.
 - Types with over 200 members, which Blood can't derive JSON for yet.
 

@@ -47,8 +47,12 @@ your note, tidy a list or pick up your open tasks, and carry on writing in that 
   into yours. The line you're on stays put. If you both changed the same place, its edit is refused
   and it has to read the note again, so it never writes over your words.
 - **You see what it did.** New text fades in and glows gold for a few seconds. A badge beside the
-  title says an agent is here, a caret with its name shows where it last wrote, and a bar in the margin
-  stays beside its lines.
+  title says an agent is here, a caret with its name shows where it last wrote, and a gold rail
+  marks what you haven't seen yet: it goes once you've had those lines in front of you for a few seconds.
+  Notes with some you haven't seen have a gold dot in `⌘P`.
+  Later, **Show Who Wrote This** in `⌘K` puts a name to every line an agent wrote, until `Esc`.
+- **It checks how it looks.** An agent can have the note drawn as you see it, diagrams and all, and fix
+  what came out wrong before you get to it. Nothing shows on your screen.
 - **You're in charge.** Each of its edits is one step to undo with `u`. It can't move your cursor,
   switch the note you're looking at or show the window.
 - **Point at what you want changed.** Select some text, press `⌘/` and say what to do with it: "make this
@@ -75,20 +79,28 @@ weather for Saturday in Atlanta". If you have [OpenCode](https://opencode.ai), t
 up. Platelet runs it in the background, and the answer takes the place of what you selected, or is added
 to it. One `u` takes it back.
 
-- It is OpenCode as you've set it up: your model, tools, MCP servers and permissions. It gets the whole
+- When it makes a diagram, it sees how that looks and can fix it before it lands in your note.
+- Settings (`⌘,`) → **Agents** picks the model and how hard it thinks, from what your OpenCode has. Or
+  `platelet models`, then `platelet set agent-model <provider/model>` and `platelet set agent-thinking high`.
+- The rest is OpenCode as you've set it up: your default model, tools, MCP servers and permissions. It gets the whole
   note, and works in the note's folder, so it can read your other notes.
 - When it needs your permission for something, Platelet asks beside your words. `⌘/` then answers with
   the keyboard. Nothing is allowed for you.
 - To let it search the web, pick a search provider once in OpenCode: ask it there to search for something.
 - If OpenCode is installed somewhere unusual, set `PLATELET_OPENCODE` to its path.
 
-An agent you already have open can take your comments instead. Once a session, tell it:
+An agent you already have open can take your comments instead. Once a session, tell it to listen:
 
 > Subscribe to my Platelet comments and do what each one asks.
 
-It then gets each one first. The underline is dashed while the
+The comment box says who will get what you write, such as "to Claude Code", as long as that agent is listening. `⇥`
+or a click on the name gives it to another one, or to OpenCode. The underline is dashed while the
 comment waits and solid once the agent has read it, and it goes when the agent edits those words. `⌘/` on
 the underlined words changes the comment, and emptying it takes it back.
+
+Paste an image into a comment with `⌘V` and the agent sees it too: a photo of a whiteboard with "turn this into a
+diagram", say. It shows as a thumbnail, a click takes it out again, and it never goes in the note. Your agent's
+model has to be one that takes images.
 
 Those comments arrive as [MCP events](https://modelcontextprotocol.io/extensions/events/overview), which few
 clients have yet: OpenCode 2.4 or later, and Claude Code as an experiment, started with
@@ -124,7 +136,10 @@ Every action in the command palette can have a shortcut, or another one than it 
 `⌘K`, or open Settings, Shortcuts. From a script, `platelet set shortcut copy cmd+shift+c` (`default`
 and `none` work too), and `platelet config` lists them all. A shortcut needs `⌘` or `⌃`.
 
-Off macOS `⌘` is `Ctrl`, and there is no global hotkey: bind `platelet toggle` in your desktop's
+On a Mac the drop in the menu bar has the same: show or hide Platelet, a new note, find one, Settings,
+quit. Hide it in Settings, General, or with `platelet set menu-bar off`.
+
+Off macOS `⌘` is `Ctrl`, and there is no menu bar icon or global hotkey: bind `platelet toggle` in your desktop's
 settings.
 
 ## Where things are kept

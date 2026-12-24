@@ -1,0 +1,147 @@
+# RaktUI
+
+A UI library for [Blood](https://github.com/anomalyco/blood). Over two hundred components, 23 looks and 15 palettes, light and
+dark, drawn by the GPU: in a native window, or on a canvas in the browser from the same source. Try it at
+[raktui.dev](https://raktui.dev).
+
+- **Components** for whole products: tables that sort, group, edit and hold a hundred thousand rows, charts, forms, pickers,
+  boards, a scheduler, editors, menus, dialogs, an app's frame, and the parts of an assistant. Made for the keyboard as well as
+  the pointer.
+- **Looks** that change more than colours: shape, type, spacing, borders and shadows. An app can change its look, palette, mode
+  and density while it runs.
+- **Your own theme**: a small file with your colours, type and shapes, or just one brand colour. See `docs/theming.md`.
+- **Layouts** for the page round the components, and five whole pages made of them. See `docs/layouts.md`.
+- **State and data in one way**: the app holds its values and gets messages. What it wants from an API or a database it asks for
+  by name, a Blood service answers, and the answer comes back as a message. `examples/records` is a table kept in SQLite.
+
+## Try it
+
+You need [Blood 0.0.19](https://github.com/anomalyco/blood#install) and clang 16 or newer: on a Mac Apple's own will do; on
+Linux `tools/linux.sh` installs all of it on Ubuntu 24.04. Fetch what the library depends on, once:
+
+    blood pkg fetch
+
+**Bloodpanel**, every component on its own, to press, type in and drag, with its settings and its source:
+
+    blood build showcase.main -o .artifacts/showcase
+    .artifacts/showcase
+
+**The sample app**, a blood donation centre with its donors, drives, stock and rota:
+
+    blood build centre.main -o .artifacts/centre
+    .artifacts/centre
+    .artifacts/centre --look parlor --palette teal --dark
+
+**Both in a browser**, from the same source:
+
+    python3 web/build.py centre ask showcase
+    python3 -m http.server --directory .artifacts/web 8765
+
+The sample app is then at <http://localhost:8765>, Bloodpanel at <http://localhost:8765/showcase.html>. They have to be served:
+a browser does not run them from a file. On a Mac this build needs a clang that knows WebAssembly, which Apple's does not:
+`brew install llvm lld`, and put `BLOOD_CC=$(brew --prefix llvm)/bin/clang` before `python3`.
+
+Start them from this folder, where the looks and fonts are, or say where those are with `--assets DIR`.
+
+## Start your own app
+
+From this folder, one command starts an app beside it:
+
+    python3 tools/start.py ../my-app
+
+It names the app after its folder, has it take RaktUI from GitHub at the commit you have here, and puts in the look it wears, 9 MB
+for one. Then:
+
+    cd ../my-app
+    blood build my_app.main -o my_app
+    ./my_app
+
+And `python3 tools/page.py ../my-app`, from this folder again, puts the same app in a browser: [docs/web.md](docs/web.md).
+
+| | |
+| --- | --- |
+| `--from counter` | a window, a button and a number; what you get without `--from` |
+| `--from list` | a list with undo, kept in a file, with tests that need no window |
+| `--from form` | a form worked by keyboard that says what is wrong with it |
+| `--from figures` | a chart, a table and an answer as it comes from a model |
+| `--from window` | a chart, a table and an answer in a window the app opens itself, on [Blood's own toolkit](docs/toolkit.md) |
+| `--look ichor --dark` | another look; `--palette` takes one of its palettes or a colour such as `'#2d4fd6'` |
+| `--inside` | the look inside the program, which then runs from anywhere with nothing beside it: see [what an app ships](docs/theming.md#what-an-app-ships) |
+
+To add a look later: `python3 tools/pack.py ../my-app/assets lumen`. There is no version of RaktUI yet, so `package.blood` names a
+commit where it says `rev`; put a newer one there and run `blood pkg lock` to move on. [CHANGES.md](CHANGES.md) says what to look
+at in your app then, and what is new. `raktui` and `ui` both come from here,
+because `pkg/ui` is Blood's toolkit with changes RaktUI needs ([an app that has Blood's own](docs/toolkit.md) can keep it), and `allow_ffi` lets them run native code, which is how the toolkit
+opens a window.
+
+The smallest app is all of this, `examples/counter`:
+
+```blood
+/// The smallest app: a window, a button, and a number that the button raises.
+namespace counter
+
+struct Counter { count: u64 }
+enum Msg { More }
+
+impl raktui.App<Msg> for Counter {
+    fn draw(s: Counter, t: raktui.Theme, mut v: ui.View<Msg>) {
+        let ground = v.style(ui.Style { bg: .Some(t.ground()) })
+        v.col("page", ui.Box { style: ground, w: .Fill, h: .Fill, align: .Center, justify: .Center }) { v =>
+            raktui.button(mut v, t, "more", "Pressed ${s.count} times", raktui.ButtonSpec { variant: .Primary }, .More)
+        }
+    }
+    fn on(mut s: Counter, mut _t: raktui.Theme, _msg: Msg, mut _cmds: ui.Cmds<Msg>) { s.count += 1 }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    provide { ui.WindowHost } { show()? }
+}
+
+fn show() -> u8 needs { std.sys.Fs, ui.WindowHost } fails { std.sys.IoError, std.Malformed } {
+    let t = raktui.Theme.load("assets", "workshop", "cobalt", .Light)?
+    raktui.run("Counter", 480.0, 320.0, move t, Counter { count: 0 })
+}
+```
+
+The app holds every value and gets a message when a control changes it. `t.ask(look, palette, mode)` in `on` dresses the window
+anew, and `t.density` makes everything in it larger or smaller.
+
+## What is where
+
+| | |
+| --- | --- |
+| `raktui/` | the library: `core` (theme, drawing, window loop), one file a component, `parts` (generated) |
+| `raktui/behaviors/` | dragging, resizing, arrows, editing in place, without a look: [building your own component](docs/building-blocks.md) |
+| `examples/` | `counter`, the smallest app; `list`, a shopping list with undo, kept in a file; `form`, one worked by keyboard that says what is wrong with it; `alike`, an app's own button and a look in which RaktUI's is the same; `figures`, a chart, a table and an answer from a model; `centre`, a blood donation centre and its drives, one short file a page; `records`, a table kept in SQLite, behind an API or in memory; `layouts`, five whole pages; `blocks`, two components of an app's own; `agent`, a window of a coding assistant, in a look of ours; `ask`, an assistant whose answers are charts, tables and forms, written beforehand or by Claude with your own key; `taken`, such an answer as code; `nightwatch`, one screen in the terminal look |
+| `web/` | the build for the browser |
+| `gallery/` | every component on show, and the headless renderer the comparison uses |
+| `bloodpanel/` | a showcase window for any library built on Blood's `ui`; knows nothing of RaktUI |
+| `showcase/` | RaktUI in Bloodpanel: a story to play with for every component, and the specimens behind them |
+| `looks/` | looks written in Blood, `vein` to `delta`: [theming](docs/theming.md), [Vein](docs/vein.md) |
+| `assets/` | theme tables, fonts and icons, all generated |
+| `reference/` | the same specimens made with mistri's own components, for the browser |
+| `tools/` | `components` (writes `docs/components.json`), `extract` (tables), `fonts`, `icons`, `inspect`, `compare`, `references`, `build`, `start` (an app of your own), `page` (that app in a browser), `pack` (an app's assets), `vendor` |
+| `pkg/` | Blood's UI toolkit, with the few changes in `pkg/PATCHES.md` |
+| `docs/layouts.md` | which layout for what, and five whole pages made of them |
+| `docs/drawn.md` | answers that are screens: what a model can make of the library's parts, and how to connect one |
+| `docs/state.md` | where state lives, and data from a database or an API |
+| `docs/theming.md` | a theme of your own |
+| `docs/languages.md` | messages in other languages, with their dates and numbers |
+| `docs/toolkit.md` | RaktUI in an app that has Blood's own toolkit, or a window loop of its own |
+| `docs/components.json` | every component as data: what it takes and tells, with types, defaults and icons, for editors, generators and coding agents |
+| `docs/porting.md` | how a component is made and measured |
+| `docs/parity.md` | every component of mistri, and what it is called here |
+| `docs/roadmap.md` | what comes next, in order |
+| `docs/status.md` | what is ported, how close it is, and what is not |
+
+## Where it comes from
+
+The design is [mistri](https://mistriwork.dev)'s, a library for React. Its colours, sizes, type and shadows are read out of the
+real components by a browser into theme tables, which the widgets here draw from, and a tool compares the two pixel by pixel.
+`docs/status.md` says how close each area is, what differs on purpose, and what is missing.
+
+The reference and the extraction need a mistri checkout next to this one, or `MISTRI_DIR`.
+
+## Licence
+
+MIT. Fonts and icons have their own licences: `assets/fonts/licenses`.

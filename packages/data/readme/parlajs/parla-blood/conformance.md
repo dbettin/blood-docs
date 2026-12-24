@@ -32,10 +32,10 @@ Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
 
 ## Install
 
-With Blood 0.0.19:
+With Blood 0.0.22:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.5.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.6.0 --path parla
 blood pkg lock
 ```
 
@@ -46,7 +46,7 @@ Name your locales once:
 ```blood
 namespace app
 
-@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, PtBr }
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, @parla.Locale(partial: true) PtBr }
 ```
 
 Then a namespace per feature, whose catalogs hold the same keys, each a text:
@@ -56,35 +56,37 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
     locale: Locale,
     en: locales.en.Cart,
     it: locales.it.Cart,
-    @parla.Icu(partial: true) pt_br: locales.pt_br.Cart,
+    pt_br: locales.pt_br.Cart,
 }
 ```
 
 - The macro writes `Cart.Message`: a variant per key, `out_of_stock` as `OutOfStock`, with the fields its text reads.
 - `parla.Mf2` instead of `parla.Icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
-- A missing text does not compile, but in a `partial` catalog: that borrows the first locale's, with its language's plurals and the page's numbers.
-- `Locale.from_tag("pt-BR")` and `.tag()` come from `parla.Locale`.
+- A missing text does not compile, but in a `partial` locale, or in a region such as `EnGb` where `En` is a locale: it is borrowed from the language, then from the first locale, with that text's plurals and the page's numbers.
+- `Locale.from_tag("pt-BR")`, `Locale.matching(accept_language)`, `.tag()` and `.text_direction()` come from `parla.Locale`.
 
 ## What it reads
 
 | Read                                         | Refused, for now                  |
 | -------------------------------------------- | --------------------------------- |
-| Text and variables                           | Dates, times, units               |
+| Text and variables                           | Units                             |
 | `select`                                     | Markup                            |
 | Cardinal, ordinal and exact plurals          | `offset`                          |
 | Integers (`i64`), grouped as the locale does | Plurals of decimals               |
 | Decimals, percentages, currencies (`f64`)    | Other number options              |
-| Each locale's own digits, as Persian's ۱۲۳   |                                   |
+| Each locale's own digits, as Persian's ۱۲۳   | Calendars but the Gregorian       |
+| Dates and times, in four lengths             | Zone names, date skeletons        |
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
 - It is an `f64` where a text asks for decimals: `{weight, number, ::.00}`, `{done, number, percent}`, `{price, number, ::currency/EUR}`, or MF2's `{$price :currency currency=EUR}`.
+- A date is a `std.time.Date`, a time a `std.time.TimeOfDay`, and both a `std.time.DateTime`: `{day, date, long}`, `{at, time, short}`, or MF2's `{$when :datetime}`. The app picks the time zone.
 - A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
 - An `i64` is always grouped: write a year or an id as `{year}`, which is a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
 
 ## Develop
 
-Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and LLVM's `wasm-ld` (`brew install lld`; `BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
+Needs Blood 0.0.22 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and LLVM's `wasm-ld` (`brew install lld`; `BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
 
 ```sh
 blood run example.main -- it   # prints the example in Italian
@@ -92,4 +94,4 @@ blood run example.main -- it   # prints the example in Italian
 pnpm install && pnpm site:dev  # the docs, with Node
 ```
 
-Plural rules and number formats are Unicode's, under [its license](UNICODE-LICENSE.txt).
+Plural rules, number and date formats are Unicode's, under [its license](UNICODE-LICENSE.txt).

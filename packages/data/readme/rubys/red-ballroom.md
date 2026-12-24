@@ -1,0 +1,146 @@
+# Red Ballroom
+
+[showcase](https://github.com/rubys/showcase) is a Rails app that runs ballroom dance competitions:
+entries, heat schedules, judging, scores and invoices, with one SQLite database for each event.
+Red Ballroom serves parts of showcase from those same databases, in
+[Blood](https://github.com/anomalyco/blood), using [Blood Red](https://github.com/rubys/blood-red).
+
+It's an experiment: can a new language carry a real application, not just a demo? If it can't, the
+point is to learn why. Claude wrote most of the code.
+
+## How the three fit together
+
+- **showcase** owns everything: the schema, the migrations, the admin pages and the data. Red
+  Ballroom never creates or migrates a table, and its pages are compared with what showcase renders.
+- **Blood Red** is a small Rails-like framework. When Red Ballroom needs something general, such as
+  read-only model fields, routes outside the resource actions, or the `turbo_cable` protocol, it
+  goes into Blood Red. Everything that's specific to showcase stays here. `package.blood` pins Blood
+  Red to a commit.
+- **Blood** is the language. Problems found here go upstream as issues.
+
+## Status
+
+Phase 1, the current heat, is done:
+
+| Route | In showcase |
+|---|---|
+| `GET /public/counter`, `GET /event/counter` | `event#counter`: the current heat on a ballroom screen; `?names=1` or `?layout=` shows who is dancing |
+| `POST /event/start_heat` | `event#start_heat`: the emcee starts a heat, and every counter follows |
+| `GET /event/counter_art` | The counter's background, from Active Storage's disk service |
+| `/cable`, `POST /_broadcast` | The [`turbo_cable`](https://rubygems.org/gems/turbo_cable) gem's WebSocket protocol, which showcase's pages speak |
+
+It reads seven of showcase's tables and writes one column, `events.current_heat`. Of 743 local
+copies of showcase's event databases, Rails can render 638. The counter matches Rails in all of
+them, apart from the differences `bin/compare` ignores (see below): 14,432 pages, about twenty
+heats in each database, with and without names. The other 105 have schemas too old for today's
+Rails. It also runs in a browser with showcase's own stylesheets and Stimulus
+controllers. A heat started in Red Ballroom shows up on open counters, and so does a broadcast from
+Rails.
+
+Next is phase 2, the public heat list (`/public/heats`). It needs a port of showcase's
+`generate_agenda`, in three steps:
+
+1. Heats grouped into agenda categories: extensions, splits, combined open and closed categories,
+   multi-dance children, solos and formations.
+2. Start times, shown by 390 of the 558 events that have heats. showcase parses free-text days and
+   times with the Chronic gem. The databases hold 23 forms of time (`19:30`, `7pm`, `7:30 p.m.`, a
+   bare `7`, which means 07:00), and day names or ISO dates. A free-text event date matters in 66
+   events, where categories name a weekday.
+3. Ballroom assignment, for the 65 events with two or more ballrooms.
+
+`bin/survey` counts these; run it on the databases to see where they're used. After phase 2, maybe
+the judges' scoring data, which the scoring pages fetch as JSON.
+
+Not planned: admin pages, login (Navigator handles it in production), PDFs, spreadsheets and uploads.
+
+## Run it
+
+```sh
+blood build --dev showcase.main -o bin/showcase
+DATABASE=~/git/showcase/db/2025-boston.sqlite3 bin/showcase   # http://localhost:3000/public/counter
+```
+
+| Variable | Default | |
+|---|---|---|
+| `DATABASE` | `storage/app.sqlite3` | The event's database |
+| `RAILS_APP_DB` | the file name without `.sqlite3` | Names the live update stream, as in showcase |
+| `RAILS_LOCALE` | `en_US` | Navigator sets it for each event |
+| `SHOWCASE_HEAD` | `head.html` | The page's `<head>`; see below |
+| `SHOWCASE_LOGO`, `RAILS_STORAGE` | `intertwingly.png`, `storage` | As in showcase |
+
+Without a head file the pages are unstyled and their JavaScript doesn't run. To use showcase's own
+stylesheets and Stimulus controllers, precompile its assets, move them here, and capture a head that
+names them:
+
+```sh
+(cd ~/git/showcase && RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile)
+mkdir -p public && mv ~/git/showcase/public/assets public/
+cp ~/git/showcase/public/intertwingly.png public/
+bin/capture-head ~/git/showcase/db/2025-boston.sqlite3 head.html
+DATABASE=~/git/showcase/db/2025-boston.sqlite3 bin/showcase
+```
+
+Move the assets out of the showcase checkout afterwards, as above: while `public/assets` is there,
+Rails in development serves those copies instead of your sources.
+
+## Compare it with Rails
+
+`bin/compare` renders pages in showcase's Rails app, in-process, and in this app, and compares
+them: the counter for several current heats in each database it's given, with and without names,
+and the heat list, plain and with a search. It copies each database first.
+
+```sh
+bin/compare ~/git/showcase/db/*.sqlite3
+```
+
+It ignores whitespace, the `<head>`, and counter-art URLs, which Active Storage signs. Everything
+else must match, including the order of heats that tie on back number: showcase sorts those by id,
+as this app does. (Ruby's `sort_by` alone keeps ties in order on Linux but not on macOS, so showcase
+now breaks ties explicitly.)
+
+## Speed
+
+On an M-series Mac, `wrk -t2 -c10` on `/public/counter?names=1` for the largest event (5,692 heats),
+with a release build here and Rails in production mode (Puma with 5 threads, as deployed), each on
+its own copy of the database:
+
+| | Requests/s | Median | 99th percentile | Memory |
+|---|---|---|---|---|
+| Rails | 346 | 28.3 ms | 46.6 ms | 110 MB |
+| Red Ballroom | about 1,800 | 5.0 ms | 12.5 ms | 8 MB |
+
+That's about five times as fast. The page's queries take about 0.4 ms of each request here, against
+over 1 ms before showcase indexed `heats.number`, which it did for this. Before the index, Red Ballroom
+served 871 requests a second and Rails 299. Averaged over 1,000 runs:
+
+| | Before the index | With it | C SQLite, before |
+|---|---|---|---|
+| Who's on the floor, a join filtered on `heats.number` | 625 µs | 71 µs | 142 µs |
+| `max(updated_at)` over heats | 329 µs | 329 µs | 170 µs |
+
+bsqlite, Blood's SQLite, scans about as fast as C SQLite: reading one column from every heat takes
+203 µs, against 205. Without an index the join was slow because bsqlite reads every column the query
+selects from `heats` for all 5,692 rows before it applies `number = 12`
+([blood#4440](https://github.com/anomalyco/blood/issues/4440)). Most of what's left is the
+`max(updated_at)` scan, which the counter uses to tell whether its heat is stale.
+
+An event with no heats serves 12,356 requests a second. Leaving the file in WAL mode adds only 6%.
+
+## Sharing the database with Rails
+
+`sql.sqlite.Open` switches a database to WAL. showcase keeps a rollback journal and sets it whenever
+Rails connects, which fails while another process has the file open in WAL mode, so every Rails
+request would fail with `database is locked`. The app switches the journal back right after opening
+([blood#4261](https://github.com/anomalyco/blood/issues/4261)). With that, Rails and this app have
+written the same file at the same time without errors.
+
+## Changing Blood Red
+
+`package.blood` names a Blood Red commit. To try local changes, point `red` and `html` at a checkout
+with `.Path { path: "../blood-red/red" }` and `.Path { path: "../blood-red/html" }`. Push the change
+to Blood Red, then put its commit back in `rev` and run `blood pkg lock`.
+
+## Differences from showcase
+
+- `start_heat` broadcasts before it returns, where Rails queues a job.
+- Changes are protected by the browser's `Sec-Fetch-Site` header, not form tokens.

@@ -4,22 +4,21 @@ Spotify in your terminal, written in [Blood](https://github.com/anomalyco/blood)
 
 ![Liked songs, with the sidebar and album artwork on the left and the player along the bottom](docs/liked.png)
 
-Search as you type, browse your playlists, liked songs, albums, history, top tracks and queue, and control playback on any of your Spotify devices.
+Search as you type, discover new releases and playlists by genre, browse your playlists, liked songs, albums, history, top tracks and queue, and control playback on any of your Spotify devices.
 
-Music plays on the computer you run bloodstream on. The sound comes from the Spotify desktop app, which bloodstream opens in the background when it is not running, or from a daemon such as `spotifyd`. If music is already playing on another device when you start, it is left alone until you play, resume or skip something. To play somewhere else, pick a device under `8` Devices; that lasts until you quit.
+Music plays on the computer you run bloodstream on, through Spotify Soloist, Spotify's own player without a window. bloodstream starts Soloist and stops it when you quit, so the Spotify app does not have to be open. If music is already playing on another device when you start, it is left alone until you play, resume or skip something. To play somewhere else, pick a device under `9` Devices; that lasts until you quit.
 
 ## Requirements
 
 - Spotify **Premium**
-- The Spotify desktop app, logged in, or `spotifyd`, on each computer you want to hear music from
 - Arch Linux (or any Linux with glibc 2.27+, x86-64 with AVX2 or arm64), or macOS 15+ on **Apple Silicon**. Blood has no Intel Mac compiler.
-- To build from source: `sudo pacman -S --needed clang curl git` on Arch, `xcode-select --install` on macOS.
+- To build from source: `sudo pacman -S --needed clang curl git alsa-lib pkgconf` on Arch, `xcode-select --install` on macOS.
 
 ## Install
 
 ### From a release
 
-Every merge to `main` publishes a release. On an Apple Silicon Mac:
+Every merge to `main` publishes a release. The Mac build joins it later, once GitHub has a Mac free, and this link gives the newest release that has one. On an Apple Silicon Mac:
 
 ```sh
 curl -fsSLO https://github.com/rossvz/bloodstream/releases/latest/download/bloodstream-macos-arm64.tar.gz
@@ -45,7 +44,7 @@ This installs the Blood 0.0.22 compiler into `~/.blood` if you don't have it, bu
 bloodstream update
 ```
 
-This replaces the `bloodstream` you ran with the latest release, wherever it is installed. It needs no compiler, and it also replaces a build you made from source.
+This replaces the `bloodstream` you ran with the newest release that has a build for your computer, wherever it is installed. It needs no compiler, and it also replaces a build you made from source.
 
 ## Log in
 
@@ -60,6 +59,14 @@ Spotify requires each app to have its own client ID, so the first login walks yo
 3. Select **Web API**, save, and copy the **Client ID**.
 
 Your browser then opens to approve access. A client secret is optional: leave it blank and the login uses PKCE, which needs none.
+
+Then it sets up Soloist, once on each computer:
+
+1. It downloads Soloist from Spotify.
+2. You create a free API key on [Spotify's Soloist page](https://developer.spotify.com/dashboard/soloist) and paste it. The key is personal, so do not share it.
+3. You open the Spotify app on your phone or another computer in the same network and pick "<this computer> (bloodstream)" in its device list. That logs Soloist in.
+
+To skip this and play through the Spotify app instead, type `s` when asked.
 
 Over SSH, use `bloodstream login --manual` and paste the redirected address back.
 
@@ -76,14 +83,15 @@ The interface opens on your playlists, with the other views in the sidebar. Pres
 
 | Key | Action |
 |---|---|
-| `1`–`8`, `Tab`, `Shift-Tab` | Search, Playlists, Liked, Albums, Recent, Top, Queue, Devices |
+| `1`–`9`, `Tab`, `Shift-Tab` | Search, Discover, Playlists, Liked, Albums, Recent, Top, Queue, Devices |
 | `/` | type a search (`Esc` or `↓` leaves the field, `Tab` while typing cycles all, songs, artists, albums, playlists) |
 | `j` `k` `↑` `↓`, `g` `G`, `PgUp` `PgDn` | move |
 | `Enter` / `Esc`, `h` | play or open / back |
 | `P` | play the whole album, playlist or artist |
 | `f` / `R` | filter the list / reload |
 | `Space`, `n`, `p` | play or pause, next, previous |
-| `←` `→` | move between the views and the list |
+| `←` | go back a level, then to the views |
+| `→` | move from the views to the list |
 | `Shift-←` `Shift-→`, `+` `-` | seek 10 s, volume |
 | `s`, `r` | shuffle, repeat |
 | `a`, `l`, `L` | queue, save to library, remove from library |
@@ -93,6 +101,10 @@ The interface opens on your playlists, with the other views in the sidebar. Pres
 The mouse works too: scroll, click to select, click again to open, click a view, a search filter or the play button.
 
 ![Search results grouped into songs, artists, albums and playlists](docs/search.png)
+
+### Discover
+
+Spotify gives personal apps no charts, recommendations or editorial playlists. Discover is built from what is left: albums released in the last two weeks, your top artists of the last four weeks, and playlists made by listeners, by genre or for what is trending. Each row is one entry in `discover.blood`.
 
 ### Album artwork
 
@@ -108,8 +120,9 @@ The cover of the current song sits in the bottom left corner. Kitty and Ghostty 
 
 In `~/.config/bloodstream` (or `$XDG_CONFIG_HOME/bloodstream`), readable only by you:
 
-- `config.json`: client ID, optional secret, and the callback `port` (change it if 8888 is taken, and update the redirect URI to match). Add `"device"` if Spotify lists this computer under a name other than its own; `bloodstream devices` shows the names
+- `config.json`: client ID, optional secret, and the callback `port` (change it if 8888 is taken, and update the redirect URI to match). Add `"device"` if Spotify lists this computer under a name other than its own; `bloodstream devices` shows the names. Set `"player": "app"` to play through the Spotify app instead of Soloist
 - `tokens.json`: your login
+- `soloist/`: Soloist with its key and login, and `soloist.log`, which may say why when there is no sound
 - `settings.json`: the theme you picked
 
 `BLOODSTREAM_CLIENT_ID` and `BLOODSTREAM_CLIENT_SECRET` override the file, as does `BLOODSTREAM_DEVICE`.
@@ -119,8 +132,10 @@ In `~/.config/bloodstream` (or `$XDG_CONFIG_HOME/bloodstream`), readable only by
 - **Blood is early pre-alpha and its TLS library is unaudited.** Your Spotify tokens travel over it. The Blood authors say not to use it in production.
 - Spotify's rules for personal (development mode) apps:
   - Search returns 10 results per type at a time; more load as you scroll.
-  - Track lists are only available for playlists you own or collaborate on. Others still play with `P`.
-  - Artist top tracks and browse/new releases are not available.
+  - Spotify does not share the songs of some playlists, such as its own. `P` asks Spotify to play them anyway.
+  - Artist top tracks, charts and recommendations are not available.
+- **Soloist builds stop working after 90 days.** bloodstream renews Soloist every month, and at once if it has expired.
+- Playlist folders are not shown, because Spotify does not offer them to other apps.
 - HTTP proxies are not supported.
 
 ## Develop
@@ -130,10 +145,11 @@ blood test
 blood check && blood lint
 ```
 
-`fuzz_tests.blood` plays random sessions, `paging_model_tests.blood` checks list loading for every order replies can arrive in, and `service_tests.blood` runs against a scripted Spotify and a disk that loses power. To search more random sessions than the usual run, and to time the list code:
+To search more random sessions than usual, check memory and threads, and time the list code:
 
 ```sh
 blood test --release --seeds 200 'bloodstream.random session: lists stay whole and finish loading'
+blood test --asan && blood test --tsan
 blood bench
 ```
 
@@ -151,5 +167,7 @@ export XDG_CONFIG_HOME=/tmp/bloodstream-test BLOODSTREAM_CLIENT_ID=test BLOODSTR
 bloodstream login
 bloodstream
 ```
+
+Soloist cannot connect to the fake server, so its setup is skipped there.
 
 The address overrides are honoured only for `127.0.0.1`.

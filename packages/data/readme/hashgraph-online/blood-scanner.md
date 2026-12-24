@@ -1,17 +1,131 @@
-# blood-scanner
+<h1 align="center">HOL Blood Scanner</h1>
 
-Checks a [Blood](https://github.com/anomalyco/blood) project for things a reviewer would want to know before using it: committed secrets, dependencies that can change, native code, risky workflows, missing tests and more. Written in Blood.
+<p align="center">Checks a Blood project for the things a reviewer would want to know before using it.</p>
+
+<p align="center">
+  <a href="https://hol.org/blood-lang">
+    <img src="https://raw.githubusercontent.com/hashgraph-online/blood-scanner/main/assets/blood-scanner-hol.png" alt="Blood Scanner by HOL" width="960">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hashgraph-online/blood-scanner/releases/latest"><img src="https://img.shields.io/github/v/release/hashgraph-online/blood-scanner?label=Release&color=dc1f3a" alt="Latest release"></a>
+  <a href="https://github.com/hashgraph-online/blood-scanner/actions/workflows/ci.yml"><img src="https://github.com/hashgraph-online/blood-scanner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.22"><img src="https://img.shields.io/badge/Blood-0.0.22-dc1f3a" alt="Blood 0.0.22"></a>
+  <a href="https://hol.org/blood-lang"><img src="https://img.shields.io/badge/Browse-Registry-green" alt="Browse the HOL Blood registry"></a>
+  <a href="https://github.com/hashgraph-online/blood-scanner/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+</p>
+
+<p align="center">
+  <a href="#github-action"><strong>Add the Action</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#install">Install</a>
+  &nbsp;·&nbsp;
+  <a href="#what-it-checks">What it checks</a>
+  &nbsp;·&nbsp;
+  <a href="#the-result">The result</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/hashgraph-online/blood-scanner/blob/main/docs/rules.md">All rules</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/hashgraph-online/blood-scanner/issues">Report an issue</a>
+</p>
+
+It finds committed secrets, dependencies that can change, native code, risky workflows, missing tests and more in projects written in [Blood](https://github.com/anomalyco/blood), and gives a gate, a score out of 100 and every finding. The scanner is written in Blood too.
 
 It only reads files. It never builds or runs the project it checks, never downloads anything, and writes nothing into the project's folder unless you ask for `lint --fix`.
 
-A clear result means these checks found nothing. It is not a security audit. Blood itself is pre-alpha, and its cryptography and TLS packages have not been audited.
+[HOL's Blood registry](https://hol.org/blood-lang) shows its results on each project's trust page, and [Awesome Blood](https://github.com/hashgraph-online/awesome-blood) runs it on every submission.
+
+> [!IMPORTANT]
+> A clear result means these checks found nothing. It is not a security audit. Blood itself is pre-alpha, and its cryptography and TLS packages have not been audited.
+
+## GitHub Action
+
+Save this as `.github/workflows/blood-scan.yml`:
+
+```yaml
+name: Blood scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: hashgraph-online/blood-scanner@443edf412433fbae9a94c2fd556f967406726d08 # action-v0.2.1
+        with:
+          plugin_dir: .
+          min_score: 0
+          fail_on_severity: high
+```
+
+It fails on a high or critical finding. Raise `min_score` once you know your project's score.
+
+For the other choices, follow [Add the scan to your project](docs/add-to-your-project.md).
+
+The Action downloads one released scanner file, checks it against the digest in [`scanner-release.json`](scanner-release.json) at the commit you pinned, and scans once. The same pinned commit always runs the same file. It works on Linux (x86-64 and arm64) and macOS (arm64) runners, and stops if the digest is wrong or there is no file for the runner.
+
+| Input | Default | |
+| --- | --- | --- |
+| `plugin_dir` | `.` | Folder to scan |
+| `min_score` | `80` | Lowest score that passes |
+| `fail_on_severity` | `high` | Severity that fails the step |
+| `strict` | `false` | Fail on any finding |
+| `format`, `output` | `text` | Report in the log, and a file to write it to |
+| `profile` | `default` | Rules that must pass |
+| `baseline` | | Accepted findings |
+| `write_step_summary` | `true` | Add the report to the job summary |
+| `upload_sarif`, `sarif_file` | `false`, `scan.sarif` | Send findings to GitHub code scanning. The job needs `security-events: write` |
+| `report_to_hol` | `false` | Send the result to hol.org, see below |
+
+Outputs: `result`, `gate`, `score` and `grade`. `result` is `passed`, `failed`, `partial` or `error`. Score and grade are empty when a scan has none, so read `result` and `gate` first.
+
+### Send your result to HOL
+
+Set `report_to_hol: true` and give the job `id-token: write`. After a push, the Action scans again as JSON and sends that report to hol.org: file paths, line numbers and findings, never file contents. It uses a short-lived GitHub token that names your repository and the digest of that one report, so there is no secret to store. Pull requests and private repositories are never sent, and a failed send does not fail your job.
+
+HOL shows it as "Reported by the project". It does not change HOL's own result.
+
+## What it checks
+
+Every rule is in [docs/rules.md](docs/rules.md), with its severity, its weight, how to fix a finding, and a dangerous and a safe example.
+
+| Area | Checks |
+| :--- | :--- |
+| **Security behaviour** | Committed credentials, invisible characters, unsafe workflows, shell commands, starting programs, unaudited cryptography |
+| **Package conformance** | A readable manifest, a pinned compiler, a version, tests, a valid `blood-resource.json` |
+| **Dependencies** | Pinned sources, a lock file that matches, look-alike names, a committed `.blood` folder |
+| **Powers and native code** | Unsafe code, native libraries, dependencies with more powers than they use, compiled files |
+| **Transparency** | README, licence, security policy |
+
+`blood-scanner lint DIR` prints one line per finding. `lint --explain RULE` shows one rule and `lint --list-rules` shows all of them. `lint --fix` makes only changes that cannot break anything; today that is adding `.blood/` to `.gitignore`.
+
+`blood-scanner verify DIR` runs only the package and dependency checks, and exits 1 when one fails.
+
+Blood code is split into code, comments and text before the rules run, so naming `std.Unsafe` in a comment is not a finding. Findings in test code are shown at low severity and cost no points. A file only counts as test code when it holds tests and no shipped file uses it; its name alone is not enough.
+
+Documentation can explain a finding. It never lowers its severity.
+
+If a check is wrong about your code, [report the wrong finding](https://github.com/hashgraph-online/blood-scanner/issues/new?template=wrong-finding.yml).
+
+[How often the rules are right](docs/calibration.md) lists the projects they were measured on, the one wrong high finding, and what the scanner is known to miss.
 
 ## Install
 
 ### Add it to a Blood project
 
 ```sh
-blood pkg add github:hashgraph-online/blood-scanner@v0.2.0 --name blood_scanner --caps Fs
+blood pkg add github:hashgraph-online/blood-scanner@v0.2.1 --name blood_scanner --caps Fs
 ```
 
 `--caps Fs` lets the library read files, which is all it asks for. See [Use it as a library](#use-it-as-a-library).
@@ -21,7 +135,7 @@ blood pkg add github:hashgraph-online/blood-scanner@v0.2.0 --name blood_scanner 
 Files for Linux (x86-64 and arm64) and macOS (arm64) are on the [releases page](https://github.com/hashgraph-online/blood-scanner/releases). This gets the one for macOS and checks that this repository's release workflow built it:
 
 ```sh
-gh release download v0.2.0 --repo hashgraph-online/blood-scanner --pattern blood-scanner-macos-arm64
+gh release download v0.2.1 --repo hashgraph-online/blood-scanner --pattern blood-scanner-macos-arm64
 gh attestation verify blood-scanner-macos-arm64 --repo hashgraph-online/blood-scanner
 install -m 755 blood-scanner-macos-arm64 ./blood-scanner
 ```
@@ -31,7 +145,7 @@ install -m 755 blood-scanner-macos-arm64 ./blood-scanner
 The scanner is built and tested with one exact Blood version: `0.0.22`. Get it from the [Blood releases page](https://github.com/anomalyco/blood/releases/tag/v0.0.22), then:
 
 ```sh
-git clone --branch v0.2.0 https://github.com/hashgraph-online/blood-scanner
+git clone --branch v0.2.1 https://github.com/hashgraph-online/blood-scanner
 cd blood-scanner
 blood pkg fetch
 blood build blood_scanner_cli.main --release -o ./blood-scanner
@@ -176,28 +290,6 @@ Grades: A from 90, B from 80, C from 70, D from 60, F below 60. A scan of a fold
 
 **Confidence** says how much the scanner could see. The report lists everything it skipped, and why.
 
-## What it checks
-
-Every rule is in [docs/rules.md](docs/rules.md), with its severity, its weight, how to fix a finding, and a dangerous and a safe example. The rules cover:
-
-- **Security behaviour:** committed credentials, invisible characters, unsafe workflows, shell commands, starting programs, unaudited cryptography
-- **Package conformance:** a readable manifest, a pinned compiler, a version, tests, a valid `blood-resource.json`
-- **Dependencies:** pinned sources, a lock file that matches, look-alike names, a committed `.blood` folder
-- **Powers and native code:** unsafe code, native libraries, dependencies with more powers than they use, compiled files
-- **Transparency:** README, licence, security policy
-
-`blood-scanner lint DIR` prints one line per finding. `lint --explain RULE` shows one rule and `lint --list-rules` shows all of them. `lint --fix` makes only changes that cannot break anything; today that is adding `.blood/` to `.gitignore`.
-
-`blood-scanner verify DIR` runs only the package and dependency checks, and exits 1 when one fails.
-
-Blood code is split into code, comments and text before the rules run, so naming `std.Unsafe` in a comment is not a finding. Findings in test code are shown at low severity and cost no points. A file only counts as test code when it holds tests and no shipped file uses it; its name alone is not enough.
-
-Documentation can explain a finding. It never lowers its severity.
-
-If a check is wrong about your code, [report the wrong finding](https://github.com/hashgraph-online/blood-scanner/issues/new?template=wrong-finding.yml).
-
-[How often the rules are right](docs/calibration.md) lists the projects they were measured on, the one wrong high finding, and what the scanner is known to miss.
-
 ## Checks that go online
 
 `blood-scanner` cannot reach a network or start a program; its manifest does not allow either. Checks that need to are a second command:
@@ -292,41 +384,6 @@ pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock } fails { s
 ```
 
 A report also has `json()`, `markdown()`, `sarif()` and `text()`. To see every public name, run `blood map --sig "blood_scanner.*"`. Until version 1.0 a minor release may change the library.
-
-## GitHub Action
-
-```yaml
-- uses: hashgraph-online/blood-scanner@<full-commit-sha>
-  with:
-    plugin_dir: .
-    min_score: 80
-    fail_on_severity: high
-```
-
-To set it up in your own repository, follow [Add the scan to your project](docs/add-to-your-project.md).
-
-The Action downloads one released scanner file, checks it against the digest in [`scanner-release.json`](scanner-release.json) at the commit you pinned, and scans once. The same pinned commit always runs the same file. It works on Linux (x86-64 and arm64) and macOS (arm64) runners, and stops if the digest is wrong or there is no file for the runner.
-
-| Input | Default | |
-| --- | --- | --- |
-| `plugin_dir` | `.` | Folder to scan |
-| `min_score` | `80` | Lowest score that passes |
-| `fail_on_severity` | `high` | Severity that fails the step |
-| `strict` | `false` | Fail on any finding |
-| `format`, `output` | `text` | Report in the log, and a file to write it to |
-| `profile` | `default` | Rules that must pass |
-| `baseline` | | Accepted findings |
-| `write_step_summary` | `true` | Add the report to the job summary |
-| `upload_sarif`, `sarif_file` | `false`, `scan.sarif` | Send findings to GitHub code scanning. The job needs `security-events: write` |
-| `report_to_hol` | `false` | Send the result to hol.org, see below |
-
-Outputs: `result`, `gate`, `score` and `grade`. `result` is `passed`, `failed`, `partial` or `error`. Score and grade are empty when a scan has none, so read `result` and `gate` first.
-
-### Send your result to HOL
-
-Set `report_to_hol: true` and give the job `id-token: write`. After a push, the Action scans again as JSON and sends that report to hol.org: file paths, line numbers and findings, never file contents. It uses a short-lived GitHub token that names your repository and the digest of that one report, so there is no secret to store. Pull requests and private repositories are never sent, and a failed send does not fail your job.
-
-HOL shows it as "Reported by the project". It does not change HOL's own result.
 
 ## Development
 

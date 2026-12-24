@@ -6,6 +6,12 @@ Design a house on the lake, run a renovation business or spend a quiet evening t
 
 ![The Villa Aurelia living room as rendered by the game](web/assets/rooms/5.webp)
 
+| A client says what they want | Paint goes on where your hand goes | They see it for the first time |
+| --- | --- | --- |
+| ![A client waving beside a card with their request](web/assets/headset/meet.webp) | ![A gloved hand rolling green paint over a panelled wall](web/assets/headset/paint.webp) | ![The client with hands on their cheeks in the finished room](web/assets/headset/gasp.webp) |
+
+[Watch the trailer](https://nearbycoder.github.io/interior-designer-vr/assets/film/rooms.mp4)
+
 ## What's here
 
 - Eleven modes, nineteen starting properties, seeded floor plans, twenty-four client profiles, eight challenge themes and daily briefs.
@@ -13,8 +19,10 @@ Design a house on the lake, run a renovation business or spend a quiet evening t
 - A [furniture workshop](docs/WORKSHOP.md) with an in-room XR preview, editable assemblies, working lights and [portable furniture files](examples/furniture).
 - A walkable interior, room cutaway, house model and measured SVG plan. Build connected rooms and configure doorways, windows, archways and finishes.
 - A studio ledger, time and cost constraints, staff, property purchases, reputation, awards and reusable collections. Prices are fictional.
+- Clients you meet. They greet you at the start of a job, wait with their eyes covered while you pull the sheets off the finished room, react to what you chose and leave you three new jobs to pick from.
 - A hands-on headset studio: a tray of real tools, a paint palette over your free hand, furniture samples you take off a shelf, a hammer for walls and a sun you drag across the sky.
 - Soft leather gloves that bend with your fingers, furniture with weight that lands where you drop it, room echo, and birdsong or crickets from the real windows.
+- Daylight that comes in through the actual glass, is blocked by the furniture, bounces off a sunlit floor and changes as you drag the sun.
 - A guided first day that teaches it all in one small room, for controllers and for bare hands.
 - Walk with the stick, by swinging your arms or by teleporting. Eye height and arm reach adjust to the player, seated or standing.
 - Snap or smooth turning and mixed-reality previews on compatible runtimes.

@@ -1,0 +1,84 @@
+# Perfuse
+
+Perfuse 是面向单卡本地推理的 OpenAI 兼容服务。Blood 负责请求、分词、调度和资源所有权，原生 CUDA 后端执行模型、采样和 KV 缓存操作。
+
+目前在 RTX 4090 上验证了 Qwen4-35B-A3B EXL3 的文本推理和量化 Engram，以及 Qwen3-VL-4B BF16 和 EXL3 的文本与 JPEG 输入。35B 的 CUDA 接口可选用内置单层 MTP 生成候选，服务端尚未启用投机解码。35B 暂不支持视觉或跨请求前缀复用。
+
+## 构建
+
+在 Linux 上使用 Blood 0.0.22、CMake 3.20+、支持 CUDA 的 Clang、CUDA Toolkit 和 cuBLASLt。默认编译目标为 `sm_89`。设置 `CUDA_ROOT` 指向包含头文件和库的 CUDA 安装目录。若 nvJPEG 单独安装，另设 `NVJPEG_ROOT`。找不到 nvJPEG 时仅构建文本后端。
+
+```sh
+cmake -S pkg/backend_cuda/csrc -B pkg/backend_cuda/csrc/build \
+  -DCUDA_ROOT="$CUDA_ROOT" -DNVJPEG_ROOT="${NVJPEG_ROOT:-$CUDA_ROOT}"
+cmake --build pkg/backend_cuda/csrc/build
+mkdir -p build
+blood check
+blood test
+blood build cli.main -o build/perfuse-cli
+blood build server.main -o build/perfuse-server
+export LD_LIBRARY_PATH="$PWD/pkg/backend_cuda/csrc/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+## 运行
+
+将 `MODEL` 设为本地模型快照目录。35B 需要完整的 `Mia-AiLab/Qwen4-35B-A3B-EXL3-v3-24GB`，包括独立的 Engram 数据。以下两条命令依次运行。
+
+```sh
+build/perfuse-cli --model "$MODEL" --prompt "法国的首都是哪里？" --max-tokens 32
+build/perfuse-server --model "$MODEL" --port 8000
+```
+
+### 调度模式
+
+默认的 `--mode solo` 优先推进第一条请求，第二条可同时运行，后续请求依次排队。指定 `--max-num-seqs 1` 可限制为单路。若希望同时处理更多请求，使用 `--mode parallel`，默认最多 16 路连续批处理，可通过 `--max-num-seqs` 调整。两种模式都用 `--max-queue` 限制在途请求总数，默认 64，超过上限返回 HTTP 429。
+
+### 请求示例
+
+服务默认只监听本机。用 `--model-id` 覆盖自动选择的模型名。以下示例使用 35B 的默认名称。
+
+```sh
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/v1/models
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"法国的首都是哪里？"}],"temperature":0,"max_tokens":32,"stream":true,"chat_template_kwargs":{"enable_thinking":false}}'
+```
+
+`--max-seq-len` 控制单条序列长度，服务端默认 4096 个 token，CLI 默认 2048 个 token。服务端的 `--num-kv-blocks` 默认给所有序列共享 512 个块，每块 16 个 token。调大上下文时需同时考虑 KV 容量和剩余显存。
+
+## 同时提供语音转写
+
+`--asr-model` 指向本地 Cohere Transcribe 2.0 Q5_K 的 GGUF 文件。同一进程用原生 CUDA 执行音频特征提取、48 层编码器和 8 层解码器。启动时加载并验证两个模型，任一加载失败就退出。省略该参数时仅提供语言模型。
+
+以下配置给 24 GiB 显卡上的两个模型预留工作空间。请先将 `ASR_MODEL` 指向 `cohere-transcribe-2-q5_k.gguf`，将 `WAV_FILE` 指向本地测试语音。
+
+```sh
+build/perfuse-server --model "$MODEL" --port 8000 --asr-model "$ASR_MODEL" \
+  --num-kv-blocks 128 --max-seq-len 2048 --max-batched-tokens 128
+
+curl -fsS http://127.0.0.1:8000/v1/audio/transcriptions \
+  -F model=cohere-transcribe-2.0 -F language=auto -F response_format=json \
+  -F "file=@${WAV_FILE};type=audio/wav"
+```
+
+- 上传单声道、16 kHz、16 位 PCM WAV。每段 10 毫秒到 35 秒，multipart 请求体最多 2 MiB。
+- 在针对 SM 8.0 及以上架构的构建中，编码器和交叉注意力的 KV 预计算对超过 8 行的 Q5_K 投影使用 Tensor Core。激活和解量化后的权重按 BF16 输入，使用 FP32 累加。较短的投影及逐 token 解码仍用 FP32。不同计算精度可能影响少数临界词的选择。
+- 默认 `language=auto`、`transcript_mode=clean`，也可传入 GGUF 词表支持的语言代码（如 `zh`、`en`）及 `verbatim`。返回格式支持 `json` 和 `text`。当前不使用客户端的 `prompt` 做词汇偏置。
+- 每次处理一条转写，繁忙时返回 503。聊天、模型列表和健康检查可同时使用。启用语音时，最大连接数为 `--max-queue` 加 16，默认 80。`/health` 报告服务已加载的后端，`/v1/models` 列出两个模型。
+- 用 CUDA Toolkit 12.4 及以上构建时，音频和提示词一次上传，CUDA Graph 在设备端循环解码，结束后仅写回有效 token 及其数量。客户端断开时，已提交的编码会执行完，解码可在 token 边界停止。更早的工具包每 8 个 token 检查一次结束条件。
+
+使用 CUPTI 13.0.85 分析长转写时，建议用图级跟踪。逐个跟踪循环里的 kernel 可能耗尽默认图缓冲区并报显存访问错误。若需要逐个跟踪，可在分析器初始化 CUDA 前调大 `CUPTI_ACTIVITY_ATTR_DEVICE_BUFFER_SIZE_DEVICE_GRAPHS`。
+
+## 验证 GGUF 和 Q5_K
+
+`pkg/gguf` 通过只读映射解析 GGUF v3，支持 F32、F16 和 Q5_K。CUDA 投影直接读取压缩块。以下命令将合成数据和 Cohere Transcribe 2 的实际权重与独立的 CPU 参考实现对照。这个测试只覆盖权重和投影。完整转写可用上面的 HTTP 请求验证。
+
+```sh
+cmake --build pkg/backend_cuda/csrc/build --target check_q5_k
+pkg/backend_cuda/csrc/build/test_cuda_q5_k --gguf "${ASR_MODEL:?请设置 GGUF 文件路径}"
+```
+
+## 性能对照
+
+[单路聊天](benchmarks/README.md)和[语音转写](benchmarks/README.md#语音转写)基准提供复现命令、计时方法和 RTX 4090 实测记录。

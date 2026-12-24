@@ -1,0 +1,41 @@
+# Jonlib
+
+**Raylib's ergonomics, native to Blood.**
+
+`jonlib` is a clean-slate reboot of Jonlib in **Blood `0.0.22`** (pinned in [workspace.blood](workspace.blood)). Instead of chasing a literal 500-symbol C Raylib 6.2 clone or fighting Bend 2's pure-functional constraints, `jonlib` builds the high-leverage game/graphics core *on top of* Blood's existing zero-alloc packages (`math`, `color`, `image`, and later `audio`, `gpu`, `objc`, `abi`).
+
+> The previous Bend 2 implementation is preserved intact at git tag **`archive/bend2`**.
+
+## Quick Start
+
+```sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood check
+blood test
+blood lint pkg/ examples/
+blood run hello_frame.main
+```
+
+## Layout
+
+- [workspace.blood](workspace.blood) — workspace root pinning Blood `0.0.22`
+- [AGENTS.md](AGENTS.md) — rules, workflow, and Blood `0.0.22` idioms for contributors & agents
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — ground-up architecture specification
+- [docs/ROADMAP.md](docs/ROADMAP.md) — milestones M0 → M5
+- [pkg/jonlib/](pkg/jonlib/) — pure-Blood 2D/3D core, batchers, shapes, textures, bitmap + TrueType fonts, audio mixer, and depth-buffered software framebuffer (`caps: []`, zero FFI)
+- [pkg/jonlib_mac/](pkg/jonlib_mac/) — macOS AppKit window, input, Metal 2D/3D renderer (depth buffer + 3-slot rings), and CoreAudio `AudioQueue` bridge (composing on `abi` and `audio`)
+- [pkg/jonlib_web/](pkg/jonlib_web/) — freestanding zero-import Wasm32 `cdylib` (`abi.Wgsl`) + browser Canvas/WebAudio bridge
+- [pkg/jonlib_linux/](pkg/jonlib_linux/) — Linux Wayland/X11 + Vulkan/wgpu + Pulse/ALSA backend (`abi.C`/`abi.Wgsl`, runtime tested on Linux via `@target(os: "linux")`)
+- [examples/hello_frame/](examples/hello_frame/) — minimal runnable software-rendered frame demo
+- [examples/hello_mac/](examples/hello_mac/) — interactive macOS Metal + CoreAudio window demo
+- [examples/star_runner/](examples/star_runner/) — playable 3D+2D+audio mini-game proof with deterministic headless tests
+
+## Platform Notes
+
+- **macOS:** Live AppKit window + `CAMetalLayer` (VSync) + CoreAudio `AudioQueue` playback verified (`star_runner` and `hello_mac` 20-frame live smoke runs exit cleanly with `audio_live=true` and `win.releasedWhenClosed = NO` ARC safety), plus Metal 2D/3D `image.diff` parity and `--asan` coverage.
+- **Wasm32:** Freestanding zero-import release ThinLTO builds verified in Node `v26.13.1` with Homebrew `clang 23` + `lld 23` (`--opt 3`: `38,177` B raw / `15,803` B gzip; `--opt z`: `31,583` B raw / `14,114` B gzip; `fnv1a=5837910777572736257`).
+- **Linux:** C23 shim implements `__has_include` + ELF `.deplibs`-guarded Wayland, X11, Vulkan probe, PulseAudio, and ALSA paths with graceful headless fallback, compiles cleanly under `-std=c23 -Wall -Wextra -Werror`, and runs native + `--asan` tests on `ubuntu-24.04` in [CI](.github/workflows/ci.yml).
+
+## License
+
+See [LICENSE](LICENSE).

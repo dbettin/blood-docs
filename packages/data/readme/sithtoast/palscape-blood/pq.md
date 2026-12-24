@@ -18,9 +18,20 @@ its crypto and TLS are unaudited and not for production. That goes for the encry
 
 ## Download
 
-The [releases page](https://github.com/sithtoast/palscape-blood/releases/latest) has a zip for Windows, with the
-window, and a `tar.gz` for 64-bit Linux, with the window and the terminal. Unpack the whole folder; its
-`README.txt` says what it needs.
+The [releases page](https://github.com/sithtoast/palscape-blood/releases/latest) has an installer and a zip for
+Windows, both with the window, and a `tar.gz` for 64-bit Linux, with the window and the terminal.
+
+The installer (`-setup.exe`) needs no administrator. It puts Palscape Blood in the Start menu, replaces an older
+version it installed, and gets Microsoft's Visual C++ runtime from Microsoft if the PC doesn't have it, which Windows
+does ask about. Uninstalling leaves your settings and keys in `%APPDATA%\Palscape Blood`. It isn't signed, so Windows
+may warn you.
+
+For the zip and the `tar.gz`, unpack the whole folder; its `README.txt` says what it needs. On Linux you can run the
+programs from there, or run `./install.sh`, which needs no root. It copies them to `~/.local/share/palscape-blood`, puts
+Palscape Blood in the app menu, and adds the commands `palscape-blood` and `palscape-blood-terminal` in `~/.local/bin`.
+(`palscape` is the regular Palscape app's command.) A newer version's `install.sh` replaces it, and
+`~/.local/share/palscape-blood/install.sh --uninstall` removes it but leaves your settings and keys in
+`~/.config/palscape-blood`.
 
 ## Build
 
@@ -71,7 +82,8 @@ This runs from WSL and leaves `palscape-blood.exe` and its `lib` in `src/palscap
 Windows home folder, or in the folder you name. It uses Blood 0.0.21, the first release with a Windows
 compiler, while the Linux programs stay on 0.0.20, the only one `tools/ui-gpu.patch` fits. It needs
 Visual Studio's C++ Build Tools with a Windows SDK, and `lib` from the steps above; the script
-downloads the rest. `tools/pack-windows.sh` then makes the release's zip from it. `ui` draws with Direct3D 12 and DirectWrite there, on the primary display's card.
+downloads the rest. `tools/pack-windows.sh` then makes the release's zip from it, and
+`tools/setup-windows.sh` the installer from the zip's folder, with [Inno Setup](https://jrsoftware.org/isinfo.php). `ui` draws with Direct3D 12 and DirectWrite there, on the primary display's card.
 
 ## Run it
 
@@ -81,8 +93,8 @@ The clients connect to palscape.chat over TLS 1.3 unless told otherwise: `./pals
 `./palscape` takes the same options and runs in the terminal. `/help` lists the commands in both.
 
 `./palscape-blood --dark` starts in [dark mode](docs/window-dark.png); the menu under your name switches
-too. Closing an IM or a group chat keeps its conversation, closing a room leaves it, and closing the buddy
-list quits.
+too. Closing an IM or a group chat keeps its conversation, and closing a room leaves it. Closing the buddy list
+puts it in the tray, where there is one; Quit is in the tray icon's menu and in the one under your name.
 
 Your name, and in the window the server, dark mode and sounds, are remembered for next time, unless the command
 line named them. They're in `~/.config/palscape-blood/settings.json`, or `%APPDATA%\Palscape Blood\settings.json` on
@@ -92,6 +104,11 @@ Where You're Signed On, in the menu under your name, lists your account's other 
 the terminal it's `/devices`. IMs you send or read on one show up as such on the others.
 
 A link in a message asks before it opens your browser, unless it goes to the server you're on.
+
+Shortly after opening, and twice a day, the clients ask GitHub which release is the latest, and say so if it's newer.
+They send GitHub nothing about you, though like any website it sees your internet address. They don't download or
+install anything. New Versions in the menu under your name, or `/update off` in the terminal, turns that off, and
+`/update` looks right away.
 
 [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
@@ -153,7 +170,7 @@ is Blood's own, which its authors say isn't for production.
 
 | Folder | |
 |---|---|
-| `core/` | The protocol (`wire`), the client's state (`model`), reconnecting (`link`), how others see you (`status`), your other devices, warnings and reports (`seats`) and text styles and links (`markup`), all without any I/O, encryption (`crypto`, a conversation's `session`, this `device`, the `vault` its keys are in, `sealed`, which decides what's sent, and `synced`, which reads the history your other devices keep), what's remembered (`settings`), country names (`countries`) and TCP and TLS (`net`) |
+| `core/` | The protocol (`wire`), the client's state (`model`), reconnecting (`link`), how others see you (`status`), your other devices, warnings and reports (`seats`) and text styles and links (`markup`), all without any I/O, encryption (`crypto`, a conversation's `session`, this `device`, the `vault` its keys are in, `sealed`, which decides what's sent, and `synced`, which reads the history your other devices keep), what's remembered (`settings`), country names (`countries`), new versions (`update`) and TCP and TLS (`net`) |
 | `pq/` | ML-KEM-768 and ML-DSA-65, which Blood doesn't have, from the C libraries [mlkem-native](https://github.com/pq-code-package/mlkem-native) and [mldsa-native](https://github.com/pq-code-package/mldsa-native), and Windows' protection for keys |
 | `terminal/` | The terminal client: drawing, and a loop that waits on the keyboard and the socket together |
 | `window/` | The windows, on Blood's `ui`: what's open (`app`), the buddy list and sign-on (`view`), IMs, group chats, rooms and the directory (`talk`), Find People (`find`), profiles (`info`), editing yours (`edit`) in a box for several lines (`note`), right-click menus (`menu`), the menu under your name and statuses (`status`), devices, warnings, reports and links (`safety`), text with emoji and styles (`text`), sounds (`sound`), the loop (`main`), and what `ui` can't do (`native.c`) |
@@ -174,15 +191,20 @@ is Blood's own, which its authors say isn't for production.
 On Windows:
 
 - The terminal client. It waits on the keyboard and the socket together, which Blood can't do there yet.
-- An installer. A PC without Microsoft's Visual C++ runtime needs that first
-  ([blood#1470](https://github.com/anomalyco/blood/issues/1470)).
+- A zip that starts on every PC. One without Microsoft's Visual C++ runtime needs that first
+  ([blood#1470](https://github.com/anomalyco/blood/issues/1470)); the installer sees to it.
 - Errors printed to a console, and `--help`: it's marked as a windowed program so that no console opens.
 - A quick start with `--host localhost` when the server only listens on IPv4: Windows takes 2 seconds to
   give up on IPv6. Use `127.0.0.1`.
 
 In the window, on Linux:
 
-- The icon shows on X11, WSL included. Wayland takes it from an installed `.desktop` file, which there isn't.
+- On Wayland the icon shows without installing only on desktops that take one from the program itself, as KDE Plasma
+  does (tried on 6.3). The others, GNOME among them, look for a `.desktop` file, which `install.sh` makes.
+- On GNOME with Wayland the title bar is the client's own (`tools/ui-title-bar.patch`), since GNOME leaves that to each
+  program. It doesn't follow your theme, and its buttons are always on the right.
+- The tray needs a desktop that has one, as KDE Plasma does. GNOME only does with its AppIndicator extension. Without
+  one, closing the buddy list quits.
 - Chinese, Japanese and Korean show as empty boxes: [blood#2861](https://github.com/anomalyco/blood/issues/2861).
   Emoji do too, so the client draws its own pictures. A field you're typing in still shows boxes.
 - Inter stands in for Apple's San Francisco and Nunito for its rounded cut, which only Macs may use.

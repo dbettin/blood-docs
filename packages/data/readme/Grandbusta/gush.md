@@ -74,9 +74,31 @@ gush x cowsay@1.5.0 hi       # or install it once into a cache and run it, like 
 gush ci --omit=dev           # production install
 gush ci --ignore-scripts     # don't run install scripts
 gush ci -C path/to/app       # install another folder
-gush store status            # how many packages the store holds
-gush store prune             # delete the store (it refills on the next install)
+gush ci --os=linux --cpu=x64 # node_modules for another platform (e.g. a Linux container)
+gush rebuild                 # run install scripts again (or: gush rebuild bufferutil)
+gush add -g cowsay           # global packages; commands go in ~/.gush/bin (ls -g, remove -g, bin -g)
+gush link                    # in a package folder: make it linkable; then in a project:
+gush link my-lib             # node_modules/my-lib -> that folder (gush unlink my-lib undoes it)
+gush store status            # what the store holds, used and unused by installed projects
+gush store prune             # delete what no installed project uses (--all: the whole store)
+gush store verify            # find damaged store entries and delete them (refetched next time)
 ```
+
+Store housekeeping: every install records which store entries its project uses (in
+`~/.gush/projects`), so `gush store prune` deletes only entries that no project still
+installed on this machine uses, like `pnpm store prune`; projects whose `node_modules` is gone
+are forgotten. Installs and prunes take a lock on the store, so a prune waits for running
+installs. Each unpacked package keeps a list of its files (size and hash), which
+`gush store verify` checks.
+
+Install scripts: when Node.js changes (another version, or another binary), the next install
+places packages with install scripts afresh and runs their scripts again, or reuses a build
+already made for that Node. Installing for another platform (`--os`, `--cpu`, `--libc`, or
+`supportedArchitectures` in pnpm-workspace.yaml, package.json `pnpm`, or .yarnrc.yml) never
+runs install scripts.
+
+Links: like npm, a later `gush install` undoes `gush link`: a linked package that isn't in the
+lockfile is removed, and one that is gets the locked version back.
 
 Gush writes a standard `package-lock.json` (v3) that npm reads as its own: on the test
 projects below, the lockfile Gush resolves matches npm's entry for entry, `npm ls` reports no
@@ -127,13 +149,53 @@ only inside one package's tree (`"debug": { "ms": "2.1.3" }`), only for some ver
 npm, an override that contradicts one of the project's direct dependencies is refused, and the
 lockfile keeps each package's declared ranges while the tree uses the overridden versions.
 
+## Peer dependencies, engines and release age
+
+When Gush resolves, it handles peer dependencies like npm 7+: a package's required peers are
+placed along with it, preferring the version the package that asked for it wants, and a peer in
+the way is replaced (or moved down next to its users) when everything using it allows. A conflict
+that can't be resolved fails with npm's `ERESOLVE` report (who needs what, what was found)
+when it concerns the project's own dependencies, and is a warning otherwise.
+
+```sh
+gush install --legacy-peer-deps    # npm 6: don't install or check peers
+gush install --strict-peer-deps    # fail on every peer conflict, not only the project's
+gush install --force               # turn peer conflicts and engine mismatches into warnings
+gush install --engine-strict       # fail when engines.node excludes the running Node
+gush install --before=2025-06-01   # only versions published by that date
+gush install --min-release-age=3d  # only versions at least 3 days old (a bare number is days)
+gush install --prefer-offline      # resolve from cached metadata without revalidating it
+```
+
+The same settings are read from `.npmrc` (`legacy-peer-deps`, `strict-peer-deps`, `force`,
+`engine-strict`, `before`, `min-release-age`, `min-release-age-exclude[]`, `prefer-offline`) and
+`npm_config_*` variables. Release-age limits set for other package managers apply too:
+`minimumReleaseAge` (minutes) and `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`,
+`[install] minimumReleaseAge` (seconds) and `minimumReleaseAgeExcludes` in `bunfig.toml`, and
+`npmMinimalAgeGate` with `npmPreapprovedPackages` in `.yarnrc.yml`; the strictest one wins.
+Like npm, Gush prefers versions whose `engines.node` suits the running Node, warns with
+`EBADENGINE` about packages that don't, and prints `deprecated` notices for packages it newly
+resolves.
+
 ## Bun projects
 
-In a project with `bun.lock` and no `package-lock.json`, `gush install` and `gush ci` install
-exactly what `bun.lock` pins, in the same layout Bun uses, and never change it (use `bun add` /
-`bun remove` to change dependencies). `catalog:` and `workspace:` versions, `patchedDependencies`
-and `trustedDependencies` (only those packages run install scripts) work as in Bun. On OpenCode,
-Gush installs the same 1,700+ packages as Bun with identical file contents, patches included.
+In a project with `bun.lock` and no `package-lock.json` (or with `"packageManager": "bun@…"` and
+no lockfile yet), Gush works like Bun:
+
+- `gush ci` installs exactly what `bun.lock` pins and never changes it.
+- `gush install`, `gush add`, `gush remove` and `gush update` re-resolve when package.json no
+  longer matches `bun.lock`, keep everything `bun.lock` already pins, and write `bun.lock` the
+  way Bun's text lockfile writer does (Bun's hoisted tree, field order and formatting).
+- The layout is Bun's choice: the isolated linker (`node_modules/.bun/<name>@<version>`, with
+  symlinks) for workspace projects whose `bun.lock` has `"configVersion": 1` or that were
+  installed isolated before, the hoisted one otherwise. bunfig.toml `[install] linker` or
+  `--linker=hoisted|isolated` decides instead.
+- `catalog:` and `workspace:` versions, overrides, `patchedDependencies`, `file:` folders and
+  tarballs, `link:`, and git dependencies work as in Bun. Install scripts run only for
+  `trustedDependencies`, or without that list for the packages on Bun's built-in list.
+
+On OpenCode, Gush installs the same 1,700+ packages as Bun with identical file contents, patches
+included.
 
 ## pnpm projects
 
@@ -146,13 +208,71 @@ In a project with `pnpm-lock.yaml` (format 9, from pnpm 9 and newer) and no `pac
 packages (folder names and file contents), 1,280 links and 154 commands, about 4× faster with a
 warm cache. To change dependencies, use `pnpm add` / `pnpm remove`.
 
+## Yarn projects
+
+With `yarn.lock` and no `package-lock.json`, `gush install` and `gush ci` install exactly what
+it pins, laid out the way that Yarn would:
+
+- **Yarn 1:** the lockfile doesn't record where packages go, so Gush runs a port of Yarn 1's
+  hoister (with its peer-dependency resolution and `.bin` linking) on the same inputs. On immer
+  the result is identical to Yarn 1.22's: 1,529 packages and 240 commands, 7× faster warm.
+- **Yarn 2–4**: ports of Yarn's package normalization (package extensions, implied `@types`
+  peers), virtual-package (peer) resolution, `resolutions`, `.yarn/patches` and Yarn's built-in
+  compatibility patches (TypeScript, fsevents, resolve), applied with Yarn's own patch algorithm.
+  Downloads are checked against the registry's integrity (Yarn's checksums are of its zip
+  archives). `link:`, `portal:`, `file:` (folders and tarballs) and git sources work; `exec:`
+  doesn't. All three linkers:
+  - `nodeLinker: node-modules`: Yarn's hoister and linker. On jest: the same 2,155 packages
+    (file for file), 70 workspace links and 123 commands as Yarn 4.18, 5× faster warm, plus
+    `node_modules/.yarn-state.yml`, so a later `yarn install` has nothing to relink.
+  - `nodeLinker: pnp` (Yarn's default): `.pnp.cjs` and `.pnp.loader.mjs` with Yarn's own
+    runtime. Gush's store stands in for Yarn's global cache (unpacked, so no zip layer), and the
+    packages Yarn unplugs (build scripts, native files, `dependenciesMeta`) go to
+    `.yarn/unplugged`. On jest the package map is the same as Yarn 4.18's apart from where cached
+    packages live (2,686 entries), and all 9,931 dependency edges resolve to the same packages.
+  - `nodeLinker: pnpm`: `node_modules/.store/<package>/package` with links beside it, and
+    `.package-map.json`, as Yarn writes them.
+  Build scripts follow Yarn: off by default from Yarn 4.14 (`enableScripts`), on for
+  `dependenciesMeta.<name>.built: true`.
+
+To change dependencies, use `yarn add` / `yarn remove`.
+
 `patchedDependencies` (Bun's, `pnpm.patchedDependencies`, and pnpm-workspace.yaml's) also apply
 in npm projects.
 
+## Workspaces
+
+Workspaces come from package.json `workspaces` (npm, Yarn, Bun) or pnpm-workspace.yaml.
+Both npm's and pnpm's ways of picking them work:
+
+```sh
+gush run build -w @app/api -w packages/ui   # npm: these workspaces, one after another
+gush run test --workspaces --if-present     # npm: every workspace (-ws), --include-workspace-root
+gush run build -r                           # pnpm: every workspace, dependencies first, 4 at once
+gush run build --filter "@app/web..."       # pnpm selectors: name globs, ./dir, {dir/**}, pkg...,
+gush run lint --filter "...[origin/main]"   #   ...pkg, ^, ! and [git-ref] (changed since)
+gush run dev -r --parallel                  # all at once (watchers, servers); --workspace-concurrency=n, --no-bail
+gush exec -r -- pwd                         # a command in each workspace
+gush add zod -w @app/api                    # edit that workspace's package.json (npm projects)
+gush ci --filter @app/api                   # install only what @app/api needs (Docker-friendly)
+gush deploy @app/api out/api                # standalone copy with its production dependencies
+```
+
+With `-r`/`--filter`, output is prefixed with each workspace's folder, as pnpm prints it, and
+the run stops at the first failure. The order and the selection match pnpm's own on vuejs/core.
+A partial install (`--filter`, `-w` without packages) installs the selected workspaces'
+dependencies, the workspace packages they use and those packages' production dependencies, and
+the root's own dependencies only when the root is selected (`--include-workspace-root`); it
+keeps what an earlier install placed and never writes the lockfile (package-lock.json,
+pnpm-lock.yaml and bun.lock projects). `gush deploy` copies the workspace's packed files (as
+`npm pack` picks them), installs its production dependencies at the versions the lockfile has,
+and copies the workspace packages it depends on into its node_modules, like `pnpm deploy`.
+
 ## Proxies, registries and certificates
 
-Gush reads the same settings as npm, from the project's `.npmrc`, then `~/.npmrc`, then the
-environment:
+Gush reads the same settings as npm: `npm_config_*` environment variables, then the project's
+`.npmrc`, the user's (`$NPM_CONFIG_USERCONFIG` or `~/.npmrc`) and the global one
+(`$NPM_CONFIG_GLOBALCONFIG` or `$PREFIX/etc/npmrc`), the first that sets a key winning:
 
 | Setting | `.npmrc` | Environment |
 |---|---|---|
@@ -161,7 +281,7 @@ environment:
 | Hosts to reach directly | `noproxy` | `NO_PROXY` |
 | Extra trusted CA certificates | `cafile` | `NODE_EXTRA_CA_CERTS` |
 | Registry | `registry`, `@scope:registry` | |
-| Registry tokens | `//host/:_authToken`, `//host/:_auth` | `${VAR}` expansion |
+| Registry tokens | `//host/:_authToken`, `//host/:_auth`, `//host/:username` + `:_password` | `${VAR}` expansion |
 
 Proxies are used through HTTP `CONNECT` tunnels, so TLS still runs end to end and
 certificates are checked against the real registry. The proxy resolves host names, so
@@ -170,6 +290,31 @@ installs work on networks that block outside DNS. Credentials go in the proxy UR
 (`.corp.example` also matches its subdomains) or `*`. A `cafile` is added to the system's
 trusted roots, for proxies that re-sign TLS with a company certificate. Git dependencies use
 the same proxy settings.
+
+`.npmrc` also sets `save-exact`, `save-prefix` (for `gush add`), `ignore-scripts`,
+`omit`/`include`/`production` (and `NODE_ENV=production` omits devDependencies, as in npm) and
+`maxsockets` (downloads at once, unless `-j` is given). `engine-strict` turns an unmet
+`engines.node` into an error.
+
+Each tool's own settings apply in its projects, over `.npmrc`:
+
+- **Yarn 2–4:** `.yarnrc.yml` in the project and its parent folders and `~/.yarnrc.yml`, and
+  `YARN_*` variables: `npmRegistryServer`, `npmScopes` (registry and credentials per scope),
+  `npmRegistries`, `npmAuthToken`, `npmAuthIdent`, `npmAlwaysAuth`, `httpProxy`, `httpsProxy`,
+  `caFilePath`, `networkConcurrency`, `enableScripts`, with `${VAR}` / `${VAR:-default}`. As
+  in Yarn, credentials go with scoped packages, and with the rest only under `npmAlwaysAuth`.
+- **Yarn 1:** `.yarnrc` (`registry "..."`, `"@scope:registry" "..."`, any `.npmrc` key) in the
+  project, its parents and `~`, and `YARN_*` variables. Credentials go with scoped packages
+  unless `always-auth` is set; `registry.npmjs.org` credentials also cover `registry.yarnpkg.com`.
+- **Bun:** `bunfig.toml` and `~/.bunfig.toml` (or `$XDG_CONFIG_HOME/.bunfig.toml`), `[install]`
+  `registry` (a URL, which may carry `user:password@`, or `{ url, token }` /
+  `{ url, username, password }`), `[install.scopes]`, `cafile`, `exact`, `production`, `dev`,
+  `optional`; `BUN_CONFIG_REGISTRY` / `NPM_CONFIG_REGISTRY` over those.
+
+Before installing, Gush checks package.json's `devEngines` (`runtime`, `os`, `cpu`, `libc`,
+with `onFail: error | warn | ignore`, as npm 10.9+ does) and `engines.node` (a warning) against
+the running Node. A `packageManager` (or `devEngines.packageManager`) naming a different tool
+than the lockfile's gets a one-line note and never blocks the install.
 
 ## Development
 

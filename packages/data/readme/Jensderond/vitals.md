@@ -91,6 +91,10 @@ and network over time at the top, then the disks, and your apps below them. The
 details of an app open in the same place as the list, so the graphs stay in
 view.
 
+The graphs move twice a second. The list and the figures change every 2 seconds,
+so that a row stays in place long enough to select it. On macOS, the memory and
+network graphs also get a new value every 2 seconds.
+
 Press `d` for the compact view. This helps when your phone shows only the left
 part of a terminal that was sized for a bigger screen, such as a shared tmux
 session.

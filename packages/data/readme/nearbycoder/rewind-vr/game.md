@@ -2,7 +2,9 @@
 
 # Be Kind, Rewind
 
-[Play now](https://nearbycoder.github.io/rewind-vr/play.html) · [Browse the catalog](https://nearbycoder.github.io/rewind-vr/) · [Tour the store](https://nearbycoder.github.io/rewind-vr/play.html?tour=1)
+[![A regular waits at the counter while a gloved hand holds up her movie](public/images/cover.png)](https://nearbycoder.github.io/rewind-vr/play.html)
+
+[Play now](https://nearbycoder.github.io/rewind-vr/play.html) · [Browse the catalog](https://nearbycoder.github.io/rewind-vr/) · [Tour the store](https://nearbycoder.github.io/rewind-vr/play.html?tour=1) · [Watch the trailer](https://nearbycoder.github.io/rewind-vr/trailer.mp4)
 
 **Run the last good video store in town.** An open-source retail game built with [Blood](https://blood-lang.org) and [Blood XR](https://github.com/nearbycoder/blood-xr).
 
@@ -13,8 +15,12 @@ The rain is coming down sideways. The return slot is jammed. Someone has just br
 - Run a rental counter through the VHS boom, the arrival of DVD and the decline of physical media.
 - Pick movies for neighborhood regulars, scan cases, process returns, fix mechanisms and rewind tapes.
 - In a headset, work with your own two hands. Customers walk in off the street, lay their picks on the counter and leave with the case under one arm. Everything sounds like it comes from where it stands.
+- Stand in a room that feels like 1998. Ceiling tubes hum and strike row by row, neon and CRTs spill onto the carpet, rain runs down the window and the thunder follows the flash.
+- Follow twelve regulars. Each has a story that moves on every time they come in, and a keepsake for the shelf behind you.
+- Learn the job by doing it. A gold arrow shows a new clerk each step, waits until it’s done, then gets out of the way.
 - Browse 384 fictional releases, complete with illustrated covers, hand-written stories, reviews and an original cast.
-- Play four original arcade cartridges. Investigate a cursed recording in a completely separate horror campaign.
+- Play four original arcade cartridges.
+- Investigate a cursed recording in a completely separate horror campaign. The shop goes dark, and you may not be alone in it.
 
 ## Development
 
@@ -33,6 +39,8 @@ npm test
 npm run test:e2e
 npm start
 ```
+
+`node tools/trailer.mjs` records the trailer from the real game in an emulated headset, with its own sound, and `node tools/stills.mjs` takes the pictures on the website. Both need Chrome, and the trailer needs FFmpeg.
 
 ## Add to the store
 

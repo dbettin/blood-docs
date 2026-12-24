@@ -61,6 +61,85 @@ cargo install braki --version 0.1.0-beta.1 --locked
 
 The examples below are in [this repository](examples), so clone it to follow along.
 
+These terminal features require the [Blood CLI build](blood/README.md). Add `target/blood` to your PATH for this session.
+
+Explore a diagram with `braki view examples/checkout.braki` in a terminal.
+Use the arrows or Tab to move, Enter to open a group, Esc to return, and
+`/` to search inside groups. Press `i` for details, `m` to toggle mouse capture
+and `q` to quit. Viewing never starts a workflow. Use `--plain` for a static
+snapshot. Redirected output and piped input already use that mode.
+
+In the text and compact layouts of `view` and `edit`, scroll with the wheel or Page Up/Down. On a graph
+that only overflows sideways, those controls move horizontally. Ctrl+arrows
+pan in either direction. Home centers the selection again. Scrolling keeps
+the selected block and the diagram layout intact.
+
+Wide terminals also show an inspector with connected nodes and the contents of
+the selected group. Click a numbered row or press its number to jump there.
+Use `p` to hide or show the inspector and `i` for the full details.
+
+Press `x` on a group or click its triangle to expand it in place. Select a
+child and press `x` to collapse back to its group. `X` expands or collapses
+the current layer. Enter still opens a group on its own canvas. Use Shift+L
+to cycle automatic, downward and rightward layout. Expanded frames reflow
+downward while open. These controls leave the source file untouched.
+
+#### Terminal graphics
+
+In Kitty, run `braki edit examples/checkout.braki`. If you previously saved a
+different theme, run `braki theme glass` first. Glass uses
+[render.blood](https://github.com/kbrock84/render.blood) for the whole canvas,
+including labels, icons, animated connections and controls.
+
+- Drag a block to move it. Click its **+** to add a connected block. Press
+  **1–8** to add a block by type, or **Space** for all editor actions.
+- Scroll or press **+** or **−** to zoom. Drag the background or use
+  **Ctrl+arrows** to pan. Press **F** to fit, **0** for 100%, **M** for motion.
+- Press **p** for the compact inspector layout. **i** shows block details.
+  Use **e** for source and **Ctrl+S** to save.
+
+Try 128 columns by 38 rows for the sidebar and minimap. At narrow sizes the
+controls condense. Small windows, sequence diagrams and labels outside the
+bundled font use terminal text. The picker and the workflow status view keep
+native text with graphical highlights for selections and active steps.
+
+Braki recognizes Kitty and Ghostty sessions. WezTerm, other terminals, Neovim
+splits, tmux and screen use text by default. Set `BRAKI_RENDERER=text` to
+force text or `BRAKI_RENDERER=kitty` for a terminal that passes Kitty graphics
+commands directly. `NO_COLOR=1` disables graphics. Plain snapshots and redirected
+output stay text-only.
+
+#### Terminal themes
+
+Press `t` while viewing or editing a diagram. Use ← and → to
+preview **CRT**, **Glass**, **Draft**, **Amber**, **Neoblood** and your local themes
+on the current graph. Enter saves your choice across sessions. Esc cancels.
+Glass is the default in graphics terminals and CRT is the default elsewhere.
+[Neoblood](https://github.com/kbrock84/neoblood) carries its black canvas,
+crimson accents, gold prompts and mint checks into `braki run --tui` as well.
+Set `NO_COLOR=1` for a monochrome view.
+
+```sh
+braki theme              # list themes and print the configuration folder
+braki theme neoblood     # switch from the shell
+braki theme new mint     # copy the active palette to mint.json
+braki theme mint         # select it after editing the file
+```
+
+Use the generated file as a reference for all 16 colors, or start small
+by inheriting a built-in palette. For example, try this in `mint.json`.
+
+```json
+{ "extends": "crt", "accent": "#84ffcf", "focus": "#104135", "pattern": "cross" }
+```
+
+Use `#RRGGBB` colors and a pattern of `dots`, `cross` or `none`. Press `r` in
+the picker to reload the displayed theme after editing it. Share the JSON
+file by copying it into the folder printed by `braki theme`. Theme preferences
+stay on your computer and travel across projects.
+
+#### Other CLI commands
+
 ```sh
 braki examples/checkout.braki              # writes examples/checkout.svg
 braki examples/checkout.braki -o out.html
@@ -89,7 +168,39 @@ Open [braki.dev](https://braki.dev/) and choose a sample or start a blank diagra
 
 Browser drafts save in IndexedDB. Export the `.braki` source to keep a portable copy.
 
-Run `braki edit` from your project to open a connected tab on [braki.dev](https://braki.dev/). Keep the terminal open while editing. Press Ctrl+C to disconnect.
+With the released Rust CLI, run `braki edit` to connect this folder to [braki.dev](https://braki.dev/).
+With the [Blood CLI](blood/README.md), `braki edit` opens the terminal builder. Choose a file, press `Ctrl-N` to create one,
+or go straight to `braki edit diagrams/checkout.braki`. Space opens graph actions.
+
+| Key | Action |
+| --- | --- |
+| `a`, `b` | Add a block or branch from the selection |
+| `g`, Enter | Create a group, then enter it to add children |
+| `r`, `v`, `d` | Rename, recolor or delete the selection |
+| `c` | Connect named blocks |
+| Drag or Shift+arrow | Move a named block or a note in the current diagram |
+| `w` | Change or remove an individual connection, including its outcome |
+| `f` | Edit a step's instructions |
+| Shift+R | Run the saved workflow with the same prompts as `braki run --tui` |
+| Shift+L | Save the layout direction in the diagram |
+| `e`, `:` | Edit source at the selected block or insert a statement |
+| Ctrl+G, Esc | Apply or cancel source changes |
+| `u`, `U` | Undo or redo |
+| Ctrl+S, `q` | Save to disk or close |
+
+Use Source to edit compound chains and unnamed endpoints. Direct edits preserve
+the surrounding source. The editor checks for changes on disk before saving.
+Running opens the compact step list. Review the plan before approving it. Press `q`
+after completion to return to the builder.
+
+Moving a block writes the same `// @position` hint used by the web editor.
+Open a group with Enter to position its contents. Inline expansion uses a
+temporary layout. Shift+L releases manual positions in the current scope and
+keeps notes in place.
+
+In the Blood CLI, run `braki edit --browser` to open a connected tab on [braki.dev](https://braki.dev/).
+Keep the terminal open while editing. Press Ctrl+C to disconnect.
+Both builds support these folder choices. Add `--browser` only when connecting the Blood CLI to the site.
 
 | Command | What the editor lists |
 | --- | --- |
@@ -99,12 +210,12 @@ Run `braki edit` from your project to open a connected tab on [braki.dev](https:
 | `braki edit --discover` | Diagrams throughout the project |
 | `braki edit docs --discover` | Diagrams throughout the named subtree |
 
-Project mode groups files by folder. **New diagram** suggests `.braki/` and lets you pick another listed folder or a browser draft. The first save there creates `.braki/`. Existing files stay in place. Workflows run from the connected root. Embed files in the same folder or below it with relative links such as `open("./components/store.braki")`.
+In the browser, project mode groups files by folder. **New diagram** suggests `.braki/` and lets you pick another listed folder or a browser draft. The first save there creates `.braki/`. Existing files stay in place. Workflows run from the connected root. Embed files in the same folder or below it with relative links such as `open("./components/store.braki")`.
 
 Discovery includes Git-ignored diagrams. It skips links, hidden folders except `.braki/`, and common dependency and output folders such as `venv`, `out`, `bin` and `obj`. Share only a trusted tree.
 Recursive scans visit up to 4,096 subfolders and 16 levels on connection or **Rescan**. Narrow a partial scan with `braki edit <folder> --discover`. Known folders refresh automatically.
 
-To connect an existing tab, add `--no-open` and paste the private link into **Connect CLI**. Keep the link secret. You can also [run the editor locally](#run-the-site-locally). The editor can read and write regular `.braki` files in connected folders. Choose **Save copy to CLI** to put a browser draft there. If a save conflicts with another edit, keep a copy before reloading. **Run** opens a separate page for review and approval. Code templates stay disabled in the editor.
+To connect an existing tab, run `braki edit --no-open` (Rust) or `braki edit --browser --no-open` (Blood) and paste the private link into **Connect CLI**. Keep the link secret. You can also [run the editor locally](#run-the-site-locally). The editor can read and write regular `.braki` files in connected folders. Choose **Save copy to CLI** to put a browser draft there. If a save conflicts with another edit, keep a copy before reloading. **Run** opens a separate page for review and approval. Code templates stay disabled in the editor.
 
 ### Explore architecture and changes
 
@@ -129,14 +240,15 @@ The [Blood package and native CLI](blood/README.md) share the diagram engine wit
 
 ### Run the site locally
 
-The editor uses Node 22.12+ and [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19) with Clang and LLD. On Windows, build the editor inside WSL. See [web setup](web/README.md#local-checks) for details. From the repository root, run
+The editor uses Node 22.12+ and [Blood 0.0.20](https://github.com/anomalyco/blood/releases/tag/v0.0.20) with Clang and LLD. On Windows, build the editor inside WSL. See [web setup](web/README.md#local-checks) for details. From the repository root, run
 
 ```sh
+(cd blood && blood pkg fetch)
 npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Visit [the local editor](http://127.0.0.1:4173/). To pair with that preview, set `BRAKI_EDITOR_ORIGIN` to `http://127.0.0.1:4173` in a second terminal before running `cargo run -- edit path/to/folder`. The URL must match the preview exactly.
+Visit [the local editor](http://127.0.0.1:4173/). To pair with that preview, set `BRAKI_EDITOR_ORIGIN` to `http://127.0.0.1:4173` in a second terminal before running `target/blood/braki edit --browser path/to/folder`. The URL must match the preview exactly.
 
 `npm --prefix web test` builds both WebAssembly modules and tests the editor. `npm --prefix web run build` creates the static site in `web/dist`. Serve the directory at the site root with `application/wasm` for `.wasm` files. The [editor review workflow](examples/editor-review.braki) checks usability, file integrity and run permissions. [See the review instructions](examples/README.md#ones-that-run).
 
@@ -167,9 +279,73 @@ tests       = run("Run the tests", "cargo test")
 
 ```sh
 braki run examples/first-run.braki --live    # a small one to try first, on a page in your browser
+braki run examples/terminal.braki --tui      # watch a local rehearsal in the terminal
 braki run examples/ticket.braki --plan       # only show what it would do
 braki run examples/ticket.braki              # ask and answer in the terminal
 ```
+
+Try the [release rehearsal](examples/terminal.braki) with Node.js installed. It checks
+the runtime and computes a checksum in parallel. It never publishes anything.
+In `--tui` or the terminal editor, enter any requested inputs first. Review
+the folder, step prompts, commands and limits. Press **y**, then **Enter**,
+to approve the whole run once, or **n** to cancel. This covers every listed
+branch and retry, including arguments filled from inputs and earlier results.
+The review shows supplied values alongside templates. It hides values with
+sensitive names such as `token` or `password`. Other values may be visible.
+
+A change to a checked script file stops the run for a fresh review.
+For common data readers such as `wc` and `cat`, file contents can change
+between steps so one step can read a report generated by another.
+
+An explicit `ask` step still pauses for your decision. Enter the number and
+press **Enter**. **Tab** shows the workflow while a question is open.
+
+Follow the lines on the left from top to bottom. A fork splits work across
+lanes. A join brings the lanes back together. Decisions use a diamond and
+show the answer beside each outcome. A return arrow (↶) marks a retry.
+Short terminals compress the lines. If the graph is too wide, numbered
+dependencies replace the lanes. Press **i** to see dependencies with output.
+
+Running steps have a cyan spinner. A brief pulse settles into a green check
+or a red failure marker. Set `BRAKI_REDUCED_MOTION=1` for static icons or
+`NO_COLOR=1` for monochrome.
+
+Dim previews show new script stdout and assistant text as it arrives. Some
+providers deliver a whole message at once. In that case the spinner runs
+until the first message arrives. Tool events and reasoning stay hidden.
+
+For incremental GPT text, run `braki run FILE --stream`. It opens the terminal
+viewer and uses a local Codex app-server over stdio for read-only GPT text
+steps. This mode loads local Codex settings. Braki requests an ephemeral
+read-only thread with approvals set to never and disables configured MCP
+servers for that thread. Editing and structured decisions keep using
+`codex exec`. A failed stream stops the step to avoid a duplicate request.
+
+Use `BRAKI_CODEX_STREAM=1` with `--tui` or the terminal editor for the same
+behavior. Plain `--tui` uses `codex exec --json`, which can deliver only a
+completed message.
+
+- **Enter** opens the active step's output. Click a step to inspect it directly.
+  **←** and **→** switch steps. **Esc** returns to the graph.
+- **i** toggles inline output for every step. The viewer shows up to 64 KiB
+  per attempt. Full saved results are in the run folder.
+- Scroll with the mouse wheel, arrows or Page Up/Down. **Home** jumps to
+  the top. **End** follows the active step or the latest line of open output.
+- While answering a question, press **Tab** first to view the graph.
+
+**Ctrl+C** stops the run.
+Press **q** after it ends to return to your shell. Use a separate invocation
+for browser mode (`--live`), an automation log (`--json`) or a plan (`--plan`).
+
+In Vim with terminal support, open a ten-row split from the repository root.
+
+```vim
+:botright terminal ++rows=10 braki run examples/terminal.braki --tui
+```
+
+Other editors can start the same command in a terminal pane. Connect both
+stdin and stdout to the pane's PTY and forward resizes. Leave approvals to
+the person in the pane.
 
 The first only needs one of the agents. The ticket example needs all three, and a git repository, because one of its steps changes files. Braki checks that before it starts, and lists what's missing.
 
@@ -186,7 +362,7 @@ The page is for you alone. It's served on this computer only, on a new port with
 ### What keeps it safe
 
 - **Drawing never runs anything.** Only `braki run` does, and it first shows every prompt, command and permission in full.
-- **You're asked about each script**, with its arguments filled in: yes, no or always. Always covers that command in that folder, as long as the script files it names stay the same. Delete `~/.braki/approved` to forget them all.
+- **The terminal status view asks once per run.** Plain runs and the browser ask about individual scripts with the arguments filled in. Choose yes, no or always. Always covers that command in that folder, as long as the script files it names stay the same. Delete `~/.braki/approved` to forget them all.
 - **Agents can only read**, unless a step says `can edit`. Those work in a separate copy of your repository, on a branch of its own, so your files stay as they are. Each agent's own limits keep it in there, though some can still write to your temp folder. `--here` edits your files directly instead.
 - **What a step returns is only ever data.** It's one argument or part of a prompt, never a command, and can't turn into an option.
 - **Everything has a limit**: 3 rounds for a loop, 30 minutes for a step, and 5 million tokens, after which no new agent starts. Ctrl+C ends everything that's running.

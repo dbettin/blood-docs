@@ -1,0 +1,209 @@
+# blood-brotli
+
+A Brotli ([RFC 7932](https://www.rfc-editor.org/rfc/rfc7932)) encoder in pure
+[Blood](https://github.com/anomalyco/blood): no FFI and no capabilities. Blood's own
+`brotli` package only decompresses; this one, `brotli_encode`, is for the other half.
+
+It has the 12 levels of Google's encoder, windows from 1 KiB to 16 MiB, streams with
+`flush`, and dictionaries. It passes the encoder tests of Google's brotli v1.2.1
+([docs/conformance.md](docs/conformance.md)), and on the files of those tests its output is
+smaller than Google's at every level, in less time and with less memory. It can also be built as a
+[library for C](#use-from-c), with Google's functions.
+
+## Install
+
+Each version is a tag of this repository, and its [release](https://github.com/arch-fan/blood-brotli/releases) says
+what is new in it:
+
+```sh
+blood pkg add github:arch-fan/blood-brotli@vX.Y.Z --name=brotli_encode
+```
+
+## Use
+
+```blood
+// Level 11 and a window of 4 MiB, the defaults.
+let small = brotli_encode.compress(data)
+
+// Another level, to a new vector or at the end of one.
+let page = brotli_encode.compress_level(data, 5)
+let size = brotli_encode.compress_level_into(data, 5, mut out)
+
+// All the options.
+let big = brotli_encode.compress_with_options(data, brotli_encode.EncodeOptions { level: 9, window_log: 24 })
+```
+
+Compressing cannot fail. A level over 11 or a window that is not from 10 to 24 does not compile, and
+a number that is only known when the program runs has to be checked first:
+
+```blood
+let .Some(level) = brotli_encode.Level.check(config.level) else { fail BadConfig { why: "levels go from 0 to 11" } }
+let page = brotli_encode.compress_level(data, level)
+```
+
+A dictionary is any text that the decoder also has, such as the previous version of a file. The
+decoder needs the same one: `brotli -d -D old.js`, for example.
+
+```blood
+let dict = brotli_encode.Dict.raw_content(old)
+let patch = brotli_encode.compress_with_dict(new, dict)
+```
+
+`Encoder` takes the data in pieces and appends what is ready to `out`. After a `flush`, all the
+data so far can be decompressed. `finish` ends the stream and takes the encoder with it, so nothing can
+come after the end. The memory it takes depends on the level, the window and the
+dictionary, not on how long the stream is. If you know about how long it will be, say so in
+`size_hint`: short streams take less memory then.
+
+```blood
+let e = brotli_encode.Encoder.with_options(brotli_encode.EncodeOptions { level: 5 })
+let out: Vec<u8> = []
+e.push("hello, ", mut out)
+e.flush(mut out)
+e.push("world", mut out)
+e.finish(mut out)
+```
+
+With a dictionary, `Encoder.with_dict(opts, dict)` keeps it. To use the same one for more streams, give
+each one a `dict.clone()`, which takes much less than making it again.
+
+The names and shapes are those of `std.compress.gzip` and `std.compress.zstd`. Those two take levels and
+windows out of range as the nearest one, instead of refusing them.
+
+All the API is in [`lib.blood`](lib.blood). What is in `encoder/` is not part of it, and may change in any
+version.
+
+## Use from C
+
+The same encoder is also a library for C, for Linux on x86-64: `lib/libblood_brotli.a`, `lib/libblood_brotli.so` and
+`include/brotli/encode.h`. Each [release](https://github.com/arch-fan/blood-brotli/releases) has them in
+`libblood_brotli-X.Y.Z-linux-x86_64.tar.gz`, from 0.4.0 on, and `mise run capi` builds them in `target/capi`.
+
+The functions are those of Google's `libbrotlienc`, with the same names and types, so a program that uses that one can
+change to this one without changes in its code, but for what is missing here:
+
+```c
+#include <brotli/encode.h>
+
+size_t size = BrotliEncoderMaxCompressedSize(text_size);
+uint8_t* out = malloc(size);
+if (!BrotliEncoderCompress(5, BROTLI_DEFAULT_WINDOW, BROTLI_DEFAULT_MODE, text_size, text, &size, out)) return 1;
+```
+
+```sh
+cc app.c -Iinclude lib/libblood_brotli.a -lm -lpthread -ldl
+cc app.c -Iinclude -Llib -lblood_brotli
+```
+
+It has streams too, with `BrotliEncoderCompressStream` and the rest, and any thread can use them, one at a time.
+What is not as in Google's:
+
+- There are no dictionaries, and no `BrotliEncoderEstimatePeakMemoryUsage`.
+- `BrotliEncoderCreateInstance` returns `NULL` if it is given functions to get memory with. Blood can't use them, and
+  a program that gives them may count on them to free it all. Pass `0, 0, 0`.
+- Windows are of 24 bits at most, and larger ones are taken as 24. The mode, the block size and the distance
+  parameters change nothing.
+- `BrotliEncoderCompressStream` takes all of its input at once and keeps what does not fit in the output until the
+  next call, so memory grows with the size of each piece.
+- The input and the output can't overlap, and there can be 65,535 streams at once.
+- Without memory, functions return an error, and a stream that got one can only be destroyed.
+
+It needs a processor with AVX2 (x86-64-v3): `BLOOD_CPU=generic mise run capi` builds it for any. The `.so` needs
+glibc 2.28 or later, and exports only those functions. The `.a` also has the names of Blood's runtime, so a program can't
+have two static libraries made with Blood. `mise run capi-test` tests both with programs in C, and Google's
+encoder with the same ones. Nobody has tried it on ARM or macOS.
+
+## Levels
+
+| Levels | How they work | Good for |
+| --- | --- | --- |
+| 0–3 | Take the last place with the same bytes, or the best of the last two at level 3, and use one code for each kind of symbol. From 2 on, they also try the next byte, and words of Brotli's own dictionary. | Data that is made and sent once |
+| 4–9 | Look at more and more places, wait for better copies at the next bytes, and change the codes of the literals with the data and its context. | Pages made on request, and larger files at 7 to 9 |
+| 10–11 | Look for the cheapest way to write each block, once or twice. | Files that are compressed once and sent many times |
+
+## Against Google's encoder
+
+Google's is the command line tool of its [brotli v1.2.1](https://github.com/google/brotli/tree/v1.2.1), built from
+those sources with `zig cc` and all the optimizations for the processor it runs on
+([`tools/google-brotli`](tools/google-brotli)). The one that Nixpkgs builds with GCC takes about the same. The
+input is the 24 files of its tests that are not compressed, 14,805,172 bytes in all, and both use a window of 2^24.
+
+<!-- tools/readme-tables: from here -->
+
+Version 0.4.0 against Google's 1.2.1, on one core of an Intel Core Ultra 5 125U, on 2026-12-24:
+
+| Level | Size | Google | Difference | Time | Google | Memory | Google |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 7175013 | 7215077 | −0.56 % | 0.0277 s | 0.0354 s | 4.1 MB | 4.3 MB |
+| 1 | 6631620 | 7079390 | −6.32 % | 0.0372 s | 0.0456 s | 4.6 MB | 5.1 MB |
+| 2 | 6546877 | 7805038 | −16.12 % | 0.0546 s | 0.0738 s | 16.5 MB | 21.7 MB |
+| 3 | 6492430 | 7776915 | −16.52 % | 0.0587 s | 0.0798 s | 16.5 MB | 21.6 MB |
+| 4 | 5252741 | 7651037 | −31.35 % | 0.0992 s | 0.145 s | 19.5 MB | 33.3 MB |
+| 5 | 4934282 | 7018858 | −29.70 % | 0.141 s | 0.177 s | 19.4 MB | 30.8 MB |
+| 6 | 4681289 | 7018637 | −33.30 % | 0.166 s | 0.212 s | 21.1 MB | 32.6 MB |
+| 7 | 4470589 | 6697019 | −33.25 % | 0.272 s | 0.690 s | 24.9 MB | 37.6 MB |
+| 8 | 4382397 | 6683872 | −34.43 % | 0.413 s | 1.125 s | 27.1 MB | 45.3 MB |
+| 9 | 4262691 | 6229179 | −31.57 % | 0.653 s | 2.881 s | 32.8 MB | 61.6 MB |
+| 10 | 4134055 | 4912735 | −15.85 % | 5.082 s | 20.586 s | 36.6 MB | 170.8 MB |
+| 11 | 3813954 | 3904964 | −2.33 % | 11.149 s | 27.064 s | 157.7 MB | 178.7 MB |
+
+Without `bb.binast`, which is 12 of those 15 MB:
+
+| Level | Size | Google | Difference | Time | Google | Memory | Google |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 819051 | 837942 | −2.25 % | 0.0075 s | 0.0076 s | 3.5 MB | 3.8 MB |
+| 1 | 753420 | 771620 | −2.36 % | 0.0084 s | 0.0092 s | 3.8 MB | 4.1 MB |
+| 2 | 740518 | 747277 | −0.90 % | 0.0125 s | 0.0149 s | 3.8 MB | 4.3 MB |
+| 3 | 731778 | 742315 | −1.42 % | 0.0138 s | 0.0164 s | 3.8 MB | 4.2 MB |
+| 4 | 706766 | 728080 | −2.93 % | 0.0185 s | 0.0241 s | 4.7 MB | 6.0 MB |
+| 5 | 677992 | 702701 | −3.52 % | 0.0278 s | 0.0353 s | 5.4 MB | 6.9 MB |
+| 6 | 676463 | 694816 | −2.64 % | 0.0298 s | 0.0433 s | 5.4 MB | 8.0 MB |
+| 7 | 672890 | 688979 | −2.34 % | 0.0348 s | 0.0659 s | 5.4 MB | 13.8 MB |
+| 8 | 671071 | 686100 | −2.19 % | 0.0415 s | 0.0934 s | 5.5 MB | 22.1 MB |
+| 9 | 670348 | 683859 | −1.98 % | 0.0490 s | 0.160 s | 5.8 MB | 38.6 MB |
+| 10 | 644865 | 649364 | −0.69 % | 0.596 s | 0.791 s | 9.2 MB | 13.7 MB |
+| 11 | 637096 | 638949 | −0.29 % | 1.048 s | 2.019 s | 17.4 MB | 19.4 MB |
+
+<!-- to here -->
+
+Each encoder is a process of its own that reads a file, whose size it knows, and writes another one. They
+take turns on the same core, which is reserved: no other program runs there. The time is that of the processor
+for all the files: for each one, the least of three runs or more, without what an empty file takes. The memory is
+the most that the process had for any of them. `mise run compare` measures all of it again, and each release does it
+for these tables. Reserving the core needs Linux and root, so `sudo` asks for the password.
+
+Small inputs, where starting is most of the work, are the exception: Google's encoder can be faster with a few
+KB or less at levels 0 and 1, and with up to about 16 KB at level 10, and takes up to 0.2 MB less memory at
+levels 0 and 1.
+
+## Develop
+
+You need [mise](https://mise.jdx.dev) and git. mise installs everything else, at the
+versions in `mise.toml`: Blood, Zig (whose `zig cc` is the C compiler that Blood needs)
+and apm.
+
+```sh
+mise trust && mise install
+mise run check       # types, lints and tests
+mise run test        # only the tests
+mise run conformance # Google's test suite and many cases more: docs/conformance.md
+mise run compare     # size, time and memory per level against Google's encoder
+mise run capi        # the library for C, in target/capi
+mise run capi-test   # its tests, with programs in C
+mise run google      # Google's brotli, to test against, in target/brotli-ref
+mise run agents      # the Blood skill, for coding agents
+mise run bump --auto # a new version
+```
+
+Run Blood through `tools/blood`, not `blood`: it sets Zig as the C compiler and keeps
+the caches in `target/`.
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org), and the next version comes
+from them. `mise run bump --auto` runs the tests of `main` on GitHub Actions and, if they pass, writes it
+in `package.blood`, tags it, pushes both and writes the release on GitHub, with the library for C, which it builds
+here. Blood needs no more than the tag to install it. Nothing else runs the tests there, not even a push.
+
+## License
+
+[MIT](LICENSE). The encoder follows part of the design of the Brotli Authors' encoder, some of
+it through Dropbox's translation to Rust: [LICENSE.brotli](LICENSE.brotli) has their notices.

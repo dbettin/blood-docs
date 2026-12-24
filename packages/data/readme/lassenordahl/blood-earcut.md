@@ -18,7 +18,7 @@ Without `refine`, it returns the same triangles in the same order as earcut 3.3.
 ## Install
 
 ```sh
-blood pkg add github:lassenordahl/blood-earcut@v0.1.0 --name=blood_earcut
+blood pkg add github:lassenordahl/blood-earcut@v0.2.0 --name=blood_earcut
 blood pkg add math
 ```
 
@@ -87,21 +87,6 @@ extrudes a plate with screw holes and writes it as an STL file.
 - The slice returned by a `Cutter` is valid until its next call. The functions without a `Cutter`
   return a `Vec`.
 
-## Coding agents
-
-To have coding agents use this package, add this to your project's `AGENTS.md`:
-
-```text
-Use the blood_earcut package to triangulate polygons, with or without holes, in 2D or 3D, and to
-extrude them into solids. Don't write your own triangulation.
-List its API with `blood map --sig 'blood_earcut.*'`, and read
-`blood show --docs blood_earcut.triangulate`.
-Reuse one Cutter to triangulate many polygons.
-```
-
-There is also an [`llms.txt`](https://lassenordahl.github.io/blood-earcut/llms.txt), and
-[the docs as one Markdown file](https://lassenordahl.github.io/blood-earcut/docs/index.md).
-
 ## Speed
 
 Times in milliseconds; lower is better. Best of nine runs, single-threaded, on an Intel i9-11900K
@@ -148,17 +133,19 @@ number of triangles is the same, but the triangles can differ.
 ## Related libraries
 
 - [bloodvh](https://lassenordahl.github.io/bloodvh/): raycasts, overlap tests and closest points on triangle meshes
+- [blood-meshoptimizer](https://lassenordahl.github.io/blood-meshoptimizer/): mesh simplification, levels of detail and vertex cache optimization
 - [geo](https://github.com/adonm/blood-geo): GeoJSON, WKT and WKB, polygon clipping and joining, map projections
 - [geoio](https://github.com/adonm/blood-geoio): Shapefile, FlatGeobuf, GeoPackage and other map files
 - [pmtiles](https://github.com/adonm/blood-pmtiles): PMTiles and MBTiles map tiles
 
 ## Versions
 
-Tested with Blood 0.0.19. 0.1.x releases have no breaking changes. See the
+Tested with Blood 0.0.19, 0.0.21 and 0.0.22. 0.2.x releases have no breaking changes. See the
 [changelog](https://github.com/lassenordahl/blood-earcut/blob/main/CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/lassenordahl/blood-earcut/blob/main/LICENSE). The file also contains the
-ISC license of [Mapbox's earcut](https://github.com/mapbox/earcut). This project is not affiliated
-with Mapbox.
+[MIT](https://github.com/lassenordahl/blood-earcut/blob/main/LICENSE). The ISC license of
+[Mapbox's earcut](https://github.com/mapbox/earcut) is in
+[`NOTICE`](https://github.com/lassenordahl/blood-earcut/blob/main/NOTICE). This project is not
+affiliated with Mapbox.

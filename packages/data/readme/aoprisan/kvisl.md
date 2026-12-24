@@ -1,0 +1,129 @@
+# kvisl
+
+Pull-based streams with backpressure for Blood.
+
+**Experimental.** Blood is early pre-alpha, and so is this package. Do not use it to control real equipment.
+
+The name: From Icelandic kvísl, a branch or fork of a river.
+
+**[Tutorial](docs/README.md)** · **[Operators, with pictures](docs/operators.md)**
+
+To use it in your project, with Blood 0.0.22:
+
+```sh
+blood pkg add https://github.com/aoprisan/kvisl.git --name=kvisl --branch=main
+```
+
+To work on kvisl itself:
+
+```sh
+just setup   # install Blood 0.0.22
+just ci      # check and test
+```
+
+![debounce gives the last item of a burst](docs/img/debounce.svg)
+
+## Example
+
+A sensor sends a reading every second, often twice. Drop the repeats, average each minute, and say when the average crosses a limit:
+
+```blood
+fn alarms<I: std.Iter<kvisl.Stamped<u64>>>(move readings: I, limit: u64) -> Vec<bool> {
+    let minutes = kvisl.tumbling_fold(kvisl.dedup(move readings), MINUTE, Average {})
+    let changes = kvisl.dedup(kvisl.scan(move minutes, Alarm { limit }))
+    let out: Vec<bool> = []
+    while changes.next() is .Some(on) { out.push(on) }
+    out
+}
+```
+
+`Average` and `Alarm` are small structs that implement `kvisl.Fold` and `kvisl.Step`. The whole program is in `sensor_tests.blood`, which runs with the tests.
+
+## How it works
+
+A source is any `std.Iter<T>`. Each operator wraps a source and is a source, so a pipeline is a nested call and nothing runs until you ask for the next item.
+
+| Kind | Operators |
+|---|---|
+| Items | `dedup`, `distinct`, `scan`, `filter`, `take`, `take_while`, `take_last`, `skip`, `skip_while`, `skip_last`, `default_if_empty`, `until_error`, `recover`, `pairwise`, `window`, `batch`, `flatten` |
+| Time | `throttle`, `debounce`, `sample`, `tumbling`, `tumbling_fold`, `tumbling_fold_by`, `hopping_fold`, `sessions`, `reorder`, `take_before`, `skip_before`, `changes_by`, `resample`, `quiet`, `quiet_by`, over `Stamped<T>` |
+| Several inputs | `concat`, `merge`, `merge_all`, `zip`, `merge_by_time`, `merge_all_by_time`, `with_latest`, `combine_latest` |
+| One result | `fold` |
+| Live | `take_before_live`, `skip_before_live`, `reorder_live`, `debounce_live`, `sample_live`, `tumbling_live`, `tumbling_fold_live`, `tumbling_fold_by_live`, `hopping_fold_live`, `sessions_live`, `resample_live`, `quiet_live`, `quiet_by_live` |
+| Threads | `channel`, `from_channel`, `from_channel_live`, `send_all`, `send_or_discard`, `send_each`, `send_by` |
+
+- Every buffer has a bound that you choose. `tumbling` and `sessions` give a group that is too big in parts, marked `more`. `tumbling_fold` holds no items at all.
+- `dedup`, `distinct`, `filter`, `skip`, `skip_while`, `throttle`, `debounce`, `sample` and `with_latest` (on its right input) discard items, and say so in their docs.
+- `with_latest(temperature, pressure)` gives each temperature with the pressure at that time, even if the two report at different rates.
+- `take_before` stops at a time and `skip_before` starts at one. `take_before_live` also stops a quiet channel on time. It does not close the channel: do that when you are done, or the producer may wait for room.
+- `take_while`, `take_before` and `zip` may take one item more than they give. `take_stopper` and `take_unpaired` hand it back.
+- `until_error` turns a stream of `Result`s into plain values and stops at the first error. The operators after it only see an end, so always ask `take_error` when the stream is over.
+- `tumbling_fold_by` gives one result per key and window, such as the average of each sensor per minute. `max_keys` bounds what it holds: a window with more keys gives partial results, marked `more`.
+- `hopping_fold` gives overlapping windows, such as the average of the last 5 minutes, once a minute.
+- `quiet` reports the times when nothing came, and discards the items. `quiet_live` reports a silence while it still lasts, such as a sensor that has stopped.
+- For a stream that mixes sensors, `changes_by` keeps a reading only if its value differs from the last one of the same sensor, and `quiet_by` finds the sensors that have stopped while others go on. Both watch at most `max_keys` keys. If `quiet_by` had to forget one, `forgotten` says so.
+- `resample` gives the newest value at even times, such as every minute, and repeats it if nothing came. A sensor that has stopped looks steady there: use `quiet` to find it.
+- `recover` goes on after an error with another source, for a retry or a fallback. Your struct gets the error and the number of values so far, and decides when to give up.
+- `combine_latest` gives a pair each time either input has a new item. `with_latest` does so only for the left one.
+- `tumbling` splits at fixed times. `sessions` splits where nothing happened for a while.
+- `reorder(source, wait, max)` puts late items back in time order. Use it before `tumbling` or `merge_by_time` if items can arrive late.
+- Time operators never read a clock. They answer when the next item, or the end, shows that time has passed. For a channel that may go quiet, start with `from_channel_live` and a `_live` operator:
+
+  ```blood
+  let settled = kvisl.dedup(kvisl.debounce_live(kvisl.from_channel_live(ch, 100_000_000, clock), 5 * SECOND))
+  ```
+
+  `clock` is a struct of yours that implements `kvisl.Clock`. Outside a pipeline, call `advance(now)` on the plain operator.
+- To send many small items between threads, send `batch(source, n)` and read `flatten(from_channel(ch))`. The channel's bound then counts batches.
+- `send_all` pulls an item only after the last one is in the channel. If the consumer closes the channel, it stops and gives back the item it could not send.
+- `send_or_discard` never waits for the consumer. If the channel is full it discards the item and counts it. Use it for a sensor that cannot be held back.
+- `send_each` gives every item to several consumers. The slowest one sets the pace, and one that closes its channel is left out.
+- `send_by` gives each item to one consumer, chosen by a key such as the sensor's number. Items with the same key stay in order.
+- To merge several channels, start with `MergeAllByTimeSource.new()` or `MergeAllSource.new()` and `add` each `from_channel(ch)`. The list forms take only sources that borrow nothing.
+- Do not join the channels of one `send_by` again with `merge_all` or `merge_all_by_time`. The merge can wait for an empty channel while the producer waits for a full one. Use them for inputs that each have their own producer, or let a worker for each channel send into one shared channel, as below.
+
+The operators with one input, except `flatten`, also exist as plain values (`kvisl.Dedup.new()`, then `offer` and `finish`) for code that pushes items itself.
+
+### Several producers, one consumer
+
+`merge` takes turns and waits for a quiet input. To get items in order of arrival, let every producer send into the same channel. It closes when its last sink goes, so keep one as a guard until all producers are done:
+
+```blood
+let guard = ch.sink()
+scope {
+    let consumer = fork { read(ch) }                          // pulls from kvisl.from_channel(ch)
+    let one = fork { kvisl.send_all(mut kitchen, ch.sink()) }
+    let two = fork { kvisl.send_all(mut garage, ch.sink()) }
+    let _ = std.tasks.Task.join_ok(move one)
+    let _ = std.tasks.Task.join_ok(move two)
+    std.sync.Sink.release(move guard)
+    std.tasks.Task.join_ok(move consumer)
+}
+```
+
+This is a sketch: `edges_tests.blood` has complete versions, one of them with `send_by` and a worker for each key.
+
+### Chains over a channel
+
+Blood 0.0.22 cannot wrap a source in a function call if that source reads from a channel and holds a list or text. `reorder`, `tumbling`, `tumbling_fold_by`, `hopping_fold`, `changes_by`, `quiet_by`, `sessions`, `window`, `batch`, `distinct`, `take_last`, `skip_last` and `flatten` hold lists. Bind such a source with `let`, and write the next operator as a literal:
+
+```blood
+let ordered = kvisl.reorder_live(kvisl.from_channel_live(ch, 100_000_000, clock), 5 * SECOND, 1000)
+let windows = kvisl.TumblingLiveSource { op: kvisl.Tumbling.new<u64>(60 * SECOND, 1000), source: move ordered }
+```
+
+Or run those operators before the channel, on the producer's side, where plain calls work. `take_while`, `take_before`, `take_last`, `until_error`, `recover`, `flatten`, `reorder`, `tumbling_fold_by`, `hopping_fold`, `quiet_by` and the operators with several inputs cannot be written as literals, so for them this is the only way.
+
+## Speed
+
+`just bench` runs each pipeline next to the same work as a hand-written loop, over 20,000 items. Three runs on a shared cloud machine, median times:
+
+| Pipeline | kvisl | By hand |
+|---|---|---|
+| dedup, scan, take, batch | 78 to 79 µs | 51 to 53 µs |
+| dedup, average with `tumbling_fold` | 43 to 65 µs | 39 to 45 µs |
+| dedup, average with `tumbling` | 58 to 59 µs | 39 to 45 µs |
+
+`tumbling` costs more because it stores each window's items. The machine was noisy, so measure on your own.
+
+The reasons behind the design are in `docs/adr`. See `PLAN.md` for what is done and what comes next.

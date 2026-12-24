@@ -10,7 +10,7 @@
 
 [Demos](#demos) · [Quick start](#quick-start) · [Drive it from the command line](#drive-it-from-the-command-line) · [Architecture](docs/architecture.md) · [Status](STATUS.md) · [Contributing](CONTRIBUTING.md)
 
-[![Live demo](https://github.com/michidk/pulse/actions/workflows/pages.yml/badge.svg)](https://michidk.github.io/pulse/) [![Blood](https://img.shields.io/badge/Blood-0.0.19-dc1f3a)](https://github.com/anomalyco/blood/releases/tag/v0.0.19) [![bgpu](https://img.shields.io/badge/bgpu-2132429-dc1f3a)](https://github.com/Joseluk/bgpu/tree/2132429858ed1240686f644073edb432190070f1) [![Vulkan](https://img.shields.io/badge/GPU-Vulkan-dc1f3a)](docs/architecture.md#decisions) [![License](https://img.shields.io/badge/license-MIT-dc1f3a)](LICENSE)
+[![Test](https://github.com/michidk/pulse/actions/workflows/test.yml/badge.svg)](https://github.com/michidk/pulse/actions/workflows/test.yml) [![Live demo](https://github.com/michidk/pulse/actions/workflows/pages.yml/badge.svg)](https://michidk.github.io/pulse/) [![Blood](https://img.shields.io/badge/Blood-0.0.19-dc1f3a)](https://github.com/anomalyco/blood/releases/tag/v0.0.19) [![bgpu](https://img.shields.io/badge/bgpu-2132429-dc1f3a)](https://github.com/Joseluk/bgpu/tree/2132429858ed1240686f644073edb432190070f1) [![Vulkan](https://img.shields.io/badge/GPU-Vulkan-dc1f3a)](docs/architecture.md#decisions) [![License](https://img.shields.io/badge/license-MIT-dc1f3a)](LICENSE)
 
 </div>
 
@@ -63,7 +63,8 @@ Or give your coding agent this prompt:
 
 ```text
 Clone https://github.com/michidk/pulse with its submodules, read AGENTS.md and run `just verify`. Then run
-`just build`, put tools/bin on PATH, and follow `pulse skills show pulse-explore`.
+`just build`, put tools/bin on PATH, and follow `pulse skills show pulse-explore`. In a game's own project,
+`pulse onboard --apply` adds the skills and an AGENTS.md block.
 ```
 
 ## Development
@@ -74,4 +75,4 @@ just test    # unit tests
 just all     # everything a change must pass
 ```
 
-The code is a Blood workspace: engine packages in [`pkg/`](pkg), demos in [`examples/`](examples), the web build in [`web/`](web) and [`site/`](site). [docs/architecture.md](docs/architecture.md) explains the layers, [STATUS.md](STATUS.md) lists every check with its command (and the [benchmark](STATUS.md#benchmark)), [CONTRIBUTING.md](CONTRIBUTING.md) has starter tasks, and [AGENTS.md](AGENTS.md) is the short version for coding agents.
+The code is a Blood workspace: engine packages in [`pkg/`](pkg), demos in [`examples/`](examples), the web build in [`web/`](web) and [`site/`](site). [docs/architecture.md](docs/architecture.md) explains the layers, [STATUS.md](STATUS.md) lists every check with its command (and the [benchmark](STATUS.md#benchmark)), [docs/acceptance.md](docs/acceptance.md) reports the final acceptance, [CONTRIBUTING.md](CONTRIBUTING.md) has starter tasks, and [AGENTS.md](AGENTS.md) is the short version for coding agents.

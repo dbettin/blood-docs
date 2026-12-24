@@ -1,0 +1,43 @@
+# Quip
+
+Find a meme by describing it, press Return to copy it, then paste it into your chat. Quip runs on Apple silicon Macs with macOS 15 or newer. Your local library works without an account or API key.
+
+## Set up Quip
+
+**Using an AI agent?** Send this to an agent that can run commands on your Mac:
+
+> Set this up on my Mac: https://github.com/anthnykr/quip
+
+**Using Terminal?** Run these commands on your Mac. If you already have the source, run just `./setup.sh` from the folder containing this README.
+
+```sh
+git clone https://github.com/anthnykr/quip.git
+cd quip
+./setup.sh
+```
+
+Setup checks the Mac and developer tools, downloads and verifies [Blood 0.0.22](https://github.com/anomalyco/blood/releases/tag/v0.0.22) in `build/` if needed, runs the tests and builds the app. It installs Quip in `~/Applications` and opens it. No Homebrew, sudo or shell profile changes are needed.
+
+- If the developer tools are missing, run `xcode-select --install`. The Mac user must finish Apple’s installer. Then rerun `./setup.sh`.
+- If a different `~/Applications/Quip.app` exists, setup leaves it alone. Ask before replacing it. Quit any running copy before switching versions.
+- If setup succeeds, look for **Welcome to Quip** or the picker. Choose **Get started** on first launch. Press **Control + Option + Space** to hide and reopen the picker, or click the smiling face in the menu bar. Change the shortcut in Settings with **Command + comma**.
+
+Agents: report the installed path and what you verified. Leave image imports, launch at login and the optional API key to the user. Never ask for a key in chat.
+
+## Use your own images
+
+The library starts empty. Click **+**, press **Command + O** or drop still images on the picker. Quip copies them into `~/Library/Application Support/Quip` and indexes captions and labels on your Mac. Try searching for words in an image. If the English semantic model is unavailable, text search still works.
+
+- Use the arrows to move, Return to copy a PNG, Escape to dismiss and Command + V to paste in the original app.
+- Right-click a meme to add it to **Favorites**, rename it or remove it. Removing a meme deletes only Quip’s copy. The library sorts by copy count, then newest first.
+- Hide the Dock and menu bar icons independently. A working shortcut lets you hide both. Opening Quip again from Finder also brings it back.
+
+## Optional online search
+
+Get a [MemeStack API key](https://memestack.ai/developers/keys) and save it in Settings. Quip stores the key in macOS Keychain. Only the MemeStack tab sends searches to the service. Switching to that tab with text in the field also searches for that text. Queries run after a half-second pause and count against your account's quota.
+
+Select an online result to copy it, or click its attribution to view the source. Quip doesn't add online results to the local index. No memes are bundled. See [MemeStack's terms and attribution requirements](https://memestack.ai/developers) before reusing an image.
+
+## Build without installing
+
+With Blood 0.0.22 on your PATH, run `./build.sh` to link the Blood search library with the native AppKit host. If setup downloaded Blood, run `export PATH="$PWD/build/blood-0.0.22:$PATH"` first. Run `blood test`, `blood check` and `blood lint` to check changes. The build produces `build/Quip.app` and `build/Quip.zip`, ad hoc signed and not notarized.

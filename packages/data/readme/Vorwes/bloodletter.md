@@ -5,9 +5,10 @@ A Markdown reader for the terminal. The command is `blt`.
 ![blt showing a Markdown file, with the file tree on the left](docs/blt.png)
 
 - Headings, lists, tables, callouts and highlighted code, wrapped to your window
-- A file tree, a table of contents, and search
+- A file tree, a table of contents, and search through one file or all of them
 - Links between Markdown files open inside blt, and `backspace` goes back
-- The page updates when the file changes
+- The page updates when the file changes, and `E` opens it in your editor
+- Reads from a pipe, and copies code blocks
 - Four color themes, and your coding agent can make you more
 
 It is written in [Blood](https://blood-lang.org) with [batatui](https://github.com/orhun/batatui).
@@ -41,7 +42,7 @@ You need [Blood](https://github.com/anomalyco/blood).
 ```sh
 git clone https://github.com/Vorwes/bloodletter.git
 cd bloodletter
-blood build -o blt
+blood build -o target/release/blt
 ```
 
 ## Use
@@ -50,6 +51,8 @@ blood build -o blt
 blt README.md    # read a file
 blt              # pick a file from this folder
 blt notes/       # pick a file from another folder
+
+git show v1.0:README.md | blt    # read what another program prints
 ```
 
 Press `?` for the keys and `q` to quit. When the output is a pipe, blt prints the page as plain text.
@@ -70,14 +73,35 @@ Press `?` for the keys and `q` to quit. When the output is a pipe, blt prints th
 | Enter or click | Open the link |
 | `backspace` | Go back |
 | `e` | Show or hide the files |
+| `E` | Edit the file in your editor |
 | `/` then `n` `N` | Search, then next or previous match |
+| `s` | Search the text of all files |
 | `esc` | Clear the search |
+| `y` | Copy the first code block on screen. Press it again for the next one |
 | `T` | Choose a color theme |
 | `?` | Help |
 | `q` | Quit |
 
 In the table of contents, `j` and `k` move through the headings and the page follows. Enter or `tab`
 keeps the new place, and `esc` goes back to where you were.
+
+## Searching all files
+
+`s` searches the text of every Markdown file in the folder you're in and the ones inside it. Results show
+up while you type. Move with the arrows, and press Enter or click to open the file at that line, with every
+match marked. `s` again brings the list back.
+
+It finds the text as you read it, so `very important` also finds `very **important**`, or the two words on
+separate lines. Hidden files, `node_modules` and files over 16 MB are skipped.
+
+## Editing
+
+`E` opens the file in your editor, at the line you're reading. Close the editor to come back to the
+updated page. In the file explorer, `E` edits the chosen file.
+
+`blt` uses the editor in `VISUAL` or `EDITOR`, such as `nvim` or `code --wait`. If neither is set, it
+uses one that comes with your system. Vim, Neovim, Emacs, nano, micro, Helix, Kakoune, VS Code, Zed,
+Sublime Text and a few others open at the right line, and any other editor opens the file.
 
 ## Files
 
@@ -132,21 +156,24 @@ When the file changes, blt shows the new version, keeps your place and says `Upd
 - Images show as their description. Footnotes and math show as plain text.
 - Web links open with your terminal's own link support, if it has any. Links to other kinds of local
   files don't open.
-- It can't read from a pipe yet, because standard input is the keyboard.
-- Search ignores case for A to Z only.
+- Copying needs a terminal that lets programs use the clipboard. Most do, but macOS Terminal doesn't.
+  tmux needs `set -g set-clipboard on`.
+- Searching all files reads them, so OneDrive downloads the Markdown files it only keeps online.
+- Text from a pipe shows once all of it has arrived.
 
 ## Development
 
 ```sh
-blood test bloodletter_tests.blood
-blood check main.blood bloodletter_tests.blood
+blood test src/tests/bloodletter_tests.blood
+blood check src/main.blood src/tests/bloodletter_tests.blood
+blood build --dev -o target/debug/blt    # builds faster, runs slower
 ```
 
 Name the files when you run `blood check`. On its own it also checks batatui's demo program, which
 asks for more access than `package.blood` gives it, and fails. Here batatui only draws. It can't use
 your terminal, files or network by itself.
 
-To release a version, change it in `package.blood` and `main.blood`, then push a tag such as `v0.1.0`.
+To release a version, change it in `package.blood` and `src/main.blood`, then push a tag such as `v0.1.0`.
 GitHub builds and tests every system and makes a draft release.
 
 After changing `package.blood`, run `blood pkg lock`. After changing the `themes` folder, run

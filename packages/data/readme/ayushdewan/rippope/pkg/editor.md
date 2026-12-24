@@ -1,7 +1,7 @@
 # rippope
 
-A native macOS code editor disguised as a dungeon crawler. You play Tavi Emberquill, a wandering
-runeblade, and every room is a problem from the [CSES Problem Set](https://cses.fi/problemset/).
+A native macOS code editor disguised as a dungeon crawler. You play Ca++erine, a Victorian
+foundry artificer (or Perry Thornberg, a Victorian gaslamp alchemist, in Python), and every room is a problem from the [CSES Problem Set](https://cses.fi/problemset/).
 
 ## The dungeon
 
@@ -52,18 +52,20 @@ variables that index an array, and a bright frame shows what the next line will 
 | Esc | Back to the code |
 
 Watched variables list every change, with buttons to jump between them; "Stop on change" pauses playback at
-each one. Besides the samples, the program can be fed whatever text is on the clipboard.
+each one. Besides the samples, the sidebar has an editable test input box for custom `stdin`.
 
 It follows C++ and Python, up to 3000 steps. The whole run is recorded first, so stepping back costs
 nothing. Python is traced by the interpreter. C++ is rewritten by `resources/debug/instrument.py`, which
 uses the libclang inside Xcode to add a recording call to each statement; it needs no special permissions.
-The first 48 items of a container are shown, and `sort` comparators are not stepped into.
+Nested containers, structs, pairs, and C++ iterators are tracked up to 511 elements per data structure (at 512
+elements the factory jams while keeping earlier steps playable), and `sort` comparators are not stepped into.
 
-## Tavi and the arena
+## Ca++erine, Perry Thornberg, and the arena
 
-The arena under the trials replays each run as one exchange per test case. Tavi's gear follows the
-structure of the code in the editor: loops and their nesting, branches, functions, recursion,
-containers and library algorithms. Comments, strings and length alone count for nothing.
+The arena under the trials replays each run as one exchange per test case. Ca++erine's gear (and
+Perry Thornberg's in Python) follows the structure of the code in the editor: loops and their
+nesting, branches, functions, recursion, containers and library algorithms. Comments, strings and
+length alone count for nothing.
 
 | Power | Gear |
 |---|---|
@@ -72,15 +74,16 @@ containers and library algorithms. Comments, strings and length alone count for 
 | 24 | Warden |
 | 42 | Archmage |
 
-Her sprites were generated with Higgsfield. `tools/build_sprites.py` (needs Pillow) bakes
-`resources/sprites/src/*.png` into the files the game loads, named `tierN_{idle,cast,victory,hurt}`.
+Their sprites were generated with Higgsfield. `tools/build_sprites.py` (needs Pillow) bakes
+`resources/sprites/src/*.png` (Ca++erine) and `resources/sprites/src/perry/*.png` (Perry Thornberg)
+into the files the game loads, named `tierN_{idle,cast,victory,hurt}` and `perry_tierN_*`.
 A missing pose falls back to that tier's idle.
 
 Nine creatures guard the rooms: six kinds spread across the realms and three bosses, one of which holds
-the last room of each floor. Their art (`foe_*.webp`) was generated from Tavi's first sprite so it shares
-her style, and the same script cuts it out and bakes it.
+the last room of each floor. Their art (`foe_*.webp`) shares the same hand-painted cel style, and the
+same script cuts it out and bakes it.
 
-The rooms, bridges, braziers, chests and backdrops were painted the same way, with Tavi and the creatures as
+The rooms, bridges, braziers, chests and backdrops were painted the same way, with the heroes and creatures as
 style references. The rooms and the bridge were painted over blockouts of the map's isometric grid, so they
 line up with it. `tools/build_props.py` (needs Pillow and numpy) bakes `resources/props/src/*.webp` into
 `resources/props`: it cuts the bridge into slabs, puts the fires out for sealed rooms and bends the painted

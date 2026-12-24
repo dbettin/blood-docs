@@ -29,6 +29,7 @@ blood build edit.main -o edit      # edit.exe on Windows
 | `--trim` | Saving drops the spaces and tabs at the end of each line |
 | `--final-newline` | Saving ends the text with a line break |
 | `--positions=FILE` | Opens each file on the line where it was left, kept in `FILE` for the last 300. `+LINE` wins, and files over 10 MB have none |
+| `--sync=FILE` | Editors started with the same `FILE` can move together by time: F6 |
 | `--no-numbers` | No line numbers |
 
 A file that already indents with tabs gets tabs whatever the options say. The path is always the last argument.
@@ -47,6 +48,7 @@ A file that already indents with tabs gets tabs whatever the options say. The pa
 | Ctrl+T | Follow the file: what is added shows by itself while the cursor is on the last line. Read-only until Ctrl+T again |
 | F8, Shift+F8 | Next and previous line with an error: a word such as `ERROR`, `fatal` or `exception` |
 | F7, Shift+F7 | The same with warnings |
+| F6 | Move together with the other editors that share `--sync=FILE`: when the cursor of one lands on a line of a log with another time, the rest go to that time. F6 again, in any of them, stops it |
 | Ctrl+F2 | Put or remove a bookmark on the line; it follows its line while you edit |
 | F2, Shift+F2 | Next and previous bookmark |
 | F9 | Wrap long lines or scroll them sideways. Wrapped, the vertical keys move by rows and Home and End by whole lines |

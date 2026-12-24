@@ -10,8 +10,8 @@ That's **[Bloodstream](examples/bloodstream)**, which runs on a real Playdate an
 
 You need:
 
-- Blood 0.0.19
-- the [Playdate SDK](https://play.date/dev/) 3.0.3
+- Blood 0.0.22
+- the [Playdate SDK](https://play.date/dev/) 3.1.2
 - Clang 20 or newer with the ARM backend; Apple's works
 - for the device, `arm-none-eabi-gcc`
 - an Apple silicon Mac
@@ -22,9 +22,10 @@ playdate-blood/playdate/new.sh my-game "My Game"
 cd my-game/my_game
 ../playdate/build.sh          # or `build.sh sim`, or `build.sh device`
 open MyGame.pdx               # in Playdate Simulator
+../playdate/install.sh        # on a Playdate, connected over USB and unlocked
 ```
 
-`new.sh` makes a workspace holding your game and its own copy of the library, so nothing changes under you. To install a game on the console, choose **Device → Upload Game to Device** in the Simulator. The scripts find the SDK through `PLAYDATE_SDK_PATH` or `~/.Playdate/config`.
+`new.sh` makes a workspace holding your game and its own copy of the library, so nothing changes under you. `install.sh run` starts the game on the console too; **Device → Upload Game to Device** in the Simulator also installs it. Functions that are new in SDK 3.1 need Playdate OS 3.1 or newer. The scripts find the SDK through `PLAYDATE_SDK_PATH` or `~/.Playdate/config`.
 
 ### Or use Git
 
@@ -33,7 +34,7 @@ A game can also depend on this repository, without a copy of the library. In its
 ```blood
 deps: [Dep {
     name: "playdate"
-    source: .Git { url: "https://github.com/kubukoz/playdate-blood", tag: "v0.3.1", path: "playdate" }
+    source: .Git { url: "https://github.com/kubukoz/playdate-blood", tag: "v0.4.0", path: "playdate" }
     allow_ffi: true
 }]
 ```
@@ -170,7 +171,7 @@ pub fn on_menu(context: u32) needs { playdate.Memory } { playdate.Memory.set_glo
 let _ = playdate.System.add_menu_item("Restart", .Some(Callbacks.on_menu()), 0)
 ```
 
-A callback doesn't get your `Game`. It gets the `u32` you registered it with, and can leave a note for the next `update` in one of 64 `playdate.Memory` globals. Copy its type from `api.blood` exactly, since Blood doesn't check the function against it. Pointers have to stay bare `MutPtr`s; `playdate.Sprite.from_ptr` and its siblings turn them into handles.
+A callback doesn't get your `Game`. It gets the `u32` you registered it with, and can leave a note for the next `update` in one of 64 `playdate.Memory` globals. Copy its type from `api.blood`; Blood refuses a function that doesn't match it. Pointers have to stay bare `MutPtr`s; `playdate.Sprite.from_ptr` and its siblings turn them into handles.
 
 [`examples/selftest`](examples/selftest) has working callbacks of most kinds.
 
@@ -189,7 +190,7 @@ A game with a `main.lua` in `Source` can call Blood functions registered with `p
 
 Run the first two after changing the library, or updating Blood or the SDK. The device run takes about 40 seconds. It installs a test game, runs it, and removes it and its data again.
 
-[`examples/selftest`](examples/selftest) makes 155 checks and calls 438 of the 613 C functions behind the bindings. All of them pass in the Simulator and on a Playdate. `examples/selftest/coverage.py -v` lists what isn't called.
+[`examples/selftest`](examples/selftest) makes 166 checks and calls 456 of the 635 C functions behind the bindings. All of them pass in the Simulator and on a Playdate. `examples/selftest/coverage.py -v` lists what isn't called.
 
 The rest compile against the SDK's headers for both targets. Apart from networking, below, these are the big groups that no test runs:
 
@@ -225,10 +226,10 @@ Smaller things about the SDK's functions:
 
 ### SDK surprises
 
-The tests found some surprises in SDK 3.0.3 itself:
+The tests found some surprises in the SDK itself. The ones in the Simulator are still there in 3.1.2:
 
 - `Sprites.all_overlapping` crashes the Simulator in a game without Lua.
-- `Sprites.clear_stencil` makes the Simulator stop the game. So does `Sprites.clear_clip_rects_in_range` when no sprites have been added.
+- `Sprites.clear_stencil` makes the Simulator stop the game.
 - On a Playdate, `System.delay` can return at once if a file was just written. Check the clock if the wait matters.
 - Drawing a sprite after setting its tile map to `TileMap.none()` crashes the Simulator.
 
@@ -251,13 +252,13 @@ The rewrite is small:
 - It removes the WebAssembly allocator and libc functions from Blood's runtime.
 - It sends Blood's traps to the Playdate's error screen.
 
-This relies on what Blood 0.0.19 happens to emit, so another version may need changes to the rewrite.
+This relies on what Blood 0.0.22 happens to emit, so another version may need changes to the rewrite.
 
 ### The bindings
 
 [`gen_bindings.py`](playdate/tools/gen_bindings.py) reads the SDK's headers and writes `api.blood` and the C functions behind it. Functions it can't work out are written by hand in [`extra.c`](playdate/c/extra.c). For a new SDK, run it again: it stops at any function or constant that is neither bound nor listed as left out.
 
-Handles are 64-bit even on the console, because Blood 0.0.19 [can't lay out a 32-bit pointer in a C struct](https://github.com/anomalyco/blood/issues/654).
+Handles are 64-bit numbers even on the console, and not pointers, because a game keeps them in its `Game`. C hands that to `start` and `update` as `mut`, and Blood 0.0.22 refuses a `mut` struct from C that has pointers in it.
 
 | Path | What's there |
 | --- | --- |
@@ -265,6 +266,7 @@ Handles are 64-bit even on the console, because Blood 0.0.19 [can't lay out a 32
 | `playdate/c/` | The C side: bindings, entry point and update loop |
 | `playdate/template/` | What `new.sh` starts from |
 | `examples/bloodstream/` | The game |
+| `examples/marrow/` | A turn-based game with images, sprites, a tile map and saved runs |
 | `examples/selftest/` | The bindings' tests |
 | `examples/network/` | A test of HTTP and TCP |
 | `test.sh` | Runs the tests |

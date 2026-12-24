@@ -10,17 +10,14 @@ A native Windows 10/11 (x86-64), local-first, high-speed desktop download manage
 
 ## Quick Install (Windows x64)
 
-1. Download **`blood-dm-v0.1.0-windows-x64.zip`** from the [Releases](https://github.com/D9theCoder/blood-dm/releases) page and extract it.
-2. **Portable mode:** double-click `blood-dm.exe` (keep `libcurl-x64.dll` in the same folder).
-3. **Full per-user install + browser integration** (no admin rights needed):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\install.ps1
-   ```
-   Then load the browser extension:
-   - **Chrome / Edge / Brave:** open Extensions, turn on **Developer mode**, click **Load unpacked**, and pick `%LOCALAPPDATA%\Programs\blood-dm\extension\chromium`.
-   - **Firefox (and forks like Zen/LibreWolf/Floorp):** open `about:debugging` → **This Firefox** → **Load Temporary Add-on** → pick `%LOCALAPPDATA%\Programs\blood-dm\extension\firefox\manifest.json`.
+1. **Desktop app:** [download the setup program](https://github.com/D9theCoder/blood-dm/releases/latest/download/blood-dm-setup-x64.exe) and run it. It needs no admin rights, connects the app to your browsers, and also installs updates.
+2. **Browser extension:** download the zip for your browser from the [latest release](https://github.com/D9theCoder/blood-dm/releases/latest), extract it and load the folder. The setup program also puts this folder on your PC, so you can skip the zip.
+   - **Chrome, Edge, Brave:** [steps](docs/install.md#chrome-edge-and-brave)
+   - **Firefox:** [steps](docs/install.md#firefox). Firefox removes the extension when it closes.
 
-Optional tools on `PATH`: `ffmpeg.exe` (lossless MP4/MKV remuxing for HLS/DASH streams) and `yt-dlp.exe` (optional fallback for manually pasted URLs).
+See [docs/install.md](docs/install.md) for the portable version, other Firefox-based browsers, updates and uninstalling.
+
+Optional tools (`ffmpeg.exe` for lossless MP4/MKV remuxing and `yt-dlp.exe` for video pages): install or update them in one click inside `blood-dm` (stored under `%LOCALAPPDATA%\blood-dm\tools\`), or point Settings / `PATH` to your own copies.
 
 ## Architecture at a Glance
 
@@ -28,7 +25,7 @@ Optional tools on `PATH`: `ffmpeg.exe` (lossless MP4/MKV remuxing for HLS/DASH s
 - **Blood-Owned Headless Core Engine:** Pure, deterministically tested Blood scheduler (`engine/`, `caps: []`) featuring zero-extra-RTT start, dual-timescale EWMA adaptive leases, speed-weighted work-stealing, closed-loop adaptive concurrency, connection-isolation vs. HTTP/2-3 multiplexing with multi-IP CDN fan-out, and endgame tail hedging.
 - **Zero-Rebuild Windows NTFS Disk I/O:** Coalesced aligned write buffers with `CURL_WRITEFUNC_PAUSE` backpressure, sparse pre-sized files (`FSCTL_SET_SPARSE` with non-NTFS fallback), positioned `OVERLAPPED` writes, `FlushFileBuffers` before SQLite checkpointing, and atomic rename on completion.
 - **Mature HTTPS Transport via FFI:** External HTTP/TLS traffic runs behind a typed Blood service backed by `libcurl` (`curl_multi`, HTTP/2 & HTTP/3) over tightly isolated FFI—never Blood's unaudited pre-alpha `pkg/tls`. Blood's `pkg/http` is used only for the authenticated `127.0.0.1` IPC server and local test mocks.
-- **Media & Browser Pipeline:** Thin Manifest V3 extension (shared source for Chromium & Firefox) with read-only `webRequest` non-DRM media sniffing, toggleable `downloads` interception, Native Messaging auto-launch + constant-time bearer-token IPC, silent token refresh, concurrent HLS/DASH fetching, lossless `ffmpeg.exe` remuxing, and optional `yt-dlp.exe` fallback.
+- **Media & Browser Pipeline:** Manifest V3 extension (shared source for Chromium & Firefox) with IDM-style configurable floating "Download this video" panel (on by default, toggleable globally and per-site), multi-signal non-DRM media sniffing (YouTube SABR/UMP, DOM `<video>`/`<audio>`, HLS/DASH, progressive streams), toggleable `downloads` interception, Native Messaging auto-launch + constant-time bearer-token IPC, live session handoff & silent token refresh, smart 4-tier URL resolution (`webpage/` HTML scanner + `extract/` `yt-dlp`), concurrent HLS/DASH fetching, lossless `ffmpeg.exe` remuxing, and 1-click managed tool installs (`kit/`).
 
 See [PRODUCT.md](PRODUCT.md) for the full specification, architecture tradeoffs, and design details.
 
@@ -44,6 +41,7 @@ See [PRODUCT.md](PRODUCT.md) for the full specification, architecture tradeoffs,
 ```powershell
 pwsh -File tools/setup-winsdk.ps1   # once (pinned Windows SDK 10.0.26100.9457)
 pwsh -File tools/setup-curl.ps1     # once (pinned curl.se 8.24.0_4 Win64)
+pwsh -File tools/setup-inno.ps1     # once, only to package a release (pinned Inno Setup 6.7.4)
 . .\tools\env.ps1                   # each session: Blood, LLVM, SDK & libcurl on PATH/INCLUDE/LIB
 
 blood pkg fetch                     # once per fresh clone
@@ -60,9 +58,12 @@ python tools/check-guardrails.py    # LF & architectural boundary checks
 # Build & install locally for the current user:
 pwsh -File tools/install.ps1 -Build
 
-# Or package release archives into dist/<version>/:
+# Or package the setup program and the release archives into dist/<version>/:
 pwsh -File tools/package-release.ps1 -Version v0.1.0
+pwsh -File tools/test-installer.ps1 -Setup dist/v0.1.0/blood-dm-setup-x64.exe  # Installs, checks and uninstalls it
 ```
+
+A tag such as `v0.5.0` makes a release. `v0.5.0-beta.1` makes a pre-release.
 
 ## Delivery Status
 
@@ -88,11 +89,14 @@ ipc/ & ipc/win32/       # Authenticated 127.0.0.1 HTTP server + user-ACL bearer 
 power/                  # Handle-based PowerCreateRequest sleep lock + suspend checkpoint hook
 system/ & system/win32/ # Single-instance mutex, CNG SHA-256/AES-128, MOTW, sandboxed runner
 media/ stream/ remux/   # HLS/DASH parsers, parallel segment fetcher, ffmpeg remuxer
-extract/ & film/        # Optional yt-dlp fallback + stream download orchestrator
+webpage/ kit/           # Pure-Blood HTML/share-link scanner & managed yt-dlp/ffmpeg installer
+extract/ & film/        # yt-dlp page extractor (with short-lived cookie handoff) & stream orchestrator
 sim/ loopback/ bench/   # Deterministic network simulator & real-socket loopback benchmark suite
 extension/              # Shared Manifest V3 extension (Chromium + Firefox) + Node test suite
 smoke/                  # Phase 0 C FFI and D3D12 UI smoke packages
 assets/                 # App icon (from tools/make-icons.py) and bundled Inter + OpenMono fonts
+installer/              # Inno Setup script of blood-dm-setup-x64.exe
+docs/                   # Install guide, design references
 tools/                  # Toolchain setup, env, installer, release packager & guardrail scripts
 .github/workflows/      # Windows x64 CI & tagged release workflows
 AGENTS.md / PRODUCT.md  # Coding-agent rules & full product specification

@@ -7,7 +7,8 @@ A Brotli ([RFC 7932](https://www.rfc-editor.org/rfc/rfc7932)) encoder in pure
 It has the 12 levels of Google's encoder, windows from 1 KiB to 16 MiB, streams with
 `flush`, and dictionaries. It passes the encoder tests of Google's brotli v1.2.1
 ([docs/conformance.md](docs/conformance.md)), and on the files of those tests its output is
-smaller than Google's at every level, in less time and with less memory.
+smaller than Google's at every level, in less time and with less memory. It can also be built as a
+[library for C](#use-from-c), with Google's functions.
 
 ## Install
 
@@ -72,6 +73,46 @@ windows out of range as the nearest one, instead of refusing them.
 All the API is in [`lib.blood`](lib.blood). What is in `encoder/` is not part of it, and may change in any
 version.
 
+## Use from C
+
+The same encoder is also a library for C, for Linux on x86-64: `lib/libblood_brotli.a`, `lib/libblood_brotli.so` and
+`include/brotli/encode.h`. Each [release](https://github.com/arch-fan/blood-brotli/releases) has them in
+`libblood_brotli-X.Y.Z-linux-x86_64.tar.gz`, from 0.4.0 on, and `mise run capi` builds them in `target/capi`.
+
+The functions are those of Google's `libbrotlienc`, with the same names and types, so a program that uses that one can
+change to this one without changes in its code, but for what is missing here:
+
+```c
+#include <brotli/encode.h>
+
+size_t size = BrotliEncoderMaxCompressedSize(text_size);
+uint8_t* out = malloc(size);
+if (!BrotliEncoderCompress(5, BROTLI_DEFAULT_WINDOW, BROTLI_DEFAULT_MODE, text_size, text, &size, out)) return 1;
+```
+
+```sh
+cc app.c -Iinclude lib/libblood_brotli.a -lm -lpthread -ldl
+cc app.c -Iinclude -Llib -lblood_brotli
+```
+
+It has streams too, with `BrotliEncoderCompressStream` and the rest, and any thread can use them, one at a time.
+What is not as in Google's:
+
+- There are no dictionaries, and no `BrotliEncoderEstimatePeakMemoryUsage`.
+- `BrotliEncoderCreateInstance` returns `NULL` if it is given functions to get memory with. Blood can't use them, and
+  a program that gives them may count on them to free it all. Pass `0, 0, 0`.
+- Windows are of 24 bits at most, and larger ones are taken as 24. The mode, the block size and the distance
+  parameters change nothing.
+- `BrotliEncoderCompressStream` takes all of its input at once and keeps what does not fit in the output until the
+  next call, so memory grows with the size of each piece.
+- The input and the output can't overlap, and there can be 65,535 streams at once.
+- Without memory, functions return an error, and a stream that got one can only be destroyed.
+
+It needs a processor with AVX2 (x86-64-v3): `BLOOD_CPU=generic mise run capi` builds it for any. The `.so` needs
+glibc 2.28 or later, and exports only those functions. The `.a` also has the names of Blood's runtime, so a program can't
+have two static libraries made with Blood. `mise run capi-test` tests both with programs in C, and Google's
+encoder with the same ones. Nobody has tried it on ARM or macOS.
+
 ## Levels
 
 | Levels | How they work | Good for |
@@ -89,46 +130,47 @@ input is the 24 files of its tests that are not compressed, 14,805,172 bytes in 
 
 <!-- tools/readme-tables: from here -->
 
-Version 0.3.0 against Google's 1.2.1, on one core of an Intel Core Ultra 5 125U, on 2026-12-24:
+Version 0.4.0 against Google's 1.2.1, on one core of an Intel Core Ultra 5 125U, on 2026-12-24:
 
 | Level | Size | Google | Difference | Time | Google | Memory | Google |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 7175013 | 7215077 | −0.56 % | 0.0264 s | 0.0343 s | 4.1 MB | 4.3 MB |
-| 1 | 6631620 | 7079390 | −6.32 % | 0.0378 s | 0.0460 s | 4.6 MB | 5.0 MB |
-| 2 | 6546877 | 7805038 | −16.12 % | 0.0549 s | 0.0742 s | 16.5 MB | 21.7 MB |
-| 3 | 6492430 | 7776915 | −16.52 % | 0.0590 s | 0.0799 s | 16.5 MB | 21.6 MB |
-| 4 | 5252741 | 7651037 | −31.35 % | 0.0989 s | 0.145 s | 19.5 MB | 33.3 MB |
-| 5 | 4934282 | 7018858 | −29.70 % | 0.141 s | 0.178 s | 19.4 MB | 30.8 MB |
+| 0 | 7175013 | 7215077 | −0.56 % | 0.0277 s | 0.0354 s | 4.1 MB | 4.3 MB |
+| 1 | 6631620 | 7079390 | −6.32 % | 0.0372 s | 0.0456 s | 4.6 MB | 5.1 MB |
+| 2 | 6546877 | 7805038 | −16.12 % | 0.0546 s | 0.0738 s | 16.5 MB | 21.7 MB |
+| 3 | 6492430 | 7776915 | −16.52 % | 0.0587 s | 0.0798 s | 16.5 MB | 21.6 MB |
+| 4 | 5252741 | 7651037 | −31.35 % | 0.0992 s | 0.145 s | 19.5 MB | 33.3 MB |
+| 5 | 4934282 | 7018858 | −29.70 % | 0.141 s | 0.177 s | 19.4 MB | 30.8 MB |
 | 6 | 4681289 | 7018637 | −33.30 % | 0.166 s | 0.212 s | 21.1 MB | 32.6 MB |
-| 7 | 4470589 | 6697019 | −33.25 % | 0.273 s | 0.697 s | 24.9 MB | 37.5 MB |
-| 8 | 4382397 | 6683872 | −34.43 % | 0.412 s | 1.139 s | 27.1 MB | 45.4 MB |
-| 9 | 4262691 | 6229179 | −31.57 % | 0.647 s | 2.917 s | 32.8 MB | 61.6 MB |
-| 10 | 4134055 | 4912735 | −15.85 % | 5.023 s | 20.288 s | 36.6 MB | 170.9 MB |
-| 11 | 3813954 | 3904964 | −2.33 % | 10.991 s | 27.032 s | 157.6 MB | 178.7 MB |
+| 7 | 4470589 | 6697019 | −33.25 % | 0.272 s | 0.690 s | 24.9 MB | 37.6 MB |
+| 8 | 4382397 | 6683872 | −34.43 % | 0.413 s | 1.125 s | 27.1 MB | 45.3 MB |
+| 9 | 4262691 | 6229179 | −31.57 % | 0.653 s | 2.881 s | 32.8 MB | 61.6 MB |
+| 10 | 4134055 | 4912735 | −15.85 % | 5.082 s | 20.586 s | 36.6 MB | 170.8 MB |
+| 11 | 3813954 | 3904964 | −2.33 % | 11.149 s | 27.064 s | 157.7 MB | 178.7 MB |
 
 Without `bb.binast`, which is 12 of those 15 MB:
 
 | Level | Size | Google | Difference | Time | Google | Memory | Google |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 819051 | 837942 | −2.25 % | 0.0063 s | 0.0065 s | 3.5 MB | 3.8 MB |
-| 1 | 753420 | 771620 | −2.36 % | 0.0088 s | 0.0094 s | 3.8 MB | 4.1 MB |
-| 2 | 740518 | 747277 | −0.90 % | 0.0123 s | 0.0149 s | 3.8 MB | 4.3 MB |
-| 3 | 731778 | 742315 | −1.42 % | 0.0139 s | 0.0164 s | 3.8 MB | 4.2 MB |
-| 4 | 706766 | 728080 | −2.93 % | 0.0186 s | 0.0241 s | 4.7 MB | 6.0 MB |
-| 5 | 677992 | 702701 | −3.52 % | 0.0276 s | 0.0353 s | 5.4 MB | 6.9 MB |
-| 6 | 676463 | 694816 | −2.64 % | 0.0298 s | 0.0429 s | 5.4 MB | 8.0 MB |
-| 7 | 672890 | 688979 | −2.34 % | 0.0347 s | 0.0652 s | 5.4 MB | 13.8 MB |
-| 8 | 671071 | 686100 | −2.19 % | 0.0413 s | 0.0927 s | 5.5 MB | 22.1 MB |
-| 9 | 670348 | 683859 | −1.98 % | 0.0430 s | 0.144 s | 5.8 MB | 38.5 MB |
-| 10 | 644865 | 649364 | −0.69 % | 0.576 s | 0.760 s | 9.3 MB | 13.8 MB |
-| 11 | 637096 | 638949 | −0.29 % | 1.045 s | 2.020 s | 17.4 MB | 19.4 MB |
+| 0 | 819051 | 837942 | −2.25 % | 0.0075 s | 0.0076 s | 3.5 MB | 3.8 MB |
+| 1 | 753420 | 771620 | −2.36 % | 0.0084 s | 0.0092 s | 3.8 MB | 4.1 MB |
+| 2 | 740518 | 747277 | −0.90 % | 0.0125 s | 0.0149 s | 3.8 MB | 4.3 MB |
+| 3 | 731778 | 742315 | −1.42 % | 0.0138 s | 0.0164 s | 3.8 MB | 4.2 MB |
+| 4 | 706766 | 728080 | −2.93 % | 0.0185 s | 0.0241 s | 4.7 MB | 6.0 MB |
+| 5 | 677992 | 702701 | −3.52 % | 0.0278 s | 0.0353 s | 5.4 MB | 6.9 MB |
+| 6 | 676463 | 694816 | −2.64 % | 0.0298 s | 0.0433 s | 5.4 MB | 8.0 MB |
+| 7 | 672890 | 688979 | −2.34 % | 0.0348 s | 0.0659 s | 5.4 MB | 13.8 MB |
+| 8 | 671071 | 686100 | −2.19 % | 0.0415 s | 0.0934 s | 5.5 MB | 22.1 MB |
+| 9 | 670348 | 683859 | −1.98 % | 0.0490 s | 0.160 s | 5.8 MB | 38.6 MB |
+| 10 | 644865 | 649364 | −0.69 % | 0.596 s | 0.791 s | 9.2 MB | 13.7 MB |
+| 11 | 637096 | 638949 | −0.29 % | 1.048 s | 2.019 s | 17.4 MB | 19.4 MB |
 
 <!-- to here -->
 
 Each encoder is a process of its own that reads a file, whose size it knows, and writes another one. They
-take turns on the same core. The time is that of the processor for all the files: for each one, the least
-of three runs or more, without what an empty file takes. The memory is the most that the process had for any of
-them. `mise run compare` measures all of it again, and each release does it for these tables.
+take turns on the same core, which is reserved: no other program runs there. The time is that of the processor
+for all the files: for each one, the least of three runs or more, without what an empty file takes. The memory is
+the most that the process had for any of them. `mise run compare` measures all of it again, and each release does it
+for these tables. Reserving the core needs Linux and root, so `sudo` asks for the password.
 
 Small inputs, where starting is most of the work, are the exception: Google's encoder can be faster with a few
 KB or less at levels 0 and 1, and with up to about 16 KB at level 10, and takes up to 0.2 MB less memory at
@@ -146,6 +188,8 @@ mise run check       # types, lints and tests
 mise run test        # only the tests
 mise run conformance # Google's test suite and many cases more: docs/conformance.md
 mise run compare     # size, time and memory per level against Google's encoder
+mise run capi        # the library for C, in target/capi
+mise run capi-test   # its tests, with programs in C
 mise run google      # Google's brotli, to test against, in target/brotli-ref
 mise run agents      # the Blood skill, for coding agents
 mise run bump --auto # a new version
@@ -156,8 +200,8 @@ the caches in `target/`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), and the next version comes
 from them. `mise run bump --auto` runs the tests of `main` on GitHub Actions and, if they pass, writes it
-in `package.blood`, tags it, pushes both and writes the release on GitHub. Blood needs no more than the
-tag to install it. Nothing else runs the tests there, not even a push.
+in `package.blood`, tags it, pushes both and writes the release on GitHub, with the library for C, which it builds
+here. Blood needs no more than the tag to install it. Nothing else runs the tests there, not even a push.
 
 ## License
 

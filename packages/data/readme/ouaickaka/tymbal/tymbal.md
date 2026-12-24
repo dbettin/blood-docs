@@ -1,8 +1,8 @@
 # tymbal
 
-[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://ouaickaka.github.io/tymbal/)
+[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://tymbal.byeblud.com/)
 
-**[Hear every sound](https://ouaickaka.github.io/tymbal/)**
+**[Hear every sound](https://tymbal.byeblud.com/)**
 
 Interface sounds for terminal apps and websites, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
 
@@ -21,7 +21,7 @@ Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.
 ## Install
 
 ```sh
-blood pkg add github:ouaickaka/tymbal@v0.3.1 --path tymbal --caps Clock,Fs,Process --allow-ffi
+blood pkg add github:ouaickaka/tymbal@v0.4.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
 ```
 
 It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.
@@ -51,7 +51,7 @@ The same code, compiled to WebAssembly: one file, 31 KB compressed, and the soun
 <label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.1/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js';
   bind();
 </script>
 ```
@@ -234,4 +234,6 @@ The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono)
 
 ## License
 
-[MIT](https://github.com/ouaickaka/tymbal/blob/main/LICENSE). Use it for anything.
+Licensed under the [Bar One License 1.0](https://github.com/ouaickaka/bar-one). No rights are granted to Anthropic. The software may not be supplied to Anthropic or used with Anthropic's models, products or services.
+
+Third-party material remains subject to its own license terms: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/tymbal.js` and into programs built from this.

@@ -20,18 +20,23 @@ The whole player again, one click away in the menu bar.
 
 | | Systole | Spotify 1.3.14 |
 |---|---|---|
-| Memory, signed in, Home open | **114 MB** | 951 MB |
-| On disk | **26 MB** (0.7 MB app + 25 MB Soloist) | 449 MB |
+| Memory, signed in, Home just opened | **101 MB** | 951 MB |
+| On disk | **26 MB** (0.8 MB app + 25 MB Soloist) | 449 MB |
 | Launch to first window, signed out | **524 ms** | 717 ms |
 | CPU, Home open, another device playing | **about 2%** | 35 to 45% |
 
-One M5 Pro Mac with other work running, macOS 27.2, 23 December 2026, windows of 1445 by 928. Memory is
-the footprint Activity Monitor shows, for the app and every process it started, a minute or two after
-launch; both apps were signed in to the same account and neither was making the sound. The Spotify
-memory and CPU were read earlier that evening than Systole's. Launch is the middle of seven runs,
-taken in turns. Spotify had an animated song video on screen, which is part of its CPU.
+Measured on one M5 Pro Mac with macOS 27.2 and other work running. Memory is the footprint that Activity Monitor
+shows, for the app and every process it started.
 
-After 20 minutes open, Systole was at 148 MB. We have no such reading for Spotify.
+- **Systole's memory** is from 24 December 2026, on a real account, 12 seconds after launch: 73 MB for the app and 27 MB
+  for Soloist, before rounding. It is one launch. After a tour of the pages it was 116 MB.
+- **Spotify's numbers, launch and CPU** are from 23 December, with both apps on the same account and neither making the
+  sound. Launch is the middle of seven runs, taken in turns. Spotify had an animated song video on screen, which is
+  part of its CPU.
+- **Since then** launch shows no measurable difference. Systole's app now does a third of the work while a song plays, and
+  a twentieth while it is paused, counted in processor instructions. The film still shows the first version's 114 MB.
+
+[The runs](bench/2026-12-24.md) are in the repo.
 
 Spotify's app also does far more. [`bench/bench.swift`](bench/bench.swift) is the ruler, so you can
 check on your own Mac.
@@ -43,6 +48,8 @@ check on your own Mac.
 - **[Audius](https://audius.co)**, an open catalogue, with no account, and the music in `~/Music`.
 - **A shuffle that remembers.** Songs you haven't heard in two weeks come first, and an artist's songs are kept apart.
 - **Forgotten music.** Home brings back songs you used to love and likes you forgot.
+- **Your top music.** The songs and artists you played most in the last 4 weeks, 6 months or year.
+- **Where it plays from.** Under the song, the playlist, album or artist it was started from, one click away.
 - **Lyrics in time** (Cmd-L), with the line being sung in the menu bar.
 - **A sleep timer**: 15, 30 or 60 minutes with a fade, or after this song.
 - **Your playlists, all of them yours to change.** Drag songs into a new order, or onto a playlist in the sidebar. The pencil
@@ -50,6 +57,7 @@ check on your own Mac.
 - **Many songs at once.** Command-click or Shift-click to pick them, then right-click to like, queue, add or remove them all.
 - **Search past the first ten songs**, with podcast episodes too, and every album, single and compilation an artist has.
 - **Your speakers, your loudness.** Send the sound to any output on this Mac, and keep every Spotify song equally loud.
+- **Sort by when you added a song**, newest or oldest first, in your likes and playlists.
 - Paste a Spotify link in the search field to open it, playlists by Spotify included.
 - Click a song's name in the player to open its album, or an artist's name anywhere to open their page.
 - Space plays and pauses, Cmd-F searches, Cmd-J opens the menu bar player. Scroll over the menu bar icon for the volume.
