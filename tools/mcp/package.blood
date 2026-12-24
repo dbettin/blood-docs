@@ -1,14 +1,15 @@
 /// `docsmcp`: an MCP server for the built docs, over stdio or Streamable HTTP.
 /// `docsmcp stdio [DIST]` or `docsmcp http [PORT [DIST]]`; `$PORT` wins over the argument, and
-/// DIST defaults to `dist`. The SDK is pinned to the v0.3.0 tag; see sdk.blood.
+/// DIST defaults to `dist`. The SDK is pinned to a commit; see sdk.blood.
 Package {
     name: "docsmcp"
     src: "."
-    toolchain: "0.0.20"
+    toolchain: "0.0.22"
     entry: "docsmcp.main"
     deps: [
-        Dep { name: "mcp", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", tag: "v0.3.0", path: "mcp" }, caps: [.Process, .Random, .Stdio] }
-        Dep { name: "mcp.http", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", tag: "v0.3.0", path: "mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "mcp", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "mcp.http", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "mcp.stdio", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
         Dep { name: "jsonrpc", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]

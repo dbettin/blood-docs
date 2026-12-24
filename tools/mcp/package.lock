@@ -4,9 +4,9 @@ Lock {
       name: "http"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      ref: "refs/tags/v0.0.20"
-      commit: "aca318dd3399d2e5fd63f1c4ac201eb34419c615"
-      hash: "blake3:2bba78ea0e5668219b7c3b3cf3ec53b2b4b722baf3abffbf81cb9bfa3f2c4ba2"
+      ref: "refs/tags/v0.0.22"
+      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
+      hash: "blake3:8d0f58c94baea36e66b64c931426f3673f28a199db947d452310556f4c67a2ed"
       path: "pkg/http"
       deps: ["schedule", "tls", "tls.io"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -15,39 +15,47 @@ Lock {
       name: "jsonrpc"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      ref: "refs/tags/v0.0.20"
-      commit: "aca318dd3399d2e5fd63f1c4ac201eb34419c615"
-      hash: "blake3:28e1c4d438a222d8c19c04493319ce249fe92b25c04e26af7db229677920716a"
+      ref: "refs/tags/v0.0.22"
+      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
+      hash: "blake3:41d94d17797aa70591255e8350522f6fee84d15800afbc9c3104dd71a4692001"
       path: "pkg/jsonrpc"
     }
     LockedDep {
       name: "mcp"
       url: "https://github.com/dbettin/blood-mcp-sdk.git"
       version: "0.3.0"
-      ref: "refs/tags/v0.3.0"
-      commit: "e2ebe7885783c9a884b0a2b9c5311f64c5885c7d"
-      hash: "blake3:54003265cfff1ae2766bd409d0ed4f129bf52d6b13e0b65d20e5cc0881eec522"
-      path: "mcp"
+      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
+      hash: "blake3:6ca8db5d3cda5a32842075659801cd8ddae203a2b47b63f4264d28b1592da2cb"
+      path: "pkg/mcp"
       deps: ["jsonrpc"]
-      caps: [.Process, .Random, .Stdio]
+      caps: [.Clock, .Random, .Scheduler]
     }
     LockedDep {
       name: "mcp.http"
       url: "https://github.com/dbettin/blood-mcp-sdk.git"
       version: "0.3.0"
-      ref: "refs/tags/v0.3.0"
-      commit: "e2ebe7885783c9a884b0a2b9c5311f64c5885c7d"
-      hash: "blake3:4e5987c519852eaa64bbb341823362bc1cb4a98debca14960993f9ac884c7dcd"
-      path: "mcp/http"
+      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
+      hash: "blake3:e92d43bd96a8396e15753a4b3692deb6e8cba405d873ffae25e34591302245a4"
+      path: "pkg/mcp/http"
       deps: ["http", "jsonrpc", "mcp", "tls"]
-      caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
+      caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
+    }
+    LockedDep {
+      name: "mcp.stdio"
+      url: "https://github.com/dbettin/blood-mcp-sdk.git"
+      version: "0.3.0"
+      commit: "c83c24fd4c957d856b0141ef64671bdae37587f3"
+      hash: "blake3:1d870b3bb5896acad7a2213794e366ebf619a86487d5760db2e685857420078d"
+      path: "pkg/mcp/stdio"
+      deps: ["jsonrpc", "mcp"]
+      caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
     }
     LockedDep {
       name: "schedule"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      commit: "aca318dd3399d2e5fd63f1c4ac201eb34419c615"
-      hash: "blake3:55e17b3475c7b70dd1545d79f9794cc14362ebdd2c1f3b3d2cac5577b8d0fa9a"
+      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
+      hash: "blake3:be58b0059f69df33adeb0fc3751e03c27b0e687d43dd29049095d7ae8fe3979d"
       path: "pkg/schedule"
       caps: [.Clock]
     }
@@ -55,9 +63,9 @@ Lock {
       name: "tls"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      ref: "refs/tags/v0.0.20"
-      commit: "aca318dd3399d2e5fd63f1c4ac201eb34419c615"
-      hash: "blake3:2197276542d1a673e59b91ff6c6868edadd8310c4cd2d654ce5e3e87b24f7def"
+      ref: "refs/tags/v0.0.22"
+      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
+      hash: "blake3:db457f8da8459849adaf68b9cf0b01a1ccba421094795c0dd6b8e22b614e0be9"
       path: "pkg/tls"
       caps: [.Fs]
     }
@@ -65,8 +73,8 @@ Lock {
       name: "tls.io"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      commit: "aca318dd3399d2e5fd63f1c4ac201eb34419c615"
-      hash: "blake3:388f5e9fff997bec8a75a5bb8b56e900a03917fae84067d6526769357aa29368"
+      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
+      hash: "blake3:5b889cde0120ac9d0461bdd60bffd7ac3787cf22d3fb78521d266d775a959403"
       path: "pkg/tls/io"
       deps: ["tls"]
       caps: [.Fs, .Net]

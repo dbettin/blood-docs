@@ -66,7 +66,9 @@ blood run -- guide ../..                  # the blood guide cards
 
 ## Deploy
 
-For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to v0.3.0. That release doesn't build with Blood 0.0.21, so `tools/mcp` is pinned to Blood 0.0.20.
+For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to a commit from its `main` branch.
+
+Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine.
 
 To serve the [book](https://github.com/dbettin/blood-book) at `/book/`, copy its `dist/` here as `book/` before you build.
 

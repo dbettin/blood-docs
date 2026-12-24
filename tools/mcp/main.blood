@@ -4,7 +4,8 @@
 ///     docsmcp http [PORT [DIST]]    MCP over Streamable HTTP at /mcp
 ///     docsmcp site [PORT [DIST]]    the docs site and its playground, with MCP at /mcp
 ///
-/// `$PORT` wins over the PORT argument (default 8000); DIST defaults to `dist`. HTTP listens on
+/// `$DOCS_HOSTS` lists the host names clients reach a public server by, separated by commas; `/mcp`
+/// refuses any other name except loopback ones. `$PORT` wins over the PORT argument (default 8000); DIST defaults to `dist`. HTTP listens on
 /// every interface.
 namespace docsmcp
 
@@ -21,6 +22,13 @@ pub fn port_of(env: Option<str>, arg: str) -> Option<u16> {
     }
     if n == 0 || n > 65535 { return .None }
     .Some(n.to_u16())
+}
+
+/// The names in `$DOCS_HOSTS`.
+pub fn hosts_of(list: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for h in list.split(",") { if h.trim() != "" { out.push(h.trim()) } }
+    out
 }
 
 pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
@@ -45,6 +53,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
         }
         p
     } else { 0 }
+    let hosts = hosts_of(std.sys.Env.var("DOCS_HOSTS") ?? "")
     let docs = try { load(dist)? } catch {
         std.sys.IoError { kind, path } => {
             std.sys.Stdio.eprintln("docsmcp: cannot read $dist ($kind $path); run docsbuild first or pass DIST")
@@ -61,12 +70,12 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
     }
     let fault: str = if mode == "site" {
         std.sys.Stdio.eprintln("docsmcp: serving $dist on :$port (all interfaces), MCP at /mcp with ${docs.pages.len()} pages")
-        serve_site(move docs, port, dist.clone(), site.play_from_env())
+        serve_site(move docs, port, hosts, dist.clone(), site.play_from_env())
     } else {
         try {
             if networked {
                 std.sys.Stdio.eprintln("docsmcp: ${docs.pages.len()} pages; serving MCP at http://0.0.0.0:$port/mcp")
-                serve_http(move docs, port)?
+                serve_http(move docs, port, hosts)?
             } else {
                 serve_stdio(move docs)?
             }

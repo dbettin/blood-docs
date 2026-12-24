@@ -1,5 +1,5 @@
-/// Targets blood-mcp-sdk v0.3.0 (github.com/dbettin/blood-mcp-sdk, tag v0.3.0, pinned in package.lock).
-/// Every SDK name docsmcp uses is in this file, so an upgrade (`mcp.Tool.of<T>`, tasks for `serve_stdio`) starts here.
+/// Targets github.com/dbettin/blood-mcp-sdk at the commit in package.blood. Every SDK name docsmcp
+/// uses is in this file, so an upgrade starts here.
 namespace docsmcp
 
 pub const SERVER_NAME: str = "blood-docs"
@@ -67,7 +67,7 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
         }
     }
 
-    fn list_tools(_cursor: Option<str>) -> mcp.ListToolsResult fails { jsonrpc.RpcError } {
+    fn list_tools(_cursor: Option<str>, mut _ctx: mcp.Context) -> mcp.ListToolsResult fails { jsonrpc.RpcError } {
         mcp.ListToolsResult {
             tools: [
                 read_only("search_docs", SEARCH_DESC, SEARCH_SCHEMA),
@@ -107,7 +107,7 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
         }
     }
 
-    fn list_resources(_cursor: Option<str>) -> mcp.ListResourcesResult fails { jsonrpc.RpcError } {
+    fn list_resources(_cursor: Option<str>, mut _ctx: mcp.Context) -> mcp.ListResourcesResult fails { jsonrpc.RpcError } {
         let resources: Vec<mcp.Resource> = [mcp.Resource {
             uri: LLMS_URI,
             name: "llms.txt",
@@ -145,23 +145,30 @@ pub layer DocsServer(move docs: Docs): mcp.Handler {
 }
 
 /// Serves `docs` over stdio until stdin closes.
-pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    provide { DocsServer(move docs) } { mcp.serve_stdio()? }
+pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError } {
+    provide { DocsServer(move docs) } { mcp.stdio.serve()? }
 }
 
-/// Serves `docs` over Streamable HTTP at `/mcp` on every interface (`mcp.http.serve` binds
-/// loopback only, so this mounts `mcp.http.Endpoint` on an `http` server itself).
-pub fn serve_http(move docs: Docs, port: u16) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+/// The endpoint's options. Handlers only read `docs`, so they run on the server thread. `hosts` are
+/// the public names clients use, which the SDK checks against the `Host` header.
+priv fn endpoint(hosts: [str]) -> mcp.http.Options {
+    mcp.http.Options { workers: 0, allowed_hosts: hosts.to_vec() }
+}
+
+/// Serves `docs` over Streamable HTTP at `/mcp` on every interface, mounting
+/// `mcp.http.Endpoint` on an `http` server as [[serve_site]] does.
+pub fn serve_http(move docs: Docs, port: u16, hosts: [str]) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
     provide {
         DocsServer(move docs),
         mcp.http.Hooks.None,
         mcp.http.Tokens.None,
         mcp.http.Fanout.None,
         mcp.http.Listeners.Local,
+        mcp.http.Runner.Pool,
         http.WorkerLane.None,
         http.PipeLane.None,
         http.Ticker.None,
-        mcp.http.Endpoint(mcp.http.Options {}),
+        mcp.http.Endpoint(endpoint(hosts)),
     } {
         http.serve_exchange(port, http.ServeOptions { addr: http.ANY_ADDR })?
     }
@@ -169,7 +176,7 @@ pub fn serve_http(move docs: Docs, port: u16) needs { http.SseHub, std.sys.Net, 
 
 /// Serves the docs site and its playground builds (site.blood) with MCP at `/mcp`, all on one
 /// port on every interface, until SIGINT or SIGTERM. Returns "" or what went wrong.
-pub fn serve_site(move docs: Docs, port: u16, move dist: str, move play: site.Play) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move dist: str, move play: site.Play) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
         let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
             http.WorkerLimitExceeded { .. } => return "cannot start the playground's worker",
@@ -180,12 +187,12 @@ pub fn serve_site(move docs: Docs, port: u16, move dist: str, move play: site.Pl
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), mcp.http.Hooks.None, mcp.http.Tokens.None, mcp.http.Fanout.None, mcp.http.Listeners.Local } {
+        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), mcp.http.Hooks.None, mcp.http.Tokens.None, mcp.http.Fanout.None, mcp.http.Listeners.Local, mcp.http.Runner.Pool } {
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), mcp.http.Endpoint(mcp.http.Options {}), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
+                let ended: str = provide { http.WorkerLane.FromPool(pool), mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
                     try {
                         srv.run_on_signals(signals)?
                         ""
