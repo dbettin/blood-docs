@@ -107,7 +107,7 @@ Some more rules:
 | App folders and app package names | `kebab-case` |
 | Test files | `*_tests.blood` |
 
-`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package keep the parent's namespace without a manifest of their own. Add a child `package.blood` only where capabilities, C code or optional dependencies change. When three or more files share an `x_` prefix, fold them into a folder `x/`.
+`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package keep the parent's namespace without a manifest of their own. [Project conventions](conventions) covers repository layout and when to split a package.
 
 ## Visibility
 

@@ -40,7 +40,7 @@ A `workspace.blood` at the top of a project groups its packages, so they can dep
 Workspace { members: ["app", "pkg/*"] }
 ```
 
-A command run at the root covers every member unless you name what to check or test.
+A command run at the root covers every member unless you name what to check or test. [Project conventions](conventions) shows how Blood's own repository arranges its members.
 
 ## blood pkg
 
