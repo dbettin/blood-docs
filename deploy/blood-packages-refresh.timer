@@ -1,9 +1,9 @@
 [Unit]
-Description=Refresh the unofficial Blood packages site every day
+Description=Refresh the unofficial Blood packages site every hour
 
 [Timer]
-OnCalendar=*-*-* 04:00:00 UTC
-RandomizedDelaySec=30m
+OnCalendar=hourly
+RandomizedDelaySec=5m
 Persistent=true
 
 [Install]

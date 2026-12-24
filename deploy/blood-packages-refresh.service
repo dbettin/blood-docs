@@ -13,7 +13,7 @@ EnvironmentFile=/etc/blood-packages/github.env
 ExecStart=/opt/blood-packages/pkgsjob /var/lib/blood-packages/site /var/lib/blood-packages/blood-src /var/lib/blood-packages/cache /var/lib/blood-packages/src /var/lib/blood-packages/dist
 # The server reads the site when it starts. "+" runs this one line as root.
 ExecStartPost=+/bin/systemctl restart blood-packages.service
-TimeoutStartSec=3h
+TimeoutStartSec=2h
 Nice=10
 MemoryMax=2G
 NoNewPrivileges=true

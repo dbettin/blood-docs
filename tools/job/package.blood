@@ -1,4 +1,4 @@
-/// `pkgsjob`: refreshes the package site in place, for a daily timer on the host.
+/// `pkgsjob`: refreshes the package site in place, for an hourly timer on the host.
 /// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through pkgsgen, and never
 /// compiles or runs the packages it reads.
 Package {
