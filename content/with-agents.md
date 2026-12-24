@@ -28,7 +28,7 @@ The **Copy for agent** menu on each page copies the page as Markdown, copies a s
 
 ## Connect over MCP
 
-These docs are also an [MCP](https://modelcontextprotocol.io) server, at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
+These docs are also an [MCP](https://modelcontextprotocol.io) server, at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
 
 | Tool | What it does |
 |---|---|
@@ -108,4 +108,4 @@ A signature says what a function can touch. An agent asked to change pure parsin
 
 ## Build agent tools in Blood
 
-[`blood-mcp-sdk`](https://github.com/dbettin/blood-mcp-sdk) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.
+[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.

@@ -30,7 +30,7 @@ Lock {
     }
     LockedDep {
       name: "mcp"
-      url: "https://github.com/dbettin/blood-mcp-sdk.git"
+      url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
       commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
       hash: "blake3:8b44202c9c0f7bcebc2808f116875cdd2b7e8218325394497e6730f290b5a173"
@@ -40,7 +40,7 @@ Lock {
     }
     LockedDep {
       name: "mcp.http"
-      url: "https://github.com/dbettin/blood-mcp-sdk.git"
+      url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
       commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
       hash: "blake3:879e624384f49319451431205a545e9bb7b756ad5f68d405a661393b565a3bba"
@@ -50,7 +50,7 @@ Lock {
     }
     LockedDep {
       name: "mcp.stdio"
-      url: "https://github.com/dbettin/blood-mcp-sdk.git"
+      url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
       commit: "d1bfa5efadd907e1a5f5f1a9c3e68c1d0ce1e01d"
       hash: "blake3:efdd7a8273cfddd852d05f18b0e9eac8185a5bf02f4e4220594b700345a48301"

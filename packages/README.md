@@ -88,7 +88,7 @@ Build the binaries with `blood build pkgsserve.main -o pkgsserve` in `apps/pkgss
 
 ## For agents
 
-The server speaks [MCP](https://modelcontextprotocol.io) 2026-07-28 over Streamable HTTP at `/mcp`, built on [blood-mcp-sdk](https://github.com/dbettin/blood-mcp-sdk). Its tools are `search_packages`, `get_package`, `list_source` and `read_source`.
+The server speaks [MCP](https://modelcontextprotocol.io) 2026-07-28 over Streamable HTTP at `/mcp`, built on [bloody-mcp](https://github.com/dbettin/bloody-mcp). Its tools are `search_packages`, `get_package`, `list_source` and `read_source`.
 
 `/llms.txt` lists every package with its score. Each page has a Markdown twin (`/p/csv.md`), which the server also sends to requests that accept `text/markdown`. `/packages.json` has every package's facts and score lines. `/src/p/csv/?raw` lists a package's files as plain text, and `/src/p/csv/csv.blood?raw` returns one.
 

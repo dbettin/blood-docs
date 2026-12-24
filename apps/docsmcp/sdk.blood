@@ -1,4 +1,4 @@
-/// Targets github.com/dbettin/blood-mcp-sdk at the commit in package.blood. Every SDK name docsmcp
+/// Targets github.com/dbettin/bloody-mcp at the commit in package.blood. Every SDK name docsmcp
 /// uses is in this file, so an upgrade starts here.
 namespace docsmcp
 
