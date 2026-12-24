@@ -1,0 +1,196 @@
+namespace srcview
+
+// A source browser for an `http` server. Each tree is a folder of files under one root, served
+// at PREFIX<key>/: a folder answers a listing, a file answers its text highlighted, with line
+// anchors (#L12). `?raw`, or an Accept header without text/html, answers plain text, for agents.
+// Only regular files and folders are served, and no path segment may start with a dot, so a
+// symlink or a `..` can't reach outside the root.
+
+/// One browsable tree: the folder ROOT/<key> for the key it's listed under, such as `p/csv`.
+@derive(std.Json)
+pub struct Tree {
+    /// Shown first in the breadcrumbs, such as `csv`.
+    pub name: str
+    /// The small line above the breadcrumbs, such as the repository.
+    pub label: str = ""
+    /// `owner/repo` on GitHub, for the GitHub link; empty for none.
+    pub repo: str = ""
+    /// The tree's folder inside that repository.
+    pub path: str = ""
+    /// The commit the files are from, for the GitHub link and the note.
+    pub rev: str = ""
+    /// A page about the tree, linked as "Package page"; empty for none.
+    pub home: str = ""
+    /// Text shown under the top folder's listing, such as where the files came from.
+    pub note: str = ""
+}
+
+/// How the browser fits into a site.
+pub struct Options {
+    /// The URL path the trees are under, with both slashes.
+    pub prefix: str = "/src/"
+    /// The page every HTML answer is put in: `{{TITLE}}` becomes the title and `{{BODY}}` the
+    /// browser's markup. Add [[CSS]] to it, or style the classes yourself.
+    pub shell: str = "<!doctype html><meta charset=\"utf-8\"><title>{{TITLE}}</title><style>{{CSS}}</style>{{BODY}}"
+    /// Put after each page's title, such as " · My site".
+    pub title_suffix: str = ""
+}
+
+/// Base styles for the browser's markup. Colors come from the CSS variables `--ink`, `--ink-2`,
+/// `--ink-3`, `--line`, `--panel` and `--red`, with fallbacks. Code highlighting uses docslib's
+/// `t-` classes.
+pub const CSS: str = ".src-crumbs{font:500 20px/1.4 monospace;margin:4px 0 14px;overflow-wrap:anywhere}.src-crumbs span,.src-list small,.src-view .ln{color:var(--ink-3,#888)}.src-acts{display:flex;gap:6px;flex-wrap:wrap}.src-list{list-style:none;padding:0;border:1px solid var(--line,#333);border-radius:6px;background:var(--panel,transparent)}.src-list li+li{border-top:1px solid var(--line,#333)}.src-list a{display:flex;gap:10px;padding:8px 14px}.src-list small{margin-left:auto}.src-list li.dir a{color:var(--red,#d22)}.src-view{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line,#333);border-radius:6px;overflow:hidden}.src-view pre{margin:0;padding:14px 16px;font:13.5px/1.6 monospace}.src-view .ln{text-align:right;user-select:none;border-right:1px solid var(--line,#333)}.src-view .ln a{color:inherit}.src-view .code{overflow-x:auto}"
+
+/// A path segment the browser may follow: no dot files, `..`, separators or NUL.
+pub fn safe_segment(s: str) -> bool {
+    !s.is_empty() && !s.starts_with(".") && !s.contains("\\") && !s.contains("\u{0}")
+}
+
+/// The tree key and the path inside it for a request path under `prefix`, or `.None` when no
+/// tree matches or a segment isn't safe. The longest matching key wins, since `gh/a/b` and
+/// `gh/a/b/pkg/x` can both be trees.
+pub fn resolve(path: str, prefix: str, trees: Map<str, Tree>) -> Option<(str, str)> {
+    if !path.starts_with(prefix) { return .None }
+    let bytes = std.enc.percent_decode_bytes(std.bytes.of_str(path[prefix.len()..path.len()].clone())) catch { std.Malformed { .. } => return .None }
+    let rest = std.text.from_utf8(bytes) catch { std.Malformed { .. } => return .None }
+    let segs: Vec<str> = []
+    let parts = rest.split("/")
+    for i in 0..parts.len() {
+        let s = parts[i].clone()
+        // Only a trailing slash may leave an empty segment.
+        if s.is_empty() && i + 1 == parts.len() { continue }
+        if !safe_segment(s) { return .None }
+        segs.push(s)
+    }
+    let k = segs.len()
+    while k >= 1 {
+        let key = std.text.join(segs[0..k].to_vec(), "/")
+        if trees.get_view(key.clone()) is .Some(_) { return .Some((key, std.text.join(segs[k..segs.len()].to_vec(), "/"))) }
+        k -= 1
+    }
+    .None
+}
+
+priv fn esc(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+}
+
+/// Where a path inside a tree lives on GitHub, at its commit.
+pub fn github_url(t: Tree, inner: str, dir: bool) -> str {
+    let base = if t.path == "" { inner.clone() } else if inner == "" { t.path.clone() } else { "${t.path}/$inner" }
+    let kind = if dir { "tree" } else { "blob" }
+    "https://github.com/${t.repo}/$kind/${t.rev}/$base"
+}
+
+/// Lines in a file's text, counting a last line without a line feed.
+pub fn line_count(text: str) -> u64 {
+    if text.is_empty() { return 0 }
+    let n: u64 = 0
+    for i in 0..text.len() { if text.byte(i) == '\n' { n += 1 } }
+    if text.byte(text.len() - 1) != '\n' { n += 1 }
+    n
+}
+
+priv fn crumbs(top: str, t: Tree, inner: str) -> str {
+    let out = "<nav class=\"src-crumbs\" aria-label=\"Path\"><a href=\"$top\">${esc(t.name)}</a>"
+    if inner == "" { return "$out</nav>" }
+    let parts = inner.split("/")
+    let at = ""
+    for i in 0..parts.len() {
+        at = if at == "" { parts[i].clone() } else { "$at/${parts[i]}" }
+        out.push(" <span>/</span> ")
+        if i + 1 == parts.len() { out.push("<b>${esc(parts[i])}</b>") } else { out.push("<a href=\"$top${esc(at)}/\">${esc(parts[i])}</a>") }
+    }
+    "$out</nav>"
+}
+
+priv fn head(top: str, t: Tree, inner: str, dir: bool) -> str {
+    let raw = if inner == "" { "$top?raw" } else if dir { "$top${esc(inner)}/?raw" } else { "$top${esc(inner)}?raw" }
+    let acts = std.bytes.Bytes.new()
+    if t.home != "" { acts.push_str("<a class=\"act\" href=\"${esc(t.home)}\">Package page</a>") }
+    acts.push_str("<a class=\"act\" href=\"$raw\">Raw</a>")
+    if t.repo != "" { acts.push_str("<a class=\"act\" href=\"${esc(github_url(t, inner, dir))}\" target=\"_blank\" rel=\"noopener\">GitHub ↗</a>") }
+    "<div class=\"page-head\"><div class=\"eyebrow\">Source${if t.label == "" { "" } else { " · ${esc(t.label)}" }}</div><div class=\"src-acts\">${std.text.from_utf8_lossy(acts.view_of())}</div></div>${crumbs(top, t, inner)}"
+}
+
+priv fn reply(status: u16, kind: str, body: str) -> http.Response {
+    http.Response.bytes(status, std.bytes.of_str(body)).with_content_type(kind).with_header("cache-control", "no-cache")
+}
+
+priv fn page(o: Options, status: u16, title: str, body: str) -> http.Response {
+    let html = o.shell.replace("{{CSS}}", CSS).replace("{{TITLE}}", "${esc(title)}${esc(o.title_suffix)}").replace("{{BODY}}", "<main id=\"main\" class=\"content src-page\"><article>$body</article></main>")
+    reply(status, "text/html; charset=utf-8", html)
+}
+
+/// The answer for a request under `o.prefix`, from the files under `root`: a listing, a file,
+/// or 404.
+pub fn respond(root: str, o: Options, trees: Map<str, Tree>, req: http.Request) -> http.Response needs { std.sys.Fs } {
+    let missing = page(o, 404, "Not found", "<p>Not found.</p>")
+    let path = std.text.from_utf8_lossy(req.path())
+    let .Some((key, inner)) = resolve(path, o.prefix, trees) else { return missing }
+    let .Some(t) = trees.lookup(key.clone()) else { return missing }
+    let top = "${o.prefix}$key/"
+    let accept = req.header("accept") ?? ""
+    let raw = std.text.from_utf8_lossy(req.query()).split("&").contains("raw") || (accept != "" && !accept.contains("text/html") && !accept.contains("*/*"))
+    let at = if inner == "" { std.path.join(root, key) } else { std.path.join(std.path.join(root, key), inner) }
+    // lstat: only regular files and folders are served, so anything else is refused.
+    let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return missing }
+    let title = if inner == "" { "${t.name} source" } else { "$inner · ${t.name}" }
+    if st.kind is .Dir {
+        let entries = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return missing }
+        let dirs: Vec<str> = []
+        let files: Vec<str> = []
+        for e in entries {
+            if e.name.starts_with(".") { continue }
+            if e.kind is .Dir { dirs.push(e.name.clone()) } else if e.kind is .File { files.push(e.name.clone()) }
+        }
+        dirs.sort()
+        files.sort()
+        let here = if inner == "" { top.clone() } else { "$top$inner/" }
+        if raw {
+            let lines: Vec<str> = []
+            for d in dirs { lines.push("$d/") }
+            for f in files { lines.push(f.clone()) }
+            return reply(200, "text/plain; charset=utf-8", "${std.text.join(lines, "\n")}\n")
+        }
+        let body = "${head(top, t, inner, true)}<ul class=\"src-list\">"
+        if inner != "" {
+            let up = if inner.contains("/") { "$top${esc(std.path.parent(inner) ?? "")}/" } else { top.clone() }
+            body.push("<li class=\"up\"><a href=\"$up\">..</a></li>")
+        }
+        for d in dirs {
+            // A folder that is a tree of its own, such as mcp/stdio inside mcp, is marked so.
+            let sub_key = if inner == "" { "$key/$d" } else { "$key/$inner/$d" }
+            if trees.lookup(sub_key) is .Some(sub) {
+                body.push("<li class=\"dir pkg\"><a href=\"$here${esc(d)}/\">${esc(d)}/<small>package ${esc(sub.name)}</small></a></li>")
+            } else {
+                body.push("<li class=\"dir\"><a href=\"$here${esc(d)}/\">${esc(d)}/</a></li>")
+            }
+        }
+        for f in files {
+            let size = (std.sys.Fs.lstat(std.path.join(at, f)) catch { std.sys.IoError { .. } => st }).len
+            body.push("<li class=\"file\"><a href=\"$here${esc(f)}\">${esc(f)}<small>${if size >= 1000 { "${size / 1000} kB" } else { "$size B" }}</small></a></li>")
+        }
+        body.push("</ul>")
+        if dirs.is_empty() && files.is_empty() { body.push("<p>No source files here.</p>") }
+        if inner == "" {
+            // A `.skipped` file at the top names files left out of the copy.
+            let skipped = std.sys.Fs.read_text(std.path.join(at, ".skipped")) ?? ""
+            if skipped != "" { body.push("<p class=\"from\">Files over 1 MB aren't shown here: ${esc(skipped.trim().replace("\n", ", "))}. They are on GitHub.</p>") }
+            if t.note != "" { body.push("<p class=\"from\">${esc(t.note)}</p>") }
+        }
+        return page(o, 200, title, body)
+    }
+    if !(st.kind is .File) { return missing }
+    let text = std.text.from_utf8_lossy((std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return missing }).view_of())
+    if raw { return reply(200, "text/plain; charset=utf-8", text) }
+    let n = line_count(text)
+    let body = std.bytes.Bytes.with_capacity(text.len() * 3 + 4096)
+    body.push_str(head(top, t, inner, false))
+    body.push_str("<p class=\"from\">$n lines</p><div class=\"src-view\"><pre class=\"ln\" aria-hidden=\"true\">")
+    for i in 1..n + 1 { body.push_str("<a id=\"L$i\" href=\"#L$i\">$i</a>\n") }
+    body.push_str("</pre><pre class=\"code\"><code>")
+    docslib.highlight_into(mut body, text, if inner.ends_with(".blood") { "blood" } else { "text" })
+    body.push_str("</code></pre></div>")
+    page(o, 200, title, std.text.from_utf8_lossy(body.view_of()))
+}

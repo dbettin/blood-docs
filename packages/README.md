@@ -34,7 +34,7 @@
 - **3,046 packages.** 87 ship with Blood 0.0.21, and 2,959 come from 998 GitHub repositories.
 - **A page per package** with the command to add it, the capabilities it asks for, its README, its dependencies and, for Blood's own packages, every public item with its signature.
 - **Search and filters** by name, category, kind, and whether a package uses native code or unaudited crypto. Press `/` to search from any page.
-- **A source browser** at `/src/`, with highlighted files and links to each line.
+- **A source browser** at `/src/`, with highlighted files and links to each line. It's its own package, [`srcview`](../pkg/srcview/), which other Blood sites can add.
 - **A score you can check** line by line, and star ratings from visitors.
 - **An MCP server** at `/mcp`, so agents can search packages, read their pages and read their source.
 - **An hourly job** that finds new packages on GitHub and rebuilds the site.
@@ -67,6 +67,7 @@ blood test                                                          # every test
 | Package | What it does |
 |---|---|
 | `pkg/pkglib` | The `Listing` record and the score |
+| `pkg/srcview` | The source browser, a package of its own that any `http` server can add: see [its README](../pkg/srcview/README.md) |
 | `apps/pkgsgen` | Finds and reads packages into `data/` |
 | `apps/pkgsbuild` | Markdown to HTML, package pages, search indexes, `packages.json`, `llms.txt` |
 | `apps/pkgsserve` | The web server, the source browser at `/src/` and the ratings API |

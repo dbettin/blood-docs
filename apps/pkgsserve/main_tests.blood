@@ -53,46 +53,6 @@ test "each client gets its own window of ratings" {
     assert take_hit(mut hits, "a", 1062, 2, 60) == 58
 }
 
-priv fn src_pkgs() -> Map<str, SrcPkg> {
-    let m: Map<str, SrcPkg> = Map.new()
-    m.insert("p/csv", SrcPkg { name: "csv", kind: "blood", repo: "anomalyco/blood", path: "pkg/csv", rev: "r1" })
-    m.insert("gh/a/b", SrcPkg { name: "b", kind: "community", repo: "a/b", rev: "r2" })
-    m.insert("gh/a/b/pkg/x", SrcPkg { name: "x", kind: "community", repo: "a/b", path: "pkg/x", rev: "r2" })
-    m
-}
-
-test "source paths pick the longest matching package" {
-    let m = src_pkgs()
-    assert resolve("/src/p/csv/", m) == .Some(("p/csv", ""))
-    assert resolve("/src/p/csv", m) == .Some(("p/csv", ""))
-    assert resolve("/src/p/csv/sub/a.blood", m) == .Some(("p/csv", "sub/a.blood"))
-    assert resolve("/src/gh/a/b/pkg/x/lib.blood", m) == .Some(("gh/a/b/pkg/x", "lib.blood"))
-    assert resolve("/src/gh/a/b/pkg/y.blood", m) == .Some(("gh/a/b", "pkg/y.blood"))
-    assert resolve("/src/p/nope/", m) is .None
-}
-
-test "source paths can't leave the snapshot or reach dot files" {
-    let m = src_pkgs()
-    assert resolve("/src/p/csv/../../etc/passwd", m) is .None
-    assert resolve("/src/p/csv/%2e%2e/x", m) is .None
-    assert resolve("/src/p/csv/.skipped", m) is .None
-    assert resolve("/src/p/csv/a%2F..%2F..%2Fx", m) is .None
-    assert resolve("/src/p/csv//a", m) is .None
-    assert resolve("/src/p/csv/a%00b", m) is .None
-}
-
-test "line counts and GitHub links" {
-    assert line_count("") == 0
-    assert line_count("a") == 1
-    assert line_count("a\n") == 1
-    assert line_count("a\n\nb") == 3
-    let m = src_pkgs()
-    let csv = m.lookup("p/csv") ?? SrcPkg { name: "", kind: "", repo: "" }
-    assert github_url(csv, "", true) == "https://github.com/anomalyco/blood/tree/r1/pkg/csv"
-    let b = m.lookup("gh/a/b") ?? csv
-    assert github_url(b, "src/a.blood", false) == "https://github.com/a/b/blob/r2/src/a.blood"
-}
-
 priv fn entry(id: str, name: str, kind: str, about: str, score: u64) -> Entry {
     Entry { id: id.clone(), name: name.clone(), kind: kind.clone(), about: about.clone(), install: "", page: "p/$name", score, unaudited: false, native: false }
 }

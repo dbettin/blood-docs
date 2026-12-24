@@ -1,0 +1,11 @@
+/// `srcview`: a source code browser for Blood's `http` server. Serves folders of files as
+/// listings and highlighted files with line links, plain text with `?raw` for agents, and never
+/// follows a symlink or a dot file. Used by the unofficial Blood package site at /src/.
+Package {
+    name: "srcview"
+    src: "."
+    deps: [
+        Dep { name: "docslib" }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

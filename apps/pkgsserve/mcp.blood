@@ -114,7 +114,7 @@ pub fn source_path(src: str, page: str, inner: str) -> Option<str> {
     let rel = if inner.ends_with("/") { inner[0..inner.len() - 1].clone() } else { inner.clone() }
     if rel == "" { return .Some(std.path.join(src, page)) }
     for s in rel.split("/") {
-        if !safe_segment(s) { return .None }
+        if !srcview.safe_segment(s) { return .None }
     }
     .Some(std.path.join(std.path.join(src, page), rel))
 }

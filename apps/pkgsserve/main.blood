@@ -187,7 +187,7 @@ pub fn rate(body: [u8], ids: Set<str>, mut book: Map<str, u64>) -> (u16, str) {
 
 /// The site, GET /api/ratings and POST /api/rate, wrapped around the MCP endpoint, which gets
 /// /mcp and the streams it starts.
-pub layer Site(move dist: str, move src: str, move shell: str, move pkgs: Map<str, SrcPkg>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<Map<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
+pub layer Site(move dist: str, move src: str, move view: srcview.Options, move pkgs: Map<str, srcview.Tree>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<Map<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         b.add(.Post, "/api/rate", ROUTE_RATE)?
@@ -200,7 +200,7 @@ pub layer Site(move dist: str, move src: str, move shell: str, move pkgs: Map<st
     fn handle(meta: http.RequestMeta, mut req: http.Request, body: http.CompletedBody) -> http.Outcome {
         let path = std.text.from_utf8_lossy(req.path())
         if path == MCP_PATH { return http.Exchange.handle(meta, mut req, body) }
-        if path.starts_with("/src/") { return .Reply(source_response(src, shell, pkgs, req)) }
+        if path.starts_with("/src/") { return .Reply(srcview.respond(src, view, pkgs, req)) }
         // The builder's page template isn't a page.
         if path.starts_with("/_") { return .Reply(not_found()) }
         if path == "/api/ratings" {
@@ -288,7 +288,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             mcp.http.Listeners.Local,
             mcp.http.Runner.Pool,
             mcp.http.Endpoint(mcp_options),
-            Site(move dist, move src, move shell, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
+            Site(move dist, move src, srcview.Options { shell: move shell, title_suffix: " · Blood packages" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
             try {
                 let (srv, handle) = http.BoundServer.bind(config)?
                 handle.release()

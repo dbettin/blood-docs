@@ -1,0 +1,48 @@
+namespace srcview
+
+priv fn trees() -> Map<str, Tree> {
+    let m: Map<str, Tree> = Map.new()
+    m.insert("p/csv", Tree { name: "csv", repo: "anomalyco/blood", path: "pkg/csv", rev: "r1" })
+    m.insert("gh/a/b", Tree { name: "b", repo: "a/b", rev: "r2" })
+    m.insert("gh/a/b/pkg/x", Tree { name: "x", repo: "a/b", path: "pkg/x", rev: "r2" })
+    m
+}
+
+test "source paths pick the longest matching package" {
+    let m = trees()
+    assert resolve("/src/p/csv/", "/src/", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv", "/src/", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv/sub/a.blood", "/src/", m) == .Some(("p/csv", "sub/a.blood"))
+    assert resolve("/src/gh/a/b/pkg/x/lib.blood", "/src/", m) == .Some(("gh/a/b/pkg/x", "lib.blood"))
+    assert resolve("/src/gh/a/b/pkg/y.blood", "/src/", m) == .Some(("gh/a/b", "pkg/y.blood"))
+    assert resolve("/src/p/nope/", "/src/", m) is .None
+}
+
+test "source paths can't leave the snapshot or reach dot files" {
+    let m = trees()
+    assert resolve("/src/p/csv/../../etc/passwd", "/src/", m) is .None
+    assert resolve("/src/p/csv/%2e%2e/x", "/src/", m) is .None
+    assert resolve("/src/p/csv/.skipped", "/src/", m) is .None
+    assert resolve("/src/p/csv/a%2F..%2F..%2Fx", "/src/", m) is .None
+    assert resolve("/src/p/csv//a", "/src/", m) is .None
+    assert resolve("/src/p/csv/a%00b", "/src/", m) is .None
+}
+
+test "line counts and GitHub links" {
+    assert line_count("") == 0
+    assert line_count("a") == 1
+    assert line_count("a\n") == 1
+    assert line_count("a\n\nb") == 3
+    let m = trees()
+    let csv = m.lookup("p/csv") ?? Tree { name: "" }
+    assert github_url(csv, "", true) == "https://github.com/anomalyco/blood/tree/r1/pkg/csv"
+    let b = m.lookup("gh/a/b") ?? csv
+    assert github_url(b, "src/a.blood", false) == "https://github.com/a/b/blob/r2/src/a.blood"
+}
+
+test "a tree can sit at the top of the prefix" {
+    let m: Map<str, Tree> = Map.new()
+    m.insert("sdk", Tree { name: "sdk" })
+    assert resolve("/code/sdk/a.blood", "/code/", m) == .Some(("sdk", "a.blood"))
+    assert resolve("/src/sdk/a.blood", "/code/", m) is .None
+}
