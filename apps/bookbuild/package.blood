@@ -1,0 +1,11 @@
+/// `bookbuild`: builds the horror book into DIST/book from the site's text, after docsbuild.
+/// `blood run bookbuild.main -- [SITE_ROOT [OUT_DIR]]`; the output defaults to SITE_ROOT/dist.
+Package {
+    name: "bookbuild"
+    src: "."
+    entry: "bookbuild.main"
+    deps: [
+        Dep { name: "docslib" }
+        Dep { name: "md", source: .Blood }
+    ]
+}

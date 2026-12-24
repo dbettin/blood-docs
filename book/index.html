@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blood · The Unofficial Companion</title>
+<meta name="description" content="The unofficial Blood language docs, bound as a book you can page through. Not affiliated with the Blood language project.">
+<meta name="theme-color" content="#0b0605">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C11 11 7 16 7 21a9 9 0 0 0 18 0c0-5-4-10-9-19z' fill='%237a0d0d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<div id="desk" aria-hidden="true">
+  <div class="wood"></div><div class="glow"></div><div class="fog"></div><div class="vignette"></div>
+  <div class="candle">
+    <div class="halo"></div>
+    <div class="flame"><i></i></div>
+    <div class="wick"></div>
+    <svg class="wax" viewBox="0 0 80 260"><defs><linearGradient id="wx" x1="0" x2="1"><stop offset="0" stop-color="#8f7a62"/><stop offset=".35" stop-color="#efe3c8"/><stop offset=".7" stop-color="#d7c4a2"/><stop offset="1" stop-color="#6d5a45"/></linearGradient></defs><path d="M10 26 C10 14 30 8 40 8 C52 8 70 14 70 26 L70 252 C56 258 24 258 10 252 Z" fill="url(#wx)"/><path d="M16 24 C16 44 22 50 21 78 C20 92 27 92 27 78 C27 56 30 40 33 26 M48 26 C50 40 55 46 54 64 C53 74 60 74 59 62 C58 48 60 36 62 26" fill="#e8dbbd" opacity=".9"/><path d="M14 24 C26 30 52 30 66 24" stroke="#fff3dc" stroke-width="2" fill="none" opacity=".6"/></svg>
+    <div class="dish"></div>
+  </div>
+</div>
+
+<div id="loading" role="status">
+  <div class="ld-flame" aria-hidden="true"></div>
+  <div class="ld-text">The candle is lit. The pages are being bound…</div>
+</div>
+
+<main id="stage">
+ <div id="room">
+  <div id="book" class="closed">
+    <div class="board left" aria-hidden="true"></div>
+    <div class="board right" aria-hidden="true"></div>
+    <div class="side left">
+      <div class="slot" id="slotL"></div>
+      <button class="zone prev" type="button" aria-label="Previous page"></button>
+    </div>
+    <div class="side right">
+      <div class="slot" id="slotR"></div>
+      <button class="zone prev single-only" type="button" aria-label="Previous page"></button>
+      <button class="zone next" type="button" aria-label="Next page"></button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Parts"></nav>
+    <div class="ribbon" aria-hidden="true"></div>
+  </div>
+ </div>
+</main>
+
+<nav id="bar" aria-label="Book">
+  <div class="bar-side">
+    <button id="b-menu" type="button" title="Contents, bookmarks and notes (M)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg><span>Contents</span></button>
+    <button id="b-search" type="button" title="Search every page (/)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Search</span></button>
+  </div>
+  <div class="bar-nav">
+    <button id="b-prev" class="arrow" type="button" aria-label="Previous page" title="Previous page (←)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <div class="bar-mid">
+      <div class="bar-where"><span id="pgno"></span><span id="where"></span></div>
+      <div class="track"><div class="ticks" id="ticks"></div><input id="slider" type="range" min="0" max="1" value="0" aria-label="Page"></div>
+    </div>
+    <button id="b-next" class="arrow" type="button" aria-label="Next page" title="Next page (→)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  </div>
+  <div class="bar-side right">
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="z-out" type="button" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button>
+      <button id="z-fit" type="button" title="Fit the book to the window (0)">100%</button>
+      <button id="z-in" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button>
+    </div>
+    <button id="b-mark" type="button" aria-pressed="false" title="Bookmark this page (B)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></svg><span>Bookmark</span></button>
+    <button id="b-notes" type="button" title="Your bookmarks and notes (N)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16.5 4.8 13 13.6 4.2a1.6 1.6 0 0 1 2.2 2.2L7 15.2z"/><path d="M11.8 6l2.2 2.2"/></svg><span>Notes</span><b id="mark-count" hidden></b></button>
+  </div>
+</nav>
+
+<aside id="drawer" aria-label="Contents and notes" aria-hidden="true">
+  <div class="dr-head">
+    <div class="dr-tabs" role="tablist">
+      <button type="button" role="tab" id="dt-toc" aria-selected="true">Contents</button>
+      <button type="button" role="tab" id="dt-marks" aria-selected="false">Marks &amp; notes</button>
+    </div>
+    <button type="button" class="dr-close" id="dr-close" aria-label="Close">×</button>
+  </div>
+  <div class="dr-body" id="dr-toc" role="tabpanel"></div>
+  <div class="dr-body" id="dr-marks" role="tabpanel" hidden></div>
+  <form class="dr-foot" id="goto">
+    <label for="goto-n">Turn to page</label>
+    <input id="goto-n" type="number" min="1" inputmode="numeric" placeholder="123">
+    <button type="submit">Go</button>
+  </form>
+</aside>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<div id="scrim" hidden></div>
+
+<div id="note" role="dialog" aria-label="Note" hidden>
+  <div class="nt-head"><span id="nt-title"></span><button type="button" id="nt-close" aria-label="Close">×</button></div>
+  <blockquote id="nt-quote"></blockquote>
+  <textarea id="nt-text" rows="4" placeholder="Write in the margin…"></textarea>
+  <div class="nt-actions">
+    <button type="button" id="nt-del" class="quiet">Remove</button>
+    <button type="button" id="nt-save" class="ink">Keep</button>
+  </div>
+</div>
+
+<div id="seltool" role="toolbar" aria-label="Mark the selected text" hidden>
+  <button type="button" data-act="hl"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h12"/><path d="M6.5 12.5 13 6l2 2-6.5 6.5H6.5z"/></svg>Underline</button>
+  <button type="button" data-act="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16.5 4.8 13 13.6 4.2a1.6 1.6 0 0 1 2.2 2.2L7 15.2z"/></svg>Add a note</button>
+</div>
+
+<div id="peek" hidden></div>
+
+<div id="runner" role="dialog" aria-label="Run this example" hidden>
+  <div class="r-head"><span id="r-title"></span><button type="button" id="r-close" aria-label="Close">×</button></div>
+  <div class="r-ed"><pre aria-hidden="true"><code id="r-hl"></code></pre><textarea id="r-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
+  <div class="r-bar"><span id="r-status" role="status"></span><button type="button" id="r-reset" class="quiet">Put it back</button><button type="button" id="r-run" class="ink">Run <kbd>⌘↵</kbd></button></div>
+  <pre id="r-out" class="r-out" aria-live="polite"></pre>
+</div>
+
+<div id="search" hidden>
+  <div class="s-card" role="dialog" aria-label="Search the book">
+    <div class="s-head">
+      <label for="q">Seek within these pages</label>
+      <button id="s-close" type="button" aria-label="Close search">×</button>
+    </div>
+    <input id="q" type="search" placeholder="needs, ownership, race…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="s-none">Every page will be searched. Every word must appear.</p></div>
+  </div>
+</div>
+
+<script src="book.js"></script>
+</body>
+</html>

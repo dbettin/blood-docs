@@ -34,7 +34,7 @@
   <img src="docs/assets/tour.jpg" width="820" alt="The ownership lesson in the tour, with its text on the left and a program to run on the right">
 </p>
 
-There's also a [horror novel edition](https://github.com/dbettin/blood-book).
+There's also a [horror novel edition](#the-book) at `/book/`.
 
 ## Build
 
@@ -44,6 +44,7 @@ The tools that build, check and serve the site are written in Blood, as one work
 blood test                               # the tools' own tests
 blood run docsverify.main                # compile and test every example, writes verified.json
 blood run docsbuild.main                 # write the site to dist/
+blood run bookbuild.main                 # add the book to dist/book/
 blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 ```
 
@@ -51,6 +52,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 |---|---|
 | `pkg/docslib` | Sidebar order, code-block parsing and syntax highlighting, shared by the others |
 | `apps/docsbuild` | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
+| `apps/bookbuild` | The same pages as a horror novel at `dist/book/` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
@@ -69,16 +71,26 @@ For a deployed server, build a binary once with `blood build docsmcp.main -o doc
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine.
 
-To serve the [book](https://github.com/dbettin/blood-book) at `/book/`, copy its `dist/` here as `book/` before you build.
-
 ## Keeping up with Blood
 
 `docsrelease SITE STATE` is meant to run every hour. It asks GitHub for Blood's newest release. When there's a new one, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build. If any fail, the pages stay on the release before, with a notice on the changelog, until you install fixed sources and delete `STATE/held`. Each run also refreshes the changelog's list of commits that aren't released yet.
 
-Put the four binaries (`docsrelease`, `docsbuild`, `docsgen`, `docsverify`) in one folder, because `docsrelease` runs the others from its own. `docsbuild` reads `data/releases.json`, which `docsrelease` writes.
+Put the five binaries (`docsrelease`, `docsbuild`, `bookbuild`, `docsgen`, `docsverify`) in one folder, because `docsrelease` runs the others from its own. `docsbuild` reads `data/releases.json`, which `docsrelease` writes.
 
 The browser scripts in `assets/` are plain JavaScript.
 
+A new Blood install compiles its standard library for WebAssembly on the first playground build, which takes longer than the 20 s compile limit. Build any program with `blood build --target wasm32-wasip1` once after installing, or every Run fails until you do.
+
+## The book
+
+<p align="center">
+  <img src="docs/assets/book-spread.jpg" width="820" alt="An open spread of the book: the end of one chapter on the left, and Chapter IV, A tour of Blood, on the right with a runnable program">
+</p>
+
+`/book/` is the same docs bound as a horror novel you page through, with Hemo-chan on the cover. It has parts and chapters, a contents drawer, an index with page numbers, search, zoom, and bookmarks and notes that stay in the reader's browser and export to a file. Programs with `pub fn main` get a Run button that uses the playground's compiler.
+
+`apps/bookbuild` reads the reading order from `docslib`, and the text from `content/` and `data/`, and writes `dist/book/` after `docsbuild`, which empties `dist/` first. `docsrelease` runs it in the same build. The page itself is in [`book/`](book): `index.html`, `book.css` and `book.js`, which lay the text into fixed 520 × 760 pages when the book opens, so page numbers are the same on every screen. The book leaves out the playground and the std reference and links here for them.
+
 ## License
 
-MIT. See [LICENSE](LICENSE), which also covers the material copied from Blood and blood-lang.org.
+MIT. See [LICENSE](LICENSE), which also covers the material copied from Blood and blood-lang.org. The book's fonts are under the SIL Open Font License ([book/fonts/LICENSE](book/fonts/LICENSE)), and Hemo-chan's rig comes from Blood's website ([book/hemo/NOTICE](book/hemo/NOTICE)).

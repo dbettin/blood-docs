@@ -1,0 +1,325 @@
+namespace bookbuild
+
+// Builds the horror book into OUT/book: the page files from book/, the docs' images, Hemo-chan,
+// the fonts and book.json, which holds every chapter's HTML, the index and the runnable examples.
+// The browser lays the chapters out into pages when the book opens. Run it after docsbuild,
+// which empties OUT first.
+
+priv const DOCS: str = "https://github.com/dbettin/blood-docs"
+
+/// Each docs section becomes a Part of the novel: its name and its epigraph.
+priv fn part_of(section: str) -> (str, str) {
+    match section.clone() {
+        "Start" => ("The Summoning", "Every pact begins with a single word, spoken aloud."),
+        "Compare" => ("The Rivals", "Others came before. Not all of them are buried."),
+        "Agents" => ("The Familiars", "They read every page, and they remember."),
+        "Language" => ("The Tongue", "Learn its words, and it will learn yours."),
+        "Effects and errors" => ("Curses and Bargains", "Nothing is taken that was not first declared."),
+        "Memory" => ("Possession", "One may hold it. Many may watch. None may forget."),
+        "Concurrency" => ("The Many Hands", "They work in the dark, and they all come home."),
+        "Testing" => ("The Trials", "Confess, or be shrunk to your smallest failing self."),
+        "Compile time" => ("Before the Dawn", "Some things are decided before the program ever wakes."),
+        "Tooling" => ("The Instruments", "Tools for the careful hand."),
+        "Performance" => ("The Hunt", "Speed is a hunger. It is never quite fed."),
+        "Cross-compile" => ("Other Realms", "Beyond the native soil lie stranger lands."),
+        "FFI" => ("The Old Tongues", "Some things must be spoken in C. They answer."),
+        "WebAssembly" => ("The Glass Vessel", "It runs anywhere, and it cannot leave the jar."),
+        "Libraries" => ("The Library", "The shelves go further back than you think."),
+        "Language notes" => ("Marginalia", "Scrawled in the margins by those who read it first."),
+        "Reference" => ("The Grimoire", "Look things up. Do not read it all at once."),
+        "Releases" => ("Chronicles", "A record of everything that changed, and when."),
+        other => (other, ""),
+    }
+}
+
+/// Pages the book leaves out: the playground needs a browser and a compiler, and the colophon
+/// points to it.
+priv fn skipped(slug: str) -> bool { slug == "playground" }
+
+/// The fonts in book/fonts, from @fontsource (SIL Open Font License; see book/fonts/LICENSE).
+priv const FONTS: [str; 12] = [
+    "eb-garamond-latin-400-normal.woff2", "eb-garamond-latin-400-italic.woff2",
+    "eb-garamond-latin-600-normal.woff2", "eb-garamond-latin-ext-400-normal.woff2",
+    "im-fell-english-latin-400-normal.woff2", "im-fell-english-latin-400-italic.woff2",
+    "im-fell-english-sc-latin-400-normal.woff2",
+    "courier-prime-latin-400-normal.woff2", "courier-prime-latin-700-normal.woff2",
+    "courier-prime-latin-400-italic.woff2",
+    "caveat-latin-400-normal.woff2", "caveat-latin-600-normal.woff2",
+]
+
+priv struct Chapter {
+    priv slug: str
+    priv title: str
+    priv description: str
+    priv no: str
+    priv html: str
+}
+
+priv struct Part {
+    priv section: str
+    priv title: str
+    priv epigraph: str
+    priv chapters: Vec<Chapter>
+}
+
+priv fn read(root: str, path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(std.path.join(root, path))?
+}
+
+priv fn exists(path: str) -> bool needs { std.sys.Fs } {
+    std.sys.Fs.exists(path) ?? false
+}
+
+priv fn markdown_for(src: str, slug: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    if slug == "blood-guide" { return read(src, "gen/agents/blood-guide.md")? }
+    if slug == "learn" || slug == "tour" { return tour_markdown(slug, read(src, "data/tour-lessons.json")?)? }
+    if slug == "benchmarks" {
+        let bench = try { read(src, "data/benchmarks.json")? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
+        return bench_markdown(bench)
+    }
+    if slug == "changes" { return changes_markdown(read(src, "data/releases.json")?)? }
+    read(src, "content/$slug.md")?
+}
+
+/// Copies the folder `from` into `to`, recursively.
+priv fn copy_tree(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(to)?
+    for e in std.sys.Fs.list(from)? {
+        let src = std.path.join(from, e.name)
+        let dst = std.path.join(to, e.name)
+        if e.kind is .Dir { copy_tree(src, dst)? } else { let _ = std.sys.Fs.copy_file(src, dst)? }
+    }
+}
+
+priv fn is_image(name: str) -> bool {
+    for ext in [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"] {
+        if name.ends_with(ext) { return true }
+    }
+    false
+}
+
+/// A collation key close to `localeCompare(…, "en", { sensitivity: "base" })` for index terms:
+/// blanks and punctuation before digits, digits before letters, case ignored.
+priv fn weight(c: u8) -> u64 {
+    if c >= 'a' && c <= 'z' { return 200 + (c - 'a').to_u64() }
+    if c >= 'A' && c <= 'Z' { return 200 + (c - 'A').to_u64() }
+    if c >= '0' && c <= '9' { return 150 + (c - '0').to_u64() }
+    if c == ' ' { return 1 }
+    if c == '_' { return 2 }
+    if c == '-' { return 3 }
+    if c == ',' { return 4 }
+    if c == '.' { return 9 }
+    if c < 0x80 { return 20 + c.to_u64() }
+    300 + c.to_u64()
+}
+
+priv fn sort_key(term: str) -> Vec<u64> {
+    let s: [u8] = term
+    let from: u64 = if s.len() > 0 && (s[0] == '@' || s[0] == '.') { 1 } else { 0 }
+    let out: Vec<u64> = []
+    for c in s[from..] { out.push(weight(c)) }
+    out
+}
+
+priv fn before(a: [u64], b: [u64]) -> i64 {
+    let n = if a.len() < b.len() { a.len() } else { b.len() }
+    for i in 0..n {
+        if a[i] < b[i] { return -1 }
+        if a[i] > b[i] { return 1 }
+    }
+    if a.len() < b.len() { -1 } else if a.len() > b.len() { 1 } else { 0 }
+}
+
+/// Keeps terms used in more than one chapter, or specific enough on their own, in index order.
+priv fn index_terms(terms: [Term]) -> Vec<(Vec<u64>, u64)> {
+    let kept: Vec<(Vec<u64>, u64)> = []
+    for k in 0..terms.len() {
+        let t = terms[k]
+        let keep = t.refs.len() > 1 || t.term.contains(".") || t.term.starts_with("@") || t.term.starts_with("blood ") || t.term.len() >= 8
+        if keep { kept.push((sort_key(t.term), k)) }
+    }
+    kept.sort_by { a, b =>
+        let c = before(a.0, b.0)
+        if c < 0 { .Less } else if c > 0 { .Greater } else if a.1 < b.1 { .Less } else if a.1 > b.1 { .Greater } else { .Equal }
+    }
+    kept
+}
+
+priv fn push_field(mut out: std.bytes.Bytes, key: str, value: str) {
+    push_json_str(mut out, key)
+    out.push_byte(':')
+    push_json_str(mut out, value)
+}
+
+priv fn book_json(version: str, built: str, parts: [Part], w: Writer) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(1 << 21)
+    out.push_byte('{')
+    push_field(mut out, "version", version)
+    out.push_byte(',')
+    push_field(mut out, "docs", DOCS)
+    out.push_str(",\"parts\":[")
+    for i in 0..parts.len() {
+        let p = parts[i]
+        if i > 0 { out.push_byte(',') }
+        out.push_byte('{')
+        push_field(mut out, "section", p.section)
+        out.push_byte(',')
+        push_field(mut out, "title", p.title)
+        out.push_byte(',')
+        push_field(mut out, "epigraph", p.epigraph)
+        out.push_str(",\"chapters\":[")
+        for j in 0..p.chapters.len() {
+            let c = p.chapters[j]
+            if j > 0 { out.push_byte(',') }
+            out.push_byte('{')
+            push_field(mut out, "slug", c.slug)
+            out.push_byte(',')
+            push_field(mut out, "title", c.title)
+            out.push_byte(',')
+            push_field(mut out, "description", c.description)
+            out.push_byte(',')
+            push_field(mut out, "no", c.no)
+            out.push_byte(',')
+            push_field(mut out, "html", c.html)
+            out.push_byte('}')
+        }
+        out.push_str("]}")
+    }
+    out.push_str("],")
+    push_field(mut out, "built", built)
+    out.push_str(",\"index\":[")
+    let first = true
+    for (_, k) in index_terms(w.terms) {
+        let t = w.terms[k]
+        if !first { out.push_byte(',') }
+        first = false
+        out.push_byte('{')
+        push_field(mut out, "term", t.term)
+        out.push_str(",\"refs\":[")
+        let n = if t.refs.len() < 8 { t.refs.len() } else { 8 }
+        for r in 0..n {
+            if r > 0 { out.push_byte(',') }
+            push_json_str(mut out, t.refs[r])
+        }
+        out.push_str("]}")
+    }
+    out.push_str("],\"snippets\":[")
+    for i in 0..w.snippets.len() {
+        let s = w.snippets[i]
+        if i > 0 { out.push_byte(',') }
+        out.push_byte('{')
+        push_field(mut out, "code", s.code)
+        if s.compiled != "" { out.push_byte(','); push_field(mut out, "compiled", s.compiled) }
+        if s.refused != "" { out.push_byte(','); push_field(mut out, "refused", s.refused) }
+        if s.title != "" { out.push_byte(','); push_field(mut out, "title", s.title) }
+        out.push_byte('}')
+    }
+    out.push_str("]}")
+    out
+}
+
+/// The ids a chapter's HTML defines: every `id="..."`.
+priv fn add_ids(mut ids: Set<str>, html: str) {
+    let s: [u8] = html
+    let at: u64 = 0
+    loop {
+        let hit = docslib.find_from(s, at, b"id=\"")
+        if hit >= s.len() { break }
+        let close = std.bytes.find_byte(s, hit + 4, s.len(), '"')
+        if close >= s.len() { break }
+        // `id="([^"]+)"` needs at least one character.
+        if close > hit + 4 { let _ = ids.insert(std.text.from_utf8_lossy(s[hit + 4..close])) }
+        at = hit + 1
+    }
+}
+
+priv fn today() -> str needs { std.sys.Clock } {
+    "${std.time.utc(std.sys.Clock.wall()).date}"
+}
+
+priv fn build(root: str, dist: str) -> str needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    // The library reference is generated per module and stays on the site.
+    let secs: Vec<docslib.Section> = []
+    for s in docslib.nav() { if !s.is_ref { secs.push(s.clone()) } }
+    let version = version_in(read(root, "verified.json")?)
+    let all: Set<str> = Set.new()
+    for s in secs { for slug in s.pages { if !skipped(slug) { let _ = all.insert(slug.clone()) } } }
+
+    let w = writer(move all, DOCS)
+    let parts: Vec<Part> = []
+    let no: u64 = 0
+    let ids: Set<str> = Set.new()
+    for s in secs {
+        let (name, epigraph) = part_of(s.title)
+        let chapters: Vec<Chapter> = []
+        for slug in s.pages {
+            if skipped(slug) { continue }
+            let (meta, body) = frontmatter(markdown_for(root, slug)?.replace("{{VERSION}}", version))
+            no += 1
+            let fallback = if docslib.custom(slug) is .Some(c) { c.title } else { slug.clone() }
+            let title = meta.lookup("title") ?? ""
+            let html = render(mut w, slug.clone(), body)
+            add_ids(mut ids, html)
+            let _ = ids.insert(slug.clone())
+            chapters.push(Chapter { slug: slug.clone(), title: if title == "" { fallback } else { title }, description: meta.lookup("description") ?? "", no: roman(no), html })
+        }
+        parts.push(Part { section: s.title.clone(), title: name, epigraph, chapters })
+    }
+    for l in w.links {
+        if !ids.contains(l.target.clone()) { std.sys.Stdio.eprintln("warning: ${l.from} links to missing #${l.target}") }
+    }
+
+    let out = std.path.join(dist, "book")
+    let page = std.path.join(root, "book")
+    if exists(out) { std.sys.Fs.remove_tree(out)? }
+    std.sys.Fs.make_dir_all(std.path.join(out, "fonts"))?
+    for f in ["index.html", "book.css", "book.js"] { let _ = std.sys.Fs.copy_file(std.path.join(page, f), std.path.join(out, f))? }
+    // Hemo-chan's rig, from the Blood site (MIT); see book/hemo/NOTICE.
+    copy_tree(std.path.join(page, "hemo"), std.path.join(out, "hemo"))?
+    for f in FONTS { let _ = std.sys.Fs.copy_file(std.path.join(std.path.join(page, "fonts"), f), std.path.join(std.path.join(out, "fonts"), f))? }
+    // Images the docs pages show, such as the native UI screenshot.
+    let assets = std.path.join(root, "assets")
+    if exists(assets) {
+        for e in std.sys.Fs.list(assets)? {
+            if e.kind is .Dir || !is_image(e.name) { continue }
+            std.sys.Fs.make_dir_all(std.path.join(out, "assets"))?
+            let _ = std.sys.Fs.copy_file(std.path.join(assets, e.name), std.path.join(std.path.join(out, "assets"), e.name))?
+        }
+    }
+    let json = book_json(version, today(), parts, w)
+    let file = std.path.join(out, "book.json")
+    let text = to_text(json)
+    std.sys.write_text(file, text)?
+    // The server sends this copy to browsers that take gzip.
+    std.sys.Fs.write("$file.gz", std.compress.gzip.compress(std.bytes.of_str(text)))?
+    let kept = index_terms(w.terms).len()
+    "built $no chapters, $kept index terms, ${(json.len() + 512) / 1024} KB → $out"
+}
+
+/// `bookbuild [SITE_ROOT [OUT_DIR]]`: SITE_ROOT is the site (default `.`) and OUT_DIR the built
+/// site (default SITE_ROOT/dist). Writes OUT_DIR/book. Returns the exit status.
+pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock } {
+    let root = if args.len() > 0 { args[0].clone() } else { "." }
+    let dist = if args.len() > 1 { args[1].clone() } else { std.path.join(root, "dist") }
+    try {
+        std.sys.Stdio.write_out("${build(root, dist)?}\n")?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("bookbuild: ${std.text.show(kind)}: $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("bookbuild: a source file is not valid UTF-8")
+            1
+        }
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("bookbuild: bad JSON at byte $at: expected $expected")
+            1
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock, std.sys.Env } {
+    run(std.os.args())
+}
