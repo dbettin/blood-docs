@@ -1,14 +1,14 @@
 ---
 title: std/sim
-description: Deterministic simulation: networks, disks and clocks under test. 227 public items, generated from blood's own signatures and doc comments.
+description: Deterministic simulation: networks, disks and clocks under test. 228 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
 | [std/sim/env.blood](#std-sim-env-blood) | 73 |
-| [std/sim/fs.blood](#std-sim-fs-blood) | 83 |
+| [std/sim/fs.blood](#std-sim-fs-blood) | 84 |
 | [std/sim/net.blood](#std-sim-net-blood) | 71 |
 
 ## std/sim/env.blood
@@ -1130,6 +1130,14 @@ when traversed by `..` or a terminal `.`.
 ```blood sig
 pub fn std.sim.mem_tree_moved(k: str, f: str, t: str) -> str
 ```
+
+<div class="ref-item" id="std-sim-mem_tree_nlink"><a class="ref-name" href="#std-sim-mem_tree_nlink">std.sim.mem_tree_nlink</a></div>
+
+```blood sig
+pub fn std.sim.mem_tree_nlink(ino: Map<str, u64>, id: u64) -> u64
+```
+
+Counts the live names bound to an inode in a `MemFs` or `SimFs` volume.
 
 <div class="ref-item" id="std-sim-mem_tree_norm"><a class="ref-name" href="#std-sim-mem_tree_norm">std.sim.mem_tree_norm</a></div>
 

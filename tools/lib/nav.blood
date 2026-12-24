@@ -24,8 +24,9 @@ pub struct Custom {
 /// The custom pages, in sidebar order.
 pub fn customs() -> Vec<Custom> {
     [
-        Custom { slug: "learn", title: "Interactive tour", description: "Short lessons, each with a program you can edit and run.", script: "learn.js" },
+        Custom { slug: "tour", title: "A tour of Blood", description: "Short lessons, each with a program you can edit and run in the browser.", script: "tour.js" },
         Custom { slug: "playground", title: "Playground", description: "Write a Blood program, compile it to WebAssembly and run it in your browser.", script: "play.js" },
+        Custom { slug: "changes", title: "Changelog", description: "Pick a Blood release to see what changed in it, or see what is waiting for the next one.", script: "changes.js" },
         Custom { slug: "benchmarks", title: "Benchmarks", description: "Blood against ripgrep, jq, simdjson, libdeflate, libjpeg-turbo and more, from the project's published benchmark receipts." },
     ]
 }
@@ -47,24 +48,24 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The build adds the generated module pages after "std".
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "first-project", "tour", "learn", "playground"]),
-        section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
-        section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
+        section("Start", ["introduction", "install", "first-project", "tour", "playground"]),
         section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
         section("Effects and errors", ["errors", "effects", "layers"]),
         section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
-        section("Tooling", ["cli", "packages", "capabilities", "documenting"]),
+        section("Tooling", ["cli", "packages", "package-format", "capabilities", "documenting"]),
         section("Performance", ["benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets"]),
         section("FFI", ["ffi"]),
         section("WebAssembly", ["webassembly"]),
-        Section { title: "Standard library", pages: ["std"], is_ref: true },
+        Section { title: "Library reference", pages: ["std"], is_ref: true },
         section("Libraries", ["batteries", "command-line-apps", "native-ui", "http-sql"]),
-        section("Reference", ["diagnostics", "style", "defaults", "not-yet"]),
-        section("Releases", ["releases", "changelog"]),
+        section("Language notes", ["diagnostics", "style", "defaults", "not-yet"]),
+        section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
+        section("Releases", ["changes", "releases", "changelog"]),
+        section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
     ]
 }
 
@@ -73,13 +74,13 @@ pub fn std_tree(pages: [str]) -> Vec<Section> {
     let topics = [
         section("Core types", ["core", "option", "option_ops", "result", "tuple", "copy", "ord", "patch", "meta"]),
         section("Collections", ["vec", "slice", "map", "btree", "heap", "slot_map", "worklist", "bit", "soa", "iter", "sort", "algebra"]),
-        section("Text and data formats", ["text", "unicode", "utf16", "parse", "json", "url", "enc", "mime", "uuid"]),
+        section("Text and data", ["text", "unicode", "utf16", "parse", "json", "url", "enc", "mime", "uuid"]),
         section("Numbers", ["num", "math", "bigint", "bits", "simd", "rand"]),
         section("Memory and bytes", ["mem", "arena", "bytes"]),
         section("Concurrency", ["sync", "tasks"]),
         section("System and I/O", ["sys", "os", "io", "fs_ops", "path", "time", "log", "ffi", "cpu", "hot"]),
-        section("Hash, crypto, compress", ["hash", "hash_fast", "crypto", "compress"]),
-        section("Testing and profiling", ["test", "asserts", "draw", "gen", "tape", "sim", "perf"]),
+        section("Crypto and zip", ["hash", "hash_fast", "crypto", "compress"]),
+        section("Testing", ["test", "asserts", "draw", "gen", "tape", "sim", "perf"]),
     ]
     let placed: Set<str> = Set.new()
     let _ = placed.insert("std")
@@ -101,4 +102,47 @@ pub fn std_tree(pages: [str]) -> Vec<Section> {
     }
     if !rest.is_empty() { out.push(Section { title: "Other", pages: rest, is_ref: true }) }
     out
+}
+
+/// The horror paperback edition of these docs, next to the pages. Only the hidden drop under the
+/// reference and the typed word `horror` (assets/site.js) lead there.
+pub const BOOK_URL: str = "book/"
+
+/// The sidebar's label for a page: short enough for one line, read under its section's title.
+/// Pages not listed keep their title; std modules drop `std/`.
+pub fn nav_label(slug: str, title: str) -> str {
+    match slug {
+        "first-project" => "First project",
+        "tour" => "Tour",
+        "blood-vs-rust" => "vs Rust",
+        "blood-vs-zig" => "vs Zig",
+        "with-agents" => "Setup",
+        "agent-skill" => "Skill",
+        "blood-guide" => "Guide",
+        "patterns" => "Patterns",
+        "functions" => "Functions",
+        "generics-traits" => "Generics",
+        "refinement-contracts" => "Refinements",
+        "text-bytes" => "Text",
+        "layers" => "Layers",
+        "ownership-rules" => "Rules",
+        "structured-concurrency" => "Tasks",
+        "channels-sync" => "Channels",
+        "property-testing" => "Property tests",
+        "comptime" => "Comptime",
+        "cli" => "blood command",
+        "documenting" => "Doc comments",
+        "tools" => "Tools",
+        "targets" => "Targets",
+        "ffi" => "C, ObjC, Java",
+        "webassembly" => "Modules",
+        "std" => "Overview",
+        "batteries" => "Batteries",
+        "command-line-apps" => "CLI apps",
+        "style" => "Style",
+        "not-yet" => "Not yet",
+        "releases" => "Known bugs",
+        "changelog" => "Tool releases",
+        _ => if title.starts_with("std/") { title[4..title.len()].clone() } else { title.clone() },
+    }
 }

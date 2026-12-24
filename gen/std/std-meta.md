@@ -3,7 +3,7 @@ title: std/meta
 description: Compile-time reflection used by @derive. 198 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -1566,8 +1566,12 @@ pub fn std.meta.target_field(s: std.meta.Schema, field: std.meta.Field) -> bool
 pub fn std.meta.walks(s: std.meta.Schema) -> bool
 ```
 
-Whether the target's derived Eq, Ord, Hash, Show, or Json encoding takes the flat walk:
-a direct recursive field, or a `Vec<Self>` field the walk steps through item by item.
+Whether the target is structurally eligible for the flat walk: a non-generic enum matching
+`std.meta.recursive`, or a non-generic enum or struct holding a `Vec<Self>` field. Individual
+derivations may still emit direct code (for example on refined fields, `@show` overrides,
+non-standard traits on structs, or struct `Json` encoding), and eligible structs take a direct
+runtime branch when every `Vec<Self>` field is empty (or empty on at least one side for
+`Eq`/`Ord`).
 
 <div class="ref-item" id="std-meta-zip_walk"><a class="ref-name" href="#std-meta-zip_walk">std.meta.zip_walk</a></div>
 

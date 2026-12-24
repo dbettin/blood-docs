@@ -15,7 +15,7 @@ blood build app.main --target ios-arm64 --emit staticlib -o libapp.a
 
 `--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib` for hot reload, or `ir` for LLVM IR. `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
 
-Blood compiles to LLVM IR itself, then hands the IR to Clang and a linker for the target. So a cross build needs two things on the machine you build on: a Clang that knows the target, and the target's C runtime and system libraries to link against. The compiler runs on macOS on Apple silicon, on Linux, and experimentally on Windows.
+Blood compiles to LLVM IR itself and then hands the IR to Clang and a linker for the target, so a cross build needs a Clang that knows the target on the machine you build on, along with the target's C runtime and system libraries to link against. The compiler runs on macOS on Apple silicon, on Linux, and experimentally on Windows.
 
 ## Supported platforms
 
@@ -35,7 +35,7 @@ Blood compiles to LLVM IR itself, then hands the IR to Clang and a linker for th
 | `tvos-arm64`, `visionos-arm64`, `watchos-arm64` (and `-sim-` variants) | staticlib, ir | On macOS with Xcode |
 | `android-arm64` | exe, cdylib, dylib, ir | Android NDK, API 28 or newer |
 
-The musl targets have no short name, so pass the triple. They build static programs and archives only. `--emit cdylib` and `--emit dylib` fail to link with "musl targets support static executables only". Windows, WebAssembly and Android don't build static archives.
+The musl targets have no short name, so pass the triple. They build static programs and archives only, and `--emit cdylib` or `--emit dylib` fails to link with "musl targets support static executables only". Windows, WebAssembly and Android don't build static archives.
 
 `wasm32` and `wasm32-unknown-unknown` mean `wasm32-unknown`. `wasi`, `wasip1` and `wasm32-wasip1` mean `wasm32-wasi`. `--target` also takes Linux triples with a vendor, as `clang -dumpmachine` prints them (`x86_64-redhat-linux-gnu`, `x86_64-alpine-linux-musl`), and Android triples with an API level of 28 or more (`aarch64-unknown-linux-android30`).
 
@@ -45,11 +45,11 @@ Apple app platforms build static archives that you link into an Xcode project. T
 
 Everything in this section that says "we" was tried for these docs with blood 0.0.21 on Debian 13 x86-64 with Clang 19. Other hosts and targets are as the Blood repository's [`docs/targets.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/targets.md) and [`docs/guide/ffi.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/guide/ffi.md) describe them.
 
-`blood run --target` builds the program and then starts it directly. For a target your machine can't execute, that fails. On our machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`. Build with `blood build` and run the file yourself, as below.
+`blood run --target` builds the program and then starts it directly, which fails for a target your machine can't execute. On our machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`, so build with `blood build` and run the file yourself, as below.
 
 ### Linux arm64
 
-A Debian or Ubuntu Clang already has the arm64 backend. The link also needs the arm64 C library and GCC's startup files, which come in the cross packages. QEMU runs the result:
+A Debian or Ubuntu Clang already has the arm64 backend, but the link also needs the arm64 C library and GCC's startup files, which come in the cross packages. QEMU runs the result:
 
 ```sh
 sudo apt install libc6-dev-arm64-cross libgcc-14-dev-arm64-cross qemu-user
@@ -57,15 +57,15 @@ blood build app.main --target linux-arm64 -o app
 qemu-aarch64 -L /usr/aarch64-linux-gnu ./app
 ```
 
-The `14` in `libgcc-14-dev-arm64-cross` is Debian 13's GCC version. Other releases have another number. `-L` tells QEMU where the arm64 dynamic loader and C library are. On an arm64 machine, run `./app` directly. `--emit cdylib` and `--emit staticlib` worked the same way.
+The `14` in `libgcc-14-dev-arm64-cross` is Debian 13's GCC version, and other releases have another number. `-L` tells QEMU where the arm64 dynamic loader and C library are. On an arm64 machine, run `./app` directly. `--emit cdylib` and `--emit staticlib` worked the same way.
 
-Blood caches the linker command it worked out for each target in `~/.cache/blood/toolchain/derived/`. If you install the cross packages after a failed build, it keeps using the old command and the link still fails with `cannot open Scrt1.o`. Delete `elf-lld.v2-aarch64-unknown-linux-gnu.cache` in that folder. Setting `BLOOD_DIRECT_LD=0` also works around it, because it links through the `clang` driver, but the stale file stays and the next build without it fails again.
+Blood caches the linker command it worked out for each target in `~/.cache/blood/toolchain/derived/`. If you install the cross packages after a failed build, it keeps using the old command and the link still fails with `cannot open Scrt1.o`. Delete `elf-lld.v2-aarch64-unknown-linux-gnu.cache` in that folder to fix it. Setting `BLOOD_DIRECT_LD=0` also gets the build through, because it links through the `clang` driver, but the stale file stays and the next build without it fails again.
 
 The default CPU for this target is `armv8.2-a` with dot product and LSE atomics. For an older arm64 CPU, set `BLOOD_CPU=generic` (see [CPU level](#cpu-level)).
 
 ### Static Linux binaries with musl
 
-A musl build links one static program with no dynamic loader, so it doesn't depend on the C library of the machine that runs it. Blood needs musl's `crt1.o` and `libc.a`. `musl-dev` provides them for your own CPU:
+A musl build links one static program with no dynamic loader, so it doesn't depend on the C library of the machine that runs it. Blood needs musl's `crt1.o` and `libc.a`, which `musl-dev` provides for your own CPU:
 
 ```sh
 sudo apt install musl-dev
@@ -104,13 +104,13 @@ A WASI program can print, but in 0.0.21 that's all it can do. File access fails 
 
 `wasm32-unknown` builds a module with no imports, for a browser or any other host that calls its exports. [WebAssembly](webassembly) shows how to build one and call it from JavaScript.
 
-Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, the Clang that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)). The fix is in 0.0.21. We built with Clang 19 and didn't retest 18.
+Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Clang 18 that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)). The fix is in 0.0.21, but we built with Clang 19 and didn't retest 18.
 
 ### Windows
 
-The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries. On Windows, they come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v0.0.21/docs/windows-bootstrap.md) lists what to install, and [Install](install) covers the Windows compiler archive.
+The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries, which on Windows come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v0.0.21/docs/windows-bootstrap.md) lists what to install, and [Install](install) covers the Windows compiler archive.
 
-From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. We downloaded them with [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license, and named their folders in `LIB`. We ran the result with Wine 10 from Debian's `wine64` package:
+From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. We downloaded them with [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license, and named their folders in `LIB`, then ran the result with Wine 10 from Debian's `wine64` package:
 
 ```sh
 xwin --accept-license --arch x86_64 --sdk-version 10.0.22621 splat --output ~/xwin
@@ -120,11 +120,11 @@ LIB="$X/crt/lib/x86_64;$X/sdk/lib/um/x86_64;$X/sdk/lib/ucrt/x86_64" \
 /usr/lib/wine/wine64 app.exe
 ```
 
-Name the output `app.exe` yourself. xwin 0.7.0 refused the default SDK version (`unable to find x86_64 headers for Win11SDK_10.0.26100`), so we picked an older one. Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. We didn't try `windows-arm64`. Upstream describes it as cross-compiled and checked for its ABI, never run on real hardware.
+Name the output `app.exe` yourself. xwin 0.7.0 refused the default SDK version (`unable to find x86_64 headers for Win11SDK_10.0.26100`), so we picked an older one. Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. We didn't try `windows-arm64`, which upstream describes as cross-compiled and checked for its ABI but never run on real hardware.
 
 ### macOS and Apple devices
 
-Apple targets build on a Mac with Xcode or the Command Line Tools. Blood asks `xcrun` for each SDK. To use another one, set `BLOOD_MACOSX_SDK`, `BLOOD_IOS_SDK`, `BLOOD_IOS_SIMULATOR_SDK`, `BLOOD_MACCATALYST_SDK`, `BLOOD_TVOS_SDK`, `BLOOD_TVOS_SIMULATOR_SDK`, `BLOOD_XROS_SDK`, `BLOOD_XROS_SIMULATOR_SDK`, `BLOOD_WATCHOS_SDK` or `BLOOD_WATCHOS_SIMULATOR_SDK` to its path.
+Apple targets build on a Mac with Xcode or the Command Line Tools. Blood asks `xcrun` for each SDK, and to use another one you set `BLOOD_MACOSX_SDK`, `BLOOD_IOS_SDK`, `BLOOD_IOS_SIMULATOR_SDK`, `BLOOD_MACCATALYST_SDK`, `BLOOD_TVOS_SDK`, `BLOOD_TVOS_SIMULATOR_SDK`, `BLOOD_XROS_SDK`, `BLOOD_XROS_SIMULATOR_SDK`, `BLOOD_WATCHOS_SDK` or `BLOOD_WATCHOS_SIMULATOR_SDK` to its path.
 
 ```sh
 blood build mylib --target ios-arm64 --emit staticlib -o libmylib-ios.a
@@ -159,7 +159,7 @@ By default, Blood builds for a modern CPU baseline, because its SIMD code gains 
 | Apple silicon | `apple-m1` |
 | WebAssembly | 128-bit SIMD, bulk memory, sign extension |
 
-A program built this way won't start on an older CPU. To build for one, set `BLOOD_CPU`:
+A program built this way won't start on an older CPU, so to build for one, set `BLOOD_CPU`:
 
 ```sh
 BLOOD_CPU=generic blood build app.main      # any CPU of that architecture

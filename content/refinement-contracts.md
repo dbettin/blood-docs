@@ -3,9 +3,13 @@ title: Refinement types and contracts
 description: Put a rule on a type or a function, and let the compiler check it where it can and remove checks it can prove.
 ---
 
+A refinement type is an ordinary type with a rule attached, such as "a number, but never more than 100". It works like the height sign at a fairground ride: you're measured once at the gate, and nobody on the ride has to check again.
+
+A contract puts the same kind of rule on a function. `requires` is what the caller has to get right before calling, and `ensures` is what the function promises about its answer.
+
 ## Refinement types
 
-A refinement type is a base type plus a rule:
+Write the base type, then `where`, then the rule, with `self` standing for the value:
 
 ```blood
 pub type Percent = u64 where self <= 100
@@ -25,7 +29,7 @@ test "percent" {
 
 At run time a `Percent` is a plain `u64` with no wrapper. Inside `half`, the compiler knows `p <= 100` and can use that to remove checks.
 
-`half_if_valid` passes a plain `u64` to `half`. That's allowed because the `if` guards the call, so the checker can prove `n <= 100` on that path.
+`half_if_valid` is allowed to pass a plain `u64` to `half` because the `if` guards the call, so the checker can prove `n <= 100` on that path.
 
 ### When the checker can't prove it
 
@@ -74,7 +78,7 @@ The rule is a `bool` expression over `self`. Over unsigned integers the checker 
 
 ## Contracts on functions
 
-`requires` states what must hold when a function is called. `ensures` states what holds for its result.
+Both clauses go between the signature and the body. In `ensures`, the closure's parameter is the result:
 
 ```blood
 pub fn ceil_div(a: u64, b: u64) -> u64 requires b > 0 {
@@ -91,7 +95,7 @@ test "contracts" {
 }
 ```
 
-A broken `requires` traps with `requires_violation` and blames the caller, naming the call site. A broken `ensures` traps with `ensures_violation` and blames the function. An `ensures` isn't checked when the function fails.
+A broken `requires` traps with `requires_violation` and blames the caller, naming the call site, while a broken `ensures` traps with `ensures_violation` and blames the function. An `ensures` isn't checked when the function fails.
 
 Here `bad3(b)` calls `ceil_div(1, b)`, and `main` calls `bad3(0)`. The program exits with status 101 and prints, before a backtrace:
 
@@ -108,8 +112,8 @@ Contract clauses must be pure `bool` expressions. They work on free functions, b
 
 Blood checks array bounds and integer overflow by default. When refinements, contracts or `if` guards let the compiler prove a check can never fail, it removes the check.
 
-`blood profile ENTRY --static` lists the traps left in a build, and `--prove` counts the checks the compiler proved before code generation. See [Performance](performance).
+`blood profile ENTRY --static` lists the traps left in a build, and `--prove` counts the checks the compiler proved before code generation (see [Performance](performance)).
 
-## Contracts aren't proofs
+## Limits of contracts
 
-Refinements and contracts catch mistakes at compile time where the checker can see them, and at run time everywhere else. They aren't a general theorem prover. For properties over many inputs, use [property tests](property-testing). For properties over every state of a system, use [model checking](model-checking).
+Refinements and contracts catch mistakes at compile time where the checker can see them and at run time everywhere else, but they aren't a general theorem prover. Use [property tests](property-testing) for properties over many inputs and [model checking](model-checking) for properties over every state of a system.

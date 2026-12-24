@@ -1,0 +1,10 @@
+/// `docsrelease`: keeps the site on the newest Blood release. Run it every hour.
+/// `docsrelease SITE STATE`: see main.blood. It runs `git`, `curl` and the other docs tools.
+Package {
+    name: "docsrelease"
+    src: "."
+    entry: "docsrelease.main"
+    deps: [
+        Dep { name: "docslib", source: .Path { path: "../lib" } }
+    ]
+}

@@ -1,13 +1,15 @@
 ---
 title: Blood vs Rust
-description: Where the two languages agree, where they differ, and when Rust is the better choice.
+description: What changes when you come to Blood from Rust, and when to stay with Rust.
 ---
 
-Blood and Rust both compile to native code without a garbage collector, and both check ownership while compiling. They differ most in what a signature tells you, how borrows are checked, and how old they are. Rust has been stable since 2015. Blood is pre-alpha.
+If you know Rust, most of Blood will look familiar: native code, no garbage collector, and ownership checked while compiling. A Blood signature tells you more, because it also lists the files, clocks and sockets a function can touch, and you never write a lifetime. The big difference in practice is age. Rust has been stable since 2015, and Blood is pre-alpha.
 
-The Rust examples were compiled with Rust 1.100.1 and the Blood examples with 0.0.21.
+The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{VERSION}}.
 
 ## Side by side
+
+<div class="cmp rust">
 
 | | Blood | Rust |
 |---|---|---|
@@ -24,9 +26,11 @@ The Rust examples were compiled with Rust 1.100.1 and the Blood examples with 0.
 | Closures | Only passed to calls, not stored | Can be stored and returned |
 | Packages | About 90 in the Blood repository, added with `blood pkg add` | crates.io |
 
+</div>
+
 ## Lifetimes
 
-Rust needs a lifetime here, because the result could come from either argument. Blood works it out from the body.
+The result here could borrow from either argument, so Rust wants a lifetime to tie them together. Blood reads the body and works it out.
 
 <div class="vs">
 
@@ -44,11 +48,11 @@ pub fn longer(a: str, b: str) -> view str {
 
 </div>
 
-The cost is that a Blood signature doesn't show which argument the result borrows from. You can add `from { a, b }` to say so.
+What you lose is that the Blood signature no longer shows which argument the result borrows from. If that matters to callers, add `from { a, b }`.
 
 ## Borrowing through a call
 
-`advance` changes only the score, so holding on to the name is safe. Rust checks the call by its signature, which borrows the whole struct, and refuses it. Blood knows which fields `advance` changes and accepts it.
+`advance` only touches the score, so it should be fine to hold on to the name across the call. Rust goes by the signature, which borrows the whole struct, and refuses. Blood knows which fields `advance` changes and lets it through.
 
 <div class="vs">
 
@@ -82,13 +86,13 @@ pub fn play(mut g: Game) -> u64 {
 
 </div>
 
-In Rust you'd write `g.score += 1` in place, or pass only the score to a function. Rust's rule has a benefit too: changing the body of `advance` can never break its callers. In Blood it can.
+In Rust you'd write `g.score += 1` in place, or pass only the score to a function. The stricter rule does buy you something, though: you can change the body of `advance` without ever breaking its callers, and in Blood you can't count on that.
 
-Rust also refuses returning a borrow from one branch and changing the source in the other. Rust's next borrow checker, Polonius, is meant to allow that and is [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) has the Blood version.
+Rust also refuses a function that returns a borrow from one branch and changes the source in the other. Rust's next borrow checker, Polonius, is meant to allow that and is [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) has the Blood version.
 
 ## Side effects
 
-Both functions read a file. Only the Blood signature says so, and its test can swap in a file system that lives in memory.
+Both of these read a file, but you can only tell from the signature in Blood. That also lets the test swap in an empty file system.
 
 <div class="vs">
 
@@ -118,11 +122,11 @@ test "no file" {
 
 </div>
 
-In Rust you get the same result by writing a trait for the file system and passing it in. You choose where to do that, and nothing checks the functions that don't. See [Effects](effects).
+You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and nothing flags the functions that go straight to `std::fs`. In Blood every function works this way, which [Effects](effects) covers.
 
 ## Errors
 
-A function that can fail in two ways needs a combined error type in Rust. Libraries such as `thiserror` write the `From` code for you. In Blood you list both errors, and `?` passes either one up.
+When a Rust function can fail in two ways, you write an enum that holds both errors, plus the `From` code that `?` relies on, or let a library such as `thiserror` write that part. In Blood you list both errors after `fails`, and `?` passes either one up.
 
 <div class="vs">
 
@@ -200,24 +204,33 @@ test "both errors reach the caller" {
 
 ## Cleanup
 
-Rust closes a file for you when its owner goes out of scope. If closing fails, you don't hear about it. In Blood, a file is a [linear value](linear-types). You close it yourself, usually with `defer`, and forgetting to is a compile error. Ordinary values such as strings and lists are freed automatically in both.
+Rust closes a file for you when its owner goes out of scope, but if closing fails you don't hear about it. Blood makes files [linear values](linear-types): you close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
 
 ## Speed
 
-There's no published benchmark of the same program written in both languages. The closest numbers from the Blood project compare finished tools, compile times and WebAssembly size.
+Nobody has published a benchmark of the same program written in both languages. What the Blood project does publish is a comparison of finished tools, compile times and WebAssembly size.
 
-**Search.** `bgrep`, written in Blood, against ripgrep 14, written in Rust:
+### Search
 
-| Search | bgrep | ripgrep | |
+`bgrep` is written in Blood and ripgrep 14 in Rust. Six searches were timed. These three were faster in `bgrep`, and the other three were inconclusive:
+
+<div class="cmp-time">
+
+| Search | bgrep | ripgrep | bgrep is |
 |---|---:|---:|---|
 | 50 MB log, regex | 36.3 ms | 86.2 ms | 2.37× faster |
 | Source code, words | 34.8 ms | 72.7 ms | 2.09× faster |
 | Whole folder, count | 14.1 ms | 21.0 ms | 1.49× faster |
-| Three other searches | | | Ties |
 
-**Compile times** on a generated workspace of 1.045 million lines, against Cargo:
+</div>
 
-| Task | Blood | Cargo | |
+### Compile times
+
+This is a generated workspace of 1.045 million lines, built with Blood and with Cargo:
+
+<div class="cmp-time">
+
+| Task | Blood | Cargo | Blood is |
 |---|---:|---:|---|
 | Edit a function mid-chain, check | 81 ms | 7,568 ms | 94× faster |
 | Edit a leaf function, check | 78 ms | 541 ms | 7× faster |
@@ -226,19 +239,23 @@ There's no published benchmark of the same program written in both languages. Th
 | Edit mid-chain, dev build | 11.3 s | 7.4 s | **1.5× slower** |
 | Edit a leaf, dev build | 9.5 s | 0.74 s | **13× slower** |
 
-Checking after an edit is where Blood gains the most. Producing a binary after an edit is slower than Cargo. These runs are provisional: two or three each, on a shared machine, with a workspace shaped as one long chain of packages, which is hard on Cargo.
+</div>
 
-**WebAssembly.** One module with six workloads is 25% to 27% smaller than the Rust version after gzip. See [WebAssembly](webassembly#size-compared-with-rust).
+So checking after an edit is much faster in Blood, but if you need a new binary after that edit, Cargo gets there first. Take the exact figures as provisional. They come from two or three runs each on a shared machine, and the packages form one long chain, which is hard on Cargo.
 
-The [benchmarks](benchmarks) page has every row and how it was measured.
+### WebAssembly size
+
+One module with six workloads is [25% to 27% smaller](webassembly#size-compared-with-rust) than the Rust version after gzip. Every other published number is on the [benchmarks](benchmarks) page, along with how it was measured.
 
 ## When to pick Rust
 
-Pick Rust for anything you need to ship or maintain. It has stable releases, audited cryptography libraries, mature editor support, and a crate for most jobs. It also has features Blood lacks, including trait objects, stored closures and operator overloading, and it runs on far more platforms.
+Pick Rust for anything you have to ship or maintain. Its releases are stable, its cryptography libraries have been audited, editors support it well, and there is a crate for most jobs. It runs on far more platforms, and it has trait objects, stored closures and operator overloading, none of which Blood has yet.
 
-Try Blood if you want signatures that show side effects, tests that swap out the outside world, or fast rechecks, and you can live with code that breaks between releases. Read [Not here yet](not-yet) first.
+Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Not here yet](not-yet) before you start.
 
 ## Rust to Blood
+
+<div class="cmp-dict">
 
 | Rust | Blood |
 |---|---|
@@ -254,3 +271,5 @@ Try Blood if you want signatures that show side effects, tests that swap out the
 | `#[derive(Debug, PartialEq)]` | `@derive(Show, Eq)` |
 | `use std::fs;` | Nothing. Write the full path |
 | `cargo check`, `cargo test`, `cargo add` | `blood check`, `blood test`, `blood pkg add` |
+
+</div>

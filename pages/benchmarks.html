@@ -17,13 +17,13 @@
       <p class="odo-text"></p>
     </div>
     <div class="odo-chips" role="tablist" aria-label="Headline results"></div>
-    <p class="bh-note">Each row compares Blood with a well-known tool or library that does the same job. Numbers come from the Blood 0.0.17 receipts that blood-lang.org shows, and sizes from 0.0.18. <a href="#method">How they were measured</a>.</p>
+    <p class="bh-note">Blood against the tool or library people would normally use for each job. The timings are the 0.0.17 results that blood-lang.org shows, and the sizes are from 0.0.18. <a href="#method">How they were measured</a>.</p>
   </section>
 
   <section class="band" id="race">
     <div class="band-head">
       <h2>Race</h2>
-      <p class="sub">The bars keep the measured speed ratio, scaled so the slowest finishes in two seconds. A tie means the difference was inside the noise.</p>
+      <p class="sub">The bars keep the measured ratio, slowed down so the last one finishes after two seconds. Where a row says inconclusive, the runs couldn't show which program is faster.</p>
     </div>
     <div class="race-tabs" role="tablist" aria-label="Benchmark groups"></div>
     <div class="race-board">
@@ -53,13 +53,13 @@
       </div>
     </div>
     <div class="table-wrap rc-table"></div>
-    <p class="fine">Provisional: three sequential runs on a shared VM, not the bbench harness. The workspace is monomorphic <code>u64</code> functions in a linear chain, which makes Cargo check 26 crates in a row on a mid-chain edit, and the comparison is batch <code>cargo check</code>, not rust-analyzer. Blood's own compiler, 1.58 million lines, rechecks a body edit in a median of 143 ms.</p>
+    <p class="fine">These times are provisional: one to three runs in a row on a shared VM, without <code>bbench</code>. The packages form a single chain, so an edit in the middle makes Cargo check 26 crates one after another, and it's <code>cargo check</code> being timed, which isn't what rust-analyzer does in an editor. In Blood's own compiler, 1.58 million lines, a body edit rechecks in a median of 143 ms.</p>
   </section>
 
   <section class="band" id="all">
     <div class="band-head">
       <h2>Every workload</h2>
-      <p class="sub">All 41 rows from the benchmark receipts, on a log scale. Blood is faster to the right of the line and slower to the left. Hover over a bar for details.</p>
+      <p class="sub">All 41 published rows, on a log scale. Bars to the right of the line are faster in Blood, and bars to the left are slower. Hover over one for details.</p>
     </div>
     <div class="dv-filters" role="group" aria-label="Filter">
       <button class="chip" data-f="all" aria-pressed="true">all 41</button>
@@ -68,7 +68,7 @@
     </div>
     <div class="dv" role="list"></div>
     <div class="dv-tip" hidden></div>
-    <p class="fine"><b>Qualified</b> means the result held up against an A/A control run of Blood against itself. <b>Inconclusive</b> means the difference was inside the noise. <b>Provisional</b> rows used a simpler timer. Every row checked that both programs produced identical output first.</p>
+    <p class="fine">Faded bars are inconclusive or provisional. <a href="#verdicts">What the verdicts mean</a>.</p>
   </section>
 
   <section class="band" id="size">
@@ -81,12 +81,31 @@
 
   <section class="band" id="method">
     <div class="band-head"><h2>How they were measured</h2></div>
-    <div class="method">
-      <div><h3>Same output</h3><p>Before any timing, both programs' output is hashed and compared, or pixels and volumes are compared exactly. A run that differs doesn't count. A pass with <code>BLOOD_RT_SCRUB=1</code> checks memory handling too.</p></div>
-      <div><h3>Matched settings</h3><p>Both sides build for the same CPU (<code>x86-64-v3</code>, no AVX-512), with the allocator named, overflow checks labeled and LTO tried both ways. Rivals are the fastest well-known library for the job, built with <code>-O3</code>.</p></div>
-      <div><h3>Interleaved runs</h3><p><code>bbench</code> alternates the two programs (ABBA), at least 10 runs each, only on a quiet machine. It records instruction counts from the CPU's counters, which noisy neighbours can't skew, as well as wall time and memory.</p></div>
-      <div><h3>Noise</h3><p>The 0.0.17 receipts ran on a shared 8-vCPU cloud VM (AMD EPYC 9554P), so they're tagged exploratory. Bare-metal results may differ. Each verdict comes from the receipt's own statistical test.</p></div>
-    </div>
-    <p class="fine">Every receipt, harness script and implementation is in <a href="https://github.com/anomalyco/blood-benchmarks" target="_blank" rel="noopener">anomalyco/blood-benchmarks<span class="ext">↗</span></a>. The grep and tools groups time command-line tools written in Blood: <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep</a> against ripgrep, bjq against jq and jaq, and bawk against gawk and mawk. To measure your own code, see <a href="performance.html">Performance</a>.</p>
+    <dl class="method">
+      <div><dt>Same output first</dt><dd>
+        <p>Nothing is timed until both programs give the same answer. Their output is hashed with BLAKE3 or SHA-256 and compared, and images have to match pixel for pixel. Blood also has to pass a run with <code>BLOOD_RT_SCRUB=1</code>.</p>
+        <p>In the 0.0.17 results, 233 of 235 comparisons were checked this way. The other two were checked separately.</p></dd></div>
+      <div><dt>Same settings</dt><dd>
+        <p>Both sides are built for <code>x86-64-v3</code>, so neither gets AVX-512. The allocator is named, Rust is run with and without overflow checks, and Blood is timed both with <code>--release</code> and with <code>--lto=thin</code> added.</p></dd></div>
+      <div><dt>Taking turns</dt><dd>
+        <p>The project's <code>bbench</code> tool alternates the two programs in ABBA order, at least 10 runs each. It holds a lock so nothing else is benchmarked at the same time, and the machine's load has to be 0.5 or lower.</p></dd></div>
+      <div><dt>What gets recorded</dt><dd>
+        <p>The median wall time with its confidence interval, CPU instructions and cycles, peak memory, and the size of the stripped binary. Instruction counts hardly change when other programs share the machine, so they're a check on the timings.</p></dd></div>
+      <div><dt>Three tiers</dt><dd>
+        <p>A line-for-line port, safe code written the usual way, and code that skips safety checks are three separate tiers. Results from different tiers are never compared.</p></dd></div>
+      <div><dt>The machine</dt><dd>
+        <p>The 0.0.17 results come from a shared cloud VM with 8 vCPUs (AMD EPYC 9554P), and the project labels them exploratory. Even with the load limit, 564 of the 887 timed commands were flagged as noisy.</p></dd></div>
+    </dl>
+
+    <h3 class="method-h" id="verdicts">What the verdicts mean</h3>
+    <dl class="verdicts">
+      <div><dt>Qualified</dt><dd>The difference is bigger than what Blood shows when it's timed against itself, and every rule above was met.</dd></div>
+      <div><dt>Dir. faster</dt><dd>The timings clearly favor Blood, by more than 10%, but the result missed one of the requirements. For zlib, the control run was too noisy.</dd></div>
+      <div><dt>Inconclusive</dt><dd>The runs can't show which program is faster. The project never counts these as a win or a tie.</dd></div>
+      <div><dt>Provisional</dt><dd>Timed outside <code>bbench</code>, with one to three runs. The compile times are like this.</dd></div>
+    </dl>
+
+    <p class="fine">The results and scripts are in <a href="https://github.com/anomalyco/blood-benchmarks" target="_blank" rel="noopener">anomalyco/blood-benchmarks<span class="ext">↗</span></a>, and <a href="https://github.com/anomalyco/blood-benchmarks/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">METHODOLOGY.md<span class="ext">↗</span></a> has the full rules. Running 25 of the 42 suites yourself also needs a checkout of the Blood repository.</p>
+    <p class="fine">The grep numbers are <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep<span class="ext">↗</span></a> against ripgrep 14.1.0. The project's newer grep suite only accepts ripgrep 16 or later. In the tools group, bjq runs against jq and jaq, and bawk against gawk and mawk. To time your own code, see <a href="performance.html">Performance</a>.</p>
   </section>
 </main>

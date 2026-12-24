@@ -1,0 +1,95 @@
+namespace docslib
+
+// data/releases.json: docsrelease writes it from the project's releases, docsbuild makes the
+// changelog page from it.
+
+/// An item whose signature changed.
+@derive(std.Json)
+pub struct Change { pub before: str, pub after: str }
+
+/// How many public items of one package changed.
+@derive(std.Json)
+pub struct PackageCount { pub name: str, pub added: u64, pub changed: u64, pub removed: u64 }
+
+/// One release: its official notes as Markdown and what its api-diff.txt lists. Items are std's
+/// only; packages are counted. The first release has no diff.
+@derive(std.Json)
+pub struct Release {
+    pub version: str
+    pub date: str
+    pub notes: str
+    pub has_diff: bool
+    pub added: Vec<str>
+    pub changed: Vec<Change>
+    pub removed: Vec<str>
+    pub packages: Vec<PackageCount>
+}
+
+@derive(std.Json)
+pub struct Commit { pub sha: str, pub date: str, pub title: str }
+
+/// What the development branch has that the newest release doesn't. `commits` holds the newest
+/// of the `total`.
+@derive(std.Json)
+pub struct Unreleased { pub branch: str, pub sha: str, pub date: str, pub total: u64, pub commits: Vec<Commit> }
+
+/// Newest release first. `held` says why the docs stay on an older release than the newest, or "".
+@derive(std.Json)
+pub struct History { pub releases: Vec<Release>, pub unreleased: Unreleased, pub held: str }
+
+/// Reads an api-diff.txt into `r`.
+pub fn read_diff(mut r: Release, diff: str) {
+    let part = ""
+    let before = ""
+    for line in diff.lines() {
+        if line.starts_with("# initial release") { return }
+        if line.starts_with("# api-diff") { r.has_diff = true }
+        if line.starts_with("## ") {
+            part = line[3..line.len()].clone()
+            continue
+        }
+        if line.len() < 3 { continue }
+        let sign = line.byte(0)
+        if (sign != '-' && sign != '+') || line.byte(1) != ' ' { continue }
+        let sig = line[2..line.len()].clone()
+        let package = package_of(sig)
+        let is_std = package == "std"
+        if part.starts_with("Removed") {
+            if is_std { r.removed.push(sig) } else { count(mut r.packages, package, 0, 0, 1) }
+        } else if part.starts_with("Added") {
+            if is_std { r.added.push(sig) } else { count(mut r.packages, package, 1, 0, 0) }
+        } else if part.starts_with("Changed") {
+            if sign == '-' {
+                before = sig
+            } else if is_std {
+                r.changed.push(Change { before: std.mem.take(mut before), after: sig })
+            } else {
+                count(mut r.packages, package, 0, 1, 0)
+            }
+        }
+    }
+    r.packages.sort_by { a, b => a.name.cmp(b.name) }
+}
+
+/// The package of a signature such as `linear struct bsqlite.ShmMap { ... }`: the first part of
+/// its first dotted name.
+pub fn package_of(sig: str) -> str {
+    for word in sig.split(" ") {
+        let dot = word.find(".") catch { NotFound => continue }
+        return word[0..dot].clone()
+    }
+    ""
+}
+
+priv fn count(mut packages: Vec<PackageCount>, name: str, added: u64, changed: u64, removed: u64) {
+    if name == "" { return }
+    for i in 0..packages.len() {
+        if packages[i].name == name {
+            packages[i].added += added
+            packages[i].changed += changed
+            packages[i].removed += removed
+            return
+        }
+    }
+    packages.push(PackageCount { name: name.clone(), added, changed, removed })
+}

@@ -3,9 +3,9 @@ title: C, Objective-C and Java
 description: Call C libraries through an extern service, pass structs and NULL across, export Blood functions to C, and call Objective-C.
 ---
 
-## A C library is a service
+## Declaring C functions
 
-You declare C functions in an `extern service`. Each operation names the C symbol it calls. After that it works like any other [service](effects). Code that calls it lists it in `needs`, and something has to `provide` it.
+To call a C library, declare its functions in an `extern service`, where each operation names the C symbol it calls. From then on it works like any other [service](effects): code that calls it lists it in `needs`, and something has to `provide` it.
 
 ```blood show title="main.blood"
 extern service Stats {
@@ -46,9 +46,9 @@ void stats_each(const double *xs, size_t n, void (*visit)(double, void *), void 
 }
 ```
 
-This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v0.0.21/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21, and `blood run` prints `mean 5.0, with 1 of 3 above it`.
+This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21, and `blood run` prints `mean 5.0, with 1 of 3 above it`.
 
-Because the C library is a service, `above_mean` says in its signature that it reaches into C. A test can provide a Blood layer in its place and skip C.
+Because the C library is a service, `above_mean` says in its signature that it reaches into C, and a test can provide a Blood layer in its place and skip C.
 
 ## The manifest lists every symbol
 
@@ -68,7 +68,7 @@ Package {
 
 `Link` compiles C sources into your program (`c_sources`, `include_dirs`, `c_flags`) or links installed libraries (`libs: ["z"]`, `lib_dirs`, `frameworks`, `ld_flags`). Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`. If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs, for example through `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS).
 
-A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep`, or on a `Grant` in the root manifest for a package deeper in the tree. That includes packages that only wrap one that calls C, such as `ui.app`. The flag runs native code with all of your program's rights, so read its `ffi.symbols` first. Callbacks it registers go in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own. See [Capabilities](capabilities).
+A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep` or, for a package deeper in the tree, on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`. The flag runs native code with all of your program's rights, so read the package's `ffi.symbols` first, and list the callbacks it registers in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
 
 ## How Blood types cross
 
@@ -88,11 +88,11 @@ A package you fetch can't call C at all unless you set `allow_ffi: true` on its 
 
 Structs and tagged enums cross only when they're flat and marked `@repr(C)`. `CStr.from_str` and `CStr.from_bytes` copy a Blood string into a `std.mem.Arena` and fail with `std.Malformed` if it holds a NUL byte.
 
-Raw pointers (`std.ffi.Ptr`, `MutPtr`) exist, but reading or writing through them, stepping them, and making one from an address need the `std.Unsafe` service, which only a local package that declares `ffi` can provide. `raw`, `null` and `is_null` don't need it. `std.ffi.CSize` converts with `from_u64` and `to_u64`. A C function pointer is `std.ffi.CFn<F>`, and `CFn.null()` fills an empty slot in a `@repr(C)` table.
+Raw pointers (`std.ffi.Ptr`, `MutPtr`) exist, but reading or writing through them, stepping them, and making one from an address need the `std.Unsafe` service, which only a local package that declares `ffi` can provide (`raw`, `null` and `is_null` don't need it). `std.ffi.CSize` converts with `from_u64` and `to_u64`. A C function pointer is `std.ffi.CFn<F>`, and `CFn.null()` fills an empty slot in a `@repr(C)` table.
 
 ### Structs by value
 
-C code that takes or returns a small struct by value is common in graphics and geometry libraries. Mark the parameter `move` and give the struct `@repr(C)`:
+Graphics and geometry libraries often take or return small structs by value. For those, mark the parameter `move` and give the struct `@repr(C)`:
 
 ```blood show title="main.blood"
 @repr(C) @derive(Copy)
@@ -105,11 +105,11 @@ extern service Geo {
 }
 ```
 
-Without `move`, a struct parameter passes a pointer, so a C function that expects the struct itself gets the wrong argument. Blood can't see the C prototype to catch that. We checked all three calls with blood 0.0.21 against a C file with those signatures.
+Without `move`, a struct parameter passes a pointer, so a C function that expects the struct itself gets the wrong argument, and Blood can't see the C prototype to catch the mistake. We checked all three calls with blood 0.0.21 against a C file with those signatures.
 
 ### NULL
 
-Blood has no null value, so a C pointer that may be `NULL` is an `Option`. In an `extern service`, `.None` passes `NULL`:
+Blood has no null value, so a C pointer that may be `NULL` is an `Option`, and in an `extern service`, `.None` passes `NULL`:
 
 ```blood show
 extern service Geo {
@@ -118,9 +118,9 @@ extern service Geo {
 }
 ```
 
-A slice without `@ptr` passes a pointer and a length, and `Option<[T]>` without `@ptr` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way, except inside a `@repr(C)` struct, where a tagged `Option` can't cross. Use the null handle there.
+A slice without `@ptr` passes a pointer and a length, and `Option<[T]>` without `@ptr` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way, except inside a `@repr(C)` struct, where a tagged `Option` can't cross, so use the null handle there.
 
-For `@export` functions, which C calls, see [below](#exporting-blood-to-c).
+`NULL` passed from C into an `@export` function is covered [below](#exporting-blood-to-c).
 
 ## Exporting Blood to C
 
@@ -135,13 +135,13 @@ pub fn count_spaces(s: [u8]) -> u64 {
 }
 ```
 
-Exported functions can't be generic or declare `fails`. They may `need` only `extern service`s, and not ones marked `@indirect`. To use other services, `provide` them inside the function.
+Exported functions can't be generic or declare `fails`, and they may `need` only `extern service`s, not ones marked `@indirect`. To use other services, `provide` them inside the function.
 
-A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty slice and `(NULL, n)` with `n > 0` traps. The memory behind a `mut` slice must not overlap any other parameter. An export can't return a slice. Return a `std.ffi.Ptr<u8>` with the length in a `mut u32`, or pack both into a `u64`.
+A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty slice and `(NULL, n)` with `n > 0` traps. The memory behind a `mut` slice must not overlap any other parameter. An export can't return a slice, so return a `std.ffi.Ptr<u8>` with the length in a `mut u32`, or pack both into a `u64`.
 
-A `std.ffi.CStr` parameter can't be `NULL`. If C passes one, the call traps on entry, on every target including WebAssembly. Take `Option<std.ffi.CStr>` when C may pass `NULL`, and it arrives as `.None`.
+A `std.ffi.CStr` parameter can't be `NULL`, and if C passes one, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` and it arrives as `.None`.
 
-`@c_fn` marks a function C calls back through a pointer. Only a `@c_fn` marked `signal_safe: true` may be installed as a signal handler. Never install a plain `@export` or `@c_fn` as one.
+`@c_fn` marks a function C calls back through a pointer. Only a `@c_fn` marked `signal_safe: true` may be installed as a signal handler, never a plain `@export` or `@c_fn`.
 
 Build a library with a header:
 
@@ -154,9 +154,9 @@ The header declares every `@export`, the `@repr(C)` types they use, and five run
 
 ### When an export traps
 
-A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread. Check `blood_last_trap_code()` right after the call, on the same thread. 0 means the call succeeded. `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
+A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread, so check `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded, and `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
 
-We built this library with blood 0.0.21. Its package lists `symbols: ["ml_*"]`:
+We built this library with blood 0.0.21, with `symbols: ["ml_*"]` in its package:
 
 ```blood show title="main.blood"
 namespace mylib
@@ -218,7 +218,7 @@ test "trap codes C sees" {
 
 ### Keeping Blood state in C
 
-C libraries often hold a `void *` or an integer handle for the caller between calls. `std.hot` gives you one for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and answer `.None` or `false` for a stale, freed or mistyped one instead of trapping:
+C libraries often hold a `void *` or an integer handle for the caller between calls, and `std.hot` gives you such a handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and answer `.None` or `false` for a stale, freed or mistyped one instead of trapping:
 
 ```blood
 struct Counter { hits: u64 }
@@ -232,7 +232,7 @@ test "a handle C can hold" {
 }
 ```
 
-A handle from `box_new` belongs to the thread that made it. `box_new_shared` makes one any thread may claim, one at a time. A handle from one Blood library never works in another. The same handles keep state alive across hot-reload builds (`--emit dylib`).
+A handle from `box_new` belongs to the thread that made it, while `box_new_shared` makes one any thread may claim, one at a time. A handle from one Blood library never works in another. The same handles keep state alive across hot-reload builds (`--emit dylib`).
 
 ## C declarations from Blood types
 
@@ -259,7 +259,7 @@ test "the C declaration names every field" {
 
 `@objc` calls an Objective-C method, `@objc_class` gets a class, and `@objc_super` calls the superclass's method. The `objc` package wraps the runtime with handle types such as `objc.Id`, `objc.Retained` and `objc.ObjcClass`. A handle type of your own is a `@repr(transparent) struct Obj { priv raw: u64 }`, with the field `priv`, or a `u64` enum with one `priv` variant. Blood's own `ui` package uses `objc` for its macOS and iOS windows.
 
-`@objc_block` turns a Blood closure into an Objective-C block. This is the example from the `objc` package's README. It runs a closure on an `NSOperationQueue` worker thread:
+`@objc_block` turns a Blood closure into an Objective-C block. This example from the `objc` package's README runs a closure on an `NSOperationQueue` worker thread:
 
 ```blood show title="main.blood"
 namespace demo
@@ -318,7 +318,7 @@ Package {
 }
 ```
 
-The README says it prints `block: 42, main: 0` on macOS. It passes `blood check` on Linux too, but only runs on Apple platforms. The rules for `@objc_block`:
+The README says it prints `block: 42, main: 0` on macOS. It passes `blood check` on Linux too, but runs only on Apple platforms. The rules for `@objc_block`:
 
 - The parameter is a closure type, `() -> ()`, and the block type's argument is a function type, `fn() -> ()`, because closures can't be stored as values.
 - `"repeatable"` makes an `objc.ObjcBlock` that may be called many times. `"once"` makes an `objc.OnceBlock`, which traps on a second call but may move owned values in.

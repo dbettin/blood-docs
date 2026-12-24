@@ -125,10 +125,10 @@ pub fn playground_markdown(page: Page) -> str {
     "# ${page.title}\n\n> ${page.description}\n\nThe playground page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. To run Blood yourself, install it: see [Install](install.md).\n"
 }
 
-/// The interactive tour as Markdown, from data/tour-lessons.json: one section per lesson.
-pub fn learn_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { std.json.Bad } {
+/// The tour as Markdown, from data/tour-lessons.json: one section per lesson.
+pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { std.json.Bad } {
     let out = std.bytes.Bytes.new()
-    out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\nThe page shows one lesson at a time, with the program in an editor that compiles it to WebAssembly and runs it in the browser, like the [playground](playground).\n")
+    out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\nOn the site you can edit each program and run it in the browser.\n")
     let all = std.json.Cursor.new(lessons)
     let n: u64 = 0
     while all.next_elem()? is .Some(l) {
@@ -173,7 +173,7 @@ pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
     let sources = b.field("sources")?
     let out = std.bytes.Bytes.new()
     out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\n")
-    out.push_str("Sources: ${text(sources, "site")?} and the receipts in ${text(sources, "receipts")?} (Blood ${text(tabs, "version")?}; WebAssembly size from Blood ${text(tabs.field("size")?, "version")?}). Ratios are rival time divided by Blood time; above 1 means Blood is faster. Ties are inside the measurement noise.\n\n## Headlines\n\n")
+    out.push_str("Sources: ${text(sources, "site")?} and the receipts in ${text(sources, "receipts")?} (Blood ${text(tabs, "version")?}; WebAssembly size from Blood ${text(tabs.field("size")?, "version")?}). Ratios are rival time divided by Blood time; above 1 means Blood is faster. An inconclusive row is one where the runs could not show which program is faster.\n\n## Headlines\n\n")
     let heads = b.field("headlines")?
     while heads.next_elem()? is .Some(h) {
         let r = tabs.field(text(h, "id")?)?.field("rows")?.index(h.field("headline")?.as_u64()?)?
@@ -191,7 +191,7 @@ pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
             let bs = if size { "${round(blood / 1000.0)} kB" } else { ms(blood) }
             let rs = if size { "${round(rival / 1000.0)} kB" } else { ms(rival) }
             let tie = r.opt_bool("tie")? ?? false
-            let rel = if tie { "tie" } else { "${ratio(rival / blood)}×" }
+            let rel = if tie { "inconclusive" } else { "${ratio(rival / blood)}×" }
             out.push_str("| ${text(r, "label")?} | $bs | $rs | $rel |\n")
         }
     }
@@ -208,12 +208,12 @@ pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
         let workload = text(r, "workload")?.replace("|", "/")
         out.push_str("| ${text(r, "suite")?} | $workload | ${text(r, "blood")?} | ${text(r, "rival")?} | ${js_number(r.field("rel")?.raw()?)}× | ${text(r, "verdict")?} |\n")
     }
-    out.push_str("\nMethod: identical output is verified before timing; both sides target x86-64-v3 without AVX-512; bbench interleaves runs (ABBA, at least 10) on a quiet machine and records instruction counts. The 0.0.17 receipts ran on a shared 8-vCPU VM and are tagged exploratory.\n")
+    out.push_str("\nMethod: both programs must produce the same output before anything is timed. Both are built for x86-64-v3, without AVX-512. `bbench` alternates them in ABBA order, at least 10 runs each, holding a lock and requiring a load of 0.5 or lower, and records wall time, instructions, cycles, peak memory and binary size. The 0.0.17 results ran on a shared 8-vCPU VM and the project labels them exploratory. Compile times are provisional: one to three runs, without bbench. The full rules are in https://github.com/anomalyco/blood-benchmarks/blob/main/METHODOLOGY.md.\n")
     to_text(out)
 }
 
 /// llms.txt: what Blood is, the rules that trip newcomers up and every page with its summary.
-pub fn llms(nav: [docslib.Section], pages: [Page]) -> str {
+pub fn llms(nav: [docslib.Section], pages: [Page], version: str) -> str {
     let lines: Vec<str> = [
         "# Blood",
         "",
@@ -221,7 +221,7 @@ pub fn llms(nav: [docslib.Section], pages: [Page]) -> str {
         "",
         "> Blood is a systems programming language that compiles to native code and WebAssembly. It has typed effects (functions list the services they use in `needs` and the errors they raise in `fails`; tests swap services with `provide`), ownership checked at compile time without lifetime annotations, linear types, refinement types, structured concurrency and built-in property testing. Early pre-alpha: syntax changes between releases.",
         "",
-        "These docs match blood $VERSION. Every Blood code block was compiled, and its tests run, when the docs were built. Install with `curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh`. After installing, `blood guide`, `blood guide std` and `blood show --sig NAME` give exact, offline answers for the installed version. The agent skill is https://github.com/anomalyco/blood/blob/main/skills/blood/SKILL.md.",
+        "These docs match blood $version. Every Blood code block was compiled, and its tests run, when the docs were built. Install with `curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh`. After installing, `blood guide`, `blood guide std` and `blood show --sig NAME` give exact, offline answers for the installed version. The agent skill is https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md.",
         "",
         "Rules that trip up newcomers: no imports (use full dotted paths like `std.sys.Fs`); `let` is always reassignable and bare integer literals need a type from context (`let n: u64 = 3`); variants are written `.Some(x)`, never bare `Some(x)`; parameters are read borrows unless `mut` or `move`, and call sites repeat `mut`/`move`; closures are written `{ x => ... }` and cannot be stored in variables; no `as` casts (`x.to_u64()`); no `+` on strings (`\"$$a$${b}\"` or `push`); return type comes before `needs` and `fails`.",
         "",

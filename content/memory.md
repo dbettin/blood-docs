@@ -22,7 +22,7 @@ On 64-bit targets:
 
 `Box<T>` is one pointer, so it's 4 bytes on 32-bit targets. Up to 0.0.20 it was 24 bytes.
 
-Recursive enum cells have no header and one owner each. `.clone()` deep-copies them without recursion, so deep trees can't overflow the stack.
+Recursive enum cells have no header and one owner each, and `.clone()` deep-copies them without recursion, so deep trees can't overflow the stack.
 
 Static text and borrowed text are never freed in place.
 
@@ -52,7 +52,7 @@ pub fn sum_of_doubles(n: u64) -> u64 {
 test "arena" { assert sum_of_doubles(5) == 10 }
 ```
 
-Any function can provide an arena. It's the one service that needs no permission, because it only hands out memory. Arena memory doesn't count toward `@budget` limits.
+An arena is the one service that needs no permission, because it only hands out memory, so any function can provide one. Arena memory doesn't count toward `@budget` limits.
 
 ## Stable keys with SlotMap
 
@@ -73,7 +73,7 @@ test "slot map" {
 
 A removed value's key goes stale and never matches the value that later reuses its slot. `get_view` and `remove` return `.None` for a stale key, and `update` fails with `NotFound`. Removing moves the last value into the gap, so the order of `values_view()` changes but no key does. `key.raw()` turns a key into a nonzero `u64`, for a poll token or a timer payload, and `SlotMap.Key.from_raw(n)` turns it back, or gives `.None` for a word no map hands out. A raw word is easy to guess, so treat one that comes from outside as input to check.
 
-`into_values(move m)` ends the map and returns its values, which is how a map of linear values ends. If nothing is ever removed, use an arena. If you already have a key, use `Map`.
+`into_values(move m)` ends the map and returns its values, which is how a map of linear values ends. When nothing is ever removed, use an arena instead, and when you already have a key, use `Map`.
 
 ## Reusing buffers
 
@@ -93,7 +93,7 @@ test "reuse a buffer" {
 }
 ```
 
-`std.perf.heap_allocs()` and `std.perf.buffer_copies()` count allocations and copies on the current thread, so a test can assert a hot path allocates nothing. See [Performance](performance).
+`std.perf.heap_allocs()` and `std.perf.buffer_copies()` count allocations and copies on the current thread, so a test can assert that a [hot path](performance) allocates nothing.
 
 ## Sharing between threads
 
@@ -104,7 +104,7 @@ test "reuse a buffer" {
 | `std.sync.Shared<T>` | One value owned by several threads, with an atomic count. Linear: each holder releases it. |
 | `std.sync.Channel<T>` | Passing values from thread to thread |
 
-`Shared<T>` is linear, so a forgotten release is a compile error rather than a leak. See [Channels and sync](channels-sync).
+Because `Shared<T>` is linear, a forgotten release is a compile error rather than a leak. [Channels and sync](channels-sync) covers these types in detail.
 
 ## The allocator
 

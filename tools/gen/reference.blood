@@ -364,6 +364,7 @@ pub fn fresh_dir(out: str) needs { std.sys.Fs } fails { std.sys.IoError } {
 
 /// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
 pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.json.Bad, Failed } {
+    let version = trim(run_blood(["--version"], project, true)?).split(" (")[0].clone()
     let raw = run_blood(["--json", "map", "--sig", "--docs", "std.*", "--limit", "100000"], project, false)?
     let g = group(add_members(read_items(raw)?, project)?, "std", Map.new())
     let out = std.path.join(std.path.join(root, "gen"), "std")
@@ -378,7 +379,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
         let about = abouts.lookup(a) ?? "The $a area of std."
         let count = count_real(xs.view_of())
         let md = front_matter("std/$a", "$about $count public items, generated from blood's own signatures and doc comments.")
-        md.push("Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.\n\n")
+        md.push("Generated with `blood map` and `blood show` from $version. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.\n\n")
         md.push(item_sections(xs.clone(), g.home))
         write(std.path.join(out, "std-$a.md"), md)?
         rows.push("| [std/$a](std-$a) | $about | $count |")
@@ -388,7 +389,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
 
     // The build appends this list to content/std.md.
     let list = "## Every module\n\n"
-    list.push("$total public items, with signatures and doc comments that `blood map` and `blood show` print for blood 0.0.21.\n\n")
+    list.push("$total public items, with signatures and doc comments that `blood map` and `blood show` print for $version.\n\n")
     list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
     list.push("Left out: `std/rt`, the runtime the compiler calls into. Programs don't call it directly.\n")
     write(std.path.join(out, "modules.md"), list)?

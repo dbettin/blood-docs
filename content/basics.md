@@ -7,7 +7,7 @@ description: Files, namespaces, variables, numbers, strings and visibility.
 
 Every `.blood` file belongs to one package, the folder with the nearest `package.blood`. Inside a file, `namespace a.b` names everything up to the next `namespace` line or the end of the file.
 
-There are no imports. You reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`. A few common standard library names are marked `@prelude` and work bare: the types `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Ordering`, `NotFound`, `Malformed`, `Shared`, `Mutex` and `Atomic`, the traits `Eq`, `Ord`, `Hash`, `Show`, `Default`, `Copy`, `Clone`, `Discard`, `Portable`, `Shareable` and `Storable`, and the `Arena` service.
+Blood has no imports, so you reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`. A few common standard library names are marked `@prelude` and work bare: the types `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Ordering`, `NotFound`, `Malformed`, `Shared`, `Mutex` and `Atomic`, the traits `Eq`, `Ord`, `Hash`, `Show`, `Default`, `Copy`, `Clone`, `Discard`, `Portable`, `Shareable` and `Storable`, and the `Arena` service.
 
 ```blood
 namespace shop.cart
@@ -26,7 +26,7 @@ test "Line.total multiplies" {
 
 Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, so you can call it as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
-Only `//` and `///` comments exist. `/* */` is a syntax error. Statements end at the end of the line. A `;` is accepted, but you only need one to put two statements on a line. An empty block is `{}`.
+Only `//` and `///` comments exist, and `/* */` is a syntax error. Statements end at the end of the line. A `;` is accepted, but you only need one to put two statements on a line. An empty block is `{}`.
 
 ## Variables
 
@@ -43,7 +43,7 @@ test "let is reassignable" {
 
 Every compound assignment exists: `+= -= *= /= %= |= &= ^= <<= >>=`.
 
-Parameters are read-only borrows unless the signature says `mut` or `move`. See [Ownership](ownership).
+Parameters, on the other hand, are [read-only borrows](ownership) unless the signature says `mut` or `move`.
 
 ## Constants
 
@@ -56,7 +56,7 @@ test "constants" {
 }
 ```
 
-A `const` is computed at compile time, by running Blood code if it has to. See [Compile-time code](comptime).
+A `const` is computed at compile time, by [running Blood code](comptime) if it has to.
 
 ## Numbers
 
@@ -197,7 +197,7 @@ test "building text" {
 }
 ```
 
-A `str` of up to 23 bytes is stored inline and never allocates. See [Text and bytes](text-bytes).
+A `str` of up to 23 bytes is stored inline and never allocates. [Text and bytes](text-bytes) covers the rest of the string API.
 
 ## Visibility
 
@@ -206,13 +206,13 @@ Mark what other packages may use with `pub`, and what stays inside with `priv`.
 ```blood show
 pub struct Account {
     pub id: u64
-    priv balance: i64    // other packages can't build an Account or write this field
+    priv balance: i64    // other packages can't build an Account or touch this field
 }
 
 priv fn helper() {}      // only this package sees it
 ```
 
-Bare items are public today, but that will change, so mark new items `pub` or `priv` explicitly. A `priv` field stops other packages from constructing the struct, updating it or writing the field. Files in the same package and namespace can call each other's `priv` functions by their short name.
+Bare items are public today, but that will change, so mark new items `pub` or `priv` explicitly. A `priv` field stops other packages from constructing the struct, updating it, or reading or writing the field (reading has been refused since 0.0.22). Files in the same package and namespace can call each other's `priv` functions by their short name.
 
 ## Names
 

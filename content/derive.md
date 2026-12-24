@@ -1,7 +1,9 @@
 ---
 title: Derive
-description: Generate JSON codecs, command-line parsers, HTTP routers and clients, binary formats and C headers from one type definition.
+description: Use @derive to generate code from a type definition at compile time, and write derivers of your own.
 ---
+
+Some code is dull to write and easy to get wrong: comparing two structs field by field, or turning one into JSON. With `@derive`, you name what you want and Blood writes that code from the type's own definition.
 
 ## Available derives
 
@@ -174,13 +176,13 @@ test "a C declaration from a Blood type" {
 }
 ```
 
-`abi.c_header` joins declarations into a header file, so C code and Blood code share one definition of the layout. See [FFI](ffi).
+`abi.c_header` joins declarations into a header file, so C code and Blood code share one definition of the layout. [FFI](ffi) covers calling C from Blood.
 
 ## HTTP and SQL
 
-`@derive(http.Api)` on a service generates both a router and a typed client, and `@derive(sql.Row)` maps query results to a struct. See [HTTP and SQL](http-sql).
+[HTTP and SQL](http-sql) covers `@derive(http.Api)`, which generates both a router and a typed client from a service, and `@derive(sql.Row)`, which maps query results to a struct.
 
-## Write your own
+## Writing a deriver
 
 A trait names the function that derives it with `@deriver`. That function receives a `std.meta.Schema` describing the type and returns a plan of definitions to add. It runs at compile time, under a [budget](comptime#budgets):
 
@@ -204,7 +206,7 @@ A deriver can only see the definitions its schema reached, so it can't invent na
 
 ### Forwarding a trait through an enum
 
-`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each method matches the variant and calls the payload's own implementation. It's an alternative to trait objects, with no heap allocation and no vtable:
+`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each method matches the variant and calls the payload's own implementation, so you can use it where you'd want a trait object, without a heap allocation or a vtable:
 
 ```blood
 @deriver(std.meta.derive_dispatch)
@@ -231,4 +233,4 @@ test "each payload uses its own impl" {
 }
 ```
 
-It also works on a struct with one field. It refuses generic types. Since 0.0.21 it declares `fails { std.meta.Refused }`, so a deriver that calls it must declare that too.
+It also works on a struct with one field, but it refuses generic types. Since 0.0.21 it declares `fails { std.meta.Refused }`, so a deriver that calls it must declare that too.

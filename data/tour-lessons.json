@@ -5,9 +5,8 @@
   "doc": "first-project",
   "docTitle": "Your first project",
   "text": [
-   "Every program starts at `pub fn main()`.",
-   "Printing touches the outside world, so `main` says it `needs { std.sys.Stdio }`. Writing can also fail, so it says `fails { std.sys.IoError }`.",
-   "The `?` after a call passes a failure up to the caller. Press Run to see the output."
+   "A program starts at `pub fn main()`. This one prints, and printing reaches outside the program, so `main` has to declare it with `needs { std.sys.Stdio }`.",
+   "Writing can also fail, which is what `fails { std.sys.IoError }` says. The `?` after the call hands any failure to the caller. Press Run to see the output."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -23,9 +22,8 @@
   "doc": "basics",
   "docTitle": "Basics",
   "text": [
-   "`let` makes a variable, and you can reassign it.",
-   "Types are inferred where the context fixes them. A bare number has no type of its own, so `let count: u64 = 3` names one.",
-   "Arithmetic is checked: if a `u8` overflows, the program stops instead of wrapping."
+   "`let` makes a variable, and you can assign to it again later. Blood usually works out the type, but a bare number could be any integer type, so write `let count: u64 = 3`.",
+   "If arithmetic goes past the end of a type, the program stops. To see it, make `count` a `u8` and add 255 to it instead of 1."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -46,9 +44,8 @@
   "doc": "text-bytes",
   "docTitle": "Text and bytes",
   "text": [
-   "`$name` and `${expr}` put values into a string.",
-   "There is no `+` on strings. Build longer text with `push`.",
-   "Strings are UTF-8 and come with the usual methods: `split`, `trim`, `replace`, `contains` and more."
+   "Put values into a string with `$name`, or `${expr}` for anything longer than a name.",
+   "`+` doesn't work on strings. To build up a longer one, start with an empty string and `push` onto it. The methods you'd expect are there, including `split`, `trim`, `replace` and `contains`."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -72,9 +69,8 @@
   "doc": "types",
   "docTitle": "Types",
   "text": [
-   "A struct groups named fields. Fields can have defaults.",
-   "`..p` takes the remaining fields from `p`.",
-   "`@derive` writes common code for you: `Show` lets a value print with `$p`, and `Eq` gives `==`."
+   "A struct groups named fields, and a field can have a default. To copy a struct with a few changes, write the new fields and then `..p` for the rest.",
+   "`@derive` writes the routine code for you. Here `Show` lets you print the value with `$p`, and `Eq` gives you `==`."
   ],
   "code": [
    "@derive(Copy, Eq, Show)",
@@ -96,9 +92,8 @@
   "doc": "patterns",
   "docTitle": "Pattern matching",
   "text": [
-   "An enum is one of several variants, and each variant can carry data.",
-   "`match` picks the branch that fits. It must cover every variant. If you add one later, the compiler points at each `match` you need to update.",
-   "Where the type is known, write a variant as `.Circle(1)` without the enum name."
+   "An enum value is one of several variants, and each variant can carry its own data. `match` picks the branch for the one you have.",
+   "A `match` has to cover every variant, so when you add one later, the compiler lists the places you still need to handle it. You can write `.Circle(1)` without the enum's name wherever the type is already known."
   ],
   "code": [
    "pub enum Shape {",
@@ -129,8 +124,8 @@
   "doc": "types",
   "docTitle": "Types",
   "text": [
-   "There is no null. A value that might be missing is an `Option`: either `.Some(x)` or `.None`.",
-   "`??` gives a default for `.None`. `is .Some(w)` tests and unpacks in one step."
+   "Blood has no null. A value that might be missing is an `Option`, which is either `.Some(x)` or `.None`, and you have to deal with the `.None` before you can use what's inside.",
+   "Often a default is enough: `x ?? 0`. To test and unpack in one step, use `is .Some(w)`."
   ],
   "code": [
    "fn first_word(s: str) -> Option<str> {",
@@ -156,8 +151,8 @@
   "doc": "errors",
   "docTitle": "Errors",
   "text": [
-   "There are no exceptions. A function that can fail lists what it can fail with in `fails`, and `fail` stops it with that value.",
-   "The caller must deal with it: `?` passes it up, `??` swaps in a default, and `try`/`catch` handles it there."
+   "There are no exceptions. A function lists the errors it can raise in `fails`, and `fail` returns early with one of them.",
+   "The caller can pass the error up with `?`, replace it with a default using `??`, or handle it on the spot with `try` and `catch`. Ignoring it doesn't compile."
   ],
   "code": [
    "pub struct TooBig { n: u64 }",
@@ -184,8 +179,8 @@
   "doc": "effects",
   "docTitle": "Effects",
   "text": [
-   "A function lists the services it uses in `needs`. A function without `needs` cannot read files, open sockets or check the clock.",
-   "The caller picks the implementation with `provide`. Here `main` gives `stamp` a clock that always reads zero, which is how tests stay repeatable."
+   "`stamp` reads the clock, so its signature says `needs { std.sys.Clock }`. Without that line it couldn't, and the same goes for files and sockets.",
+   "The caller chooses which clock it gets. Here `main` uses `provide` to pass one that always reads zero, which is what you'd do in a test to get the same answer every run."
   ],
   "code": [
    "fn stamp(label: str) -> str needs { std.sys.Clock } {",
@@ -207,9 +202,8 @@
   "doc": "effects",
   "docTitle": "Effects",
   "text": [
-   "A `service` declares operations, like an interface. A `layer` implements it.",
-   "`provide` chooses the layer for a block, and the compiler turns each call into a direct one.",
-   "Swap `Greeter.Plain` for `Greeter.Loud` and run it again."
+   "You can declare services of your own. `service` lists the operations, a `layer` implements them, and `provide` picks the layer to use inside a block.",
+   "The choice is made while compiling, so each call goes straight to the layer. Swap `Greeter.Plain` for `Greeter.Loud` in `main` and run it again."
   ],
   "code": [
    "pub service Greeter {",
@@ -245,9 +239,8 @@
   "doc": "ownership",
   "docTitle": "Ownership",
   "text": [
-   "Parameters are read-only borrows unless they say `mut` or `move`.",
-   "You repeat the word at the call, so a reader can tell which arguments may change or go away.",
-   "After `move tags`, `tags` is gone. Use it again below the move and read the error."
+   "A function can only read its parameters unless they're marked `mut` or `move`. You repeat the word where you call it, so you can see at the call which arguments might change.",
+   "`move` gives the value away. Use `tags` again after `move tags` and read the error you get."
   ],
   "code": [
    "fn add_tag(mut tags: Vec<str>, tag: str) {",
@@ -275,9 +268,8 @@
   "doc": "refinement-contracts",
   "docTitle": "Refinement types and contracts",
   "text": [
-   "A refinement type is a base type plus a rule. A `Percent` is a plain `u64` at run time, with no wrapper.",
-   "A literal that breaks the rule does not compile. A value from outside is checked where it becomes a `Percent`, here with `Percent.check`, which returns an `Option`.",
-   "Try `half(150)` and run it."
+   "`Percent` is a `u64` that has to be 100 or less. At run time it's still a plain `u64`.",
+   "The compiler checks literals itself, so `half(150)` won't compile. For a number that arrives while the program is running, `Percent.check` returns an `Option`. Try both."
   ],
   "code": [
    "pub type Percent = u64 where self <= 100",
@@ -301,9 +293,8 @@
   "doc": "control-flow",
   "docTitle": "Control flow",
   "text": [
-   "`for` walks a `Vec`, an array or a range like `1..4`.",
-   "A comprehension builds a new `Vec` in one line, with an optional `if` filter.",
-   "A `loop` can carry its own state: `continue(...)` passes the next values, and `break` returns one."
+   "`for` goes through a `Vec`, an array or a range such as `1..4`. When you're building a new `Vec`, a comprehension does it in one line, with an `if` to filter.",
+   "`loop` can carry values from one round to the next. `continue(...)` passes the new ones, and `break` returns the result."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -330,8 +321,8 @@
   "doc": "functions",
   "docTitle": "Functions and closures",
   "text": [
-   "Closures are written in braces and passed straight into calls, like `xs.retain { x => x > 1 }`.",
-   "Many `Vec` methods take one: `sort_by`, `retain`, `fold` and more."
+   "Write a closure in braces and pass it straight to the call that uses it, as in `xs.retain { x => x > 1 }`. `sort_by` and `fold` take one too.",
+   "You can't store a closure in a variable yet."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -352,8 +343,8 @@
   "doc": "generics-traits",
   "docTitle": "Generics and traits",
   "text": [
-   "A generic function works for any type that meets its bounds, written `<T: Area>`. It is compiled once per type, so there is no run-time dispatch.",
-   "A trait names operations a type can provide, and a trait method can have a default body."
+   "A generic function works for any type that meets its bounds, here `<T: Area>`. The compiler makes a separate copy for each type you use, so calls don't go through a table at run time.",
+   "A trait lists the operations a type has to provide. It can also supply a default body, which a type may leave as it is."
   ],
   "code": [
    "pub trait Area {",
@@ -387,9 +378,8 @@
   "doc": "derive",
   "docTitle": "Derive",
   "text": [
-   "`@derive(std.Json)` writes the JSON encoder and decoder for a type while compiling.",
-   "`decode` can fail, because the text may be malformed. This program catches that and prints a message.",
-   "Change `7` to `\"seven\"` in the second string and run it."
+   "`@derive(std.Json)` writes a JSON encoder and decoder for the type while compiling.",
+   "The text you decode might not match, so `decode` can fail, and this program catches that. Change `7` to `\"seven\"` in the second string to see the message."
   ],
   "code": [
    "@derive(std.Json)",
@@ -408,13 +398,38 @@
   "expect": "{\"id\":1,\"name\":\"Ada\"}\nuser 7 is Bo\n"
  },
  {
+  "id": "all",
+  "title": "Two tasks at once",
+  "doc": "structured-concurrency",
+  "docTitle": "Structured concurrency",
+  "text": [
+   "`all` runs both blocks as tasks, waits for both and gives you the results in the order you wrote them. If one fails, it cancels the other, so nothing is left running.",
+   "`provide` picks how tasks run. In the browser they take turns on one thread. In a real program, `PoolTasks` spreads them over your cores."
+  ],
+  "code": [
+   "fn total(prices: [u64]) -> u64 {",
+   "    let sum: u64 = 0",
+   "    for p in prices { sum += p }",
+   "    sum",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let (food, books) = provide { std.tasks.Tasks.Deterministic } {",
+   "        all { total([3, 4, 5]), total([20, 15]) }",
+   "    }",
+   "    std.sys.Stdio.write_out(\"food $food, books $books\\n\")?",
+   "}"
+  ],
+  "expect": "food 12, books 35\n"
+ },
+ {
   "id": "next",
   "title": "Where to next",
-  "doc": "introduction",
-  "docTitle": "Introduction",
+  "doc": "testing",
+  "docTitle": "Testing",
   "text": [
-   "That's the end of the tour. The link under each lesson goes to the page with the details.",
-   "Keep experimenting in the [playground](playground), read the [docs](introduction) in order, or [install Blood](install) and run `blood new hello`."
+   "That's the tour. Each lesson links to the page that covers its subject in full.",
+   "To write tests, which don't run in the browser, [install Blood](install) and make a project with `blood new hello`. [Testing](testing) starts there, and [Property testing](property-testing) shows how Blood can generate the inputs for you."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",

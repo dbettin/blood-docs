@@ -1,4 +1,4 @@
-// The track above both tours: a small blood drop per step, and Hemo-chan, who hops between them.
+// The track above the tour: a small blood drop per step, and Hemo-chan, who hops between them.
 window.TourTrack = (root, titles, noun, onPick) => {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
   const label = noun.toLowerCase()
@@ -23,8 +23,8 @@ window.TourTrack = (root, titles, noun, onPick) => {
   import('./hemo.js').then((m) => m.mount($('.lt-body'))).then((h) => { hemo = h }, () => {})
   buttons.forEach((b, i) => b.addEventListener('click', () => onPick(i + 1)))
 
-  // Moves to step n (from 1). isDone(i) fills the drop of a finished step; by default, every step before n.
-  function paint(n, isDone = (i) => i + 1 < n) {
+  // Moves to step n (from 1). isDone(i) fills the drop of a finished step.
+  function paint(n, isDone) {
     cur = n
     buttons.forEach((b, i) => {
       b.classList.toggle('done', isDone(i))

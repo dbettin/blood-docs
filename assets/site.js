@@ -24,10 +24,7 @@
   if (topics.length) {
     const all = $('.ref-all')
     const name = (d) => $('summary', d).firstChild.textContent
-    let kept = []
-    try { kept = JSON.parse(sessionStorage.getItem('ref-open')) || [] } catch {}
     const label = () => { const shut = topics.every((d) => d.open); all.textContent = shut ? 'Close' : 'Open'; all.title = `${all.textContent} every topic`; all.setAttribute('aria-label', all.title) }
-    for (const d of topics) if (kept.includes(name(d))) d.open = true
     label()
     all.hidden = false
     for (const d of topics) d.addEventListener('toggle', () => {
@@ -36,9 +33,8 @@
     })
     all.addEventListener('click', () => { const show = !topics.every((d) => d.open); for (const d of topics) d.open = show })
   }
-  const cur = $('.sidebar [aria-current]')
-  const side = $('.sidebar')
-  if (cur && side) side.scrollTop = cur.offsetTop - side.clientHeight / 2
+  // The next page puts the sidebar back where it was, in a script right after it (page.blood).
+  addEventListener('pagehide', () => { try { sessionStorage.setItem('nav-y', $('.sidebar').scrollTop) } catch {} })
 
   // Copy buttons
   const flash = (btn, text = 'copied') => { const old = (btn.dataset.label ||= btn.textContent); btn.textContent = text; clearTimeout(btn.flashing); btn.flashing = setTimeout(() => (btn.textContent = old), 1200) }
@@ -82,10 +78,8 @@
   if (tocLinks.length) {
     const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean)
     const onScroll = () => {
-      // The tour hides every slide but one.
-      const shown = heads.filter((h) => h.offsetParent)
-      let current = shown[0]
-      for (const h of shown) if (h.getBoundingClientRect().top < 120) current = h
+      let current = heads[0]
+      for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h
       tocLinks.forEach((a) => a.classList.toggle('active', a.hash.slice(1) === current?.id))
     }
     addEventListener('scroll', onScroll, { passive: true })
@@ -169,6 +163,16 @@
     else if (e.key === 'ArrowDown') { e.preventDefault(); move(1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
     else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) location.href = a.href }
+  })
+
+  // Hidden: typing "horror" anywhere outside a text field opens the paperback edition
+  const book = $('.book-drop')
+  let typed = ''
+  document.addEventListener('keydown', (e) => {
+    const at = document.activeElement
+    if (!book || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || at.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(at.tagName)) return
+    typed = (typed + e.key.toLowerCase()).slice(-6)
+    if (typed === 'horror') { typed = ''; location.href = book.href }
   })
 
   // Home: install tabs

@@ -3,7 +3,7 @@ title: std/asserts
 description: assert_eq, expect and the Asserts service blood test provides. 12 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -93,7 +93,8 @@ rewrite `content` in place when they differ.
 pub fn std.test.expect_at(got: str, content: str, site: u64) needs { std.test.Asserts }
 ```
 
-Like [`std.test.expect`](std-asserts.html#std-test-expect), carrying the call's located site word (`0` when absent).
+Like [`std.test.expect`](std-asserts.html#std-test-expect), carrying a located site supplied directly by `std.dbg_site`.
+The ordinary [`std.test.expect`](std-asserts.html#std-test-expect) spelling supplies it automatically.
 
 <div class="ref-item" id="std-test-fail_msg"><a class="ref-name" href="#std-test-fail_msg">std.test.fail_msg</a></div>
 

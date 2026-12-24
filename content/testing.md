@@ -3,7 +3,7 @@ title: Testing
 description: Test blocks, assertions, test layers for the outside world and the blood test command.
 ---
 
-## Tests sit next to the code
+## Writing a test
 
 ```blood
 pub fn greet(name: str) -> str { "hello, $name" }
@@ -15,9 +15,9 @@ test "greets by name" {
 
 A `test` block can go in the same file as the code, or in a sibling file named `foo_tests.blood`, which builds leave out. Each `assert` is one check. When `a == b` fails, the output shows both values, including the difference between two strings.
 
-A test's name becomes a definition in its namespace, so it can't match a function's name. `test "greet"` next to `fn greet` is a `duplicate_definition`, so name tests after the behavior.
+A test's name becomes a definition in its namespace, so it can't match a function's name, and `test "greet"` next to `fn greet` is a `duplicate_definition`. Name tests after the behavior instead.
 
-Tests can use `?` and `provide`. Their `fails` list is inferred.
+Tests can use `?` and `provide`, and their `fails` list is inferred.
 
 ## Assertion helpers
 
@@ -45,7 +45,7 @@ test "shouting" {
 
 Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced, so you can review the change with `git diff`.
 
-## Replace the outside world
+## Test layers
 
 Every effect a test might have goes through a [service](effects), so a test can swap in a layer that stays in memory:
 
@@ -95,7 +95,7 @@ A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each n
 
 ## Debugging output
 
-`dbg(expr)` prints a value to stderr with its location and returns it. `blood test --show-output` shows what passing tests printed. On WebAssembly `dbg` prints nothing.
+`dbg(expr)` prints a value to stderr with its location and returns it, though on WebAssembly it prints nothing. To see what passing tests printed, run `blood test --show-output`.
 
 `blood build` makes a release build unless you pass `--dev`, and release builds strip `dbg` calls with a warning:
 
@@ -170,6 +170,6 @@ test "sum doesn't allocate" {
 
 If `sum` ever allocates, the test traps with `heap_budget_exceeded` at the allocation that broke the budget. Put budgets on a small wrapper like this, not on the hot function, because a budget stops inlining.
 
-## Beyond examples
+## Property tests and model checking
 
-[Property tests](property-testing) run a test on generated input and shrink failures. [Model checking](model-checking) checks every reachable state of a model.
+When a handful of examples isn't enough, [property tests](property-testing) run a test on generated input and shrink any failure, and [model checking](model-checking) checks every reachable state of a model.

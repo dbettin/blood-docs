@@ -3,7 +3,17 @@ namespace docsbuild
 // Reading the site: pages in sidebar order, the slugs links may point at, docsverify's
 // results, the runnable blocks and the generated std reference.
 
-pub const VERSION: str = "0.0.21"
+/// The version in `blood 0.0.22 (#22a8a91f, ...)`, or the text unchanged.
+pub fn short_version(line: str) -> str {
+    let words = line.split(" ")
+    if words.len() > 1 { words[1].clone() } else { line.clone() }
+}
+
+/// The Blood release the examples passed on, from verified.json. Every page names this one.
+pub fn verified_version(root: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let text = read_text(std.path.join(root, "verified.json"))?
+    short_version(std.json.Cursor.new(text).field("version")?.as_str()?)
+}
 
 /// One block's docsverify result.
 @derive(Copy)
@@ -14,6 +24,7 @@ pub struct Verdict {
 
 /// What every page's rendering needs to know.
 pub struct Site {
+    pub version: str
     pub known: Set<str>
     pub verified: Map<str, Verdict>
     pub runnable: Set<str>
@@ -113,7 +124,7 @@ pub fn frontmatter(src: str) -> (Map<str, str>, str) {
 }
 
 /// Every page in sidebar order. `nav` already holds the std reference section.
-pub fn load_pages(root: str, nav: [docslib.Section]) -> Vec<Page> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let gen = std.path.join(root, "gen")
     let pages: Vec<Page> = []
     for sec in nav {
@@ -131,7 +142,7 @@ pub fn load_pages(root: str, nav: [docslib.Section]) -> Vec<Page> needs { std.sy
                 std.sys.Stdio.eprintln("missing content/$slug.md")
                 continue
             }
-            let (meta, body) = frontmatter(read_text(file)?)
+            let (meta, body) = frontmatter(read_text(file)?.replace("{{VERSION}}", version))
             let modules = std.path.join(gen, "std/modules.md")
             if slug == "std" && exists(modules) { body.push("\n${read_text(modules)?}") }
             let title = meta.lookup("title") ?? ""

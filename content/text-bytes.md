@@ -3,7 +3,7 @@ title: Text and bytes
 description: str, slices of text, byte buffers, UTF-8 and binary reading and writing.
 ---
 
-## The types
+## Text and byte types
 
 | Type | What it is |
 |---|---|
@@ -16,7 +16,7 @@ description: str, slices of text, byte buffers, UTF-8 and binary reading and wri
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
-In 0.0.21, a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way, doesn't. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`. Call `.view_of()` on it instead:
+In 0.0.22 a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way, doesn't. If you pass one to a `[T]` or `[u8]` parameter, it's refused with `type_mismatch`, so call `.view_of()` on it instead:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -33,7 +33,7 @@ test "view_of" {
 }
 ```
 
-The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it didn't make that release.
+The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it isn't in 0.0.22 either.
 
 ## Working with str
 
@@ -55,7 +55,7 @@ Common methods: `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`
 
 ## Slicing text
 
-`s[a..b]` is a view into `s`, not a copy. It traps if `a` or `b` falls inside a multi-byte character.
+`s[a..b]` is a view into `s`, not a copy, and it traps if `a` or `b` falls inside a multi-byte character.
 
 ```blood
 pub fn extension(name: str) -> view str {
@@ -102,7 +102,7 @@ test "bytes buffer" {
 }
 ```
 
-`push_u64` writes the number as decimal text. `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't. `Bytes.into_str(move b)` does the same without copying.
+`push_u64` writes the number as decimal text, while `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't, and `Bytes.into_str(move b)` does the same without copying.
 
 A `Bytes` can't be indexed with `b[i]` or used in a `for` loop. Read it back with `b.byte(i)`, `b.view_range(from, to)` or `b.view_of()`, which give a byte or a `[u8]`. `b.into_vec()` and `Bytes.from_vec(move v)` convert between `Bytes` and `Vec<u8>` without copying:
 
@@ -132,7 +132,7 @@ test "utf-8" {
 }
 ```
 
-`std.bytes.validate_utf8` checks bytes without allocating, using SIMD. `std.sys.Fs.read_text` fails on files that aren't UTF-8. Read them with `std.sys.Fs.read` instead.
+`std.bytes.validate_utf8` checks bytes without allocating, using SIMD. `std.sys.Fs.read_text` fails on files that aren't UTF-8, so read those with `std.sys.Fs.read`.
 
 ## Reading binary data
 
@@ -148,7 +148,7 @@ test "reader" {
 }
 ```
 
-`std.bytes.Writer` builds binary output the same way, and `@derive(bind.Pack)` writes compact binary encoders and decoders for your types. See [Derive](derive).
+`std.bytes.Writer` builds binary output the same way, and [`@derive(bind.Pack)`](derive) writes compact binary encoders and decoders for your types.
 
 ## Scanning bytes
 

@@ -3,11 +3,11 @@ title: Tools built in Blood
 description: bgrep, bfd, bdu, bjq, bawk and the other command-line tools written in Blood, with install commands, benchmarks and known limits.
 ---
 
-The Blood team ships five command-line tools written in Blood. Each does the job of a tool in the Replaces column below. None uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/main/apps) folder. `bawk` is built from `apps/bawk2`.
+The Blood team ships five command-line tools written in Blood, each doing the job of the tool in the Replaces column below, and none of them uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/HEAD/apps) folder, where `bawk` is built from `apps/bawk2`.
 
 The benchmark numbers and feature lists below were published on [blood-lang.org](https://blood-lang.org) for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load, and the numbers weren't measured again for the current versions. Release notes are on the [changelog](changelog).
 
-Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for `linux-x64` (needs AVX2), `linux-x64-baseline` (any x86-64 CPU), `linux-arm64`, `macos-arm64` and `windows-x64`. Linux builds need glibc 2.34 or newer. For bgrep:
+Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for `linux-x64` (needs AVX2), `linux-x64-baseline` (any x86-64 CPU), `linux-arm64`, `macos-arm64` and `windows-x64`, and Linux builds need glibc 2.34 or newer. For bgrep:
 
 ```sh
 brew install anomalyco/tap/bgrep
@@ -155,7 +155,7 @@ jq  -c 'select(.status >= 400) | {id: .user.id, path, ms}' access.ndjson | shasu
 
 ## bawk
 
-`bawk` (`v0.1.3`) is a POSIX `awk`. Its source, [`apps/bawk2`](https://github.com/anomalyco/blood/tree/main/apps/bawk2), compiles programs to typed register bytecode and matches EREs with `pkg/regex`.
+`bawk` (`v0.1.3`) is a POSIX `awk`. Its source, [`apps/bawk2`](https://github.com/anomalyco/blood/tree/HEAD/apps/bawk2), compiles programs to typed register bytecode and matches EREs with `pkg/regex`.
 
 ### Install
 
@@ -183,48 +183,48 @@ mawk -F, '{ s += $3 } END { print s }' data.csv | shasum -a 256
 
 ## More apps in the repository
 
-The repository's [`apps/`](https://github.com/anomalyco/blood/tree/main/apps) folder holds 19 more apps besides the five above. Six of them are released like the five, with Homebrew formulas and archives: `bcsv`, `bdiff`, `blood-tools`, `bpm` (no Windows build), `bsort` and `btoml`. Build any of the others from a clone of the repository with `blood build <entry> -o <name>`. Each app's `package.blood` names its entry point.
+The repository's [`apps/`](https://github.com/anomalyco/blood/tree/HEAD/apps) folder holds 19 more apps besides the five above. Six of them are released like the five, with Homebrew formulas and archives: `bcsv`, `bdiff`, `blood-tools`, `bpm` (no Windows build), `bsort` and `btoml`. Build any of the others from a clone of the repository with `blood build <entry> -o <name>`, taking the entry point from the app's `package.blood`.
 
 | App | What it is |
 |---|---|
-| [`bbat`](https://github.com/anomalyco/blood/tree/main/apps/bbat) | Syntax-highlighting `cat` clone with git change marks |
-| [`bbench`](https://github.com/anomalyco/blood/tree/main/apps/bbench) | CLI and systems benchmarking tool |
-| [`bcsv`](https://github.com/anomalyco/blood/tree/main/apps/bcsv) | RFC 4180 CSV/TSV counter, filter, selector, stats, and converter |
-| [`bdev`](https://github.com/anomalyco/blood/tree/main/apps/bdev) | Repository developer utility (self-hosting verification and checks) |
-| [`bdiff`](https://github.com/anomalyco/blood/tree/main/apps/bdiff) | Diff and unified-patch tool (normal, unified, context, side-by-side, `--apply`) |
-| [`bfzf`](https://github.com/anomalyco/blood/tree/main/apps/bfzf) | Non-interactive stdin-to-stdout fuzzy filter |
-| [`bhash`](https://github.com/anomalyco/blood/tree/main/apps/bhash) | Streaming BLAKE3 and SHA-256 checksum printer and verifier |
-| [`blood-loc`](https://github.com/anomalyco/blood/tree/main/apps/blood-loc) | Code line counter with language breakdown and JSON output |
-| [`blood-sd`](https://github.com/anomalyco/blood/tree/main/apps/blood-sd) | Find-and-replace CLI over stdin or files (atomic in-place rename) |
-| [`blood-tools`](https://github.com/anomalyco/blood/tree/main/apps/blood-tools) | Installs shims so `rg`, `fd`, `du` and the other standard names run the Blood tools |
-| [`bmd`](https://github.com/anomalyco/blood/tree/main/apps/bmd) | Markdown renderer for terminal ANSI or semantic HTML5 |
-| [`bpm`](https://github.com/anomalyco/blood/tree/main/apps/bpm) | Process list viewer |
-| [`bproto`](https://github.com/anomalyco/blood/tree/main/apps/bproto) | Protobuf v3 schema binding generator (`.pb.blood`) |
-| [`bsed`](https://github.com/anomalyco/blood/tree/main/apps/bsed) | POSIX and GNU `sed` stream editor |
-| [`bsort`](https://github.com/anomalyco/blood/tree/main/apps/bsort) | C-locale text and binary record sorter |
-| [`bsqlite`](https://github.com/anomalyco/blood/tree/main/apps/bsqlite) | SQL script runner for SQLite `.db` files (with `-wal`) |
-| [`bterm`](https://github.com/anomalyco/blood/tree/main/apps/bterm) | Standalone interactive terminal application built on `pkg/ui/terminal` |
-| [`btoml`](https://github.com/anomalyco/blood/tree/main/apps/btoml) | Comment-preserving TOML 1.1/1.0 query, edit, and formatter |
-| [`bwc`](https://github.com/anomalyco/blood/tree/main/apps/bwc) | Streaming `wc` (lines, words, bytes, UTF-8 chars, max line length) |
+| [`bbat`](https://github.com/anomalyco/blood/tree/HEAD/apps/bbat) | Syntax-highlighting `cat` clone with git change marks |
+| [`bbench`](https://github.com/anomalyco/blood/tree/HEAD/apps/bbench) | CLI and systems benchmarking tool |
+| [`bcsv`](https://github.com/anomalyco/blood/tree/HEAD/apps/bcsv) | RFC 4180 CSV/TSV counter, filter, selector, stats, and converter |
+| [`bdev`](https://github.com/anomalyco/blood/tree/HEAD/apps/bdev) | Repository developer utility (self-hosting verification and checks) |
+| [`bdiff`](https://github.com/anomalyco/blood/tree/HEAD/apps/bdiff) | Diff and unified-patch tool (normal, unified, context, side-by-side, `--apply`) |
+| [`bfzf`](https://github.com/anomalyco/blood/tree/HEAD/apps/bfzf) | Non-interactive stdin-to-stdout fuzzy filter |
+| [`bhash`](https://github.com/anomalyco/blood/tree/HEAD/apps/bhash) | Streaming BLAKE3 and SHA-256 checksum printer and verifier |
+| [`blood-loc`](https://github.com/anomalyco/blood/tree/HEAD/apps/blood-loc) | Code line counter with language breakdown and JSON output |
+| [`blood-sd`](https://github.com/anomalyco/blood/tree/HEAD/apps/blood-sd) | Find-and-replace CLI over stdin or files (atomic in-place rename) |
+| [`blood-tools`](https://github.com/anomalyco/blood/tree/HEAD/apps/blood-tools) | Installs shims so `rg`, `fd`, `du` and the other standard names run the Blood tools |
+| [`bmd`](https://github.com/anomalyco/blood/tree/HEAD/apps/bmd) | Markdown renderer for terminal ANSI or semantic HTML5 |
+| [`bpm`](https://github.com/anomalyco/blood/tree/HEAD/apps/bpm) | Process list viewer |
+| [`bproto`](https://github.com/anomalyco/blood/tree/HEAD/apps/bproto) | Protobuf v3 schema binding generator (`.pb.blood`) |
+| [`bsed`](https://github.com/anomalyco/blood/tree/HEAD/apps/bsed) | POSIX and GNU `sed` stream editor |
+| [`bsort`](https://github.com/anomalyco/blood/tree/HEAD/apps/bsort) | C-locale text and binary record sorter |
+| [`bsqlite`](https://github.com/anomalyco/blood/tree/HEAD/apps/bsqlite) | SQL script runner for SQLite `.db` files (with `-wal`) |
+| [`bterm`](https://github.com/anomalyco/blood/tree/HEAD/apps/bterm) | Standalone interactive terminal application built on `pkg/ui/terminal` |
+| [`btoml`](https://github.com/anomalyco/blood/tree/HEAD/apps/btoml) | Comment-preserving TOML 1.1/1.0 query, edit, and formatter |
+| [`bwc`](https://github.com/anomalyco/blood/tree/HEAD/apps/bwc) | Streaming `wc` (lines, words, bytes, UTF-8 chars, max line length) |
 
 ## Smaller tools in the repository
 
-These have no releases. Build them from a checkout of the Blood repository.
+These have no releases, so build them from a checkout of the Blood repository.
 
 | Tool | What it does |
 |---|---|
-| [`blood-suggest`](https://github.com/anomalyco/blood/tree/v0.0.21/tools/blood-suggest) | Tries local names at a [typed hole](diagnostics#typed-holes) in a copy of your project, and suggests one if only that one passes the tests |
-| [`blood-swift`](https://github.com/anomalyco/blood/tree/v0.0.21/tools/blood-swift) | Generates a Swift 6 package from a Blood package's C exports |
+| [`blood-suggest`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/tools/blood-suggest) | Tries local names at a [typed hole](diagnostics#typed-holes) in a copy of your project, and suggests one if only that one passes the tests |
+| [`blood-swift`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/tools/blood-swift) | Generates a Swift 6 package from a Blood package's C exports |
 
 ## Larger examples
 
-These show how whole programs fit together. Each has its own README with build steps.
+These show how whole programs fit together, and each has its own README with build steps.
 
 | Example | What it shows |
 |---|---|
-| [`examples/c-library`](https://github.com/anomalyco/blood/tree/main/examples/c-library) | Calling a small C library, with a callback from C into Blood |
-| [`examples/easyracer`](https://github.com/anomalyco/blood/tree/main/examples/easyracer) | All 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios |
-| [`examples/llm-gateway`](https://github.com/anomalyco/blood/tree/main/examples/llm-gateway) | A streaming LLM reverse proxy on `pkg/http`, with a 1,024-stream self-test |
-| [`bench/everyday/todobackend`](https://github.com/anomalyco/blood/tree/main/bench/everyday/todobackend) | A Todo-Backend REST API with HTMX fragments, on `http.App` and SQLite |
-| [`bench/everyday/etl`](https://github.com/anomalyco/blood/tree/main/bench/everyday/etl) | Paginated HTTP fetch with retries, streaming CSV, a SQLite load and atomic outputs |
-| [`bench/everyday/webhook-hub`](https://github.com/anomalyco/blood/tree/main/bench/everyday/webhook-hub) | HMAC-signed webhook intake, an idempotent SQLite queue and signed delivery |
+| [`examples/c-library`](https://github.com/anomalyco/blood/tree/HEAD/examples/c-library) | Calling a small C library, with a callback from C into Blood |
+| [`examples/easyracer`](https://github.com/anomalyco/blood/tree/HEAD/examples/easyracer) | All 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios |
+| [`examples/llm-gateway`](https://github.com/anomalyco/blood/tree/HEAD/examples/llm-gateway) | A streaming LLM reverse proxy on `pkg/http`, with a 1,024-stream self-test |
+| [`bench/everyday/todobackend`](https://github.com/anomalyco/blood/tree/HEAD/bench/everyday/todobackend) | A Todo-Backend REST API with HTMX fragments, on `http.App` and SQLite |
+| [`bench/everyday/etl`](https://github.com/anomalyco/blood/tree/HEAD/bench/everyday/etl) | Paginated HTTP fetch with retries, streaming CSV, a SQLite load and atomic outputs |
+| [`bench/everyday/webhook-hub`](https://github.com/anomalyco/blood/tree/HEAD/bench/everyday/webhook-hub) | HMAC-signed webhook intake, an idempotent SQLite queue and signed delivery |

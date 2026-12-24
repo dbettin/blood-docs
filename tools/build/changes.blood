@@ -1,0 +1,162 @@
+namespace docsbuild
+
+// The changelog page: one panel per release and one for the development branch, from
+// data/releases.json. assets/changes.js shows one panel at a time; without it they stack.
+
+const REPO: str = "https://github.com/anomalyco/blood"
+
+/// Release notes are plain Markdown, so `<` outside code is text there, as in Vec<u8>.
+pub fn escape_tags(notes: str) -> str {
+    let s: [u8] = notes
+    let out = std.bytes.Bytes.with_capacity(s.len() + 64)
+    let code = false
+    for b in s {
+        if b == '`' { code = !code }
+        if b == '<' && !code { out.push_str("&lt;") } else { out.push_byte(b) }
+    }
+    to_text(out)
+}
+
+/// The notes without their first heading, which repeats the version.
+priv fn notes_body(notes: str) -> str {
+    let s = notes.trim()
+    if !s.starts_with("# ") { return s }
+    let nl = s.find("\n") catch { NotFound => return "" }
+    s[nl..s.len()].trim()
+}
+
+priv fn anchor_of(version: str) -> str { "v${version.replace(".", "-")}" }
+
+priv fn plural(n: u64, one: str, many: str) -> str {
+    if n == 1 { "1 $one" } else { "$n $many" }
+}
+
+priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
+    out.push_str("<span class=\"$kind\">$sign ")
+    push_esc(mut out, sig)
+    out.push_str("</span>")
+}
+
+priv fn api_changes(mut out: std.bytes.Bytes, r: docslib.Release) {
+    if !r.has_diff { return }
+    let total = r.added.len() + r.changed.len() + r.removed.len()
+    out.push_str("<h2>API changes</h2>")
+    if total == 0 {
+        out.push_str("<p>Nothing public changed in the standard library.</p>")
+    } else {
+        out.push_str("<details class=\"api\"><summary>Standard library <span class=\"api-n\"><b class=\"add\">+${r.added.len()}</b> <b class=\"chg\">~${r.changed.len()}</b> <b class=\"del\">−${r.removed.len()}</b></span></summary><pre>")
+        for sig in r.removed { signature(mut out, "del", "-", sig) }
+        for c in r.changed {
+            signature(mut out, "del", "-", c.before)
+            signature(mut out, "add", "+", c.after)
+        }
+        for sig in r.added { signature(mut out, "add", "+", sig) }
+        out.push_str("</pre></details>")
+    }
+    if !r.packages.is_empty() {
+        out.push_str("<details class=\"api\"><summary>${plural(r.packages.len(), "package", "packages")} changed too</summary><div class=\"table-wrap\"><table><thead><tr><th>Package</th><th>Added</th><th>Changed</th><th>Removed</th></tr></thead><tbody>")
+        for p in r.packages {
+            out.push_str("<tr><td><code>")
+            push_esc(mut out, p.name)
+            out.push_str("</code></td><td>${p.added}</td><td>${p.changed}</td><td>${p.removed}</td></tr>")
+        }
+        out.push_str("</tbody></table></div></details>")
+    }
+    out.push_str("<p class=\"api-more\"><a href=\"$REPO/releases/download/v${r.version}/api-diff.txt\">Full list of API changes (text file)</a></p>")
+}
+
+/// `fix(parser): text (#12)` as its kind and the rest.
+pub fn commit_kind(title: str) -> (str, str) {
+    let colon = title.find(": ") catch { NotFound => return ("other", title.clone()) }
+    let head = title[0..colon].clone()
+    let end = head.find("(") catch { NotFound => head.len() }
+    let scope = if end < head.len() { head[end + 1..head.len()].clone().replace(")", "").replace("!", "") } else { "" }
+    let rest = title[colon + 2..title.len()].clone()
+    let shown = if scope == "" { rest } else { "$scope: $rest" }
+    let kind = match head[0..end] {
+        "feat" => "feat",
+        "fix" => "fix",
+        "perf" => "perf",
+        _ => "other",
+    }
+    (kind, shown)
+}
+
+priv fn commits(mut out: std.bytes.Bytes, u: docslib.Unreleased) {
+    let groups = [("feat", "New"), ("fix", "Fixed"), ("perf", "Faster"), ("other", "Everything else")]
+    for g in groups {
+        let rows = std.bytes.Bytes.new()
+        let n: u64 = 0
+        for c in u.commits {
+            let (kind, shown) = commit_kind(c.title)
+            if kind != g.0 { continue }
+            n += 1
+            rows.push_str("<li><a href=\"$REPO/commit/${c.sha}\" target=\"_blank\" rel=\"noopener\">${c.sha[0..std.num.min(c.sha.len(), 7)]}</a> <span>")
+            push_esc(mut rows, shown)
+            rows.push_str("</span></li>")
+        }
+        if n == 0 { continue }
+        let open = if g.0 == "other" { "" } else { " open" }
+        out.push_str("<details class=\"commits\"$open><summary>${g.1} <span class=\"api-n\">$n</span></summary><ul>")
+        out.push_bytes(rows.view_of())
+        out.push_str("</ul></details>")
+    }
+}
+
+/// The page's `<main>`.
+pub fn changes_html(site: Site, h: docslib.History) -> str {
+    let out = std.bytes.Bytes.new()
+    let newest = h.releases[0].version.clone()
+    let u = h.unreleased
+    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Pick a release to see what changed in it. These docs match Blood ${site.version}.</p>\n")
+    if h.held != "" {
+        out.push_str("  <aside class=\"callout note\"><p>")
+        push_esc(mut out, h.held)
+        out.push_str("</p></aside>\n")
+    }
+    out.push_str("  <div class=\"rel-pick\" role=\"tablist\" aria-label=\"Release\">\n    <a role=\"tab\" class=\"rel-dev\" href=\"#next\"><b>Next</b><span>${plural(u.total, "commit", "commits")}</span></a>\n")
+    for r in h.releases {
+        let note = if r.version == newest { "newest" } else if r.version == site.version { "these docs" } else { r.date }
+        out.push_str("    <a role=\"tab\" href=\"#${anchor_of(r.version)}\"><b>${r.version}</b><span>$note</span></a>\n")
+    }
+    out.push_str("  </div>\n  <section class=\"rel-panel\" id=\"next\">\n    <div class=\"rel-head\"><h2>Not released yet</h2><p><code>${u.branch}</code> at <a href=\"$REPO/commit/${u.sha}\" target=\"_blank\" rel=\"noopener\">${u.sha[0..std.num.min(u.sha.len(), 7)]}</a>, ${u.date}</p></div>\n    <p>${plural(u.total, "commit has", "commits have")} landed on Blood's development branch since $newest. The docs don't cover them until they're in a release.</p>")
+    if u.total > u.commits.len() {
+        out.push_str("<p>These are the newest ${u.commits.len()}. <a href=\"$REPO/compare/v$newest...${u.branch}\" target=\"_blank\" rel=\"noopener\">See them all on GitHub<span class=\"ext\">↗</span></a>.</p>")
+    }
+    commits(mut out, u)
+    out.push_str("\n  </section>\n")
+    for r in h.releases {
+        let id = anchor_of(r.version)
+        out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    <div class=\"rel-notes\">")
+        // Heading ids repeat between releases, so each release gets its own prefix.
+        let notes = render(site, "changes", escape_tags(notes_body(r.notes))).html
+        out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
+        out.push_str("</div>")
+        api_changes(mut out, r)
+        out.push_str("\n  </section>\n")
+    }
+    out.push_str("  <p class=\"fine\">The notes are the Blood project's own. The command-line tools built in Blood have a <a href=\"changelog.html\">separate changelog</a>.</p>\n</main>\n")
+    to_text(out)
+}
+
+/// One search entry per release.
+pub fn changes_entries(site: Site, h: docslib.History, mut index: Vec<Entry>) {
+    for r in h.releases {
+        let text = plain(render(site, "changes", escape_tags(notes_body(r.notes))).html)
+        index.push(Entry { t: "Blood ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}", x: slice_units(text, 1200) })
+    }
+}
+
+/// The page as Markdown: every release's notes.
+pub fn changes_markdown(page: Page, h: docslib.History) -> str {
+    let out = "# ${page.title}\n\n> ${page.description}\n\nBlood's own release notes, newest first. `${h.unreleased.branch}` has ${plural(h.unreleased.total, "commit", "commits")} that aren't released yet.\n"
+    for r in h.releases {
+        out.push("\n## Blood ${r.version} (${r.date})\n\n")
+        out.push(notes_body(r.notes).replace("\n## ", "\n### "))
+        if r.has_diff {
+            out.push("\n\nPublic std items: ${r.added.len()} added, ${r.changed.len()} changed, ${r.removed.len()} removed. Full list: $REPO/releases/download/v${r.version}/api-diff.txt")
+        }
+        out.push("\n")
+    }
+    out
+}

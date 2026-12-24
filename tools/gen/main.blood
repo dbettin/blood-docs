@@ -36,7 +36,9 @@ pub fn run_blood(args: [str], cwd: str, no_color: bool) -> str needs { std.sys.P
     let out = std.sys.Process.run_status(cmd)?
     let ok = match out.status { .Code { code } => code == 0, _ => false }
     if !ok {
-        let line = out.stderr.split("\n")[0].clone()
+        // With --json, blood reports errors on standard output.
+        let said = if out.stderr.trim() == "" { out.stdout.trim() } else { out.stderr.trim() }
+        let line = said.split("\n")[0].clone()
         fail Failed { why: "blood ${std.text.join(args.to_vec(), " ")} failed: $line" }
     }
     out.stdout

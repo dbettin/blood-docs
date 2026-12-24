@@ -94,7 +94,8 @@ priv fn on_inline(mut w: Writer, site: Site, ev: md.Inline) {
         .Text { text } => if plain { w.cur.push_bytes(text) } else { push_text(mut w.cur, text) },
         .Code { text } => {
             if plain { w.cur.push_bytes(text) } else {
-                w.cur.push_str("<code>")
+                // Short code never breaks; a long one may, or it would overflow a phone.
+                w.cur.push_str(if text.len() > 32 { "<code class=\"long\">" } else { "<code>" })
                 push_text(mut w.cur, text)
                 w.cur.push_str("</code>")
             }
@@ -247,7 +248,7 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
         } else if ok {
             let what = if tests > 0 { " and tested" } else { "" }
             let word = if tests > 0 { "tested" } else { "compiles" }
-            badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood $VERSION\">$word</span>")
+            badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood ${site.version}\">$word</span>")
         }
         if info.mode is .Check && site.runnable.contains(id) {
             let code = docslib.compiled(text)

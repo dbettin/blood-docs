@@ -3,17 +3,21 @@ title: Effects
 description: A function lists the services it uses, and its caller picks the implementation.
 ---
 
-## The idea
+An effect is anything a function does besides working out its answer: reading a file, checking the clock, sending a request. In most languages you find out by reading the body, and the body of everything it calls. In Blood, the function's first line tells you.
 
-A function that reads files, checks the time or talks to the network says so in its signature:
+Two more words come up with it. A **service** is the list of things you can ask for, such as "read this file". A **layer** is whoever does the work. It's like a wall socket: a lamp needs a socket and doesn't care whether there's a power station or a battery behind it, so in a test you can plug in a battery.
+
+## Declaring needs
+
+A function lists the services it uses after `needs`:
 
 ```blood show
 fn page_size() -> u64 needs { std.sys.Fs }
 ```
 
-`std.sys.Fs` is a **service**: a set of operations, like an interface. A **layer** implements it. The real file system is one layer, and an in-memory file system is another. `main` or a test picks the layers with `provide`, and everything it calls uses them.
+`std.sys.Fs` is the service for files. One layer behind it is the real file system, and another keeps files in memory. `main` or a test picks the layers with `provide`, and everything it calls uses them.
 
-A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls. Tests can swap in fake services without temp directories or a mocking library. The compiler turns each service call into a direct call to its layer, so there's no run-time cost.
+A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls. That lets a test swap in fake services without temp directories or a mocking library. The compiler turns each service call into a direct call to its layer, so there's no run-time cost.
 
 ## Swap a service in a test
 
@@ -37,7 +41,7 @@ test "falls back when the file can't be read" {
 }
 ```
 
-`std.sys.MemFs` keeps files in memory and starts empty in each `provide`. `std.sys.Fs.Empty` fails every read.
+`std.sys.MemFs` keeps files in memory and starts empty in each `provide`, while `std.sys.Fs.Empty` fails every read.
 
 If a test forgets to provide the service, it doesn't compile, so it can't reach the real disk by accident:
 
@@ -52,9 +56,9 @@ test "forgot to provide" {
 }
 ```
 
-## Needs add up
+## Needs of callees
 
-A function must list every service it uses directly or through the functions it calls. If `report` calls `page_size`, it needs `std.sys.Fs` too:
+A function must list every service it uses, directly or through the functions it calls, so if `report` calls `page_size` it needs `std.sys.Fs` too:
 
 ```blood show
 fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
@@ -62,7 +66,7 @@ fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
 }
 ```
 
-Only `main` and tests write `provide` for system services. Everything else declares `needs`. `main` gets the real layer for each system service it lists.
+Only `main` and tests write `provide` for system services, and everything else declares `needs`. `main` gets the real layer for each system service it lists.
 
 ## The system services
 
@@ -77,11 +81,11 @@ Only `main` and tests write `provide` for system services. Everything else decla
 | `std.sys.Process` | Running other programs | |
 | `std.tasks.Tasks` | Concurrency | `Tasks.Deterministic`, `PoolTasks` |
 
-`std.sys.Host` bundles the stateless system services. `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.
+`std.sys.Host` bundles the stateless system services, and `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.
 
 ### Control a test layer
 
-Test layers with state have operations for changing or reading it:
+A test layer with state has operations for changing or reading it:
 
 ```blood
 pub fn stamp() -> u64 needs { std.sys.Clock } { std.sys.Clock.now() }
@@ -105,9 +109,9 @@ test "capture stdout" {
 }
 ```
 
-## Your own services
+## Declaring your own services
 
-Declare a service and its operations, then write layers for it:
+Declare a service with its operations, then write layers for it:
 
 ```blood
 pub service Greeter default Greeter.Plain {
@@ -139,15 +143,15 @@ pub fn main() -> u8 needs { Greeter, std.sys.Stdio } {
 }
 ```
 
-- `default Greeter.Plain` lets a `main` that `needs { Greeter }` get that layer without a `provide`. Tests still choose explicitly. `main` can only build a default layer that has no parameters, `let`, `defer` or `errdefer` steps and can't fail. For any other layer, `main` leaves the service out of its `needs` and provides the layer in its body, or the checker refuses it with `service_wiring`. The same goes for a service with no default, such as `std.tasks.Tasks`.
-- A `bundle` names a group of layers so tests can provide them together.
-- Name layers `Service.Kind`: `.Live` for the real thing, `.Memory` for in-memory, and other names for other behavior.
+`default Greeter.Plain` lets a `main` that `needs { Greeter }` get that layer without a `provide`, though tests still choose explicitly. The default only works if `main` can build it: the layer must have no parameters and no `let`, `defer` or `errdefer` steps, and it can't fail. For any other layer, `main` leaves the service out of its `needs` and provides the layer in its body, or the checker refuses it with `service_wiring`. The same goes for a service with no default, such as `std.tasks.Tasks`.
 
-Layers can hold state, wrap other layers and clean up after themselves. See [Layers in depth](layers).
+A `bundle` names a group of layers so tests can provide them together. Name layers `Service.Kind`, with `.Live` for the real thing, `.Memory` for in-memory, and other names for other behavior.
+
+Layers can also hold state, wrap other layers and clean up after themselves, which [Layers in depth](layers) covers.
 
 ## Effects and errors together
 
-`fails` works the same way for errors. The compiler checks both lists, and both include what the function's callees need or raise:
+`fails` does the same job for errors. The compiler checks both lists, and each must include what the function's callees need or raise:
 
 ```blood show
 fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, ParseError }
@@ -164,4 +168,4 @@ fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, Parse
 
 ## Package permissions
 
-A package's manifest can limit which services it may use. A dependency you fetch can't open files or sockets unless you grant it. See [Capabilities](capabilities).
+A package's manifest can limit which services it may use, so a dependency you fetch can't open files or sockets unless you grant it. The details are in [Capabilities](capabilities).

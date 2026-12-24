@@ -1,11 +1,11 @@
 ---
 title: Style and naming
-description: Everyday idioms, states that can't go wrong, the naming lexicon and package layout for Blood code.
+description: How idiomatic Blood code is written, named and laid out.
 ---
 
-## Say what, not how
+## Comprehensions
 
-Each entry has a `name` and an `ok` flag. This loop collects the names of the good ones:
+Say each entry has a `name` and an `ok` flag, and you want the names of the good ones. A loop collects them like this:
 
 ```blood show
 let names: Vec<str> = []
@@ -29,7 +29,7 @@ test "comprehension keeps the good ones" {
 }
 ```
 
-If the element owns its data, keep the `.clone()`. The copy belongs to the new list, and the clone shows the reader where it's made.
+If the element owns its data, keep the `.clone()`, since the copy belongs to the new list and the clone shows the reader where it's made.
 
 ## Everyday idioms
 
@@ -40,15 +40,15 @@ If the element owns its data, keep the `.clone()`. The copy belongs to the new l
 - Hand owned values on with `match move x { ... }`, and clean up on failure with `errdefer close(move h)`.
 - Write `x.to_u64()` instead of a cast, and `"hi $name"` instead of `+` on strings.
 
-## Make wrong states impossible
+## Modeling states with enums
 
-This door can be open and locked at the same time:
+With two flags, a door can be open and locked at the same time:
 
 ```blood show
 @derive(Copy) pub struct Door { pub open: bool, pub locked: bool }
 ```
 
-This one can't, so no code has to check:
+As an enum it can't, so no code has to check for it:
 
 ```blood
 @derive(Copy, Eq) pub enum Door { Open, Closed, Locked }
@@ -67,7 +67,7 @@ test "only an open door lets you through" {
 }
 ```
 
-## One meaning, one word
+## Naming
 
 Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. The longer name tells a reviewer you gave up order to avoid shifting every later element.
 
@@ -96,7 +96,7 @@ Some more rules:
 - A type that belongs to one owner is a companion: `Record.Kind`.
 - Representation before encoding: `std.bytes.load_u32_le`.
 
-`blood lint` can check names against the lexicon. Turn it on with `{"lexicon": true}` in `blood-lint.json`.
+`blood lint` checks names against the lexicon if you turn it on with `{"lexicon": true}` in `blood-lint.json`.
 
 ## Casing and layout
 
@@ -111,7 +111,7 @@ Some more rules:
 
 ## Visibility
 
-Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name. A private method stays in its file.
+Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name, but a private method stays in its file.
 
 ## Builder-style APIs
 
@@ -133,7 +133,7 @@ let ship = base.with_confidence(990).with_min_effect(30)
 
 For one field, struct update reads better: `VerdictConfig { min_effect_permille: 50, ..base }`.
 
-## Tuned code says where its reference is
+## Reference implementations for tuned code
 
 When a hand-tuned kernel hides what it computes, its file starts with three lines that name the operation, a plain reference implementation and the test that compares them:
 

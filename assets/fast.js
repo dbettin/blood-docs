@@ -38,7 +38,7 @@
           <span class="fr-gain">${(r.rival / r.blood).toFixed(2)}× ${size ? 'smaller' : 'faster'}</span>
           <span class="fr-v fr-blood">${val(r.blood, size)}</span><span class="fr-v">${val(r.rival, size)}</span></div>`
       }).join('')}
-      ${data.tabs[h.id].rows.some((r) => r.tie) ? `<p class="fr-note">${data.tabs[h.id].rows.filter((r) => r.tie).length} more within the noise. <a href="benchmarks.html#race">see them all</a></p>` : ''}`
+      ${data.tabs[h.id].rows.some((r) => r.tie) ? `<p class="fr-note">${data.tabs[h.id].rows.filter((r) => r.tie).length} more were inconclusive. <a href="benchmarks.html#race">see them all</a></p>` : ''}`
     if (animate && !reduce) {
       chart.classList.remove('go')
       void chart.offsetWidth

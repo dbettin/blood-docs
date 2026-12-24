@@ -3,9 +3,11 @@ title: Property testing
 description: Generated input, shrinking to a small failing case, fuzzing and replay tokens, built into blood test.
 ---
 
+An ordinary test checks examples you thought of, such as "25 rows need one page". A property test checks a rule that should hold for any input, such as "every row fits on some page". Blood makes up the inputs, and when one breaks the rule, it looks for a smaller one that breaks it too, because "fails with 1 row" is easier to debug than "fails with 535".
+
 ## A test with generated input
 
-Give a test a `seed: u64` and a `mut random: std.Tape`, and `blood test` runs it with generated input. The tape is where the input comes from.
+Give a test a `seed: u64` and a `mut random: std.Tape`, and `blood test` runs it with input generated from the tape.
 
 ```blood
 pub fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }
@@ -16,7 +18,7 @@ test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-By default it runs seeds 0 to 7. When an assertion fails, Blood shrinks the input. This is what blood 0.0.21 printed for the buggy version `rows / 25`:
+By default it runs seeds 0 to 7, and when an assertion fails, Blood shrinks the input. This is what blood 0.0.21 printed for the buggy version `rows / 25`:
 
 ```text
 probe.all rows fit on the pages (depth 0, Direct) vm
@@ -78,13 +80,13 @@ prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
 }
 ```
 
-A parameter can be any type you can draw. `where` skips the cases that don't fit. Keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, `blood test --trials N` overrides it for one run, and `@seed(n)` fixes the seed. Failures shrink and print a `rerun` line, as above. A `prop` runs on the VM and can't use `--engine native`.
+A parameter can be any type you can draw, and `where` skips the cases that don't fit. Keep the filter loose, because a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, `blood test --trials N` overrides it for one run, and `@seed(n)` fixes the seed. Failures shrink and print a `rerun` line as above. A `prop` runs on the VM and can't use `--engine native`.
 
 Use a `test` with a tape when one draw depends on another, as in the vault below.
 
 ## A bank vault
 
-Another example from blood-lang.org. A vault takes deposits and withdrawals, and once locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. This version is fixed: `Withdraw` returns early when the vault is locked.
+This example also comes from blood-lang.org. A vault takes deposits and withdrawals, and once it's locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. The version below has the fix, in which `Withdraw` returns early when the vault is locked.
 
 ```blood
 @derive(Copy, std.Draw)
@@ -116,7 +118,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case. Blood 0.0.21 printed:
+Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case, and Blood 0.0.21 printed:
 
 ```text
 fail cases=6 seed=5: assertion_failed: 81 < 104
@@ -143,7 +145,7 @@ Tests that take a `std.Tape` run in Blood's interpreter (`--engine vm`), which r
 
 ## verify.property
 
-The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package runs a property as a closure with a fixed seed and trial count. It works in any test:
+The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package runs a property as a closure with a fixed seed and trial count, and it works in any test:
 
 ```blood
 pub fn zigzag_encode(n: i64) -> u64 { ((n << 1) ^ (n >> 63)).to_u64() }

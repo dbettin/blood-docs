@@ -1,6 +1,6 @@
 {
-  "version": "blood 0.0.21 (#ecd70744, store vintage #84dcf744)",
-  "at": "2026-12-24T00:27:27.461Z",
+  "version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "at": "2026-12-24T17:51:49.915Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -677,12 +677,12 @@
       "kind": "check",
       "tests": 1
     },
-    "releases-32f96dbe16": {
+    "releases-d99170455a": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "releases-d99170455a": {
+    "releases-32f96dbe16": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -813,61 +813,6 @@
       "tests": 1
     },
     "text-bytes-39f48f25e0": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-037325b856": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-6c33013aaa": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-49b6db3892": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-a03ba57c1b": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-f39b5bcb6b": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-9f8b25ef06": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-f9fa5d49dd": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-bb5226acba": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-bf39b9a22a": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-536b301592": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "tour-71d9e95577": {
       "ok": true,
       "kind": "check",
       "tests": 1

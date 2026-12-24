@@ -1,11 +1,15 @@
 ---
 title: Layers in depth
-description: State, wrapping and middleware, cleanup, failures and how provide orders layers.
+description: Writing layers that keep state, wrap other layers or clean up after themselves, and how provide puts them in order.
 ---
+
+A [service](effects) says what can be asked for, and a layer is the code that answers. For a `Notes` service, one layer might keep notes in memory and another in a database, and the code that saves a note can't tell which it got.
+
+A small layer is only a few functions. This page is for the ones that have to remember something, open and close a connection, or add logging around another layer.
 
 ## State in a layer
 
-A layer can keep state in `let` fields. The state lives as long as the `provide` block that built it.
+A layer can keep state in `let` fields, and that state lives as long as the `provide` block that built it.
 
 ```blood
 pub service Notes {
@@ -41,9 +45,9 @@ test "memory notes" {
 }
 ```
 
-Operations can read layer state. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so do the work in small helper functions that take the state as a parameter.
+Operations can read layer state, but to change it you keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so do the work in small helper functions that take the state as a parameter.
 
-A layer can also take parameters, by `view` or `move`, and declare `fails` for errors while it's being built. `let` steps run in order when the `provide` block starts, and are dropped in reverse order when it ends. `defer` and `errdefer` steps register cleanup:
+A layer can also take parameters, by `view` or `move`, and declare `fails` for errors while it's being built. `let` steps run in order when the `provide` block starts and are dropped in reverse order when it ends, while `defer` and `errdefer` steps register cleanup:
 
 ```blood show
 pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
@@ -132,16 +136,16 @@ test "the last wrapper runs first" {
 
 ## How provide orders layers
 
-Within one `provide`, layers for different services can come in any order. Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
+Within one `provide`, layers for different services can come in any order, because Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
 
 To choose between layers that provide several services, write `Service = Layer`.
 
 ## Who may provide what
 
-Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`. Otherwise the checker refuses it with `service_wiring`. Without this rule, a function could start using the disk by providing it to itself, and its `needs` would no longer tell you what it touches.
+Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`, or the checker refuses it with `service_wiring`. Without this rule, a function could start using the disk by providing it to itself, and its `needs` would no longer tell you what it touches.
 
-Any function may write `provide { std.mem.Arena }`, because an arena only hands out memory. See [Memory](memory#arenas).
+Any function may write `provide { std.mem.Arena }`, because an [arena](memory#arenas) only hands out memory.
 
 ## Services that cross threads
 
-A service marked `shareable` can be used from worker threads in a pool. Most `std.sys` services are. Data-parallel workers can only reach shareable services. See [Parallelism](parallelism).
+A service marked `shareable`, as most `std.sys` services are, can be used from worker threads in a pool. [Data-parallel workers](parallelism) can only reach shareable services.

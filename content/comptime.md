@@ -3,9 +3,11 @@ title: Compile-time code
 description: Constants computed by running Blood while compiling, budgets that bound the work and attributes that steer code generation.
 ---
 
-## Constants can call functions
+Some answers never change, such as a table of primes. Blood can work them out while it compiles, so the finished program starts with the answer already in it.
 
-A `const` can call ordinary Blood functions. The compiler runs them while compiling and stores the result:
+## Calling functions from a const
+
+A `const` can call ordinary Blood functions, which the compiler runs while compiling before it stores the result:
 
 ```blood
 pub fn fib(n: u64) -> u64 {
@@ -23,11 +25,11 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-You don't need a macro language or a constant-only subset. Lookup tables, parsed configuration and precomputed data are written as plain functions. Compile-time code runs in Blood's interpreter, or from a cached native build that behaves the same.
+Lookup tables, parsed configuration and precomputed data are written as plain functions, without a macro language or a constant-only subset. Compile-time code runs in Blood's interpreter, or from a cached native build that behaves the same.
 
-The native build is used on Linux x86-64, macOS arm64 and Windows x86-64. There, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference. Other hosts always interpret.
+The native build is used on Linux x86-64, macOS arm64 and Windows x86-64, and other hosts always interpret. On those three, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference.
 
-Code that runs at compile time can't use services, so it can't read files, reach the network or check the clock. This keeps builds reproducible.
+To keep builds reproducible, code that runs at compile time can't use services, so it can't read files, reach the network or check the clock.
 
 ## Budgets
 
@@ -38,7 +40,7 @@ Compile-time code stops at 50 million steps or 1 million allocations, so a runaw
 const PRIMES: [u32; 100_000] = sieve()
 ```
 
-On ordinary functions, `@budget` checks at run time and traps when a limit breaks. Tests use this to check that a hot path doesn't allocate. See [Testing](testing#budgets-in-tests).
+On ordinary functions, `@budget` checks at run time and traps when a limit breaks, which is how tests [check that a hot path doesn't allocate](testing#budgets-in-tests).
 
 | Limit | Counts |
 |---|---|
@@ -46,9 +48,9 @@ On ordinary functions, `@budget` checks at run time and traps when a limit break
 | `max_heap_allocs` | Heap allocations |
 | `max_buffer_copies` | Copies of buffers |
 
-## Derives are compile-time functions
+## Derives
 
-`@derive` calls a Blood function at compile time that receives the type's shape and returns code. See [Derive](derive#write-your-own).
+`@derive` calls a Blood function at compile time that receives the type's shape and returns code. [Derive](derive#writing-a-deriver) shows how to write one.
 
 ## Attributes
 

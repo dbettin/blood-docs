@@ -5,7 +5,7 @@ description: Spread CPU work over every core with par_map, par_for and disjoint 
 
 ## par_map
 
-`std.tasks.par_map` splits a list into one run per pool thread, including the calling thread, and returns the results in the original order:
+For CPU-bound work over a list, `std.tasks.par_map` splits the list into one run per pool thread, including the calling thread, and returns the results in the original order:
 
 ```blood
 pub fn popcount(b: u8) -> u64 {
@@ -31,7 +31,7 @@ test "par_map keeps order" {
 }
 ```
 
-## The other shapes
+## par_for and chunks
 
 | Function | Does |
 |---|---|
@@ -63,7 +63,7 @@ test "edit disjoint chunks in parallel" {
 
 `par_for_chunks_mut` lets many threads write to one array without locks, because the checker knows the chunks don't overlap. A `chunk_len` of 0 traps.
 
-These functions take `[T]`. In 0.0.21, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
+These functions take `[T]`. In 0.0.22, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
 
 ## What workers can reach
 
@@ -71,4 +71,4 @@ Workers only reach `shareable` services and thread-safe state such as `Atomic` a
 
 ## Pool size
 
-`std.tasks.Tasks.width()` is the pool's parallelism. `BLOOD_THREADS` sets it for a run. In parallel code, pad atomics that different threads write with `@align(128)` or `std.sync.CachePadded<T>` to avoid false sharing.
+`std.tasks.Tasks.width()` is the pool's parallelism, and `BLOOD_THREADS` sets it for a run. In parallel code, pad atomics that different threads write with `@align(128)` or `std.sync.CachePadded<T>` to avoid false sharing.

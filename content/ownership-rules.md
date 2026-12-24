@@ -3,7 +3,7 @@ title: The ownership rules
 description: The sixteen rules the ownership checker applies, with programs it accepts and refuses.
 ---
 
-These rules say which programs the ownership checker accepts. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule has a program the checker accepts and, where it helps, one it refuses. Both were checked when these docs were built.
+These rules say which programs the ownership checker accepts. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule comes with a program the checker accepts and, where it helps, one it refuses, and both were checked when these docs were built.
 
 ## Words
 
@@ -15,7 +15,7 @@ These rules say which programs the ownership checker accepts. Rules 1 to 14 and 
 
 ## 1. A signature says what happens to each argument
 
-A function can only write to a parameter declared `mut`, and only move out of one declared `move`. Writing to a read-only parameter is `cannot_mutate_immutable_borrow`; moving out of one is `moved_read_param`.
+A function can only write to a parameter declared `mut`, and only move out of one declared `move`. Writing to a read-only parameter is `cannot_mutate_immutable_borrow`, and moving out of one is `moved_read_param`.
 
 ```blood
 @derive(Copy)
@@ -85,7 +85,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 5. A mut call conflicts only with what it can change
 
-`advance` changes only `g.score`, so a view of `g.name` survives the call. Rust refuses this. Blood accepts it because it knows what `advance` changes.
+`advance` changes only `g.score`, so a view of `g.name` survives the call. Rust refuses this, but Blood accepts it because it knows what `advance` changes.
 
 ```blood
 pub struct Game { name: str, score: u64 }
@@ -115,7 +115,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 6. An element is a place
 
-`rows[i].n = ...` writes the element. `let r = rows[i]` is a view of it. Writing `rows[i].n` while `r` is still used is `live_view`, and assigning `r.n` changes a local copy, not `rows`.
+`rows[i].n = ...` writes the element, while `let r = rows[i]` is a view of it. Writing `rows[i].n` while `r` is still used is `live_view`, and assigning `r.n` changes a local copy, not `rows`.
 
 ```blood
 pub struct Row { n: u64, name: str }
@@ -269,7 +269,7 @@ pub fn leak(n: u64) -> u64 {
 
 ## 13. A field can keep a view
 
-Spell the field's type `view T`. The source stays locked while the struct is used, even after you move or clone the struct.
+Spell the field's type `view T`, and the source stays locked while the struct is used, even after you move or clone the struct.
 
 ```blood
 pub struct Place { root: u32, steps: Vec<u32> }
@@ -283,7 +283,7 @@ pub fn hold(p: Place) -> u64 {
 
 ## 14. A Vec of views says so
 
-`Vec<view str>` holds views. `Vec<str>` holds only owned text. `w.trim()` returns owned text, so it can go in. `w.trim_view()` is `type_mismatch`, and a borrowed parameter is `convention_mismatch`.
+`Vec<view str>` holds views, and `Vec<str>` holds only owned text. `w.trim()` returns owned text, so it can go in a `Vec<str>`, but `w.trim_view()` there is `type_mismatch` and a borrowed parameter is `convention_mismatch`.
 
 ```blood
 pub fn count_words(text: str) -> u64 {

@@ -3,11 +3,11 @@
 namespace docsmcp
 
 pub const SERVER_NAME: str = "blood-docs"
-pub const SERVER_VERSION: str = "0.0.21"
+pub const SERVER_VERSION: str = "1.0.0"
 pub const URI_PREFIX: str = "blood-docs://"
 pub const LLMS_URI: str = "blood-docs://llms.txt"
 
-priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language (blood 0.0.21). Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for the full Markdown of a page. `list_pages` shows the table of contents. Blood changes between releases: prefer these docs over memory, and copy signatures exactly."
+priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for the full Markdown of a page. `list_pages` shows the table of contents. Blood changes between releases: prefer these docs over memory, and copy signatures exactly."
 
 priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first, as JSON: title, section, url (path on the docs site, with an #anchor for a heading or std item), page (the slug to pass to read_page) and a short excerpt. Titles count more than excerpt text, and every word of the query must appear. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
 priv const SEARCH_SCHEMA: str = r#"{"type":"object","properties":{"query":{"type":"string","description":"Keywords to look for, e.g. \"effects\" or \"Vec sort_by\"."},"limit":{"type":"integer","minimum":1,"maximum":50,"default":10,"description":"How many results to return (1-50, default 10)."}},"required":["query"],"additionalProperties":false}"#
@@ -171,7 +171,7 @@ pub fn serve_http(move docs: Docs, port: u16) needs { http.SseHub, std.sys.Net, 
 /// port on every interface, until SIGINT or SIGTERM. Returns "" or what went wrong.
 pub fn serve_site(move docs: Docs, port: u16, move dist: str, move play: site.Play) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
-        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1 }) catch {
+        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
             http.WorkerLimitExceeded { .. } => return "cannot start the playground's worker",
         }
         defer http.WorkerPool.release(move pool)

@@ -45,7 +45,7 @@ test "read the page size from a file" {
 
 Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. After that, use the sidebar to look things up. If you know Rust or Zig, see [Blood vs Rust](blood-vs-rust) or [Blood vs Zig](blood-vs-zig). The Reference section has the standard library, every compiler error and a list of what isn't built yet.
 
-Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood 0.0.21. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives.
+Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives.
 
 > [!TIP]
 > Using a coding agent? Paste this into it: `Set up Blood from https://github.com/anomalyco/blood and read its skill.`

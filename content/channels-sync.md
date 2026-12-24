@@ -1,7 +1,9 @@
 ---
 title: Channels and sync
-description: Channel, Mutex, Atomic, Shared, WaitFlag, SingleFlight and the other std.sync types.
+description: The std.sync types for passing values between tasks and sharing state between threads.
 ---
+
+Tasks that work together need to pass things along or take turns. A channel is a conveyor belt: one task puts items on, and another takes them off in the same order. A mutex is the key to a room with one key, so only one task can be inside changing things.
 
 ## Channel
 
@@ -59,7 +61,7 @@ test "a cancelled recv stops waiting" {
 }
 ```
 
-`ch.sink()` gives a send-only handle you can share with producers. The last `Sink.release` closes the channel.
+`ch.sink()` gives a send-only handle you can share with producers, and the last `Sink.release` closes the channel.
 
 ## Several receivers
 
@@ -90,7 +92,7 @@ test "a receiver reads until the channel closes" {
 
 ## Mutex
 
-`std.sync.Mutex<T>` keeps a value behind a lock. It's stored inline, with no heap allocation. `m.with { mut v => ... }` locks, runs the block and unlocks, even if the block fails.
+`std.sync.Mutex<T>` keeps a value behind a lock and is stored inline, with no heap allocation. `m.with { mut v => ... }` locks, runs the block and unlocks, even if the block fails.
 
 ```blood
 test "mutex" {
@@ -132,7 +134,7 @@ Locking a mutex you already hold traps instead of deadlocking.
 
 ## Atomic
 
-`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `fetch_add` and `compare_exchange`, and each takes a memory order from `std.sync.Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). Scoped `fork`s can borrow one directly. To let one outlive the scope, use `Shared.new_atomic`.
+`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `fetch_add` and `compare_exchange`, and each takes a memory order from `std.sync.Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). Scoped `fork`s can borrow one directly, and when it has to outlive the scope, use `Shared.new_atomic`.
 
 ## Shared
 
@@ -187,7 +189,7 @@ test "single flight" {
 
 The work returns a `Result`, and an `.Err` goes to everyone waiting. If the work fails out of its block with `fail` or `?`, only that caller gets the failure, and one of the waiting callers runs its own work next. A caller whose scope is cancelled fails with `std.tasks.Cancelled` and leaves the others waiting.
 
-`run_cloned` gives each caller a clone. `run_shared` gives each a `Shared<V>` or `Shared<E>` handle instead, with no clone. A `SingleFlight` is itself a linear handle. Borrow it in a `fork`, or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. A work block that asks for its own key waits on itself until its scope is cancelled, so call `forget` first. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
+`run_cloned` gives each caller a clone, while `run_shared` gives each a `Shared<V>` or `Shared<E>` handle instead, with no clone. A `SingleFlight` is itself a linear handle, so borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. A work block that asks for its own key waits on itself until its scope is cancelled, so call `forget` first. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
 
 ## Other primitives
 

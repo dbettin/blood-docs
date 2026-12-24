@@ -3,14 +3,16 @@ title: Ownership
 description: Who frees a value, who may read or change it, and what the compiler refuses.
 ---
 
-## The short version
+Ownership settles who cleans up. It works like a book that belongs to you: friends can read it, one of them can borrow it to write notes in it, and you can give it away for good, after which it's no longer yours to lend. Whoever owns it last throws it out.
 
-Every value has one **owner**, which frees it. Other code can **borrow** it: many readers at once, or one writer. The compiler checks this, so Blood needs no garbage collector.
+## Owners and borrows
+
+Every value has one **owner**, which frees it, and other code can **borrow** it, either many readers at once or one writer. Blood needs no garbage collector because the compiler checks this.
 
 The rules are close to Rust's, but **you never write a lifetime**. For each function, the checker works out what its result can point into and what it can change, then checks every caller against that.
 
 > [!RUST]
-> There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing. See [The ownership rules](ownership-rules).
+> There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)).
 
 ## Three ways to pass a value
 
@@ -39,13 +41,13 @@ test "three modes" {
 }
 ```
 
-Writing to a read-only parameter is refused:
+The checker refuses a write to a read-only parameter:
 
 ```blood refused=cannot_mutate_immutable_borrow
 pub fn add(xs: Vec<u64>, x: u64) { xs.push(x) }
 ```
 
-Using a value after moving it is refused:
+It also refuses any use of a value after it has moved:
 
 ```blood refused=use_after_move
 pub fn keep(move s: str) -> u64 { s.len() }
@@ -55,7 +57,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## Views
 
-A **view** is a read-only borrow kept in a variable. `let w = v[0]` makes `w` a view of `v[0]`, not a copy. Slices such as `s[1..4]` are views too.
+A **view** is a read-only borrow kept in a variable. `let w = v[0]` makes `w` a view of `v[0]`, not a copy, and slices such as `s[1..4]` are views too.
 
 A view **locks** the place it points into until the view's last use, which can come before the end of the block:
 
@@ -73,7 +75,7 @@ test "loan ends at last use" {
 }
 ```
 
-If you use the view after the push, the push is refused. It could move the list's storage and leave `w` pointing at freed memory:
+If you use the view after the push, the push is refused, because it could move the list's storage and leave `w` pointing at freed memory:
 
 ```blood refused=live_view
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -119,13 +121,7 @@ test "clone is visible" {
 
 To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice.
 
-To choose how to pass a value, stop at the first of these that works:
-
-1. **Borrow.** Pass it as a plain parameter, or keep a view with `v[i]` or `get_view`.
-2. **Move** it, if the caller is done with it.
-3. **Copy** it with `.clone()`, `.to_owned()` or `.to_vec()`.
-
-A local's last use moves it automatically, so step 2 is often done for you.
+When you're choosing how to pass a value, borrow it if you can, by passing it as a plain parameter or keeping a view with `v[i]` or `get_view`. If the caller is done with it, move it, though a local's last use moves it automatically, so that's often done for you. Only when neither works, copy it with `.clone()`, `.to_owned()` or `.to_vec()`.
 
 ## Types decide how they're passed
 
@@ -144,6 +140,6 @@ Blood uses [linear types](linear-types) to make sure files get closed and tasks 
 - Changing a list while you loop over it: `for x in mut xs` locks `xs` for the loop.
 
 > [!WARNING]
-> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Where the checker can't decide, the compiler adds run-time checks that trap with `empty_read`, `use_after_free`, `double_free` or `change_under_view`.
+> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Where the checker can't decide, the compiler adds run-time checks that trap with `empty_read`, `use_after_free`, `double_free` or `change_under_view`.
 
-For exactly what the checker accepts, see [the sixteen rules](ownership-rules).
+Exactly what the checker accepts is set out in [the sixteen rules](ownership-rules).

@@ -94,4 +94,4 @@ The `else` block must leave with `return`, `break`, `continue` or `fail`.
 
 ## Derive instead of matching by hand
 
-If you write two `match` statements over the same enum by hand, they can drift apart. If the code is mechanical, such as comparison, hashing, printing or encoding, `@derive` it instead. See [Derive](derive).
+Two `match` statements written by hand over the same enum can drift apart. When the code is mechanical, such as comparison, hashing, printing or encoding, [`@derive`](derive) it instead.

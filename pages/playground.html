@@ -1,33 +1,27 @@
 <main id="main" class="content play-page">
-  <div class="page-head"><div class="eyebrow">Start</div></div>
-  <h1>Playground</h1>
-  <p class="lede">Write a program and press Run. The docs server compiles it with Blood 0.0.21, and your browser runs the result.</p>
-  <div class="play-bar">
-    <label>Example <select id="play-ex"></select></label>
-    <button class="btn primary" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
-    <button class="btn" id="pt-start" type="button">Take the tour here</button>
-    <span id="play-status" class="play-status" role="status"></span>
+  <div class="play-top">
+    <div>
+      <h1>Playground</h1>
+      <p class="lede">Write some Blood and run it here. New to it? <a href="tour.html">Take the tour</a>.</p>
+    </div>
   </div>
-  <section class="play-tour" id="play-tour" aria-label="Tour" hidden>
-    <div id="pt-text" aria-live="polite"></div>
-    <nav class="learn-nav" aria-label="Previous and next lesson">
-      <button class="btn" id="pt-prev" type="button">← Previous</button>
-      <button class="btn primary" id="pt-next" type="button">Next →</button>
-    </nav>
-  </section>
   <div class="play-grid">
-    <div class="play-pane">
-      <div class="play-cap">main.blood</div>
+    <section class="play-pane" aria-label="Editor">
+      <div class="play-cap">
+        <details class="pick" id="play-pick">
+          <summary><span class="pick-label">Example</span> <span id="play-name"></span></summary>
+          <div class="am-items" id="play-list"></div>
+        </details>
+        <button class="btn primary" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
+      </div>
       <div class="play-editor"><pre class="play-hl" aria-hidden="true"><code id="play-hl"></code></pre><textarea id="play-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
-    </div>
-    <div class="play-pane">
-      <div class="play-cap">output <span id="play-meta"></span></div>
-      <pre class="play-out" id="play-out" aria-live="polite">Press Run.</pre>
-    </div>
+    </section>
+    <section class="play-pane" aria-label="Output">
+      <div class="play-cap"><span>Output</span><span id="play-status" class="play-status" role="status"></span></div>
+      <pre class="play-out idle" id="play-out" aria-live="polite" data-hint="Press Run to see what it prints."></pre>
+      <div class="play-meta" id="play-meta" hidden></div>
+    </section>
   </div>
-  <aside class="callout note"><div class="callout-label">How it runs</div>
-    <p>Your program is compiled to WebAssembly in a package with <code>caps: [.Stdio]</code> and no C symbols, so the compiler refuses code that uses files, the network or C. Ask for <code>std.sys.Fs</code> to see the error. The module runs in a web worker with two imports, write and exit, and is stopped after 5 seconds. One program compiles at a time, so a run can wait behind someone else's.</p>
-    <p><code>main</code> must be <code>pub fn main()</code> with <code>needs { std.sys.Stdio }</code> if it prints. Tests don't run here; use <code>blood test</code> after you <a href="install.html">install Blood</a>.</p>
-  </aside>
+  <p class="play-note">The docs server compiles your program with Blood {{VERSION}} and your browser runs it, for up to 5 seconds. It can print, but it can't use files, the network or C. For those, and for tests, <a href="install.html">install Blood</a>.</p>
 </main>
 <script src="assets/runner.js" defer></script>

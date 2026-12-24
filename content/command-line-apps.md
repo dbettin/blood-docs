@@ -3,11 +3,11 @@ title: Command-line apps with cli
 description: Turn a struct or enum into a command-line parser with help, subcommands, environment variables and shell completions.
 ---
 
-The `cli` library reads a command line into a type you define. It ships with `std`, so there is no package to add. Its path is `cli`, not `std.cli`.
+To parse a command line, you describe it as a type and let the `cli` library fill it in. `cli` ships with `std`, so there's no package to add, but its path is `cli` rather than `std.cli`.
 
-## A whole program
+## Parsing into a struct
 
-Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments, prints help or errors, and calls your closure when the line is valid. The closure returns the exit code:
+Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments, prints help or errors, and calls your closure when the line is valid, and whatever the closure returns is the exit code:
 
 ```blood
 /// Greet people.
@@ -38,13 +38,13 @@ test "options can come before or after names" {
 }
 ```
 
-The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name, which it shows in help. `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }` takes the name and version from you and doesn't need `Process`.
+The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name for the help text, so if you call `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }` and pass the name and version yourself, you don't need `Process`.
 
 These flags work without any code: `-h`, `--help`, `--help-all` and `--completions`, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
 
 ## Fields and types
 
-A field's type decides how it is read. Names turn into kebab case, so `max_count` becomes `--max-count`. A `///` comment on a field is its help text if you don't set `help`.
+A field's type decides how it's read, and its name turns into kebab case, so `max_count` becomes `--max-count`. If you don't set `help`, the field's `///` comment is used as its help text.
 
 | Type | On the command line |
 |---|---|
@@ -58,9 +58,7 @@ A field's type decides how it is read. Names turn into kebab case, so `max_count
 | `cli.Toggle` | A flag that also takes `--name=true` and `--name=false` |
 | `std.sys.ColorMode` | `never`, `always` or `auto` |
 
-`--depth 3`, `--depth=3`, `-d 3` and `-d3` all work. Short flags combine, so `-iv` is `-i -v`. Everything after `--` is an operand.
-
-Giving a single-value option twice is an error unless you set `last_wins: true`.
+A value can be written as `--depth 3`, `--depth=3`, `-d 3` or `-d3`, and short flags combine, so `-iv` is `-i -v`. Everything after `--` is an operand. Giving a single-value option twice is an error unless you set `last_wins: true`.
 
 ### Your own value types
 
@@ -100,11 +98,11 @@ test "custom values" {
 
 A variant's `@cli.Value` also takes `name` for a different spelling, and `hidden: true` to accept a value without listing it.
 
-Help shows the default of a number or string field, but not of an enum field like `format` above. Write it in the help text if readers need it.
+Help shows the default of a number or string field but not of an enum field like `format` above, so if readers need that default, put it in the help text.
 
 ## Subcommands
 
-An enum is a set of subcommands. A variant can hold its options as fields, or hold another `cli.Command` type. A field whose type is a command adds that type's options, so a struct can combine shared options with the subcommands:
+For a tool with subcommands, derive `cli.Command` on an enum. Each variant is a subcommand, and it can hold its options as fields or hold another `cli.Command` type. A field whose type is a command adds that type's options, which is how a struct combines shared options with the subcommands:
 
 ```blood
 /// Options every subcommand accepts.
@@ -164,19 +162,19 @@ Options:
   -V, --version     Print version
 ```
 
-A subcommand's line in this list comes from the comment or `help` on the **variant**. A comment on the struct it holds isn't used.
+A subcommand's line in this list comes from the comment or `help` on the **variant**, and a comment on the struct it holds isn't used.
 
 To do something when no subcommand is given, mark one variant `root: true`. Its options and operands then belong to the bare command.
 
 ## Three levels of help
 
-`-h` is the short page, `--help` adds the long parts and `--help-all` adds hidden options. In `shot`, `--delay` has `short_help: false`, so it's missing from `-h`. `--trace` is `hidden`, so only `--help-all` shows it. When a page leaves something out, its last line says which flag shows more.
+`-h` is the short page, `--help` adds the long parts and `--help-all` adds hidden options. In `shot`, `-h` leaves out `--delay` because it has `short_help: false`, and only `--help-all` shows `--trace`, which is `hidden`. When a page leaves something out, its last line says which flag shows more.
 
 `section` puts an option under its own heading, such as `Login:`. `value_name` changes the placeholder, and `after_help` on the type adds text at the end.
 
 ## Environment variables
 
-`env: "SHOT_TOKEN"` reads the variable when the option isn't on the command line. The command line wins, then the variable, then the default. Help shows `[env: SHOT_TOKEN]`.
+`env: "SHOT_TOKEN"` reads the variable when the option isn't on the command line, so the command line wins, then the variable, then the default. Help shows `[env: SHOT_TOKEN]`.
 
 `cli.run`, `cli.run_as`, `cli.parse_self` and `cli.try_parse_env_as` read the environment. `cli.parse` only sees the arguments you pass it, which keeps tests predictable.
 
@@ -202,7 +200,7 @@ If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 fo
 
 `cli.refuse("...")` makes a `cli.Usage` for a rule of your own, and you `fail` with it the same way.
 
-For a tool that other programs read, change how errors look. `.Compact` prints one line and `.Json` prints one object:
+If other programs read your tool's errors, switch the error style to `.Compact`, which prints one line, or `.Json`, which prints one object:
 
 ```blood
 @derive(cli.Command)
@@ -231,7 +229,7 @@ shot --completions fish > ~/.config/fish/completions/shot.fish
 
 The zsh line needs `~/.zfunc` on your `fpath`. Scripts complete subcommands, options and the values of a `cli.Value` enum. For other options, set `complete` to `"files"`, `"dirs"`, `"none"` or a list of words separated by spaces.
 
-## Every attribute
+## Attribute reference
 
 These go in `@cli.Command(...)` on a field:
 

@@ -3,6 +3,8 @@ title: Generics and traits
 description: Generic functions and types, traits, bounds and the structural markers.
 ---
 
+A generic function leaves a type blank, so one `largest` works for every kind of number instead of being written again for each. A trait says what may fill the blank: it lists the functions a type must have, such as the one that compares two values.
+
 ## Generic functions
 
 ```blood
@@ -42,7 +44,7 @@ test "generic struct" {
 
 ## Traits
 
-A trait names operations a type can provide. A trait method can have a default body.
+A trait names operations a type can provide, and its methods can have default bodies:
 
 ```blood
 pub trait Area {
@@ -69,7 +71,7 @@ test "traits" {
 }
 ```
 
-There are no trait objects (`dyn Trait`) yet. When you need a list of different shapes, use an enum with one variant per shape. When the choice depends on configuration, use a [service](effects) with one layer per implementation.
+There are no trait objects (`dyn Trait`) yet. When you need a list of different shapes, use an enum with one variant per shape, and when the choice depends on configuration, use a [service](effects) with one layer per implementation.
 
 ## The standard traits
 
@@ -107,7 +109,7 @@ test "trait operations through a type parameter" {
 }
 ```
 
-`==` and the comparison operators are the only operators that go through traits. `+` and the other arithmetic operators work only on built-in numbers.
+`==` and the comparison operators are the only operators that go through traits, so `+` and the other arithmetic operators work only on built-in numbers.
 
 ## Structural markers
 

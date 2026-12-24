@@ -18,10 +18,8 @@ blood new hello && cd hello && blood test</pre><button class="copy" type="button
     </div>
     <div class="hero-links">
       <a class="btn primary" href="tour.html">Take the tour →</a>
-      <a class="btn" href="learn.html">Interactive tour</a>
-      <a class="btn" href="playground.html">Try it in the browser</a>
+      <a class="btn" href="playground.html">Playground</a>
       <a class="btn" href="introduction.html">Read the docs</a>
-      <a class="btn" href="effects.html">How effects work</a>
     </div>
   </section>
 
@@ -123,7 +121,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
   <section class="band">
     <div class="band-head">
       <h2>Features</h2>
-      <p class="sub">Pick a card to read about it. The examples on each page were compiled and tested with Blood 0.0.21.</p>
+      <p class="sub">Pick a card to read about it. The examples on each page were compiled and tested with Blood {{VERSION}}.</p>
     </div>
     <div class="features">
       <a class="feature" href="effects.html"><span class="k">effects</span><h3>Typed effects</h3><p>Signatures list the services a function uses. Tests swap them with <code>provide</code>.</p><code class="mini">needs { std.sys.Fs } fails { IoError }</code></a>
@@ -145,6 +143,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
       <a class="feature" href="native-ui.html"><span class="k">libraries</span><h3>Native UI</h3><p>GPU-drawn windows with controls, layout and animation, plus a terminal UI library.</p><code class="mini">ui.app.run("Prefs", 320.0, 200.0, …)</code></a>
       <a class="feature" href="tools.html"><span class="k">tools</span><h3>Tools built in Blood</h3><p>bgrep, bfd, bdu, bjq and bawk replace ripgrep, fd, du, jq and awk, with no <code>unsafe</code> and no C.</p><code class="mini">brew install anomalyco/tap/bgrep</code></a>
       <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Bundled libraries</h3><p>HTTP, SQL, SQLite in Blood, gRPC, compression, regex, images and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
+      <a class="feature" href="command-line-apps.html"><span class="k">libraries</span><h3>Command-line apps</h3><p>Describe the flags as a struct and get parsing, help text and error messages.</p><code class="mini">@derive(cli.Command)</code></a>
     </div>
   </section>
 
@@ -239,17 +238,17 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
         </div>
       </div>
       <a class="agent-card" href="with-agents.html#typed-holes"><span class="k">typed holes</span><p>Write <code>?1: u64</code> where code is missing. The checker answers with the type it needs and every local in scope.</p></a>
-      <a class="agent-card" href="with-agents.html#the-loop-that-works"><span class="k">fast loop</span><p><code>blood test</code> reruns only tests whose answers could change. <code>--json</code> gives it output it can parse.</p></a>
-      <a class="agent-card" href="with-agents.html#why-effects-help-agents"><span class="k">bounded changes</span><p><code>needs</code> shows what code can touch, and package grants cap what a new dependency can do.</p></a>
+      <a class="agent-card" href="with-agents.html#edit-test-check"><span class="k">fast loop</span><p><code>blood test</code> reruns only tests whose answers could change. <code>--json</code> gives it output it can parse.</p></a>
+      <a class="agent-card" href="with-agents.html#effects-and-capabilities"><span class="k">bounded changes</span><p><code>needs</code> shows what code can touch, and package grants cap what a new dependency can do.</p></a>
     </div>
   </section>
 
   <section class="band">
     <div class="band-head"><h2>Start here</h2></div>
-    <div class="features">
+    <div class="features four">
       <a class="feature" href="install.html"><span class="k">1</span><h3>Install</h3><p>One script on macOS and Linux. Needs Clang 16 or newer.</p></a>
       <a class="feature" href="first-project.html"><span class="k">2</span><h3>Your first project</h3><p><code>blood new</code>, the test loop, and a 100 KB binary.</p></a>
-      <a class="feature" href="tour.html"><span class="k">3</span><h3>The tour</h3><p>Eleven short examples you can step through.</p></a>
+      <a class="feature" href="tour.html"><span class="k">3</span><h3>The tour</h3><p>Short lessons with programs you can change and run.</p></a>
       <a class="feature" href="std.html"><span class="k">4</span><h3>Standard library</h3><p>The std functions you'll use most.</p></a>
     </div>
   </section>

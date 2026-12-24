@@ -83,7 +83,7 @@
           <div class="lane-b"><div class="bar b"></div><span class="t">${fmt(r.blood)}</span></div>
           <div class="lane-r"><div class="bar r"></div><span class="t">${fmt(r.rival)}</span></div>
         </div>
-        <div class="rr-x">${r.tie ? '<span class="tie-tag">tie</span>' : `<b data-x="${x}">1.00</b>× ${isSize ? 'smaller' : 'faster'}`}</div>
+        <div class="rr-x">${r.tie ? '<span class="tie-tag">inconclusive</span>' : `<b data-x="${x}">1.00</b>× ${isSize ? 'smaller' : 'faster'}`}</div>
       </div>`
     }).join('')
     runRace()
@@ -185,7 +185,7 @@
       <span class="dv-label">${esc(r.suite)}</span>
       <span class="dv-track"><span class="dv-bar"></span><span class="dv-val">${r.rel >= 1 ? times(r.rel) + '×' : times(1 / r.rel) + '× slower'}</span></span>
     </div>`
-  }).join('') + `<div class="dv-axis"><span style="left:${zero * 100}%">same speed</span><span style="left:${((Math.log10(10) - LMIN) / (LMAX - LMIN)) * 100}%">10×</span><span style="left:${((Math.log10(100) - LMIN) / (LMAX - LMIN)) * 100}%">100×</span><span style="left:${((Math.log10(0.1) - LMIN) / (LMAX - LMIN)) * 100}%">10× slower</span></div>`
+  }).join('') + `<div class="dv-axis"><span style="left:${zero * 100}%">same speed</span><span style="left:${((Math.log10(10) - LMIN) / (LMAX - LMIN)) * 100}%">10×</span><span style="left:${((Math.log10(100) - LMIN) / (LMAX - LMIN)) * 100}%">100×</span><span class="dv-far" style="left:${((Math.log10(0.1) - LMIN) / (LMAX - LMIN)) * 100}%">10× slower</span></div>`
   onView(dv, () => dv.classList.add('in'), 0.1)
   $$('.dv-filters .chip').forEach((c) => c.addEventListener('click', () => {
     $$('.dv-filters .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)))

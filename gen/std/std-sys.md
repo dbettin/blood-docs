@@ -1,9 +1,9 @@
 ---
 title: std/sys
-description: The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. 1420 public items, generated from blood's own signatures and doc comments.
+description: The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. 1421 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -15,7 +15,7 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 | [std/sys/darwin_tls_roots.blood](#std-sys-darwin-tls-roots-blood) | 0 |
 | [std/sys/dns.blood](#std-sys-dns-blood) | 41 |
 | [std/sys/env.blood](#std-sys-env-blood) | 36 |
-| [std/sys/fs.blood](#std-sys-fs-blood) | 107 |
+| [std/sys/fs.blood](#std-sys-fs-blood) | 108 |
 | [std/sys/fs/os.blood](#std-sys-fs-os-blood) | 89 |
 | [std/sys/fs/stat.blood](#std-sys-fs-stat-blood) | 39 |
 | [std/sys/fs/tree.blood](#std-sys-fs-tree-blood) | 23 |
@@ -1888,7 +1888,7 @@ Sealed, non-copyable token minted by [`std.sys.SystemFs`](std-sys.html#std-sys-S
 <div class="ref-item" id="std-sys-Stat"><a class="ref-name" href="#std-sys-Stat">std.sys.Stat</a></div>
 
 ```blood sig
-pub struct std.sys.Stat { kind: FileKind, len: u64, modified: std.time.Timestamp, inode: u64, inode_hi: u64, mode: u16, dev: u64, changed: std.time.Timestamp }
+pub struct std.sys.Stat { kind: FileKind, len: u64, modified: std.time.Timestamp, inode: u64, inode_hi: u64, mode: u16, dev: u64, changed: std.time.Timestamp, nlink: u64 }
 ```
 
 Metadata for a path or descriptor. Use [`std.sys.Stat.file_id`](std-sys.html#std-sys-Stat-file_id) to compare files:
@@ -1897,6 +1897,7 @@ the low inode word alone can collide, or even be zero, on ReFS.
 - `mode: u16`: Raw `st_mode` word on host filesystems (type + permission bits, non-zero for every real POSIX file); `0` on virtual/in-memory layers that do not track POSIX permission bits.
 - `dev: u64`: Device / volume identifier (`st_dev` on POSIX, `FILE_ID_INFO.VolumeSerialNumber` on Win32); `0` on single-volume virtual/in-memory layers.
 - `changed: std.time.Timestamp`: Status-change timestamp (`ctime`: `st_ctim` on Linux, `st_ctimespec` on Darwin, `FILE_BASIC_INFO.ChangeTime` on Win32 falling back to `ftCreationTime` when unavailable or on handle-denied fallbacks), saturated to `i64` nanoseconds like `modified`; Unix epoch (`ns: 0`) on virtual/in-memory layers and devices without a change timestamp.
+- `nlink: u64`: Number of hard links to this inode. `0` means unlinked or unavailable; providers that cannot determine the count must leave it at `0`, never assume a single link. For directories the count is filesystem-specific (virtual filesystems count live names).
 
 <p class="ref-kind">Enums</p>
 
@@ -2744,6 +2745,16 @@ small files never pay `READ_SPARE` over-allocation while concurrent growth past 
 still caught. Use [`std.sys.Fs.read_regular_bounded_nofollow`](std-sys.html#std-sys-Fs-read_regular_bounded_nofollow) to refuse a symbolic link at the
 final path component.
 
+<div class="ref-item" id="std-sys-Fs-read_regular_bounded_fd"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded_fd">std.sys.Fs.read_regular_bounded_fd</a></div>
+
+```blood sig
+pub fn std.sys.Fs.read_regular_bounded_fd(fd: std.os.Fd, max_bytes: u64) -> std.bytes.Bytes needs { std.sys.Fs } fails { std.sys.IoError }
+```
+
+Reads the regular file already open as `fd`, from offset zero, with the same file-kind,
+allocation and growth bounds as [`std.sys.Fs.read_regular_bounded`](std-sys.html#std-sys-Fs-read_regular_bounded). The descriptor's own
+offset is unchanged; callers can use the same descriptor for identity and contents.
+
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded_nofollow"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded_nofollow">std.sys.Fs.read_regular_bounded_nofollow</a></div>
 
 ```blood sig
@@ -2899,7 +2910,7 @@ Atomically writes UTF-8 `text` to `path` through `std.sys.Fs.write`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="std-Show_for_sys_FileKind">std.Show for std.sys.FileKind</code> <code id="std-sys-Eq_for_AtomicCommitError">std.Eq for std.sys.AtomicCommitError</code> <code id="std-sys-Eq_for_CopyMode">std.Eq for std.sys.CopyMode</code> <code id="std-sys-Eq_for_CopyOptions">std.Eq for std.sys.CopyOptions</code> <code id="std-sys-Eq_for_CopyOverwrite">std.Eq for std.sys.CopyOverwrite</code> <code id="std-sys-Eq_for_DirEntry">std.Eq for std.sys.DirEntry</code> <code id="std-sys-Eq_for_FileId">Eq for std.sys.FileId</code> <code id="std-sys-Eq_for_FileKind">std.Eq for std.sys.FileKind</code> <code id="std-sys-Eq_for_FileTime">std.Eq for std.sys.FileTime</code> <code id="std-sys-Eq_for_OpenHow">std.Eq for std.sys.OpenHow</code> <code id="std-sys-Eq_for_Stat">std.Eq for std.sys.Stat</code> <code id="std-sys-Show_for_AtomicCommitError">std.Show for std.sys.AtomicCommitError</code> <code id="std-sys-Show_for_DirEntry">std.Show for std.sys.DirEntry</code> <code id="std-sys-Show_for_FileTime">std.Show for std.sys.FileTime</code> <code id="std-sys-Show_for_Stat">std.Show for std.sys.Stat</code></p>
+<p class="ref-impls"><code id="std-Show_for_sys_FileKind">std.Show for std.sys.FileKind</code> <code id="std-sys-Eq_for_AtomicCommitError">std.Eq for std.sys.AtomicCommitError</code> <code id="std-sys-Eq_for_CopyMode">std.Eq for std.sys.CopyMode</code> <code id="std-sys-Eq_for_CopyOptions">std.Eq for std.sys.CopyOptions</code> <code id="std-sys-Eq_for_CopyOverwrite">std.Eq for std.sys.CopyOverwrite</code> <code id="std-sys-Eq_for_DirEntry">std.Eq for std.sys.DirEntry</code> <code id="std-sys-Eq_for_FileId">Eq for std.sys.FileId</code> <code id="std-sys-Eq_for_FileKind">std.Eq for std.sys.FileKind</code> <code id="std-sys-Eq_for_FileTime">std.Eq for std.sys.FileTime</code> <code id="std-sys-Eq_for_OpenHow">std.Eq for std.sys.OpenHow</code> <code id="std-sys-Eq_for_Stat">std.Eq for std.sys.Stat</code> <code id="std-sys-Ord_for_FileId">Ord for std.sys.FileId</code> <code id="std-sys-Show_for_AtomicCommitError">std.Show for std.sys.AtomicCommitError</code> <code id="std-sys-Show_for_DirEntry">std.Show for std.sys.DirEntry</code> <code id="std-sys-Show_for_FileTime">std.Show for std.sys.FileTime</code> <code id="std-sys-Show_for_Stat">std.Show for std.sys.Stat</code></p>
 
 
 ## std/sys/fs/os.blood
@@ -3979,8 +3990,8 @@ The `st_mtim` of `st`: byte 48 on Darwin/Windows, byte 88 on Linux and WASM.
 pub fn std.sys.stat_nlink(st: std.sys.CStat) -> u64
 ```
 
-The `st_nlink` of `st`: `u16` at byte 6 on Darwin/Windows, `u64` at 16 (x86_64 Linux, WASM)
-or `u32` at 20 (aarch64 Linux).
+The `st_nlink` of `st`: `u16` at byte 6 on Darwin, `u64` at 16 (x86_64 Linux, WASM),
+`u32` at 20 (aarch64 Linux), or `u32` at 120 in the packed Windows record.
 
 <div class="ref-item" id="std-sys-stat_of"><a class="ref-name" href="#std-sys-stat_of">std.sys.stat_of</a></div>
 
@@ -7391,7 +7402,7 @@ pub shareable extern service WinKernelSys
 
 Single canonical declaration for every shared Win32 `kernel32.dll` symbol across `std/`.
 
-Parameter and return shapes match `compiler/llvm/llvm_rt_sigs.blood` (`C_RT_SIGS`) and
+Parameter and return shapes match `compiler/llvm/runtime/sigs.blood` (`C_RT_SIGS`) and
 cross-package callers byte-for-byte so single-shard (`k = 1`) Release builds never hit
 `conflicting shard record` on `@WriteFile`, `@ReadFile`, `@TerminateProcess`, `@GetStdHandle`,
 `@SetStdHandle`, `@GetCurrentProcess`, `@CloseHandle`, `@CreateFileW`, `@CreateProcessW`, or
@@ -9861,7 +9872,8 @@ The most bytes one `read` of a captured stream asks for.
 pub const std.sys.REAP_SLICE_US: i32
 ```
 
-How long one turn of a budgeted wait sleeps between `WNOHANG` checks, in microseconds.
+Default 10 ms reap-poll slice in microseconds (`RUN_EXIT_POLL_NS` in us); currently unused
+internally because budgeted waits block on kernel exit notifications with bounded backoff.
 
 <div class="ref-item" id="std-sys-SIG_BLOCK"><a class="ref-name" href="#std-sys-SIG_BLOCK">std.sys.SIG_BLOCK</a></div>
 

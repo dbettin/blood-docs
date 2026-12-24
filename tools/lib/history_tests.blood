@@ -1,0 +1,23 @@
+namespace docslib
+
+priv fn empty() -> Release {
+    Release { version: "1.0.0", date: "", notes: "", has_diff: false, added: [], changed: [], removed: [], packages: [] }
+}
+
+test "an api diff splits std items from package counts" {
+    let r = empty()
+    read_diff(mut r, "# api-diff: 2 removed, 2 changed, 2 added\n\n## Removed (2)\n- fn std.a.b(x: u64) -> str\n- linear struct bsqlite.ShmMap { priv id: std.sys.FileId }\n\n## Changed (2)\n- enum http.E { A }\n+ enum http.E { A, B }\n- fn std.c()\n+ fn std.c() -> bool\n\n## Added (2)\n+ fn http.f()\n+ const std.D: u32 = 1u32\n")
+    assert r.has_diff
+    assert r.removed.len() == 1 && r.removed[0] == "fn std.a.b(x: u64) -> str"
+    assert r.changed.len() == 1 && r.changed[0].before == "fn std.c()" && r.changed[0].after == "fn std.c() -> bool"
+    assert r.added.len() == 1 && r.added[0] == "const std.D: u32 = 1u32"
+    assert r.packages.len() == 2
+    assert r.packages[0].name == "bsqlite" && r.packages[0].removed == 1
+    assert r.packages[1].name == "http" && r.packages[1].added == 1 && r.packages[1].changed == 1
+}
+
+test "the first release has no diff" {
+    let r = empty()
+    read_diff(mut r, "# initial release: no prior baseline\n# full API signatures are in std.sig and pkg.sig\n")
+    assert !r.has_diff && r.added.is_empty()
+}

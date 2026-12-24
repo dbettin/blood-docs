@@ -3,9 +3,13 @@ title: Linear types
 description: Values that must be used up exactly once, so files get closed, tasks get joined and locks get released.
 ---
 
-## Must be used, exactly once
+A linear type is one you have to finish with. Think of a rental car: you can drive it around all day, but you can't leave it at the side of the road, and you can't return it twice. An open file is like that, because someone has to close it, and so is a running task, because someone has to wait for it or cancel it.
 
-A normal value can be dropped whenever the program is done with it. A **linear** value can't. The program must pass it to a function that consumes it, exactly once, on every path, or the code doesn't compile.
+In most languages, forgetting is a leak you find in production. In Blood, it's a compile error.
+
+## Declaring a linear type
+
+Put `linear` in front of `struct`. Every path through the code must then hand the value over exactly once, either by moving it to a function that takes it with `move` or by taking it apart. Here `Ticket.close` is the function that uses it up:
 
 ```blood
 pub linear struct Ticket { id: u64 }
@@ -23,7 +27,7 @@ test "a ticket is closed" {
 }
 ```
 
-Dropping it is refused:
+If you let one go without consuming it, the checker refuses the code:
 
 ```blood refused=linear_not_consumed
 pub linear struct Ticket { id: u64 }
@@ -82,13 +86,13 @@ fds.push_linear(move fd)
 Vec.drain_with(move fds) { move fd => close(move fd) }
 ```
 
-`if x is .Some(v)` on a named local only borrows. Write `if move x is .Some(v)` to consume it.
+`if x is .Some(v)` on a named local only borrows, so write `if move x is .Some(v)` to consume it.
 
-A `std.SlotMap<T>` can hold linear values too. `SlotMap.into_values(move m)` ends it and returns them in a `Vec`. See [Memory](memory#stable-keys-with-slotmap).
+A [`std.SlotMap<T>`](memory#stable-keys-with-slotmap) can hold linear values too, and `SlotMap.into_values(move m)` ends it and returns them in a `Vec`.
 
 ## Generic code
 
-A plain type parameter `<T>` on a function means `T` can be dropped, which rules out linear types. Write `<T: ?Discard>` to accept them. The body must then consume every `T` it owns.
+A plain type parameter `<T>` on a function means `T` can be dropped, which rules out linear types. Write `<T: ?Discard>` to accept them, and the body must then consume every `T` it owns.
 
 ```blood
 pub fn pass<T: ?Discard>(move x: T) -> T { x }

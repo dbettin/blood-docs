@@ -1,9 +1,11 @@
 ---
 title: Structured concurrency
-description: scope, fork, all, race, race_ok and with_timeout. Every task finishes before the block that started it.
+description: Running concurrent tasks inside a block that waits for every one of them to finish before it returns.
 ---
 
-## Tasks live inside a block
+A task is work that runs alongside other work, such as two downloads at once. "Structured" means no task gets left behind, much like a school trip: the bus doesn't leave until every child is back on it.
+
+## Running tasks
 
 Every concurrent task belongs to a block of code, and the block waits for it before returning. Cancelling the block cancels its tasks, and failures come back to the code that started them.
 
@@ -15,7 +17,7 @@ Code that runs tasks needs the `std.tasks.Tasks` service. `main` or the test cho
 | `std.tasks.Tasks.Deterministic` | As fibers with a seeded scheduler. Same order every run; for tests. |
 | `std.tasks.SimClock` | Adds simulated time to `Deterministic`, so sleeps take no real time |
 
-## all: run arms together, get every result
+## all
 
 ```blood
 pub fn fetch(name: str, ms: i64) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
@@ -33,7 +35,7 @@ test "all" {
 
 `all` runs its arms concurrently and returns a tuple of their results. If one arm fails, `all` cancels the others, waits for them to stop and then raises that failure.
 
-## race: first one wins
+## race and race_ok
 
 ```blood
 test "race two replicas" {
@@ -47,9 +49,9 @@ test "race two replicas" {
 }
 ```
 
-`race` returns the first arm to finish, whether it succeeded or failed, cancels the rest and waits for them to stop.
+`race` returns the first arm to finish, even if that arm failed, then cancels the rest and waits for them to stop.
 
-`race_ok` returns the first arm to *succeed*. A failing arm doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
+`race_ok` returns the first arm to *succeed*, and a failing arm doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
 
 ```blood
 pub struct ArmError { code: u64 }
@@ -105,18 +107,13 @@ test "scope and fork" {
 }
 ```
 
-The handle, `Task<T, E>`, is [linear](linear-types), so you must `join`, `join_ok` or `cancel` it. `Task.join` gives a `Result<T, E>`. Use `join_ok` for tasks that can't fail.
+The handle, `Task<T, E>`, is [linear](linear-types), so you must `join`, `join_ok` or `cancel` it. `Task.join` gives a `Result<T, E>`, and `join_ok` is for tasks that can't fail.
 
-`scope(max_concurrency = 4) { ... }` limits how many children run at once. A `fork` waiting for a free slot may run a queued child itself.
+`scope(max_concurrency = 4) { ... }` limits how many children run at once. The number has to be written out, so for a limit worked out at run time use `std.tasks.for_n_bounded`. A `fork` waiting for a free slot may run a queued child itself.
 
 ## What a task may capture
 
-A forked task runs on another thread under `PoolTasks`, so the checker limits what it can reach:
-
-- It can borrow values that are `Shareable`, such as `Atomic`, `Mutex` and plain numbers.
-- It can't take ownership of an outer local that isn't plain bits (`worker_violation`). Pass data in through a `Channel`, or call `x.share()` on a `Shared<T>` inside the `fork`.
-- What it returns must be `Portable`.
-- Services it uses must be `shareable`.
+A forked task runs on another thread under `PoolTasks`, so the checker limits what it can reach. It can borrow values that are `Shareable`, such as `Atomic`, `Mutex` and plain numbers, but it can't take ownership of an outer local that isn't plain bits (`worker_violation`). To get data in, pass it through a `Channel`, or call `x.share()` on a `Shared<T>` inside the `fork`. What the task returns must be `Portable`, and the services it uses must be `shareable`.
 
 ## Cancellation
 
@@ -127,12 +124,12 @@ let token = std.tasks.scope_token()
 while !token.is_cancelled() { work_a_bit() }
 ```
 
-`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv` and `Channel.send` and, except on VM fibers, `wait_any`. A cancelled `recv` or `send` answers as if the channel were closed (see [Channels and sync](channels-sync#channel)). Up to 0.0.20, channels didn't wake on cancel. Cancelling doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms.
+`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv` and `Channel.send` and, except on VM fibers, `wait_any`. A cancelled `recv` or `send` answers as if the [channel](channels-sync#channel) were closed. Up to 0.0.20, channels didn't wake on cancel. Cancelling doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms.
 
 ## Testing concurrent code
 
 `std.tasks.Tasks.Deterministic` runs tasks as fibers on one thread with a seeded scheduler, so a concurrency test gives the same interleaving every run. Add `std.tasks.SimClock` and sleeps cost no real time. A failing run prints a seed you can replay.
 
-The fibers exist only in Blood's VM. `blood test` runs a test that provides `Deterministic` or `SimClock` there on its own, and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread, so `with_timeout` can't cut a blocked or slow body short. Use `PoolTasks` outside tests.
+The fibers exist only in Blood's VM. `blood test` runs a test that provides `Deterministic` or `SimClock` there on its own, and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread, so `race` can pick a different winner and `with_timeout` can't cut a blocked or slow body short. Use `PoolTasks` outside tests.
 
-The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/main/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.
+The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/HEAD/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.

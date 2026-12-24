@@ -29,7 +29,7 @@ Fields can have defaults, and a literal can leave those fields out. `..a` fills 
 
 Fields can be separated by newlines or commas.
 
-A struct can't contain itself directly. Break the cycle with a `Vec` or a `Box`. Wrapping the field in `Option` doesn't break it, because an `Option<Row>` still holds a whole `Row`.
+A struct can't contain itself directly, so break the cycle with a `Vec` or a `Box`. Wrapping the field in `Option` doesn't break it, because an `Option<Row>` still holds a whole `Row`.
 
 ## Enums
 
@@ -113,7 +113,7 @@ test "option" {
 }
 ```
 
-`Result<T, E>` holds `.Ok(value)` or `.Err(error)`. Most Blood code doesn't return `Result`. It declares `fails { E }` instead (see [Errors](errors)). `try f()` turns a failing call into a `Result` when you want one as a value.
+`Result<T, E>` holds `.Ok(value)` or `.Err(error)`, but most Blood code doesn't return one. It [declares `fails { E }`](errors) instead, and `try f()` turns a failing call into a `Result` when you want one as a value.
 
 Useful methods: `is_some`, `is_none`, `unwrap_or`, `map`, and `ok` and `err` on a `Result`. `??` gives a default for `.None`.
 
@@ -158,7 +158,9 @@ test "arrays, vecs and slices" {
 }
 ```
 
-Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. One exception in 0.0.21: a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, passed to a generic function that expects `[T]` is refused with `type_mismatch`. Pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, and it didn't land. `v[i]` borrows the element and traps if `i` is out of range. `v.get_view(i)` returns an `Option` instead. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
+Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. `v[i]` borrows the element and traps if `i` is out of range, while `v.get_view(i)` returns an `Option`. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
+
+There's one exception to direct passing in 0.0.22. If you pass a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, to a generic function that expects `[T]`, it's refused with `type_mismatch`, so pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, but it didn't land.
 
 ## Map and Set
 
@@ -177,7 +179,7 @@ test "map and set" {
 }
 ```
 
-`Map` keeps insertion order until you remove a key. `std.OrderedMap` keeps it through removals.
+`Map` keeps insertion order until you remove a key. If you need the order to survive removals, use `std.OrderedMap`.
 
 > [!WARNING]
 > `Map` and `Set` hash without a random seed. That makes them fast and their order repeatable, but someone who picks the keys can make lookups slow. For keys from users or the network, use `std.SecureMap`.
@@ -201,7 +203,7 @@ A float stops at the limits of the integer type instead, and NaN becomes 0.
 
 ## Box
 
-`Box<T>` puts one value on the heap with one owner. The handle is 8 bytes on 64-bit targets. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element. You rarely need it, because `Vec` and recursive enums cover most cases.
+You rarely need `Box<T>`, because `Vec` and recursive enums cover most cases. It puts one value on the heap with one owner, behind an 8-byte handle on 64-bit targets. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element.
 
 ## Copy, affine and linear
 
@@ -213,7 +215,7 @@ Every type is one of three kinds, decided where the type is declared:
 | Affine | nothing (the default) | Moves on assignment; `.clone()` makes a second copy |
 | Linear | `linear struct` or `linear enum` | Must be consumed exactly once |
 
-[Linear types](linear-types) covers the third kind. `.clone()` is built in for every type whose parts can be cloned. You don't derive or write it.
+You don't derive or write `.clone()`. It's built in for every type whose parts can be cloned. [Linear types](linear-types) covers the third kind.
 
 ## Layout
 

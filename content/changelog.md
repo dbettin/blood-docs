@@ -3,7 +3,7 @@ title: Tools changelog
 description: Release notes for bgrep, bfd, bdu, bjq and bawk, as published on blood-lang.org.
 ---
 
-Release notes for the [tools built in Blood](tools), copied from [blood-lang.org](https://blood-lang.org). Most releases link their SHA-256 checksums. For changes to the compiler itself, see the [Blood repository](https://github.com/anomalyco/blood/commits/main).
+These are the release notes for the [tools built in Blood](tools), copied from [blood-lang.org](https://blood-lang.org), and most releases link their SHA-256 checksums. Changes to the compiler itself are in the [Blood repository's history](https://github.com/anomalyco/blood/commits/HEAD).
 
 ## bgrep v0.1.7 (2026-12-11) [latest]
 

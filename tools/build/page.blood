@@ -8,6 +8,7 @@ pub struct Shell {
     pub description: str
     pub body: str
     pub current: str
+    pub version: str
     pub body_class: str = ""
 }
 
@@ -36,6 +37,7 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
             nav_items(mut out, topic.pages, titles, current)
             out.push_str("</ul></details>")
         }
+        out.push_str("<a class=\"book-drop\" href=\"${docslib.BOOK_URL}\" aria-label=\"The horror paperback edition\"><svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M8 1C8 1 3 7 3 10.2a5 5 0 0 0 10 0C13 7 8 1 8 1z\" fill=\"currentColor\"/></svg></a>")
         out.push_str("</div>")
     }
     to_text(out)
@@ -44,11 +46,17 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
 /// The links of one sidebar list.
 priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>, current: str) {
     for slug in pages {
-        let .Some(title) = titles.get_view(slug) else { continue }
+        let .Some(title) = titles.lookup(slug) else { continue }
         out.push_str("<li><a href=\"$slug.html\"")
         if slug == current { out.push_str(" aria-current=\"page\"") }
+        let label = docslib.nav_label(slug, title)
+        if label != title {
+            out.push_str(" title=\"")
+            push_esc(mut out, title)
+            out.push_byte('"')
+        }
         out.push_byte('>')
-        push_esc(mut out, title)
+        push_esc(mut out, label)
         out.push_str("</a></li>")
     }
 }
@@ -89,9 +97,10 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
   <span class="unofficial" title="Not affiliated with the Blood language project">unofficial</span>
   <button class="search-btn" type="button" aria-label="Search the docs"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span><kbd>/</kbd></button>
   <nav class="top-links" aria-label="External">
-    <a class="version" href="releases.html" title="Release notes for this version">v"##)
-    out.push_str(VERSION)
+    <a class="version" href="changes.html" title="What changed in each release">v"##)
+    out.push_str(s.version)
     out.push_str(r##"</a>
+    <a href="std.html">Library</a>
     <a href="playground.html">Playground</a>
     <a href="benchmarks.html">Benchmarks</a>
     <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
@@ -101,20 +110,34 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
   <aside class="sidebar" aria-label="Docs"><nav>"##)
     out.push_str(sidebar(nav, titles, s.current))
     out.push_str(r##"</nav></aside>
+  <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=JSON.parse(sessionStorage.getItem('ref-open'));y=sessionStorage.getItem('nav-y')}catch{}
+for(const d of s.querySelectorAll('.ref-topic'))if(o?.includes(d.firstChild.firstChild.textContent))d.open=true
+if(y!==null)s.scrollTop=+y
+if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)s.scrollTop=c.offsetTop-s.clientHeight/2}})()</script>
   "##)
     out.push_str(s.body)
     out.push_str(r##"
 </div>
-<footer class="site-note">
-  <nav class="foot-links" aria-label="More">
-    <a href="llms.txt" title="These docs as Markdown for AI agents">llms.txt</a>
-    <a href="with-agents.html#connect-over-mcp" title="These docs as an MCP server">MCP</a>
-    <a href="releases.html">Releases</a>
-    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
-    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood on GitHub</a>
-    <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a>
-  </nav>
-  <b>Unofficial.</b> These docs are a community project. They are not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-about">
+      <p><b>Unofficial Blood docs.</b> A community project, not affiliated with or endorsed by the Blood language project or Anomaly.</p>
+      <a class="foot-src" href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Site source</a>
+    </div>
+    <nav aria-label="Learn"><h2>Learn</h2>
+      <a href="introduction.html">Introduction</a>
+      <a href="tour.html">Tour</a>
+      <a href="playground.html">Playground</a>
+      <a href="std.html">Library</a></nav>
+    <nav aria-label="Agents"><h2>Agents</h2>
+      <a href="with-agents.html">Setup</a>
+      <a href="with-agents.html#connect-over-mcp">MCP server</a>
+      <a href="llms.txt">llms.txt</a></nav>
+    <nav aria-label="Blood"><h2>Blood</h2>
+      <a href="changes.html">Changelog</a>
+      <a href="https://blood-lang.org" target="_blank" rel="noopener">Official site</a>
+      <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a></nav>
+  </div></footer>
 <div class="search" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
     <input type="search" placeholder="Search: effects, race, linear, @derive…" autocomplete="off" spellcheck="false">
@@ -130,7 +153,7 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
 }
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(page: Page, r: Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
+pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
     let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
     let slug = page.slug.clone()
     out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        <div class=\"eyebrow\">")
@@ -169,7 +192,7 @@ pub fn article(page: Page, r: Rendered, prev: Option<view Page>, next: Option<vi
     } else {
         out.push_str("<span></span>")
     }
-    out.push_str("\n    </nav>\n    <footer class=\"foot\">Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with blood $VERSION. <a href=\"https://github.com/anomalyco/blood/tree/main/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides</a></footer>\n  </main>\n  ")
+    out.push_str("\n    </nav>\n    <footer class=\"foot\">Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with blood $version. <a href=\"https://github.com/anomalyco/blood/tree/HEAD/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides</a></footer>\n  </main>\n  ")
     if r.toc.len() > 1 {
         out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
         for t in r.toc {

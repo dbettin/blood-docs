@@ -3,11 +3,11 @@ title: Capabilities
 description: A package you depend on can't read files, open sockets or run C code unless your manifest says it may.
 ---
 
+Capabilities are to packages what permissions are to apps on your phone. A torch app has no reason to read your contacts, and a CSV parser has no reason to open a network connection, so each has to ask, and you decide.
+
 ## Dependencies get nothing by default
 
-Every way a program touches the outside world goes through a [service](effects): files through `std.sys.Fs`, sockets through `std.sys.Net` and so on. That lets the manifest decide which services a package may reach at all.
-
-A package you fetch gets no access until you grant it, so a CSV parser you depend on can't open sockets.
+A package you fetch gets no access to the outside world until you grant it, so a CSV parser you depend on can't open sockets. The manifest can decide this because every way a program touches the outside world goes through a [service](effects), files through `std.sys.Fs`, sockets through `std.sys.Net` and so on.
 
 | Capability | Covers |
 |---|---|
@@ -38,11 +38,11 @@ Package {
 }
 ```
 
-- A direct dependency gets what its `Dep { caps }` lists. Its own manifest can only ask for less.
-- A dependency of a dependency that asks for access needs a `Grant` in your root manifest, naming the chain with `via`. Only the root's grants count, and a new chain or a wider request needs a new grant. A package that's also in your `deps` gets its access from its `Dep` only, never from a `Grant`.
-- Your own package may do what its `needs` add up to. `caps` narrows that, `caps: []` allows nothing, and `test_caps` adds access for tests.
+A direct dependency gets what its `Dep { caps }` lists, and its own manifest can only ask for less. Further down the tree, a dependency of a dependency that asks for access needs a `Grant` in your root manifest that names the chain with `via`. Only the root's grants count, and a new chain or a wider request needs a new grant. A package that's also in your `deps` gets its access from its `Dep` only, never from a `Grant`.
 
-`blood pkg add` prints the lines you need and changes nothing until you add them. See [Packages](packages#blood-pkg).
+Your own package may do what its `needs` add up to. `caps` narrows that (`caps: []` allows nothing), and `test_caps` adds access for tests.
+
+[`blood pkg add`](packages#blood-pkg) prints the lines you need, so you don't have to work them out, and it changes nothing until you add them.
 
 ## C code is all or nothing
 
@@ -54,11 +54,11 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 
 ## Locked contents
 
-`package.lock` pins every fetched file. If a file in `.blood/pkgs/` changes or disappears, or a new one appears, Blood refuses the copy. That includes stray files such as `.DS_Store`. Remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch` to restore it.
+`package.lock` pins every fetched file, so if a file in `.blood/pkgs/` changes or disappears, or a new one appears, Blood refuses the copy. Stray files such as `.DS_Store` count too. To restore it, remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch`.
 
 ## What this protects against
 
 Capabilities stop a dependency from quietly reaching the network or the disk, which is how most supply-chain attacks get their data out. They don't protect against a dependency that's wrong about what it computes, and they don't sandbox C code you allowed.
 
 > [!WARNING]
-> Blood is pre-alpha. The [security policy](https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect) describes what the checker and the capability system do and don't guarantee today.
+> Blood is pre-alpha. The [security policy](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md#what-blood-does-and-doesnt-protect) describes what the checker and the capability system do and don't guarantee today.

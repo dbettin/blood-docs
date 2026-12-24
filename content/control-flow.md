@@ -5,7 +5,7 @@ description: if, for, while, stateful loops, comprehensions, break and defer.
 
 ## if
 
-`if` is an expression. Both branches give the value:
+`if` is an expression, so the branch that runs gives its value:
 
 ```blood
 pub fn sign(x: i64) -> str {
@@ -117,7 +117,7 @@ Each name needs `.clone()` because it belongs to the new list.
 
 ## break, continue, return
 
-`break` and `return` on their own give `()`. `break value` makes the value the loop's result. There are no labeled breaks, so return from a helper function instead.
+`break` and `return` on their own give `()`, and `break value` makes the value the loop's result. There are no labeled breaks, so to leave several loops at once, put them in a helper function and return from it.
 
 ## defer and errdefer
 
@@ -145,4 +145,4 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and can't fail itself. Traps skip deferred actions, because a trap stops the program. For more on cleanup, see [Errors](errors#cleanup) and [Linear types](linear-types).
+`errdefer` runs only when the block fails, and it can't fail itself. A trap stops the program, so it skips deferred actions. [Errors](errors#cleanup) and [Linear types](linear-types) have more on cleanup.

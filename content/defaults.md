@@ -3,9 +3,7 @@ title: Defaults
 description: What Blood picks when you don't say, what each choice costs you, and the switch that changes it.
 ---
 
-## The choices made for you
-
-Each default below comes with what it costs you and the switch that changes it:
+## Summary
 
 | Area | Default | What it costs | Change it |
 |---|---|---|---|
@@ -40,7 +38,7 @@ The `http` package never puts request headers in a map. It scans them in order a
 
 ## Arithmetic
 
-`+`, `-`, `*`, unary `-`, shifts and division are checked in every build, including release. Overflow stops the program with `integer_overflow` rather than wrapping into a wrong answer. Hashes and checksums that want wrapping say so with `@overflow(wrap)` on the function. See [Performance](performance#release-builds-still-check-overflow).
+`+`, `-`, `*`, unary `-`, shifts and division are checked in every build, [including release](performance#release-builds-still-check-overflow). Overflow stops the program with `integer_overflow` rather than wrapping into a wrong answer, so hashes and checksums that want wrapping say so with `@overflow(wrap)` on the function.
 
 ## Memory
 
@@ -78,7 +76,7 @@ These switches help find memory bugs:
 | iPhone and other Apple devices | Clang's default for the device |
 | WebAssembly | 128-bit SIMD, bulk memory, mutable globals, sign extension, saturating conversions |
 
-`BLOOD_CPU=generic` drops the optional CPU flag on every target. On WebAssembly that means no `-msimd128`, and SIMD code is compiled without it. `BLOOD_CPU=no-simd128` also passes `-mno-simd128` to LLVM. `BLOOD_CPU=x86-64-v4` turns on AVX-512. A value starting with `-`, such as `-march=armv8-a+crypto`, goes to Clang unchanged.
+`BLOOD_CPU=generic` drops the optional CPU flag on every target, so on WebAssembly there's no `-msimd128` and SIMD code is compiled without it. `BLOOD_CPU=no-simd128` also passes `-mno-simd128` to LLVM. `BLOOD_CPU=x86-64-v4` turns on AVX-512. A value starting with `-`, such as `-march=armv8-a+crypto`, goes to Clang unchanged.
 
 SHA-256, AES-GCM, CRC-32 and similar code checks the CPU while the program runs and uses its special instructions when they exist.
 
@@ -90,17 +88,17 @@ Programs built for macOS need 15.0 or newer. `MACOSX_DEPLOYMENT_TARGET` accepts 
 
 ## Compile-time budgets
 
-Compile-time code stops at 50 million steps or 1 million allocations, so a runaway `comptime` loop fails instead of hanging the build. `@budget` raises the limit to 500 million steps and 10 million allocations. At run time, `@budget` is opt-in. It goes on a `fn` or a `const`, and a `test` can't take one, so put a run-time budget on a small private function that your test calls. See [Testing](testing#budgets-in-tests).
+Compile-time code stops at 50 million steps or 1 million allocations, so a runaway `comptime` loop fails instead of hanging the build. `@budget` raises the limit to 500 million steps and 10 million allocations. At run time `@budget` is opt-in and goes on a `fn` or a `const`. A `test` can't take one, so [put a run-time budget on a small private function](testing#budgets-in-tests) that your test calls.
 
 ## Packages
 
-Your own package may use whatever its code's `needs` add up to, and `caps` narrows that. A fetched package gets nothing until you grant it, and C code needs `allow_ffi`, which runs native code with all of your program's rights. It isn't a sandbox. See [Capabilities](capabilities).
+Your own package may use whatever its code's `needs` add up to, and `caps` narrows that. A fetched package gets nothing until you [grant it](capabilities), and C code needs `allow_ffi`. That runs native code with all of your program's rights, so it isn't a sandbox.
 
 `package.lock` pins the contents of every fetched package. Blood refuses a copy in `.blood/pkgs/` if a pinned file changed or disappeared. If the only difference is extra files, such as `.DS_Store`, Blood can replace the copy from its verified cache on macOS and Linux. Keep your own files out of these folders.
 
 ## TLS
 
-The `tls` package implements TLS 1.3 and X.509 validation in Blood, with no outside TLS library. It has no TLS 1.2 and doesn't check whether a certificate was revoked. It's unaudited.
+The `tls` package implements TLS 1.3 and X.509 validation in Blood, with no outside TLS library. It has no TLS 1.2, doesn't check whether a certificate was revoked, and nobody has audited it.
 
 ## Standard library
 

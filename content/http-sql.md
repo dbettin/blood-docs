@@ -1,11 +1,11 @@
 ---
 title: HTTP and SQL
-description: Write an HTTP API as a service and get a router and typed client from it; query SQLite and PostgreSQL into your own structs.
+description: How to serve and call HTTP APIs with the http package, and read SQLite and PostgreSQL rows into your own structs with sql.
 ---
 
-## An API is a service
+## Declaring an API
 
-Write the API as a [service](effects). `@derive(http.Api)` generates a router and a typed client from that one definition, and a layer answers the calls:
+To build an HTTP API, write it as a [service](effects) with `@derive(http.Api)`, which generates a router and a typed client from that one definition. A layer answers the calls:
 
 ```blood
 @derive(std.Json, Eq, Show)
@@ -86,11 +86,11 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 }
 ```
 
-`http.listen(8080)` takes connections from this machine only; `listen_on(http.ANY_ADDR, ...)` takes them from anywhere.
+`http.listen(8080)` takes connections from this machine only, and `listen_on(http.ANY_ADDR, ...)` takes them from anywhere.
 
-A [trap](errors) in a handler stops the whole server process with status 101, and in-flight requests are lost. The process skips `defer` and the drain. For request data that might be bad, use calls that fail instead of trapping, such as `checked_add` instead of `+` and `v.get(i)?` instead of `v[i]`.
+A [trap](errors) in a handler stops the whole server process with status 101, skipping `defer` and the drain, so in-flight requests are lost. For request data that might be bad, use calls that fail instead of trapping, such as `checked_add` instead of `+` and `v.get(i)?` instead of `v[i]`.
 
-### Errors become status codes
+### Error status codes
 
 Each error in a handler's `fails` list becomes a response status, and it affects only that request:
 
@@ -123,7 +123,7 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses. The config has a setting to allow each. The dialer connects over IPv4 only.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses, and the config has a setting to allow each. The dialer connects over IPv4 only.
 
 Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 
@@ -162,7 +162,7 @@ The `http` package also has cookies, forms, HTML and WebSockets.
 
 ### Routing by hand
 
-To read requests and build responses yourself, write an `http.App` layer. `routes` gives each path a number, and `handle` answers it. `main` provides it like a service layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
+To read requests and build responses yourself, write an `http.App` layer, where `routes` gives each path a number and `handle` answers it. `main` provides it like a service layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
 
 `http.serve_file`, new in 0.0.21, answers from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, answers `If-None-Match` with 304 and `Range` with 206, and never lists a directory. It refuses paths that leave the root, including encoded ones such as `..%2F`:
 
@@ -226,7 +226,7 @@ test "find orders over 100" {
 
 Since 0.0.20, the SQLite layers (`Memory`, `MemoryWith` and `Open`) need `std.sys.Clock`, which sets the database's wall clock. In `main` it's filled in with `std.sys.Clock.Live`. In tests and other code, provide it next to the layer as above, or use `std.sys.Clock.Fixed` or `std.sys.Clock.Test` for timestamps that don't change between runs. Without one, the `provide` is refused with `missing_provider`.
 
-### Values go in as parameters
+### Parameters in sql strings
 
 Inside a `sql"..."` string, `$name` and `${expr}` become bound parameters. They're never pasted into the SQL text, so a value can't inject SQL:
 
@@ -255,15 +255,15 @@ test "sql strings bind their values" {
 | `scalar_opt<T>()` | Like `scalar`, but `None` on zero rows or `NULL` |
 | `returning_one<T>()`, `returning_opt<T>()`, `returning_all<T>()` | Rows from `... RETURNING` |
 
-`sql.list(xs)` expands to `(?, ?, ...)` for `IN`, and `sql.ident(name)` quotes a table or column name after checking it. `sql.frag(text)` and `sql.unsafe_raw(text)` paste text into the SQL, so never pass user input to them. Another query inside `sql"..."` brings its SQL and its values. Building a query never fails; a mistake such as an empty list comes back when you run it.
+`sql.list(xs)` expands to `(?, ?, ...)` for `IN`, and `sql.ident(name)` quotes a table or column name after checking it. `sql.frag(text)` and `sql.unsafe_raw(text)` paste text into the SQL, so never pass user input to them. Another query inside `sql"..."` brings its SQL and its values. Building a query never fails, and a mistake such as an empty list comes back when you run it.
 
 The same methods exist as functions that take SQL text and a list of values, such as `sql.query_one<Item>("SELECT id, name FROM items WHERE id = ?", [sql.int(1)])`. In plain SQL text, write `?` for each value, or `?1`, `?2` to use one value twice.
 
 `@derive(sql.Row)` matches columns to fields by name. Fields can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`. Extra columns are ignored, and a missing one fails with `Decode`. `u64` values above `std.i64.MAX` fail with `Usage`.
 
-### Pick the database with a layer
+### Choosing the database
 
-Functions say `needs { sql.Db }`. Which database they reach depends on what's provided:
+Functions say `needs { sql.Db }`, and which database they reach depends on the layer you provide:
 
 | Layer | Database |
 |---|---|
@@ -297,7 +297,7 @@ test "a transaction commits when its block returns" {
 
 The transaction commits when the block returns and rolls back when it fails. `sql.tx` starts a deferred transaction, `sql.tx_write` takes the write lock up front on SQLite, and `sql.tx_with(mode, ...)` takes any `sql.TxMode`.
 
-`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`, so wrap its body in `try`: a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
+`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`, so wrap its body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
 
 To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. A transaction they start becomes a savepoint, and `sql.exec_script` fails with `Usage`. Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
 
@@ -348,7 +348,7 @@ test "tables, filters, migrations" {
 }
 ```
 
-A table also gets `update(u)` and `delete(id)`. `@sql.Table(name: ...)` is required. The primary key is `id` unless a field has `@sql.Table(pk: true)`. Fields also take `column`, `unique`, `sql_type` and `default_expr`. Other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
+`@sql.Table(name: ...)` is required, and the primary key is `id` unless a field has `@sql.Table(pk: true)`. A table also gets `update(u)` and `delete(id)`, and fields also take `column`, `unique`, `sql_type` and `default_expr`. The other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
 
 `sql.Update.new(table)` builds an `UPDATE` and refuses to run without a `WHERE` unless you call `allow_unbounded()`. For partial updates from a request body, derive `sql.Patch` on a struct of `std.FieldPatch` fields and call `sql.patch_one`.
 
@@ -356,7 +356,7 @@ A table also gets `update(u)` and `delete(id)`. `@sql.Table(name: ...)` is requi
 
 ### Batches and middleware
 
-`sql.batch()` queues several queries and runs them in order with one call to the database layer. You must run or discard a batch, and the compiler rejects code that drops one. On SQLite a batch isn't atomic. Use `b.run_in(tx)` inside a transaction when it must be all or nothing.
+`sql.batch()` queues several queries and runs them in order with one call to the database layer. You must run or discard a batch, and the compiler rejects code that drops one. On SQLite a batch isn't atomic, so use `b.run_in(tx)` inside a transaction when it must be all or nothing.
 
 ```blood show
 let b = sql.batch()

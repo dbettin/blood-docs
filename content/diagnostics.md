@@ -1,9 +1,9 @@
 ---
 title: Diagnostics
-description: What a Blood error looks like, how to read it as JSON, typed holes, runtime traps and exit codes, and every diagnostic code with its fix.
+description: How to read Blood's compiler errors and runtime traps, with every diagnostic code and its fix.
 ---
 
-## Every error has a code and a fix
+## Reading an error
 
 A Blood diagnostic starts with the stage that refused the code, a stable code name and a sentence that says what to do. This program moves `xs` and then reads it:
 
@@ -28,7 +28,7 @@ fn twice() -> u64 {
 7 |     let a = keep(move xs)
 ```
 
-The second location shows where the value went. Many messages also end with a `hint:` line. Writing `move` at a call to a function that only reads its argument gives:
+The second location shows where the value went. Many messages also end with a `hint:` line, as this one does when you write `move` at a call to a function that only reads its argument:
 
 ```text
 [check] rejected convention_mismatch: `diag.total` takes argument 1 by `view`, but this argument is `move`; the callee only reads it: drop `move`/`mut` (diag.twice) at main.blood:7:24 (expr 6)
@@ -40,7 +40,7 @@ The second location shows where the value went. Many messages also end with a `h
 
 Both outputs are copied from blood 0.0.21.
 
-## For tools and agents: --json
+## JSON output
 
 ```sh
 blood --json check
@@ -52,7 +52,7 @@ The report is one JSON object with `ok` and `diagnostics`, a list of the same re
 
 ## Typed holes
 
-Write `?1: T` where you don't know what goes yet. `blood check` refuses it with `typed_hole` and lists the locals in scope that could fill it:
+When you don't know yet what goes in a spot, write `?1: T` there, and `blood check` refuses it with `typed_hole` and lists the locals in scope that could fill it:
 
 ```text
 [check] rejected typed_hole: $h1 : u64
@@ -91,7 +91,7 @@ Converting between integer types never traps. A value that doesn't fit wraps, so
 | `blood` refuses your code | 1 |
 | `blood` is run outside a project, or `blood test` matches no test | 2 |
 
-## Every code
+## Diagnostic codes
 
 The table follows the compiler's own list in `compiler/ir/codes.blood`, in its order. The parser may also report the general `syntax_error`. `blood lint` findings such as `lint[unused_local]` have their own names, listed under [Every lint](cli#every-lint).
 

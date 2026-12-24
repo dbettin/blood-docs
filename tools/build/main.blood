@@ -57,8 +57,14 @@ priv fn home_body(home: str, logo: str) -> str {
     to_text(done)
 }
 
+/// learn.html, for old links to the interactive tour. It keeps the lesson number after `#`.
+const LEARN_REDIRECT: str = r##"<!doctype html><meta charset="utf-8"><title>A tour of Blood</title><link rel="canonical" href="tour.html"><script>location.replace('tour.html' + location.hash)</script><noscript><meta http-equiv="refresh" content="0; url=tour.html"></noscript><p><a href="tour.html">The tour has moved</a>.</p>
+"##
+
 priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let version = verified_version(root)?
     let site = Site {
+        version: version.clone(),
         known: [],
         verified: load_verified(root)?,
         runnable: load_runnable(root)?,
@@ -75,7 +81,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         }
         nav.push(s)
     }
-    let pages = load_pages(root, nav)?
+    let pages = load_pages(root, nav, version)?
     site.known = known_slugs(root, std_ref)?
     let titles: Map<str, str> = Map.new()
     for p in pages { titles.insert(p.slug.clone(), p.title.clone()) }
@@ -90,57 +96,70 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
+    // The horror paperback, built outside site/ and linked in as `book`.
+    let book = std.path.join(root, "book")
+    // `exists` is true for a link whose target is missing, so look for a file inside it.
+    if std.sys.Fs.exists(std.path.join(book, "book.json"))? {
+        let to = std.path.join(dist, "book")
+        copy_tree(book, to)?
+        write_packed(std.path.join(to, "book.json"), read_text(std.path.join(book, "book.json"))?)?
+    }
 
     let bench = read_text(std.path.join(std.path.join(root, "data"), "benchmarks.json"))?
     let bench_data = bench_script(bench)?
     let lessons = read_text(std.path.join(std.path.join(root, "data"), "tour-lessons.json"))?
     let tour_data = json_script("tour-data", lessons)?
+    let history = std.json.decode<docslib.History>(read_text(std.path.join(std.path.join(root, "data"), "releases.json"))?)?
     let index: Vec<Entry> = []
     for i in 0..pages.len() {
         let page = pages[i]
         let out = std.path.join(dist, "${page.slug}.html")
         let title = "${page.title} · Blood docs"
         if page.custom {
-            let html = read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?
-            let data = if page.slug == "learn" || page.slug == "playground" { tour_data.clone() } else { "" }
+            let html = if page.slug == "changes" { changes_html(site, history) } else { read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?.replace("{{VERSION}}", version) }
+            let data = if page.slug == "tour" { tour_data.clone() } else { "" }
             let script = if page.script != "" { "$data<script src=\"assets/${page.script}\" defer></script>" } else { "$bench_data<script src=\"assets/bench.js\" defer></script>" }
-            let shell_in = Shell { title, description: page.description.clone(), body: "$html$script", current: page.slug.clone(), body_class: "home" }
+            let shell_in = Shell { title, description: page.description.clone(), body: "$html$script", current: page.slug.clone(), version: version.clone(), body_class: if page.slug == "changes" { "wide" } else { "home" } }
             write(out, shell(shell_in, logo, nav, titles))?
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: page.description.clone() })
+            if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
         }
         let r = render(site, page.slug, page.body)
         // Search index: one entry per page and per heading, with nearby text.
         search_entries(page, r.html, mut index)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
-        let body = article(page, r, prev, pages.get_view(i + 1))
-        if page.slug == "tour" { body.push("<script src=\"assets/track.js\"></script><script src=\"assets/tour.js\"></script>") }
-        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone() }, logo, nav, titles))?
+        let body = article(page, version, r, prev, pages.get_view(i + 1))
+        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone(), version: version.clone() }, logo, nav, titles))?
     }
+    // The tour used to be two pages.
+    write(std.path.join(dist, "learn.html"), LEARN_REDIRECT)?
     if std_ref is .Some(r) {
-        for item in r.items { index.push(Entry { t: item.0.clone(), s: "Standard library", u: item.1.clone(), x: item.2.clone() }) }
+        for item in r.items { index.push(Entry { t: item.0.clone(), s: "Library reference", u: item.1.clone(), x: item.2.clone() }) }
     }
     write_packed(std.path.join(std.path.join(dist, "assets"), "search.json"), search_json(index))?
+
+    write(std.path.join(dist, "version.txt"), "$version\n")?
 
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []
     for page in pages {
-        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "learn" { learn_markdown(page, lessons, site.known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, site.known) }
+        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, site.known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, site.known) }
         write(std.path.join(dist, "${page.slug}.md"), text)?
         if !page.is_ref {
             let t: [u8] = text
             full.push(if docslib.starts_at(t, 0, b"# ") { "<!-- ${page.slug}.md -->\n$text" } else { text.clone() })
         }
     }
-    let index_txt = llms(nav, pages)
+    let index_txt = llms(nav, pages, version)
     write(std.path.join(dist, "llms.txt"), index_txt)?
     write(std.path.join(dist, "llms-full.txt"), "$index_txt\n\n${std.text.join(full, "\n\n---\n\n")}")?
 
     // Home page.
-    let home = read_text(std.path.join(root, "home.html"))?
+    let home = read_text(std.path.join(root, "home.html"))?.replace("{{VERSION}}", version)
     let body = home_body("$home$bench_data<script src=\"assets/fast.js\" defer></script><script src=\"assets/demos.js\" defer></script>", logo)
     let description = "Documentation for Blood, a fast systems language with typed effects, ownership without lifetimes and built-in verification."
-    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood docs", description, body, current: "", body_class: "home" }, logo, nav, titles))?
+    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood docs", description, body, current: "", version: version.clone(), body_class: "home" }, logo, nav, titles))?
     pages.len()
 }
 

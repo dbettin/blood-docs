@@ -5,7 +5,13 @@ namespace docsmcp.site
 const MAX_PROGRAM: u64 = 32768
 /// The largest request body the server reads; longer programs get 413 from MAX_PROGRAM.
 pub const MAX_BODY: u64 = 1048576
-const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
+const COMPILE_TIMEOUT_NS: u64 = 25_000_000_000
+/// Compiling evaluates `const` initializers, so a program can loop or allocate inside the
+/// compiler. `prlimit` caps it at 20 s of CPU and 3 GB of memory.
+const LIMITS: [str; 3] = ["--cpu=20", "--as=3221225472", "--"]
+/// Builds running or waiting at once; the server answers 503 past this.
+pub const MAX_BUILDS: u64 = 4
+const TOO_SLOW: str = "compile stopped: it took too much time or memory"
 const MAX_LOG: u64 = 1048576
 const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
 const PLAY_MANIFEST: str = "Package {\n    name: \"play\"\n    entry: \"play.main\"\n    caps: [.Stdio]\n    ffi: Ffi { common: Link { ld_flags: [\"--allow-undefined\"] } }\n}\n"
@@ -20,6 +26,7 @@ pub fn content_type(path: str) -> str {
     if ext == ".svg" { return "image/svg+xml" }
     if ext == ".woff2" { return "font/woff2" }
     if ext == ".png" { return "image/png" }
+    if ext == ".wasm" { return "application/wasm" }
     if ext == ".md" { return "text/markdown; charset=utf-8" }
     if ext == ".txt" { return "text/plain; charset=utf-8" }
     "application/octet-stream"
@@ -99,8 +106,8 @@ pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
     let path = normalize(decoded)
     if path.ends_with("/") { path.push("index.html") }
     if extname(path) == "" { path.push(".html") }
-    // Agents that ask for Markdown get the page's .md twin.
-    if path.ends_with(".html") && accept.contains("text/markdown") {
+    // Agents that ask for Markdown get the page's .md twin; the book has none.
+    if path.ends_with(".html") && !path.starts_with("/book/") && accept.contains("text/markdown") {
         path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
     }
     path
@@ -213,12 +220,23 @@ pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str> }
 /// The result of one playground build.
 pub enum Built { Wasm(Vec<u8>), Refused(str) }
 
+/// Why the playground won't build `code`, or "". `@budget` raises the compiler's own step limit
+/// and `@deriver` runs the visitor's code inside the compiler.
+pub fn refusal(code: str) -> str {
+    if code.contains("@budget") || code.contains("@deriver") {
+        return "the playground doesn't build programs that use @budget or @deriver; try this one on your own machine"
+    }
+    ""
+}
+
 /// Writes the program into the sandboxed `play` package and builds it to wasm32-wasip1.
 pub fn compile(play: Play, code: str) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all(play.dir)?
     std.sys.write_text(std.path.join(play.dir, "package.blood"), PLAY_MANIFEST)?
     std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${strip_namespace(code)}")?
-    let cmd = std.sys.command(play.blood)
+    let cmd = std.sys.command("prlimit")
+    for a in LIMITS { std.sys.arg(mut cmd, a) }
+    std.sys.arg(mut cmd, play.blood)
     for a in ["build", "play.main", "--target", "wasm32-wasip1", "-o", "play.wasm"] { std.sys.arg(mut cmd, a) }
     std.sys.in_dir(mut cmd, play.dir)
     cmd.stdout = .Capture
@@ -226,14 +244,15 @@ pub fn compile(play: Play, code: str) -> Built needs { std.sys.Fs, std.sys.Proce
     cmd.env = .Some(play.env.clone())
     std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
     let out = try { std.sys.Process.run_status(cmd)? } catch {
-        std.sys.IoError { kind: .TimedOut, .. } => return .Refused("compile timed out after 60 s"),
+        std.sys.IoError { kind: .TimedOut, .. } => return .Refused(TOO_SLOW),
         std.sys.IoError { .. } => return .Refused(""),
     }
     // Node kills the compiler when either stream passes `maxBuffer` and reports it as killed.
     if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG {
-        return .Refused("compile timed out after 60 s")
+        return .Refused(TOO_SLOW)
     }
-    let ok = match out.status { .Code { code: status } => status == 0, _ => false }
+    // Past its CPU or memory cap the compiler dies from a signal and prints nothing.
+    let ok = match out.status { .Code { code: status } => status == 0, _ => return .Refused(TOO_SLOW) }
     if !ok { return .Refused(clean_log("${out.stdout}${out.stderr}")) }
     .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
 }
@@ -248,6 +267,8 @@ fn build_response(play: Play, body: [u8]) -> http.Response needs { std.sys.Fs, s
         // `http` always writes a content type here.
         return http.Response.bytes(413, std.bytes.of_str("program too long (32 KB max)")).with_content_type("text/plain; charset=utf-8")
     }
+    let why = refusal(code)
+    if why != "" { return http.Response.bytes(422, std.bytes.of_str(why)).with_content_type("text/plain; charset=utf-8") }
     let built = try { compile(play, code)? } catch {
         err => return http.Response.text(500, "could not prepare the build: ${std.text.show(err)}")
     }
@@ -260,6 +281,10 @@ fn build_response(play: Play, body: [u8]) -> http.Response needs { std.sys.Fs, s
 /// A file from `dist` for `req`, or the not-found page.
 fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
+    // The book's own URLs are relative, so it only works with the trailing slash.
+    if std.text.from_utf8_lossy(req.path()) == "/book" {
+        return http.Response.text(308, "").with_header("location", "/book/")
+    }
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.
@@ -303,15 +328,16 @@ pub layer PlayBuilds(move dist: str, move play: Play): http.WorkerHandler needs 
 }
 
 /// The playground's build settings from the environment, as `docsmcp site` uses them:
-/// `$PLAY_DIR`, `$BLOOD` and the process environment plus NO_COLOR=1.
+/// `$PLAY_DIR`, `$BLOOD` and the process environment plus NO_COLOR=1 and BLOOD_JOBS=2.
 pub fn play_from_env() -> Play needs { std.sys.Env } {
     let home = std.sys.Env.var("HOME") ?? ""
     let env: Vec<str> = []
     for entry in std.os.environ_bytes() {
         let text = std.text.from_utf8_lossy(entry.view_of())
-        if !text.starts_with("NO_COLOR=") { env.push(text) }
+        if !text.starts_with("NO_COLOR=") && !text.starts_with("BLOOD_JOBS=") { env.push(text) }
     }
     env.push("NO_COLOR=1")
+    env.push("BLOOD_JOBS=2")
     Play {
         dir: std.sys.Env.var("PLAY_DIR") ?? std.path.join(home, "workspace/scratch/play"),
         blood: std.sys.Env.var("BLOOD") ?? std.path.join(home, ".blood/bin/blood"),

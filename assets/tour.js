@@ -1,63 +1,143 @@
-// The written tour as a carousel: each h2 and what follows it becomes a slide.
-// Without JavaScript the page stays one long read.
+// The tour: one lesson per slide, lessons from data/tour-lessons.json (embedded by the build).
 (() => {
-  // Slides with a matching program in the playground's tour.
-  const LESSON = { 'values-and-types': 'let', 'structs-and-enums': 'enums', 'options-and-errors': 'errors', effects: 'needs', ownership: 'ownership',
-    loops: 'loops', closures: 'closures', 'refinement-types': 'refinement', 'code-from-types': 'derive' }
-  const main = document.getElementById('main'), article = main.querySelector('article'), pager = main.querySelector('.pager')
-  const heads = [...article.querySelectorAll(':scope > h2')]
-  const track = document.createElement('div'), stage = document.createElement('div'), nav = document.createElement('nav')
-  track.className = 'learn-track'; stage.className = 'tour-stage'; nav.className = 'learn-nav tour-nav'
-  nav.setAttribute('aria-label', 'Previous and next slide')
-  nav.innerHTML = `<button class="btn" type="button">← <span>Previous</span></button><span class="learn-keys"><kbd>←</kbd> <kbd>→</kbd></span><button class="btn primary" type="button"><span>Next</span> →</button>`
-  heads[0].before(track, stage, nav)
-  const slides = heads.map((h) => {
-    const s = document.createElement('section')
-    s.className = 'tour-slide'; s.hidden = true; s.tabIndex = -1
-    s.setAttribute('aria-labelledby', h.id)
-    let el = h
-    while (el && (el === h || el.tagName !== 'H2')) { const next = el.nextElementSibling; s.append(el); el = next }
-    ;[...s.children].forEach((c, i) => c.style.setProperty('--i', i))
-    const id = LESSON[h.id], copy = s.querySelector('figcaption .copy')
-    if (id && copy) copy.insertAdjacentHTML('beforebegin', `<a class="run" href="playground.html#tour=${id}" title="Open a program about this in the playground">playground ▸</a>`)
-    stage.append(s)
-    return s
-  })
-  main.classList.add('tour-page')
+  const R = window.BloodRunner
+  const L = JSON.parse(document.getElementById('tour-data').textContent)
+  const $ = (id) => document.getElementById(id)
+  const lesson = $('learn-lesson'), code = $('learn-code'), out = $('learn-out'), status = $('learn-status')
+  const runBtn = $('learn-run'), resetBtn = $('learn-reset'), prev = $('learn-prev'), next = $('learn-next')
+  const ed = R.editor($('learn-src'), $('learn-hl'), go)
+  const original = L.map((l) => l.code.join('\n'))
+  const drafts = original.slice()
+  let done = new Set()
+  try { done = new Set(JSON.parse(localStorage.getItem('learn-done') || '[]')) } catch {}
 
-  const titles = heads.map((h) => [...h.childNodes].filter((n) => !n.classList?.contains('anchor')).map((n) => n.textContent).join('').trim())
-  const [prev, next] = nav.querySelectorAll('button')
-  let cur = 0
-  const goto = (n) => { if (n >= 1 && n <= slides.length && n !== cur) { history.pushState(null, '', `#${heads[n - 1].id}`); show(n) } }
-  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return Math.max(heads.findIndex((h) => h.id === id), 0) + 1 }
-  const t = window.TourTrack(track, titles, 'Slide', goto)
+  const { esc, inline } = R
 
+
+  let cur = 0, swap = 0, runId = 0, busy = false
+  // #3, a lesson's id, or the page it covers, which the old written tour used as its anchors.
+  const fromHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1)), n = parseInt(h, 10)
+    return n >= 1 && n <= L.length ? n : Math.max(L.findIndex((l) => l.id === h), h ? L.findIndex((l) => l.doc === h) : 0, 0) + 1
+  }
+  const goto = (n) => { if (n >= 1 && n <= L.length && n !== cur) location.hash = String(n) }
+
+  const track = window.TourTrack($('learn-track'), L.map((l) => l.title), 'Lesson', goto)
+  const { mascot, hop, splash, still } = track
+  const paintTrack = () => track.paint(cur, (i) => done.has(L[i].id))
+
+  function render(n) {
+    const l = L[n - 1]
+    lesson.innerHTML = `<div class="learn-num">Lesson ${String(n).padStart(2, '0')}</div>
+      <h2>${esc(l.title)}</h2>
+      ${l.text.map((p) => `<p>${inline(p)}</p>`).join('')}
+      <p class="learn-more"><a href="${l.doc}.html">More in ${esc(l.docTitle)} →</a></p>`
+    ;[...lesson.children].forEach((c, i) => c.style.setProperty('--i', i))
+    ed.set(drafts[n - 1])
+    resetBtn.disabled = drafts[n - 1] === original[n - 1]
+    out.textContent = ''; out.className = 'play-out learn-out idle'; out.dataset.hint = 'Press Run to compile this program to WebAssembly and run it here.'
+    status.textContent = ''
+    prev.disabled = n === 1
+    next.querySelector('span').textContent = n === L.length ? 'Playground' : 'Next'
+    document.title = `${l.title} · Tour · Blood docs`
+  }
+
+  // Shows lesson n, sliding in from the side we're travelling towards.
   function show(n) {
     if (n === cur) return
-    const from = cur
+    const dir = cur === 0 ? 0 : Math.sign(n - cur), from = cur
+    if (cur) drafts[cur - 1] = ed.get()
     cur = n
-    slides.forEach((s, i) => { s.hidden = i + 1 !== n; s.classList.remove('in-l', 'in-r') })
-    if (from) slides[n - 1].classList.add(n > from ? 'in-r' : 'in-l')
-    t.paint(n)
-    if (from) t.hopTo(Math.abs(n - from)) // after paint, so the drip falls where the drop lands
-    prev.disabled = n === 1
-    next.disabled = n === slides.length
-    pager.hidden = n !== slides.length
-    if (from && track.getBoundingClientRect().top < 70) track.scrollIntoView({ block: 'start' })
-    dispatchEvent(new Event('scroll')) // site.js re-marks "On this page"
+    runId++; busy = false; runBtn.disabled = false; typer.stop(); mood('')
+    paintTrack()
+    if (from) track.hopTo(Math.abs(n - from))
+    const token = ++swap
+    if (still.matches || !dir) { for (const el of [lesson, code]) el.classList.remove('in-l', 'in-r', 'out-l', 'out-r'); render(n); return }
+    for (const el of [lesson, code]) { el.classList.remove('in-l', 'in-r'); el.classList.add(dir > 0 ? 'out-l' : 'out-r') }
+    setTimeout(() => {
+      if (token !== swap) return
+      render(n)
+      for (const el of [lesson, code]) {
+        el.classList.remove('out-l', 'out-r')
+        void el.offsetWidth
+        el.classList.add(dir > 0 ? 'in-r' : 'in-l')
+      }
+    }, 140)
   }
+
+  function mood(m) {
+    mascot.classList.remove('busy', 'happy', 'sad')
+    if (m) { void mascot.offsetWidth; mascot.classList.add(m) }
+    if (m === 'happy' && !still.matches) {
+      track.cheer()
+      splash.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="--a:${-160 + i * 23}deg;--d:${15 + (i % 3) * 5}px"></i>`).join('')
+      if (hop.animate) hop.animate([
+        { transform: 'translateY(0) scale(1, 1)' }, { transform: 'translateY(0) scale(1.2, .8)', offset: .15 },
+        { transform: 'translateY(-16px) scale(.9, 1.1)', offset: .4 }, { transform: 'translateY(0) scale(1.15, .85)', offset: .62 },
+        { transform: 'translateY(-6px) scale(.97, 1.03)', offset: .8 }, { transform: 'translateY(0) scale(1, 1)' },
+      ], { duration: 700, easing: 'ease-out' })
+    }
+  }
+
+  // Types output in over a short time; with reduced motion it appears at once.
+  const typer = (() => {
+    let queue = '', raf = 0, rate = 2
+    const tick = () => {
+      const k = Math.max(rate, 1)
+      out.textContent += queue.slice(0, k); queue = queue.slice(k)
+      out.scrollTop = out.scrollHeight
+      if (queue) raf = requestAnimationFrame(tick); else { raf = 0; out.classList.remove('typing'); typer.onIdle?.() }
+    }
+    return {
+      push(s) {
+        if (still.matches) { out.textContent += s; return }
+        queue += s; rate = Math.ceil(queue.length / 40)
+        if (!raf) { out.classList.add('typing'); raf = requestAnimationFrame(tick) }
+      },
+      idle: () => !raf,
+      stop() { cancelAnimationFrame(raf); raf = 0; queue = ''; out.classList.remove('typing') },
+    }
+  })()
+  const whenTyped = () => new Promise((r) => { if (typer.idle()) r(); else typer.onIdle = () => { typer.onIdle = null; r() } })
+
+  async function go() {
+    if (busy) return
+    const id = ++runId, n = cur
+    busy = true; runBtn.disabled = true
+    typer.stop(); out.textContent = ''; out.className = 'play-out learn-out'
+    status.textContent = 'compiling…'; mood('busy')
+    const b = await R.build(ed.get())
+    if (id !== runId) return
+    if (!b.ok) {
+      out.className = 'play-out learn-out err'; out.textContent = b.text
+      status.textContent = b.refused ? 'refused by the compiler' : 'failed'
+      mood('sad'); busy = false; runBtn.disabled = false; return
+    }
+    const kb = (b.wasm.byteLength / 1024).toFixed(1)
+    status.textContent = 'running…'
+    const r = await R.run(b.wasm, (s) => { if (id === runId) typer.push(s) })
+    if (id !== runId) return
+    await whenTyped()
+    if (id !== runId) return
+    if (r.err) { out.textContent += (out.textContent ? '\n' : '') + r.err; out.classList.add('err') }
+    if (!out.textContent) { out.classList.add('idle'); out.dataset.hint = 'The program printed nothing.' }
+    status.textContent = `${r.code === 0 ? 'done' : `exited with ${r.code}`} · ${kb} KB wasm · ${Math.round(b.ms)} ms`
+    if (r.code === 0) {
+      mood('happy')
+      done.add(L[n - 1].id)
+      try { localStorage.setItem('learn-done', JSON.stringify([...done])) } catch {}
+      paintTrack()
+    } else mood('sad')
+    busy = false; runBtn.disabled = false
+  }
+
+  runBtn.addEventListener('click', go)
+  resetBtn.addEventListener('click', () => { drafts[cur - 1] = original[cur - 1]; const c = cur; cur = 0; show(c); $('learn-src').focus() })
+  $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === original[cur - 1] })
   prev.addEventListener('click', () => goto(cur - 1))
-  next.addEventListener('click', () => goto(cur + 1))
-  // pushState, so moving between slides doesn't jump the page to the heading.
-  document.querySelector('.toc')?.addEventListener('click', (e) => {
-    const a = e.target.closest('a'), i = a ? heads.findIndex((h) => `#${h.id}` === a.hash) : -1
-    if (i >= 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); goto(i + 1) }
-  })
-  // Going back would scroll to the heading too; stay where the reader is.
-  history.scrollRestoration = 'manual'
-  addEventListener('popstate', () => { const y = scrollY; show(fromHash()); requestAnimationFrame(() => scrollTo(0, Math.min(y, scrollY))) })
-  t.steer(stage, (d) => goto(cur + d))
+  next.addEventListener('click', () => { if (cur === L.length) location.href = 'playground.html'; else goto(cur + 1) })
+  addEventListener('hashchange', () => show(fromHash()))
+  track.steer($('learn-text'), (d) => goto(cur + d))
+
   show(fromHash())
-  // The browser scrolls a linked heading to the top, which would hide the track.
-  if (location.hash) addEventListener('load', () => requestAnimationFrame(() => scrollTo(0, 0)))
 })()

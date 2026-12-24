@@ -1,11 +1,11 @@
 ---
 title: What's in std
-description: The standard library. What's in scope without a path, the everyday calls, and a list of every module.
+description: The parts of Blood's standard library you use every day, followed by a list of every module.
 ---
 
-## Full paths, a small prelude
+## Names in scope
 
-Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else you write with its full path, such as `std.text.join` or `std.sys.Fs.read_text`. You can tell where a name comes from without scrolling up, and so can a coding agent.
+Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else you write with its full path, such as `std.text.join` or `std.sys.Fs.read_text`, so you can tell where a name comes from without scrolling up, and so can a coding agent.
 
 To see what a module has:
 
@@ -43,7 +43,7 @@ test "everyday text" {
 | `std.text.from_utf8(bytes)` | `str`; fails with `Malformed` |
 | `std.num.parse_u64(s)`, `parse_i64`, `parse_f64` | Numbers; fail with `Malformed`, and the integer ones also with `Overflow` |
 
-`str` holds up to 23 bytes inline without allocating. For building large output, use `std.bytes.Bytes`. See [Text and bytes](text-bytes).
+`str` holds up to 23 bytes inline without allocating. For building large output, use `std.bytes.Bytes`, covered in [Text and bytes](text-bytes).
 
 ## Collections
 
@@ -73,7 +73,7 @@ test "vectors and maps" {
 | `std.SlotMap<T>` | Values behind keys it hands out. A removed value's key stops matching |
 | `std.BTreeMap`, `std.BinaryHeap`, `std.arena.Arena`, `@derive(std.SoA)` | Ordered maps, priority queues, tables indexed by typed IDs, struct-of-arrays |
 
-`Map` and `Set` hash without a random seed, so they're fast and deterministic but not safe against chosen keys. See [Defaults](defaults#maps).
+`Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](defaults#maps).
 
 `std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer is input to check, not proof of access. Use `std.arena.Arena` when nothing is ever removed.
 
@@ -110,7 +110,7 @@ test "json round trip" {
 
 ## Files, processes and the outside world
 
-These are [services](effects). A function lists the ones it uses in `needs`, and `main` provides them all with `std.sys.Host`:
+Files, processes and the rest of the outside world are reached through [services](effects), so a function lists the ones it uses in `needs` and `main` provides them all with `std.sys.Host`:
 
 | Service | Has |
 |---|---|
@@ -123,7 +123,7 @@ These are [services](effects). A function lists the ones it uses in `needs`, and
 | `std.sys.Process` | Run programs and read their output |
 | `std.Log` | Structured logging |
 
-Each has test layers that stay in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`. See [Testing](testing#replace-the-outside-world).
+Each has [test layers](testing#test-layers) that stay in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`.
 
 ## Picking a fast path for the CPU
 
@@ -137,6 +137,6 @@ test "the extensions include the base" {
 
 ## Beside std
 
-Two libraries ship with `std` under their own paths. `cli` builds [command-line apps](command-line-apps). `bind.Pack` is a compact positional codec for caches and handoffs inside one build.
+Two libraries ship with `std` under their own paths: `cli`, which builds [command-line apps](command-line-apps), and `bind.Pack`, a compact positional codec for caches and handoffs inside one build.
 
 `blood guide std` prints a one-screen card of the everyday signatures.

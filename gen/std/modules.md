@@ -1,6 +1,6 @@
 ## Every module
 
-6832 public items, with signatures and doc comments that `blood map` and `blood show` print for blood 0.0.21.
+6834 public items, with signatures and doc comments that `blood map` and `blood show` print for blood 0.0.22.
 
 | Module | What's there | Items |
 |---|---|---|
@@ -46,14 +46,14 @@
 | [std/perf](std-perf) | Clocks, allocation counters, benchmarks and statistics. | 139 |
 | [std/rand](std-rand) | Rng and the std.sys.Random service. | 26 |
 | [std/result](std-result) | Result: a value or the error that replaced it. | 11 |
-| [std/sim](std-sim) | Deterministic simulation: networks, disks and clocks under test. | 227 |
+| [std/sim](std-sim) | Deterministic simulation: networks, disks and clocks under test. | 228 |
 | [std/simd](std-simd) | Fixed-width SIMD vectors such as u8x32 and f32x8. | 514 |
 | [std/slice](std-slice) | Operations on slices. | 37 |
 | [std/slot_map](std-slot_map) | SlotMap: values under stable keys, with O(1) insert, lookup and removal. | 20 |
 | [std/soa](std-soa) | Struct-of-arrays storage, with @derive(std.SoA). | 2 |
 | [std/sort](std-sort) | Stable sort_by_key for vectors and slices. | 3 |
 | [std/sync](std-sync) | Shared, Mutex, Channel, atomics and other synchronization. | 216 |
-| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1420 |
+| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1421 |
 | [std/tape](std-tape) | std.Tape: recorded random input for property tests and replay. | 54 |
 | [std/tasks](std-tasks) | Tasks, pools, par_map, race, timeouts and cancellation. | 106 |
 | [std/test](std-test) | Test helpers: TempDir, MemFs, capture layers. | 130 |

@@ -3,7 +3,7 @@ title: Functions and closures
 description: Signatures, methods, parameter modes, closures and function types.
 ---
 
-## A signature
+## Signatures
 
 ```blood show
 fn name<T>(param: Type, mut other: T) -> Result needs { Services } fails { Errors } requires cond ensures { r => cond }
@@ -14,11 +14,11 @@ Everything after the parameters is optional. The order is fixed: return type, th
 | Part | Says |
 |---|---|
 | `-> R` | The return type. Leave it out for `()`. |
-| `needs { ... }` | The services the function uses. See [Effects](effects). |
-| `fails { ... }` | The errors it can raise. See [Errors](errors). |
-| `requires`, `ensures` | Checked contracts. See [Refinement types and contracts](refinement-contracts). |
+| `needs { ... }` | The [services](effects) the function uses |
+| `fails { ... }` | The [errors](errors) it can raise |
+| `requires`, `ensures` | [Checked contracts](refinement-contracts) |
 
-The last expression in the body is the result. `return` leaves early.
+The last expression in the body is the result, and `return` leaves early.
 
 ## Parameter modes
 
@@ -57,7 +57,7 @@ test "methods" {
 }
 ```
 
-There are no `impl` blocks for plain methods. `impl` is only for implementing a [trait](generics-traits).
+Plain methods don't go in `impl` blocks, which are only for implementing a [trait](generics-traits).
 
 ## Default arguments and options structs
 
@@ -117,7 +117,7 @@ When the closure is the last argument, it can follow the call, as above. Otherwi
 | No parameters, as an argument | `schedule({ => refresh() })` |
 | Takes ownership | `{ move x => ... }` |
 
-### Closures are second-class
+### Second-class closures
 
 A closure can be passed straight into a call, but it can't be stored in a variable or a struct field yet. Because a closure never outlives the call it's passed to, Blood can check closures without lifetimes.
 
@@ -166,4 +166,4 @@ A callback parameter can be passed on to another function that takes the same ty
 
 ## Inlining hints
 
-`@inline` suggests inlining, `@inline(always)` forces it and `@inline(never)` prevents it. `@cold` marks a rarely taken path. See [Performance](performance).
+`@inline` suggests inlining, `@inline(always)` forces it and `@inline(never)` prevents it. `@cold` marks a rarely taken path. [Performance](performance) has more on tuning.

@@ -55,15 +55,11 @@ blood run      # hello from hello
 blood build -o ./hello && ./hello
 ```
 
-`blood test` finds the tests that could be affected by what changed and runs only those. `blood run` builds the entry from the manifest and runs it. `blood build` makes a native binary. This one is about 100 KB.
+`blood run` builds the manifest's entry point and runs it, and `blood build` makes a native binary, about 100 KB for this one.
 
-## The loop
+## Edit, test, check
 
-1. Edit a `.blood` file.
-2. Run `blood test`. It checks the code the tests reach and reruns only tests whose answers could have changed.
-3. When you're done, run `blood check` and `blood lint` once over everything.
-
-You need step 3 because `blood test` can skip code no test reaches, such as `main`.
+While you work, edit a `.blood` file and run `blood test`. It checks the code the tests reach and reruns only the tests whose answers could have changed. That means it can skip code no test reaches, such as `main`, so when you're done, run `blood check` and `blood lint` once over everything.
 
 Blood stores checked results in a `.blood/` folder next to your code and reads your edits from disk each time you run it, so there's no separate build step to keep in sync.
 
@@ -114,4 +110,4 @@ A script can start with a `#!` line, so on macOS and Linux you can make it execu
 
 `std.os.args()[0]` is the first argument after `--`, not the script's name. Reading the arguments needs `std.sys.Env`.
 
-Next, try the [tour](tour), eleven short examples you can step through.
+Next, try the [tour](tour), a set of short lessons whose programs you can edit and run in the browser.

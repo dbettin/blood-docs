@@ -3,17 +3,13 @@ title: Native UI
 description: GPU-drawn desktop, iOS and browser apps with the ui package, and terminal apps with tui.
 ---
 
-## A state, a draw function and an update
+## App structure
 
 ![A release checklist app with four switches, a progress bar and a Publish button](assets/ui.png)
 
-Blood's `ui` package draws native windows on the GPU. It uses Metal on Apple platforms, Vulkan through wgpu-native on Linux, and in the browser a canvas renderer fed by a WebAssembly module. It doesn't sit on a web view or a widget toolkit, and does its own layout, text, keyboard input, screen reader support and animation. An app has three parts:
+Blood's `ui` package draws native windows on the GPU, using Metal on Apple platforms, Vulkan through wgpu-native on Linux, and in the browser a canvas renderer fed by a WebAssembly module. It doesn't sit on a web view or a widget toolkit, and does its own layout, text, keyboard input, screen reader support and animation. You write an app as a **state** value, a **draw** function that describes the screen for that state, and an **update** function, `on`, that changes the state when a message arrives.
 
-- a **state** value,
-- a **draw** function that describes the screen for that state, and
-- an **update** function, `on`, that changes the state when a message arrives.
-
-The app in the picture is 64 lines. This is its whole logic:
+The app in the picture is 64 lines, and this is all of its logic:
 
 ```blood show title="checklist.blood"
 @derive(Copy, Eq) enum Msg { Toggle(u64), Publish }
@@ -47,7 +43,7 @@ pub fn main() -> u8 needs { ui.WindowHost } {
 }
 ```
 
-Clicking a switch sends `Msg.Toggle(i)`. `on` flips that entry, and the next `draw` shows it. The state lives only in the `State` value, so there's no second copy to keep in sync.
+Clicking a switch sends `Msg.Toggle(i)`, `on` flips that entry, and the next `draw` shows it. The state lives only in the `State` value, so there's no second copy to keep in sync.
 
 To run it from a Blood checkout:
 
@@ -55,7 +51,7 @@ To run it from a Blood checkout:
 blood run ui.checklist.main
 ```
 
-## Layout is nested blocks
+## Layout
 
 `v.col`, `v.row`, `v.stack`, `v.scroll`, `v.grid` and `v.list` open a group, and the trailing block fills it. Every element takes a **key**, a string that keeps its identity across frames so animations and focus follow the right element.
 
@@ -98,7 +94,7 @@ v.key(ui.KeyIn.Char { ch: 's' }, ui.Mods { cmd: true }, .Save)
 v.key(ui.KeyIn.Escape, ui.Mods {}, .Close)
 ```
 
-`v.row_ix(i, ...)` and `v.col_ix(i, ...)` key a group by a loop index. Commands and tests name an element by its path of keys. If the list above sits in a group keyed `root`, `ui.key("root").child("list").index(2)` is its third row.
+`v.row_ix(i, ...)` and `v.col_ix(i, ...)` key a group by a loop index. Commands and tests name an element by its path of keys, so if the list above sits in a group keyed `root`, `ui.key("root").child("list").index(2)` is its third row.
 
 A shortcut matches its modifiers exactly, and it takes the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`. `v.on_click` does nothing on a scroll container or a text field.
 
@@ -106,11 +102,11 @@ A shortcut matches its modifiers exactly, and it takes the key before a focused 
 
 `on` gets a `ui.Cmds<Msg>` to ask for things beyond the next frame: `push` and `send` a message, `after` a delay, `focus` an element, `animate`, `fullscreen` or `quit`.
 
-Animation is set in the style. `Style.transition` animates changes between frames. `fade_enter` and `fade_exit` animate elements as they appear and disappear. `v.spring_size()` springs a fixed width or height to its new value, as the progress bar above does. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes. `v.spring(name, target, token)` gives you an animated number to draw with. The app follows the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
+Animation is set in the style: `Style.transition` animates changes between frames, and `fade_enter` and `fade_exit` animate elements as they appear and disappear. `v.spring_size()` springs a fixed width or height to its new value, as the progress bar above does, and goes right after a leaf such as `v.rect`, first inside a group, or right after a group closes. For an animated number to draw with, use `v.spring(name, target, token)`. The app follows the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
 
 ## Skipping unchanged parts
 
-`draw` runs for every frame. When part of the screen depends on a little data, `v.memo(key, deps, body)` reuses that part from the last frame while `deps` is unchanged, and calls `body` only when it changes. `body` is a plain `fn`. It can't capture locals or use services, so everything it reads comes in through `deps`.
+`draw` runs for every frame, so when part of the screen depends on a little data, use `v.memo(key, deps, body)`. It reuses that part from the last frame while `deps` is unchanged, and calls `body` only when it changes. `body` is a plain `fn` that can't capture locals or use services, so everything it reads comes in through `deps`.
 
 `deps` must implement `ui.Stamp`, which numbers, short strings, `Option`, tuples of up to four and `ui` value types such as `ui.Color` and `ui.Theme` do. For a large value such as a `Vec`, keep it in a `ui.Rev<T>`, new in 0.0.21. A `Rev` carries a stamp that changes on every `set` or `edit`, so the check compares one number instead of hashing the contents. `v.memo2` and `v.memo3` take two or three dependencies.
 
@@ -138,7 +134,7 @@ Reading `v.width()` or `v.height()`, or using `v.list`, rebuilds the whole frame
 
 ## Testing a UI
 
-A test can drive the whole app without a window. `ui.Scene.open` holds the app's layout, `ui.FakeShell {}` stands in for the GPU and `ui.OutlineText {}` for fonts. This test goes with the checklist app above:
+A test can drive the whole app without a window, with `ui.Scene.open` holding the app's layout, `ui.FakeShell {}` standing in for the GPU and `ui.OutlineText {}` for fonts. This test goes with the checklist app above:
 
 ```blood show
 test "ticking the last item enables Publish" {
@@ -155,7 +151,9 @@ test "ticking the last item enables Publish" {
 }
 ```
 
-`step_with` draws a frame and `input_with` sends one event through `on`. Draw again after a change: input goes to the last frame drawn, where Publish was still disabled. `ui.kit` controls put their clickable part under their own key, which is why the switch's path ends in `"action"`. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`. `ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that a steady frame allocates nothing:
+`step_with` draws a frame and `input_with` sends one event through `on`. Draw again after a change, because input goes to the last frame drawn, and Publish was still disabled in that frame. The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
+
+`ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that a steady frame allocates nothing:
 
 ```blood show
 // warm up twice, then:

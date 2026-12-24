@@ -3,7 +3,7 @@ title: The blood command
 description: Every blood verb and flag, from check and test to profile, pkg, toolchain and the language server.
 ---
 
-The `blood` binary checks, tests, builds, lints, benchmarks and profiles code. It also looks up code, manages packages and compiler versions, and runs the language server. Every verb and flag below is from blood 0.0.21. `blood VERB -h` prints the flags for one verb.
+The `blood` binary checks, tests, builds, lints, benchmarks and profiles code, and it also looks up code, manages packages and compiler versions, and runs the language server. Every verb and flag below is from blood 0.0.21, and `blood VERB -h` prints the flags for one verb.
 
 ## All the verbs
 
@@ -28,18 +28,18 @@ The `blood` binary checks, tests, builds, lints, benchmarks and profiles code. I
 | [`blood lsp`](#lsp) | The language server |
 | [`blood guide`](#guide) | Reference cards, offline |
 
-## How it stays fast
+## The store
 
-Blood keeps a **store** of checked results in `.blood/` next to your code. Each function's results are keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
+Blood keeps a **store** of checked results in `.blood/` next to your code, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
 
 | You edit | Blood rechecks | Tests rerun |
 |---|---|---|
 | A function's body, keeping its signature | That function only. Its callers' type checks are reused | Tests that reach the function |
 | A function's signature | The function and its callers | Tests that reach any of them |
 
-A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds. The [benchmarks](benchmarks#recheck) compare this with Cargo.
+A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds, and the [benchmarks](benchmarks#recheck) compare this with Cargo.
 
-`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do, and say so. Run every verb at or below a `package.blood` or `workspace.blood`. Outside a project, `check`, `test` and `build` exit 2 with `no_project`.
+`check`, `test` and `build` never change your files, while `test --update` and `lint --fix` do and say so. Run every verb at or below a `package.blood` or `workspace.blood`, because outside a project, `check`, `test` and `build` exit 2 with `no_project`.
 
 ## check
 
@@ -51,7 +51,7 @@ blood --json check            # { "ok": ..., "diagnostics": [...] }
 blood check --all-errors      # don't stop at the first error in each function
 ```
 
-Diagnostics carry stable codes such as `live_view` or `service_wiring`. [Diagnostics](diagnostics) lists every one with its fix.
+Diagnostics carry stable codes such as `live_view` or `service_wiring`, and [Diagnostics](diagnostics) lists every one with its fix.
 
 ## test
 
@@ -95,7 +95,7 @@ Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests 
 
 `--release` combines with `--guard` or with one sanitizer. `--fuzz` needs a value, and can't be combined with `--guard`. With `--tsan`, `blood test` turns off the runtime's cache of freed blocks for you.
 
-Environment: `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings. More in [Testing](testing).
+Some environment variables change how [tests](testing) run. `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings.
 
 ## build
 
@@ -152,7 +152,7 @@ blood lint --dead --entry app.main
 
 `blood lint` checks for soundness problems, [style](style) and naming. `--dead` lists definitions nothing reaches from the `--entry` names (repeat `--entry` for several).
 
-Each finding is a `warning` or an `advice`. `blood lint` exits 1 when there's a warning and 0 when there's only advice. A `blood-lint.json` at the project root configures it:
+Each finding is a `warning` or an `advice`, and `blood lint` exits 1 when there's a warning and 0 when there's only advice. A `blood-lint.json` at the project root configures it:
 
 ```json
 { "allow": ["bool_param_flag"], "affine": ["app.Handle"], "lexicon": true }
@@ -162,7 +162,7 @@ Each finding is a `warning` or an `advice`. `blood lint` exits 1 when there's a 
 
 ### Every lint
 
-`--fix` rewrites the rules marked "fix". This is the full list in 0.0.21 (`compiler/lint/types.blood`):
+This is the full list in 0.0.22 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -213,7 +213,7 @@ Each finding is a `warning` or an `advice`. `blood lint` exits 1 when there's a 
 | `ui_hoisted_style` | advice | A `let` for a `v.style(...)` used once in the next statement |
 | `ui_empty_button_box` | advice | A `button_box` with an empty label, which has no accessible text |
 
-The naming rules run on files under `std/` and `pkg/`, or everywhere with `lexicon: true`: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning). See [Style](style).
+The naming rules run on files under `std/` and `pkg/`, or everywhere with `lexicon: true`: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
 
 Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), and `multi_letter_generic` (`std/`).
 
@@ -263,7 +263,7 @@ Ask for several names in one call, since each call opens the store again. `--all
 
 ## profile
 
-`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures:
+`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures, and [Performance](performance) has a table of which one answers which question:
 
 | Flag | Answers |
 |---|---|
@@ -286,11 +286,9 @@ Ask for several names in one call, since each call opens the store again. `--all
 | `--limit N`, `--target TRIPLE` | Rows to show; another platform |
 | `-- ARGS` | Arguments for the program |
 
-More in [Performance](performance).
-
 ## bench
 
-`blood bench` runs every public `bench_*` function (see [Performance](performance#benchmarks-are-functions)).
+`blood bench` runs every public `bench_*` function, written as [Performance](performance#writing-benchmarks) describes.
 
 | Flag | Effect |
 |---|---|
@@ -313,7 +311,7 @@ blood new . --name tools     # in the current folder, with a package name
 
 ## load
 
-`blood load DIR` records a checkout in the store and checks all of it. DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick. Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI.
+Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI. `blood load DIR` records a checkout in the store and checks all of it, where DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick.
 
 ## pkg
 
@@ -338,13 +336,13 @@ Each subcommand and flag is explained in [Packages](packages#blood-pkg).
 ## toolchain
 
 ```sh
-blood toolchain use 0.0.21        # pin this project to a version
-blood toolchain install 0.0.21    # download a version
-blood toolchain default 0.0.21    # make it the one ~/.blood/bin/blood runs
+blood toolchain use 0.0.22        # pin this project to a version
+blood toolchain install 0.0.22    # download a version
+blood toolchain default 0.0.22    # make it the one ~/.blood/bin/blood runs
 blood toolchain list              # * marks the version you're running
 ```
 
-A pinned project switches to its version automatically, downloading it if needed. Since 0.0.20, a pin older than 0.0.20 is refused unless you set `BLOOD_TOOLCHAIN`. `blood toolchain use 0.0.21` raises the pin. Downloads and `default` don't work on Windows yet. See [Packages](packages#compiler-version).
+A [pinned project](packages#compiler-version) switches to its version automatically, downloading it if needed. Since 0.0.20, a pin older than 0.0.20 is refused unless you set `BLOOD_TOOLCHAIN`, and `blood toolchain use 0.0.22` raises the pin. Downloads and `default` don't work on Windows yet.
 
 ## update
 
@@ -354,11 +352,11 @@ It reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_
 
 ## daemon
 
-`blood daemon start|stop|status` manages a resident process that keeps the store in memory between commands. `BLOOD_DAEMON=1` makes `check` and `build` use it. `blood daemon serve --stdio` speaks to one client over standard I/O.
+`blood daemon start|stop|status` manages a resident process that keeps the store in memory between commands, and `BLOOD_DAEMON=1` makes `check` and `build` use it. `blood daemon serve --stdio` speaks to one client over standard I/O.
 
 ## lsp
 
-`blood lsp` is the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. Point your editor's LSP client at it.
+Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses.
 
 ## guide
 
@@ -368,7 +366,7 @@ blood guide list
 blood guide effects
 ```
 
-Topics: `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for agents as well as people. See [With agents](with-agents).
+Topics: `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for [agents](with-agents) as well as people.
 
 ## Global flags
 

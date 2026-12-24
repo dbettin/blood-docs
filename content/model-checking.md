@@ -3,9 +3,13 @@ title: Model checking
 description: Check a property in every reachable state of a model, check liveness under fairness, and check that real code matches the model.
 ---
 
+Some bugs need an unlucky order of events: two people press a button at the same moment, or a message arrives after the connection closes. A model checker looks for them the way you'd study a board game, by starting from the opening position, trying every legal move, and then every move after that, until no new positions are left.
+
+You write a small model of the system rather than checking the system itself. An **invariant** is a rule that must be true in every position, such as "both doors are never open". **Liveness** is the other kind of promise: something good does happen in the end, such as "everyone who waits gets in".
+
 ## Checking every state
 
-A property test tries many inputs, and a model checker tries every state a system can reach. The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package does this in plain Blood, inside `blood test`.
+The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package checks models written in plain Blood, inside `blood test`.
 
 A model has four parts:
 
@@ -85,7 +89,7 @@ test "the careless lock is caught" {
 
 ## An airlock
 
-This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut. A door may only leave Shut while the other one isn't open. That rule isn't enough. Both doors can be cleared at the same time, and then each one opens.
+This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut, and a door may only leave Shut while the other one isn't open. That rule isn't enough, because both doors can be cleared at the same time and then each one opens.
 
 The `interlock` flag adds the missing rule, that a cleared door stays put while the other is open. With it on, the test proves the property over all 8 reachable states.
 
@@ -174,9 +178,9 @@ A random test could miss this, since it takes one exact order of four moves.
 | `Violated` | A counterexample, with a witness trace and a replay token |
 | `Unknown` | Nothing was checked, such as when every trial was rejected |
 
-The package keeps these separate on purpose. A run that stopped early never reports `Proved`.
+The package keeps these separate on purpose, so a run that stopped early never reports `Proved`.
 
-## What else it checks
+## Drivers
 
 | Driver | Checks |
 |---|---|
@@ -191,6 +195,6 @@ The package keeps these separate on purpose. A run that stopped early never repo
 
 `@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram, and `Spec.format_proof` prints a failure as a step-by-step trace.
 
-## Models run with your tests
+## Running models with blood test
 
-A model is Blood code. `blood test` runs it and caches the result like any other test, so CI fails if the model and the code it checks no longer agree.
+A model is ordinary Blood code that `blood test` runs and caches like any other test, so CI fails if the model and the code it checks no longer agree.

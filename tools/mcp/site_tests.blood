@@ -10,6 +10,7 @@ test "site paths resolve safely" {
     assert site_path("/guide.html", "text/markdown")? == "/guide.md"
     assert site_path("/", "text/markdown, */*")? == "/llms.txt"
     assert site_path("/.env", "")? == "/.env.html"
+    assert site_path("/book/", "text/markdown, */*")? == "/book/index.html"
 }
 
 test "traversal stays inside the site folder" {
@@ -22,6 +23,7 @@ test "traversal stays inside the site folder" {
 test "content types follow the extension" {
     assert content_type("/x.woff2") == "font/woff2"
     assert content_type("/x.md") == "text/markdown; charset=utf-8"
+    assert content_type("/x.wasm") == "application/wasm"
     assert content_type("/x") == "application/octet-stream"
     assert extname("/a.b/c") == ""
     assert extname("/a/..") == ""
@@ -37,4 +39,10 @@ test "the first namespace line is dropped" {
 test "compiler logs report the user's line numbers" {
     let raw = "\u{1b}[31merror\u{1b}[0m at main.blood:5:3\n   --> main.blood:12:1\n    |\n 12 | fn x()\n  1 | y\n"
     assert clean_log(raw) == "error at main.blood:3:3\n   --> main.blood:10:1\n    |\n 10 | fn x()\n  1 | y\n"
+}
+
+test "code that can lift the compile limits is refused" {
+    assert refusal("@budget(max_steps: 9)\nconst X: u64 = 1") != ""
+    assert refusal("@deriver\nfn d() {}") != ""
+    assert refusal("@derive(Show)\nstruct P { x: u8 }") == ""
 }

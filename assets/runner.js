@@ -1,4 +1,4 @@
-// Shared by the playground and the interactive tour: the highlighted editor, POST /api/build,
+// Shared by the playground and the tour: the highlighted editor, POST /api/build,
 // and a worker that runs the wasm32-wasip1 module with WASI's fd_write and proc_exit and a 5 s limit.
 window.BloodRunner = (() => {
   const KW = /\b(namespace|pub|priv|fn|struct|enum|type|where|service|layer|provide|needs|fails|fail|try|catch|match|if|else|is|let|for|in|while|loop|continue|break|return|test|assert|mut|move|view|linear|impl|trait|const|defer|true|false)\b/
@@ -35,6 +35,7 @@ window.BloodRunner = (() => {
     const t0 = performance.now()
     let res
     try { res = await fetch('/api/build', { method: 'POST', body: source }) } catch { res = null }
+    if (res?.status === 503) return { ok: false, text: 'The compiler is busy with other programs. Try again in a few seconds.', refused: false }
     if (!res || !res.ok) return { ok: false, text: res ? await res.text() : 'The docs server could not be reached.', refused: !!res && res.status === 422 }
     return { ok: true, wasm: await res.arrayBuffer(), ms: performance.now() - t0 }
   }

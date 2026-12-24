@@ -1,0 +1,18 @@
+namespace docsrelease
+
+test "versions compare by number" {
+    assert newer("0.0.10", "0.0.9")
+    assert newer("0.1.0", "0.0.22")
+    assert !newer("0.0.21", "0.0.21")
+    assert !newer("0.0.21-rc1", "0.0.20")
+}
+
+test "the latest link names a version" {
+    assert version_of_url("https://github.com/anomalyco/blood/releases/tag/v0.0.22") == .Some("0.0.22")
+    assert version_of_url("https://github.com/anomalyco/blood/releases") is .None
+}
+
+test "docsverify's count of failures" {
+    assert failed_examples("✗ basics\n195/198 blocks verified with blood 0.0.22 (#22a8a91f)\n") == .Some(3)
+    assert failed_examples("no such package") is .None
+}
