@@ -65,7 +65,15 @@ blood run docsgen.main -- guide  # the blood guide cards
 
 ## Deploy
 
-For a deployed server, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to a commit from its `main` branch.
+The live copy runs on a Linux machine with systemd. To install or update one, pack the site here, copy `deploy.tar.xz` and `deploy/setup.sh` to `/tmp` on the machine, and run the script there with `sudo bash`:
+
+```sh
+sh deploy/pack.sh
+```
+
+It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) that follows Blood's releases. Pushing to GitHub doesn't deploy anything: [CI](.github/workflows/ci.yml) only tests the tools and examples, builds the site and checks that it serves.
+
+To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine.
 

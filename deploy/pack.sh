@@ -1,0 +1,14 @@
+#!/bin/sh
+# usage: deploy/pack.sh [OUT]   Run from the repository root. Builds the programs and packs them
+# with the site's files into OUT (default deploy.tar.xz), for deploy/setup.sh to install.
+set -eu
+out=${1:-deploy.tar.xz}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+mkdir "$dir/bin" "$dir/site"
+for p in docsbuild docsgen docsmcp docsrelease docsverify; do
+  blood build "$p.main" -o "$dir/bin/$p"; strip "$dir/bin/$p"
+done
+# The machine runs the programs, so it doesn't need their source.
+git ls-files | grep -v -E '^(apps|pkg|deploy|\.github)/|^(workspace\.blood|package\.lock)$' | tar c -T - | tar x -C "$dir/site"
+if [ -e book/book.json ]; then cp -rL book "$dir/site/book"; fi
+tar -C "$dir" -c bin site | xz -9e -T0 > "$out"
+ls -l "$out"
