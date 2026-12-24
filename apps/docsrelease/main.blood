@@ -232,7 +232,8 @@ priv fn upgrade(site: str, state: str, tools: str, version: str) -> str needs { 
     let copy = std.path.join(work, "site")
     let project = std.path.join(work, "project")
     empty_dir(work)?
-    copy_tree(site, copy, ["dist", ".blood", "book"])?
+    // Without the workspace, whose pinned compiler and programs the new release doesn't need.
+    copy_tree(site, copy, ["dist", ".blood", "book", "workspace.blood", "package.lock", "apps", "pkg"])?
     std.sys.Fs.make_dir_all(project)?
     std.sys.write_text(std.path.join(project, "package.blood"), "Package { name: \"empty\" }\n")?
     // Blood refuses a package with no source files.

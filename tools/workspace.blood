@@ -1,5 +1,0 @@
-/// The site's tools: `lib` (docslib) is shared by the others.
-Workspace {
-    members: ["lib", "build", "verify", "gen", "release"]
-    toolchain: "0.0.22"
-}

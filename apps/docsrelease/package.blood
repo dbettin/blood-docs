@@ -5,6 +5,6 @@ Package {
     src: "."
     entry: "docsrelease.main"
     deps: [
-        Dep { name: "docslib", source: .Path { path: "../lib" } }
+        Dep { name: "docslib" }
     ]
 }

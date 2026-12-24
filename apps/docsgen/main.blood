@@ -64,7 +64,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
     let home = std.sys.Env.var("HOME") ?? ""
     try {
         let said = if what == "std" {
-            gen_std(root, arg_or(args, 2, std.path.join(root, "tools")))?
+            gen_std(root, arg_or(args, 2, root))?
         } else if what == "guide" {
             gen_guide(root)?
         } else if what == "runnable" {

@@ -80,6 +80,6 @@ blood --json show --docs shapes.Circle
 
 Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array, but with only the first sentence of each comment, and it leaves out the operations inside a service and the methods inside a trait, so ask `blood show --sig` for those.
 
-The [standard library](std) module pages on this site are made that way, by a small Blood program, [`tools/gen`](https://github.com/dbettin/blood-docs/tree/main/tools/gen).
+The [standard library](std) module pages on this site are made that way, by a small Blood program, [`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen).
 
 Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v0.0.21).

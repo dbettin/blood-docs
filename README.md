@@ -38,35 +38,34 @@ There's also a [horror novel edition](https://github.com/dbettin/blood-book).
 
 ## Build
 
-The tools that build, check and serve the site are written in Blood, in [`tools/`](tools). You only need [Blood](https://github.com/anomalyco/blood#get-started).
+The tools that build, check and serve the site are written in Blood, as one workspace: programs in [`apps/`](apps), and the library they share in [`pkg/`](pkg). You only need [Blood](https://github.com/anomalyco/blood#get-started).
 
 ```sh
-cd tools
-blood test                                  # the tools' own tests
-(cd verify && blood run -- )                # compile and test every example, writes verified.json
-(cd build  && blood run -- ../..)           # write the site to dist/
-(cd mcp && blood run -- site 4321 ../../dist) # serve the site, playground and MCP
+blood test                               # the tools' own tests
+blood run docsverify.main                # compile and test every example, writes verified.json
+blood run docsbuild.main                 # write the site to dist/
+blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 ```
 
 | Package | What it does |
 |---|---|
-| `tools/lib` (`docslib`) | Sidebar order, code-block parsing and syntax highlighting, shared by the others |
-| `tools/build` (`docsbuild`) | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
-| `tools/verify` (`docsverify`) | Compiles every example and runs its tests |
-| `tools/gen` (`docsgen`) | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
-| `tools/release` (`docsrelease`) | Looks for a new Blood release and updates the site for it |
-| `tools/mcp` (`docsmcp`) | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`) |
+| `pkg/docslib` | Sidebar order, code-block parsing and syntax highlighting, shared by the others |
+| `apps/docsbuild` | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
+| `apps/docsverify` | Compiles every example and runs its tests |
+| `apps/docsgen` | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
+| `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
+| `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`) |
 
-`gen/` holds pages generated from the installed compiler. Rebuild them from `tools/gen`:
+`gen/` holds pages generated from the installed compiler. Rebuild them with:
 
 ```sh
-blood run -- std ../..                    # the std reference
-blood run -- guide ../..                  # the blood guide cards
+blood run docsgen.main -- std    # the std reference
+blood run docsgen.main -- guide  # the blood guide cards
 ```
 
 ## Deploy
 
-For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to a commit from its `main` branch.
+For a deployed server, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine.
 

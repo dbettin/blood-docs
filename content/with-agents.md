@@ -47,7 +47,7 @@ Each page is also a resource, `blood-docs://<slug>`, and `blood-docs://llms.txt`
 }
 ```
 
-The server speaks MCP 2026-07-28 and refuses clients that still open with `initialize`, as older versions of the protocol did. To run it locally instead, build `site/tools/mcp` from the [site's repository](https://github.com/dbettin/blood-docs) and run `docsmcp stdio dist` as a stdio server.
+The server speaks MCP 2026-07-28 and refuses clients that still open with `initialize`, as older versions of the protocol did. To run it locally instead, clone the [site's repository](https://github.com/dbettin/blood-docs), run `blood build docsmcp.main -o docsmcp` at its root, then run `docsmcp stdio dist` as a stdio server.
 
 ## Edit, test, check
 

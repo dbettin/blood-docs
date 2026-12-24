@@ -4,7 +4,6 @@
 Package {
     name: "docsmcp"
     src: "."
-    toolchain: "0.0.22"
     entry: "docsmcp.main"
     deps: [
         Dep { name: "mcp", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp" }, caps: [.Clock, .Random, .Scheduler] }
@@ -12,10 +11,5 @@ Package {
         Dep { name: "mcp.stdio", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", rev: "c83c24fd4c957d856b0141ef64671bdae37587f3", path: "pkg/mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
         Dep { name: "jsonrpc", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-    ]
-    grants: [
-        Grant { via: ["mcp.http", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
     ]
 }

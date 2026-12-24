@@ -1,11 +1,11 @@
 /// `docsverify`: compiles every Blood code block in content/ and runs its tests.
-/// `blood run -- [SLUG]`; writes verified.json in the site root (the nearest of `.`, `..`,
+/// `blood run docsverify.main -- [SLUG]`; writes verified.json in the site root (the nearest of `.`, `..`,
 /// `../..` holding verify-package.blood).
 Package {
     name: "docsverify"
     src: "."
     entry: "docsverify.main"
     deps: [
-        Dep { name: "docslib", source: .Path { path: "../lib" } }
+        Dep { name: "docslib" }
     ]
 }

@@ -1,0 +1,10 @@
+/// The site's programs are in `apps/` and the library they share is in `pkg/`.
+Workspace {
+    members: ["pkg/**", "apps/*"]
+    toolchain: "0.0.22"
+    grants: [
+        Grant { via: ["mcp.http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}
