@@ -56,7 +56,7 @@ test "a new note can be read back" {
 }
 ```
 
-The test goes through the real router and JSON encoding, but `http.Call.Loopback` hands each request straight to the app, so no socket opens. Serving it for real is one more function:
+The test goes through the same router and JSON encoding a server uses, but `http.Call.Loopback` hands each request straight to the app, so no socket opens. To serve it over the network, add a `main`:
 
 ```blood show
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
@@ -66,11 +66,33 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 }
 ```
 
-`http.serve` listens on `127.0.0.1`. For a container, use `http.serve_with` with `http.ServeOptions { addr: http.ANY_ADDR }`.
+`http.serve` listens on `127.0.0.1`. For a container, use `http.serve_with(8080, http.ServeOptions { addr: http.ANY_ADDR }, { _ => .Continue })`. The server calls the last argument while it runs and stops once it returns `.Stop`.
+
+To stop cleanly on Ctrl-C or when a container stops, let `main` watch for the signals. Open requests then get up to 5 seconds to finish (`drain_ms` in `ServeOptions`). If the task scope around the server is cancelled, for example by a timeout, the server ends at once.
+
+```blood
+#> layer Notes2: http.App {
+#>     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } { b.add(.Get, "/", 0)? }
+#>     fn handle(mut req: http.Request) -> http.Response { http.Response.text(200, "notes\n") }
+#> }
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Notes2 } {
+        let listener = http.listen_on(http.ANY_ADDR, 8080)?
+        defer { std.sys.Net.close(move listener) ?? () }
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        http.serve_on_signals(listener, signals, http.ServeOptions {}, { _ => .Continue })?
+    }
+}
+```
+
+`http.listen(8080)` takes connections from this machine only; `listen_on(http.ANY_ADDR, ...)` takes them from anywhere.
+
+A [trap](errors) in a handler stops the whole server process with status 101, and in-flight requests are lost. The process skips `defer` and the drain. For request data that might be bad, use calls that fail instead of trapping, such as `checked_add` instead of `+` and `v.get(i)?` instead of `v[i]`.
 
 ### Errors become status codes
 
-A handler's `fails` list maps to responses, scoped to the one request:
+Each error in a handler's `fails` list becomes a response status, and it affects only that request:
 
 | Failure | Status |
 |---|---|
@@ -82,7 +104,7 @@ A handler's `fails` list maps to responses, scoped to the one request:
 
 ### Calling other APIs
 
-The HTTP client is a service too, so the code that fetches never knows whether it's talking to the network or to a stub:
+The HTTP client is a service too, so a test can answer the requests with a stub, and the fetching code doesn't change:
 
 ```blood
 @derive(std.Json)
@@ -101,12 +123,83 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets and certificates. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; both have switches in the config.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses. The config has a setting to allow each. The dialer connects over IPv4 only.
 
-The `http` package also has cookies, forms, HTML, WebSockets and a lower-level `http.App` layer when you want to route requests yourself.
+Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
+
+Layers on top of `http.Client` add behavior to every request made inside them:
+
+```blood
+fn whoami() -> str needs { http.Client } fails { http.ClientError } {
+    let resp = http.Client.get("/v1/me")?
+    std.text.from_utf8_slice(resp.body.view_of()) ?? ""
+}
+
+test "layers wrap the client" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_get("/v1/me", 200, "ada")
+        provide { http.Client.BaseUrl("https://api.example.test"), http.Client.Bearer("t0ken"), http.Client.Decompress(1_048_576) } {
+            assert whoami()? == "ada"
+        }
+    }
+}
+```
+
+| Layer | Does |
+|---|---|
+| `http.Client.BaseUrl(url)` | Resolves relative URLs against `url` |
+| `http.Client.Bearer(token)`, `http.Client.DefaultHeader(name, value)` | Adds a header to every request |
+| `http.Client.Cookies(...)` | Keeps cookies between requests |
+| `http.Client.Redirects(config)`, `http.Client.Retry(config)` | Follows redirects; retries failed requests |
+| `http.Client.Decompress(max_bytes)` | Asks for and decodes gzip, Zstandard and Deflate responses, up to `max_bytes` decoded. New in 0.0.21. Brotli isn't decoded yet |
+
+In the `provide` list, put `Decompress` after the base client and before `Redirects`, so each redirect hop asks for compression on its own and you get decoded bytes.
+
+The `http` package also has cookies, forms, HTML and WebSockets.
 
 > [!WARNING]
-> HTTPS runs on Blood's own TLS 1.3, which is unaudited. Don't use it in production yet.
+> HTTPS runs on Blood's own TLS 1.3, which nobody has audited. Don't use it in production yet.
+
+### Routing by hand
+
+To read requests and build responses yourself, write an `http.App` layer. `routes` gives each path a number, and `handle` answers it. `main` provides it like a service layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
+
+`http.serve_file`, new in 0.0.21, answers from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, answers `If-None-Match` with 304 and `Range` with 206, and never lists a directory. It refuses paths that leave the root, including encoded ones such as `..%2F`:
+
+```blood
+layer Site: http.App needs { std.sys.Fs } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/hello/{name}", 0)?
+        b.add(.Get, "/assets/*path", 1)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(answer) { return answer }
+        match req.route_id {
+            0 => http.Response.text(200, "hello ${req.param(0) ?? "you"}\n")
+            _ => {
+                let path = req.param(0) ?? ""
+                http.serve_file(std.path.OsPath.from_str("/www"), "/$path", req)
+            }
+        }
+    }
+}
+
+test "routes and files" {
+    provide { std.sys.MemFs(), Site } {
+        std.sys.Fs.make_dir_all("/www")?
+        std.sys.Fs.write("/www/app.css", std.bytes.of_str("body {}"))?
+        std.sys.Fs.write("/secret", std.bytes.of_str("key"))?
+        assert http.call(.Get, "/hello/ada").status == 200
+        let css = http.call(.Get, "/assets/app.css")
+        assert css.status == 200 && css.content_type == "text/css; charset=utf-8"
+        assert http.call(.Get, "/assets/..%2Fsecret").status == 404
+        assert http.call(.Get, "/nowhere").status == 404
+    }
+}
+```
+
+`/assets/*path` matches everything after `/assets/`, and `http.call` sends a request to the app without a socket. `serve_file` buffers files up to 16 MiB by default (`max_buffered_bytes` in `http.FileOptions`), which also sets the index file, `Cache-Control` and whether to follow symlinks that stay inside the root. Serve only a directory that untrusted users can't write to: a directory swapped for a symlink while a request runs can still lead outside the root.
 
 ## SQL into structs
 
@@ -129,11 +222,13 @@ test "find orders over 100" {
 }
 ```
 
-`sql.sqlite.Memory` is `bsqlite`, a SQLite written in Blood, so tests need no database server and no C library.
+`sql.sqlite.Memory` is `bsqlite`, a SQLite written in Blood, so tests don't need a database server or a C library.
+
+Since 0.0.20, the SQLite layers (`Memory`, `MemoryWith` and `Open`) need `std.sys.Clock`, which sets the database's wall clock. In `main` it's filled in with `std.sys.Clock.Live`. In tests and other code, provide it next to the layer as above, or use `std.sys.Clock.Fixed` or `std.sys.Clock.Test` for timestamps that don't change between runs. Without one, the `provide` is refused with `missing_provider`.
 
 ### Values go in as parameters
 
-Inside a `sql"..."` string, `$name` and `${expr}` become bound parameters. They're never pasted into the SQL text, so there's no injection to guard against:
+Inside a `sql"..."` string, `$name` and `${expr}` become bound parameters. They're never pasted into the SQL text, so a value can't inject SQL:
 
 ```blood
 @derive(sql.Row)
@@ -154,12 +249,17 @@ test "sql strings bind their values" {
 |---|---|
 | `exec()` | Rows changed |
 | `query_as<T>()` | Every row, as `Vec<T>` |
-| `query_one<T>()` | Exactly one row; fails with `NotFound` on none |
-| `query_opt<T>()` | `Option<T>` |
+| `query_one<T>()` | Exactly one row; fails with `NotFound` on none and `Decode` on more than one |
+| `query_opt<T>()` | `Option<T>`; `None` on zero rows, `Decode` on more than one |
 | `scalar<T>()` | The single value of a one-column row |
-| `returning_one<T>()`, `returning_all<T>()` | Rows from `... RETURNING` |
+| `scalar_opt<T>()` | Like `scalar`, but `None` on zero rows or `NULL` |
+| `returning_one<T>()`, `returning_opt<T>()`, `returning_all<T>()` | Rows from `... RETURNING` |
 
-`sql.list(xs)` expands to `(?, ?, ...)` for `IN`, and `sql.ident(name)` quotes a table or column name after checking it.
+`sql.list(xs)` expands to `(?, ?, ...)` for `IN`, and `sql.ident(name)` quotes a table or column name after checking it. `sql.frag(text)` and `sql.unsafe_raw(text)` paste text into the SQL, so never pass user input to them. Another query inside `sql"..."` brings its SQL and its values. Building a query never fails; a mistake such as an empty list comes back when you run it.
+
+The same methods exist as functions that take SQL text and a list of values, such as `sql.query_one<Item>("SELECT id, name FROM items WHERE id = ?", [sql.int(1)])`. In plain SQL text, write `?` for each value, or `?1`, `?2` to use one value twice.
+
+`@derive(sql.Row)` matches columns to fields by name. Fields can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`. Extra columns are ignored, and a missing one fails with `Decode`. `u64` values above `std.i64.MAX` fail with `Usage`.
 
 ### Pick the database with a layer
 
@@ -167,21 +267,134 @@ Functions say `needs { sql.Db }`. Which database they reach depends on what's pr
 
 | Layer | Database |
 |---|---|
-| `sql.sqlite.Memory` | A fresh in-memory SQLite database |
-| `sql.sqlite.Open(path, options)` | A SQLite file |
-| `sql.pg.Open(config)` | PostgreSQL |
+| `sql.sqlite.Memory` | A fresh in-memory SQLite database. Needs `std.sys.Clock`. |
+| `sql.sqlite.MemoryWith(options)` | In memory, with options such as `migrations`. Needs `std.sys.Clock`. |
+| `sql.sqlite.Open(path, options)` | A SQLite file. Needs `std.sys.Fs` and `std.sys.Clock`. |
+| `sql.pg.Open(config)`, `sql.pg.Pooled(pool)` | A PostgreSQL connection pool |
 | `sql.Recorder(dialect)` | A test double that records every call |
 
 ### Transactions
 
-```blood show
-let total = sql.tx_write(|mut tx: sql.Tx| -> i64 {
-    let _ = tx.exec(sql"INSERT INTO items(name) VALUES(${"beta"})")?
-    tx.scalar<i64>(sql"SELECT count(*) FROM items")?
-})?
+```blood
+#> @derive(sql.Row)
+#> pub struct Item { id: i64, name: str }
+#>
+test "a transaction commits when its block returns" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL)")?
+        let total = sql.tx_write(|mut tx: sql.Tx| -> i64 {
+            let _ = tx.exec(sql"INSERT INTO items(name) VALUES(${"beta"})")?
+            tx.scalar<i64>(sql"SELECT count(*) FROM items")?
+        })?
+        assert total == 1
+        let renamed = sql.tx_retry(3, |mut tx: sql.Tx| -> Result<i64, sql.Error> {
+            try tx.exec(sql"UPDATE items SET name = ${"delta"} WHERE name = ${"beta"}")
+        })?
+        assert renamed == 1
+    }
+}
 ```
 
-The transaction commits when the block returns and rolls back when it fails. `sql.tx_retry(3, ...)` retries when the database reports it's busy.
+The transaction commits when the block returns and rolls back when it fails. `sql.tx` starts a deferred transaction, `sql.tx_write` takes the write lock up front on SQLite, and `sql.tx_with(mode, ...)` takes any `sql.TxMode`.
+
+`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`, so wrap its body in `try`: a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
+
+To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. A transaction they start becomes a savepoint, and `sql.exec_script` fails with `Usage`. Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
+
+### Tables, filters and migrations
+
+`@derive(sql.Table)` adds table helpers to a struct, and also derives `sql.Row`. `sql.where_all` and `sql.opt` build a `WHERE` from optional filters that drop out when they're `None`. `sql.migrate` applies numbered migrations once each:
+
+```blood
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "users")
+pub struct User {
+    pub id: i64,
+    @sql.Table(unique: true) pub email: str,
+    pub bio: Option<str>,
+}
+
+@derive(sql.Row)
+pub struct Item { id: i64, name: str }
+
+pub fn find_items(name: Option<str>, min_id: Option<i64>) -> Vec<Item> needs { sql.Db } fails { sql.Error } {
+    let filter = sql.where_all([
+        sql.opt(name, |n| sql.eq(sql.ident("name"), n)),
+        sql.opt(min_id, |n| sql.ge(sql.ident("id"), n)),
+    ])
+    sql"SELECT id, name FROM items $filter ORDER BY id".query_as<Item>()?
+}
+
+test "tables, filters, migrations" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        sql.exec_script(User.create_table_sql(.Sqlite))?
+        let _ = User.insert(User { id: 1, email: "ada@example.com", bio: .None })?
+        assert User.find(1)? is .Some(_)
+        let email = "ada@example.com"
+        let u = sql"SELECT ${User.cols()} FROM ${User.table()} WHERE ${User.c().email} = $email".query_one<User>()?
+        assert u.id == 1
+        let dup = try User.insert(User { id: 2, email: "ada@example.com", bio: .None })
+        assert dup is .Err(sql.Error.UniqueViolation { .. })
+
+        let migrations: Vec<sql.Migration> = [
+            sql.Migration { version: 1, name: "create_items", up: "CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL)" },
+            sql.Migration { version: 2, name: "seed", up: "INSERT INTO items(name) VALUES('alpha'), ('beta')" },
+        ]
+        assert sql.migrate(migrations)? == 2
+        assert sql.migrate(migrations)? == 0
+        assert find_items(.Some("beta"), .None)?.len() == 1
+        assert find_items(.None, .Some(2))?.len() == 1
+    }
+}
+```
+
+A table also gets `update(u)` and `delete(id)`. `@sql.Table(name: ...)` is required. The primary key is `id` unless a field has `@sql.Table(pk: true)`. Fields also take `column`, `unique`, `sql_type` and `default_expr`. Other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
+
+`sql.Update.new(table)` builds an `UPDATE` and refuses to run without a `WHERE` unless you call `allow_unbounded()`. For partial updates from a request body, derive `sql.Patch` on a struct of `std.FieldPatch` fields and call `sql.patch_one`.
+
+`sql.migrate` runs each new version in its own transaction, returns how many it applied, and records each with a checksum in `schema_migrations`. Changing an applied migration fails with `MigrationMismatch`. Migrations only go forward, versions must be positive and ascending, and only one migrator may run at a time. A script with its own `BEGIN` or `COMMIT` fails with `Usage`.
+
+### Batches and middleware
+
+`sql.batch()` queues several queries and runs them in order with one call to the database layer. You must run or discard a batch, and the compiler rejects code that drops one. On SQLite a batch isn't atomic. Use `b.run_in(tx)` inside a transaction when it must be all or nothing.
+
+```blood show
+let b = sql.batch()
+let ins = b.exec(sql"INSERT INTO items(name) VALUES(${"delta"})")
+let one = b.query_one<Item>(sql"SELECT id, name FROM items WHERE id = ${1i64}")
+let out = b.run()?
+let inserted = out.exec(ins)?
+let item = out.one(one)?
+```
+
+These layers go on top of any database:
+
+| Layer | Effect |
+|---|---|
+| `sql.ReadOnly` | Fails `exec`, `returning_*`, `exec_script` and any transaction that isn't `TxMode.ReadOnly` with `Usage`. It doesn't read the SQL, so a write sent through `query_as` still runs |
+| `sql.QueryBudget(max)` | Caps the number of queries in its scope |
+| `sql.SlowLog(threshold_ms)` | Logs queries that take at least `threshold_ms` to `std.Log` under `sql.slow` |
+
+### Errors and limits
+
+| `sql.Error` | Meaning |
+|---|---|
+| `Connection` | The connection or its I/O failed |
+| `Busy`, `Timeout` | The database is locked or timed out; worth retrying |
+| `UniqueViolation`, `ForeignKeyViolation`, `Constraint` | A constraint failed |
+| `Syntax { at }` | Malformed SQL. `at` is the reported position, or `0` |
+| `NotFound` | No row where one was required |
+| `Decode` | A value or row didn't match the target type |
+| `Transaction` | The transaction is closed, unknown or broken |
+| `MigrationMismatch { version }` | An applied migration changed |
+| `Usage` | The call was used wrongly |
+| `Internal` | An unexpected failure, such as a corrupt SQLite file or a full disk |
+
+- `sql.sqlite.Open` can lose the last few commits on power loss. Run `sql.sqlite.Sqlite.pragma_exec("synchronous = FULL")` after opening to flush every commit, at some cost in speed.
+- `sql.sqlite` groups and joins with a fixed hash key, so crafted data can make queries slow.
+- `sql.load_many` loads child rows for a list of parent ids into a map that crafted keys can slow down. With ids from users, use `sql.load_many_with_key` and a key from `std.crypto.SipKey.random()`.
+- Adapters exist for SQLite and PostgreSQL only. `Mysql` and `Duckdb` are dialects a query can render for, with no adapter.
+- `sql.pg` uses Blood's unaudited TLS. Behind PgBouncer in transaction or statement mode it needs `stmt_cache: sql.StmtCache.Off` in its pool config.
 
 ## Adding the packages
 

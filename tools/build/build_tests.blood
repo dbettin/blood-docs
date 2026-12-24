@@ -22,5 +22,5 @@ test "slugify and uri_component match build.mjs" {
 }
 
 test "plain flattens HTML for the search index" {
-    assert plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; &#39;"
+    assert plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
 }

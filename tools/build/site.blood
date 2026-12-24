@@ -3,7 +3,7 @@ namespace docsbuild
 // Reading the site: pages in sidebar order, the slugs links may point at, docsverify's
 // results, the runnable blocks and the generated std reference.
 
-pub const VERSION: str = "0.0.19"
+pub const VERSION: str = "0.0.21"
 
 /// One block's docsverify result.
 @derive(Copy)
@@ -31,10 +31,11 @@ pub struct Page {
     pub script: str = ""
 }
 
-/// The generated std reference's index: its pages and every item with its URL.
+/// The generated std reference's index: its pages and every item with its URL and
+/// search text.
 pub struct StdRef {
     pub pages: Vec<str>
-    pub items: Vec<(str, str)>
+    pub items: Vec<(str, str, str)>
 }
 
 priv fn exists(path: str) -> bool needs { std.sys.Fs } {
@@ -75,16 +76,16 @@ pub fn load_runnable(root: str) -> Set<str> needs { std.sys.Fs } fails { std.sys
 
 /// gen/std/index.json, when the std reference has been generated.
 pub fn load_std_ref(root: str) -> Option<StdRef> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let path = std.path.join(std.path.join(std.path.join(root, "gen"), "std"), "index.json")
+    let path = std.path.join(root, "gen/std/index.json")
     if !exists(path) { return .None }
     let text = read_text(path)?
     let c = std.json.Cursor.new(text)
     let pages: Vec<str> = []
     let ps = c.field("pages")?
     while ps.next_elem()? is .Some(p) { pages.push(p.as_str()?) }
-    let items: Vec<(str, str)> = []
+    let items: Vec<(str, str, str)> = []
     let is = c.field("items")?
-    while is.next_elem()? is .Some(pair) { items.push((pair.index(0)?.as_str()?, pair.index(1)?.as_str()?)) }
+    while is.next_elem()? is .Some(pair) { items.push((pair.index(0)?.as_str()?, pair.index(1)?.as_str()?, pair.index(2)?.as_str()?)) }
     .Some(StdRef { pages, items })
 }
 
@@ -113,7 +114,7 @@ pub fn frontmatter(src: str) -> (Map<str, str>, str) {
 
 /// Every page in sidebar order. `nav` already holds the std reference section.
 pub fn load_pages(root: str, nav: [docslib.Section]) -> Vec<Page> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
-    let gen = std.path.join(std.path.join(root, "gen"), "std")
+    let gen = std.path.join(root, "gen")
     let pages: Vec<Page> = []
     for sec in nav {
         for slug in sec.pages {
@@ -122,14 +123,17 @@ pub fn load_pages(root: str, nav: [docslib.Section]) -> Vec<Page> needs { std.sy
                 continue
             }
             let content = std.path.join(std.path.join(root, "content"), "$slug.md")
-            let agents = std.path.join(std.path.join(std.path.join(root, "gen"), "agents"), "$slug.md")
-            let file = if exists(content) { content } else if exists(agents) { agents } else { std.path.join(gen, "$slug.md") }
-            let is_ref = file.starts_with(gen)
+            let agents = std.path.join(gen, "agents/$slug.md")
+            // The std overview is written by hand; only its list of modules is generated.
+            let is_ref = sec.is_ref && slug != "std"
+            let file = if is_ref { std.path.join(gen, "std/$slug.md") } else if exists(content) { content } else { agents }
             if !exists(file) {
                 std.sys.Stdio.eprintln("missing content/$slug.md")
                 continue
             }
             let (meta, body) = frontmatter(read_text(file)?)
+            let modules = std.path.join(gen, "std/modules.md")
+            if slug == "std" && exists(modules) { body.push("\n${read_text(modules)?}") }
             let title = meta.lookup("title") ?? ""
             let description = meta.lookup("description") ?? ""
             pages.push(Page {

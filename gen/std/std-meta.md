@@ -1,21 +1,21 @@
 ---
 title: std/meta
-description: Compile-time reflection used by @derive. 193 public items, generated from blood's own signatures and doc comments.
+description: Compile-time reflection used by @derive. 198 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
 | [std/meta.blood](#std-meta-blood) | 66 |
 | [std/meta/attrs.blood](#std-meta-attrs-blood) | 9 |
-| [std/meta/builder.blood](#std-meta-builder-blood) | 62 |
+| [std/meta/builder.blood](#std-meta-builder-blood) | 61 |
 | [std/meta/derive.blood](#std-meta-derive-blood) | 5 |
 | [std/meta/derive/variants.blood](#std-meta-derive-variants-blood) | 1 |
 | [std/meta/dispatch.blood](#std-meta-dispatch-blood) | 1 |
 | [std/meta/json.blood](#std-meta-json-blood) | 1 |
 | [std/meta/json/policy.blood](#std-meta-json-policy-blood) | 0 |
-| [std/meta/name.blood](#std-meta-name-blood) | 10 |
+| [std/meta/name.blood](#std-meta-name-blood) | 16 |
 | [std/meta/nodes.blood](#std-meta-nodes-blood) | 20 |
 | [std/meta/read.blood](#std-meta-read-blood) | 9 |
 | [std/meta/uses.blood](#std-meta-uses-blood) | 1 |
@@ -28,47 +28,54 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-meta-Attr"><a class="ref-name" href="#std-meta-Attr">std.meta.Attr</a></div>
 
 ```blood sig
-pub struct std.meta.Attr
+pub struct std.meta.Attr { by: Def, args: std.Vec<AttrArg> }
 ```
 
-An attribute written on a service, one of its operations or a mount: the definition that declares it (`http.get`) and its arguments.
+An attribute written on a service, one of its operations or a mount: the definition that
+declares it (`http.get`) and its arguments.
 
 <div class="ref-item" id="std-meta-AttrArg"><a class="ref-name" href="#std-meta-AttrArg">std.meta.AttrArg</a></div>
 
 ```blood sig
-pub struct std.meta.AttrArg
+pub struct std.meta.AttrArg { key: str, value: AttrValue }
 ```
 
-One argument of a field's or variant's attribute for the trait being derived, checked against the trait's attrs struct before the deriver runs: `@grammar.Parse(sep: ",")` is key `sep` with `Str { value: "," }`.
+One argument of a field's or variant's attribute for the trait being derived, checked
+against the trait's attrs struct before the deriver runs: `@grammar.Parse(sep: ",")` is
+key `sep` with `Str { value: "," }`. A function (`parse: time.parse`) is a `Def` with the
+trait function's signature, which a plan can `Call`.
 
 <div class="ref-item" id="std-meta-Builder"><a class="ref-name" href="#std-meta-Builder">std.meta.Builder</a></div>
 
 ```blood sig
-pub struct std.meta.Builder
+pub struct std.meta.Builder { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode> }
 ```
 
 <div class="ref-item" id="std-meta-ClosureParam"><a class="ref-name" href="#std-meta-ClosureParam">std.meta.ClosureParam</a></div>
 
 ```blood sig
-pub struct std.meta.ClosureParam
+pub struct std.meta.ClosureParam { name: str, binder: Binder }
 ```
 
 <div class="ref-item" id="std-meta-Def"><a class="ref-name" href="#std-meta-Def">std.meta.Def</a></div>
 
 ```blood sig
-pub struct std.meta.Def
+pub struct std.meta.Def { id: u64 }
 ```
 
 <div class="ref-item" id="std-meta-DefInfo"><a class="ref-name" href="#std-meta-DefInfo">std.meta.DefInfo</a></div>
 
 ```blood sig
-pub struct std.meta.DefInfo
+pub struct std.meta.DefInfo { name: str, has_origin: bool, shape: DefShape, path: str, generic_path: str, type_args: std.Vec<Ty>, doc: str }
 ```
+
+- `path: str`: Its full name (`api.Todo`), where `name` is the short one (`Todo`).
+- `generic_path: str`: The generic that produced this instance, or the empty string for other definitions.
 
 <div class="ref-item" id="std-meta-Expr"><a class="ref-name" href="#std-meta-Expr">std.meta.Expr</a></div>
 
 ```blood sig
-pub struct std.meta.Expr
+pub struct std.meta.Expr { id: u64 }
 ```
 
 Handle to an expression in `Builder.exprs`.
@@ -76,21 +83,28 @@ Handle to an expression in `Builder.exprs`.
 <div class="ref-item" id="std-meta-Field"><a class="ref-name" href="#std-meta-Field">std.meta.Field</a></div>
 
 ```blood sig
-pub struct std.meta.Field
+pub struct std.meta.Field { name: str, ty: Ty, born: str, attrs: std.Vec<AttrArg>, refined: std.Option<Refined>, default: Default, doc: str, private: bool }
 ```
 
-A struct's or variant's field.
+A struct's or variant's field. `born` is the name it was declared with, which a rename edit
+keeps (`name` when it was never renamed). `attrs` are the arguments of its attribute for the
+trait being derived (`std.meta.attr`). `refined` is set when its type is a refined type
+(`type Status = u16 where ..`), so a deriver reads the base it must parse or print and the
+rule it must hold.
+
+- `default: Default`: The field's declared default as a note schema reads it (`std.meta.Default`): the value an absent key decodes to, or the refusal that names this field.
+- `private: bool`: Whether this field is declared `priv`.
 
 <div class="ref-item" id="std-meta-FieldInit"><a class="ref-name" href="#std-meta-FieldInit">std.meta.FieldInit</a></div>
 
 ```blood sig
-pub struct std.meta.FieldInit
+pub struct std.meta.FieldInit { name: str, value: Expr }
 ```
 
 <div class="ref-item" id="std-meta-FnSig"><a class="ref-name" href="#std-meta-FnSig">std.meta.FnSig</a></div>
 
 ```blood sig
-pub struct std.meta.FnSig
+pub struct std.meta.FnSig { name: str, params: std.Vec<ParamSig>, return_type: Ty, fails: std.Vec<Def>, needs: std.Vec<Def>, export_name: std.Option<str> }
 ```
 
 A function's signature: a trait's function (`needs` is empty) or a function being derived.
@@ -98,47 +112,51 @@ A function's signature: a trait's function (`needs` is empty) or a function bein
 <div class="ref-item" id="std-meta-ForwardAttr"><a class="ref-name" href="#std-meta-ForwardAttr">std.meta.ForwardAttr</a></div>
 
 ```blood sig
-pub struct std.meta.ForwardAttr
+pub struct std.meta.ForwardAttr { owner: Def, keep: std.Vec<str>, refuse: std.Vec<str> }
 ```
 
-Rule for copying another trait's attributes from the target struct (and selected fields) onto an emitted companion struct: copy only keys in `keep`, and refuse any key in `refuse`.
+Rule for copying another trait's attributes from the target struct (and selected fields) onto
+an emitted companion struct: copy only keys in `keep`, and refuse any key in `refuse`.
 
 <div class="ref-item" id="std-meta-FromClause"><a class="ref-name" href="#std-meta-FromClause">std.meta.FromClause</a></div>
 
 ```blood sig
-pub struct std.meta.FromClause
+pub struct std.meta.FromClause { rows: std.Vec<FromRow> }
 ```
 
 <div class="ref-item" id="std-meta-FromRow"><a class="ref-name" href="#std-meta-FromRow">std.meta.FromRow</a></div>
 
 ```blood sig
-pub struct std.meta.FromRow
+pub struct std.meta.FromRow { root: Escaping, origins: std.Vec<Source> }
 ```
 
 <div class="ref-item" id="std-meta-ImplFn"><a class="ref-name" href="#std-meta-ImplFn">std.meta.ImplFn</a></div>
 
 ```blood sig
-pub struct std.meta.ImplFn
+pub struct std.meta.ImplFn { name: str, overflow: OverflowMode, body: Expr, always_inline: bool }
 ```
+
+- `always_inline: bool`: Whether the generated function is declared `@inline(always)`.
 
 <div class="ref-item" id="std-meta-Layout"><a class="ref-name" href="#std-meta-Layout">std.meta.Layout</a></div>
 
 ```blood sig
-pub struct std.meta.Layout
+pub struct std.meta.Layout { repr: Repr, align: u32, fields: std.Vec<u32> }
 ```
 
-A definition's written layout: its `@repr(..)`, its `@align(N)` (0 when none is written) and each struct field's `@align(N)` in declaration order (0 when none; empty for an enum).
+A definition's written layout: its `@repr(..)`, its `@align(N)` (0 when none is written)
+and each struct field's `@align(N)` in declaration order (0 when none; empty for an enum).
 
 <div class="ref-item" id="std-meta-LoopInit"><a class="ref-name" href="#std-meta-LoopInit">std.meta.LoopInit</a></div>
 
 ```blood sig
-pub struct std.meta.LoopInit
+pub struct std.meta.LoopInit { name: str, ty: Ty, value: Expr }
 ```
 
 <div class="ref-item" id="std-meta-Mount"><a class="ref-name" href="#std-meta-Mount">std.meta.Mount</a></div>
 
 ```blood sig
-pub struct std.meta.Mount
+pub struct std.meta.Mount { name: str, service: Def, attrs: std.Vec<Attr> }
 ```
 
 A service a service mounts as a member (`tasks: Tasks`), with that member's attributes.
@@ -146,23 +164,28 @@ A service a service mounts as a member (`tasks: Tasks`), with that member's attr
 <div class="ref-item" id="std-meta-OpSig"><a class="ref-name" href="#std-meta-OpSig">std.meta.OpSig</a></div>
 
 ```blood sig
-pub struct std.meta.OpSig
+pub struct std.meta.OpSig { sig: FnSig, suspends: bool, attrs: std.Vec<Attr>, doc: str, symbol: std.Option<str> }
 ```
 
-One operation of a service: its signature (`needs` is empty), its attributes, its written extern binding (`= "blood_ui_open"`) and its doc comment.
+One operation of a service: its signature (`needs` is empty), its attributes, its written
+extern binding (`= "blood_ui_open"`) and its doc comment.
+
+- `suspends: bool`: Always `false`: the `suspends` modifier is retired. Reflection is positional and the v0.0.2 seed still reifies this slot, so it stays until the next seed drops it.
 
 <div class="ref-item" id="std-meta-ParamSig"><a class="ref-name" href="#std-meta-ParamSig">std.meta.ParamSig</a></div>
 
 ```blood sig
-pub struct std.meta.ParamSig
+pub struct std.meta.ParamSig { name: str, ty: Ty, convention: Convention, attrs: std.Vec<AttrArg>, refined: std.Option<Refined> }
 ```
 
-A parameter: its name, type and convention, and (on a function being derived) the arguments of its attribute for the trait (`@cli.Command(short: "w") width: u64`) and what its type is refined by, when it is a refined type.
+A parameter: its name, type and convention, and (on a function being derived) the arguments
+of its attribute for the trait (`@cli.Command(short: "w") width: u64`) and what its type is
+refined by, when it is a refined type.
 
 <div class="ref-item" id="std-meta-Pat"><a class="ref-name" href="#std-meta-Pat">std.meta.Pat</a></div>
 
 ```blood sig
-pub struct std.meta.Pat
+pub struct std.meta.Pat { id: u64 }
 ```
 
 Handle to a pattern in `Builder.pats`.
@@ -170,21 +193,25 @@ Handle to a pattern in `Builder.pats`.
 <div class="ref-item" id="std-meta-PatField"><a class="ref-name" href="#std-meta-PatField">std.meta.PatField</a></div>
 
 ```blood sig
-pub struct std.meta.PatField
+pub struct std.meta.PatField { name: str, pat: Pat }
 ```
 
 <div class="ref-item" id="std-meta-Refined"><a class="ref-name" href="#std-meta-Refined">std.meta.Refined</a></div>
 
 ```blood sig
-pub struct std.meta.Refined
+pub struct std.meta.Refined { base: Ty, name: str, rule: str, holds: Def }
 ```
 
-A field's refined type: the type it reads as, its name, its rule as source (`100 <= self && self <= 599`, empty when the rule has no source spelling), and `holds`, the derived pure predicate `fn(v: base) -> bool` that checks a value against the rule.
+A field's refined type: the type it reads as, its name, its rule as source (`100 <= self &&
+self <= 599`, empty when the rule has no source spelling), and `holds`, the derived pure
+predicate `fn(v: base) -> bool` that checks a value against the rule. Calling `holds` is how
+a deriver checks a refined value without writing the rule again; `refined_what` is the text
+to report when it fails.
 
 <div class="ref-item" id="std-meta-Refused"><a class="ref-name" href="#std-meta-Refused">std.meta.Refused</a></div>
 
 ```blood sig
-pub struct std.meta.Refused
+pub struct std.meta.Refused { field: str, reason: str }
 ```
 
 Error raised inside a deriver when a type, trait signature or field cannot derive.
@@ -192,27 +219,33 @@ Error raised inside a deriver when a type, trait signature or field cannot deriv
 <div class="ref-item" id="std-meta-Schema"><a class="ref-name" href="#std-meta-Schema">std.meta.Schema</a></div>
 
 ```blood sig
-pub struct std.meta.Schema
+pub struct std.meta.Schema { target: Def, trait_def: Def, defs: std.Vec<DefInfo>, types: std.Vec<TyNode>, implemented: std.Vec<Ty>, uses: std.Vec<Def>, layouts: std.Vec<Layout>, def_attrs: std.Vec<std.Vec<AttrArg>> }
 ```
+
+- `uses: std.Vec<Def>`: The definitions the trait's `@deriver(.., uses: [..])` lets derived code name, in order.
+- `layouts: std.Vec<Layout>`: Each definition's written layout, parallel to `defs`: read it with `std.meta.layout`.
+- `def_attrs: std.Vec<std.Vec<AttrArg>>`: Each definition's header attributes for the derived trait, parallel to `defs`: read with `std.meta.def_attrs`.
 
 <div class="ref-item" id="std-meta-Source"><a class="ref-name" href="#std-meta-Source">std.meta.Source</a></div>
 
 ```blood sig
-pub struct std.meta.Source
+pub struct std.meta.Source { selection: Selection, param: u32, steps: std.Vec<FromStep> }
 ```
 
 <div class="ref-item" id="std-meta-StructField"><a class="ref-name" href="#std-meta-StructField">std.meta.StructField</a></div>
 
 ```blood sig
-pub struct std.meta.StructField
+pub struct std.meta.StructField { name: str, ty: Ty, attrs: std.Vec<Attr>, private: bool, default: std.Option<Expr>, source_field: std.Option<str> }
 ```
 
 One field of an emitted `std.meta.Item.Struct`.
 
+- `source_field: std.Option<str>`: When set, copy matching attrs from this source field on the target struct.
+
 <div class="ref-item" id="std-meta-Ty"><a class="ref-name" href="#std-meta-Ty">std.meta.Ty</a></div>
 
 ```blood sig
-pub struct std.meta.Ty
+pub struct std.meta.Ty { id: u64 }
 ```
 
 Handle to a type in `Schema.types` or `Builder.types`.
@@ -220,127 +253,154 @@ Handle to a type in `Schema.types` or `Builder.types`.
 <div class="ref-item" id="std-meta-Variant"><a class="ref-name" href="#std-meta-Variant">std.meta.Variant</a></div>
 
 ```blood sig
-pub struct std.meta.Variant
+pub struct std.meta.Variant { name: str, fields: std.Vec<Field>, attrs: std.Vec<AttrArg>, doc: str, positional: bool, private: bool }
 ```
+
+- `positional: bool`: Whether this variant is a tuple variant (non-empty fields numbered `"0"`, `"1"`, …). Unit variants and named-field variants (including single-field `Some { value }`) are `false`.
+- `private: bool`: Whether this variant is declared `priv`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-meta-AttrValue"><a class="ref-name" href="#std-meta-AttrValue">std.meta.AttrValue</a></div>
 
 ```blood sig
-pub enum std.meta.AttrValue
+pub enum std.meta.AttrValue { Bool { value: bool }, Int { value: i64 }, Str { value: str }, Fn { def: Def }, Variant { name: str } }
 ```
 
 <div class="ref-item" id="std-meta-BinOp"><a class="ref-name" href="#std-meta-BinOp">std.meta.BinOp</a></div>
 
 ```blood sig
-pub enum std.meta.BinOp
+pub enum std.meta.BinOp { Add, Sub, Mul, Div, Rem, BitAnd, BitOr, BitXor, Shl, Shr, And, Or, Eq, Ne, Lt, Le, Gt, Ge }
 ```
 
 <div class="ref-item" id="std-meta-BufOp"><a class="ref-name" href="#std-meta-BufOp">std.meta.BufOp</a></div>
 
 ```blood sig
-pub enum std.meta.BufOp
+pub enum std.meta.BufOp { New, Len, Push, Pop, Get }
 ```
 
 <div class="ref-item" id="std-meta-Convention"><a class="ref-name" href="#std-meta-Convention">std.meta.Convention</a></div>
 
 ```blood sig
-pub enum std.meta.Convention
+pub enum std.meta.Convention { Read, Inout, Move }
 ```
 
 <div class="ref-item" id="std-meta-Default"><a class="ref-name" href="#std-meta-Default">std.meta.Default</a></div>
 
 ```blood sig
-pub enum std.meta.Default
+pub enum std.meta.Default { Required, Computed, Literal { value: Literal } }
 ```
 
-What a field's declared default means to a note schema: `Required` — none is declared, so a note that omits the field's key is refused at check time; `Computed` — one is declared but not as a literal (a Pack-derived `= []`), so a note schema over the struct is refused when derived, naming the field; `Literal` — an absent key decodes to this value.
+What a field's declared default means to a note schema: `Required` — none is declared, so
+a note that omits the field's key is refused at check time; `Computed` — one is declared
+but not as a literal (a Pack-derived `= []`), so a note schema over the struct is refused
+when derived, naming the field; `Literal` — an absent key decodes to this value.
 
 <div class="ref-item" id="std-meta-DefShape"><a class="ref-name" href="#std-meta-DefShape">std.meta.DefShape</a></div>
 
 ```blood sig
-pub enum std.meta.DefShape
+pub enum std.meta.DefShape { Struct { linear: bool, fields: std.Vec<Field> }, Enum { linear: bool, variants: std.Vec<Variant> }, Trait { fns: std.Vec<FnSig> }, Fn { sig: FnSig, doc: str }, Other, Service { ops: std.Vec<OpSig>, mounts: std.Vec<Mount>, attrs: std.Vec<Attr>, doc: str }, Refined { refined: Refined } }
 ```
 
-What a definition is.
+What a definition is. `Fn` is only ever the target, a function with `@derive(..)`: its
+signature and its doc comment, lines joined by newlines (empty when it has none).
+
+- `Service { ops: std.Vec<OpSig>, mounts: std.Vec<Mount>, attrs: std.Vec<Attr>, doc: str }`: A service: its operations in order, the services it mounts, its own attributes and doc.
+- `Refined { refined: Refined }`: A refined type (`type Port = u16 where self > 0`): its base type, short name, rule text, and predicate.
 
 <div class="ref-item" id="std-meta-DerivePlan"><a class="ref-name" href="#std-meta-DerivePlan">std.meta.DerivePlan</a></div>
 
 ```blood sig
-pub enum std.meta.DerivePlan
+pub enum std.meta.DerivePlan { Emit { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode>, fns: std.Vec<ImplFn> }, Refuse { field: str, reason: str }, Define { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode>, params: std.Vec<ParamSig>, return_type: Ty, overflow: OverflowMode, body: Expr }, Items { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode>, items: std.Vec<Item> } }
 ```
+
+- `Define { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode>, params: std.Vec<ParamSig>, return_type: Ty, overflow: OverflowMode, body: Expr }`: For a function `f` with `@derive(T)`: the function `T_for_f`. Its `needs` and `fails` are inferred from `body`; `Param` indexes `params`, whose `attrs` must be empty.
+- `Items { types: std.Vec<TyNode>, pats: std.Vec<PatNode>, exprs: std.Vec<ExprNode>, items: std.Vec<Item> }`: A multi-item derive's output: named definitions and impls, each published under its own hash and binding (for example a companion struct, `Todos_client`, or `Todos_serve`). `Emit` writes one impl of the trait and cannot say a layer or a second definition.
 
 <div class="ref-item" id="std-meta-Escaping"><a class="ref-name" href="#std-meta-Escaping">std.meta.Escaping</a></div>
 
 ```blood sig
-pub enum std.meta.Escaping
+pub enum std.meta.Escaping { Result, Param { index: u32 } }
 ```
 
 <div class="ref-item" id="std-meta-FromStep"><a class="ref-name" href="#std-meta-FromStep">std.meta.FromStep</a></div>
 
 ```blood sig
-pub enum std.meta.FromStep
+pub enum std.meta.FromStep { Field { name: str }, Position { index: u32 }, Element, Rest, Repeat { steps: std.Vec<std.meta.FromStep> } }
 ```
 
 <div class="ref-item" id="std-meta-Item"><a class="ref-name" href="#std-meta-Item">std.meta.Item</a></div>
 
 ```blood sig
-pub enum std.meta.Item
+pub enum std.meta.Item { Layer { name: str, params: std.Vec<ParamSig>, needs: std.Vec<Ty>, ops: std.Vec<ImplFn>, target: std.Option<Def> }, Fn { name: str, params: std.Vec<ParamSig>, return_type: Ty, needs: std.Vec<Ty>, overflow: OverflowMode, body: Expr }, Type { name: str, linear: bool, variants: std.Vec<Variant> }, Struct { name: str, linear: bool, inherit_copy: bool, fields: std.Vec<StructField>, attrs: std.Vec<Attr>, forward_attrs: std.Vec<ForwardAttr> }, Impl { trait_def: Def, self_type: Ty, fns: std.Vec<ImplFn> }, Const { name: str, ty: Ty, value: Expr } }
 ```
 
-One definition a multi-item derive writes.
+One definition a multi-item derive writes. `Ty` in an item's own fields indexes the plan's type
+arena, like `Define`'s signature; a layer's op signatures come from the service itself, so
+its ops carry bodies only.
+
+- `Layer { name: str, params: std.Vec<ParamSig>, r#needs: std.Vec<Ty>, ops: std.Vec<ImplFn>, target: std.Option<Def> }`: `layer <name>(<params>): <target or the derive's service> needs { <needs> }`. When `target` is `None`, the emitted layer implements the deriving service (`schema.target`).
+- `Fn { name: str, params: std.Vec<ParamSig>, return_type: Ty, r#needs: std.Vec<Ty>, overflow: OverflowMode, body: Expr }`: A free `fn <name>(<params>) -> <return_type> needs { <needs> }`; `fails` is inferred from the body, like `Define`'s.
+- `Type { name: str, r#linear: bool, variants: std.Vec<Variant> }`: An `enum <name>` beside the deriving target, its variants written by the plan. A sibling a later item names through `TyNode.Emitted`, in this item order: the writer registers each Type's own binding before the items after it are written.
+- `Struct { name: str, r#linear: bool, inherit_copy: bool, fields: std.Vec<StructField>, attrs: std.Vec<Attr>, forward_attrs: std.Vec<ForwardAttr> }`: A `struct <name>` beside the deriving target, its fields written by the plan.
+- `Impl { trait_def: Def, self_type: Ty, fns: std.Vec<ImplFn> }`: An `impl <trait_def> for <self_type>` written alongside the deriving target.
+- `Const { name: str, ty: Ty, value: Expr }`: A `const <name>: <ty> = <value>` in the deriving target's namespace, its initializer written by the plan. `ty` indexes the plan's type arena; the value is checked and baked like a written constant, so both `const` initializers and runtime code can use it. Appended last so the positional `Reflect` tags of `Layer`..`Impl` (0..=4) stay unchanged.
 
 <div class="ref-item" id="std-meta-Literal"><a class="ref-name" href="#std-meta-Literal">std.meta.Literal</a></div>
 
 ```blood sig
-pub enum std.meta.Literal
+pub enum std.meta.Literal { Unit, Bool { value: bool }, U8 { value: u8 }, U16 { value: u16 }, U32 { value: u32 }, U64 { value: u64 }, I8 { value: i8 }, I16 { value: i16 }, I32 { value: i32 }, I64 { value: i64 }, F32 { bits: u32 }, F64 { bits: u64 }, Float { bits: u64 }, Int { high: i64, low: u64 }, Char { code: u32 }, Str { value: str } }
 ```
 
-A literal preserves its kind (a bare integer is not a typed `u64`).
+A literal preserves its kind (a bare integer is not a typed `u64`). Floating
+point payloads carry their bits, including the distinction between +0 and -0.
 
 <div class="ref-item" id="std-meta-OverflowMode"><a class="ref-name" href="#std-meta-OverflowMode">std.meta.OverflowMode</a></div>
 
 ```blood sig
-pub enum std.meta.OverflowMode
+pub enum std.meta.OverflowMode { Default, Trap, Wrap }
 ```
 
 <div class="ref-item" id="std-meta-Repr"><a class="ref-name" href="#std-meta-Repr">std.meta.Repr</a></div>
 
 ```blood sig
-pub enum std.meta.Repr
+pub enum std.meta.Repr { Default, C { nopad: bool }, Transparent, Int { int: Scalar }, CInt { int: Scalar } }
 ```
 
-A struct's or enum's written `@repr(..)`: `C` keeps C's field order and padding (`nopad` refuses any padding byte), `Transparent` is its one field's layout, `Int` a fieldless enum stored as that integer and `CInt` a C tagged union with that tag.
+A struct's or enum's written `@repr(..)`: `C` keeps C's field order and padding (`nopad`
+refuses any padding byte), `Transparent` is its one field's layout, `Int` a fieldless enum
+stored as that integer and `CInt` a C tagged union with that tag.
 
 <div class="ref-item" id="std-meta-Scalar"><a class="ref-name" href="#std-meta-Scalar">std.meta.Scalar</a></div>
 
 ```blood sig
-pub enum std.meta.Scalar
+pub enum std.meta.Scalar { U8, U16, U32, U64, I8, I16, I32, I64, F32, F64, F16, Bool }
 ```
+
+- `Bool`: A SIMD lane's `bool` (`simd<bool, N>`, the lane a compare writes). A bare scalar type spells `bool` as its own type node, so no fact row in the codec's scalar table carries it.
 
 <div class="ref-item" id="std-meta-Selection"><a class="ref-name" href="#std-meta-Selection">std.meta.Selection</a></div>
 
 ```blood sig
-pub enum std.meta.Selection
+pub enum std.meta.Selection { Value, Place, Slots }
 ```
 
 <div class="ref-item" id="std-meta-Step"><a class="ref-name" href="#std-meta-Step">std.meta.Step</a></div>
 
 ```blood sig
-pub enum std.meta.Step
+pub enum std.meta.Step { Let { name: str, ty: Ty, value: Expr }, Do { expr: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-TextForm"><a class="ref-name" href="#std-meta-TextForm">std.meta.TextForm</a></div>
 
 ```blood sig
-pub enum std.meta.TextForm
+pub enum std.meta.TextForm { String, Substring }
 ```
 
 <div class="ref-item" id="std-meta-UnOp"><a class="ref-name" href="#std-meta-UnOp">std.meta.UnOp</a></div>
 
 ```blood sig
-pub enum std.meta.UnOp
+pub enum std.meta.UnOp { Neg, Not, BitNot }
 ```
 
 <p class="ref-kind">Constants</p>
@@ -351,7 +411,9 @@ pub enum std.meta.UnOp
 pub const std.meta.EMITTED_DEF_BIT: u64
 ```
 
-High-bit tag distinguishing a sibling item emitted within the current `DerivePlan.Items` from sealed/reached definitions in `Schema.defs` (avoids colliding with `QuoteDef` `reached` handles appended at `s.defs.len() + at` and `plan_ref` hash deduplication).
+High-bit tag distinguishing a sibling item emitted within the current `DerivePlan.Items`
+from sealed/reached definitions in `Schema.defs` (avoids colliding with `QuoteDef` `reached`
+handles appended at `s.defs.len() + at` and `plan_ref` hash deduplication).
 
 <div class="ref-item" id="std-meta-MAX_ATTR_TEXT_BYTES"><a class="ref-name" href="#std-meta-MAX_ATTR_TEXT_BYTES">std.meta.MAX_ATTR_TEXT_BYTES</a></div>
 
@@ -359,7 +421,10 @@ High-bit tag distinguishing a sibling item emitted within the current `DerivePla
 pub const std.meta.MAX_ATTR_TEXT_BYTES: u64
 ```
 
-The largest attribute string literal an `@derive` may carry: 64 KiB.
+The largest attribute string literal an `@derive` may carry: 64 KiB. An attribute names a
+setting, never a payload; a larger one is refused at resolve time with `derive_attr` (and at
+decode time) instead of riding into the derive pool, where a 10 MB literal reached
+`internal_error: concrete member malformed` after hundreds of MB of work.
 
 <p class="ref-kind">Functions</p>
 
@@ -487,7 +552,7 @@ pub fn std.meta.unit(mut b: std.meta.Builder) -> std.meta.Expr
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>bind.Pack for std.meta.BinOp</code> <code>bind.Pack for std.meta.OverflowMode</code> <code>bind.Pack for std.meta.Scalar</code> <code>bind.Pack for std.meta.UnOp</code> <code>std.Eq for std.meta.BinOp</code> <code>std.Eq for std.meta.Scalar</code> <code>std.Eq for std.meta.UnOp</code></p>
+<p class="ref-impls"><code id="std-bind_Pack_for_meta_BinOp">bind.Pack for std.meta.BinOp</code> <code id="std-bind_Pack_for_meta_OverflowMode">bind.Pack for std.meta.OverflowMode</code> <code id="std-bind_Pack_for_meta_Scalar">bind.Pack for std.meta.Scalar</code> <code id="std-bind_Pack_for_meta_UnOp">bind.Pack for std.meta.UnOp</code> <code id="std-Eq_for_meta_BinOp">std.Eq for std.meta.BinOp</code> <code id="std-Eq_for_meta_Scalar">std.Eq for std.meta.Scalar</code> <code id="std-Eq_for_meta_UnOp">std.Eq for std.meta.UnOp</code></p>
 
 
 ## std/meta/attrs.blood
@@ -548,7 +613,8 @@ The fieldless variant tag set for `key`, or `None` if absent; refuses a value th
 pub fn std.meta.call_or_override(mut b: std.meta.Builder, attrs: Vec<std.meta.AttrArg>, trait_def: std.meta.Def, member: str, self_ty: Option<std.meta.Ty>, args: Vec<std.meta.CallArg>) -> std.meta.Expr fails { std.meta.Refused }
 ```
 
-`f(args)` when `key` names a function, else `trait_def.member(args)`: the call a trait function's attribute key overrides.
+`f(args)` when `key` names a function, else `trait_def.member(args)`: the call a trait
+function's attribute key overrides.
 
 <div class="ref-item" id="std-meta-fn_call"><a class="ref-name" href="#std-meta-fn_call">std.meta.fn_call</a></div>
 
@@ -570,7 +636,7 @@ pub fn std.meta.has_attr(attrs: Vec<std.meta.AttrArg>, key: str) -> bool fails {
 <div class="ref-item" id="std-meta-Stack"><a class="ref-name" href="#std-meta-Stack">std.meta.Stack</a></div>
 
 ```blood sig
-pub struct std.meta.Stack
+pub struct std.meta.Stack { name: str, elem: Ty }
 ```
 
 <p class="ref-kind">Enums</p>
@@ -578,7 +644,7 @@ pub struct std.meta.Stack
 <div class="ref-item" id="std-meta-Operand"><a class="ref-name" href="#std-meta-Operand">std.meta.Operand</a></div>
 
 ```blood sig
-pub enum std.meta.Operand
+pub enum std.meta.Operand { Field { param: u32, field: str }, Local { name: str } }
 ```
 
 <p class="ref-kind">Functions</p>
@@ -631,7 +697,8 @@ pub fn std.meta.check_target_non_linear(s: std.meta.Schema) fails { std.meta.Ref
 pub fn std.meta.copy_expr(mut b: std.meta.Builder, value: std.meta.Expr) -> std.meta.Expr
 ```
 
-The language clone of `value`.
+The language clone of `value`. Its callee handle is 0 and unused: the plan names the
+built-in duplication for a member call named `clone` (retired `copy` remains reserved).
 
 <div class="ref-item" id="std-meta-def_info"><a class="ref-name" href="#std-meta-def_info">std.meta.def_info</a></div>
 
@@ -665,7 +732,8 @@ pub fn std.meta.field_expr(mut b: std.meta.Builder, base: std.meta.Expr, field: 
 pub fn std.meta.field_self(f: std.meta.Field) -> std.Option<std.meta.Ty>
 ```
 
-The `Self` a deriver states for one field: its base when the field is refined, none when plain (b3737).
+The `Self` a deriver states for one field: its base when the field is refined, none when
+plain.
 
 <div class="ref-item" id="std-meta-has_impl"><a class="ref-name" href="#std-meta-has_impl">std.meta.has_impl</a></div>
 
@@ -679,7 +747,8 @@ pub fn std.meta.has_impl(s: std.meta.Schema, ty: std.meta.Ty) -> bool
 pub fn std.meta.holds(mut b: std.meta.Builder, r: std.meta.Refined, value: std.meta.Expr) -> std.meta.Expr
 ```
 
-`T__rule(value)`: whether `value` keeps the refined type's rule, through the predicate the loader derives from the rule itself, so a deriver never writes the rule again.
+`T__rule(value)`: whether `value` keeps the refined type's rule, through the predicate the
+loader derives from the rule itself, so a deriver never writes the rule again.
 
 <div class="ref-item" id="std-meta-if_expr"><a class="ref-name" href="#std-meta-if_expr">std.meta.if_expr</a></div>
 
@@ -815,7 +884,11 @@ pub fn std.meta.read_op(mut b: std.meta.Builder, op: std.meta.Operand) -> std.me
 pub fn std.meta.refine_guard(mut b: std.meta.Builder, raw: str, refined_def: std.meta.Def, r: std.meta.Refined, read: std.meta.Expr, fail: std.meta.Expr) -> std.meta.Expr
 ```
 
-`let raw: base = <read>; if !T__rule(raw) { <fail> } else { T(raw)`: the read-check-construct guard every reader deriver builds over a refined field (b2516).
+`let raw: base = <read>; if !T__rule(raw) { <fail> } else { T(raw)`: the read-check-construct
+guard every reader deriver builds over a refined field. The read is each trait's
+own (the base's reader) and the fail each error's own — `std.json.Bad` naming the rule,
+`std.Malformed` at the value's bytes — while the rule's predicate and the refined value's
+construction are the same everywhere, so they are written once here.
 
 <div class="ref-item" id="std-meta-refined_value"><a class="ref-name" href="#std-meta-refined_value">std.meta.refined_value</a></div>
 
@@ -831,7 +904,10 @@ pub fn std.meta.refined_value(mut b: std.meta.Builder, ty: std.meta.Def, value: 
 pub fn std.meta.refined_what(r: std.meta.Refined) -> str
 ```
 
-What a refined value must be, for an error: `Status (100 <= self && self <= 599)`, or just the type's name when its rule has no source spelling.
+What a refined value must be, for an error: `Status (100 <= self && self <= 599)`, or just
+the type's name when its rule has no source spelling. A deriver reads it into its own error,
+so `expected Status (..), found 700` and `invalid value '700' ..: expected Status (..)` name
+the same rule in the same words.
 
 <div class="ref-item" id="std-meta-Schema-fields"><a class="ref-name" href="#std-meta-Schema-fields">std.meta.Schema.fields</a></div>
 
@@ -839,7 +915,8 @@ What a refined value must be, for an error: `Status (100 <= self && self <= 599)
 pub fn std.meta.Schema.fields(s: std.meta.Schema) -> std.Vec<std.meta.Field>
 ```
 
-The target's fields: empty when the target is an enum, a function or a trait, so a deriver asks for the field list instead of matching `def_info(s, s.target).shape`.
+The target's fields: empty when the target is an enum, a function or a trait, so a deriver
+asks for the field list instead of matching `def_info(s, s.target).shape`.
 
 <div class="ref-item" id="std-meta-Schema-variants"><a class="ref-name" href="#std-meta-Schema-variants">std.meta.Schema.variants</a></div>
 
@@ -847,7 +924,8 @@ The target's fields: empty when the target is an enum, a function or a trait, so
 pub fn std.meta.Schema.variants(s: std.meta.Schema) -> std.Vec<std.meta.Variant>
 ```
 
-The target's variants: empty when the target is a struct, a function, a trait or an enum with no variants, so ask the shape whether the target is an enum.
+The target's variants: empty when the target is a struct, a function, a trait or an enum with
+no variants, so ask the shape whether the target is an enum.
 
 <div class="ref-item" id="std-meta-seq"><a class="ref-name" href="#std-meta-seq">std.meta.seq</a></div>
 
@@ -919,7 +997,9 @@ pub fn std.meta.trait_call(mut b: std.meta.Builder, trait_def: std.meta.Def, mem
 pub fn std.meta.trait_call_typed(mut b: std.meta.Builder, trait_def: std.meta.Def, member: str, type_args: std.Vec<std.meta.Ty>, args: std.Vec<std.meta.CallArg>) -> std.meta.Expr
 ```
 
-The trait member call, `type_args` as written: a stated base is the one written type argument a trait op takes, so dispatch never selects through the refined type — the value is read as its base, never matched to it; empty is the trait's own `Self` (b3737).
+The trait member call, `type_args` as written: a stated base is the one written type
+argument a trait op takes, so dispatch never selects through the refined type — the value
+is read as its base, never matched to it; empty is the trait's own `Self`.
 
 <div class="ref-item" id="std-meta-trait_fns"><a class="ref-name" href="#std-meta-trait_fns">std.meta.trait_fns</a></div>
 
@@ -933,7 +1013,8 @@ pub fn std.meta.trait_fns(s: std.meta.Schema) -> std.Vec<std.meta.FnSig> fails {
 pub fn std.meta.tuple_bind(mut b: std.meta.Builder, names: std.Vec<str>, scrut: std.meta.Expr, body: std.meta.Expr) -> std.meta.Expr
 ```
 
-`match scrut { (names..) => body }`, each name bound unhygienically so the fragments in `body` built elsewhere read it.
+`match scrut { (names..) => body }`, each name bound unhygienically so the fragments in
+`body` built elsewhere read it.
 
 <div class="ref-item" id="std-meta-ty_node"><a class="ref-name" href="#std-meta-ty_node">std.meta.ty_node</a></div>
 
@@ -959,12 +1040,6 @@ pub fn std.meta.u64_lit(mut b: std.meta.Builder, value: u64) -> std.meta.Expr
 
 ```blood sig
 pub fn std.meta.uint_lit(mut b: std.meta.Builder, value: u64) -> std.meta.Expr
-```
-
-<div class="ref-item" id="std-meta-value_stack"><a class="ref-name" href="#std-meta-value_stack">std.meta.value_stack</a></div>
-
-```blood sig
-pub fn std.meta.value_stack(mut b: std.meta.Builder, target: std.meta.Def) -> std.meta.Stack
 ```
 
 <div class="ref-item" id="std-meta-variant_bind_pat"><a class="ref-name" href="#std-meta-variant_bind_pat">std.meta.variant_bind_pat</a></div>
@@ -1008,7 +1083,10 @@ pub fn std.meta.derive_hash(s: std.meta.Schema) -> std.meta.DerivePlan
 pub fn std.meta.derive_ord(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-`std.Ord`'s deriver: `cmp` compares the fields in order (an enum's variant position first) and `unordered` asks the fields (the variant's, for an enum), so a value holding a NaN is unordered as the NaN is.
+`std.Ord`'s deriver: `cmp` compares the fields in order (an enum's variant position first)
+and `unordered` asks the fields (the variant's, for an enum), so a value holding a NaN is
+unordered as the NaN is. A target the walk takes (a `Vec<Self>` field) walks its items on the
+heap, as `cmp`, `Hash` and `Show` do.
 
 <div class="ref-item" id="std-meta-derive_show"><a class="ref-name" href="#std-meta-derive_show">std.meta.derive_show</a></div>
 
@@ -1024,10 +1102,10 @@ pub fn std.meta.derive_show(s: std.meta.Schema) -> std.meta.DerivePlan
 <div class="ref-item" id="std-meta-TagAnswer"><a class="ref-name" href="#std-meta-TagAnswer">std.meta.TagAnswer</a></div>
 
 ```blood sig
-pub enum std.meta.TagAnswer
+pub enum std.meta.TagAnswer { Eq, Ord { ordering: Def } }
 ```
 
-The two answers a flat tag-first comparison gives when the variants differ (b3578).
+The two answers a flat tag-first comparison gives when the variants differ.
 
 
 ## std/meta/dispatch.blood
@@ -1037,7 +1115,7 @@ The two answers a flat tag-first comparison gives when the variants differ (b357
 <div class="ref-item" id="std-meta-derive_dispatch"><a class="ref-name" href="#std-meta-derive_dispatch">std.meta.derive_dispatch</a></div>
 
 ```blood sig
-pub fn std.meta.derive_dispatch(s: std.meta.Schema) -> std.meta.DerivePlan
+pub fn std.meta.derive_dispatch(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.Refused }
 ```
 
 `derive_dispatch`: the impl of `T` for the deriving enum or struct.
@@ -1058,7 +1136,7 @@ pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for JsonPairKey</code> <code>std.Hash for JsonPairKey</code></p>
+<p class="ref-impls"><code id="std-Eq_for_JsonPairKey">std.Eq for std.JsonPairKey</code> <code id="std-Hash_for_JsonPairKey">std.Hash for std.JsonPairKey</code></p>
 
 
 ## std/meta/name.blood
@@ -1071,7 +1149,11 @@ pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan
 pub trait std.Enum
 ```
 
-Derive bundle expanding to `std.Name`, `std.FromName`, `std.Variants`, and `std.arena.Ordinal` for non-empty, non-linear fieldless enums (empty enums are refused by `std.arena.Ordinal`).
+Derive bundle expanding to `std.Name`, `std.FromName`, `std.Variants`, and
+`std.arena.Ordinal` for non-empty, non-linear fieldless enums (empty enums are refused by
+`std.arena.Ordinal`).
+
+Override a variant's printed and parsed name with `@std.Name(text: "...")`.
 
 <div class="ref-item" id="std-EnumTag"><a class="ref-name" href="#std-EnumTag">std.EnumTag</a></div>
 
@@ -1079,7 +1161,11 @@ Derive bundle expanding to `std.Name`, `std.FromName`, `std.Variants`, and `std.
 pub trait std.EnumTag
 ```
 
-Returns the zero-based declaration-order tag of any non-linear enum, including enums whose variants carry payloads (use `std.arena.Ordinal` when a fieldless enum also needs `of`).
+Returns the zero-based declaration-order tag of any non-linear enum, including enums whose
+variants carry payloads (use `std.arena.Ordinal` when a fieldless enum also needs `of`).
+
+Note: Blood's derive expander currently attaches `T: std.EnumTag` to any type parameter named
+in a payload field (matching `std.Name`), even though `tag` ignores payload values.
 
 <div class="ref-item" id="std-FromName"><a class="ref-name" href="#std-FromName">std.FromName</a></div>
 
@@ -1087,7 +1173,11 @@ Returns the zero-based declaration-order tag of any non-linear enum, including e
 pub trait std.FromName
 ```
 
-Parses a non-linear fieldless enum from its printed variant name (`snake_case` by default, or the `@std.Name(text: "...")` override shared with `std.Name`).
+Parses a non-linear fieldless enum from its printed variant name (`snake_case` by default, or
+the `@std.Name(text: "...")` override shared with `std.Name`).
+
+Refuses structs, linear enums, enums with payload fields, and enums where two variants
+produce the same printed name.
 
 <div class="ref-item" id="std-Name"><a class="ref-name" href="#std-Name">std.Name</a></div>
 
@@ -1103,15 +1193,56 @@ pub trait std.Variants
 
 Enumerates every variant of a non-linear fieldless enum in declaration order.
 
+Unlike `std.arena.Ordinal.of` (which traps on out-of-range indices), `at` returns `None`.
+
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-NameAttrs"><a class="ref-name" href="#std-NameAttrs">std.NameAttrs</a></div>
 
 ```blood sig
-pub struct std.NameAttrs
+pub struct std.NameAttrs { text: str }
 ```
 
-What `@std.Name(..)` may set on a variant: the printed name when it is not the variant's snake_case spelling (`Syntax` prints `syntax_error`).
+What `@std.Name(..)` may set on a variant: the printed name when it is not the variant's
+snake_case spelling (`Syntax` prints `syntax_error`).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-EnumTag-tag"><a class="ref-name" href="#std-EnumTag-tag">std.EnumTag.tag</a></div>
+
+```blood sig
+fn std.EnumTag.tag(x: Self) -> u64
+```
+
+<div class="ref-item" id="std-FromName-from_name"><a class="ref-name" href="#std-FromName-from_name">std.FromName.from_name</a></div>
+
+```blood sig
+fn std.FromName.from_name(text: str) -> Option<Self> from {}
+```
+
+<div class="ref-item" id="std-Name-name"><a class="ref-name" href="#std-Name-name">std.Name.name</a></div>
+
+```blood sig
+fn std.Name.name(x: Self) -> str from {}
+```
+
+<div class="ref-item" id="std-Variants-at"><a class="ref-name" href="#std-Variants-at">std.Variants.at</a></div>
+
+```blood sig
+fn std.Variants.at(index: u64) -> Option<Self>
+```
+
+<div class="ref-item" id="std-Variants-count"><a class="ref-name" href="#std-Variants-count">std.Variants.count</a></div>
+
+```blood sig
+fn std.Variants.count() -> u64
+```
+
+<div class="ref-item" id="std-Variants-values"><a class="ref-name" href="#std-Variants-values">std.Variants.values</a></div>
+
+```blood sig
+fn std.Variants.values() -> Vec<Self>
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -1121,7 +1252,8 @@ What `@std.Name(..)` may set on a variant: the printed name when it is not the v
 pub fn std.meta.derive_enum_tag(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-Deriver for `@derive(std.EnumTag)`: emits `tag(x)` returning each variant's zero-based declaration-order index for any non-linear enum (including enums carrying payloads).
+Deriver for `@derive(std.EnumTag)`: emits `tag(x)` returning each variant's zero-based
+declaration-order index for any non-linear enum (including enums carrying payloads).
 
 <div class="ref-item" id="std-meta-derive_from_name"><a class="ref-name" href="#std-meta-derive_from_name">std.meta.derive_from_name</a></div>
 
@@ -1129,7 +1261,9 @@ Deriver for `@derive(std.EnumTag)`: emits `tag(x)` returning each variant's zero
 pub fn std.meta.derive_from_name(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-Deriver for `@derive(std.FromName)`: emits `from_name(text)` matching each variant's `std.meta.name_text` spelling to `std.Option.Some(Variant)` and returning `std.Option.None` otherwise.
+Deriver for `@derive(std.FromName)`: emits `from_name(text)` matching each variant's
+`std.meta.name_text` spelling to `std.Option.Some(Variant)` and returning `std.Option.None`
+otherwise.
 
 <div class="ref-item" id="std-meta-derive_name"><a class="ref-name" href="#std-meta-derive_name">std.meta.derive_name</a></div>
 
@@ -1143,7 +1277,8 @@ pub fn std.meta.derive_name(s: std.meta.Schema) -> std.meta.DerivePlan
 pub fn std.meta.derive_variants(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-Deriver for `@derive(std.Variants)`: emits `count()`, `at(index)`, and `values()` for a non-linear fieldless enum in declaration order.
+Deriver for `@derive(std.Variants)`: emits `count()`, `at(index)`, and `values()` for a
+non-linear fieldless enum in declaration order.
 
 
 ## std/meta/nodes.blood
@@ -1153,49 +1288,49 @@ Deriver for `@derive(std.Variants)`: emits `count()`, `at(index)`, and `values()
 <div class="ref-item" id="std-meta-CallArg"><a class="ref-name" href="#std-meta-CallArg">std.meta.CallArg</a></div>
 
 ```blood sig
-pub struct std.meta.CallArg
+pub struct std.meta.CallArg { convention: Convention, value: Expr }
 ```
 
 <div class="ref-item" id="std-meta-Closure"><a class="ref-name" href="#std-meta-Closure">std.meta.Closure</a></div>
 
 ```blood sig
-pub struct std.meta.Closure
+pub struct std.meta.Closure { params: std.Vec<ClosureParam>, ret: Ty, fails: std.Vec<Def>, body: Expr, spelling: ClosureSpelling }
 ```
 
 <div class="ref-item" id="std-meta-ClosureType"><a class="ref-name" href="#std-meta-ClosureType">std.meta.ClosureType</a></div>
 
 ```blood sig
-pub struct std.meta.ClosureType
+pub struct std.meta.ClosureType { params: std.Vec<Binder>, ret: Ty, forwards_fails: bool }
 ```
 
 <div class="ref-item" id="std-meta-FnType"><a class="ref-name" href="#std-meta-FnType">std.meta.FnType</a></div>
 
 ```blood sig
-pub struct std.meta.FnType
+pub struct std.meta.FnType { from: FromClause, params: std.Vec<Binder>, ret: Ty }
 ```
 
 <div class="ref-item" id="std-meta-ForExpr"><a class="ref-name" href="#std-meta-ForExpr">std.meta.ForExpr</a></div>
 
 ```blood sig
-pub struct std.meta.ForExpr
+pub struct std.meta.ForExpr { ty: Ty, source: ForSource, else_body: std.Option<Expr>, binder: Pat, body: Expr }
 ```
 
 <div class="ref-item" id="std-meta-ListClause"><a class="ref-name" href="#std-meta-ListClause">std.meta.ListClause</a></div>
 
 ```blood sig
-pub struct std.meta.ListClause
+pub struct std.meta.ListClause { ty: Ty, source: ForSource, binder: str, filter: std.Option<Expr>, body: ListItem }
 ```
 
 <div class="ref-item" id="std-meta-MatchArm"><a class="ref-name" href="#std-meta-MatchArm">std.meta.MatchArm</a></div>
 
 ```blood sig
-pub struct std.meta.MatchArm
+pub struct std.meta.MatchArm { pat: Pat, has_guard: bool, guard: Expr, body: Expr }
 ```
 
 <div class="ref-item" id="std-meta-Quote"><a class="ref-name" href="#std-meta-Quote">std.meta.Quote</a></div>
 
 ```blood sig
-pub struct std.meta.Quote
+pub struct std.meta.Quote { builder: str, builders: std.Vec<Def>, tree: QuoteTree }
 ```
 
 <p class="ref-kind">Enums</p>
@@ -1203,76 +1338,82 @@ pub struct std.meta.Quote
 <div class="ref-item" id="std-meta-Binder"><a class="ref-name" href="#std-meta-Binder">std.meta.Binder</a></div>
 
 ```blood sig
-pub enum std.meta.Binder
+pub enum std.meta.Binder { View { ty: Ty }, Mut { ty: Ty }, Move { ty: Ty } }
 ```
 
 <div class="ref-item" id="std-meta-ClosureSpelling"><a class="ref-name" href="#std-meta-ClosureSpelling">std.meta.ClosureSpelling</a></div>
 
 ```blood sig
-pub enum std.meta.ClosureSpelling
+pub enum std.meta.ClosureSpelling { Pipe, Block }
 ```
 
-How a closure literal was written: a trailing block is expanded into its caller (b1654).
+How a closure literal was written: a trailing block is expanded into its caller.
 
 <div class="ref-item" id="std-meta-ExprNode"><a class="ref-name" href="#std-meta-ExprNode">std.meta.ExprNode</a></div>
 
 ```blood sig
-pub enum std.meta.ExprNode
+pub enum std.meta.ExprNode { Lit { lit: Literal }, Local { name: str }, Def { target: Def, type_args: std.Vec<Ty> }, Unary { op: UnOp, operand: Expr }, Binary { op: BinOp, lhs: Expr, rhs: Expr }, Let { ty: Ty, value: Expr, name: str, body: Expr }, Assign { place: Expr, value: Expr }, Block { stmts: std.Vec<Expr>, has_tail: bool, tail: Expr }, If { cond: Expr, then_branch: Expr, else_branch: Expr }, Match { scrutinee: Expr, arms: std.Vec<MatchArm> }, TailLoop { inits: std.Vec<LoopInit>, body: Expr }, Recur { args: std.Vec<Expr> }, Break { value: Expr }, Region { body: Expr }, Call { callee: Def, type_args: std.Vec<Ty>, has_member: bool, member: str, args: std.Vec<CallArg> }, StructInit { ty: Def, type_args: std.Vec<Ty>, fields: std.Vec<FieldInit> }, EnumInit { ty: Def, type_args: std.Vec<Ty>, variant: str, fields: std.Vec<FieldInit> }, Field { field: str, base: Expr }, Index { base: Expr, index: Expr }, Tuple { items: std.Vec<Expr> }, Hole { name: str, expected_type: Ty }, ByteSlice { base: Expr, start: Expr, end: Expr }, For { each: ForExpr }, Fail { value: Expr }, Propagate { value: Expr }, Try { body: Expr, arms: std.Vec<MatchArm>, pass_on: bool }, StructUpdate { ty: Def, type_args: std.Vec<Ty>, fields: std.Vec<FieldInit>, base: Expr }, ProvideItems { items: std.Vec<ProvideItem>, body: Expr }, CallClosure { closure: str, args: std.Vec<CallArg> }, Closure { closure: Closure }, ArrayRepeat { len: u32, value: Expr }, List { items: std.Vec<ListItem>, clause: std.Option<ListClause> }, Is { base: Expr, pattern: Pat }, Destructure { ty: Ty, value: Expr, else_body: std.Option<Expr>, pattern: Pat, body: Expr }, Assert { service: Def, cond: Expr }, Scope { max_concurrency: std.Option<u64>, body: Expr }, All { arms: std.Vec<Expr> }, Race { arms: std.Vec<Expr>, ok_only: bool }, Fork { body: Expr }, Quote { quote: Quote }, FailValue { value: Expr, on_fail: OnFail }, Quoted { expr: Expr, site: str }, QuoteRead { slot: Expr }, QuoteLet { slot: Expr, ty: Ty, value: Expr, body: Expr }, Unit, Bool { value: bool }, Int { value: i64 }, Uint { value: u64 }, LitU64 { value: u64 }, LitI64 { value: i64 }, Str { value: str }, Param { index: u32 }, Buffer { op: BufOp, elem: Ty, args: std.Vec<Expr> }, Provide { services: std.Vec<Def>, body: Expr }, Return { value: Expr }, Defer { action: Expr, body: Expr }, Errdefer { action: Expr, body: Expr }, Move { value: Expr }, WithTimeout { duration_ty: Def, timeout_ty: Def, wait_fn: Def, duration: Expr, body: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-ForSource"><a class="ref-name" href="#std-meta-ForSource">std.meta.ForSource</a></div>
 
 ```blood sig
-pub enum std.meta.ForSource
+pub enum std.meta.ForSource { Range { start: Expr, end: Expr }, Seq { access: Convention, seq: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-ListItem"><a class="ref-name" href="#std-meta-ListItem">std.meta.ListItem</a></div>
 
 ```blood sig
-pub enum std.meta.ListItem
+pub enum std.meta.ListItem { Value { expr: Expr }, Keyed { key: Expr, value: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-OnFail"><a class="ref-name" href="#std-meta-OnFail">std.meta.OnFail</a></div>
 
 ```blood sig
-pub enum std.meta.OnFail
+pub enum std.meta.OnFail { Default { fallback: Expr }, Result { result: Ty } }
 ```
 
 <div class="ref-item" id="std-meta-PatNode"><a class="ref-name" href="#std-meta-PatNode">std.meta.PatNode</a></div>
 
 ```blood sig
-pub enum std.meta.PatNode
+pub enum std.meta.PatNode { Wildcard, Bind { name: str }, Lit { lit: Literal }, Variant { ty: Def, variant: str, fields: std.Vec<PatField> }, Tuple { items: std.Vec<Pat> }, Or { alts: std.Vec<Pat> }, Slice { prefix: std.Vec<Pat>, rest: std.Option<SliceRest>, suffix: std.Vec<Pat> }, Bool { value: bool }, U64 { value: u64 }, I64 { value: i64 }, Str { value: str }, Bare { name: str }, Struct { ty: Def, fields: std.Vec<PatField> }, Const { ty: Def, name: str }, Range { lo: Literal, hi: Literal, inclusive: bool } }
 ```
+
+- `Const { ty: Def, name: str }`: A bare capitalized name that resolved to an item: check reads the item's signature, so a `const` tests the value it folded and a unit struct names that type. Written without braces, which is why it is not a `Struct`.
+- `Range { lo: Literal, hi: Literal, inclusive: bool }`: `lo..=hi` / `lo..hi` over one unsigned scalar: `inclusive` is what the operator said, and check refuses a high end below the low one (an empty range matches nothing).
 
 <div class="ref-item" id="std-meta-ProvideItem"><a class="ref-name" href="#std-meta-ProvideItem">std.meta.ProvideItem</a></div>
 
 ```blood sig
-pub enum std.meta.ProvideItem
+pub enum std.meta.ProvideItem { Wiring { item: CallArg }, Service { service: Def, layer: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-QuoteName"><a class="ref-name" href="#std-meta-QuoteName">std.meta.QuoteName</a></div>
 
 ```blood sig
-pub enum std.meta.QuoteName
+pub enum std.meta.QuoteName { Ident { name: str }, Splice { expr: Expr } }
 ```
 
 <div class="ref-item" id="std-meta-QuoteTree"><a class="ref-name" href="#std-meta-QuoteTree">std.meta.QuoteTree</a></div>
 
 ```blood sig
-pub enum std.meta.QuoteTree
+pub enum std.meta.QuoteTree { Splice { expr: Expr }, Lit { literal: Literal }, Binary { op: BinOp, lhs: std.meta.QuoteTree, rhs: std.meta.QuoteTree }, Field { base: std.meta.QuoteTree, field: QuoteName }, Method { base: std.meta.QuoteTree, member: QuoteName, args: Expr }, Call { callee: Expr, args: Expr }, Record { ty: Expr, fields: Expr }, Block { stmts: Expr }, Match { scrutinee: std.meta.QuoteTree, arms: Expr }, Let { name: str, ty: Expr, value: std.meta.QuoteTree, body: std.meta.QuoteTree }, Local { name: str } }
 ```
 
 <div class="ref-item" id="std-meta-SliceRest"><a class="ref-name" href="#std-meta-SliceRest">std.meta.SliceRest</a></div>
 
 ```blood sig
-pub enum std.meta.SliceRest
+pub enum std.meta.SliceRest { Skip, Bind { name: str } }
 ```
 
 <div class="ref-item" id="std-meta-TyNode"><a class="ref-name" href="#std-meta-TyNode">std.meta.TyNode</a></div>
 
 ```blood sig
-pub enum std.meta.TyNode
+pub enum std.meta.TyNode { Unit, Bool, Scalar { kind: Scalar }, Str, Named { def: Def, args: std.Vec<Ty> }, Slice { elem: Ty }, Array { len: u32, elem: Ty }, Tuple { items: std.Vec<Ty> }, Variant { target: Def, variant: str }, Closure { ty: ClosureType }, Param { index: u32 }, Buf { elem: Ty }, Any { target: Def }, Fn { ty: FnType }, Simd { lane: Scalar, width: u32 }, View { elem: Ty }, Mut { elem: Ty }, Text { form: TextForm }, SelfType, Other, Emitted { item: u64 }, ClosureFrom { ty: ClosureType, from: FromClause } }
 ```
+
+- `Emitted { item: u64 }`: This plan's kth `Item.Type`, in the plan's item order — the only way a plan names a definition it writes itself: a deriver cannot forge hashes, and the sealed defs grow only after the deriver runs. The writer maps it to the sibling's own binding; an item written before that sibling registers maps it to the opaque `Other`, and using it there refuses at import, naming the type.
+- `ClosureFrom { ty: ClosureType, r#from: FromClause }`: `|A, B| -> R from { a }`: a closure parameter's type with its written ceiling, the sibling parameters its result may hold. A closure type that writes none is `Closure`.
 
 
 ## std/meta/read.blood
@@ -1282,8 +1423,11 @@ pub enum std.meta.TyNode
 <div class="ref-item" id="std-meta-ReadChild"><a class="ref-name" href="#std-meta-ReadChild">std.meta.ReadChild</a></div>
 
 ```blood sig
-pub struct std.meta.ReadChild
+pub struct std.meta.ReadChild { name: str, pos: str, label: str, absent: Expr }
 ```
+
+- `pos: str`: Name of the saved `Option<u64>` offset. A missing child never enters the job stack.
+- `absent: Expr`: The value a missing child is given: an expression of the child's type, which may fail instead, as `std.Json`'s missing-key error does.
 
 <p class="ref-kind">Functions</p>
 
@@ -1301,7 +1445,7 @@ Extra variants are allowed, but each required name must identify a unit variant.
 pub fn std.meta.is_positional(fields: [std.meta.Field]) -> bool
 ```
 
-A tuple variant's fields are numbered from zero.
+A tuple variant's fields are numbered from zero. A unit variant has no fields.
 
 <div class="ref-item" id="std-meta-positional_variant"><a class="ref-name" href="#std-meta-positional_variant">std.meta.positional_variant</a></div>
 
@@ -1317,7 +1461,10 @@ Tuple variants take call arguments in declaration order, not named initializers.
 pub fn std.meta.read_build(s: std.meta.Schema, mut b: std.meta.Builder, kids: Vec<std.meta.ReadChild>, record: std.meta.Expr) -> std.meta.Expr fails { std.meta.Refused }
 ```
 
-Finish popping children before pushing the new record onto the same stack.
+Finish popping children before pushing the new record onto the same stack. The read jobs pushed
+the present children in declaration order, so they are popped in reverse into one `Option` local
+each; the binds then run in declaration order, so a record missing several children reports the
+first one it declares, as the non-recursive builder does.
 
 <div class="ref-item" id="std-meta-read_jobs"><a class="ref-name" href="#std-meta-read_jobs">std.meta.read_jobs</a></div>
 
@@ -1326,6 +1473,7 @@ pub fn std.meta.read_jobs(mut b: std.meta.Builder) -> std.meta.Stack
 ```
 
 Jobs carry an input offset, a return flag and the field label for diagnostics.
+A returning job builds a parent from children popped in reverse declaration order.
 
 <div class="ref-item" id="std-meta-read_walk"><a class="ref-name" href="#std-meta-read_walk">std.meta.read_walk</a></div>
 
@@ -1345,7 +1493,9 @@ pub fn std.meta.schedule_read(mut b: std.meta.Builder, pc: std.meta.Expr, return
 pub fn std.meta.self_value_stack(mut b: std.meta.Builder) -> std.meta.Stack
 ```
 
-The value stack a recursive read builds its result on.
+The value stack a recursive read builds its result on. Its element is `Self`, so a generic
+recursive target is typed with the impl's own type arguments: the target's bare name carries
+none, and `List` without its parameter does not typecheck inside `impl Json for List<T>`.
 
 
 ## std/meta/uses.blood
@@ -1366,17 +1516,18 @@ pub fn std.meta.declared_use(s: std.meta.Schema, path: str) -> std.meta.Def fail
 <div class="ref-item" id="std-meta-Zipper"><a class="ref-name" href="#std-meta-Zipper">std.meta.Zipper</a></div>
 
 ```blood sig
-pub struct std.meta.Zipper
+pub struct std.meta.Zipper { kind: Zip, sig: FnSig }
 ```
 
-The one comparison a derived `Eq` or `Ord` runs: which answer it wants, and the trait signature every generated call names.
+The one comparison a derived `Eq` or `Ord` runs: which answer it wants, and the trait
+signature every generated call names.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-meta-Zip"><a class="ref-name" href="#std-meta-Zip">std.meta.Zip</a></div>
 
 ```blood sig
-pub enum std.meta.Zip
+pub enum std.meta.Zip { Eq, Ord { ordering: Def } }
 ```
 
 <p class="ref-kind">Functions</p>
@@ -1387,7 +1538,9 @@ pub enum std.meta.Zip
 pub fn std.meta.is_target_ty(s: std.meta.Schema, t: std.meta.Ty) -> bool
 ```
 
-Whether `t` is the target itself: its definition applied to its own type parameters in order (`S<T>` inside `S<T>`), never another instance such as `S<u64>`, which is an ordinary field the derived trait's own impl answers.
+Whether `t` is the target itself: its definition applied to its own type parameters in
+order (`S<T>` inside `S<T>`), never another instance such as `S<u64>`, which is an
+ordinary field the derived trait's own impl answers.
 
 <div class="ref-item" id="std-meta-named_ty"><a class="ref-name" href="#std-meta-named_ty">std.meta.named_ty</a></div>
 
@@ -1413,7 +1566,8 @@ pub fn std.meta.target_field(s: std.meta.Schema, field: std.meta.Field) -> bool
 pub fn std.meta.walks(s: std.meta.Schema) -> bool
 ```
 
-Whether the target's derived Eq, Ord, Hash, Show, or Json encoding takes the flat walk: a direct recursive field, or a `Vec<Self>` field the walk steps through item by item (b2950).
+Whether the target's derived Eq, Ord, Hash, Show, or Json encoding takes the flat walk:
+a direct recursive field, or a `Vec<Self>` field the walk steps through item by item.
 
 <div class="ref-item" id="std-meta-zip_walk"><a class="ref-name" href="#std-meta-zip_walk">std.meta.zip_walk</a></div>
 
@@ -1421,5 +1575,6 @@ Whether the target's derived Eq, Ord, Hash, Show, or Json encoding takes the fla
 pub fn std.meta.zip_walk(mut b: std.meta.Builder, s: std.meta.Schema, z: std.meta.Zipper, variants: std.Vec<std.meta.Variant>) -> std.meta.Expr fails { std.meta.Refused }
 ```
 
-The whole walk: `Root` borrows `param(0)`/`param(1)` directly, `Slice` borrows `Vec<Self>` elements zero-copy on `ls`/`rs` when the enum has a `Vec<Self>` field, and `Owned` pops direct `Self` children from `vals`.
+The whole walk: `left_v` and `right_v` borrow `param(0)`/`param(1)` and descend through both
+direct `Self` fields and `Vec<Self>` elements via one zero-copy `buf<(view Self, view Self)>`.
 

@@ -16,6 +16,25 @@ description: str, slices of text, byte buffers, UTF-8 and binary reading and wri
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
+In 0.0.21, a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way, doesn't. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`. Call `.view_of()` on it instead:
+
+```blood
+pub fn count<T>(xs: [T]) -> u64 { xs.len() }
+
+pub fn total(v: view Vec<u8>, b: view std.bytes.Bytes) -> u64 {
+    count(v.view_of()) + count(b.view_of())
+}
+
+test "view_of" {
+    let v: Vec<u8> = [1, 2, 3]
+    let b = std.bytes.Bytes.new()
+    b.push_str("ab")
+    assert total(v, b) == 5
+}
+```
+
+The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it didn't make that release.
+
 ## Working with str
 
 ```blood
@@ -53,6 +72,21 @@ test "slices" {
 
 A slice borrows from its source, so it can't outlive it. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Cloning a `view str` only copies the borrow. `s.is_char_boundary(i)` and `s.floor_char_boundary(i)` help you cut text safely.
 
+A function can't return part of a `str` that `??`, `if` or `match` picked, as in `rest(o ?? "")`. Take the part inside each branch instead:
+
+```blood
+pub fn rest(s: str) -> view str { s[1..] }
+
+pub fn rest_or_empty(o: Option<str>) -> view str {
+    match o { .Some(s) => rest(s), .None => "" }
+}
+
+test "slice inside each branch" {
+    assert rest_or_empty(.Some("#tag")) == "tag"
+    assert rest_or_empty(.None) == ""
+}
+```
+
 ## Building text fast
 
 `std.bytes.Bytes` grows like a `Vec<u8>` and appends text, numbers and raw bytes without making intermediate strings:
@@ -68,7 +102,24 @@ test "bytes buffer" {
 }
 ```
 
-`push_u64` writes the number as decimal text. `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't; `Bytes.into_str(move b)` does the same without copying.
+`push_u64` writes the number as decimal text. `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't. `Bytes.into_str(move b)` does the same without copying.
+
+A `Bytes` can't be indexed with `b[i]` or used in a `for` loop. Read it back with `b.byte(i)`, `b.view_range(from, to)` or `b.view_of()`, which give a byte or a `[u8]`. `b.into_vec()` and `Bytes.from_vec(move v)` convert between `Bytes` and `Vec<u8>` without copying:
+
+```blood
+pub fn count(xs: [u8]) -> u64 { xs.len() }
+
+test "read a Bytes back" {
+    let b = std.bytes.Bytes.new()
+    b.push_str("hello")
+    assert b.byte(1) == 'e'
+    assert count(b.view_range(1, 3)) == 2
+    let v: Vec<u8> = b.into_vec()
+    assert v.len() == 5
+}
+```
+
+To choose a type for bytes: take a `[u8]` to read them, build them or read input into a `Bytes`, and return or store them as a `Vec<u8>`. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`, and `std.compress` appends to a `Vec<u8>`.
 
 ## UTF-8
 
@@ -81,7 +132,7 @@ test "utf-8" {
 }
 ```
 
-`std.bytes.validate_utf8` checks bytes without allocating, using SIMD. `std.sys.Fs.read_text` fails on files that aren't UTF-8; read them with `std.sys.Fs.read` instead.
+`std.bytes.validate_utf8` checks bytes without allocating, using SIMD. `std.sys.Fs.read_text` fails on files that aren't UTF-8. Read them with `std.sys.Fs.read` instead.
 
 ## Reading binary data
 

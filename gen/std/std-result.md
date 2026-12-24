@@ -1,9 +1,9 @@
 ---
 title: std/result
-description: Result<T, E>. 11 public items, generated from blood's own signatures and doc comments.
+description: Result: a value or the error that replaced it. 11 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,10 +16,12 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-Result"><a class="ref-name" href="#std-Result">std.Result</a></div>
 
 ```blood sig
-pub enum std.Result<T, E>
+pub enum std.Result<T, E> { Ok { value: T }, Err { error: E } }
 ```
 
-An outcome kept as data (a job's result in a list).
+An outcome kept as data (a job's result in a list). A function that just fails declares
+`fails` instead of returning a `Result`.
+`Ok` orders before `Err`. A NaN in either variant makes the result unordered.
 
 <p class="ref-kind">Functions</p>
 
@@ -75,7 +77,8 @@ pub fn std.Result.map_err<T: ?Discard, X: ?Discard, Y: ?Discard>(move r: Result<
 pub fn std.Result.ok<T: ?Discard, E>(move r: Result<T, E>) -> Option<T>
 ```
 
-The value in `r`, or `None` when it is `Err`: a kept failure read back as an absent value, so `(try f(..)).ok()` is the `std.Option` a caller that only wants the value can take.
+The value in `r`, or `None` when it is `Err`: a kept failure read back as an absent value,
+so `(try f(..)).ok()` is the `std.Option` a caller that only wants the value can take.
 
 <div class="ref-item" id="std-Result-unwrap_or"><a class="ref-name" href="#std-Result-unwrap_or">std.Result.unwrap_or</a></div>
 
@@ -99,9 +102,10 @@ The value in `r`, or `f` on its error when it is `Err` (`f` runs only on `Err`).
 pub fn std.Result.value<T: std.Clone, E: ?Discard>(r: Result<T, E>) -> T fails { NotFound }
 ```
 
-The value in `r`, or `NotFound` when it is `Err`: `try { std.Result.value<u64, str>(r)?
+The value in `r`, or `NotFound` when it is `Err`:
+`try { std.Result.value<u64, str>(r)? } catch { std.NotFound {} => 0 }`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T, E> Eq for std.Result&lt;T, E></code> <code>impl&lt;T, E> Hash for std.Result&lt;T, E></code> <code>impl&lt;T, E> Ord for std.Result&lt;T, E></code> <code>impl&lt;T: std.Show + ?Discard, E: std.Show + ?Discard> std.Show for Result&lt;T, E></code></p>
+<p class="ref-impls"><code id="std-Eq_for_Result">impl&lt;T, E> Eq for std.Result&lt;T, E></code> <code id="std-Hash_for_Result">impl&lt;T, E> Hash for std.Result&lt;T, E></code> <code id="std-Ord_for_Result">impl&lt;T, E> Ord for std.Result&lt;T, E></code> <code id="std-Show_for_Result">impl&lt;T: std.Show + ?Discard, E: std.Show + ?Discard> std.Show for std.Result&lt;T, E></code></p>
 

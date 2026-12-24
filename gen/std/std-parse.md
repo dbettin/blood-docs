@@ -3,7 +3,7 @@ title: std/parse
 description: Number and boolean parsing: parse_i64, parse_bool, radix parsing. 18 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -26,7 +26,8 @@ pub fn std.num.digit_value(b: u8) -> u8
 pub fn std.num.parse_bool(s: str) -> bool fails { std.Malformed }
 ```
 
-`s` as a boolean: strictly `"true"` or `"false"`, case-sensitive.
+`s` as a boolean: strictly `"true"` or `"false"`, case-sensitive. Any other text fails
+`Malformed { at: 0 }`.
 
 <div class="ref-item" id="std-num-parse_i16"><a class="ref-name" href="#std-num-parse_i16">std.num.parse_i16</a></div>
 
@@ -50,7 +51,8 @@ pub fn std.num.parse_i32(s: str) -> i32 fails { std.Malformed, std.Overflow }
 pub fn std.num.parse_i64(s: str) -> i64 fails { std.Malformed, std.Overflow }
 ```
 
-`s` in decimal, with an optional leading `+` or `-`, delegating zero-copy to [`std.num.parse_i64_bytes`](std-parse.html#std-num-parse_i64_bytes).
+`s` in decimal, with an optional leading `+` or `-`, delegating zero-copy to
+[`std.num.parse_i64_bytes`](std-parse.html#std-num-parse_i64_bytes).
 
 <div class="ref-item" id="std-num-parse_i64_bytes"><a class="ref-name" href="#std-num-parse_i64_bytes">std.num.parse_i64_bytes</a></div>
 
@@ -58,7 +60,10 @@ pub fn std.num.parse_i64(s: str) -> i64 fails { std.Malformed, std.Overflow }
 pub fn std.num.parse_i64_bytes(bytes: [u8]) -> i64 fails { std.Malformed, std.Overflow }
 ```
 
-`bytes` in decimal as a whole-slice `i64`, with an optional leading `+` or `-`.
+`bytes` in decimal as a whole-slice `i64`, with an optional leading `+` or `-`. No spaces,
+`_`, or trailing bytes: trim or slice first. Fails `Malformed { at }` at the first invalid
+byte (`bytes.len` when empty or a lone sign) and `Overflow` outside `i64.MIN..=i64.MAX`. For
+prefix parsing from a cursor in radix `2..=36`, use [`std.bytes.parse_i64`](std-bytes.html#std-bytes-parse_i64).
 
 <div class="ref-item" id="std-num-parse_i64_radix"><a class="ref-name" href="#std-num-parse_i64_radix">std.num.parse_i64_radix</a></div>
 
@@ -66,7 +71,8 @@ pub fn std.num.parse_i64_bytes(bytes: [u8]) -> i64 fails { std.Malformed, std.Ov
 pub fn std.num.parse_i64_radix(s: str, radix: u8) -> i64 fails { std.Malformed, std.Overflow } requires radix >= 2 && radix <= 36
 ```
 
-`s` in base `radix` (2 to 36), with an optional leading `+` or `-`: `parse_i64_radix("-ff", 16)` is `-255`.
+`s` in base `radix` (2 to 36), with an optional leading `+` or `-`:
+`parse_i64_radix("-ff", 16)` is `-255`.
 
 <div class="ref-item" id="std-num-parse_i8"><a class="ref-name" href="#std-num-parse_i8">std.num.parse_i8</a></div>
 
@@ -98,7 +104,7 @@ pub fn std.num.parse_u32(s: str) -> u32 fails { std.Malformed, std.Overflow }
 pub fn std.num.parse_u64(s: str) -> u64 fails { std.Malformed, std.Overflow }
 ```
 
-`s` in decimal, with an optional leading `+`.
+`s` in decimal, with an optional leading `+`. No spaces or `_`: trim first.
 
 <div class="ref-item" id="std-num-parse_u64_radix"><a class="ref-name" href="#std-num-parse_u64_radix">std.num.parse_u64_radix</a></div>
 
@@ -127,7 +133,10 @@ pub fn std.num.parse_u8(s: str) -> u8 fails { std.Malformed, std.Overflow }
 fn std.f64_from_parts(bytes: [u8], w: u64, exp: i64, sign_bit: u64) -> f64 fails { std.Malformed }
 ```
 
-The value of scanned digits `w` scaled by `10^exp`: zero, then 128-bit Eisel-Lemire, handing the literal to `parse_f64_general` when the rounding is inexact.
+The value of scanned digits `w` scaled by `10^exp`: zero, then 128-bit Eisel-Lemire, handing
+the literal to `parse_f64_general` when the rounding is inexact. `bytes` is the whole literal
+(re-read only on that fallback). Internal to `std`: also called by `std.json.Doc`'s single-pass
+number scanner.
 
 <div class="ref-item" id="std-num-parse_f32"><a class="ref-name" href="#std-num-parse_f32">std.num.parse_f32</a></div>
 
@@ -143,7 +152,11 @@ Parses an `f32` from `s`, delegating zero-copy to `std.num.parse_f32_bytes`.
 pub fn std.num.parse_f32_bytes(bytes: [u8]) -> f32 fails { std.Malformed }
 ```
 
-A decimal number with the same syntax and `Malformed { at }` offsets as `parse_f64_bytes`, rounded once directly to the nearest `f32` (ties to even), yielding signed infinity or zero out of range and quiet `NaN` for `nan`.
+A decimal number with the same syntax and `Malformed { at }` offsets as `parse_f64_bytes`,
+rounded once directly to the nearest `f32` (ties to even), yielding signed infinity or zero out
+of range and quiet `NaN` for `nan`. Every binary32 midpoint is exact in `f64`, so double
+rounding can occur only when the correctly rounded `f64` equals an exact `f32` midpoint; only
+that case compares the original decimal against the midpoint via `f32_midpoint_cmp`.
 
 <div class="ref-item" id="std-num-parse_f64"><a class="ref-name" href="#std-num-parse_f64">std.num.parse_f64</a></div>
 
@@ -159,5 +172,10 @@ Parses an `f64` from `s`, delegating zero-copy to `std.num.parse_f64_bytes`.
 pub fn std.num.parse_f64_bytes(bytes: [u8]) -> f64 fails { std.Malformed }
 ```
 
-A decimal number: an optional sign, digits with an optional `.` (at least one digit on some side), then an optional exponent (`e` or `E`, an optional sign, digits); or `inf`, `infinity` or `nan` in any case.
+A decimal number: an optional sign, digits with an optional `.` (at least one digit on some
+side), then an optional exponent (`e` or `E`, an optional sign, digits); or `inf`, `infinity`
+or `nan` in any case. Gives the nearest `f64` (ties to even), and an infinity or zero out of
+range, as in Rust. Uses 128-bit SIMD and SWAR scanning, exact integer/short-decimal hardware
+conversion, and 128-bit Eisel-Lemire for `<= 19` significant digits before falling back to
+`parse_f64_general`.
 

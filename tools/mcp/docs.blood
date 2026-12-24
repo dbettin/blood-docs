@@ -1,0 +1,300 @@
+/// The docs index behind the MCP server: pages, sections, search entries and std reference
+/// items, loaded once from a built `dist/`. Nothing here knows about MCP; sdk.blood does.
+namespace docsmcp
+
+/// One entry of `assets/search.json`: title, section, URL and excerpt.
+@derive(std.Json)
+pub struct Entry {
+    pub t: str
+    pub s: str
+    pub u: str
+    pub x: str
+}
+
+/// A page with a Markdown copy at `dist/<slug>.md`.
+pub struct Page {
+    pub slug: str
+    pub title: str
+    pub summary: str
+    pub markdown: str
+}
+
+/// A section of `llms.txt` and the slugs of its pages, in order.
+@derive(std.Json)
+pub struct Section {
+    pub name: str
+    pub pages: Vec<PageRef>
+}
+
+/// A page as `list_pages` and `search_docs` report it.
+@derive(std.Json)
+pub struct PageRef {
+    pub slug: str
+    pub title: str
+    pub summary: str
+}
+
+/// One search result. `page` is the slug to pass to `read_page`.
+@derive(std.Json)
+pub struct Hit {
+    pub title: str
+    pub section: str
+    pub url: str
+    pub page: str
+    pub excerpt: str
+}
+
+/// Everything the server answers from.
+pub struct Docs {
+    pub pages: Vec<Page>
+    pub sections: Vec<Section>
+    pub entries: Vec<Entry>
+    pub llms: str
+}
+
+pub const DEFAULT_LIMIT: u64 = 10
+pub const MAX_LIMIT: u64 = 50
+/// How many std items `lookup_std` prints in full; the rest are listed by name.
+pub const MAX_STD_ITEMS: u64 = 5
+
+/// Reads `llms.txt`, `assets/search.json` and every `*.md` page from `dist`.
+pub fn load(dist: str) -> Docs needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let llms = std.sys.Fs.read_text(std.path.join(dist, "llms.txt"))?
+    let entries = std.json.decode<Vec<Entry>>(std.sys.Fs.read_text(std.path.join(dist, "assets/search.json"))?)?
+    let sections = parse_llms(llms)
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(dist)? {
+        if e.name.ends_with(".md") && is_slug(e.name[0..e.name.len() - 3]) { names.push(e.name.clone()) }
+    }
+    names.sort()
+    let pages: Vec<Page> = []
+    for name in names {
+        let slug = name[0..name.len() - 3].clone()
+        let markdown = std.sys.Fs.read_text(std.path.join(dist, name))?
+        let (title, summary) = listed(sections, slug) ?? (first_heading(markdown), "")
+        pages.push(Page { slug, title, summary, markdown })
+    }
+    Docs { pages, sections, entries, llms }
+}
+
+/// The title and summary `llms.txt` gives `slug`, if it lists it.
+priv fn listed(sections: [Section], slug: str) -> Option<(str, str)> {
+    for s in sections {
+        for p in s.pages {
+            if p.slug == slug { return .Some((p.title.clone(), p.summary.clone())) }
+        }
+    }
+    .None
+}
+
+/// The text of the first `# ` line, or "".
+pub fn first_heading(markdown: str) -> str {
+    for line in markdown.lines() {
+        if line.starts_with("# ") { return line[2..line.len()].trim() }
+    }
+    ""
+}
+
+/// Whether `s` could be a page slug: lower-case letters, digits, `-` and `_`, not empty.
+pub fn is_slug(s: str) -> bool {
+    if s.is_empty() { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        let ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_'
+        if !ok { return false }
+    }
+    true
+}
+
+/// `## Section` headings and `- [Title](slug.md): summary` lines of `llms.txt`. Links to other
+/// files (llms-full.txt, external sites) are skipped.
+pub fn parse_llms(llms: str) -> Vec<Section> {
+    let out: Vec<Section> = []
+    let name = ""
+    let pages: Vec<PageRef> = []
+    for line in llms.lines() {
+        if line.starts_with("## ") {
+            if !name.is_empty() { out.push(Section { name: std.mem.take(mut name), pages: std.mem.take(mut pages) }) }
+            name = line[3..line.len()].trim()
+            continue
+        }
+        if !line.starts_with("- [") || name.is_empty() { continue }
+        let close = line.find("](") catch { NotFound => continue }
+        let end = line.find_from(")", close) catch { NotFound => continue }
+        let target = line[close + 2..end].clone()
+        if !target.ends_with(".md") { continue }
+        let slug = target[0..target.len() - 3].clone()
+        if !is_slug(slug) { continue }
+        let title = line[3..close].clone()
+        let rest = line[end + 1..line.len()].trim()
+        let summary = if rest.starts_with(":") { rest[1..rest.len()].trim() } else { rest }
+        pages.push(PageRef { slug, title, summary })
+    }
+    if !name.is_empty() { out.push(Section { name, pages }) }
+    out
+}
+
+/// The slug `read_page` means by `name`: `effects`, `effects.md`, `effects.html`, `/effects.html`
+/// or `effects.html#anchor`, if it names a known page. Anything else, such as a path with `/`
+/// or `..`, is `.None`.
+pub fn page_slug(docs: Docs, name: str) -> Option<str> {
+    let s = name.trim()
+    if s.starts_with("/") { s = s[1..s.len()].clone() }
+    s = s[0..s.find("#") ?? s.len()].clone()
+    if s.ends_with(".md") { s = s[0..s.len() - 3].clone() } else if s.ends_with(".html") { s = s[0..s.len() - 5].clone() }
+    if !is_slug(s) { return .None }
+    for p in docs.pages {
+        if p.slug == s { return .Some(s) }
+    }
+    .None
+}
+
+/// The page called `slug`, which must be one `page_slug` returned.
+pub fn page(docs: Docs, slug: str) -> Option<view Page> {
+    for i in 0..docs.pages.len() {
+        if docs.pages[i].slug == slug { return docs.pages.get_view(i) }
+    }
+    .None
+}
+
+/// Lower-case ASCII, other bytes unchanged.
+priv fn lower(s: str) -> str { std.text.ascii_lower_str(s) }
+
+/// The five entities the site's excerpts use, decoded.
+pub fn unescape(s: str) -> str {
+    s.replace("&#39;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+}
+
+/// How well `e` matches the lower-cased `query` split into `terms`; 0 means it doesn't.
+/// Every term must appear in the title or excerpt. Title matches count far more than excerpt
+/// matches, and a title equal to the query beats one that only contains it.
+pub fn score(e: Entry, query: str, terms: [str]) -> u64 {
+    let title = lower(unescape(e.t.trim()))
+    let excerpt = lower(unescape(e.x))
+    let total: u64 = 0
+    for term in terms {
+        let in_title = title.contains(term)
+        let in_excerpt = excerpt.contains(term)
+        if !in_title && !in_excerpt { return 0 }
+        if in_title { total += 100 }
+        if in_excerpt { total += 10 }
+    }
+    if title == query { total += 1000 } else if title.ends_with(".$query") { total += 800 } else if title.contains(query) { total += 300 }
+    // A whole page above a heading with the same title; less than one more title match.
+    if !e.u.contains("#") { total += 50 }
+    total
+}
+
+/// The query's words, lower-cased.
+pub fn terms_of(query: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for w in lower(query).replace("\t", " ").split(" ") {
+        if !w.is_empty() { out.push(w.clone()) }
+    }
+    out
+}
+
+/// The slug of the page an entry's URL points into.
+pub fn url_page(u: str) -> str {
+    let path = u[0..u.find("#") ?? u.len()].clone()
+    if path.ends_with(".html") { path[0..path.len() - 5].clone() } else { path }
+}
+
+/// Up to `limit` entries matching `query`, best first; ties keep the site's order.
+pub fn search(docs: Docs, query: str, limit: u64) -> Vec<Hit> {
+    let q = lower(query.trim())
+    let terms = terms_of(q)
+    if terms.is_empty() { return [] }
+    let q1 = std.text.join(terms, " ")
+    let scored: Vec<(u64, u64)> = []
+    for i in 0..docs.entries.len() {
+        let s = score(docs.entries[i], q1, terms)
+        if s > 0 { scored.push((s, i)) }
+    }
+    scored.sort_by { a, b =>
+        if a.0 != b.0 { if a.0 > b.0 { .Less } else { .Greater } } else if a.1 < b.1 { .Less } else if a.1 > b.1 { .Greater } else { .Equal }
+    }
+    let n = std.num.min(std.num.clamp(limit, 1, MAX_LIMIT), scored.len())
+    let out: Vec<Hit> = []
+    for k in 0..n {
+        let e = docs.entries[scored[k].1]
+        out.push(Hit {
+            title: unescape(e.t.trim()),
+            section: e.s.clone(),
+            url: "/${e.u}",
+            page: url_page(e.u),
+            excerpt: unescape(e.x),
+        })
+    }
+    out
+}
+
+/// The std reference entries for `name`: exact full names first (`std.sys.Fs.read_text`), then
+/// names ending in `.name` (`Fs.read_text`, `read_text`), then names containing it.
+pub fn std_matches(docs: Docs, name: str) -> Vec<u64> {
+    let want = lower(name.trim())
+    if want.is_empty() { return [] }
+    let exact: Vec<u64> = []
+    let suffix: Vec<u64> = []
+    let partial: Vec<u64> = []
+    for i in 0..docs.entries.len() {
+        let e = docs.entries[i]
+        if !e.u.starts_with("std-") || !e.u.contains("#") { continue }
+        let t = lower(e.t)
+        if t == want || t == "std.$want" { exact.push(i) } else if t.ends_with(".$want") { suffix.push(i) } else if t.contains(want) { partial.push(i) }
+    }
+    let out: Vec<u64> = []
+    for i in exact { out.push(i) }
+    for i in suffix { out.push(i) }
+    for i in partial { out.push(i) }
+    out
+}
+
+/// The part of a generated std page for the item with HTML id `anchor`: its signature block and
+/// doc text, up to the next item or heading.
+pub fn std_section(markdown: str, anchor: str) -> Option<str> {
+    let marker = "<div class=\"ref-item\" id=\"$anchor\">"
+    let at = markdown.find(marker) catch { NotFound => return .None }
+    let start = markdown.find_from("\n", at) catch { NotFound => return .None }
+    let end = markdown.len()
+    for stop in ["\n<div class=\"ref-item\"", "\n<p class=\"ref-kind\"", "\n## "] {
+        let next = markdown.find_from(stop, start) catch { NotFound => continue }
+        if next < end { end = next }
+    }
+    .Some(markdown[start + 1..end].trim())
+}
+
+/// Markdown for `lookup_std`: the first few matching items in full, the rest by name (with
+/// the signature for trait implementations, which have no section of their own), or "" when
+/// nothing matches.
+pub fn lookup_std(docs: Docs, name: str) -> str {
+    let found = std_matches(docs, name)
+    if found.is_empty() { return "" }
+    let out = ""
+    let shown: u64 = 0
+    let more: Vec<str> = []
+    for i in found {
+        let e = docs.entries[i]
+        if shown >= MAX_STD_ITEMS {
+            more.push("${e.t} (/${e.u})")
+            continue
+        }
+        let slug = url_page(e.u)
+        let hash = e.u.find("#") ?? 0
+        let anchor = e.u[hash + 1..e.u.len()].clone()
+        let .Some(p) = page(docs, slug) else { continue }
+        let .Some(body) = std_section(p.markdown, anchor) else {
+            more.push("${e.t}: `${e.x}` (/${e.u})")
+            continue
+        }
+        if !out.is_empty() { out.push("\n\n") }
+        out.push("## ${e.t}\n\nFrom `$slug` (/${e.u}).\n\n$body")
+        shown += 1
+    }
+    if !more.is_empty() {
+        let listed_more = if more.len() > 50 { more.slice(0, 50) } else { more.clone() }
+        out.push("\n\n## ${more.len()} more matches\n\n- ${std.text.join(listed_more, "\n- ")}")
+        if more.len() > 50 { out.push("\n- …") }
+    }
+    out
+}

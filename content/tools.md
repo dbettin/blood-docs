@@ -1,32 +1,40 @@
 ---
 title: Tools built in Blood
-description: bgrep, bfd, bdu, bjq and bawk, the command-line tools the Blood team ships, with install commands, benchmarks and known limits.
+description: bgrep, bfd, bdu, bjq, bawk and the other command-line tools written in Blood, with install commands, benchmarks and known limits.
 ---
 
-The Blood team ships five everyday command-line tools written in Blood. Each is a drop-in replacement for a tool you probably use, and each is built with no `unsafe` code and no C dependencies. They are the best evidence of what the language can do today on real workloads.
+The Blood team ships five command-line tools written in Blood. Each does the job of a tool in the Replaces column below. None uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/main/apps) folder. `bawk` is built from `apps/bawk2`.
 
-The text and numbers below come from [blood-lang.org](https://blood-lang.org), where each tool has its own page. Every tool installs with Homebrew or a one-line script. Release notes are on the [changelog](changelog.html).
+The benchmark numbers and feature lists below were published on [blood-lang.org](https://blood-lang.org) for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load, and the numbers weren't measured again for the current versions. Release notes are on the [changelog](changelog).
+
+Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for `linux-x64` (needs AVX2), `linux-x64-baseline` (any x86-64 CPU), `linux-arm64`, `macos-arm64` and `windows-x64`. Linux builds need glibc 2.34 or newer. For bgrep:
+
+```sh
+brew install anomalyco/tap/bgrep
+yay -S bgrep-bin
+curl -fsSL https://anoma.ly/release/bgrep/cli/stable/linux-x64 | tar -xz
+```
+
+The others work the same way with their own names. On Windows, download `https://anoma.ly/release/<tool>/cli/stable/windows-x64`, a zip file. `https://anoma.ly/release/<tool>/cli/stable.json` lists the current version and every archive.
 
 | Tool | Replaces | Version |
 |---|---|---|
-| [`bgrep`](#bgrep) | ripgrep | v0.1.7 |
-| [`bfd`](#bfd) | fd | v0.1.2 |
-| [`bdu`](#bdu) | du, dust, dua | v0.1.1 |
-| [`bjq`](#bjq) | jq | v0.1.1 |
-| [`bawk`](#bawk) | awk, mawk, gawk | v0.1.1 |
+| [`bgrep`](#bgrep) | ripgrep | v0.1.9 |
+| [`bfd`](#bfd) | fd | v0.1.5 |
+| [`bdu`](#bdu) | du, dust, dua | v0.1.3 |
+| [`bjq`](#bjq) | jq | v0.1.2 |
+| [`bawk`](#bawk) | awk, mawk, gawk | v0.1.3 |
 
 ## bgrep
 
-`bgrep` (`v0.1.7`) is a drop-in `ripgrep` replacement written end to end in safe Blood: zero `unsafe`, zero C dependencies, zero PCRE2.
+`bgrep` (`v0.1.9`) is a drop-in replacement for `ripgrep`. Its `-P` regex engine is written in Blood, so it doesn't need PCRE2.
 
 ### Install
 
 ```sh
 brew install anomalyco/tap/bgrep
-curl -fsSL https://blood-lang.org/install-bgrep.sh | sh
+yay -S bgrep-bin
 ```
-
-Windows (PowerShell): `irm https://blood-lang.org/install-bgrep.ps1 | iex`
 
 ### Benchmarks
 
@@ -55,25 +63,23 @@ hyperfine --warmup 3 --shell=default 'bgrep "fn " . | wc -c' 'rg "fn " . | wc -c
 - `-z` covers `.gz` and `.zst` in pure Blood; `.bz2`, `.xz`, and `.lz4` are not supported yet.
 - Encodings cover UTF-8, UTF-16, Latin-1/CP1252, ASCII, and Unicode 16.0 (omits legacy CJK codepages).
 - `-P` omits PCRE2 recursion/subroutines, conditionals, and verbs; `--pre`, `--generate`, and `--debug`/`--trace` are not implemented yet.
-- Linux builds need glibc 2.34+; musl/Alpine and Intel macOS are not supported yet.
+- Linux builds need glibc 2.34+. There are no builds for musl/Alpine or Intel macOS.
 
 ## bfd
 
-`bfd` (`v0.1.2`) is a drop-in `fd` replacement written end to end in safe Blood: zero `unsafe`, zero C.
+`bfd` (`v0.1.5`) is a drop-in replacement for `fd`.
 
 ### Install
 
 ```sh
 brew install anomalyco/tap/bfd
-curl -fsSL https://blood-lang.org/install-bfd.sh | sh
+yay -S bfd-bin
 ```
-
-Windows (PowerShell): `irm https://blood-lang.org/install-bfd.ps1 | iex`
 
 ### Benchmarks
 
-- Parallel (8 cores, 373,809 files): **1.55–2.40× faster** than `fd 10.5.2` (62.27 ms vs 149.71 ms default) in under a third of its memory.
-- Single-threaded (`bfd -j 1` vs `fd -j 1`, 296,111 files, SHA-256 identical sorted): **1.52–2.10× faster** (260 ms vs 546 ms default, 251 ms vs 510 ms `-u`, 239 ms vs 382 ms `-e jpg`, 240 ms vs 366 ms `-t l`).
+- Parallel (8 cores, 373,809 files): 1.55–2.40× faster than `fd 10.5.2` (62.27 ms vs 149.71 ms default) in under a third of its memory.
+- Single-threaded (`bfd -j 1` vs `fd -j 1`, 296,111 files, SHA-256 identical sorted): 1.52–2.10× faster (260 ms vs 546 ms default, 251 ms vs 510 ms `-u`, 239 ms vs 382 ms `-e jpg`, 240 ms vs 366 ms `-t l`).
 - Stripped binary: 1.44 MiB macOS arm64 / 1.66 MiB Linux x86_64 (2.40× smaller than `fd 10.5.2`'s 3.99 MiB).
 
 ### Verify
@@ -91,21 +97,19 @@ hyperfine --warmup 3 'bfd "" . > /dev/null' 'fd "" . > /dev/null'
 
 ## bdu
 
-`bdu` (`v0.1.1`) is a fast disk usage analyzer written in safe Blood: zero `unsafe`, zero C.
+`bdu` (`v0.1.3`) shows what's using your disk space.
 
 ### Install
 
 ```sh
 brew install anomalyco/tap/bdu
-curl -fsSL https://blood-lang.org/install-bdu.sh | sh
+yay -S bdu-bin
 ```
-
-Windows (PowerShell): `irm https://blood-lang.org/install-bdu.ps1 | iex`
 
 ### Benchmarks
 
-- Linux (373,787 files, warm): **125.3 ms** vs GNU `du` 897.3 ms (**7.16× faster**) and `dust` 313.6 ms (**2.50× faster**), using **8.94 MiB** RSS (**12.6× less RAM** than `dust`'s 113.11 MiB).
-- macOS (141,620 files, warm): **167 ms** (**3.7× faster** than `/usr/bin/du`), byte-exact totals.
+- Linux (373,787 files, warm): 125.3 ms vs GNU `du` 897.3 ms (7.16× faster) and `dust` 313.6 ms (2.50× faster), using 8.94 MiB RSS (12.6× less RAM than `dust`'s 113.11 MiB).
+- macOS (141,620 files, warm): 167 ms (3.7× faster than `/usr/bin/du`), byte-exact totals.
 - Stripped binary: 1.43 MB macOS arm64 / 1.60 MB Linux x86_64.
 
 ### Verify
@@ -123,20 +127,18 @@ hyperfine --warmup 3 'bdu --no-tui . > /dev/null' 'du -sk . > /dev/null'
 
 ## bjq
 
-`bjq` (`v0.1.1`) is a streaming JSON query tool written in safe Blood: zero `unsafe`, zero C.
+`bjq` (`v0.1.2`) is a streaming JSON query tool.
 
 ### Install
 
 ```sh
 brew install anomalyco/tap/bjq
-curl -fsSL https://blood-lang.org/install-bjq.sh | sh
+yay -S bjq-bin
 ```
-
-Windows (PowerShell): `irm https://blood-lang.org/install-bjq.ps1 | iex`
 
 ### Benchmarks
 
-- 22.7 MB / 150k-record NDJSON: **13–30× faster** than `jq 1.8.2`, **3.9× faster** `group_by`, **2.4× faster** `|=`, and **108× less RAM** on `-s length` (2.67 MiB vs 284–293 MiB).
+- 22.7 MB / 150k-record NDJSON: 13–30× faster than `jq 1.8.2`, 3.9× faster `group_by`, 2.4× faster `|=`, and 108× less RAM on `-s length` (2.67 MiB vs 284–293 MiB).
 - Self-contained safe-Blood binary with built-in pure-Blood regex: 2.07 MB stripped on macOS arm64.
 
 ### Verify
@@ -153,20 +155,18 @@ jq  -c 'select(.status >= 400) | {id: .user.id, path, ms}' access.ndjson | shasu
 
 ## bawk
 
-`bawk` (`v0.1.1`) is a POSIX `awk` written in safe Blood: zero `unsafe`, zero C.
+`bawk` (`v0.1.3`) is a POSIX `awk`. Its source, [`apps/bawk2`](https://github.com/anomalyco/blood/tree/main/apps/bawk2), compiles programs to typed register bytecode and matches EREs with `pkg/regex`.
 
 ### Install
 
 ```sh
 brew install anomalyco/tap/bawk
-curl -fsSL https://blood-lang.org/install-bawk.sh | sh
+yay -S bawk-bin
 ```
-
-Windows (PowerShell): `irm https://blood-lang.org/install-bawk.ps1 | iex`
 
 ### Benchmarks
 
-- **Fastest on 18/18 SHA-verified workloads** vs `mawk` and `gawk` (5.9× faster than `mawk` on `sum column` over 269.7 MB log, up to 87× faster than One True AWK on `gsub`).
+- Fastest on 18/18 SHA-verified workloads vs `mawk` and `gawk` (5.9× faster than `mawk` on `sum column` over 269.7 MB log, up to 87× faster than One True AWK on `gsub`).
 - Self-contained pure-Blood binary with built-in lazy DFA regex: 1.36 MB macOS arm64 / 1.60 MB Linux x86_64; ~3.51 MiB RSS on sum column (1 MiB initial slab + large streaming I/O buffers).
 
 ### Verify
@@ -183,11 +183,10 @@ mawk -F, '{ s += $3 } END { print s }' data.csv | shasum -a 256
 
 ## More apps in the repository
 
-Four of the tools above are built from the repository's [`apps/`](https://github.com/anomalyco/blood/tree/main/apps) folder. It holds 20 more, without prebuilt downloads. Build one from a clone of the repository with `blood build <entry> -o <name>`; each app's `package.blood` names its entry point.
+The repository's [`apps/`](https://github.com/anomalyco/blood/tree/main/apps) folder holds 19 more apps besides the five above. Six of them are released like the five, with Homebrew formulas and archives: `bcsv`, `bdiff`, `blood-tools`, `bpm` (no Windows build), `bsort` and `btoml`. Build any of the others from a clone of the repository with `blood build <entry> -o <name>`. Each app's `package.blood` names its entry point.
 
 | App | What it is |
 |---|---|
-| [`bawk2`](https://github.com/anomalyco/blood/tree/main/apps/bawk2) | POSIX awk interpreter with typed register bytecode and `pkg/regex` ERE matching |
 | [`bbat`](https://github.com/anomalyco/blood/tree/main/apps/bbat) | Syntax-highlighting `cat` clone with git change marks |
 | [`bbench`](https://github.com/anomalyco/blood/tree/main/apps/bbench) | CLI and systems benchmarking tool |
 | [`bcsv`](https://github.com/anomalyco/blood/tree/main/apps/bcsv) | RFC 4180 CSV/TSV counter, filter, selector, stats, and converter |
@@ -197,7 +196,7 @@ Four of the tools above are built from the repository's [`apps/`](https://github
 | [`bhash`](https://github.com/anomalyco/blood/tree/main/apps/bhash) | Streaming BLAKE3 and SHA-256 checksum printer and verifier |
 | [`blood-loc`](https://github.com/anomalyco/blood/tree/main/apps/blood-loc) | Code line counter with language breakdown and JSON output |
 | [`blood-sd`](https://github.com/anomalyco/blood/tree/main/apps/blood-sd) | Find-and-replace CLI over stdin or files (atomic in-place rename) |
-| [`blood-tools`](https://github.com/anomalyco/blood/tree/main/apps/blood-tools) | Adoption switcher for the Blood CLI suite |
+| [`blood-tools`](https://github.com/anomalyco/blood/tree/main/apps/blood-tools) | Installs shims so `rg`, `fd`, `du` and the other standard names run the Blood tools |
 | [`bmd`](https://github.com/anomalyco/blood/tree/main/apps/bmd) | Markdown renderer for terminal ANSI or semantic HTML5 |
 | [`bpm`](https://github.com/anomalyco/blood/tree/main/apps/bpm) | Process list viewer |
 | [`bproto`](https://github.com/anomalyco/blood/tree/main/apps/bproto) | Protobuf v3 schema binding generator (`.pb.blood`) |
@@ -207,6 +206,15 @@ Four of the tools above are built from the repository's [`apps/`](https://github
 | [`bterm`](https://github.com/anomalyco/blood/tree/main/apps/bterm) | Standalone interactive terminal application built on `pkg/ui/terminal` |
 | [`btoml`](https://github.com/anomalyco/blood/tree/main/apps/btoml) | Comment-preserving TOML 1.1/1.0 query, edit, and formatter |
 | [`bwc`](https://github.com/anomalyco/blood/tree/main/apps/bwc) | Streaming `wc` (lines, words, bytes, UTF-8 chars, max line length) |
+
+## Smaller tools in the repository
+
+These have no releases. Build them from a checkout of the Blood repository.
+
+| Tool | What it does |
+|---|---|
+| [`blood-suggest`](https://github.com/anomalyco/blood/tree/v0.0.21/tools/blood-suggest) | Tries local names at a [typed hole](diagnostics#typed-holes) in a copy of your project, and suggests one if only that one passes the tests |
+| [`blood-swift`](https://github.com/anomalyco/blood/tree/v0.0.21/tools/blood-swift) | Generates a Swift 6 package from a Blood package's C exports |
 
 ## Larger examples
 

@@ -3,7 +3,7 @@ title: std/time
 description: Dates, times, durations, instants and calendar math. 54 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,21 +16,26 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-time-Date"><a class="ref-name" href="#std-time-Date">std.time.Date</a></div>
 
 ```blood sig
-pub struct std.time.Date
+pub struct std.time.Date { year: i32, month: Month, day: Day }
 ```
 
-A calendar date.
+A calendar date, ordered chronologically (`year`, `month`, `day`) and shown as ISO 8601
+`YYYY-MM-DD`. Build one with `std.time.date`, which checks the day against the month.
 
 <div class="ref-item" id="std-time-DateTime"><a class="ref-name" href="#std-time-DateTime">std.time.DateTime</a></div>
 
 ```blood sig
-pub struct std.time.DateTime
+pub struct std.time.DateTime { date: Date, time: TimeOfDay }
 ```
+
+A civil date and time with no time-zone offset, ordered chronologically (`date`, then `time`)
+and shown as ISO 8601 `YYYY-MM-DDTHH:MM:SS` (with trimmed `.frac` when `time.nano > 0`; use
+[`std.time.format_datetime_utc`](std-time.html#std-time-format_datetime_utc) to append `Z` for UTC).
 
 <div class="ref-item" id="std-time-Duration"><a class="ref-name" href="#std-time-Duration">std.time.Duration</a></div>
 
 ```blood sig
-pub struct std.time.Duration
+pub struct std.time.Duration { ns: i64 }
 ```
 
 A span of time in nanoseconds; negative is earlier.
@@ -38,7 +43,7 @@ A span of time in nanoseconds; negative is earlier.
 <div class="ref-item" id="std-time-Instant"><a class="ref-name" href="#std-time-Instant">std.time.Instant</a></div>
 
 ```blood sig
-pub struct std.time.Instant
+pub struct std.time.Instant { ns: u64 }
 ```
 
 A reading of the monotonic clock (`std.sys.Clock.now`): only differences mean anything.
@@ -46,33 +51,37 @@ A reading of the monotonic clock (`std.sys.Clock.now`): only differences mean an
 <div class="ref-item" id="std-time-TimeOfDay"><a class="ref-name" href="#std-time-TimeOfDay">std.time.TimeOfDay</a></div>
 
 ```blood sig
-pub struct std.time.TimeOfDay
+pub struct std.time.TimeOfDay { hour: Hour, minute: Minute, second: Second, nano: Nano }
 ```
 
-A time on a 24-hour clock, to the nanosecond, with no leap seconds.
+A time on a 24-hour clock, to the nanosecond, with no leap seconds; ordered chronologically and
+shown as ISO 8601 `HH:MM:SS` (with trimmed `.frac` when `nano > 0`).
 
 <div class="ref-item" id="std-time-Timer"><a class="ref-name" href="#std-time-Timer">std.time.Timer</a></div>
 
 ```blood sig
-pub struct std.time.Timer
+pub struct std.time.Timer { start_ns: u64 }
 ```
 
-A stopwatch over the program's monotonic clock: `Timer.start()` reads `std.sys.Clock` once and `elapsed_ns` / `elapsed_ms` give the span since.
+A stopwatch over the program's monotonic clock: `Timer.start()` reads `std.sys.Clock`
+once and `elapsed_ns` / `elapsed_ms` give the span since. A test wires a fake `Clock`
+layer and the span is exact; the monotonic clock never jumps, so elapsed only grows.
 
 <div class="ref-item" id="std-time-Timestamp"><a class="ref-name" href="#std-time-Timestamp">std.time.Timestamp</a></div>
 
 ```blood sig
-pub struct std.time.Timestamp
+pub struct std.time.Timestamp { ns: i64 }
 ```
 
-Wall-clock time as nanoseconds since 1970-01-01T00:00:00Z, ignoring leap seconds; negative before it.
+Wall-clock time as nanoseconds since 1970-01-01T00:00:00Z, ignoring leap seconds; negative
+before it. Covers the years 1677 to 2262.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-time-Weekday"><a class="ref-name" href="#std-time-Weekday">std.time.Weekday</a></div>
 
 ```blood sig
-pub enum std.time.Weekday
+pub enum std.time.Weekday { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
 ```
 
 A day of the week, ordered Monday through Sunday.
@@ -129,7 +138,9 @@ pub const std.time.CIVIL_MAX_DAY: i64
 pub const std.time.CIVIL_MIN_DAY: i64
 ```
 
-The day numbers `civil_from_days` answers: the first day of year `i32.MIN` and the last day of year `i32.MAX`.
+The day numbers `civil_from_days` answers: the first day of year `i32.MIN` and the last day
+of year `i32.MAX`. A shift past either names no date, so a caller reading a duration from
+outside (a command line's `--changed-within`) refuses it instead of trapping.
 
 <p class="ref-kind">Functions</p>
 
@@ -155,7 +166,9 @@ The date `n` days after `d` (before it when `n` is negative).
 pub fn std.time.add_days_checked(d: std.time.Date, n: i64) -> Option<std.time.Date>
 ```
 
-`add_days` for a shift a caller was handed from outside: `.None` when `n` overflows `i64` or lands past [`std.time.CIVIL_MIN_DAY`](std-time.html#std-time-CIVIL_MIN_DAY)/[`std.time.CIVIL_MAX_DAY`](std-time.html#std-time-CIVIL_MAX_DAY), so a duration no calendar can name is refused rather than trapping.
+`add_days` for a shift a caller was handed from outside: `.None` when `n` overflows
+`i64` or lands past [`std.time.CIVIL_MIN_DAY`](std-time.html#std-time-CIVIL_MIN_DAY)/[`std.time.CIVIL_MAX_DAY`](std-time.html#std-time-CIVIL_MAX_DAY), so a duration no
+calendar can name is refused rather than trapping. `add_days` keeps its contract.
 
 <div class="ref-item" id="std-time-add_months"><a class="ref-name" href="#std-time-add_months">std.time.add_months</a></div>
 
@@ -163,7 +176,8 @@ pub fn std.time.add_days_checked(d: std.time.Date, n: i64) -> Option<std.time.Da
 pub fn std.time.add_months(d: std.time.Date, n: i64) -> std.time.Date
 ```
 
-The date `n` months after `d`, with the day clamped to the new month: Jan 31 + 1 month is Feb 28 (29 in a leap year).
+The date `n` months after `d`, with the day clamped to the new month: Jan 31 + 1 month is
+Feb 28 (29 in a leap year).
 
 <div class="ref-item" id="std-time-add_months_checked"><a class="ref-name" href="#std-time-add_months_checked">std.time.add_months_checked</a></div>
 
@@ -171,7 +185,10 @@ The date `n` months after `d`, with the day clamped to the new month: Jan 31 + 1
 pub fn std.time.add_months_checked(d: std.time.Date, n: i64) -> Option<std.time.Date>
 ```
 
-`add_months` for a shift a caller was handed from outside: `.None` when `n` overflows `i64` or lands outside the `i32` year range (`i32.MIN..=i32.MAX`), so a shift no `Date` can name is refused rather than trapping.
+`add_months` for a shift a caller was handed from outside: `.None` when `n` overflows
+`i64` or lands outside the `i32` year range (`i32.MIN..=i32.MAX`), so a shift no `Date`
+can name is refused rather than trapping. Days clamp to the target month's length just
+like `add_months`.
 
 <div class="ref-item" id="std-time-at_offset"><a class="ref-name" href="#std-time-at_offset">std.time.at_offset</a></div>
 
@@ -179,7 +196,9 @@ pub fn std.time.add_months_checked(d: std.time.Date, n: i64) -> Option<std.time.
 pub fn std.time.at_offset(t: std.time.Timestamp, offset: i64) -> std.time.DateTime
 ```
 
-The date and time of `t` on a clock `offset` seconds east of UTC.
+The date and time of `t` on a clock `offset` seconds east of UTC. Adds `offset` in seconds
+after splitting `t.ns`, so timestamps near `i64.MIN` and `i64.MAX` (1677 and 2262) shift
+cleanly without nanosecond overflow.
 
 <div class="ref-item" id="std-time-between"><a class="ref-name" href="#std-time-between">std.time.between</a></div>
 
@@ -203,7 +222,8 @@ The date `n` days after 1970-01-01, for any day of an `i32` year.
 pub fn std.time.date(year: i32, month: std.time.Month, day: std.time.Day) -> std.time.Date fails { std.Malformed }
 ```
 
-The date `year-month-day`.
+The date `year-month-day`. Fails `Malformed { at: 0 }` when the month has no such day
+(`date(2023, Month(2), Day(29))`).
 
 <div class="ref-item" id="std-time-days_from_civil"><a class="ref-name" href="#std-time-days_from_civil">std.time.days_from_civil</a></div>
 
@@ -241,7 +261,8 @@ Formats `d` as ISO 8601 `YYYY-MM-DD` (stays inline for 4-digit years).
 pub fn std.time.format_datetime_utc(u: std.time.DateTime) -> str
 ```
 
-`u` formatted as an RFC 3339 / ISO 8601 UTC instant (`Z`), formatting negative `i32` years with a leading `'-'` and at least four zero-padded year digits instead of wrapping `u64`.
+`u` formatted as an RFC 3339 / ISO 8601 UTC instant (`Z`), formatting negative `i32` years
+with a leading `'-'` and at least four zero-padded year digits instead of wrapping `u64`.
 
 <div class="ref-item" id="std-time-format_rfc3339"><a class="ref-name" href="#std-time-format_rfc3339">std.time.format_rfc3339</a></div>
 
@@ -249,7 +270,9 @@ pub fn std.time.format_datetime_utc(u: std.time.DateTime) -> str
 pub fn std.time.format_rfc3339(t: std.time.Timestamp) -> str
 ```
 
-`t` as an RFC 3339 instant in UTC, the shortest that names it exactly: `format_rfc3339(Timestamp { ns: 0 })` is `"1970-01-01T00:00:00Z"`, and a whole second has no fraction.
+`t` as an RFC 3339 instant in UTC, the shortest that names it exactly:
+`format_rfc3339(Timestamp { ns: 0 })` is `"1970-01-01T00:00:00Z"`, and a whole second has no
+fraction.
 
 <div class="ref-item" id="std-time-format_time"><a class="ref-name" href="#std-time-format_time">std.time.format_time</a></div>
 
@@ -271,7 +294,8 @@ pub fn std.time.is_leap(year: i32) -> bool
 pub fn std.time.local(t: std.time.Timestamp) -> std.time.DateTime needs { std.sys.Clock } fails { std.sys.IoError }
 ```
 
-The local date and time of `t`, in the zone the program is given (`std.sys.Clock.Live` for the machine's own).
+The local date and time of `t`, in the zone the program is given (`std.sys.Clock.Live`
+for the machine's own). Fails `IoError` when the zone can't answer, rather than reading UTC.
 
 <div class="ref-item" id="std-time-millis"><a class="ref-name" href="#std-time-millis">std.time.millis</a></div>
 
@@ -303,7 +327,8 @@ Three-letter English month name (`"Jan"`..`"Dec"`), matching C-locale and RFC 91
 pub fn std.time.nanos(ns: u64) -> std.time.Duration
 ```
 
-A `Duration` of `ns` nanoseconds, saturated at `std.i64.MAX` (about 292 years) so a `u64` count never wraps negative.
+A `Duration` of `ns` nanoseconds, saturated at `std.i64.MAX` (about 292 years) so a
+`u64` count never wraps negative.
 
 <div class="ref-item" id="std-time-parse_date"><a class="ref-name" href="#std-time-parse_date">std.time.parse_date</a></div>
 
@@ -311,7 +336,9 @@ A `Duration` of `ns` nanoseconds, saturated at `std.i64.MAX` (about 292 years) s
 pub fn std.time.parse_date(s: str) -> std.time.Date fails { std.Malformed }
 ```
 
-The calendar date `s` names in strict RFC 3339 / ISO 8601 `YYYY-MM-DD` form (`0000-01-01` through `9999-12-31`), checked against month length and leap years.
+The calendar date `s` names in strict RFC 3339 / ISO 8601 `YYYY-MM-DD` form (`0000-01-01`
+through `9999-12-31`), checked against month length and leap years. Fails `Malformed { at }`
+at the first byte that doesn't fit, or at `10` when trailing bytes follow a valid date.
 
 <div class="ref-item" id="std-time-parse_rfc3339"><a class="ref-name" href="#std-time-parse_rfc3339">std.time.parse_rfc3339</a></div>
 
@@ -319,7 +346,12 @@ The calendar date `s` names in strict RFC 3339 / ISO 8601 `YYYY-MM-DD` form (`00
 pub fn std.time.parse_rfc3339(s: str) -> std.time.Timestamp fails { std.Malformed }
 ```
 
-The instant `s` names in RFC 3339 (`2026-11-06T22:05:00Z`, `2026-11-06T22:05:00.125+01:00`), in nanoseconds since 1970-01-01T00:00:00Z.
+The instant `s` names in RFC 3339 (`2026-11-06T22:05:00Z`,
+`2026-11-06T22:05:00.125+01:00`), in nanoseconds since 1970-01-01T00:00:00Z. A fraction
+past nine digits is cut at the nanosecond, and a UTC month-end `23:59:60` leap second names
+the next second, as Unix time has no leap seconds. Fails `Malformed { at }` at the first byte that doesn't
+fit, or at `0` when the instant is outside `Timestamp`'s range. The date, the time and the
+offset are all required.
 
 <div class="ref-item" id="std-time-push_civil"><a class="ref-name" href="#std-time-push_civil">std.time.push_civil</a></div>
 
@@ -329,13 +361,22 @@ pub fn std.time.push_civil(mut out: str, dt: std.time.DateTime, fmt: str)
 
 Appends `dt` formatted according to the compact civil template `fmt`.
 
+Supported directives: `%Y` (4+ digit year, leading `'-'` when negative), `%y` (2-digit year
+within century, `00`..`99` via floor modulo), `%m` (`01`..`12`), `%d` (`01`..`31`), `%e`
+(space-padded day ` 1`..`31`), `%H` (`00`..`23`), `%M` (`00`..`59`), `%S` (`00`..`59`), `%N`
+(9-digit zero-padded nanoseconds), `%a`/`%A` (short/long English weekday), `%b`/`%B`
+(short/long English month), `%F` (`YYYY-MM-DD`), `%T` (`HH:MM:SS`), and `%%` (literal `%`).
+A trailing `%` or unknown directive (including multibyte UTF-8) is copied verbatim without
+splitting a code point.
+
 <div class="ref-item" id="std-time-push_date"><a class="ref-name" href="#std-time-push_date">std.time.push_date</a></div>
 
 ```blood sig
 pub fn std.time.push_date(mut out: str, d: std.time.Date)
 ```
 
-Appends `d` as ISO 8601 `YYYY-MM-DD`, formatting negative `i32` years with a leading `'-'` and at least four zero-padded digits.
+Appends `d` as ISO 8601 `YYYY-MM-DD`, formatting negative `i32` years with a leading `'-'`
+and at least four zero-padded digits.
 
 <div class="ref-item" id="std-time-push_time"><a class="ref-name" href="#std-time-push_time">std.time.push_time</a></div>
 
@@ -408,6 +449,9 @@ pub fn std.time.wall_ns() -> i64 needs { std.sys.Clock }
 ```
 
 Wall-clock time now, in nanoseconds since 1970-01-01T00:00:00Z: `std.sys.Clock.wall().ns`.
+Wire `provide { std.sys.Clock.Live }` for the machine's clock (interpreter and native) or
+`std.sys.Clock.Fixed` in a test. It can jump; time a span with `std.sys.Clock` or
+`std.perf.now_ns`, which are monotonic.
 
 <div class="ref-item" id="std-time-weekday"><a class="ref-name" href="#std-time-weekday">std.time.weekday</a></div>
 
@@ -433,5 +477,5 @@ Three-letter English weekday name (`"Mon"`..`"Sun"`), matching C-locale and RFC 
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.time.Duration</code> <code>std.Eq for std.time.Instant</code> <code>std.Eq for std.time.Timestamp</code> <code>std.Eq for std.time.Weekday</code> <code>std.Hash for std.time.Duration</code> <code>std.Hash for std.time.Instant</code> <code>std.Hash for std.time.Timestamp</code> <code>std.Hash for std.time.Weekday</code> <code>std.Ord for std.time.Duration</code> <code>std.Ord for std.time.Instant</code> <code>std.Ord for std.time.Timestamp</code> <code>std.Ord for std.time.Weekday</code> <code>std.Show for std.time.Duration</code> <code>std.Show for std.time.Instant</code> <code>std.Show for std.time.Timestamp</code> <code>std.Show for std.time.Weekday</code></p>
+<p class="ref-impls"><code id="std-Show_for_time_Date">std.Show for std.time.Date</code> <code id="std-Show_for_time_DateTime">std.Show for std.time.DateTime</code> <code id="std-Show_for_time_TimeOfDay">std.Show for std.time.TimeOfDay</code> <code id="std-time-Eq_for_Date">std.Eq for std.time.Date</code> <code id="std-time-Eq_for_DateTime">std.Eq for std.time.DateTime</code> <code id="std-time-Eq_for_Duration">std.Eq for std.time.Duration</code> <code id="std-time-Eq_for_Instant">std.Eq for std.time.Instant</code> <code id="std-time-Eq_for_TimeOfDay">std.Eq for std.time.TimeOfDay</code> <code id="std-time-Eq_for_Timestamp">std.Eq for std.time.Timestamp</code> <code id="std-time-Eq_for_Weekday">std.Eq for std.time.Weekday</code> <code id="std-time-Hash_for_Date">std.Hash for std.time.Date</code> <code id="std-time-Hash_for_DateTime">std.Hash for std.time.DateTime</code> <code id="std-time-Hash_for_Duration">std.Hash for std.time.Duration</code> <code id="std-time-Hash_for_Instant">std.Hash for std.time.Instant</code> <code id="std-time-Hash_for_TimeOfDay">std.Hash for std.time.TimeOfDay</code> <code id="std-time-Hash_for_Timestamp">std.Hash for std.time.Timestamp</code> <code id="std-time-Hash_for_Weekday">std.Hash for std.time.Weekday</code> <code id="std-time-Ord_for_Date">std.Ord for std.time.Date</code> <code id="std-time-Ord_for_DateTime">std.Ord for std.time.DateTime</code> <code id="std-time-Ord_for_Duration">std.Ord for std.time.Duration</code> <code id="std-time-Ord_for_Instant">std.Ord for std.time.Instant</code> <code id="std-time-Ord_for_TimeOfDay">std.Ord for std.time.TimeOfDay</code> <code id="std-time-Ord_for_Timestamp">std.Ord for std.time.Timestamp</code> <code id="std-time-Ord_for_Weekday">std.Ord for std.time.Weekday</code> <code id="std-time-Show_for_Duration">std.Show for std.time.Duration</code> <code id="std-time-Show_for_Instant">std.Show for std.time.Instant</code> <code id="std-time-Show_for_Timestamp">std.Show for std.time.Timestamp</code> <code id="std-time-Show_for_Weekday">std.Show for std.time.Weekday</code></p>
 

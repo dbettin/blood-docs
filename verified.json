@@ -1,6 +1,6 @@
 {
-  "version": "blood 0.0.19 (#5e13f0cd, store vintage #c0ae8ad1)",
-  "at": "2026-12-23T17:38:02.190Z",
+  "version": "blood 0.0.21 (#ecd70744, store vintage #84dcf744)",
+  "at": "2026-12-24T00:27:27.461Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -13,6 +13,11 @@
       "tests": 1
     },
     "basics-54e419ba49": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-6f743ccac9": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -32,6 +37,11 @@
       "kind": "check",
       "tests": 1
     },
+    "basics-f2f1db3dd6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "basics-e37a472bdb": {
       "ok": true,
       "kind": "check",
@@ -42,12 +52,97 @@
       "kind": "check",
       "tests": 1
     },
+    "blood-vs-rust-cce93cef2d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 0
+    },
+    "blood-vs-rust-124222ce79": {
+      "ok": true,
+      "kind": "check",
+      "tests": 0
+    },
+    "blood-vs-rust-1c5867f1df": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "blood-vs-rust-ed8a8ad9a7": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "blood-vs-zig-31e6a974bc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "blood-vs-zig-d47b195316": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "blood-vs-zig-2e2d59525c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "channels-sync-a16b984bdc": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
+    "channels-sync-c1aaaef31f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-053b8feb4b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "channels-sync-1b52d18dd3": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-5783d0c0e4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-6264b91752": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-4707258451": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "command-line-apps-efca0ee7f0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "command-line-apps-b052f938cd": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "command-line-apps-2bbf1f2cf5": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "command-line-apps-260ea061db": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "command-line-apps-123b7a3c52": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -117,6 +212,11 @@
       "kind": "check",
       "tests": 1
     },
+    "derive-14bc3e7c9f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "derive-b8416d2b98": {
       "ok": true,
       "kind": "check",
@@ -128,6 +228,16 @@
       "tests": 1
     },
     "derive-fa4640afaf": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "derive-d989e85cfc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "documenting-43644cb27f": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -182,6 +292,16 @@
       "kind": "check",
       "tests": 1
     },
+    "ffi-9a0f09281a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "ffi-e1f5b406f8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "ffi-84aaf42327": {
       "ok": true,
       "kind": "check",
@@ -203,6 +323,11 @@
       "tests": 1
     },
     "functions-53a4d11c89": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "functions-e22592c90d": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -242,6 +367,11 @@
       "kind": "check",
       "tests": 1
     },
+    "generics-traits-0305cf423f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "generics-traits-ed9d23c8ed": {
       "ok": true,
       "kind": "check",
@@ -252,7 +382,22 @@
       "kind": "check",
       "tests": 1
     },
+    "http-sql-75cb148ed9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 0
+    },
     "http-sql-26eac3fd45": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "http-sql-da8621f12d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "http-sql-98e8513e13": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -263,6 +408,16 @@
       "tests": 1
     },
     "http-sql-12e3497de8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "http-sql-dc95ac8de2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "http-sql-623aa2b2e9": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -282,6 +437,11 @@
       "kind": "check",
       "tests": 1
     },
+    "layers-a819d4b033": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "linear-types-9326e44977": {
       "ok": true,
       "kind": "check",
@@ -297,12 +457,17 @@
       "kind": "check",
       "tests": 1
     },
-    "memory-0fac2de4af": {
+    "memory-b08b0cb9ad": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "memory-d21afbf0fb": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "memory-ee6271ce2a": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -482,6 +647,11 @@
       "kind": "check",
       "tests": 1
     },
+    "property-testing-0b83cc7b95": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
     "property-testing-734eaaf294": {
       "ok": true,
       "kind": "check",
@@ -507,6 +677,11 @@
       "kind": "check",
       "tests": 1
     },
+    "releases-32f96dbe16": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "releases-d99170455a": {
       "ok": true,
       "kind": "check",
@@ -522,7 +697,17 @@
       "kind": "check",
       "tests": 1
     },
+    "std-f96a80dcd5": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "std-ce4c57828a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "std-e246087fde": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -567,12 +752,32 @@
       "kind": "check",
       "tests": 1
     },
+    "testing-197229c84c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "testing-4095c3fb3d": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
+    "testing-31cce1898f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "testing-3e0e4d1039": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
     "testing-bd97ace845": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-bytes-e34cc59af9": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -587,7 +792,17 @@
       "kind": "check",
       "tests": 1
     },
+    "text-bytes-f318b83dbf": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "text-bytes-10823633f4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-bytes-9dadfd1f77": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -692,11 +907,23 @@
       "kind": "check",
       "tests": 1
     },
+    "types-c23f6829ce": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "basics-a620843283": {
       "ok": true,
       "kind": "refused",
       "codes": [
         "untyped_literal"
+      ]
+    },
+    "blood-vs-zig-d218b90c53": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
       ]
     },
     "diagnostics-6b4f5e9f15": {

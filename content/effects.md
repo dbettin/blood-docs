@@ -1,6 +1,6 @@
 ---
 title: Effects
-description: Functions say which services they use. Whoever calls them decides which implementation runs, and the compiler wires it at compile time.
+description: A function lists the services it uses, and its caller picks the implementation.
 ---
 
 ## The idea
@@ -11,13 +11,9 @@ A function that reads files, checks the time or talks to the network says so in 
 fn page_size() -> u64 needs { std.sys.Fs }
 ```
 
-`std.sys.Fs` is a **service**: a set of operations, like an interface. A **layer** implements it. The real file system is one layer, and an in-memory file system is another. The code at the top of the program, `main` or a test, picks the layers with `provide`, and everything it calls uses them.
+`std.sys.Fs` is a **service**: a set of operations, like an interface. A **layer** implements it. The real file system is one layer, and an in-memory file system is another. `main` or a test picks the layers with `provide`, and everything it calls uses them.
 
-That buys three things:
-
-- **You can read a signature and know what a function touches.** A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls.
-- **Tests replace the outside world.** No temp directories, fake servers or mocking libraries.
-- **It costs nothing at run time.** The compiler resolves every service call to its layer while compiling, like a direct function call.
+A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls. Tests can swap in fake services without temp directories or a mocking library. The compiler turns each service call into a direct call to its layer, so there's no run-time cost.
 
 ## Swap a service in a test
 
@@ -41,9 +37,9 @@ test "falls back when the file can't be read" {
 }
 ```
 
-`std.sys.MemFs` keeps files in memory, fresh for each `provide`. `std.sys.Fs.Empty` fails every read. Neither touches the disk.
+`std.sys.MemFs` keeps files in memory and starts empty in each `provide`. `std.sys.Fs.Empty` fails every read.
 
-A test that forgets to provide the service doesn't compile, so a test can't reach the real disk by accident:
+If a test forgets to provide the service, it doesn't compile, so it can't reach the real disk by accident:
 
 ```blood refused=service_wiring
 pub fn page_size() -> u64 needs { std.sys.Fs } {
@@ -66,7 +62,7 @@ fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
 }
 ```
 
-Helpers declare `needs`; only roots, meaning `main` and tests, write `provide` for the system's services. `main` gets real layers for the system services it lists.
+Only `main` and tests write `provide` for system services. Everything else declares `needs`. `main` gets the real layer for each system service it lists.
 
 ## The system services
 
@@ -81,11 +77,11 @@ Helpers declare `needs`; only roots, meaning `main` and tests, write `provide` f
 | `std.sys.Process` | Running other programs | |
 | `std.tasks.Tasks` | Concurrency | `Tasks.Deterministic`, `PoolTasks` |
 
-`std.sys.Host` is a bundle of the stateless system services. `provide { std.sys.Host }` in `main` charges only for the ones the body actually uses. Prefer the narrowest service a function needs.
+`std.sys.Host` bundles the stateless system services. `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.
 
-### Steer a test layer
+### Control a test layer
 
-Stateful test layers come with a control service:
+Test layers with state have operations for changing or reading it:
 
 ```blood
 pub fn stamp() -> u64 needs { std.sys.Clock } { std.sys.Clock.now() }
@@ -111,7 +107,7 @@ test "capture stdout" {
 
 ## Your own services
 
-Declare a service with the operations it offers, then write layers for it:
+Declare a service and its operations, then write layers for it:
 
 ```blood
 pub service Greeter default Greeter.Plain {
@@ -143,7 +139,7 @@ pub fn main() -> u8 needs { Greeter, std.sys.Stdio } {
 }
 ```
 
-- `default Greeter.Plain` lets a `main` that `needs { Greeter }` get that layer without a `provide`. Tests still choose explicitly.
+- `default Greeter.Plain` lets a `main` that `needs { Greeter }` get that layer without a `provide`. Tests still choose explicitly. `main` can only build a default layer that has no parameters, `let`, `defer` or `errdefer` steps and can't fail. For any other layer, `main` leaves the service out of its `needs` and provides the layer in its body, or the checker refuses it with `service_wiring`. The same goes for a service with no default, such as `std.tasks.Tasks`.
 - A `bundle` names a group of layers so tests can provide them together.
 - Name layers `Service.Kind`: `.Live` for the real thing, `.Memory` for in-memory, and other names for other behavior.
 
@@ -151,7 +147,7 @@ Layers can hold state, wrap other layers and clean up after themselves. See [Lay
 
 ## Effects and errors together
 
-`needs` and `fails` are the two halves of what a function can do beyond computing its result. Both are checked, both add up through calls, and both show up in the signature:
+`fails` works the same way for errors. The compiler checks both lists, and both include what the function's callees need or raise:
 
 ```blood show
 fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, ParseError }
@@ -162,10 +158,10 @@ fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, Parse
 | If you know | Blood's version |
 |---|---|
 | Dependency injection | `needs` is the constructor parameter list; `provide` is the container. It's resolved at compile time and checked. |
-| Mocks | A test layer is a real implementation of the service, so it can't drift from the interface. |
+| Mocks | A test layer implements the whole service, so it can't drift from the interface. |
 | Algebraic effects (Koka, Effekt) | Services are effects whose operations return normally. There are no resumable continuations. |
-| Go interfaces, Rust traits | Like a trait object passed everywhere, but implicit, checked and free of dynamic dispatch. |
+| Go interfaces, Rust traits | Like passing a trait object to every function, except that you don't write the argument and there's no dynamic dispatch. |
 
-## Package permissions build on this
+## Package permissions
 
-Because every use of the outside world goes through a service, a package's manifest can limit which services it may use at all. A dependency you fetch can't open files or sockets unless you grant it. See [Capabilities](capabilities).
+A package's manifest can limit which services it may use. A dependency you fetch can't open files or sockets unless you grant it. See [Capabilities](capabilities).

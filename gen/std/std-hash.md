@@ -3,7 +3,7 @@ title: std/hash
 description: BLAKE3 (unaudited), XXH64 and CRC-32C. 29 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -19,15 +19,22 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub struct std.hash.Blake3
 ```
 
-A BLAKE3 hash in progress.
+A BLAKE3 hash in progress. `update` adds input any number of times; `finish` and
+`finish_into` read the hash of everything added so far and leave the hasher as it was.
+
+The current chunk is `cv` after `blocks` compressed blocks, and `block[0..block_len]` waits
+for the next block. A full block is compressed only once more input follows it, since the
+last block of all is the root's. `stack[0..depth]` holds the chaining values of the complete
+subtrees to the left: 54 of them hold 2^54 chunks, the 2^64 bytes the counter can count.
 
 <div class="ref-item" id="std-hash-Xxh64"><a class="ref-name" href="#std-hash-Xxh64">std.hash.Xxh64</a></div>
 
 ```blood sig
-pub struct std.hash.Xxh64
+pub struct std.hash.Xxh64 { buf: [u8; 32], .. }
 ```
 
-Streaming 64-bit xxHash (`XXH64`).
+Streaming 64-bit xxHash (`XXH64`). `update` absorbs arbitrary byte slices; `finish`
+returns the digest of everything added so far without consuming the hasher.
 
 <p class="ref-kind">Constants</p>
 
@@ -37,7 +44,8 @@ Streaming 64-bit xxHash (`XXH64`).
 pub const std.hash.BLAKE3_CHUNK_LEN: u64
 ```
 
-Bytes in one BLAKE3 chunk (1,024), the unit for [`std.hash.blake3_chunk_cv`](std-hash.html#std-hash-blake3_chunk_cv) and [`std.hash.blake3_subtree_cv`](std-hash.html#std-hash-blake3_subtree_cv).
+Bytes in one BLAKE3 chunk (1,024), the unit for [`std.hash.blake3_chunk_cv`](std-hash.html#std-hash-blake3_chunk_cv) and
+[`std.hash.blake3_subtree_cv`](std-hash.html#std-hash-blake3_subtree_cv).
 
 <p class="ref-kind">Functions</p>
 
@@ -53,7 +61,9 @@ pub fn std.hash.blake3(bytes: [u8]) -> [u8; 32]
 pub fn std.hash.blake3_chunk_cv(bytes: [u8], counter: u64) -> [u32; 8] requires bytes.len <= BLAKE3_CHUNK_LEN
 ```
 
-Non-root chaining value of a single plain BLAKE3 chunk (`0..=BLAKE3_CHUNK_LEN` bytes) at chunk index `counter`.
+Non-root chaining value of a single plain BLAKE3 chunk (`0..=BLAKE3_CHUNK_LEN` bytes) at
+chunk index `counter`. For a single-chunk message that is itself the root, call
+[`std.hash.blake3`](std-hash.html#std-hash-blake3) instead so the final block carries `ROOT`.
 
 <div class="ref-item" id="std-hash-blake3_derive_key"><a class="ref-name" href="#std-hash-blake3_derive_key">std.hash.blake3_derive_key</a></div>
 
@@ -83,7 +93,9 @@ Non-root parent chaining value merging two sibling plain BLAKE3 subtree chaining
 pub fn std.hash.blake3_parent_root(left: [u32; 8], right: [u32; 8]) -> [u8; 32]
 ```
 
-Final 32-byte plain BLAKE3 root digest for a tree whose two top-level subtrees have chaining values `left` and `right` (applies `PARENT | ROOT`).
+Final 32-byte plain BLAKE3 root digest for a tree whose two top-level subtrees have chaining
+values `left` and `right` (applies `PARENT | ROOT`). For single-chunk inputs
+(`<= BLAKE3_CHUNK_LEN` bytes), call [`std.hash.blake3`](std-hash.html#std-hash-blake3) instead.
 
 <div class="ref-item" id="std-hash-blake3_subtree_cv"><a class="ref-name" href="#std-hash-blake3_subtree_cv">std.hash.blake3_subtree_cv</a></div>
 
@@ -91,7 +103,9 @@ Final 32-byte plain BLAKE3 root digest for a tree whose two top-level subtrees h
 pub fn std.hash.blake3_subtree_cv(bytes: [u8], counter: u64) -> [u32; 8] requires bytes.len >= BLAKE3_CHUNK_LEN && (bytes.len & (BLAKE3_CHUNK_LEN - 1u64)) == 0u64 && ((bytes.len >> 10u64) & ((bytes.len >> 10u64) - 1u64)) == 0u64 && (counter & ((bytes.len >> 10u64) - 1u64)) == 0u64
 ```
 
-Non-root chaining value of a complete plain BLAKE3 subtree of `2^k` full 1,024-byte chunks starting at chunk index `counter` (aligned to `2^k`), using the native SIMD kernels (or 4-wide SIMD on `wasm32`).
+Non-root chaining value of a complete plain BLAKE3 subtree of `2^k` full 1,024-byte chunks
+starting at chunk index `counter` (aligned to `2^k`), using the native SIMD kernels (or 4-wide
+SIMD on `wasm32`). For a partial or empty chunk, call [`std.hash.blake3_chunk_cv`](std-hash.html#std-hash-blake3_chunk_cv).
 
 <div class="ref-item" id="std-hash-blake3_tag"><a class="ref-name" href="#std-hash-blake3_tag">std.hash.blake3_tag</a></div>
 
@@ -100,6 +114,8 @@ fn std.hash.blake3_tag(key: [u32; 8], a: u64, b: u64, c: u64, e: u64) -> (u64, u
 ```
 
 First two words of the derived key for four little-endian input words.
+Keep fixed-size identities in registers. A known domain and type can
+reduce the whole derivation to a pair of constants in the caller.
 
 <div class="ref-item" id="std-hash-Blake3-derive_key"><a class="ref-name" href="#std-hash-Blake3-derive_key">std.hash.Blake3.derive_key</a></div>
 
@@ -107,7 +123,9 @@ First two words of the derived key for four little-endian input words.
 pub fn std.hash.Blake3.derive_key(context: str) -> std.hash.Blake3
 ```
 
-The key derivation function.
+The key derivation function. The context should be hardcoded, globally unique and
+application-specific, such as `"blood 2026-11-09 def hash"`; the key material goes in through
+`update`.
 
 <div class="ref-item" id="std-hash-Blake3-derive_key_from_cv"><a class="ref-name" href="#std-hash-Blake3-derive_key_from_cv">std.hash.Blake3.derive_key_from_cv</a></div>
 
@@ -115,7 +133,9 @@ The key derivation function.
 pub fn std.hash.Blake3.derive_key_from_cv(cv: [u32; 8]) -> std.hash.Blake3
 ```
 
-A `derive_key` hasher initialized from a precomputed 8-word context chaining value (such as one folded at compile time with [`std.hash.derive_key_cv_short`](std-hash.html#std-hash-derive_key_cv_short)).
+A `derive_key` hasher initialized from a precomputed 8-word context chaining value (such as one
+folded at compile time with [`std.hash.derive_key_cv_short`](std-hash.html#std-hash-derive_key_cv_short)). Uses BLAKE3's
+`DERIVE_KEY_MATERIAL` flag; for a keyed MAC under a 32-byte key, use [`std.hash.Blake3.keyed`](std-hash.html#std-hash-Blake3-keyed).
 
 <div class="ref-item" id="std-hash-Blake3-finish"><a class="ref-name" href="#std-hash-Blake3-finish">std.hash.Blake3.finish</a></div>
 
@@ -154,6 +174,10 @@ pub fn std.hash.Blake3.push_subtree_cv(mut h: std.hash.Blake3, cv: [u32; 8], shi
 ```
 
 Pushes the non-root chaining value `cv` of a complete `2^shift`-chunk subtree onto `h`.
+`h` must be aligned to a `2^shift`-chunk boundary with no buffered partial block or chunk,
+and at least one trailing byte must follow via [`std.hash.Blake3.update`](std-hash.html#std-hash-Blake3-update) before
+[`std.hash.Blake3.finish`](std-hash.html#std-hash-Blake3-finish) so the final chunk carries `ROOT` rather than hashing an extra
+trailing empty chunk.
 
 <div class="ref-item" id="std-hash-Blake3-reset"><a class="ref-name" href="#std-hash-Blake3-reset">std.hash.Blake3.reset</a></div>
 
@@ -161,7 +185,8 @@ Pushes the non-root chaining value `cv` of a complete `2^shift`-chunk subtree on
 pub fn std.hash.Blake3.reset(mut h: std.hash.Blake3)
 ```
 
-Resets `h` to its initial empty state (preserving its plain, keyed, or `derive_key` mode) without re-running key derivation or zeroing the unused subtree stack.
+Resets `h` to its initial empty state (preserving its plain, keyed, or `derive_key` mode)
+without re-running key derivation or zeroing the unused subtree stack.
 
 <div class="ref-item" id="std-hash-Blake3-update"><a class="ref-name" href="#std-hash-Blake3-update">std.hash.Blake3.update</a></div>
 
@@ -169,7 +194,10 @@ Resets `h` to its initial empty state (preserving its plain, keyed, or `derive_k
 pub fn std.hash.Blake3.update(mut h: std.hash.Blake3, bytes: [u8])
 ```
 
-Adds `bytes`: on wasm32 every >= 4-chunk batch goes through the 128-bit `compress_4chunks`; elsewhere 16-chunk, 8-chunk and 4-chunk parallel batches (with 16-wide transposed parent merges for any power-of-two batch alignment); then single chunks, then whole blocks; only the tail (under 64 bytes) is copied into `h.block`.
+Adds `bytes`: on wasm32 every >= 4-chunk batch goes through the 128-bit `compress_4chunks`;
+elsewhere 16-chunk, 8-chunk and 4-chunk parallel batches (with 16-wide transposed parent merges
+for any power-of-two batch alignment); then single chunks, then whole blocks; only the tail
+(under 64 bytes) is copied into `h.block`.
 
 <div class="ref-item" id="std-hash-Blake3-volatile_zero"><a class="ref-name" href="#std-hash-Blake3-volatile_zero">std.hash.Blake3.volatile_zero</a></div>
 
@@ -177,7 +205,17 @@ Adds `bytes`: on wasm32 every >= 4-chunk batch goes through the 128-bit `compres
 pub fn std.hash.Blake3.volatile_zero(mut h: std.hash.Blake3)
 ```
 
-Overwrites every field of `h` (including `key`, `cv`, `block`, all 54 `stack` slots past `depth`, and every flag and counter) with zeros in place so the optimizer cannot eliminate the wipe as a dead store.
+Overwrites every field of `h` (including `key`, `cv`, `block`, all 54 `stack` slots past
+`depth`, and every flag and counter) with zeros in place so the optimizer cannot eliminate the
+wipe as a dead store. `block` is cleared with [`std.mem.volatile_zero`](std-mem.html#std-mem-volatile_zero); the word and scalar
+fields are cleared directly in place and guarded by passing `h`'s address through an opaque
+`black_box` (`~{memory}`) barrier (matching `std.crypto`'s `SipKey` wipe, with no byte-offset
+arithmetic on BIR-VM cells).
+
+This is not [`std.hash.Blake3.reset`](std-hash.html#std-hash-Blake3-reset): it clears `key` and `flags` too, leaving `h` scrubbed
+rather than re-initialized. Construct a new `Blake3` to hash again; calling `volatile_zero`
+more than once is safe. One-shot `blake3_keyed` and `blake3_derive_key` wipe their local
+`Blake3`/key state before returning (best-effort for CPU registers and backend spill slots).
 
 <div class="ref-item" id="std-hash-crc32c"><a class="ref-name" href="#std-hash-crc32c">std.hash.crc32c</a></div>
 
@@ -185,7 +223,9 @@ Overwrites every field of `h` (including `key`, `cv`, `block`, all 54 `stack` sl
 pub fn std.hash.crc32c(d: [u8]) -> u32
 ```
 
-CRC-32C (Castagnoli, reflected polynomial `0x82f6_3b78`, initial `0xffff_ffff`, final XOR `0xffff_ffff`) used by SCTP and iSCSI (RFC 3720 / RFC 4960): `crc32c("123456789")` is `0xe306_9283`.
+CRC-32C (Castagnoli, reflected polynomial `0x82f6_3b78`, initial `0xffff_ffff`, final XOR
+`0xffff_ffff`) used by SCTP and iSCSI (RFC 3720 / RFC 4960): `crc32c("123456789")` is
+`0xe306_9283`.
 
 <div class="ref-item" id="std-hash-crc32c_from"><a class="ref-name" href="#std-hash-crc32c_from">std.hash.crc32c_from</a></div>
 
@@ -193,7 +233,9 @@ CRC-32C (Castagnoli, reflected polynomial `0x82f6_3b78`, initial `0xffff_ffff`, 
 pub fn std.hash.crc32c_from(crc: u32, d: [u8]) -> u32
 ```
 
-Continues a CRC-32C checksum via 4-way parallel slicing-by-8 (`4x1024` and `4x64`), slicing-by-16, and a straight-line 0..15-byte tail: `crc32c_from(crc32c(a), b)` is `crc32c` of `a` followed by `b`, matching [`std.hash.crc32_from`](std-hash_fast.html#std-hash-crc32_from).
+Continues a CRC-32C checksum via 4-way parallel slicing-by-8 (`4x1024` and `4x64`),
+slicing-by-16, and a straight-line 0..15-byte tail: `crc32c_from(crc32c(a), b)` is `crc32c`
+of `a` followed by `b`, matching [`std.hash.crc32_from`](std-hash_fast.html#std-hash-crc32_from). Pure Blood, zero heap allocations.
 
 <div class="ref-item" id="std-hash-derive_key_cv"><a class="ref-name" href="#std-hash-derive_key_cv">std.hash.derive_key_cv</a></div>
 
@@ -207,7 +249,9 @@ fn std.hash.derive_key_cv(context: [u8]) -> [u32; 8]
 pub fn derive_key_cv_short(context: [u8]) -> [u32; 8] requires context.len <= BLOCK_LEN
 ```
 
-Single-block (`context.len <= 64`) BLAKE3 derive-key chaining value.
+Single-block (`context.len <= 64`) BLAKE3 derive-key chaining value. Kept separate from
+`derive_key_cv` so compile-time constants such as `std.hot.BOX_DOMAIN` stay pure without
+pulling in the multi-block `Blake3.volatile_zero` (`atomic_addr` barrier) path.
 
 <div class="ref-item" id="std-hash-xxh64"><a class="ref-name" href="#std-hash-xxh64">std.hash.xxh64</a></div>
 

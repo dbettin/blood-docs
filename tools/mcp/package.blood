@@ -1,0 +1,20 @@
+/// `docsmcp`: an MCP server for the built docs, over stdio or Streamable HTTP.
+/// `docsmcp stdio [DIST]` or `docsmcp http [PORT [DIST]]`; `$PORT` wins over the argument, and
+/// DIST defaults to `dist`. The SDK is pinned to the v0.3.0 tag; see sdk.blood.
+Package {
+    name: "docsmcp"
+    src: "."
+    toolchain: "0.0.20"
+    entry: "docsmcp.main"
+    deps: [
+        Dep { name: "mcp", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", tag: "v0.3.0", path: "mcp" }, caps: [.Process, .Random, .Stdio] }
+        Dep { name: "mcp.http", source: .Git { url: "https://github.com/dbettin/blood-mcp-sdk.git", tag: "v0.3.0", path: "mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "jsonrpc", source: .Blood }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["mcp.http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}

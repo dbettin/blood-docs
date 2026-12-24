@@ -1,0 +1,430 @@
+[
+ {
+  "id": "hello",
+  "title": "Hello, Blood",
+  "doc": "first-project",
+  "docTitle": "Your first project",
+  "text": [
+   "Every program starts at `pub fn main()`.",
+   "Printing touches the outside world, so `main` says it `needs { std.sys.Stdio }`. Writing can also fail, so it says `fails { std.sys.IoError }`.",
+   "The `?` after a call passes a failure up to the caller. Press Run to see the output."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"hello, world\\n\")?",
+   "    std.sys.Stdio.write_out(\"welcome to Blood\\n\")?",
+   "}"
+  ],
+  "expect": "hello, world\nwelcome to Blood\n"
+ },
+ {
+  "id": "let",
+  "title": "Values and types",
+  "doc": "basics",
+  "docTitle": "Basics",
+  "text": [
+   "`let` makes a variable, and you can reassign it.",
+   "Types are inferred where the context fixes them. A bare number has no type of its own, so `let count: u64 = 3` names one.",
+   "Arithmetic is checked: if a `u8` overflows, the program stops instead of wrapping."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let count: u64 = 3",
+   "    count += 1",
+   "    let price: f64 = 2.5",
+   "    let ready = count > 3",
+   "    std.sys.Stdio.write_out(\"count is ${count}\\n\")?",
+   "    std.sys.Stdio.write_out(\"total is ${price * 4.0}\\n\")?",
+   "    std.sys.Stdio.write_out(\"ready: ${ready}\\n\")?",
+   "}"
+  ],
+  "expect": "count is 4\ntotal is 10.0\nready: true\n"
+ },
+ {
+  "id": "strings",
+  "title": "Strings",
+  "doc": "text-bytes",
+  "docTitle": "Text and bytes",
+  "text": [
+   "`$name` and `${expr}` put values into a string.",
+   "There is no `+` on strings. Build longer text with `push`.",
+   "Strings are UTF-8 and come with the usual methods: `split`, `trim`, `replace`, `contains` and more."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let name = \"Ada\"",
+   "    let n: u64 = 4",
+   "    let line = \"hi $name, you have ${n * 2} messages\"",
+   "    std.sys.Stdio.write_out(\"$line\\n\")?",
+   "    std.sys.Stdio.write_out(\"${line.replace(\"Ada\", \"Bo\")}\\n\")?",
+   "",
+   "    let colors = \"red,black,red\".split(\",\")",
+   "    let out = \"colors:\"",
+   "    for c in colors { out.push(\" $c\") }",
+   "    std.sys.Stdio.write_out(\"$out (${colors.len()})\\n\")?",
+   "}"
+  ],
+  "expect": "hi Ada, you have 8 messages\nhi Bo, you have 8 messages\ncolors: red black red (3)\n"
+ },
+ {
+  "id": "structs",
+  "title": "Structs",
+  "doc": "types",
+  "docTitle": "Types",
+  "text": [
+   "A struct groups named fields. Fields can have defaults.",
+   "`..p` takes the remaining fields from `p`.",
+   "`@derive` writes common code for you: `Show` lets a value print with `$p`, and `Eq` gives `==`."
+  ],
+  "code": [
+   "@derive(Copy, Eq, Show)",
+   "pub struct Point { x: i64, y: i64 = 0 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let p = Point { x: 2 }",
+   "    let q = Point { y: 5, ..p }",
+   "    std.sys.Stdio.write_out(\"p = $p\\n\")?",
+   "    std.sys.Stdio.write_out(\"q = $q\\n\")?",
+   "    std.sys.Stdio.write_out(\"same? ${p == q}\\n\")?",
+   "}"
+  ],
+  "expect": "p = Point { x: 2, y: 0 }\nq = Point { x: 2, y: 5 }\nsame? false\n"
+ },
+ {
+  "id": "enums",
+  "title": "Enums and match",
+  "doc": "patterns",
+  "docTitle": "Pattern matching",
+  "text": [
+   "An enum is one of several variants, and each variant can carry data.",
+   "`match` picks the branch that fits. It must cover every variant. If you add one later, the compiler points at each `match` you need to update.",
+   "Where the type is known, write a variant as `.Circle(1)` without the enum name."
+  ],
+  "code": [
+   "pub enum Shape {",
+   "    Circle { r: u64 }",
+   "    Rect { w: u64, h: u64 }",
+   "    Empty",
+   "}",
+   "",
+   "fn area(s: Shape) -> u64 {",
+   "    match s {",
+   "        .Circle(r) => 3 * r * r",
+   "        .Rect { w, h } => w * h",
+   "        .Empty => 0",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"circle: ${area(.Circle(2))}\\n\")?",
+   "    std.sys.Stdio.write_out(\"rect: ${area(.Rect { w: 2, h: 3 })}\\n\")?",
+   "    std.sys.Stdio.write_out(\"empty: ${area(.Empty)}\\n\")?",
+   "}"
+  ],
+  "expect": "circle: 12\nrect: 6\nempty: 0\n"
+ },
+ {
+  "id": "option",
+  "title": "Option",
+  "doc": "types",
+  "docTitle": "Types",
+  "text": [
+   "There is no null. A value that might be missing is an `Option`: either `.Some(x)` or `.None`.",
+   "`??` gives a default for `.None`. `is .Some(w)` tests and unpacks in one step."
+  ],
+  "code": [
+   "fn first_word(s: str) -> Option<str> {",
+   "    let words = s.split(\" \")",
+   "    if words.len() == 0 || words[0] == \"\" { return .None }",
+   "    .Some(words[0].clone())",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let a = first_word(\"hello there\") ?? \"anon\"",
+   "    let b = first_word(\"\") ?? \"anon\"",
+   "    std.sys.Stdio.write_out(\"$a, $b\\n\")?",
+   "    if first_word(\"blood is red\") is .Some(w) {",
+   "        std.sys.Stdio.write_out(\"first word: $w\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "hello, anon\nfirst word: blood\n"
+ },
+ {
+  "id": "errors",
+  "title": "Typed failures",
+  "doc": "errors",
+  "docTitle": "Errors",
+  "text": [
+   "There are no exceptions. A function that can fail lists what it can fail with in `fails`, and `fail` stops it with that value.",
+   "The caller must deal with it: `?` passes it up, `??` swaps in a default, and `try`/`catch` handles it there."
+  ],
+  "code": [
+   "pub struct TooBig { n: u64 }",
+   "",
+   "fn halve(n: u64) -> u64 fails { TooBig } {",
+   "    if n > 100 { fail TooBig { n } }",
+   "    n / 2",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [10, 500, 42]",
+   "    for x in xs {",
+   "        let line = try { \"${halve(x)?}\" } catch { TooBig { n } => \"$n is too big\" }",
+   "        std.sys.Stdio.write_out(\"$line\\n\")?",
+   "    }",
+   "    std.sys.Stdio.write_out(\"default: ${halve(900) ?? 0}\\n\")?",
+   "}"
+  ],
+  "expect": "5\n500 is too big\n21\ndefault: 0\n"
+ },
+ {
+  "id": "needs",
+  "title": "Effects: needs",
+  "doc": "effects",
+  "docTitle": "Effects",
+  "text": [
+   "A function lists the services it uses in `needs`. A function without `needs` cannot read files, open sockets or check the clock.",
+   "The caller picks the implementation with `provide`. Here `main` gives `stamp` a clock that always reads zero, which is how tests stay repeatable."
+  ],
+  "code": [
+   "fn stamp(label: str) -> str needs { std.sys.Clock } {",
+   "    \"$label @ ${std.sys.Clock.now()}\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.sys.Clock.Fixed } {",
+   "        std.sys.Stdio.write_out(\"${stamp(\"build\")}\\n\")?",
+   "        std.sys.Stdio.write_out(\"${stamp(\"deploy\")}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "build @ 0\ndeploy @ 0\n"
+ },
+ {
+  "id": "services",
+  "title": "Your own services",
+  "doc": "effects",
+  "docTitle": "Effects",
+  "text": [
+   "A `service` declares operations, like an interface. A `layer` implements it.",
+   "`provide` chooses the layer for a block, and the compiler turns each call into a direct one.",
+   "Swap `Greeter.Plain` for `Greeter.Loud` and run it again."
+  ],
+  "code": [
+   "pub service Greeter {",
+   "    fn greet(name: str) -> str;",
+   "}",
+   "",
+   "pub layer Greeter.Plain: Greeter {",
+   "    fn greet(name: str) -> str { \"hi $name\" }",
+   "}",
+   "",
+   "pub layer Greeter.Loud: Greeter {",
+   "    fn greet(name: str) -> str { \"HI $name!\" }",
+   "}",
+   "",
+   "fn welcome(name: str) -> str needs { Greeter } {",
+   "    \"${Greeter.greet(name)}, welcome\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { Greeter.Plain } {",
+   "        std.sys.Stdio.write_out(\"${welcome(\"ada\")}\\n\")?",
+   "    }",
+   "    provide { Greeter.Loud } {",
+   "        std.sys.Stdio.write_out(\"${welcome(\"bo\")}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "hi ada, welcome\nHI bo!, welcome\n"
+ },
+ {
+  "id": "ownership",
+  "title": "Ownership",
+  "doc": "ownership",
+  "docTitle": "Ownership",
+  "text": [
+   "Parameters are read-only borrows unless they say `mut` or `move`.",
+   "You repeat the word at the call, so a reader can tell which arguments may change or go away.",
+   "After `move tags`, `tags` is gone. Use it again below the move and read the error."
+  ],
+  "code": [
+   "fn add_tag(mut tags: Vec<str>, tag: str) {",
+   "    tags.push(tag.clone())",
+   "}",
+   "",
+   "fn consume(move tags: Vec<str>) -> u64 {",
+   "    tags.len()",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let tags: Vec<str> = []",
+   "    add_tag(mut tags, \"new\")",
+   "    add_tag(mut tags, \"red\")",
+   "    std.sys.Stdio.write_out(\"tags: ${tags.len()}\\n\")?",
+   "    let n = consume(move tags)",
+   "    std.sys.Stdio.write_out(\"consumed ${n}\\n\")?",
+   "}"
+  ],
+  "expect": "tags: 2\nconsumed 2\n"
+ },
+ {
+  "id": "refinement",
+  "title": "Refinement types",
+  "doc": "refinement-contracts",
+  "docTitle": "Refinement types and contracts",
+  "text": [
+   "A refinement type is a base type plus a rule. A `Percent` is a plain `u64` at run time, with no wrapper.",
+   "A literal that breaks the rule does not compile. A value from outside is checked where it becomes a `Percent`, here with `Percent.check`, which returns an `Option`.",
+   "Try `half(150)` and run it."
+  ],
+  "code": [
+   "pub type Percent = u64 where self <= 100",
+   "",
+   "fn half(p: Percent) -> u64 { p / 2 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"half of 80 is ${half(80)}\\n\")?",
+   "    let inputs: Vec<u64> = [42, 420]",
+   "    for n in inputs {",
+   "        let msg = if Percent.check(n) is .Some(p) { \"half is ${half(p)}\" } else { \"not a percent\" }",
+   "        std.sys.Stdio.write_out(\"$n: $msg\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "half of 80 is 40\n42: half is 21\n420: not a percent\n"
+ },
+ {
+  "id": "loops",
+  "title": "Loops and Vec",
+  "doc": "control-flow",
+  "docTitle": "Control flow",
+  "text": [
+   "`for` walks a `Vec`, an array or a range like `1..4`.",
+   "A comprehension builds a new `Vec` in one line, with an optional `if` filter.",
+   "A `loop` can carry its own state: `continue(...)` passes the next values, and `break` returns one."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]",
+   "    let total: u64 = 0",
+   "    for x in xs { total += x }",
+   "    std.sys.Stdio.write_out(\"total: $total\\n\")?",
+   "",
+   "    let squares = [x * x for x in xs if x % 2 == 0]",
+   "    std.sys.Stdio.write_out(\"even squares: ${squares.len()}, last ${squares[2]}\\n\")?",
+   "",
+   "    let sum = loop (i: u64 = 0, acc: u64 = 0) {",
+   "        if i > 10 { break acc }",
+   "        continue(i + 1, acc + i)",
+   "    }",
+   "    std.sys.Stdio.write_out(\"0 to 10 adds up to $sum\\n\")?",
+   "}"
+  ],
+  "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n"
+ },
+ {
+  "id": "closures",
+  "title": "Closures",
+  "doc": "functions",
+  "docTitle": "Functions and closures",
+  "text": [
+   "Closures are written in braces and passed straight into calls, like `xs.retain { x => x > 1 }`.",
+   "Many `Vec` methods take one: `sort_by`, `retain`, `fold` and more."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [5, 1, 4, 9, 2]",
+   "    xs.sort_by { a, b => b.cmp(a) }",
+   "    std.sys.Stdio.write_out(\"largest first: ${xs[0]}\\n\")?",
+   "    xs.retain { x => x > 2 }",
+   "    std.sys.Stdio.write_out(\"kept ${xs.len()}\\n\")?",
+   "    let total = xs.fold(0u64) { acc, x => acc + x }",
+   "    std.sys.Stdio.write_out(\"sum of kept: $total\\n\")?",
+   "}"
+  ],
+  "expect": "largest first: 9\nkept 3\nsum of kept: 18\n"
+ },
+ {
+  "id": "generics",
+  "title": "Generics and traits",
+  "doc": "generics-traits",
+  "docTitle": "Generics and traits",
+  "text": [
+   "A generic function works for any type that meets its bounds, written `<T: Area>`. It is compiled once per type, so there is no run-time dispatch.",
+   "A trait names operations a type can provide, and a trait method can have a default body."
+  ],
+  "code": [
+   "pub trait Area {",
+   "    fn area(s: Self) -> u64;",
+   "    fn describe(s: Self) -> str { \"area ${s.area()}\" }",
+   "}",
+   "",
+   "pub struct Square { side: u64 }",
+   "pub struct Rect { w: u64, h: u64 }",
+   "",
+   "impl Area for Square { fn area(s: Self) -> u64 { s.side * s.side } }",
+   "impl Area for Rect { fn area(s: Self) -> u64 { s.w * s.h } }",
+   "",
+   "fn total<T: Area>(xs: [T]) -> u64 {",
+   "    let t: u64 = 0",
+   "    for x in xs { t += x.area() }",
+   "    t",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let squares: Vec<Square> = [Square { side: 2 }, Square { side: 3 }]",
+   "    std.sys.Stdio.write_out(\"squares: ${total(squares)}\\n\")?",
+   "    std.sys.Stdio.write_out(\"${Rect { w: 2, h: 5 }.describe()}\\n\")?",
+   "}"
+  ],
+  "expect": "squares: 13\narea 10\n"
+ },
+ {
+  "id": "derive",
+  "title": "Code from types",
+  "doc": "derive",
+  "docTitle": "Derive",
+  "text": [
+   "`@derive(std.Json)` writes the JSON encoder and decoder for a type while compiling.",
+   "`decode` can fail, because the text may be malformed. This program catches that and prints a message.",
+   "Change `7` to `\"seven\"` in the second string and run it."
+  ],
+  "code": [
+   "@derive(std.Json)",
+   "pub struct User { id: i64, name: str }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let text = std.json.encode(User { id: 1, name: \"Ada\" })",
+   "    std.sys.Stdio.write_out(\"$text\\n\")?",
+   "    let line = try {",
+   "        let user = std.json.decode<User>(r#\"{\"id\": 7, \"name\": \"Bo\"}\"#)?",
+   "        \"user ${user.id} is ${user.name}\"",
+   "    } catch { _ => \"that JSON doesn't fit User\" }",
+   "    std.sys.Stdio.write_out(\"$line\\n\")?",
+   "}"
+  ],
+  "expect": "{\"id\":1,\"name\":\"Ada\"}\nuser 7 is Bo\n"
+ },
+ {
+  "id": "next",
+  "title": "Where to next",
+  "doc": "introduction",
+  "docTitle": "Introduction",
+  "text": [
+   "That's the end of the tour. The link under each lesson goes to the page with the details.",
+   "Keep experimenting in the [playground](playground), read the [docs](introduction) in order, or [install Blood](install) and run `blood new hello`."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let done: Vec<str> = [\"types\", \"errors\", \"effects\", \"ownership\"]",
+   "    for topic in done {",
+   "        std.sys.Stdio.write_out(\"learned: $topic\\n\")?",
+   "    }",
+   "    std.sys.Stdio.write_out(\"tour complete, go build something\\n\")?",
+   "}"
+  ],
+  "expect": "learned: types\nlearned: errors\nlearned: effects\nlearned: ownership\ntour complete, go build something\n"
+ }
+]

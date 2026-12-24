@@ -3,7 +3,7 @@ title: Compile-time code
 description: Constants computed by running Blood while compiling, budgets that bound the work and attributes that steer code generation.
 ---
 
-## Constants run real code
+## Constants can call functions
 
 A `const` can call ordinary Blood functions. The compiler runs them while compiling and stores the result:
 
@@ -23,20 +23,22 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-There's no separate macro language or constant-only subset to learn. Lookup tables, parsed configuration and precomputed data are plain functions. Compile-time code runs in Blood's interpreter, or from a cached native build with the same behavior.
+You don't need a macro language or a constant-only subset. Lookup tables, parsed configuration and precomputed data are written as plain functions. Compile-time code runs in Blood's interpreter, or from a cached native build that behaves the same.
 
-Code that runs at compile time can't use services: no files, no network and no clock. Builds stay reproducible.
+The native build is used on Linux x86-64, macOS arm64 and Windows x86-64. There, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference. Other hosts always interpret.
+
+Code that runs at compile time can't use services, so it can't read files, reach the network or check the clock. This keeps builds reproducible.
 
 ## Budgets
 
-Compile-time code stops at 50 million steps or 1 million allocations unless you raise the limit, so a runaway loop in a `const` can't hang the build. Raise it with `@budget`, up to 500 million steps and 10 million allocations:
+Compile-time code stops at 50 million steps or 1 million allocations, so a runaway loop in a `const` can't hang the build. Going over is an `invalid_const_expression` error that names the budget, such as `step_budget_exceeded: after 50000001 steps`. `@budget` raises the limit, up to 500 million steps and 10 million allocations:
 
 ```blood show
 @budget(max_steps: 200_000_000)
 const PRIMES: [u32; 100_000] = sieve()
 ```
 
-On ordinary functions, `@budget` checks at run time and traps when a limit breaks. That's how tests assert that a hot path doesn't allocate; see [Testing](testing#budgets-in-tests).
+On ordinary functions, `@budget` checks at run time and traps when a limit breaks. Tests use this to check that a hot path doesn't allocate. See [Testing](testing#budgets-in-tests).
 
 | Limit | Counts |
 |---|---|

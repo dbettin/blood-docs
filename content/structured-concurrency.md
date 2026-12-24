@@ -5,13 +5,13 @@ description: scope, fork, all, race, race_ok and with_timeout. Every task finish
 
 ## Tasks live inside a block
 
-In Blood, a concurrent task always belongs to a block of code, and that block waits for it before it returns. You can't start a task and forget about it. Cancelling the block cancels its tasks, and failures come back to the code that started them.
+Every concurrent task belongs to a block of code, and the block waits for it before returning. Cancelling the block cancels its tasks, and failures come back to the code that started them.
 
-Code that runs tasks needs the `std.tasks.Tasks` service. The root chooses how tasks run:
+Code that runs tasks needs the `std.tasks.Tasks` service. `main` or the test chooses how tasks run by providing a layer. `Tasks` has no default layer, so `main` provides one in its body and leaves `Tasks` out of its own `needs` (listing it is refused with `service_wiring`):
 
 | Layer | Runs tasks |
 |---|---|
-| `std.tasks.PoolTasks` | On a pool of OS threads, across all cores. For production. |
+| `std.tasks.PoolTasks` | On a pool of OS threads, across all cores. For production. On `wasm32` it runs tasks inline, one at a time. |
 | `std.tasks.Tasks.Deterministic` | As fibers with a seeded scheduler. Same order every run; for tests. |
 | `std.tasks.SimClock` | Adds simulated time to `Deterministic`, so sleeps take no real time |
 
@@ -47,9 +47,9 @@ test "race two replicas" {
 }
 ```
 
-`race` returns the first arm to finish, whether it succeeded or failed, cancels the rest and waits for them to stop. When `race` returns, nothing it started is still running.
+`race` returns the first arm to finish, whether it succeeded or failed, cancels the rest and waits for them to stop.
 
-`race_ok` returns the first arm to *succeed*. Failures don't cancel the others; if every arm fails, it raises the first failure in source order.
+`race_ok` returns the first arm to *succeed*. A failing arm doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
 
 ```blood
 pub struct ArmError { code: u64 }
@@ -105,7 +105,7 @@ test "scope and fork" {
 }
 ```
 
-The handle, `Task<T, E>`, is [linear](linear-types): you must `join`, `join_ok` or `cancel` it. `Task.join` gives a `Result<T, E>`; `join_ok` is for tasks that can't fail.
+The handle, `Task<T, E>`, is [linear](linear-types), so you must `join`, `join_ok` or `cancel` it. `Task.join` gives a `Result<T, E>`. Use `join_ok` for tasks that can't fail.
 
 `scope(max_concurrency = 4) { ... }` limits how many children run at once. A `fork` waiting for a free slot may run a queued child itself.
 
@@ -120,17 +120,19 @@ A forked task runs on another thread under `PoolTasks`, so the checker limits wh
 
 ## Cancellation
 
-Cancellation is cooperative. A cancelled task stops at its next `sleep`, channel operation or explicit check:
+Cancellation is cooperative. A cancelled task stops at its next `sleep`, wait or explicit check:
 
 ```blood show
 let token = std.tasks.scope_token()
 while !token.is_cancelled() { work_a_bit() }
 ```
 
-`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, channel `send` and `recv`, and `WaitFlag.wait_cancel`. It doesn't wake `Semaphore.acquire` or `Latch.wait`; use their `_timeout` forms.
+`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv` and `Channel.send` and, except on VM fibers, `wait_any`. A cancelled `recv` or `send` answers as if the channel were closed (see [Channels and sync](channels-sync#channel)). Up to 0.0.20, channels didn't wake on cancel. Cancelling doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms.
 
 ## Testing concurrent code
 
 `std.tasks.Tasks.Deterministic` runs tasks as fibers on one thread with a seeded scheduler, so a concurrency test gives the same interleaving every run. Add `std.tasks.SimClock` and sleeps cost no real time. A failing run prints a seed you can replay.
+
+The fibers exist only in Blood's VM. `blood test` runs a test that provides `Deterministic` or `SimClock` there on its own, and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread, so `with_timeout` can't cut a blocked or slow body short. Use `PoolTasks` outside tests.
 
 The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/main/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.

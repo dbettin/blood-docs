@@ -1,16 +1,10 @@
-/// Serves the built site for previews, as serve.mjs does: `docsserve [PORT [DIST]]`.
-/// `$PORT` wins over the first argument (default 4321); DIST defaults to `dist`.
-///
-/// Playground: POST /api/build compiles a program to wasm32-wasip1 and returns the module. The
-/// browser runs it in a worker with two imports (write, proc_exit), so user code never runs on this
-/// machine. The package has caps [.Stdio] and no FFI symbols, so it can't declare C imports or reach
-/// files or the network.
-namespace docsserve
+/// The docs site for `docsmcp site`: static files, Markdown for agents and the playground's
+/// build endpoint, on the same port as MCP. `SiteFiles` hands /mcp to the MCP endpoint.
+namespace docsmcp.site
 
-const DEFAULT_PORT: u16 = 4321
 const MAX_PROGRAM: u64 = 32768
-/// The largest request body the server reads; serve.mjs answers 413 past MAX_PROGRAM itself.
-const MAX_BODY: u64 = 1048576
+/// The largest request body the server reads; longer programs get 413 from MAX_PROGRAM.
+pub const MAX_BODY: u64 = 1048576
 const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
 const MAX_LOG: u64 = 1048576
 const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
@@ -251,7 +245,7 @@ fn not_found() -> http.Response {
 fn build_response(play: Play, body: [u8]) -> http.Response needs { std.sys.Fs, std.sys.Process } {
     let code = std.text.from_utf8_lossy(body)
     if utf16_len(code) > MAX_PROGRAM {
-        // serve.mjs sends no content type here; `http` always writes one.
+        // `http` always writes a content type here.
         return http.Response.bytes(413, std.bytes.of_str("program too long (32 KB max)")).with_content_type("text/plain; charset=utf-8")
     }
     let built = try { compile(play, code)? } catch {
@@ -268,6 +262,13 @@ fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sy
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
     if path.contains("\u{0}") { return not_found() }
+    // docsbuild writes a compressed copy beside large files.
+    if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
+        try {
+            let packed = std.sys.Fs.read("$dist$path.gz")?
+            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", "no-cache")
+        } catch { std.sys.IoError { .. } => {} } // most files have none
+    }
     let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
     http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", "no-cache")
 }
@@ -275,92 +276,45 @@ fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sy
 const ROUTE_BUILD: u32 = 1
 
 /// Runs on the reactor thread: every request except POST /api/build, which goes to a worker so
-/// a compile never holds up the site. (The package answers 400 before this for targets it
-/// refuses, such as a `%2F` or a malformed `%` escape in the path.)
-pub layer SiteFiles(move dist: str): http.Exchange needs { std.sys.Fs } {
+/// a compile never holds up the site. Wraps the MCP endpoint (the `http.Exchange` beneath it):
+/// its routes are registered and requests for `mcp_path` go to it. (The package answers 400
+/// before this for targets it refuses, such as a `%2F` or a malformed `%` escape in the path.)
+pub layer SiteFiles(move dist: str, move mcp_path: str): http.Exchange needs { http.Exchange, std.sys.Fs } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.Exchange.routes(mut b)?
         b.add_with_plan(.Post, "/api/build", ROUTE_BUILD, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
     }
 
-    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+    fn handle(meta: http.RequestMeta, mut req: http.Request, body: http.CompletedBody) -> http.Outcome {
+        if std.text.from_utf8_lossy(req.path()) == mcp_path { return http.Exchange.handle(meta, mut req, body) }
         .Reply(static_response(dist, req))
     }
+
+    ..
 }
 
 /// Runs on the one worker, so builds queue one after another as in the JS.
 pub layer PlayBuilds(move dist: str, move play: Play): http.WorkerHandler needs { std.sys.Fs, std.sys.Process } {
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
-        // serve.mjs builds only for the exact URL; with a query it looks for a file.
+        // Builds only for the exact URL; with a query it looks for a file.
         if !req.query().is_empty() { return .Reply(static_response(dist, req)) }
         .Reply(build_response(play, req.body_bytes()))
     }
 }
 
-/// Serves the site until SIGINT or SIGTERM; returns the exit status.
-pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks } {
-    let port_text = std.sys.Env.var("PORT") ?? (if args.len() > 0 { args[0].clone() } else { "" })
-    let port: u16 = if port_text == "" { DEFAULT_PORT } else {
-        let n = std.num.parse_u64(port_text) catch {
-            std.Malformed { .. } => 65536,
-            std.Overflow { .. } => 65536,
-        }
-        if n > 65535 {
-            std.sys.Stdio.eprintln("docsserve: bad port '$port_text'")
-            return 2
-        }
-        n.to_u16()
-    }
-    let dist = if args.len() > 1 { args[1].clone() } else { "dist" }
+/// The playground's build settings from the environment, as `docsmcp site` uses them:
+/// `$PLAY_DIR`, `$BLOOD` and the process environment plus NO_COLOR=1.
+pub fn play_from_env() -> Play needs { std.sys.Env } {
     let home = std.sys.Env.var("HOME") ?? ""
-    // The process environment plus NO_COLOR=1, as `{ ...process.env, NO_COLOR: '1' }`.
     let env: Vec<str> = []
     for entry in std.os.environ_bytes() {
         let text = std.text.from_utf8_lossy(entry.view_of())
         if !text.starts_with("NO_COLOR=") { env.push(text) }
     }
     env.push("NO_COLOR=1")
-    let play = Play {
+    Play {
         dir: std.sys.Env.var("PLAY_DIR") ?? std.path.join(home, "workspace/scratch/play"),
         blood: std.sys.Env.var("BLOOD") ?? std.path.join(home, ".blood/bin/blood"),
         env,
     }
-    let fault: str = try {
-        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1 }) catch {
-            http.WorkerLimitExceeded { .. } => return 1,
-        }
-        defer http.WorkerPool.release(move pool)
-        let signals = std.sys.Signals.open([.Int, .Term])?
-        defer signals.close() ?? ()
-        let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: MAX_BODY } }
-        let (srv, handle) = http.BoundServer.bind(config)?
-        handle.release()
-        std.sys.Stdio.eprintln("serving dist/ on :$port")
-        provide { http.SseHub.None, PlayBuilds(dist.clone(), move play) } {
-            scope {
-                let workers = fork { pool.run() }
-                defer pool.close()
-                let ended: str = provide { http.WorkerLane.FromPool(pool), SiteFiles(move dist), http.Ticker.None, http.PipeLane.None } {
-                    try {
-                        srv.run_on_signals(signals)?
-                        ""
-                    } catch {
-                        std.sys.IoError { kind, .. } => "$kind",
-                        conflict => "routes conflict: ${std.text.show(conflict)}",
-                    }
-                }
-                pool.close()
-                workers.join_ok()
-                ended
-            }
-        }
-    } catch {
-        std.sys.IoError { kind, path } => "cannot serve on :$port ($kind $path)",
-    }
-    if fault.is_empty() { return 0 }
-    std.sys.Stdio.eprintln("docsserve: $fault")
-    1
-}
-
-pub fn main() -> u8 {
-    provide { std.sys.Host, std.tasks.PoolTasks } { run(std.os.args()) }
 }

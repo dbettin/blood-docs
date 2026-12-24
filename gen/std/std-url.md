@@ -1,14 +1,14 @@
 ---
 title: std/url
-description: URL parsing and building. 39 public items, generated from blood's own signatures and doc comments.
+description: URL parsing and building. 40 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
 | [std/url.blood](#std-url-blood) | 3 |
-| [std/url/builder.blood](#std-url-builder-blood) | 9 |
+| [std/url/builder.blood](#std-url-builder-blood) | 10 |
 | [std/url/codec_query.blood](#std-url-codec-query-blood) | 10 |
 | [std/url/idna.blood](#std-url-idna-blood) | 8 |
 | [std/url/parse.blood](#std-url-parse-blood) | 5 |
@@ -21,26 +21,51 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-url-Param"><a class="ref-name" href="#std-url-Param">std.url.Param</a></div>
 
 ```blood sig
-pub struct std.url.Param
+pub struct std.url.Param { key: str, value: str }
 ```
+
+- `key: str`: Decoded, with `+` read as a space.
+- `value: str`: Decoded, with `+` read as a space. Empty when the field had no `=`.
 
 <div class="ref-item" id="std-url-Url"><a class="ref-name" href="#std-url-Url">std.url.Url</a></div>
 
 ```blood sig
-pub struct std.url.Url
+pub struct std.url.Url { text: str, scheme: str, userinfo: str, host: str, port: std.Option<u16>, path: str, query: std.Option<str>, fragment: std.Option<str> }
 ```
 
-<div class="ref-item" id="std-url-UrlView"><a class="ref-name" href="#std-url-UrlView">std.url.UrlView</a></div>
+- `text: str`: Canonical serialized WHATWG URL (`href`).
+- `scheme: str`: Lowercased ASCII scheme without `:`.
+- `userinfo: str`: Encoded userinfo (`""`, `"user"`, `":pass"`, or `"user:pass"`). `:` inside password is `%3A`.
+- `host: str`: Serialized host (lowercased/Punycode domain, dotted-decimal IPv4, `[...]` IPv6, or opaque host; `""` for a null or empty host).
+- `port: std.Option<u16>`: Non-default port (`None` when absent, empty `:`, or equal to a special scheme's default port); `Some(0)` for an explicit `:0`.
+- `path: str`: Serialized path (`/`-prefixed for list paths, raw string for opaque paths, `""` for empty opaque or empty non-special list paths).
+- `query: std.Option<str>`: Without its `?`; `None` when there is no `?`, `Some("")` for a bare `?`. Encoded per the WHATWG query (or special-query) percent-encode set.
+- `fragment: std.Option<str>`: Without its `#`; `None` when there is no `#`, `Some("")` for a bare `#`. Encoded per the WHATWG fragment percent-encode set.
+
+<div class="ref-item" id="std-url-View"><a class="ref-name" href="#std-url-View">std.url.View</a></div>
 
 ```blood sig
-pub struct std.url.UrlView
+pub struct std.url.View { text: view str, scheme: view str, userinfo: view str, host: view str, port: std.Option<u16>, path: view str, query: std.Option<view str>, fragment: std.Option<view str> }
 ```
 
 Zero-copy borrowed view of a parsed URL whose component slices borrow the input `str`.
 
+Unlike [`std.url.Url`](std-url.html#std-url-Url), `scheme` and `host` stay as written (not lowercased) so
+[`std.url.parse_view`](std-url.html#std-url-parse_view) allocates nothing; compare ASCII schemes with
+`std.text.eq_ignore_ascii_case`, or call [`std.url.parse`](std-url.html#std-url-parse) for normalized owned fields.
+
+- `text: view str`: The URL as written.
+- `scheme: view str`: As written (not lowercased).
+- `userinfo: view str`: Before the `@` of the authority; empty when there is none. Still encoded.
+- `host: view str`: As written (not lowercased). `[a:b:c]` for IPv6, and empty for a scheme with no authority (`mailto:`).
+- `port: std.Option<u16>`: `None` when the URL names no port (or an empty `:` delimiter); `Some(0)` for an explicit `:0`.
+- `path: view str`: `/` when an authority is followed by nothing. Still encoded.
+- `query: std.Option<view str>`: Without its `?`; `None` when there is no `?`, `Some("")` for a bare `?`. Still encoded.
+- `fragment: std.Option<view str>`: Without its `#`; `None` when there is no `#`, `Some("")` for a bare `#`. Still encoded.
+
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.url.Param</code> <code>std.Eq for std.url.Url</code> <code>std.Show for std.url.Param</code> <code>std.Show for std.url.Url</code></p>
+<p class="ref-impls"><code id="std-url-Eq_for_Param">std.Eq for std.url.Param</code> <code id="std-url-Eq_for_Url">std.Eq for std.url.Url</code> <code id="std-url-Show_for_Param">std.Show for std.url.Param</code> <code id="std-url-Show_for_Url">std.Show for std.url.Url</code></p>
 
 
 ## std/url/builder.blood
@@ -55,6 +80,11 @@ pub trait std.url.ToPart
 
 Formats `Self` into an active [`std.url.Builder`](std-url.html#std-url-Builder) using its current zone rules.
 
+Implemented for `str`, `bool`, `u8`–`u64`, `i8`–`i64`, and [`std.url.Url`](std-url.html#std-url-Url). `Option<T>` is
+intentionally omitted because a hole cannot rewrite surrounding delimiters such as `&k=`.
+[`std.url.Builder.val`](std-url.html#std-url-Builder-val) prepares the active hole once before invoking `write_url_part`,
+while direct calls through `write_url_part` or `push_*_part` prepare the hole when standalone.
+
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-url-Builder"><a class="ref-name" href="#std-url-Builder">std.url.Builder</a></div>
@@ -63,7 +93,24 @@ Formats `Self` into an active [`std.url.Builder`](std-url.html#std-url-Builder) 
 pub struct std.url.Builder
 ```
 
-Incremental, context-aware URL builder backing the Tier 1 tagged-string protocol (`std.url.begin` / `lit` / `val` / `finish`).
+Incremental, context-aware URL builder backing the Tier 1 tagged-string protocol
+(`std.url.begin` / `lit` / `val` / `finish`).
+
+Tracks the active RFC 3986 zone across static `lit` chunks so interpolated `val` holes are
+validated or encoded for their exact position (host/IPv6 validation in the authority, decimal
+`0..=65535` validation in the port, `encode_component` in paths and fragments, `encode_form` in
+query keys and values, and rejection before the authority/path begins). Static userinfo with a
+password (`user:password@host`) is rejected because `:` in the authority enters `Port`. The
+first [`std.Malformed`](std-num.html#std-Malformed) error is latched on the builder so subsequent `lit` and `val` calls
+become no-ops, and `finish` consumes the builder to return the finished `str` or that error.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-url-ToPart-write_url_part"><a class="ref-name" href="#std-url-ToPart-write_url_part">std.url.ToPart.write_url_part</a></div>
+
+```blood sig
+fn std.url.ToPart.write_url_part(v: Self, mut b: Builder)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -75,13 +122,20 @@ pub fn std.url.begin(holes: u64, static_bytes: u64) -> std.url.Builder
 
 Start building a URL with `holes` interpolated values and `static_bytes` bytes of literal text.
 
+Starts inline (`""`) when `static_bytes <= 23` so short URLs stay stack-resident with zero heap
+allocations. Larger hints reserve a single `buf<u8>` buffer using clamped, checked
+arithmetic, preserving `TestTier.Pure` and growing in place when dynamic values exceed the hint.
+Marked `@interpolator` so callers can write tagged strings directly (for example
+`std.url"https://example.com/users/$id"?` or a multiline `std.url"""..."""`).
+
 <div class="ref-item" id="std-url-Builder-finish"><a class="ref-name" href="#std-url-Builder-finish">std.url.Builder.finish</a></div>
 
 ```blood sig
 pub fn std.url.Builder.finish(move b: std.url.Builder) -> str fails { std.Malformed }
 ```
 
-Consume `b` and return the completed URL string without cloning, failing with the first [`std.Malformed`](std-num.html#std-Malformed) encountered (or if the URL is empty or ends in an incomplete segment/host/port).
+Consume `b` and return the completed URL string without cloning, failing with the first
+[`std.Malformed`](std-num.html#std-Malformed) encountered (or if the URL is empty or ends in an incomplete segment/host/port).
 
 <div class="ref-item" id="std-url-Builder-lit"><a class="ref-name" href="#std-url-Builder-lit">std.url.Builder.lit</a></div>
 
@@ -90,6 +144,7 @@ pub fn std.url.Builder.lit(mut b: std.url.Builder, s: str)
 ```
 
 Append a literal URL chunk `s`, advancing and validating the active URL zone.
+Empty chunks are accepted as a no-op; once an error is latched, subsequent calls are ignored.
 
 <div class="ref-item" id="std-url-Builder-push_i64_part"><a class="ref-name" href="#std-url-Builder-push_i64_part">std.url.Builder.push_i64_part</a></div>
 
@@ -122,10 +177,12 @@ pub fn std.url.Builder.val<T: std.url.ToPart>(mut b: std.url.Builder, v: T)
 ```
 
 Append one interpolated value `v` by read convention via its [`std.url.ToPart`](std-url.html#std-url-ToPart) impl.
+Validates and records the hole before dispatching so zero-chunk impls preserve zone and
+empty-value guards. Ignored once an error is latched on `b`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for UrlZone</code> <code>std.url.ToPart for bool</code> <code>std.url.ToPart for i16</code> <code>std.url.ToPart for i32</code> <code>std.url.ToPart for i64</code> <code>std.url.ToPart for i8</code> <code>std.url.ToPart for str</code> <code>std.url.ToPart for u16</code> <code>std.url.ToPart for u32</code> <code>std.url.ToPart for u64</code> <code>std.url.ToPart for u8</code> <code>std.url.ToPart for std.url.Url</code></p>
+<p class="ref-impls"><code id="std-Eq_for_UrlZone">Eq for std.UrlZone</code> <code id="std-url_ToPart_for_bool">std.url.ToPart for bool</code> <code id="std-url_ToPart_for_i16">std.url.ToPart for i16</code> <code id="std-url_ToPart_for_i32">std.url.ToPart for i32</code> <code id="std-url_ToPart_for_i64">std.url.ToPart for i64</code> <code id="std-url_ToPart_for_i8">std.url.ToPart for i8</code> <code id="std-url_ToPart_for_str">std.url.ToPart for str</code> <code id="std-url_ToPart_for_u16">std.url.ToPart for u16</code> <code id="std-url_ToPart_for_u32">std.url.ToPart for u32</code> <code id="std-url_ToPart_for_u64">std.url.ToPart for u64</code> <code id="std-url_ToPart_for_u8">std.url.ToPart for u8</code> <code id="std-url_ToPart_for_url_Url">std.url.ToPart for std.url.Url</code></p>
 
 
 ## std/url/codec_query.blood
@@ -138,7 +195,8 @@ Append one interpolated value `v` by read convention via its [`std.url.ToPart`](
 pub fn std.url.decode_component(s: str, mut text: str) fails { std.Malformed }
 ```
 
-Appends `s`, decoded, to `text`: every `%XX` escape is its byte and `+` is a space.
+Appends `s`, decoded, to `text`: every `%XX` escape is its byte and `+` is a space. This is
+the reading of a query value or an HTML form field; use `decode_segment` for a path segment.
 
 <div class="ref-item" id="std-url-decode_segment"><a class="ref-name" href="#std-url-decode_segment">std.url.decode_segment</a></div>
 
@@ -154,7 +212,10 @@ Appends `s`, decoded, to `text`: every `%XX` escape is its byte, and `+` stays `
 pub fn std.url.encode_component(mut s: str, x: str)
 ```
 
-Appends `x` encoded for a path segment or a query value: every byte outside the unreserved set (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~`) is `%XX`, so a space is `%20` and `&`, `=`, `?` and `/` are escaped.
+Appends `x` encoded for a path segment or a query value: every byte outside the unreserved set
+(`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~`) is `%XX`, so a space is `%20` and `&`, `=`,
+`?` and `/` are escaped. Follows the RFC 3986 §2.3 unreserved set: unlike JavaScript's
+`encodeURIComponent`, `!`, `'`, `(`, `)`, and `*` are also `%XX`-encoded (e.g. `*` -> `%2A`).
 
 <div class="ref-item" id="std-url-encode_component_bytes"><a class="ref-name" href="#std-url-encode_component_bytes">std.url.encode_component_bytes</a></div>
 
@@ -162,7 +223,10 @@ Appends `x` encoded for a path segment or a query value: every byte outside the 
 pub fn std.url.encode_component_bytes(mut s: str, bytes: [u8])
 ```
 
-Appends `bytes` encoded for a path segment or a query value: every byte outside the RFC 3986 §2.3 unreserved set (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~`) is `%XX` (uppercase hex), matching [`std.url.encode_component`](std-url.html#std-url-encode_component).
+Appends `bytes` encoded for a path segment or a query value: every byte outside the RFC 3986
+§2.3 unreserved set (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~`) is `%XX` (uppercase
+hex), matching [`std.url.encode_component`](std-url.html#std-url-encode_component). Accepts arbitrary bytes, including non-UTF-8
+sequences (every byte `>= 0x80` is escaped, so an all-kept slice is strictly 7-bit ASCII).
 
 <div class="ref-item" id="std-url-encode_form"><a class="ref-name" href="#std-url-encode_form">std.url.encode_form</a></div>
 
@@ -170,7 +234,8 @@ Appends `bytes` encoded for a path segment or a query value: every byte outside 
 pub fn std.url.encode_form(mut s: str, x: str)
 ```
 
-Appends `x` encoded for an HTML form (`application/x-www-form-urlencoded`): a space is `+` and `*` stays, so this is what a form sends.
+Appends `x` encoded for an HTML form (`application/x-www-form-urlencoded`): a space is `+` and
+`*` stays, so this is what a form sends.
 
 <div class="ref-item" id="std-url-encode_form_bytes"><a class="ref-name" href="#std-url-encode_form_bytes">std.url.encode_form_bytes</a></div>
 
@@ -178,7 +243,9 @@ Appends `x` encoded for an HTML form (`application/x-www-form-urlencoded`): a sp
 pub fn std.url.encode_form_bytes(mut s: str, bytes: [u8])
 ```
 
-Appends `bytes` encoded for an HTML form (`application/x-www-form-urlencoded`): a space is `+` and `*` stays, matching [`std.url.encode_form`](std-url.html#std-url-encode_form).
+Appends `bytes` encoded for an HTML form (`application/x-www-form-urlencoded`): a space is `+`
+and `*` stays, matching [`std.url.encode_form`](std-url.html#std-url-encode_form). Accepts arbitrary bytes, including non-UTF-8
+sequences (every byte `>= 0x80` is escaped, so an all-kept slice is strictly 7-bit ASCII).
 
 <div class="ref-item" id="std-url-next_param"><a class="ref-name" href="#std-url-next_param">std.url.next_param</a></div>
 
@@ -186,7 +253,9 @@ Appends `bytes` encoded for an HTML form (`application/x-www-form-urlencoded`): 
 pub fn std.url.next_param(query: str, mut at: u64) -> std.url.Param fails { NotFound, std.Malformed }
 ```
 
-The next `key=value` field of `query` (the text after a `?` or a form body's bytes), its key and value decoded.
+The next `key=value` field of `query` (the text after a `?` or a form body's bytes), its key
+and value decoded. `at` starts at `0` and moves past each field; fails `NotFound` once the
+fields are out, `Malformed` at a bad escape. Empty fields are skipped.
 
 <div class="ref-item" id="std-url-push_query"><a class="ref-name" href="#std-url-push_query">std.url.push_query</a></div>
 
@@ -202,7 +271,10 @@ Appends `key=value` to `s` as an HTML form encodes it (`encode_form` on both).
 pub fn std.url.push_with_query(mut s: str, base: str, key: str, value: str)
 ```
 
-Appends `base` then one query field `key=value` to `s`, with `?` or `&` between them as `base` needs, before `base`'s `#fragment` when it has one: `push_with_query(mut s, "/search", "q", "new year")` is `/search?q=new+year`.
+Appends `base` then one query field `key=value` to `s`, with `?` or `&` between them as
+`base` needs, before `base`'s `#fragment` when it has one:
+`push_with_query(mut s, "/search", "q", "new year")` is `/search?q=new+year`. Call it again
+with the same result as `base` to add another field.
 
 <div class="ref-item" id="std-url-query_param"><a class="ref-name" href="#std-url-query_param">std.url.query_param</a></div>
 
@@ -210,7 +282,8 @@ Appends `base` then one query field `key=value` to `s`, with `?` or `&` between 
 pub fn std.url.query_param(query: str, key: str) -> str fails { NotFound, std.Malformed }
 ```
 
-The decoded value of the first field of `query` whose key is `key`.
+The decoded value of the first field of `query` whose key is `key`. Fields are read in order up
+to the match, and a bad escape in any of them fails `Malformed`.
 
 
 ## std/url/idna.blood
@@ -220,10 +293,17 @@ The decoded value of the first field of `query` whose key is `key`.
 <div class="ref-item" id="std-url-IdnaOptions"><a class="ref-name" href="#std-url-IdnaOptions">std.url.IdnaOptions</a></div>
 
 ```blood sig
-pub struct std.url.IdnaOptions
+pub struct std.url.IdnaOptions { verify_dns_length: bool, use_std3_ascii_rules: bool, check_hyphens: bool }
 ```
 
 Options controlling [`std.url.domain_to_ascii_with`](std-url.html#std-url-domain_to_ascii_with) and [`std.url.domain_to_unicode_with`](std-url.html#std-url-domain_to_unicode_with).
+
+The defaults match strict DNS label length and hyphen checks with WHATWG non-STD3 ASCII
+filtering (`verify_dns_length: true`, `use_std3_ascii_rules: false`, `check_hyphens: true`).
+
+- `verify_dns_length: bool`: Enforce RFC 1034 / UTS #46 `VerifyDnsLength`: each label is `1..=63` ASCII bytes (in its A-label form) and the total ASCII domain excluding a single trailing `.` is `1..=253` bytes (at most `254` bytes with one trailing `.`). Rejects empty labels and `""` / `"."`.
+- `use_std3_ascii_rules: bool`: Enforce UTS #46 `UseSTD3ASCIIRules`: restrict ASCII bytes inside labels to ASCII letters, digits, and `-` (LDH). When `false`, ASCII controls (`0x00..=0x1F`, `0x7F`), space (`0x20`), and WHATWG forbidden domain characters (`# % / : < > ? @ [ \ ] ^ |`) are still rejected; C1 controls (`U+0080..=U+009F`) and `U+FFFD` are rejected in both modes.
+- `check_hyphens: bool`: Enforce UTS #46 `CheckHyphens`: reject labels starting or ending with `-`, and labels (other than valid `xn--` A-labels, whose decoded U-label is still checked) containing `--` at scalar indices 2 and 3.
 
 <p class="ref-kind">Functions</p>
 
@@ -233,7 +313,19 @@ Options controlling [`std.url.domain_to_ascii_with`](std-url.html#std-url-domain
 pub fn std.url.domain_to_ascii(domain: str) -> str fails { std.Malformed }
 ```
 
-Converts a domain name into its ASCII (Punycode A-label) representation with strict default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`, `use_std3_ascii_rules: false`, `check_hyphens: true`).
+Converts a domain name into its ASCII (Punycode A-label) representation with strict default
+[`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`, `use_std3_ascii_rules: false`,
+`check_hyphens: true`).
+
+Splits labels on `.` as well as UTS #46 label separators `U+3002` (`。`), `U+FF0E` (`．`), and
+`U+FF61` (`｡`), applies Unicode 18.0 nontransitional UTS #46 mapping and NFC, and encodes non-ASCII
+labels as `xn--` plus RFC 3492 Punycode. Existing `xn--` A-labels must round-trip through
+decoding and re-encoding, contain a non-ASCII scalar, have no `xn--` prefix or embedded
+separator after decoding, and pass the same character and hyphen checks.
+
+Rejects disallowed scalars, labels starting with a combining mark, and A-labels
+whose decoded form would change under mapping or NFC. Bidi and ContextJ/O
+checks remain outside the scope of this conversion.
 
 <div class="ref-item" id="std-url-domain_to_ascii_with"><a class="ref-name" href="#std-url-domain_to_ascii_with">std.url.domain_to_ascii_with</a></div>
 
@@ -242,6 +334,7 @@ pub fn std.url.domain_to_ascii_with(domain: str, options: std.url.IdnaOptions) -
 ```
 
 Converts a domain name into its ASCII (Punycode A-label) representation using `options`.
+See [`std.url.domain_to_ascii`](std-url.html#std-url-domain_to_ascii) for label-validation rules and Unicode-mapping scope.
 
 <div class="ref-item" id="std-url-domain_to_unicode"><a class="ref-name" href="#std-url-domain_to_unicode">std.url.domain_to_unicode</a></div>
 
@@ -249,7 +342,13 @@ Converts a domain name into its ASCII (Punycode A-label) representation using `o
 pub fn std.url.domain_to_unicode(domain: str) -> str fails { std.Malformed }
 ```
 
-Converts a domain name into its Unicode (U-label) representation with strict default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`, `use_std3_ascii_rules: false`, `check_hyphens: true`).
+Converts a domain name into its Unicode (U-label) representation with strict default
+[`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`, `use_std3_ascii_rules: false`,
+`check_hyphens: true`).
+
+Applies the same label splitting (emitting `.`), mapping and NFC, `xn--` A-label round-trip
+validation, hyphen rules, and A-label DNS length limits (measured in ASCII wire octets, not
+UTF-8 bytes) as [`std.url.domain_to_ascii`](std-url.html#std-url-domain_to_ascii), with the same limitations.
 
 <div class="ref-item" id="std-url-domain_to_unicode_with"><a class="ref-name" href="#std-url-domain_to_unicode_with">std.url.domain_to_unicode_with</a></div>
 
@@ -258,6 +357,7 @@ pub fn std.url.domain_to_unicode_with(domain: str, options: std.url.IdnaOptions)
 ```
 
 Converts a domain name into its Unicode (U-label) representation using `options`.
+See [`std.url.domain_to_unicode`](std-url.html#std-url-domain_to_unicode) for label-validation rules and Unicode-mapping scope.
 
 <div class="ref-item" id="std-url-IdnaOptions-default"><a class="ref-name" href="#std-url-IdnaOptions-default">std.url.IdnaOptions.default</a></div>
 
@@ -265,7 +365,8 @@ Converts a domain name into its Unicode (U-label) representation using `options`
 pub fn std.url.IdnaOptions.default() -> std.url.IdnaOptions
 ```
 
-Returns the default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`, `use_std3_ascii_rules: false`, `check_hyphens: true`).
+Returns the default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`,
+`use_std3_ascii_rules: false`, `check_hyphens: true`).
 
 <div class="ref-item" id="std-url-punycode_decode"><a class="ref-name" href="#std-url-punycode_decode">std.url.punycode_decode</a></div>
 
@@ -275,6 +376,12 @@ pub fn std.url.punycode_decode(input: str) -> str fails { std.Malformed }
 
 Decodes an RFC 3492 Punycode ASCII string (without any `xn--` prefix) into UTF-8 `str`.
 
+Digit decoding is ASCII case-insensitive (`a`–`z`/`A`–`Z` and `0`–`9`), while the basic ASCII
+prefix before the last `-` delimiter keeps its original case. Fails `std.Malformed { at }` on
+non-ASCII bytes, invalid digits, truncated variable-length integers, RFC 3492 32-bit arithmetic
+overflow, decoded surrogates (`U+D800..=U+DFFF`) or values above `U+10FFFF`, or outputs larger
+than 65,536 Unicode scalars.
+
 <div class="ref-item" id="std-url-punycode_encode"><a class="ref-name" href="#std-url-punycode_encode">std.url.punycode_encode</a></div>
 
 ```blood sig
@@ -283,9 +390,15 @@ pub fn std.url.punycode_encode(input: str) -> str fails { std.Malformed }
 
 Encodes `input` as an RFC 3492 Punycode ASCII string (without any `xn--` prefix).
 
+Preserves the exact case of basic ASCII (`0x00..=0x7F`) bytes and emits lowercase delta digits
+(`a`–`z`, `0`–`9`). Per RFC 3492 §6.3, a trailing `-` delimiter is emitted whenever `input`
+contains at least one basic ASCII byte (so `""` encodes to `""` and `"abc"` encodes to
+`"abc-"`). Fails `std.Malformed` if the RFC 3492 32-bit unsigned state would overflow or if a
+input exceeds 65,536 Unicode scalars.
+
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.url.IdnaOptions</code> <code>std.Show for std.url.IdnaOptions</code></p>
+<p class="ref-impls"><code id="std-url-Eq_for_IdnaOptions">std.Eq for std.url.IdnaOptions</code> <code id="std-url-Show_for_IdnaOptions">std.Show for std.url.IdnaOptions</code></p>
 
 
 ## std/url/parse.blood
@@ -300,21 +413,43 @@ pub fn std.url.parse(s: str) -> std.url.Url from {} fails { std.Malformed }
 
 Parses `s` according to the WHATWG URL Standard (with no base URL).
 
+Strips leading/trailing C0 controls and space (`<= 0x20`), removes ASCII tab/LF/CR anywhere in
+`s`, normalizes special schemes (`http`, `https`, `ws`, `wss`, `ftp`, `file`), strips default
+ports, treats `\` as `/` in special schemes, parses shorthand/hex/octal IPv4 and compressed
+RFC 5952 IPv6 literals, returns ASCII domains ASCII-lowercased directly per WHATWG §3.3
+(`beStrict = false`, so ASCII `xn--` labels pass without Punycode validation, followed by empty
+and forbidden domain code point checks), and delegates non-ASCII domain hosts to internal
+`idna_to_ascii_whatwg` (non-strict [`std.url.domain_to_ascii_with`](std-url.html#std-url-domain_to_ascii_with) options; bare `xn--` labels
+are rejected there, with nontransitional UTS #46 mapping and NFC but no Bidi or ContextJ/O checks),
+resolves dot-segments
+(including `%2e`), and percent-encodes components per their WHATWG sets. `Url.text` stores the
+canonical serialized URL (`href`). Fails `Malformed` when `s` is not a valid absolute URL.
+
 <div class="ref-item" id="std-url-parse_bytes"><a class="ref-name" href="#std-url-parse_bytes">std.url.parse_bytes</a></div>
 
 ```blood sig
 pub fn std.url.parse_bytes(raw: [u8]) -> std.url.Url from {} fails { std.Malformed }
 ```
 
-Parses `raw` as a UTF-8 WHATWG URL without allocating an intermediate `str` on clean ASCII inputs.
+Parses `raw` as a UTF-8 WHATWG URL without allocating an intermediate `str` on clean ASCII
+inputs. Equivalent to `std.url.parse(std.bytes.to_str(raw)?)`.
 
 <div class="ref-item" id="std-url-parse_view"><a class="ref-name" href="#std-url-parse_view">std.url.parse_view</a></div>
 
 ```blood sig
-pub fn std.url.parse_view(s: str) -> std.url.UrlView from { s } fails { std.Malformed }
+pub fn std.url.parse_view(s: str) -> std.url.View from { s } fails { std.Malformed }
 ```
 
-Borrows `s` as a strict RFC 3986 [`std.url.UrlView`](std-url.html#std-url-UrlView) with zero heap allocations.
+Borrows `s` as a strict RFC 3986 [`std.url.View`](std-url.html#std-url-View) with zero heap allocations.
+
+Unlike [`std.url.parse`](std-url.html#std-url-parse), `parse_view` does not strip whitespace/controls, rewrite backslashes,
+accept multiple `@` signs, collapse dot-segments, normalize shorthand/hex/octal IPv4, strip
+default ports, Punycode-encode domains, or lowercase `scheme`/`host`. It still accepts RFC 3986
+empty hosts (such as `http:///x`), `IPvFuture` literals, and digit/dot reg-names (such as
+`127.1`). Callers that validate URLs in place (such as HTTP/WebSocket clients, trust-scope
+checks, and `open_url`) should use `parse_view` to reject raw unencoded or control bytes without
+parser-vs-consumer drift, and enforce required-host, empty-host, IPv4, scheme, and port policies
+separately.
 
 <div class="ref-item" id="std-url-resolve"><a class="ref-name" href="#std-url-resolve">std.url.resolve</a></div>
 
@@ -323,6 +458,9 @@ pub fn std.url.resolve(base: str, reference: str) -> std.url.Url from {} fails {
 ```
 
 Resolves `reference` against `base` according to the WHATWG URL Standard.
+
+Fails `Malformed` if `base` cannot be parsed as an absolute URL or if `reference` cannot be
+resolved against `base` (for example, a non-`#` relative reference against an opaque-path base).
 
 <div class="ref-item" id="std-url-Url-resolve"><a class="ref-name" href="#std-url-Url-resolve">std.url.Url.resolve</a></div>
 
@@ -351,7 +489,8 @@ Returns the canonical WHATWG serialized URL string (`href`).
 pub fn std.url.Url.origin(u: std.url.Url) -> str from {}
 ```
 
-Returns the serialized WHATWG origin of `u` (`"scheme://host[:port]"` for `ftp`, `http`, `https`, `ws`, `wss`, the inner `http`/`https` origin for `blob:`, or `"null"` otherwise).
+Returns the serialized WHATWG origin of `u` (`"scheme://host[:port]"` for `ftp`, `http`,
+`https`, `ws`, `wss`, the inner `http`/`https` origin for `blob:`, or `"null"` otherwise).
 
 <div class="ref-item" id="std-url-Url-password"><a class="ref-name" href="#std-url-Url-password">std.url.Url.password</a></div>
 
@@ -371,5 +510,5 @@ Returns the percent-encoded username component (empty when absent).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for WhatwgState</code></p>
+<p class="ref-impls"><code id="std-Eq_for_WhatwgState">std.Eq for std.WhatwgState</code></p>
 

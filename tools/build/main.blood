@@ -7,12 +7,23 @@ priv fn write(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError
     std.sys.write_text(path, text)?
 }
 
-/// `<script>` data for the benchmarks: JSON.stringify(bench) with `<` escaped.
+/// Writes `text`, and a gzip copy beside it when it's large, which the server sends when it can.
+priv fn write_packed(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    write(path, text)?
+    if text.len() > 200000 { std.sys.Fs.write("$path.gz", std.compress.gzip.compress(std.bytes.of_str(text)))? }
+}
+
+/// `<script>` data for a page script: JSON.stringify(json) with `<` escaped.
+priv fn json_script(id: str, json: str) -> str fails { std.json.Bad } {
+    let out = std.bytes.Bytes.with_capacity(json.len())
+    push_json_value(mut out, std.json.Cursor.new(json))?
+    let text = to_text(out).replace("<", "\\u003c")
+    "<script type=\"application/json\" id=\"$id\">$text</script>"
+}
+
+/// `<script>` data for the benchmarks.
 priv fn bench_script(bench: str) -> str fails { std.json.Bad } {
-    let out = std.bytes.Bytes.with_capacity(bench.len())
-    push_json_value(mut out, std.json.Cursor.new(bench))?
-    let json = to_text(out).replace("<", "\\u003c")
-    "<script type=\"application/json\" id=\"bench-data\">$json</script>"
+    json_script("bench-data", bench)?
 }
 
 /// The home page: `<!--blood:...-->` comments become highlighted code, `{{LOGO}}` the logo.
@@ -52,10 +63,18 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         verified: load_verified(root)?,
         runnable: load_runnable(root)?,
     }
-    // The generated std reference (gen-std) becomes its own sidebar section.
     let std_ref = load_std_ref(root)?
-    let nav = docslib.nav()
-    if std_ref is .Some(r) { nav.push(docslib.Section { title: "Std reference", pages: r.pages.clone(), is_ref: true }) }
+    let nav: Vec<docslib.Section> = []
+    for sec in docslib.nav() {
+        let s = sec.clone()
+        if s.is_ref && std_ref is .Some(r) {
+            // Topic order, so Next and Previous follow the sidebar.
+            for topic in docslib.std_tree(r.pages) {
+                for p in topic.pages { s.pages.push(p.clone()) }
+            }
+        }
+        nav.push(s)
+    }
     let pages = load_pages(root, nav)?
     site.known = known_slugs(root, std_ref)?
     let titles: Map<str, str> = Map.new()
@@ -74,6 +93,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
 
     let bench = read_text(std.path.join(std.path.join(root, "data"), "benchmarks.json"))?
     let bench_data = bench_script(bench)?
+    let lessons = read_text(std.path.join(std.path.join(root, "data"), "tour-lessons.json"))?
+    let tour_data = json_script("tour-data", lessons)?
     let index: Vec<Entry> = []
     for i in 0..pages.len() {
         let page = pages[i]
@@ -81,7 +102,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         let title = "${page.title} · Blood docs"
         if page.custom {
             let html = read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?
-            let script = if page.script != "" { "<script src=\"assets/${page.script}\" defer></script>" } else { "$bench_data<script src=\"assets/bench.js\" defer></script>" }
+            let data = if page.slug == "learn" || page.slug == "playground" { tour_data.clone() } else { "" }
+            let script = if page.script != "" { "$data<script src=\"assets/${page.script}\" defer></script>" } else { "$bench_data<script src=\"assets/bench.js\" defer></script>" }
             let shell_in = Shell { title, description: page.description.clone(), body: "$html$script", current: page.slug.clone(), body_class: "home" }
             write(out, shell(shell_in, logo, nav, titles))?
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: page.description.clone() })
@@ -92,17 +114,18 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         search_entries(page, r.html, mut index)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let body = article(page, r, prev, pages.get_view(i + 1))
-        write(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone() }, logo, nav, titles))?
+        if page.slug == "tour" { body.push("<script src=\"assets/track.js\"></script><script src=\"assets/tour.js\"></script>") }
+        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone() }, logo, nav, titles))?
     }
     if std_ref is .Some(r) {
-        for item in r.items { index.push(Entry { t: item.0.clone(), s: "Std reference", u: item.1.clone(), x: "" }) }
+        for item in r.items { index.push(Entry { t: item.0.clone(), s: "Standard library", u: item.1.clone(), x: item.2.clone() }) }
     }
-    write(std.path.join(std.path.join(dist, "assets"), "search.json"), search_json(index))?
+    write_packed(std.path.join(std.path.join(dist, "assets"), "search.json"), search_json(index))?
 
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []
     for page in pages {
-        let text = if page.slug == "playground" { playground_markdown(page) } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, site.known) }
+        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "learn" { learn_markdown(page, lessons, site.known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, site.known) }
         write(std.path.join(dist, "${page.slug}.md"), text)?
         if !page.is_ref {
             let t: [u8] = text

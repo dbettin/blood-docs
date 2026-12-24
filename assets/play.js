@@ -53,86 +53,76 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out(std.sys.Fs.read_text("/etc/passwd")?)?
 }`,
   }
+  const R = window.BloodRunner
+  const L = JSON.parse(document.getElementById('tour-data').textContent)
   const $ = (id) => document.getElementById(id)
-  const src = $('play-src'), hl = $('play-hl'), out = $('play-out'), status = $('play-status'), meta = $('play-meta'), ex = $('play-ex'), run = $('play-run')
-  ex.innerHTML = Object.keys(EXAMPLES).map((k) => `<option>${k}</option>`).join('')
-  const KW = /\b(namespace|pub|priv|fn|struct|enum|type|where|service|layer|provide|needs|fails|fail|try|catch|match|if|else|is|let|for|in|while|loop|continue|break|return|test|assert|mut|move|view|linear|impl|trait|const|defer|true|false)\b/
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  function paint() {
-    hl.innerHTML = src.value.split(/("(?:[^"\\]|\\.)*"|\/\/[^\n]*|\b\d[\d_]*(?:\.\d+)?(?:[iuf]\d+)?\b|@\w+|\b[A-Z]\w*\b|\b\w+\b)/g).map((t) => {
-      if (!t) return ''
-      if (t[0] === '"') return `<span class="t-str">${esc(t)}</span>`
-      if (t.startsWith('//')) return `<span class="t-com">${esc(t)}</span>`
-      if (t[0] === '@') return `<span class="t-attr">${esc(t)}</span>`
-      if (/^\d/.test(t)) return `<span class="t-num">${esc(t)}</span>`
-      if (KW.test(t) && /^\w+$/.test(t)) return `<span class="t-kw">${t}</span>`
-      if (/^[A-Z]/.test(t) || /^(u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|bool|str)$/.test(t)) return `<span class="t-ty">${t}</span>`
-      return esc(t)
-    }).join('') + '\n'
+  const out = $('play-out'), status = $('play-status'), meta = $('play-meta'), ex = $('play-ex'), run = $('play-run')
+  const ed = R.editor($('play-src'), $('play-hl'), go)
+  ex.innerHTML = `<optgroup label="Examples">${Object.keys(EXAMPLES).map((k) => `<option>${k}</option>`).join('')}</optgroup>
+    <optgroup label="Tour">${L.map((l, i) => `<option value="tour=${l.id}">${i + 1}. ${R.esc(l.title)}</option>`).join('')}</optgroup>`
+  let runId = 0
+  function put(code) {
+    runId++; busy = false; run.disabled = false; status.textContent = ''
+    ed.set(code); out.textContent = 'Press Run.'; out.className = 'play-out'; meta.textContent = ''
   }
-  function load(name) { src.value = EXAMPLES[name]; paint(); out.textContent = 'Press Run.'; out.className = 'play-out'; meta.textContent = '' }
+
+  // The tour: the lesson's text above the editor, with previous and next.
+  const tour = $('play-tour'), prev = $('pt-prev'), next = $('pt-next')
+  const lessonAt = () => L.findIndex((l) => location.hash === `#tour=${l.id}`)
+  function sync() {
+    const i = lessonAt()
+    tour.hidden = i < 0
+    $('pt-start').hidden = i >= 0
+    if (i < 0) return
+    const l = L[i]
+    ex.value = `tour=${l.id}`
+    $('pt-text').innerHTML = `<div class="learn-num">Tour ${i + 1} / ${L.length}</div><h2>${R.esc(l.title)}</h2>${l.text.map((p) => `<p>${R.inline(p)}</p>`).join('')}<p><a href="${l.doc}.html">More in ${R.esc(l.docTitle)} →</a></p>`
+    prev.disabled = i === 0
+    next.disabled = i === L.length - 1
+    put(l.code.join('\n'))
+  }
+  const step = (d) => { const l = L[lessonAt() + d]; if (l) location.hash = `tour=${l.id}` }
+  prev.addEventListener('click', () => step(-1))
+  next.addEventListener('click', () => step(1))
+  $('pt-start').addEventListener('click', () => { location.hash = `tour=${L[0].id}` })
+  addEventListener('hashchange', sync)
+  let busy = false
   const fromHash = decodeURIComponent(location.hash.slice(1))
   if (fromHash.startsWith('code=')) {
     ex.insertAdjacentHTML('afterbegin', '<option selected>From the docs</option>')
-    src.value = fromHash.slice(5); paint()
+    ed.set(fromHash.slice(5))
     history.replaceState(null, '', location.pathname)
     setTimeout(go, 0)
-  } else load(ex.value)
-  ex.addEventListener('change', () => { if (EXAMPLES[ex.value]) load(ex.value) })
-  src.addEventListener('input', paint)
-  src.addEventListener('scroll', () => { hl.parentElement.scrollTop = src.scrollTop; hl.parentElement.scrollLeft = src.scrollLeft })
-  src.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '    ') }
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go() }
+  } else if (lessonAt() >= 0) sync()
+  else put(EXAMPLES[ex.value])
+  ex.addEventListener('change', () => {
+    if (ex.value.startsWith('tour=')) { location.hash = ex.value; return }
+    if (!EXAMPLES[ex.value]) return
+    history.replaceState(null, '', location.pathname); sync(); put(EXAMPLES[ex.value])
   })
   run.addEventListener('click', go)
 
-  const WORKER = `onmessage = async (e) => {
-    let mem, buf = ''
-    const flush = () => { if (buf) { postMessage({ out: buf }); buf = '' } }
-    class Exit { constructor(c) { this.code = c } }
-    const imports = { env: new Proxy({ write: (fd, p, n) => { buf += new TextDecoder().decode(new Uint8Array(mem.buffer, p >>> 0, n >>> 0)); if (buf.length > 4096) flush(); return n } }, { get: (t, k) => t[k] || (() => { throw new Error('the program called ' + String(k) + ', which the playground does not provide') }) }),
-      wasi_snapshot_preview1: new Proxy({ proc_exit: (c) => { throw new Exit(c) } }, { get: (t, k) => t[k] || (() => 52) }) }
-    try {
-      const { instance } = await WebAssembly.instantiate(e.data, imports)
-      mem = instance.exports.memory
-      try { instance.exports._start(); flush(); postMessage({ code: 0 }) }
-      catch (x) { flush(); if (x instanceof Exit) postMessage({ code: x.code }); else postMessage({ code: 101, err: String(x.message || x) }) }
-    } catch (x) { postMessage({ code: -1, err: String(x.message || x) }) }
-  }`
-  const workerUrl = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
-  let busy = false
   async function go() {
     if (busy) return
+    const id = ++runId
     busy = true; run.disabled = true
     out.className = 'play-out'; out.textContent = ''; meta.textContent = ''
     status.textContent = 'compiling…'
-    const t0 = performance.now()
-    let res
-    try { res = await fetch('/api/build', { method: 'POST', body: src.value }) } catch { res = null }
-    if (!res || !res.ok) {
+    const b = await R.build(ed.get())
+    if (id !== runId) return
+    if (!b.ok) {
       out.className = 'play-out err'
-      out.textContent = res ? await res.text() : 'The docs server could not be reached.'
-      status.textContent = res && res.status === 422 ? 'refused by the compiler' : 'failed'
+      out.textContent = b.text
+      status.textContent = b.refused ? 'refused by the compiler' : 'failed'
       busy = false; run.disabled = false; return
     }
-    const wasm = await res.arrayBuffer()
-    const t1 = performance.now()
+    const kb = (b.wasm.byteLength / 1024).toFixed(1)
     status.textContent = 'running…'
-    const w = new Worker(workerUrl)
-    const stop = setTimeout(() => { w.terminate(); finish(124, 'stopped after 5 seconds') }, 5000)
-    w.onmessage = (e) => {
-      if (e.data.out) { out.textContent += e.data.out; return }
-      clearTimeout(stop); w.terminate(); finish(e.data.code, e.data.err)
-    }
-    function finish(code, err) {
-      const t2 = performance.now()
-      if (!err && code === 101) err = 'the program trapped (exit 101): a checked operation such as overflow, an out-of-bounds index or a failed contract stopped it'
-      if (err) { out.textContent += (out.textContent ? '\n' : '') + err; out.className = 'play-out err' }
-      status.textContent = code === 0 ? 'done' : `exited with ${code}`
-      meta.textContent = `· ${(wasm.byteLength / 1024).toFixed(1)} KB wasm · compiled in ${Math.round(t1 - t0)} ms · ran in ${Math.round(t2 - t1)} ms`
-      busy = false; run.disabled = false
-    }
-    w.postMessage(wasm, [wasm])
+    const r = await R.run(b.wasm, (s) => { if (id === runId) out.textContent += s })
+    if (id !== runId) return
+    if (r.err) { out.textContent += (out.textContent ? '\n' : '') + r.err; out.className = 'play-out err' }
+    status.textContent = r.code === 0 ? 'done' : `exited with ${r.code}`
+    meta.textContent = `· ${kb} KB wasm · compiled in ${Math.round(b.ms)} ms · ran in ${Math.round(r.ms)} ms`
+    busy = false; run.disabled = false
   }
 })()

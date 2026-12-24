@@ -3,7 +3,7 @@ title: std/bigint
 description: Arbitrary-precision integers. 34 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -30,7 +30,8 @@ A signed integer `(-1)^neg * sum(limbs[i] * 2^(64*i))`, always canonical.
 pub const MAX_LIMBS: u64
 ```
 
-Maximum `u64` limb count permitted by `BigInt.shl` and `BigInt.pow` (8,388,608 limbs = 536,870,912 bits / 64 MiB), preventing runaway multi-exabyte allocation on unbounded shifts.
+Maximum `u64` limb count permitted by `BigInt.shl` and `BigInt.pow` (8,388,608 limbs =
+536,870,912 bits / 64 MiB), preventing runaway multi-exabyte allocation on unbounded shifts.
 
 <p class="ref-kind">Functions</p>
 
@@ -182,7 +183,7 @@ pub fn BigInt.zero() -> BigInt
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for BigInt</code> <code>std.Eq for BigInt</code> <code>std.Hash for BigInt</code> <code>std.Ord for BigInt</code> <code>std.Show for BigInt</code></p>
+<p class="ref-impls"><code id="std-bigint-Default_for_BigInt">std.Default for std.bigint.BigInt</code> <code id="std-bigint-Eq_for_BigInt">std.Eq for std.bigint.BigInt</code> <code id="std-bigint-Hash_for_BigInt">std.Hash for std.bigint.BigInt</code> <code id="std-bigint-Ord_for_BigInt">std.Ord for std.bigint.BigInt</code> <code id="std-bigint-Show_for_BigInt">std.Show for std.bigint.BigInt</code></p>
 
 
 ## std/bigint/arith.blood
@@ -201,7 +202,8 @@ pub fn BigInt.bit_and(a: BigInt, b: BigInt) -> BigInt
 pub fn BigInt.bit_not(x: BigInt) -> BigInt
 ```
 
-Two's-complement bitwise NOT (`~x == -(x + 1)`): clones limbs in one copy and ripples the single carry/borrow in place, breaking at the first limb that does not wrap.
+Two's-complement bitwise NOT (`~x == -(x + 1)`): clones limbs in one copy and ripples the
+single carry/borrow in place, breaking at the first limb that does not wrap.
 
 <div class="ref-item" id="std-bigint-BigInt-bit_or"><a class="ref-name" href="#std-bigint-BigInt-bit_or">std.bigint.BigInt.bit_or</a></div>
 
@@ -221,7 +223,7 @@ pub fn BigInt.bit_xor(a: BigInt, b: BigInt) -> BigInt
 pub fn BigInt.div(a: BigInt, b: BigInt) -> BigInt fails { std.DivByZero }
 ```
 
-`a / b`, rounded toward zero.
+`a / b`, rounded toward zero. `BigInt.div_rem` returns the remainder too.
 
 <div class="ref-item" id="std-bigint-BigInt-div_rem"><a class="ref-name" href="#std-bigint-BigInt-div_rem">std.bigint.BigInt.div_rem</a></div>
 
@@ -246,6 +248,7 @@ pub fn BigInt.pow(base: BigInt, exp: u32) -> BigInt requires exp == 0 || base.bi
 ```
 
 Raises `base` to `exp` (`0^0 == 1`, `0^n == 0` for `n > 0`, `(-1)^exp` in O(1)).
+Non-trivial powers (`|base| >= 2`, `exp > 0`) are bounded by `MAX_LIMBS` limbs.
 
 <div class="ref-item" id="std-bigint-BigInt-rem"><a class="ref-name" href="#std-bigint-BigInt-rem">std.bigint.BigInt.rem</a></div>
 
@@ -261,7 +264,8 @@ The remainder of `a / b`, with the sign of `a`.
 pub fn BigInt.shl(x: BigInt, bits: u64) -> BigInt requires x.is_zero() || bits == 0 || (bits <= MAX_LIMBS * 64 && x.bit_len() <= MAX_LIMBS * 64 - bits)
 ```
 
-Shifts `x` left by `bits` (`x * 2^bits`), preserving sign.
+Shifts `x` left by `bits` (`x * 2^bits`), preserving sign. Non-zero shifts must stay within
+`MAX_LIMBS` limbs so unbounded shift counts fail deterministically at the contract boundary.
 
 <div class="ref-item" id="std-bigint-BigInt-shr"><a class="ref-name" href="#std-bigint-BigInt-shr">std.bigint.BigInt.shr</a></div>
 

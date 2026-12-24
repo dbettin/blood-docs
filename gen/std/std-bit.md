@@ -1,13 +1,13 @@
 ---
 title: std/bit
-description: BitFlags: fieldless enums as bit masks, plus bit sets. 178 public items, generated from blood's own signatures and doc comments.
+description: BitFlags: fieldless enums as bit masks, plus bit sets. 180 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/bit/bitflags.blood](#std-bit-bitflags-blood) | 101 |
+| [std/bit/bitflags.blood](#std-bit-bitflags-blood) | 103 |
 | [std/bit/bitmatrix.blood](#std-bit-bitmatrix-blood) | 44 |
 | [std/bit/bitset.blood](#std-bit-bitset-blood) | 33 |
 
@@ -23,6 +23,9 @@ pub trait std.BitFlags
 
 Maps each variant of a fieldless enum (up to 64 variants) to a distinct bit in a `u64` mask.
 
+Derive with `@derive(std.BitFlags)`. A manual implementation must ensure `to_mask(flag)` is
+a subset of `all_mask()` and non-zero for every distinct flag.
+
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-Flags"><a class="ref-name" href="#std-Flags">std.Flags</a></div>
@@ -33,13 +36,26 @@ pub struct std.Flags<E>
 
 A type-tagged `u64` bitmask of flags from enum `E`.
 
+The backing `raw` word is private so callers cannot forge unknown bits or mix flag sets from
+distinct enums. Because `E` is phantom, `std.Flags<E>` is unconditionally `Copy`, `std.Eq`,
+`std.Hash`, `std.Show`, and `std.Default`.
+
 <div class="ref-item" id="std-Flags16"><a class="ref-name" href="#std-Flags16">std.Flags16</a></div>
 
 ```blood sig
 pub struct std.Flags16<E>
 ```
 
-A compact 2-byte (`u16`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `16` bits (`<= 0xffff`).
+A compact 2-byte (`u16`) type-tagged bitmask of flags from enum `E`, for enums whose
+`all_mask()` fits in `16` bits (`<= 0xffff`).
+
+Because `E` is phantom, `std.Flags16<E>` is unconditionally `Copy`, `std.Eq`, `std.Hash`,
+`std.Show`, and `std.Default`, and preserves the same semantics as `std.Flags<E>` via
+`to_flags()`. If `E` defines bits at or above bit `16`, operations whose result would
+set an out-of-width bit (`of`, `with`, `insert`, `toggle`, `all`, `complement`) trap via
+`requires_violation` instead of silently truncating; `contains` and `is_all` return `false`
+for unrepresentable bits; `without` and `remove` clear only bits within the lower `16`;
+and `from_bits` accepts any `u16` whose set bits all belong to `all_mask()`.
 
 <div class="ref-item" id="std-Flags32"><a class="ref-name" href="#std-Flags32">std.Flags32</a></div>
 
@@ -47,7 +63,16 @@ A compact 2-byte (`u16`) type-tagged bitmask of flags from enum `E`, for enums w
 pub struct std.Flags32<E>
 ```
 
-A compact 4-byte (`u32`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `32` bits (`<= 0xffff_ffff`).
+A compact 4-byte (`u32`) type-tagged bitmask of flags from enum `E`, for enums whose
+`all_mask()` fits in `32` bits (`<= 0xffff_ffff`).
+
+Because `E` is phantom, `std.Flags32<E>` is unconditionally `Copy`, `std.Eq`, `std.Hash`,
+`std.Show`, and `std.Default`, and preserves the same semantics as `std.Flags<E>` via
+`to_flags()`. If `E` defines bits at or above bit `32`, operations whose result would
+set an out-of-width bit (`of`, `with`, `insert`, `toggle`, `all`, `complement`) trap via
+`requires_violation` instead of silently truncating; `contains` and `is_all` return `false`
+for unrepresentable bits; `without` and `remove` clear only bits within the lower `32`;
+and `from_bits` accepts any `u32` whose set bits all belong to `all_mask()`.
 
 <div class="ref-item" id="std-Flags8"><a class="ref-name" href="#std-Flags8">std.Flags8</a></div>
 
@@ -55,7 +80,34 @@ A compact 4-byte (`u32`) type-tagged bitmask of flags from enum `E`, for enums w
 pub struct std.Flags8<E>
 ```
 
-A compact 1-byte (`u8`) type-tagged bitmask of flags from enum `E`, for enums whose `all_mask()` fits in `8` bits (`<= 0xff`).
+A compact 1-byte (`u8`) type-tagged bitmask of flags from enum `E`, for enums whose
+`all_mask()` fits in `8` bits (`<= 0xff`).
+
+Because `E` is phantom, `std.Flags8<E>` is unconditionally `Copy`, `std.Eq`, `std.Hash`,
+`std.Show`, and `std.Default`, and preserves the same semantics as `std.Flags<E>` via
+`to_flags()`. If `E` defines bits at or above bit `8`, operations whose result would
+set an out-of-width bit (`of`, `with`, `insert`, `toggle`, `all`, `complement`) trap via
+`requires_violation` instead of silently truncating; `contains` and `is_all` return `false`
+for unrepresentable bits; `without` and `remove` clear only bits within the lower `8`;
+and `from_bits` accepts any `u8` whose set bits all belong to `all_mask()`.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-BitFlags-all_mask"><a class="ref-name" href="#std-BitFlags-all_mask">std.BitFlags.all_mask</a></div>
+
+```blood sig
+fn std.BitFlags.all_mask() -> u64
+```
+
+The bitwise OR of every valid flag's mask (`0` for a 0-variant enum, `std.u64.MAX` for 64).
+
+<div class="ref-item" id="std-BitFlags-to_mask"><a class="ref-name" href="#std-BitFlags-to_mask">std.BitFlags.to_mask</a></div>
+
+```blood sig
+fn std.BitFlags.to_mask(flag: Self) -> u64
+```
+
+The `u64` bitmask representing `flag` (`1u64 << ordinal` when derived).
 
 <p class="ref-kind">Functions</p>
 
@@ -89,7 +141,8 @@ Clears all flags from `f`.
 pub fn std.Flags.complement<E: std.BitFlags>(f: std.Flags<E>) -> std.Flags<E>
 ```
 
-Returns the bitwise complement of `f` masked to `std.BitFlags.all_mask<E>()`, keeping unused high bits clear.
+Returns the bitwise complement of `f` masked to `std.BitFlags.all_mask<E>()`, keeping unused
+high bits clear.
 
 <div class="ref-item" id="std-Flags-contains"><a class="ref-name" href="#std-Flags-contains">std.Flags.contains</a></div>
 
@@ -137,7 +190,8 @@ An empty flag set with no bits set.
 pub fn std.Flags.from_bits<E: std.BitFlags>(bits: u64) -> std.Option<std.Flags<E>>
 ```
 
-Constructs a flag set from `bits` if every set bit belongs to `std.BitFlags.all_mask<E>()`, or `std.Option.None` if any unknown bit is set.
+Constructs a flag set from `bits` if every set bit belongs to `std.BitFlags.all_mask<E>()`,
+or `std.Option.None` if any unknown bit is set.
 
 <div class="ref-item" id="std-Flags-from_bits_truncate"><a class="ref-name" href="#std-Flags-from_bits_truncate">std.Flags.from_bits_truncate</a></div>
 
@@ -249,7 +303,7 @@ Returns a copy of `f` with `flag` cleared (masked to `std.BitFlags.all_mask<E>()
 pub fn std.Flags16.all<E: std.BitFlags>() -> std.Flags16<E>
 ```
 
-A flag set containing every valid flag of `E`.
+A flag set containing every valid flag of `E`. Traps if `all_mask()` exceeds `16` bits.
 
 <div class="ref-item" id="std-Flags16-bits"><a class="ref-name" href="#std-Flags16-bits">std.Flags16.bits</a></div>
 
@@ -273,7 +327,7 @@ Clears all flags from `f`.
 pub fn std.Flags16.complement<E: std.BitFlags>(f: std.Flags16<E>) -> std.Flags16<E>
 ```
 
-Returns the bitwise complement of `f` masked to `all_mask()`.
+Returns the bitwise complement of `f` masked to `all_mask()`. Traps if `all_mask()` exceeds `16` bits.
 
 <div class="ref-item" id="std-Flags16-contains"><a class="ref-name" href="#std-Flags16-contains">std.Flags16.contains</a></div>
 
@@ -337,7 +391,7 @@ Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
 pub fn std.Flags16.insert<E: std.BitFlags>(mut f: std.Flags16<E>, flag: E) -> bool
 ```
 
-Inserts `flag` into `f` in place, returning `true` if `f` changed.
+Inserts `flag` into `f` in place, returning `true` if `f` changed. Traps if `flag` exceeds `16` bits.
 
 <div class="ref-item" id="std-Flags16-intersection"><a class="ref-name" href="#std-Flags16-intersection">std.Flags16.intersection</a></div>
 
@@ -377,7 +431,7 @@ Whether no flags are set in `f`.
 pub fn std.Flags16.of<E: std.BitFlags>(flag: E) -> std.Flags16<E>
 ```
 
-A flag set containing only `flag`.
+A flag set containing only `flag`. Traps if `flag` sets a valid bit at or above bit `16`.
 
 <div class="ref-item" id="std-Flags16-remove"><a class="ref-name" href="#std-Flags16-remove">std.Flags16.remove</a></div>
 
@@ -409,7 +463,7 @@ Widens `f` to a 64-bit `std.Flags<E>`.
 pub fn std.Flags16.toggle<E: std.BitFlags>(mut f: std.Flags16<E>, flag: E) -> bool
 ```
 
-Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set. Traps if `flag` exceeds `16` bits.
 
 <div class="ref-item" id="std-Flags16-union"><a class="ref-name" href="#std-Flags16-union">std.Flags16.union</a></div>
 
@@ -425,7 +479,7 @@ Returns the union of `a` and `b` (`a | b`).
 pub fn std.Flags16.with<E: std.BitFlags>(f: std.Flags16<E>, flag: E) -> std.Flags16<E>
 ```
 
-Returns a copy of `f` with `flag` set.
+Returns a copy of `f` with `flag` set. Traps if `flag` sets a valid bit at or above bit `16`.
 
 <div class="ref-item" id="std-Flags16-without"><a class="ref-name" href="#std-Flags16-without">std.Flags16.without</a></div>
 
@@ -441,7 +495,7 @@ Returns a copy of `f` with `flag` cleared.
 pub fn std.Flags32.all<E: std.BitFlags>() -> std.Flags32<E>
 ```
 
-A flag set containing every valid flag of `E`.
+A flag set containing every valid flag of `E`. Traps if `all_mask()` exceeds `32` bits.
 
 <div class="ref-item" id="std-Flags32-bits"><a class="ref-name" href="#std-Flags32-bits">std.Flags32.bits</a></div>
 
@@ -465,7 +519,7 @@ Clears all flags from `f`.
 pub fn std.Flags32.complement<E: std.BitFlags>(f: std.Flags32<E>) -> std.Flags32<E>
 ```
 
-Returns the bitwise complement of `f` masked to `all_mask()`.
+Returns the bitwise complement of `f` masked to `all_mask()`. Traps if `all_mask()` exceeds `32` bits.
 
 <div class="ref-item" id="std-Flags32-contains"><a class="ref-name" href="#std-Flags32-contains">std.Flags32.contains</a></div>
 
@@ -529,7 +583,7 @@ Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
 pub fn std.Flags32.insert<E: std.BitFlags>(mut f: std.Flags32<E>, flag: E) -> bool
 ```
 
-Inserts `flag` into `f` in place, returning `true` if `f` changed.
+Inserts `flag` into `f` in place, returning `true` if `f` changed. Traps if `flag` exceeds `32` bits.
 
 <div class="ref-item" id="std-Flags32-intersection"><a class="ref-name" href="#std-Flags32-intersection">std.Flags32.intersection</a></div>
 
@@ -569,7 +623,7 @@ Whether no flags are set in `f`.
 pub fn std.Flags32.of<E: std.BitFlags>(flag: E) -> std.Flags32<E>
 ```
 
-A flag set containing only `flag`.
+A flag set containing only `flag`. Traps if `flag` sets a valid bit at or above bit `32`.
 
 <div class="ref-item" id="std-Flags32-remove"><a class="ref-name" href="#std-Flags32-remove">std.Flags32.remove</a></div>
 
@@ -601,7 +655,7 @@ Widens `f` to a 64-bit `std.Flags<E>`.
 pub fn std.Flags32.toggle<E: std.BitFlags>(mut f: std.Flags32<E>, flag: E) -> bool
 ```
 
-Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set. Traps if `flag` exceeds `32` bits.
 
 <div class="ref-item" id="std-Flags32-union"><a class="ref-name" href="#std-Flags32-union">std.Flags32.union</a></div>
 
@@ -617,7 +671,7 @@ Returns the union of `a` and `b` (`a | b`).
 pub fn std.Flags32.with<E: std.BitFlags>(f: std.Flags32<E>, flag: E) -> std.Flags32<E>
 ```
 
-Returns a copy of `f` with `flag` set.
+Returns a copy of `f` with `flag` set. Traps if `flag` sets a valid bit at or above bit `32`.
 
 <div class="ref-item" id="std-Flags32-without"><a class="ref-name" href="#std-Flags32-without">std.Flags32.without</a></div>
 
@@ -633,7 +687,7 @@ Returns a copy of `f` with `flag` cleared.
 pub fn std.Flags8.all<E: std.BitFlags>() -> std.Flags8<E>
 ```
 
-A flag set containing every valid flag of `E`.
+A flag set containing every valid flag of `E`. Traps if `all_mask()` exceeds `8` bits.
 
 <div class="ref-item" id="std-Flags8-bits"><a class="ref-name" href="#std-Flags8-bits">std.Flags8.bits</a></div>
 
@@ -657,7 +711,7 @@ Clears all flags from `f`.
 pub fn std.Flags8.complement<E: std.BitFlags>(f: std.Flags8<E>) -> std.Flags8<E>
 ```
 
-Returns the bitwise complement of `f` masked to `all_mask()`.
+Returns the bitwise complement of `f` masked to `all_mask()`. Traps if `all_mask()` exceeds `8` bits.
 
 <div class="ref-item" id="std-Flags8-contains"><a class="ref-name" href="#std-Flags8-contains">std.Flags8.contains</a></div>
 
@@ -721,7 +775,7 @@ Constructs a flag set from `bits`, discarding any bits outside `all_mask()`.
 pub fn std.Flags8.insert<E: std.BitFlags>(mut f: std.Flags8<E>, flag: E) -> bool
 ```
 
-Inserts `flag` into `f` in place, returning `true` if `f` changed.
+Inserts `flag` into `f` in place, returning `true` if `f` changed. Traps if `flag` exceeds `8` bits.
 
 <div class="ref-item" id="std-Flags8-intersection"><a class="ref-name" href="#std-Flags8-intersection">std.Flags8.intersection</a></div>
 
@@ -761,7 +815,7 @@ Whether no flags are set in `f`.
 pub fn std.Flags8.of<E: std.BitFlags>(flag: E) -> std.Flags8<E>
 ```
 
-A flag set containing only `flag`.
+A flag set containing only `flag`. Traps if `flag` sets a valid bit at or above bit `8`.
 
 <div class="ref-item" id="std-Flags8-remove"><a class="ref-name" href="#std-Flags8-remove">std.Flags8.remove</a></div>
 
@@ -793,7 +847,7 @@ Widens `f` to a 64-bit `std.Flags<E>`.
 pub fn std.Flags8.toggle<E: std.BitFlags>(mut f: std.Flags8<E>, flag: E) -> bool
 ```
 
-Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set.
+Toggles `flag` in `f` in place, returning `true` if `flag` is now completely set. Traps if `flag` exceeds `8` bits.
 
 <div class="ref-item" id="std-Flags8-union"><a class="ref-name" href="#std-Flags8-union">std.Flags8.union</a></div>
 
@@ -809,7 +863,7 @@ Returns the union of `a` and `b` (`a | b`).
 pub fn std.Flags8.with<E: std.BitFlags>(f: std.Flags8<E>, flag: E) -> std.Flags8<E>
 ```
 
-Returns a copy of `f` with `flag` set.
+Returns a copy of `f` with `flag` set. Traps if `flag` sets a valid bit at or above bit `8`.
 
 <div class="ref-item" id="std-Flags8-without"><a class="ref-name" href="#std-Flags8-without">std.Flags8.without</a></div>
 
@@ -825,11 +879,12 @@ Returns a copy of `f` with `flag` cleared.
 pub fn std.meta.derive_bitflags(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-Deriver for `@derive(std.BitFlags)`: emits `to_mask` and `all_mask` for a non-linear fieldless enum with `0..=64` variants (phantom type parameters receive no `BitFlags` bound).
+Deriver for `@derive(std.BitFlags)`: emits `to_mask` and `all_mask` for a non-linear
+fieldless enum with `0..=64` variants (phantom type parameters receive no `BitFlags` bound).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;E> std.Default for std.Flags&lt;E></code> <code>impl&lt;E> std.Default for std.Flags16&lt;E></code> <code>impl&lt;E> std.Default for std.Flags32&lt;E></code> <code>impl&lt;E> std.Default for std.Flags8&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags16&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags32&lt;E></code> <code>impl&lt;E> std.Eq for std.Flags8&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags16&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags32&lt;E></code> <code>impl&lt;E> std.Hash for std.Flags8&lt;E></code> <code>impl&lt;E> std.Show for std.Flags&lt;E></code> <code>impl&lt;E> std.Show for std.Flags16&lt;E></code> <code>impl&lt;E> std.Show for std.Flags32&lt;E></code> <code>impl&lt;E> std.Show for std.Flags8&lt;E></code></p>
+<p class="ref-impls"><code id="std-Default_for_Flags">impl&lt;E> std.Default for std.Flags&lt;E></code> <code id="std-Default_for_Flags16">impl&lt;E> std.Default for std.Flags16&lt;E></code> <code id="std-Default_for_Flags32">impl&lt;E> std.Default for std.Flags32&lt;E></code> <code id="std-Default_for_Flags8">impl&lt;E> std.Default for std.Flags8&lt;E></code> <code id="std-Eq_for_Flags">impl&lt;E> std.Eq for std.Flags&lt;E></code> <code id="std-Eq_for_Flags16">impl&lt;E> std.Eq for std.Flags16&lt;E></code> <code id="std-Eq_for_Flags32">impl&lt;E> std.Eq for std.Flags32&lt;E></code> <code id="std-Eq_for_Flags8">impl&lt;E> std.Eq for std.Flags8&lt;E></code> <code id="std-Hash_for_Flags">impl&lt;E> std.Hash for std.Flags&lt;E></code> <code id="std-Hash_for_Flags16">impl&lt;E> std.Hash for std.Flags16&lt;E></code> <code id="std-Hash_for_Flags32">impl&lt;E> std.Hash for std.Flags32&lt;E></code> <code id="std-Hash_for_Flags8">impl&lt;E> std.Hash for std.Flags8&lt;E></code> <code id="std-Show_for_Flags">impl&lt;E> std.Show for std.Flags&lt;E></code> <code id="std-Show_for_Flags16">impl&lt;E> std.Show for std.Flags16&lt;E></code> <code id="std-Show_for_Flags32">impl&lt;E> std.Show for std.Flags32&lt;E></code> <code id="std-Show_for_Flags8">impl&lt;E> std.Show for std.Flags8&lt;E></code></p>
 
 
 ## std/bit/bitmatrix.blood
@@ -844,13 +899,19 @@ pub struct std.BitMatrix
 
 A fixed-size `rows * cols` bit matrix stored row-major in a single flat `std.Vec<u64>`.
 
+Invariants:
+- `stride` is `0` when `cols == 0`, otherwise `((cols - 1) >> 6) + 1`.
+- `words.len() == rows * stride <= std.BitMatrix.MAX_WORDS`.
+- Padding bits at or above `cols` in each row's final word are always `0`.
+
 <div class="ref-item" id="std-BitSet128"><a class="ref-name" href="#std-BitSet128">std.BitSet128</a></div>
 
 ```blood sig
 pub struct std.BitSet128
 ```
 
-Inline zero-allocation bitset covering bit indices `0..128` across two `u64` words (`lo` holds bits `0..64`, `hi` holds bits `64..128`).
+Inline zero-allocation bitset covering bit indices `0..128` across two `u64` words (`lo`
+holds bits `0..64`, `hi` holds bits `64..128`).
 
 <div class="ref-item" id="std-BitSet64"><a class="ref-name" href="#std-BitSet64">std.BitSet64</a></div>
 
@@ -868,7 +929,8 @@ Inline zero-allocation bitset covering bit indices `0..64` in a single `u64`.
 pub const std.BitMatrix.MAX_WORDS: u64
 ```
 
-Maximum number of `u64` backing words a `std.BitMatrix` may allocate (`16_777_216` = `128 MiB`), matching [`std.BitSet.MAX_WORDS`](std-bit.html#std-BitSet-MAX_WORDS).
+Maximum number of `u64` backing words a `std.BitMatrix` may allocate (`16_777_216` = `128 MiB`),
+matching [`std.BitSet.MAX_WORDS`](std-bit.html#std-BitSet-MAX_WORDS).
 
 <p class="ref-kind">Functions</p>
 
@@ -879,6 +941,9 @@ pub fn std.BitMatrix.clear(mut m: std.BitMatrix, row: u64, col: u64) -> bool
 ```
 
 Clears bit `(row, col)` in `m` (`O(1)`), matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+Returns `true` if the bit was previously set, or `false` if it was already clear or out of
+bounds.
 
 <div class="ref-item" id="std-BitMatrix-clear_all"><a class="ref-name" href="#std-BitMatrix-clear_all">std.BitMatrix.clear_all</a></div>
 
@@ -902,7 +967,8 @@ The number of columns in `m`.
 pub fn std.BitMatrix.get(m: std.BitMatrix, row: u64, col: u64) -> bool
 ```
 
-Whether bit `(row, col)` is set in `m` (`O(1)`).
+Whether bit `(row, col)` is set in `m` (`O(1)`). Returns `false` if `row` or `col` is out of
+bounds.
 
 <div class="ref-item" id="std-BitMatrix-new"><a class="ref-name" href="#std-BitMatrix-new">std.BitMatrix.new</a></div>
 
@@ -912,13 +978,17 @@ pub fn std.BitMatrix.new(rows: u64, cols: u64) -> std.BitMatrix
 
 Creates a zero-filled `rows` by `cols` bit matrix (`O(rows * stride)`).
 
+Allocates nothing when `rows == 0` or `cols == 0`. If `rows * stride` would overflow `u64`
+or exceed [`std.BitMatrix.MAX_WORDS`](std-bit.html#std-BitMatrix-MAX_WORDS), returns an empty `0 * 0` unallocated matrix without
+trapping, matching [`std.BitSet.with_capacity`](std-bit.html#std-BitSet-with_capacity).
+
 <div class="ref-item" id="std-BitMatrix-row_clear"><a class="ref-name" href="#std-BitMatrix-row_clear">std.BitMatrix.row_clear</a></div>
 
 ```blood sig
 pub fn std.BitMatrix.row_clear(mut m: std.BitMatrix, row: u64)
 ```
 
-Clears every bit in `row` (`O(word_stride)`).
+Clears every bit in `row` (`O(word_stride)`). No-op when `row` is out of bounds.
 
 <div class="ref-item" id="std-BitMatrix-row_copy"><a class="ref-name" href="#std-BitMatrix-row_copy">std.BitMatrix.row_copy</a></div>
 
@@ -926,7 +996,8 @@ Clears every bit in `row` (`O(word_stride)`).
 pub fn std.BitMatrix.row_copy(mut m: std.BitMatrix, dst: u64, src: u64)
 ```
 
-Copies all bits of `src` into `dst` (`O(word_stride)`).
+Copies all bits of `src` into `dst` (`O(word_stride)`). No-op when `dst == src` or either
+row index is out of bounds.
 
 <div class="ref-item" id="std-BitMatrix-row_count_ones"><a class="ref-name" href="#std-BitMatrix-row_count_ones">std.BitMatrix.row_count_ones</a></div>
 
@@ -934,7 +1005,7 @@ Copies all bits of `src` into `dst` (`O(word_stride)`).
 pub fn std.BitMatrix.row_count_ones(m: std.BitMatrix, row: u64) -> u64
 ```
 
-Counts the set bits in `row` (`O(word_stride)`).
+Counts the set bits in `row` (`O(word_stride)`). Returns `0` when `row` is out of bounds.
 
 <div class="ref-item" id="std-BitMatrix-row_for_each_set"><a class="ref-name" href="#std-BitMatrix-row_for_each_set">std.BitMatrix.row_for_each_set</a></div>
 
@@ -942,7 +1013,8 @@ Counts the set bits in `row` (`O(word_stride)`).
 pub fn std.BitMatrix.row_for_each_set(m: std.BitMatrix, row: u64, f: |u64| -> () fails E) fails E
 ```
 
-Calls `f` on every set column index in `row` in ascending order.
+Calls `f` on every set column index in `row` in ascending order. No-op when `row` is out of
+bounds.
 
 <div class="ref-item" id="std-BitMatrix-row_is_empty"><a class="ref-name" href="#std-BitMatrix-row_is_empty">std.BitMatrix.row_is_empty</a></div>
 
@@ -950,7 +1022,8 @@ Calls `f` on every set column index in `row` in ascending order.
 pub fn std.BitMatrix.row_is_empty(m: std.BitMatrix, row: u64) -> bool
 ```
 
-Whether `row` contains zero set bits (`O(word_stride)`).
+Whether `row` contains zero set bits (`O(word_stride)`). Returns `true` when `row` is out of
+bounds.
 
 <div class="ref-item" id="std-BitMatrix-row_union_changed"><a class="ref-name" href="#std-BitMatrix-row_union_changed">std.BitMatrix.row_union_changed</a></div>
 
@@ -958,7 +1031,9 @@ Whether `row` contains zero set bits (`O(word_stride)`).
 pub fn std.BitMatrix.row_union_changed(mut m: std.BitMatrix, dst: u64, src: u64) -> bool
 ```
 
-Replaces `dst` with `dst | src` (`O(word_stride)`), returning `true` iff at least one bit in `dst` flipped `0 -> 1`.
+Replaces `dst` with `dst | src` (`O(word_stride)`), returning `true` iff at least one bit in
+`dst` flipped `0 -> 1`. Returns `false` without mutating when `dst == src` or either row is
+out of bounds.
 
 <div class="ref-item" id="std-BitMatrix-rows"><a class="ref-name" href="#std-BitMatrix-rows">std.BitMatrix.rows</a></div>
 
@@ -975,6 +1050,9 @@ pub fn std.BitMatrix.set(mut m: std.BitMatrix, row: u64, col: u64) -> bool
 ```
 
 Sets bit `(row, col)` in `m` (`O(1)`), matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
+
+Returns `true` when `(row, col)` is in bounds (whether or not the bit was already set), or
+`false` without mutating when out of bounds.
 
 <div class="ref-item" id="std-BitMatrix-word_stride"><a class="ref-name" href="#std-BitMatrix-word_stride">std.BitMatrix.word_stride</a></div>
 
@@ -999,6 +1077,8 @@ pub fn std.BitSet128.clear(mut s: std.BitSet128, i: u64) -> bool
 ```
 
 Clears bit `i` in `s`, matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+Returns `true` if bit `i` was previously set, or `false` if already clear or `i >= 128`.
 
 <div class="ref-item" id="std-BitSet128-count_ones"><a class="ref-name" href="#std-BitSet128-count_ones">std.BitSet128.count_ones</a></div>
 
@@ -1046,7 +1126,7 @@ Constructs a `std.BitSet128` from raw low (`0..64`) and high (`64..128`) `u64` w
 pub fn std.BitSet128.get(s: std.BitSet128, i: u64) -> bool
 ```
 
-Whether bit `i` is set in `s`.
+Whether bit `i` is set in `s`. Returns `false` for `i >= 128`.
 
 <div class="ref-item" id="std-BitSet128-intersection"><a class="ref-name" href="#std-BitSet128-intersection">std.BitSet128.intersection</a></div>
 
@@ -1071,6 +1151,9 @@ pub fn std.BitSet128.set(mut s: std.BitSet128, i: u64) -> bool
 ```
 
 Sets bit `i` in `s`, matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
+
+Returns `true` when `i < 128` (whether or not already set), or `false` without mutating when
+`i >= 128`.
 
 <div class="ref-item" id="std-BitSet128-union"><a class="ref-name" href="#std-BitSet128-union">std.BitSet128.union</a></div>
 
@@ -1103,6 +1186,8 @@ pub fn std.BitSet64.clear(mut s: std.BitSet64, i: u64) -> bool
 ```
 
 Clears bit `i` in `s`, matching [`std.BitSet.clear`](std-bit.html#std-BitSet-clear).
+
+Returns `true` if bit `i` was previously set, or `false` if already clear or `i >= 64`.
 
 <div class="ref-item" id="std-BitSet64-count_ones"><a class="ref-name" href="#std-BitSet64-count_ones">std.BitSet64.count_ones</a></div>
 
@@ -1150,7 +1235,7 @@ Constructs a `std.BitSet64` directly from a raw `u64` bitmask (bit `0` is LSB).
 pub fn std.BitSet64.get(s: std.BitSet64, i: u64) -> bool
 ```
 
-Whether bit `i` is set in `s`.
+Whether bit `i` is set in `s`. Returns `false` for `i >= 64`.
 
 <div class="ref-item" id="std-BitSet64-intersection"><a class="ref-name" href="#std-BitSet64-intersection">std.BitSet64.intersection</a></div>
 
@@ -1176,6 +1261,9 @@ pub fn std.BitSet64.set(mut s: std.BitSet64, i: u64) -> bool
 
 Sets bit `i` in `s`, matching [`std.BitSet.set`](std-bit.html#std-BitSet-set).
 
+Returns `true` when `i < 64` (whether or not already set), or `false` without mutating when
+`i >= 64`.
+
 <div class="ref-item" id="std-BitSet64-union"><a class="ref-name" href="#std-BitSet64-union">std.BitSet64.union</a></div>
 
 ```blood sig
@@ -1194,7 +1282,7 @@ Replaces `s` with `s | other`, returning `true` iff any bit flipped `0 -> 1`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for std.BitMatrix</code> <code>std.Default for std.BitSet128</code> <code>std.Default for std.BitSet64</code> <code>std.Eq for std.BitMatrix</code> <code>std.Eq for std.BitSet128</code> <code>std.Eq for std.BitSet64</code> <code>std.Hash for std.BitMatrix</code> <code>std.Hash for std.BitSet128</code> <code>std.Hash for std.BitSet64</code></p>
+<p class="ref-impls"><code id="std-Default_for_BitMatrix">std.Default for std.BitMatrix</code> <code id="std-Default_for_BitSet128">std.Default for std.BitSet128</code> <code id="std-Default_for_BitSet64">std.Default for std.BitSet64</code> <code id="std-Eq_for_BitMatrix">std.Eq for std.BitMatrix</code> <code id="std-Eq_for_BitSet128">std.Eq for std.BitSet128</code> <code id="std-Eq_for_BitSet64">std.Eq for std.BitSet64</code> <code id="std-Hash_for_BitMatrix">std.Hash for std.BitMatrix</code> <code id="std-Hash_for_BitSet128">std.Hash for std.BitSet128</code> <code id="std-Hash_for_BitSet64">std.Hash for std.BitSet64</code></p>
 
 
 ## std/bit/bitset.blood
@@ -1236,6 +1324,8 @@ pub fn std.BitSet.clear(mut s: std.BitSet, i: u64) -> bool
 ```
 
 Clears bit `i` in `s`, trimming trailing zero words if the highest word becomes zero.
+Returns `true` if bit `i` was previously set, or `false` if it was already clear or
+out of range (including `std.u64.MAX`).
 
 <div class="ref-item" id="std-BitSet-clear_all"><a class="ref-name" href="#std-BitSet-clear_all">std.BitSet.clear_all</a></div>
 
@@ -1267,7 +1357,8 @@ Returns the difference `a \ b` as a new `std.BitSet` (`O(words)`).
 pub fn std.BitSet.difference_changed(mut s: std.BitSet, other: std.BitSet) -> bool
 ```
 
-Replaces `s` with the difference `s \ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+Replaces `s` with the difference `s \ other` in place (`O(words)`), returning `true` iff at
+least one bit in `s` changed.
 
 <div class="ref-item" id="std-BitSet-difference_with"><a class="ref-name" href="#std-BitSet-difference_with">std.BitSet.difference_with</a></div>
 
@@ -1299,7 +1390,8 @@ Calls `f` on every set bit index in `s` in ascending order.
 pub fn std.BitSet.get(s: std.BitSet, i: u64) -> bool
 ```
 
-Whether bit `i` is set in `s` (`O(1)`).
+Whether bit `i` is set in `s` (`O(1)`). Returns `false` for any out-of-range index,
+including `std.u64.MAX`.
 
 <div class="ref-item" id="std-BitSet-intersection"><a class="ref-name" href="#std-BitSet-intersection">std.BitSet.intersection</a></div>
 
@@ -1315,7 +1407,8 @@ Returns the intersection `a ∩ b` as a new `std.BitSet` (`O(words)`).
 pub fn std.BitSet.intersection_changed(mut s: std.BitSet, other: std.BitSet) -> bool
 ```
 
-Replaces `s` with the intersection `s ∩ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+Replaces `s` with the intersection `s ∩ other` in place (`O(words)`), returning `true` iff at
+least one bit in `s` changed.
 
 <div class="ref-item" id="std-BitSet-intersection_with"><a class="ref-name" href="#std-BitSet-intersection_with">std.BitSet.intersection_with</a></div>
 
@@ -1380,6 +1473,7 @@ pub fn std.BitSet.next_set(s: std.BitSet, from: u64) -> std.Option<u64>
 ```
 
 The smallest set bit index `>= from` in `s`, or `std.Option.None` if none exists.
+Safe for `from == std.u64.MAX` (returns `None`).
 
 <div class="ref-item" id="std-BitSet-set"><a class="ref-name" href="#std-BitSet-set">std.BitSet.set</a></div>
 
@@ -1388,6 +1482,8 @@ pub fn std.BitSet.set(mut s: std.BitSet, i: u64) -> bool
 ```
 
 Sets bit `i` in `s`, growing `words` with zero words as needed (`O(1)` when already in range).
+Returns `true` when `i < std.BitSet.MAX_BITS` (bit `i` is now set), or `false` without
+mutating or allocating when `i >= std.BitSet.MAX_BITS` (including `std.u64.MAX`).
 
 <div class="ref-item" id="std-BitSet-shrink_to_fit"><a class="ref-name" href="#std-BitSet-shrink_to_fit">std.BitSet.shrink_to_fit</a></div>
 
@@ -1395,7 +1491,8 @@ Sets bit `i` in `s`, growing `words` with zero words as needed (`O(1)` when alre
 pub fn std.BitSet.shrink_to_fit(mut s: std.BitSet)
 ```
 
-Drops trailing zero words and reallocates the backing buffer tightly to the active words (releasing all heap storage when `s` is empty).
+Drops trailing zero words and reallocates the backing buffer tightly to the active words
+(releasing all heap storage when `s` is empty).
 
 <div class="ref-item" id="std-BitSet-symmetric_difference"><a class="ref-name" href="#std-BitSet-symmetric_difference">std.BitSet.symmetric_difference</a></div>
 
@@ -1428,6 +1525,7 @@ pub fn std.BitSet.toggle(mut s: std.BitSet, i: u64) -> bool
 ```
 
 Flips bit `i` in `s`, returning the bit's new state (`true` if now set, `false` if now clear).
+Returns `false` without mutating or allocating when `i >= std.BitSet.MAX_BITS`.
 
 <div class="ref-item" id="std-BitSet-union"><a class="ref-name" href="#std-BitSet-union">std.BitSet.union</a></div>
 
@@ -1443,7 +1541,8 @@ Returns the union `a ∪ b` as a new `std.BitSet` (`O(words)`).
 pub fn std.BitSet.union_changed(mut s: std.BitSet, other: std.BitSet) -> bool
 ```
 
-Replaces `s` with the union `s ∪ other` in place (`O(words)`), returning `true` iff at least one bit in `s` changed.
+Replaces `s` with the union `s ∪ other` in place (`O(words)`), returning `true` iff at least
+one bit in `s` changed.
 
 <div class="ref-item" id="std-BitSet-union_with"><a class="ref-name" href="#std-BitSet-union_with">std.BitSet.union_with</a></div>
 
@@ -1460,6 +1559,7 @@ pub fn std.BitSet.with_capacity(bits: u64) -> std.BitSet
 ```
 
 Creates an empty bitset with capacity pre-reserved for at least `bits` bits.
+Returns an empty unallocated bitset when `bits == 0` or `bits > std.BitSet.MAX_BITS`.
 
 <div class="ref-item" id="std-BitSet-word_len"><a class="ref-name" href="#std-BitSet-word_len">std.BitSet.word_len</a></div>
 
@@ -1471,5 +1571,5 @@ The number of active `u64` words stored in `s` (always `0` when empty).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for std.BitSet</code> <code>std.Eq for std.BitSet</code> <code>std.Hash for std.BitSet</code> <code>std.Show for std.BitSet</code></p>
+<p class="ref-impls"><code id="std-Default_for_BitSet">std.Default for std.BitSet</code> <code id="std-Eq_for_BitSet">std.Eq for std.BitSet</code> <code id="std-Hash_for_BitSet">std.Hash for std.BitSet</code> <code id="std-Show_for_BitSet">std.Show for std.BitSet</code></p>
 

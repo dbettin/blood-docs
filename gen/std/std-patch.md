@@ -3,7 +3,7 @@ title: std/patch
 description: FieldPatch: leave, clear or replace a field in a partial update. 9 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,7 +16,7 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-FieldPatch"><a class="ref-name" href="#std-FieldPatch">std.FieldPatch</a></div>
 
 ```blood sig
-pub enum FieldPatch<T>
+pub enum FieldPatch<T> { Unchanged, Clear, Set { value: T } }
 ```
 
 A field in a partial update: leave unchanged, clear to empty/null, or replace with `value`.
@@ -29,7 +29,8 @@ A field in a partial update: leave unchanged, clear to empty/null, or replace wi
 pub fn FieldPatch.apply<T>(move p: FieldPatch<T>, mut target: Option<T>)
 ```
 
-Applies `p` to a nullable `target` in place: `.Unchanged` leaves it untouched, `.Clear` clears it to `.None`, and `.Set(v)` replaces it with `.Some(v)`.
+Applies `p` to a nullable `target` in place: `.Unchanged` leaves it untouched, `.Clear` clears
+it to `.None`, and `.Set(v)` replaces it with `.Some(v)`.
 
 <div class="ref-item" id="std-FieldPatch-from_option"><a class="ref-name" href="#std-FieldPatch-from_option">std.FieldPatch.from_option</a></div>
 
@@ -37,7 +38,8 @@ Applies `p` to a nullable `target` in place: `.Unchanged` leaves it untouched, `
 pub fn FieldPatch.from_option<T: ?Discard>(move o: Option<T>) -> FieldPatch<T>
 ```
 
-Converts a present nullable value into a `FieldPatch`: `.None` -> `.Clear`, `.Some(v)` -> `.Set(v)`.
+Converts a present nullable value into a `FieldPatch`: `.None` -> `.Clear`, `.Some(v)` ->
+`.Set(v)`.
 
 <div class="ref-item" id="std-FieldPatch-into_option"><a class="ref-name" href="#std-FieldPatch-into_option">std.FieldPatch.into_option</a></div>
 
@@ -45,7 +47,8 @@ Converts a present nullable value into a `FieldPatch`: `.None` -> `.Clear`, `.So
 pub fn FieldPatch.into_option<T: ?Discard>(move p: FieldPatch<T>) -> Option<Option<T>>
 ```
 
-Converts `p` into a nested `Option`: `.Unchanged` -> `.None`, `.Clear` -> `.Some(.None)`, `.Set(v)` -> `.Some(.Some(v))`.
+Converts `p` into a nested `Option`: `.Unchanged` -> `.None`, `.Clear` -> `.Some(.None)`,
+`.Set(v)` -> `.Some(.Some(v))`.
 
 <div class="ref-item" id="std-FieldPatch-is_clear"><a class="ref-name" href="#std-FieldPatch-is_clear">std.FieldPatch.is_clear</a></div>
 
@@ -89,5 +92,5 @@ Returns the inner value when `p` is `.Set(v)`, or `fallback` when `.Unchanged` o
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T: ?Discard> Default for FieldPatch&lt;T></code> <code>impl&lt;T> Eq for FieldPatch&lt;T></code> <code>impl&lt;T> Show for FieldPatch&lt;T></code></p>
+<p class="ref-impls"><code id="std-Default_for_FieldPatch">impl&lt;T: ?Discard> Default for std.FieldPatch&lt;T></code> <code id="std-Eq_for_FieldPatch">impl&lt;T> Eq for std.FieldPatch&lt;T></code> <code id="std-Show_for_FieldPatch">impl&lt;T> Show for std.FieldPatch&lt;T></code></p>
 

@@ -3,9 +3,9 @@ title: Model checking
 description: Check a property in every reachable state of a model, check liveness under fairness, and check that real code matches the model.
 ---
 
-## Every state, not just some
+## Checking every state
 
-A property test tries many inputs. A model checker tries every state a system can reach. The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package does this in plain Blood, inside `blood test`.
+A property test tries many inputs, and a model checker tries every state a system can reach. The [`verify`](https://github.com/anomalyco/blood/tree/main/pkg/verify) package does this in plain Blood, inside `blood test`.
 
 A model has four parts:
 
@@ -18,7 +18,7 @@ A model has four parts:
 
 ## A lock
 
-Two clients share a lock. The invariant: never two clients inside at once. The `careless` flag plants a bug, letting a client in without checking who holds the lock.
+Two clients share a lock. The invariant is that at most one client is inside at a time. The `careless` flag plants a bug, letting a client in without checking who holds the lock.
 
 ```blood
 @derive(Eq, Ord, Hash, Copy, Show)
@@ -85,7 +85,7 @@ test "the careless lock is caught" {
 
 ## An airlock
 
-This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut. A door may only leave Shut while the other one isn't open. That rule looks enough, but it isn't: both doors can be cleared at the same time, and then each one opens.
+This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut. A door may only leave Shut while the other one isn't open. That rule isn't enough. Both doors can be cleared at the same time, and then each one opens.
 
 The `interlock` flag adds the missing rule, that a cleared door stays put while the other is open. With it on, the test proves the property over all 8 reachable states.
 
@@ -162,7 +162,7 @@ Set `interlock: false` and the test fails. The shortest path to both doors open 
 | inner | Open | Cleared |
 | outer | Open | **Open** |
 
-A random test could easily miss this, since it needs one exact order of four moves. The checker finds it because it tries every order.
+A random test could miss this, since it takes one exact order of four moves.
 
 ## Verdicts
 
@@ -191,6 +191,6 @@ The package keeps these separate on purpose. A run that stopped early never repo
 
 `@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram, and `Spec.format_proof` prints a failure as a step-by-step trace.
 
-## Why it lives in the test runner
+## Models run with your tests
 
-Models are Blood code, checked by the same compiler, run by `blood test` and cached like any test. A model stays next to the code it describes and fails CI when the two drift apart.
+A model is Blood code. `blood test` runs it and caches the result like any other test, so CI fails if the model and the code it checks no longer agree.

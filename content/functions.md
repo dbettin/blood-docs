@@ -59,9 +59,20 @@ test "methods" {
 
 There are no `impl` blocks for plain methods. `impl` is only for implementing a [trait](generics-traits).
 
-## Options structs
+## Default arguments and options structs
 
-Blood has no default arguments. For optional settings, take a struct whose fields have defaults. The caller can then write the fields as labeled arguments, and Blood builds the struct:
+A parameter can have a default value, and the caller can leave it out:
+
+```blood
+pub fn add(a: u64, b: u64 = 10) -> u64 { a + b }
+
+test "default argument" {
+    assert add(1) == 11
+    assert add(1, 2) == 3
+}
+```
+
+For several optional settings, take a struct whose fields have defaults. The caller can then write the fields as labeled arguments, and Blood builds the struct:
 
 ```blood
 pub struct Opts { retries: u64 = 3, verbose: bool = false }
@@ -108,7 +119,7 @@ When the closure is the last argument, it can follow the call, as above. Otherwi
 
 ### Closures are second-class
 
-A closure can be passed straight into a call, but it can't be stored in a variable or a struct field yet. This is what lets Blood check closures without lifetimes: a closure never outlives the call it's passed to.
+A closure can be passed straight into a call, but it can't be stored in a variable or a struct field yet. Because a closure never outlives the call it's passed to, Blood can check closures without lifetimes.
 
 ```blood refused="unsupported closure"
 test "stored closure" {

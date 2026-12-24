@@ -23,13 +23,13 @@ test "percent" {
 }
 ```
 
-A `Percent` is a `u64` at run time, with no wrapper and no extra cost. Inside `half`, the compiler knows `p <= 100` and can use that to remove checks.
+At run time a `Percent` is a plain `u64` with no wrapper. Inside `half`, the compiler knows `p <= 100` and can use that to remove checks.
 
-`half_if_valid` passes a plain `u64` to `half`. That's allowed because the `if` guards the call: on that path, the checker can prove `n <= 100`.
+`half_if_valid` passes a plain `u64` to `half`. That's allowed because the `if` guards the call, so the checker can prove `n <= 100` on that path.
 
 ### When the checker can't prove it
 
-Pass a value it knows nothing about, and the call is refused:
+If you pass a value the checker knows nothing about, the call is refused:
 
 ```blood refused=type_mismatch
 pub type Percent = u64 where self <= 100
@@ -39,7 +39,7 @@ pub fn half(p: Percent) -> u64 { p / 2 }
 pub fn unchecked(n: u64) -> u64 { half(n) }
 ```
 
-The message names the three ways out: guard the value with an `if`, convert with `Percent(n)`, which traps if the rule fails, or call `Percent.check(n)`, which returns an `Option`:
+The error message names three fixes. You can guard the value with an `if`, convert with `Percent(n)`, which traps if the rule fails, or call `Percent.check(n)`, which returns an `Option`:
 
 ```blood
 pub type Percent = u64 where self <= 100
@@ -93,18 +93,20 @@ test "contracts" {
 
 A broken `requires` traps with `requires_violation` and blames the caller, naming the call site. A broken `ensures` traps with `ensures_violation` and blames the function. An `ensures` isn't checked when the function fails.
 
+Here `bad3(b)` calls `ceil_div(1, b)`, and `main` calls `bad3(0)`. The program exits with status 101 and prints, before a backtrace:
+
 ```text
-blood blame: caller probe:probe.bad3.req#1d02644e23e7 (expr 4)
-blood trap: requires_violation in probe:probe.ceil_div at main.blood:12
+blood blame: caller probe:probe.bad3#75d5457e370b (expr 0)
+blood trap: requires_violation in probe:probe.ceil_div at main.blood:3
 ```
 
-When a call breaks a `requires` with constant arguments, such as `ceil_div(1, 0)`, the checker refuses it at compile time.
+When a call breaks a `requires` with constant arguments, such as `ceil_div(1, 0)`, the checker refuses it at compile time with `contract_violation_static`.
 
 Contract clauses must be pure `bool` expressions. They work on free functions, but not yet on trait methods, service operations or layers.
 
 ## Fewer run-time checks
 
-Blood checks array bounds and integer overflow by default. Refinements, contracts and `if` guards tell the compiler facts it can use to prove a check can never fail, and then it removes the check.
+Blood checks array bounds and integer overflow by default. When refinements, contracts or `if` guards let the compiler prove a check can never fail, it removes the check.
 
 `blood profile ENTRY --static` lists the traps left in a build, and `--prove` counts the checks the compiler proved before code generation. See [Performance](performance).
 

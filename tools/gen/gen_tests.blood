@@ -22,6 +22,23 @@ test "doc references link to the item's page" {
     assert link_refs("See [[std.path.join]] and [[std.nope]], not [[a b]].", home) == "See [`std.path.join`](std-path.html#std-path-join) and `std.nope`, not [[a b]]."
 }
 
+test "service operations become items with full names" {
+    let owner = Item { name: "std.sys.Fs", file: "std/sys/fs.blood", kind: "service", sig: "pub service std.sys.Fs", doc: "" }
+    let docs: Map<str, str> = Map.new()
+    docs.insert("read", "Reads it.")
+    let got = read_members(owner, "pub service std.sys.Fs\n  fn read(path: str) -> str\n  priv fn token() -> u64\n  fn r#move()\n", docs)
+    assert got.len() == 2
+    assert got[0] == Item { name: "std.sys.Fs.read", file: "std/sys/fs.blood", kind: "op", sig: "fn std.sys.Fs.read(path: str) -> str", doc: "Reads it." }
+    assert got[1].name == "std.sys.Fs.move" && got[1].sig == "fn std.sys.Fs.move()" && got[1].doc == ""
+}
+
+test "search text is the signature and the doc's first paragraph" {
+    let x = Item { name: "std.a", file: "std/a.blood", kind: "fn", sig: "pub fn a( )", doc: "Calls [[std.b]]\nwith `c`.\n\nMore." }
+    assert search_text(x) == "pub fn a() // Calls std.b with c."
+    x.doc = ""
+    assert search_text(x) == "pub fn a()"
+}
+
 test "guide topics parse like the regex" {
     assert topic("  name   About it here") == .Some(Topic { name: "name", about: "About it here" })
     assert topic("  x   ") == .Some(Topic { name: "x", about: " " })

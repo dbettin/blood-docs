@@ -32,10 +32,13 @@ The second location shows where the value went. Many messages also end with a `h
 
 ```text
 [check] rejected convention_mismatch: `diag.total` takes argument 1 by `view`, but this argument is `move`; the callee only reads it: drop `move`/`mut` (diag.twice) at main.blood:7:24 (expr 6)
+ --> main.blood:7:24
+  |
+7 |     let a = total(move xs)
   hint: drop `mut`/`move` at the call site — read borrows are the default convention
 ```
 
-Both outputs are copied from blood 0.0.19.
+Both outputs are copied from blood 0.0.21.
 
 ## For tools and agents: --json
 
@@ -59,11 +62,11 @@ Write `?1: T` where you don't know what goes yet. `blood check` refuses it with 
 12 |     let k = ?1: u64
 ```
 
-That's useful for you, and more so for an agent working out what a function can reach.
+An agent can use that list to work out what a function can reach.
 
 ## Runtime traps and exit codes
 
-Some mistakes can only show up while the program runs. Blood stops the program at the exact operation instead of carrying on with a wrong value:
+Some mistakes only show up while the program runs. Blood stops the program at the operation that went wrong, before it can carry on with a wrong value:
 
 | Trap | Raised by |
 |---|---|
@@ -75,6 +78,10 @@ Some mistakes can only show up while the program runs. Blood stops the program a
 | `assertion_failed` | A failed `assert` |
 | `empty_read`, `use_after_free`, `double_free`, `change_under_view` | Ownership checks the compiler couldn't prove statically |
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | Going over an `@budget` |
+| `arena_out_of_memory` | An arena or buffer asked for more than it can hold |
+| `deadlock` | Taking locks in an order that could deadlock, with `BLOOD_RT_LOCKDEP=1` set |
+
+Converting between integer types never traps. A value that doesn't fit wraps, so with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. Limit it first, for example `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`. A float converted to an integer stops at the type's limits instead, and NaN gives 0.
 
 | Situation | Exit status |
 |---|---|
@@ -86,7 +93,7 @@ Some mistakes can only show up while the program runs. Blood stops the program a
 
 ## Every code
 
-The table follows the compiler's own list in `compiler/ir/codes.blood`, in its order. The parser may also report the general `syntax_error`.
+The table follows the compiler's own list in `compiler/ir/codes.blood`, in its order. The parser may also report the general `syntax_error`. `blood lint` findings such as `lint[unused_local]` have their own names, listed under [Every lint](cli#every-lint).
 
 | Code | Raised when | Fix |
 |---|---|---|
@@ -114,7 +121,7 @@ The table follows the compiler's own list in `compiler/ir/codes.blood`, in its o
 | `region_escape_assign` | a slice assigned to a name outside its `Arena` block | bind it inside the block |
 | `region_escape_loop_control` | a slice carried out of a loop by `break` or `continue`, or a `break` / `continue` inside a closure or inline closure trying to leave an enclosing loop | carry an owned value, or move the `break` / `continue` out of the closure |
 | `worker_violation` | a thread worker takes or returns something that cannot cross a thread | pass scalars or owned values |
-| `totality_violation` | a function that may not return does | make every path diverge or return |
+| `totality_violation` | a definition that must never return does on some path, or a contract such as `requires a < b` on `K: Ord` calls a method the compiler can't prove ends without effects. `blood check` checks the trait's signature; `build`, `run` and `test` check the concrete method | make every path diverge (`loop { }`, `fail`, `continue`); in a contract, call only methods that end and have no `needs` |
 | `contract_violation_static` | a trivially broken unsigned `requires` literal/widening bound, a disjoint unsigned `where` range, or a `mut`/`move` use inside a contract clause | fix the law or the call |
 | `loop_arity_mismatch` | `continue(..)` passes a different number of state values than the loop holds | pass every state value, in order |
 | `loop_break_type_mismatch` | `break` values of different types in one loop | make every `break` one type |
@@ -162,7 +169,7 @@ The table follows the compiler's own list in `compiler/ir/codes.blood`, in its o
 | `ownership_uncertified` | a definition whose ownership could not be proven | state the copy or move the message names |
 | `syntax_error` | the parser could not read the tokens | fix the form at the caret |
 | `not_copyable` | a copy of a value that does not copy: `.clone()`/`.to_owned()` of a type parameter with no `std.Clone` bound, or `[x; n]` of a type that is not `std.Copy` | add a `std.Clone` bound, `.clone()` an owning value, or `@derive(Copy)` the type |
-| `reserved_copy` | a user method named `copy` | rename it: `copy` and `clone` are the language's |
+| `reserved_copy` | a user method named `copy` | rename it. `copy` and `clone` belong to the language |
 | `moved_read_param` | moving out of a read parameter | write `move` on the parameter, or copy it |
 | `invalid_repr` | a `@repr` the type cannot take | match the shape `@repr` requires |
 | `jump_out_of_defer` | a jump out of a `defer` action, including early return via `Option` or `Result` `?` | let the body fall through |
@@ -172,7 +179,7 @@ The table follows the compiler's own list in `compiler/ir/codes.blood`, in its o
 | `missing_runtime` | the program calls into the runtime and the link found none of it | write the definition as a fn, or move it to a .blood file the build loads |
 | `emit` | the build could not emit or link the program (a body gap, a duplicate unit, a failed cc) | read the item and message: fill the named gap, rename the duplicate, or fix the C it names |
 | `manifest_refused` | a `package.blood` in the checkout could not be read or is malformed | fix the manifest the item names |
-| `typed_hole` | a typed hole (`?N: Type` or `$name`) was reached: the message carries its expected type and in-scope locals | write the value the hole stands for, or run `blood check FILE` |
+| `typed_hole` | a typed hole (`?N: Type` or `$name`) was reached. The message carries its expected type and in-scope locals | write the value the hole stands for, or run `blood check FILE` |
 | `invalid_copy` | a `@derive(Copy)` type declares a field that can never copy (e.g. `str`, `buf<T>` or `Vec<T>`) | drop `Copy` from the derive, or change the field |
 | `orphan_impl` | an `impl` defines neither the trait nor an uncovered local head type in this package | move the `impl` into the trait's or type's package, or wrap the foreign type in a local struct |
 | `overlapping_impl` | two `impl` blocks of the same trait have unifiable `Self` types | remove or narrow one `impl` so their `Self` types are disjoint |

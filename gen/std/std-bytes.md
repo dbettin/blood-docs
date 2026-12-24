@@ -3,7 +3,7 @@ title: std/bytes
 description: std.bytes.Bytes, Reader and Writer: building and parsing binary data and text. 275 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -22,13 +22,21 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub struct std.bytes.Bytes
 ```
 
-An owned, growable byte buffer for I/O.
+An owned, growable byte buffer for I/O. `data` is allocated 16-byte aligned with `cap`
+usable bytes plus 8 zeroed guard bytes past them, so an 8-byte SWAR load that starts before
+`len` never leaves the allocation; `len` bytes are filled. `data` is a zero-RC, single-owner
+`buf<u8>` freed when dropped, so a buffer needs no `free` call.
 
 <div class="ref-item" id="std-bytes-Span"><a class="ref-name" href="#std-bytes-Span">std.bytes.Span</a></div>
 
 ```blood sig
-pub struct std.bytes.Span
+pub struct std.bytes.Span { off: u32, len: u32 }
 ```
+
+A byte range inside a `Bytes`, as offsets rather than a slice. Growing or appending keeps
+earlier spans valid across reallocation, whereas compacting with `Bytes.consume` drops the
+prefix and shifts any remaining tail left to offset `0` without adjusting saved `Span` values;
+subtract `count` from surviving offsets, or discard or re-parse spans afterward.
 
 <div class="ref-item" id="std-bytes-SpareWriter"><a class="ref-name" href="#std-bytes-SpareWriter">std.bytes.SpareWriter</a></div>
 
@@ -38,6 +46,10 @@ pub struct std.bytes.SpareWriter
 
 A sequential write-only cursor over a buffer's spare tail.
 
+Invariant: `0 <= start <= pos <= cap <= data.len()`, and every byte in `data[0..pos]` is
+initialized. All fields are private so callers can neither forge a cursor nor read or commit
+uninitialized bytes at or past `pos`.
+
 <p class="ref-kind">Functions</p>
 
 <div class="ref-item" id="std-bytes-Bytes-byte"><a class="ref-name" href="#std-bytes-Bytes-byte">std.bytes.Bytes.byte</a></div>
@@ -46,7 +58,7 @@ A sequential write-only cursor over a buffer's spare tail.
 pub fn std.bytes.Bytes.byte(b: std.bytes.Bytes, i: u64) -> u8
 ```
 
-Byte `i`.
+Byte `i`. Traps `bounds_check` at or past `len`.
 
 <div class="ref-item" id="std-bytes-Bytes-cap"><a class="ref-name" href="#std-bytes-Bytes-cap">std.bytes.Bytes.cap</a></div>
 
@@ -70,7 +82,9 @@ Drops every byte, keeping the capacity: the next request writes into the same bl
 pub fn std.bytes.Bytes.consume(mut b: std.bytes.Bytes, count: u64)
 ```
 
-Drops the first `count` bytes and keeps the capacity: in O(1) when `count == len` (the usual case once every request is handled), else by moving the remaining tail to offset `0`.
+Drops the first `count` bytes and keeps the capacity: in O(1) when `count == len` (the usual
+case once every request is handled), else by moving the remaining tail to offset `0`. Traps
+`bounds_check` past `len`.
 
 <div class="ref-item" id="std-bytes-Bytes-copy_from_slice"><a class="ref-name" href="#std-bytes-Bytes-copy_from_slice">std.bytes.Bytes.copy_from_slice</a></div>
 
@@ -94,7 +108,9 @@ Copies `s[from..from + count]` over `b[at..at + count]` within `0..len`, trappin
 pub fn std.bytes.Bytes.copy_within(mut b: std.bytes.Bytes, dst: u64, src: u64, count: u64)
 ```
 
-Moves `count` bytes from `b[src..src + count]` to `b[dst..dst + count]` within `0..len` (overlap-safe).
+Moves `count` bytes from `b[src..src + count]` to `b[dst..dst + count]` within `0..len`
+(overlap-safe). Traps `bounds_check` when either range passes `len`; unlike
+[`std.buf.copy_within`](std-vec.html#std-buf-copy_within), it never writes into spare capacity.
 
 <div class="ref-item" id="std-bytes-Bytes-from_vec"><a class="ref-name" href="#std-bytes-Bytes-from_vec">std.bytes.Bytes.from_vec</a></div>
 
@@ -102,7 +118,8 @@ Moves `count` bytes from `b[src..src + count]` to `b[dst..dst + count]` within `
 pub fn std.bytes.Bytes.from_vec(move v: Vec<u8>) -> std.bytes.Bytes
 ```
 
-Consumes `v` and wraps its backing buffer as a `Bytes` without copying: the canonical way a `Vec<u8>` becomes a `Bytes` (matches `std.arena.Arena.from_vec`).
+Consumes `v` and wraps its backing buffer as a `Bytes` without copying: the canonical way a
+`Vec<u8>` becomes a `Bytes` (matches `std.arena.Arena.from_vec`).
 
 <div class="ref-item" id="std-bytes-Bytes-grow"><a class="ref-name" href="#std-bytes-Bytes-grow">std.bytes.Bytes.grow</a></div>
 
@@ -110,7 +127,11 @@ Consumes `v` and wraps its backing buffer as a `Bytes` without copying: the cano
 pub fn std.bytes.Bytes.grow(mut b: std.bytes.Bytes, want: u64)
 ```
 
-Grows `b` to hold `want` bytes: an empty buffer takes exactly `want` (64 at the least), so one bulk `push_bytes` allocates its payload once rather than doubling from 64, and a buffer with bytes doubles from its block until it fits.
+Grows `b` to hold `want` bytes: an empty buffer takes exactly `want` (64 at the least), so
+one bulk `push_bytes` allocates its payload once rather than doubling from 64, and a buffer
+with bytes doubles from its block until it fits. The cold half of [`std.bytes.Bytes.reserve`](std-bytes.html#std-bytes-Bytes-reserve):
+called only when the filled bytes plus `spare` outgrow the block, so a push that fits never
+pays for the capacity arithmetic. Keeps every filled byte.
 
 <div class="ref-item" id="std-bytes-Bytes-into_buf"><a class="ref-name" href="#std-bytes-Bytes-into_buf">std.bytes.Bytes.into_buf</a></div>
 
@@ -118,7 +139,10 @@ Grows `b` to hold `want` bytes: an empty buffer takes exactly `want` (64 at the 
 pub fn std.bytes.Bytes.into_buf(move b: std.bytes.Bytes) -> buf<u8>
 ```
 
-Consumes `b` and hands back its filled bytes `0..len` as a buffer of exactly that length, for a task b1114 export returning `buf<u8>` or any caller that reads the length of what it got.
+Consumes `b` and hands back its filled bytes `0..len` as a buffer of exactly that length, for
+any caller that returns `buf<u8>` or reads the length of what it got.
+`data`'s length is the reserved capacity, so this truncates it to `len`, in place when `b` was
+its only copy.
 
 <div class="ref-item" id="std-bytes-Bytes-into_str"><a class="ref-name" href="#std-bytes-Bytes-into_str">std.bytes.Bytes.into_str</a></div>
 
@@ -126,7 +150,10 @@ Consumes `b` and hands back its filled bytes `0..len` as a buffer of exactly tha
 pub fn std.bytes.Bytes.into_str(move b: std.bytes.Bytes) -> str fails { std.Malformed }
 ```
 
-Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its backing buffer into an owned `str` without copying, failing with `Malformed { at }` on invalid UTF-8 (and freeing `b`'s buffer).
+Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its backing buffer
+into an owned `str` without copying, failing with `Malformed { at }` on invalid UTF-8 (and
+freeing `b`'s buffer). An empty buffer returns `""` and drops any reserved block; a non-empty
+buffer retains its capacity on the returned `str` without re-allocating.
 
 <div class="ref-item" id="std-bytes-Bytes-into_str_lossy"><a class="ref-name" href="#std-bytes-Bytes-into_str_lossy">std.bytes.Bytes.into_str_lossy</a></div>
 
@@ -134,7 +161,9 @@ Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its ba
 pub fn std.bytes.Bytes.into_str_lossy(move b: std.bytes.Bytes) -> str
 ```
 
-Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its backing buffer into an owned `str` without copying when valid.
+Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its backing buffer
+into an owned `str` without copying when valid. On invalid UTF-8, replaces each maximal
+ill-formed subsequence with `U+FFFD` (matching [`std.text.from_utf8_lossy`](std-text.html#std-text-from_utf8_lossy)).
 
 <div class="ref-item" id="std-bytes-Bytes-into_vec"><a class="ref-name" href="#std-bytes-Bytes-into_vec">std.bytes.Bytes.into_vec</a></div>
 
@@ -142,7 +171,8 @@ Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its ba
 pub fn std.bytes.Bytes.into_vec(move b: std.bytes.Bytes) -> Vec<u8>
 ```
 
-Consumes `b` and returns its filled bytes `0..len` as an owned `Vec<u8>` without copying, truncating any spare tail in place when `b` is uniquely owned.
+Consumes `b` and returns its filled bytes `0..len` as an owned `Vec<u8>` without copying,
+truncating any spare tail in place when `b` is uniquely owned.
 
 <div class="ref-item" id="std-bytes-Bytes-is_empty"><a class="ref-name" href="#std-bytes-Bytes-is_empty">std.bytes.Bytes.is_empty</a></div>
 
@@ -182,7 +212,9 @@ pub fn std.bytes.Bytes.push_bytes(mut b: std.bytes.Bytes, xs: [u8])
 pub fn std.bytes.Bytes.push_hex(mut b: std.bytes.Bytes, x: u64, width: u64, case: std.enc.Case)
 ```
 
-Appends `x` as hex digits in `case`, most significant first, zero-filled to at least `width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate), straight into the spare tail: the one integer hex writer in std, with no temporary.
+Appends `x` as hex digits in `case`, most significant first, zero-filled to at least
+`width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate),
+straight into the spare tail: the one integer hex writer in std, with no temporary.
 
 <div class="ref-item" id="std-bytes-Bytes-push_hex_decoded"><a class="ref-name" href="#std-bytes-Bytes-push_hex_decoded">std.bytes.Bytes.push_hex_decoded</a></div>
 
@@ -190,7 +222,10 @@ Appends `x` as hex digits in `case`, most significant first, zero-filled to at l
 pub fn std.bytes.Bytes.push_hex_decoded(mut b: std.bytes.Bytes, s: str) -> u64 fails { std.Malformed }
 ```
 
-Appends the bytes decoded from hex string `s` (either case) straight into `b`'s unzeroed spare tail without zero-filling it first.
+Appends the bytes decoded from hex string `s` (either case) straight into `b`'s unzeroed
+spare tail without zero-filling it first. Fails `Malformed { at }` at `s.len` on an odd
+length or at the first invalid byte offset, leaving `b.len` unchanged so partial or
+uninitialized tail bytes are never exposed.
 
 <div class="ref-item" id="std-bytes-Bytes-push_i64"><a class="ref-name" href="#std-bytes-Bytes-push_i64">std.bytes.Bytes.push_i64</a></div>
 
@@ -206,7 +241,8 @@ Appends a signed decimal integer straight into `b`'s spare tail, including the m
 pub fn std.bytes.Bytes.push_scalar(mut b: std.bytes.Bytes, input: u32) -> u64
 ```
 
-Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that took.
+Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that
+took. Invalid scalars append U+FFFD, matching `std.text.from_scalar`.
 
 <div class="ref-item" id="std-bytes-Bytes-push_str"><a class="ref-name" href="#std-bytes-Bytes-push_str">std.bytes.Bytes.push_str</a></div>
 
@@ -276,7 +312,8 @@ Appends `v`'s four little-endian bytes: one reserve, one unaligned word store.
 pub fn std.bytes.Bytes.push_u64(mut b: std.bytes.Bytes, x: u64)
 ```
 
-Appends an unsigned decimal integer straight into `b`'s spare tail with zero `Arena` or temporary heap allocation.
+Appends an unsigned decimal integer straight into `b`'s spare tail with zero `Arena` or
+temporary heap allocation.
 
 <div class="ref-item" id="std-bytes-Bytes-push_u64_be"><a class="ref-name" href="#std-bytes-Bytes-push_u64_be">std.bytes.Bytes.push_u64_be</a></div>
 
@@ -316,7 +353,8 @@ Overwrites two little-endian bytes at `at..at + 2` within `0..len`, trapping `bo
 pub fn std.bytes.Bytes.put_u24_be(mut b: std.bytes.Bytes, at: u64, v: u32)
 ```
 
-Overwrites `at..at + 3` with the low 24 bits of `v` in big-endian order, ignoring the high byte.
+Overwrites `at..at + 3` with the low 24 bits of `v` in big-endian order, ignoring the high
+byte. Traps `bounds_check` past `len` before writing any byte.
 
 <div class="ref-item" id="std-bytes-Bytes-put_u24_le"><a class="ref-name" href="#std-bytes-Bytes-put_u24_le">std.bytes.Bytes.put_u24_le</a></div>
 
@@ -324,7 +362,8 @@ Overwrites `at..at + 3` with the low 24 bits of `v` in big-endian order, ignorin
 pub fn std.bytes.Bytes.put_u24_le(mut b: std.bytes.Bytes, at: u64, v: u32)
 ```
 
-Overwrites `at..at + 3` with the low 24 bits of `v` in little-endian order, ignoring the high byte.
+Overwrites `at..at + 3` with the low 24 bits of `v` in little-endian order, ignoring the high
+byte. Traps `bounds_check` past `len` before writing any byte.
 
 <div class="ref-item" id="std-bytes-Bytes-put_u32_be"><a class="ref-name" href="#std-bytes-Bytes-put_u32_be">std.bytes.Bytes.put_u32_be</a></div>
 
@@ -364,7 +403,20 @@ Overwrites eight little-endian bytes at `at..at + 8` within `0..len`, trapping `
 pub fn std.bytes.Bytes.read_at(mut b: std.bytes.Bytes, raw: i32, at: u64, len: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at file offset `at`, through `pread`, so it neither uses nor moves the descriptor's own offset.
+Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at file offset
+`at`, through `pread`, so it neither uses nor moves the descriptor's own offset. Rejects
+`at > MAX_FILE_LEN` with `EINVAL` (even when `len == 0`) on all platforms. On POSIX it
+clamps the range to `MAX_FILE_LEN - at`, so `at + total` stays non-negative in the `i64`
+offset: `at == MAX_FILE_LEN` with `len > 0` returns `0` immediately; Windows `read_at_win`
+retains its `total > MAX_FILE_LEN - at` stop without clamping `len` up front or capping a
+single call at `MAX_FILE_LEN`, so it invokes `win_pread` once at `at == MAX_FILE_LEN`.
+Initially reserves up to `min(len, 65536)` bytes when the spare tail is empty or below half
+a chunk and grows geometrically only as bytes arrive (pre-reserved buffers are reused
+directly up to `std.os.IO_MAX` per call), so a huge `len` against a small file never
+commits it. Continues short reads and retries `EINTR`; returns how many it appended, fewer
+than `len` only at end of file or the POSIX file-limit clamp. Bytes appended before another
+error stay in `b`. Worker threads can't hold a `linear` `std.os.Fd`, but they can share one
+open file by its raw descriptor and each read their own range of it.
 
 <div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd">std.bytes.Bytes.read_from_borrowed_fd</a></div>
 
@@ -372,7 +424,13 @@ Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at f
 pub fn std.bytes.Bytes.read_from_borrowed_fd(mut b: std.bytes.Bytes, fd: std.os.BorrowedFd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, first growing `b` so at least `min_spare` bytes are free (at least `1` when `min_spare == 0` so a new or full buffer still issues a non-empty read), and advances `len` over the bytes the kernel wrote (at most `std.os.IO_MAX`).
+Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, first growing `b` so
+at least `min_spare` bytes are free (at least `1` when `min_spare == 0` so a new or full buffer
+still issues a non-empty read), and advances `len` over the bytes the kernel wrote (at most
+`std.os.IO_MAX`). Returns how many it read; `0` is end of file. Retries `EINTR`; any other
+error leaves `b`'s contents and length unchanged (capacity may have grown). Use
+[`std.bytes.Bytes.read_from_borrowed_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd_upto) when you need a strict cap (including `0`) on
+bytes read.
 
 <div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd_upto">std.bytes.Bytes.read_from_borrowed_fd_upto</a></div>
 
@@ -380,7 +438,14 @@ Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, first g
 pub fn std.bytes.Bytes.read_from_borrowed_fd_upto(mut b: std.bytes.Bytes, fd: std.os.BorrowedFd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)` even when `b` holds more spare capacity, and advances `len` over the bytes the kernel wrote.
+Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, capped at
+`min(max_bytes, std.os.IO_MAX)` even when `b` holds more spare capacity, and advances `len`
+over the bytes the kernel wrote. When `max_bytes == 0`, returns `0` immediately without
+reserving or calling [`std.os.BorrowedFd.read`](std-os.html#std-os-BorrowedFd-read) (pass `max_bytes > 0` to distinguish a zero cap
+from end of file). Otherwise grows `b` so at least `min(max_bytes, std.os.IO_MAX)` bytes are
+free (failing `ENOMEM` when `b.len` plus that cap would overflow `u64`), returns how many bytes
+it read (`0` is end of file), retries `EINTR`, and leaves `b`'s contents unchanged on any other
+error.
 
 <div class="ref-item" id="std-bytes-Bytes-read_from_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd">std.bytes.Bytes.read_from_fd</a></div>
 
@@ -388,7 +453,9 @@ Reads once from borrowed descriptor `fd` straight into `b`'s spare tail, capped 
 pub fn std.bytes.Bytes.read_from_fd(mut b: std.bytes.Bytes, fd: std.os.Fd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from `fd` straight into `b`'s spare tail; owning-descriptor counterpart of [`std.bytes.Bytes.read_from_borrowed_fd`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd).
+Reads once from `fd` straight into `b`'s spare tail; owning-descriptor counterpart of
+[`std.bytes.Bytes.read_from_borrowed_fd`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd). Use [`std.bytes.Bytes.read_from_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_fd_upto) when you
+need a strict cap (including `0`) on bytes read.
 
 <div class="ref-item" id="std-bytes-Bytes-read_from_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd_upto">std.bytes.Bytes.read_from_fd_upto</a></div>
 
@@ -396,7 +463,8 @@ Reads once from `fd` straight into `b`'s spare tail; owning-descriptor counterpa
 pub fn std.bytes.Bytes.read_from_fd_upto(mut b: std.bytes.Bytes, fd: std.os.Fd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from `fd` straight into `b`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`; owning-descriptor counterpart of [`std.bytes.Bytes.read_from_borrowed_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd_upto).
+Reads once from `fd` straight into `b`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`;
+owning-descriptor counterpart of [`std.bytes.Bytes.read_from_borrowed_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd_upto).
 
 <div class="ref-item" id="std-bytes-Bytes-recv_from_fd"><a class="ref-name" href="#std-bytes-Bytes-recv_from_fd">std.bytes.Bytes.recv_from_fd</a></div>
 
@@ -404,7 +472,13 @@ Reads once from `fd` straight into `b`'s spare tail, capped at `min(max_bytes, s
 pub fn std.bytes.Bytes.recv_from_fd(mut b: std.bytes.Bytes, fd: std.os.Fd, probe: u64) -> std.sys.DatagramInfo needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Receives one IPv4 or IPv6 datagram from socket `fd` straight into `b`'s spare tail, first growing `b` so at least `probe` bytes are free, and advances `len` over exactly the bytes the kernel wrote (at most `min(probe, std.os.IO_MAX)`; `0` is a valid empty datagram, not EOF).
+Receives one IPv4 or IPv6 datagram from socket `fd` straight into `b`'s spare tail, first
+growing `b` so at least `probe` bytes are free, and advances `len` over exactly the bytes the
+kernel wrote (at most `min(probe, std.os.IO_MAX)`; `0` is a valid empty datagram, not EOF).
+The tail is never zero-filled first and nothing past the received bytes is published, so a
+40-byte packet costs 40 bytes, not `probe`. Retries `EINTR`; any other error leaves `b`
+unchanged. POSIX only: fails `ENOSYS` before reserving on Windows and WASM (see
+[`std.os.recv_from_slice`](std-os.html#std-os-recv_from_slice)).
 
 <div class="ref-item" id="std-bytes-Bytes-reserve"><a class="ref-name" href="#std-bytes-Bytes-reserve">std.bytes.Bytes.reserve</a></div>
 
@@ -412,7 +486,9 @@ Receives one IPv4 or IPv6 datagram from socket `fd` straight into `b`'s spare ta
 pub fn std.bytes.Bytes.reserve(mut b: std.bytes.Bytes, spare: u64)
 ```
 
-Makes room for `spare` bytes past `len`, growing through [`std.bytes.Bytes.grow`](std-bytes.html#std-bytes-Bytes-grow) when the block is full.
+Makes room for `spare` bytes past `len`, growing through [`std.bytes.Bytes.grow`](std-bytes.html#std-bytes-Bytes-grow) when the
+block is full. `@inline` so a push is one `len + spare <= cap` compare and its store, never a
+call a byte.
 
 <div class="ref-item" id="std-bytes-Bytes-resize"><a class="ref-name" href="#std-bytes-Bytes-resize">std.bytes.Bytes.resize</a></div>
 
@@ -420,7 +496,8 @@ Makes room for `spare` bytes past `len`, growing through [`std.bytes.Bytes.grow`
 pub fn std.bytes.Bytes.resize(mut b: std.bytes.Bytes, new_len: u64, fill: u8)
 ```
 
-Sets `b`'s filled length to `new_len`, truncating in place when `new_len <= len` and filling `len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
+Sets `b`'s filled length to `new_len`, truncating in place when `new_len <= len` and
+filling `len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
 <div class="ref-item" id="std-bytes-Bytes-set"><a class="ref-name" href="#std-bytes-Bytes-set">std.bytes.Bytes.set</a></div>
 
@@ -428,7 +505,7 @@ Sets `b`'s filled length to `new_len`, truncating in place when `new_len <= len`
 pub fn std.bytes.Bytes.set(mut b: std.bytes.Bytes, i: u64, v: u8)
 ```
 
-Writes `v` at byte `i`.
+Writes `v` at byte `i`. Traps `bounds_check` at or past `len`, like [`std.bytes.Bytes.byte`](std-bytes.html#std-bytes-Bytes-byte).
 
 <div class="ref-item" id="std-bytes-Bytes-slice_mut"><a class="ref-name" href="#std-bytes-Bytes-slice_mut">std.bytes.Bytes.slice_mut</a></div>
 
@@ -436,7 +513,7 @@ Writes `v` at byte `i`.
 pub fn std.bytes.Bytes.slice_mut(mut b: std.bytes.Bytes, from: u64, to: u64) -> [u8]
 ```
 
-Mutable view of initialized bytes `from..to` (`from <= to <= len`).
+Mutable view of initialized bytes `from..to` (`from <= to <= len`). Traps `bounds_check` past `len`.
 
 <div class="ref-item" id="std-bytes-Bytes-to_str"><a class="ref-name" href="#std-bytes-Bytes-to_str">std.bytes.Bytes.to_str</a></div>
 
@@ -444,7 +521,9 @@ Mutable view of initialized bytes `from..to` (`from <= to <= len`).
 pub fn std.bytes.Bytes.to_str(b: std.bytes.Bytes) -> str fails { std.Malformed }
 ```
 
-Validates filled bytes `0..len` as UTF-8 and copies them into an owned `str`, failing with `Malformed { at }` on invalid UTF-8.
+Validates filled bytes `0..len` as UTF-8 and copies them into an owned `str`, failing with
+`Malformed { at }` on invalid UTF-8. Prefer [`std.bytes.Bytes.into_str`](std-bytes.html#std-bytes-Bytes-into_str) when `b` is no longer
+needed.
 
 <div class="ref-item" id="std-bytes-Bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-Bytes-to_str_ascii">std.bytes.Bytes.to_str_ascii</a></div>
 
@@ -460,7 +539,8 @@ pub fn std.bytes.Bytes.to_str_ascii(b: std.bytes.Bytes) -> str fails { std.Malfo
 pub fn std.bytes.Bytes.to_str_range(b: std.bytes.Bytes, from: u64, to: u64) -> str fails { std.Malformed }
 ```
 
-Validates `from..to` (`from <= to <= len`) as UTF-8 and copies them into an owned `str`, trapping `bounds_check` past `len` and failing with `Malformed { at }` on invalid UTF-8.
+Validates `from..to` (`from <= to <= len`) as UTF-8 and copies them into an owned `str`,
+trapping `bounds_check` past `len` and failing with `Malformed { at }` on invalid UTF-8.
 
 <div class="ref-item" id="std-bytes-Bytes-truncate"><a class="ref-name" href="#std-bytes-Bytes-truncate">std.bytes.Bytes.truncate</a></div>
 
@@ -492,7 +572,7 @@ The filled bytes `0..len`, without copying them.
 pub fn std.bytes.Bytes.view_range(b: std.bytes.Bytes, from: u64, to: u64) -> [u8]
 ```
 
-Subslice `from..to` of filled bytes `0..len`, without copying.
+Subslice `from..to` of filled bytes `0..len`, without copying. Traps `bounds_check` past `len`.
 
 <div class="ref-item" id="std-bytes-Bytes-view_span"><a class="ref-name" href="#std-bytes-Bytes-view_span">std.bytes.Bytes.view_span</a></div>
 
@@ -500,7 +580,7 @@ Subslice `from..to` of filled bytes `0..len`, without copying.
 pub fn std.bytes.Bytes.view_span(b: std.bytes.Bytes, s: std.bytes.Span) -> [u8]
 ```
 
-The bytes `s` covers, without copying them.
+The bytes `s` covers, without copying them. Traps `bounds_check` when `s` ends past `len`.
 
 <div class="ref-item" id="std-bytes-Bytes-with_capacity"><a class="ref-name" href="#std-bytes-Bytes-with_capacity">std.bytes.Bytes.with_capacity</a></div>
 
@@ -514,7 +594,10 @@ pub fn std.bytes.Bytes.with_capacity(cap: u64) -> std.bytes.Bytes
 pub fn std.bytes.Bytes.write_spare(mut b: std.bytes.Bytes, max_add: u64, f: |mut std.bytes.SpareWriter| -> () fails E) -> u64 fails E
 ```
 
-Reserves room for `max_add` bytes past `len` without zero-filling them, hands `f` a write-only [`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) bounded to `max_add` bytes, and commits the cursor's written count on success.
+Reserves room for `max_add` bytes past `len` without zero-filling them, hands `f` a write-only
+[`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) bounded to `max_add` bytes, and commits the cursor's written count on
+success. Unwritten tail bytes are never readable or committable. If `f` fails or exits early,
+`b` is restored to its prior length. Traps `integer_overflow` if `len + max_add` overflows.
 
 <div class="ref-item" id="std-bytes-Bytes-zeroed"><a class="ref-name" href="#std-bytes-Bytes-zeroed">std.bytes.Bytes.zeroed</a></div>
 
@@ -522,7 +605,7 @@ Reserves room for `max_add` bytes past `len` without zero-filling them, hands `f
 pub fn std.bytes.Bytes.zeroed(len: u64) -> std.bytes.Bytes
 ```
 
-`len` zero-filled bytes (`0..len` initialized to `0u8`).
+`len` zero-filled bytes (`0..len` initialized to `0u8`). An empty request allocates nothing.
 
 <div class="ref-item" id="std-bytes-Bytes-zeroize"><a class="ref-name" href="#std-bytes-Bytes-zeroize">std.bytes.Bytes.zeroize</a></div>
 
@@ -531,6 +614,8 @@ pub fn std.bytes.Bytes.zeroize(mut b: std.bytes.Bytes)
 ```
 
 Wipes the full backing block via volatile memset and resets `len` to `0`, keeping `cap`.
+A buffer adopted by [`std.bytes.Bytes.from_vec`](std-bytes.html#std-bytes-Bytes-from_vec) can own a block larger than `cap` (a `Vec`
+shortened by `truncate`, `pop` or `clear`), so its spare tail is wiped too.
 
 <div class="ref-item" id="std-bytes-count_byte"><a class="ref-name" href="#std-bytes-count_byte">std.bytes.count_byte</a></div>
 
@@ -539,6 +624,9 @@ pub fn std.bytes.count_byte(d: [u8], c: u8) -> u64
 ```
 
 How many bytes of `d` equal `c`: `count_byte(d, 10u8)` is `wc -l`.
+Uses overlapping 8/16/32-byte popcount probes for `8..=64` bytes, 4-way `u8x32` wrapping byte
+accumulators (up to 255 steps = 32,640 bytes before widening to `i16x16`, max `32,640 <= i16.MAX`)
+for `>= 512` bytes, and 64/32-byte bitmask popcount for remaining tails.
 
 <div class="ref-item" id="std-bytes-decode_utf8_at"><a class="ref-name" href="#std-bytes-decode_utf8_at">std.bytes.decode_utf8_at</a></div>
 
@@ -546,7 +634,10 @@ How many bytes of `d` equal `c`: `count_byte(d, 10u8)` is `wc -l`.
 pub fn std.bytes.decode_utf8_at(bytes: [u8], i: u64) -> std.text.Decoded fails { std.Malformed }
 ```
 
-Validates and decodes one RFC 3629 UTF-8 scalar starting at `bytes[i]`, returning `std.text.Decoded { c, len }` (`len` in `1..=4`).
+Validates and decodes one RFC 3629 UTF-8 scalar starting at `bytes[i]`, returning
+`std.text.Decoded { c, len }` (`len` in `1..=4`). Shares `utf8_second_bounds` and
+`read_utf8_byte` with [`std.bytes.utf8_step`](std-bytes.html#std-bytes-utf8_step), failing `std.Malformed { at }` at
+`bytes.len` when `i >= bytes.len` or at the first invalid or truncated byte.
 
 <div class="ref-item" id="std-bytes-each_line"><a class="ref-name" href="#std-bytes-each_line">std.bytes.each_line</a></div>
 
@@ -554,7 +645,10 @@ Validates and decodes one RFC 3629 UTF-8 scalar starting at `bytes[i]`, returnin
 pub fn std.bytes.each_line(src: [u8], mut out: std.bytes.Bytes, line: |[u8], mut std.bytes.Bytes| -> ())
 ```
 
-Calls `line(text, mut out)` for each line of `src` as `std.bytes.next_line` reads them: split at each `\n`, with a `\r` before it dropped, and no empty line after a final `\n` (the lines of `"a\r\n\nb"` are `a`, an empty line, then `b`).
+Calls `line(text, mut out)` for each line of `src` as `std.bytes.next_line` reads them: split
+at each `\n`, with a `\r` before it dropped, and no empty line after a final `\n` (the lines of
+`"a\r\n\nb"` are `a`, an empty line, then `b`). The line body of a `std.os.filter`:
+`std.os.filter(|s: [u8], mut o: std.bytes.Bytes| -> () { std.bytes.each_line(s, mut o, f) })`.
 
 <div class="ref-item" id="std-bytes-encode_utf8_at"><a class="ref-name" href="#std-bytes-encode_utf8_at">std.bytes.encode_utf8_at</a></div>
 
@@ -563,6 +657,8 @@ pub fn std.bytes.encode_utf8_at(mut dst: [u8], at: u64, cp: u32) -> u64 fails { 
 ```
 
 Encodes Unicode scalar `cp` as UTF-8 into `dst[at..at + width]` and returns `width` (`1..=4`).
+Fails `std.Malformed { at }` when `cp` is a surrogate (`0xD800..=0xDFFF`) or above `0x10FFFF`.
+Traps `bounds_check` before writing any byte when `at + width > dst.len`.
 
 <div class="ref-item" id="std-bytes-ends_with"><a class="ref-name" href="#std-bytes-ends_with">std.bytes.ends_with</a></div>
 
@@ -570,7 +666,7 @@ Encodes Unicode scalar `cp` as UTF-8 into `dst[at..at + width]` and returns `wid
 pub fn std.bytes.ends_with(d: [u8], suffix: [u8]) -> bool
 ```
 
-Whether `d` ends with `suffix`.
+Whether `d` ends with `suffix`. An empty suffix matches every slice.
 
 <div class="ref-item" id="std-bytes-eq"><a class="ref-name" href="#std-bytes-eq">std.bytes.eq</a></div>
 
@@ -578,7 +674,9 @@ Whether `d` ends with `suffix`.
 pub fn std.bytes.eq(a: [u8], b: [u8]) -> bool
 ```
 
-Whether `a` and `b` hold the same bytes: the length first, then 1..64 bytes as overlapping scalar/SIMD compares inline, and longer pairs through `common_prefix_len_long`.
+Whether `a` and `b` hold the same bytes: checks lengths first, returns `true` for empty slices,
+compares `4..=16` bytes inline with overlapping scalar loads, and delegates all other lengths
+to `eq_other` (which handles `1..=3` and `17..=64` bytes, forwarding longer pairs to `eq_long`).
 
 <div class="ref-item" id="std-bytes-filter_str"><a class="ref-name" href="#std-bytes-filter_str">std.bytes.filter_str</a></div>
 
@@ -586,7 +684,10 @@ Whether `a` and `b` hold the same bytes: the length first, then 1..64 bytes as o
 pub fn std.bytes.filter_str(input: str, body: |[u8], mut std.bytes.Bytes| -> ()) -> str fails { std.Malformed }
 ```
 
-What `std.os.filter(body)` would print for stdin `input`, with no I/O: a filter's test is `std.bytes.filter_str("in", body)?
+What `std.os.filter(body)` would print for stdin `input`, with no I/O: a filter's test is
+`std.bytes.filter_str("in", body)? == "out"`. Fails `Malformed` when the output isn't
+UTF-8 rather than hiding the bytes; push bytes into a `Bytes` and call `body` directly to
+test raw input or output.
 
 <div class="ref-item" id="std-bytes-is_ascii"><a class="ref-name" href="#std-bytes-is_ascii">std.bytes.is_ascii</a></div>
 
@@ -594,7 +695,8 @@ What `std.os.filter(body)` would print for stdin `input`, with no I/O: a filter'
 pub fn std.bytes.is_ascii(d: [u8]) -> bool
 ```
 
-Whether every byte of `d` is ASCII (under 128), without allocating or copying: no byte at or above `128` in the whole view.
+Whether every byte of `d` is ASCII (under 128), without allocating or copying: no byte
+at or above `128` in the whole view.
 
 <div class="ref-item" id="std-bytes-is_space"><a class="ref-name" href="#std-bytes-is_space">std.bytes.is_space</a></div>
 
@@ -602,7 +704,8 @@ Whether every byte of `d` is ASCII (under 128), without allocating or copying: n
 pub fn std.bytes.is_space(c: u8) -> bool
 ```
 
-Whether `c` is a space in the C locale (`isspace`): tab, newline, vertical tab, form feed, carriage return or space.
+Whether `c` is a space in the C locale (`isspace`): tab, newline, vertical tab, form feed,
+carriage return or space. Unlike `std.text.is_ascii_space`, it includes vertical tab (11).
 
 <div class="ref-item" id="std-bytes-is_valid_utf8"><a class="ref-name" href="#std-bytes-is_valid_utf8">std.bytes.is_valid_utf8</a></div>
 
@@ -610,7 +713,8 @@ Whether `c` is a space in the C locale (`isspace`): tab, newline, vertical tab, 
 pub fn std.bytes.is_valid_utf8(bytes: [u8]) -> bool
 ```
 
-Whether `bytes` is well-formed UTF-8, without allocating or copying.
+Whether `bytes` is well-formed UTF-8, without allocating or copying. Call
+`std.bytes.validate_utf8` when you need the byte offset of the first invalid byte.
 
 <div class="ref-item" id="std-bytes-is_valid_utf8_range"><a class="ref-name" href="#std-bytes-is_valid_utf8_range">std.bytes.is_valid_utf8_range</a></div>
 
@@ -619,6 +723,12 @@ pub fn std.bytes.is_valid_utf8_range(bytes: [u8], from: u64, to: u64) -> bool re
 ```
 
 Whether `bytes[from..to]` is well-formed UTF-8, without allocating or copying.
+
+When `from..to` is preceded by three ASCII bytes (`from >= 3`) and followed by an ASCII byte at
+`bytes[to]` with at least 32 readable bytes (`to <= bytes.len - 32`), validates 32-byte chunks
+directly in `bytes` via `kl_eval32` until `bytes[to]` is covered (reading at most 31 bytes
+past `to`). On any edge window or nonzero error lane (including invalid bytes in the lookahead),
+falls back to [`std.bytes.is_valid_utf8`](std-bytes.html#std-bytes-is_valid_utf8) on `bytes[from..to]`.
 
 <div class="ref-item" id="std-bytes-load_i16_be"><a class="ref-name" href="#std-bytes-load_i16_be">std.bytes.load_i16_be</a></div>
 
@@ -642,7 +752,8 @@ The two bytes `at..at + 2` as a two's-complement little-endian `i16`, trapping `
 pub fn std.bytes.load_i24_be(bytes: [u8], at: u64) -> i32
 ```
 
-The three bytes `at..at + 3` as a sign-extended two's-complement big-endian `i32`.
+The three bytes `at..at + 3` as a sign-extended two's-complement big-endian `i32`. Reads
+exactly three bytes, trapping `bounds_check` past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_i24_le"><a class="ref-name" href="#std-bytes-load_i24_le">std.bytes.load_i24_le</a></div>
 
@@ -650,7 +761,8 @@ The three bytes `at..at + 3` as a sign-extended two's-complement big-endian `i32
 pub fn std.bytes.load_i24_le(bytes: [u8], at: u64) -> i32
 ```
 
-The three bytes `at..at + 3` as a sign-extended two's-complement little-endian `i32`.
+The three bytes `at..at + 3` as a sign-extended two's-complement little-endian `i32`. Reads
+exactly three bytes, trapping `bounds_check` past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_i32_be"><a class="ref-name" href="#std-bytes-load_i32_be">std.bytes.load_i32_be</a></div>
 
@@ -698,7 +810,8 @@ The two bytes `at..at + 2` as a big-endian `u16`, trapping `bounds_check` past `
 pub fn std.bytes.load_u16_le(bytes: [u8], at: u64) -> u16
 ```
 
-The two bytes `at..at + 2` as a little-endian `u16`, at any alignment.
+The two bytes `at..at + 2` as a little-endian `u16`, at any alignment. Traps `bounds_check`
+past `bytes.len`; a single overflow-safe length check covers both bytes and matches `load_u32_le`.
 
 <div class="ref-item" id="std-bytes-load_u24_be"><a class="ref-name" href="#std-bytes-load_u24_be">std.bytes.load_u24_be</a></div>
 
@@ -706,7 +819,8 @@ The two bytes `at..at + 2` as a little-endian `u16`, at any alignment.
 pub fn std.bytes.load_u24_be(bytes: [u8], at: u64) -> u32
 ```
 
-The three bytes `at..at + 3` as a zero-extended big-endian `u32`.
+The three bytes `at..at + 3` as a zero-extended big-endian `u32`. Reads exactly three
+bytes, trapping `bounds_check` past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_u24_le"><a class="ref-name" href="#std-bytes-load_u24_le">std.bytes.load_u24_le</a></div>
 
@@ -714,7 +828,8 @@ The three bytes `at..at + 3` as a zero-extended big-endian `u32`.
 pub fn std.bytes.load_u24_le(bytes: [u8], at: u64) -> u32
 ```
 
-The three bytes `at..at + 3` as a zero-extended little-endian `u32`.
+The three bytes `at..at + 3` as a zero-extended little-endian `u32`. Reads exactly three
+bytes, trapping `bounds_check` past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_u32_be"><a class="ref-name" href="#std-bytes-load_u32_be">std.bytes.load_u32_be</a></div>
 
@@ -722,7 +837,8 @@ The three bytes `at..at + 3` as a zero-extended little-endian `u32`.
 pub fn std.bytes.load_u32_be(bytes: [u8], at: u64) -> u32
 ```
 
-The four bytes `at..at + 4` as a big-endian `u32`, at any alignment.
+The four bytes `at..at + 4` as a big-endian `u32`, at any alignment. Traps `bounds_check`
+when they run past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_u32_le"><a class="ref-name" href="#std-bytes-load_u32_le">std.bytes.load_u32_le</a></div>
 
@@ -730,7 +846,12 @@ The four bytes `at..at + 4` as a big-endian `u32`, at any alignment.
 pub fn std.bytes.load_u32_le(bytes: [u8], at: u64) -> u32 = @intrinsic("load_u32_le")
 ```
 
-Word loads and scans for SWAR parsing: eight bytes tested per step in a plain `u64`, with bounds checks the checker proves away in the loops.
+Word loads and scans for SWAR parsing: eight bytes
+tested per step in a plain `u64`, with bounds checks the checker proves away in the loops.
+
+The four bytes `at..at + 4` of `bytes` as a little-endian `u32`, at any alignment. Traps
+`bounds_check` when they run past `bytes.len`; the check is dropped where the checker knows
+`at + 4 <= bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_u64_be"><a class="ref-name" href="#std-bytes-load_u64_be">std.bytes.load_u64_be</a></div>
 
@@ -738,7 +859,8 @@ Word loads and scans for SWAR parsing: eight bytes tested per step in a plain `u
 pub fn std.bytes.load_u64_be(bytes: [u8], at: u64) -> u64
 ```
 
-The eight bytes `at..at + 8` of `bytes` as a big-endian `u64`, at any alignment: the same load as `load_u64_le`, byte-reversed.
+The eight bytes `at..at + 8` of `bytes` as a big-endian `u64`, at any alignment: the same
+load as `load_u64_le`, byte-reversed. Traps `bounds_check` when they run past `bytes.len`.
 
 <div class="ref-item" id="std-bytes-load_u64_le"><a class="ref-name" href="#std-bytes-load_u64_le">std.bytes.load_u64_le</a></div>
 
@@ -746,7 +868,9 @@ The eight bytes `at..at + 8` of `bytes` as a big-endian `u64`, at any alignment:
 pub fn std.bytes.load_u64_le(bytes: [u8], at: u64) -> u64 = @intrinsic("load_u64_le")
 ```
 
-The eight bytes `at..at + 8` of `bytes` as a little-endian `u64`, at any alignment.
+The eight bytes `at..at + 8` of `bytes` as a little-endian `u64`, at any alignment. Traps
+`bounds_check` when they run past `bytes.len`; the check is dropped where the checker knows
+`at + 8 <= bytes.len`.
 
 <div class="ref-item" id="std-bytes-next_line"><a class="ref-name" href="#std-bytes-next_line">std.bytes.next_line</a></div>
 
@@ -754,7 +878,12 @@ The eight bytes `at..at + 8` of `bytes` as a little-endian `u64`, at any alignme
 pub fn std.bytes.next_line(src: [u8], mut at: u64) -> u64 requires at < src.len
 ```
 
-The exclusive end of the next line, advancing `at` past its `\n`: the line stops before the `\n` or the end of `src`, and one `\r` just before that is dropped (Go's `ScanLines` rule), so a last line `"a\r"` reads as `a` like `"a\r\n"`.
+The exclusive end of the next line, advancing `at` past its `\n`: the line stops before the
+`\n` or the end of `src`, and one `\r` just before that is dropped (Go's `ScanLines` rule), so
+a last line `"a\r"` reads as `a` like `"a\r\n"`. [`std.bytes.each_line`](std-bytes.html#std-bytes-each_line) calls it;
+[`std.text.lines`](std-text.html#std-text-lines) (`std/text/ops`) and [`std.text.lines_views`](std-text.html#std-text-lines_views) (`std/text/split`) share this
+rule while scanning LF/CR directly, and `std.io` line readers scan buffered chunks via
+[`std.bytes.find_byte`](std-bytes.html#std-bytes-find_byte). Start at zero and read while `at < src.len`.
 
 <div class="ref-item" id="std-bytes-parse_i64"><a class="ref-name" href="#std-bytes-parse_i64">std.bytes.parse_i64</a></div>
 
@@ -762,7 +891,15 @@ The exclusive end of the next line, advancing `at` past its `\n`: the line stops
 pub fn std.bytes.parse_i64(src: [u8], radix: u8, mut at: u64) -> i64 fails { std.Malformed, std.Overflow } requires at <= src.len && radix >= 2 && radix <= 36
 ```
 
-Reads an optional leading `+` or `-` followed by one or more ASCII digits from `at` in radix 2..=36, leaving `at` on the first non-digit (or EOF).
+Reads an optional leading `+` or `-` followed by one or more ASCII digits from `at` in radix
+2..=36, leaving `at` on the first non-digit (or EOF). Values outside `i64.MIN..=i64.MAX`
+(including `+9223372036854775808` and `9223372036854775808`) fail `Overflow` instead of
+wrapping. On `Malformed` (empty, EOF, lone sign, or non-digit) or `Overflow`, `at` is
+unchanged.
+
+This is the prefix form, matching [`std.bytes.parse_u64`](std-bytes.html#std-bytes-parse_u64). For a whole decimal `[u8]` slice
+that rejects trailing bytes, use [`std.num.parse_i64_bytes`](std-parse.html#std-num-parse_i64_bytes) (or [`std.text.parse_i64`](std-text.html#std-text-parse_i64) for
+`str`).
 
 <div class="ref-item" id="std-bytes-parse_u64"><a class="ref-name" href="#std-bytes-parse_u64">std.bytes.parse_u64</a></div>
 
@@ -770,7 +907,17 @@ Reads an optional leading `+` or `-` followed by one or more ASCII digits from `
 pub fn std.bytes.parse_u64(src: [u8], radix: u8, mut at: u64) -> u64 fails { std.Malformed, std.Overflow } requires at <= src.len && radix >= 2 && radix <= 36
 ```
 
-Reads one or more ASCII digits from `at` in radix 2..=36, leaving the cursor at the first non-digit (or EOF).
+Reads one or more ASCII digits from `at` in radix 2..=36, leaving the cursor at the
+first non-digit (or EOF). On malformed input or overflow the cursor is unchanged.
+
+This is the prefix form: it never requires the digits to be the whole slice, so
+`parse_u64("80x", 10, mut at)` answers 80 and leaves `at` on the `x` for the caller to
+refuse or read next. A whole string that must be a number takes [`std.text.parse_u64`](std-text.html#std-text-parse_u64)
+(`"80x"` and `""` fail there).
+
+At `radix == 10`: no number of 19 digits or fewer overflows a `u64` (its largest has 20), so
+the first 19 digits take a loop with no overflow checks, as fast as a hand-written one under
+`--release`; a longer run, and any other radix, goes on in `checked_digits`.
 
 <div class="ref-item" id="std-bytes-put_byte"><a class="ref-name" href="#std-bytes-put_byte">std.bytes.put_byte</a></div>
 
@@ -778,7 +925,8 @@ Reads one or more ASCII digits from `at` in radix 2..=36, leaving the cursor at 
 pub fn std.bytes.put_byte(mut out: [u8], mut at: u64, b: u8)
 ```
 
-Writes `b` at `at` if it fits, and moves `at` past it either way, so a writer fills a slice it sized by counting first: `at > out.len` afterwards means `out` needed `at` bytes.
+Writes `b` at `at` if it fits, and moves `at` past it either way, so a writer fills a slice it
+sized by counting first: `at > out.len` afterwards means `out` needed `at` bytes.
 
 <div class="ref-item" id="std-bytes-rfind"><a class="ref-name" href="#std-bytes-rfind">std.bytes.rfind</a></div>
 
@@ -786,7 +934,9 @@ Writes `b` at `at` if it fits, and moves `at` past it either way, so a writer fi
 pub fn std.bytes.rfind(d: [u8], needle: [u8]) -> Option<u64>
 ```
 
-Last starting offset of `needle` in `d`, or `None` on a miss; an empty `needle` returns `Some(d.len())` (matching [`std.text.rfind`](std-text.html#std-text-rfind)).
+Last starting offset of `needle` in `d`, or `None` on a miss; an empty `needle` returns
+`Some(d.len())` (matching [`std.text.rfind`](std-text.html#std-text-rfind)). Slice `d[lo..hi]` to bound the search window and
+add `lo` to a returned offset. Uses [`std.bytes.rfind_byte`](std-bytes.html#std-bytes-rfind_byte) for the reverse SIMD scan.
 
 <div class="ref-item" id="std-bytes-rfind_byte"><a class="ref-name" href="#std-bytes-rfind_byte">std.bytes.rfind_byte</a></div>
 
@@ -794,7 +944,9 @@ Last starting offset of `needle` in `d`, or `None` on a miss; an empty `needle` 
 pub fn std.bytes.rfind_byte(d: [u8], c: u8) -> Option<u64>
 ```
 
-Last offset of `c` in `d`, or `None` on a miss.
+Last offset of `c` in `d`, or `None` on a miss. Uses overlapping 8/16/32-byte probes for
+`8..=64` bytes, probes the trailing 64 bytes for longer slices, then skips 256-byte OR-reduced
+`u8x32` blocks before refining 64 and 32 bytes.
 
 <div class="ref-item" id="std-bytes-set_byte"><a class="ref-name" href="#std-bytes-set_byte">std.bytes.set_byte</a></div>
 
@@ -802,7 +954,8 @@ Last offset of `c` in `d`, or `None` on a miss.
 pub fn std.bytes.set_byte(mut v: Vec<u8>, i: u64, b: u8)
 ```
 
-Writes `b` at byte `i` of `v`.
+Writes `b` at byte `i` of `v`. Traps `bounds_check` at or past `v.len()`, matching
+[`std.bytes.Bytes.set`](std-bytes.html#std-bytes-Bytes-set) without colliding with [`std.Vec.set`](std-vec.html#std-Vec-set).
 
 <div class="ref-item" id="std-bytes-SpareWriter-byte_at"><a class="ref-name" href="#std-bytes-SpareWriter-byte_at">std.bytes.SpareWriter.byte_at</a></div>
 
@@ -810,7 +963,8 @@ Writes `b` at byte `i` of `v`.
 pub fn std.bytes.SpareWriter.byte_at(w: std.bytes.SpareWriter, index: u64) -> u8
 ```
 
-Reads the initialized byte at `index` (`0..total_len()`).
+Reads the initialized byte at `index` (`0..total_len()`). Traps `bounds_check` at or past
+`total_len()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-capacity"><a class="ref-name" href="#std-bytes-SpareWriter-capacity">std.bytes.SpareWriter.capacity</a></div>
 
@@ -826,7 +980,10 @@ Total writable span granted when `w` was created (`max_add`).
 pub fn std.bytes.SpareWriter.copy_within(mut w: std.bytes.SpareWriter, dist: u64, count: u64)
 ```
 
-Copies `count` bytes starting `dist` bytes behind `total_len()` (LZ77 overlap-safe when `dist < count`), reading strictly from initialized bytes `0..total_len()` (including committed history before `start`).
+Copies `count` bytes starting `dist` bytes behind `total_len()` (LZ77 overlap-safe when
+`dist < count`), reading strictly from initialized bytes `0..total_len()` (including committed
+history before `start`). Traps `bounds_check` if `dist == 0`, `dist > total_len()`, or
+`count > remaining()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-fill"><a class="ref-name" href="#std-bytes-SpareWriter-fill">std.bytes.SpareWriter.fill</a></div>
 
@@ -834,7 +991,7 @@ Copies `count` bytes starting `dist` bytes behind `total_len()` (LZ77 overlap-sa
 pub fn std.bytes.SpareWriter.fill(mut w: std.bytes.SpareWriter, byte: u8, count: u64)
 ```
 
-Appends `count` copies of `byte`.
+Appends `count` copies of `byte`. Traps `bounds_check` when `count > w.remaining()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-history"><a class="ref-name" href="#std-bytes-SpareWriter-history">std.bytes.SpareWriter.history</a></div>
 
@@ -850,7 +1007,7 @@ Immutable view of all initialized bytes (`0..total_len()`).
 pub fn std.bytes.SpareWriter.last_byte(w: std.bytes.SpareWriter) -> u8
 ```
 
-Reads the last initialized byte (`total_len() - 1`).
+Reads the last initialized byte (`total_len() - 1`). Traps `bounds_check` when empty.
 
 <div class="ref-item" id="std-bytes-SpareWriter-push"><a class="ref-name" href="#std-bytes-SpareWriter-push">std.bytes.SpareWriter.push</a></div>
 
@@ -858,7 +1015,7 @@ Reads the last initialized byte (`total_len() - 1`).
 pub fn std.bytes.SpareWriter.push(mut w: std.bytes.SpareWriter, byte: u8)
 ```
 
-Appends one byte.
+Appends one byte. Traps `bounds_check` when `w.remaining() == 0`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-push_bytes"><a class="ref-name" href="#std-bytes-SpareWriter-push_bytes">std.bytes.SpareWriter.push_bytes</a></div>
 
@@ -866,7 +1023,7 @@ Appends one byte.
 pub fn std.bytes.SpareWriter.push_bytes(mut w: std.bytes.SpareWriter, src: [u8])
 ```
 
-Appends all bytes of `src`.
+Appends all bytes of `src`. Traps `bounds_check` when `src.len > w.remaining()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-push_with"><a class="ref-name" href="#std-bytes-SpareWriter-push_with">std.bytes.SpareWriter.push_with</a></div>
 
@@ -874,7 +1031,9 @@ Appends all bytes of `src`.
 pub fn std.bytes.SpareWriter.push_with(mut w: std.bytes.SpareWriter, count: u64, f: || -> u8 fails E) fails E
 ```
 
-Appends `count` bytes produced sequentially by `f`, advancing the cursor only after all `count` bytes succeed (so a failing `f` leaves `w` unchanged).
+Appends `count` bytes produced sequentially by `f`, advancing the cursor only after all
+`count` bytes succeed (so a failing `f` leaves `w` unchanged). Traps `bounds_check` up front
+when `count > w.remaining()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-push_xor"><a class="ref-name" href="#std-bytes-SpareWriter-push_xor">std.bytes.SpareWriter.push_xor</a></div>
 
@@ -882,7 +1041,8 @@ Appends `count` bytes produced sequentially by `f`, advancing the cursor only af
 pub fn std.bytes.SpareWriter.push_xor(mut w: std.bytes.SpareWriter, a: [u8], b: [u8])
 ```
 
-Appends `a[i] ^ b[i]` for `i in 0..a.len`.
+Appends `a[i] ^ b[i]` for `i in 0..a.len`. Traps `bounds_check` when `a.len != b.len` or
+`a.len > w.remaining()`.
 
 <div class="ref-item" id="std-bytes-SpareWriter-remaining"><a class="ref-name" href="#std-bytes-SpareWriter-remaining">std.bytes.SpareWriter.remaining</a></div>
 
@@ -922,7 +1082,7 @@ Number of bytes written through `w` since entering `write_spare` / `write_spare_
 pub fn std.bytes.starts_with(d: [u8], prefix: [u8]) -> bool
 ```
 
-Whether `d` begins with `prefix`.
+Whether `d` begins with `prefix`. An empty prefix matches every slice.
 
 <div class="ref-item" id="std-bytes-store_u16_be"><a class="ref-name" href="#std-bytes-store_u16_be">std.bytes.store_u16_be</a></div>
 
@@ -938,7 +1098,9 @@ Stores `v` in big-endian byte order at `b[at..at + 2]`, trapping `bounds_check` 
 pub fn std.bytes.store_u16_le(mut b: buf<u8>, at: u64, v: u16) = @intrinsic("store_u16_le")
 ```
 
-The word stores those loads pair with: `b` takes `v`'s two, four or eight bytes at `at`, least significant first, in one unaligned store.
+The word stores those loads pair with: `b` takes `v`'s two, four or eight bytes at `at`,
+least significant first, in one unaligned store. `b`'s length is its capacity, so a caller
+reserves the word once and the store lands in the spare tail.
 
 <div class="ref-item" id="std-bytes-store_u32_be"><a class="ref-name" href="#std-bytes-store_u32_be">std.bytes.store_u32_be</a></div>
 
@@ -974,7 +1136,9 @@ pub fn std.bytes.store_u64_le(mut b: buf<u8>, at: u64, v: u64) = @intrinsic("sto
 pub fn std.bytes.to_str(bytes: [u8]) -> str fails { std.Malformed }
 ```
 
-Validates `bytes` as UTF-8 and copies them into a fresh owned `str` (via `str_from_utf8_unchecked`), or fails with `Malformed { at }` at the first invalid byte.
+Validates `bytes` as UTF-8 and copies them into a fresh owned `str` (via
+`str_from_utf8_unchecked`), or fails with `Malformed { at }` at the first invalid byte. Call
+`std.bytes.validate_utf8` or `std.bytes.is_valid_utf8` to validate without allocating or copying.
 
 <div class="ref-item" id="std-bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-to_str_ascii">std.bytes.to_str_ascii</a></div>
 
@@ -982,7 +1146,9 @@ Validates `bytes` as UTF-8 and copies them into a fresh owned `str` (via `str_fr
 pub fn std.bytes.to_str_ascii(bytes: [u8]) -> str fails { std.Malformed }
 ```
 
-Copies `bytes` into an owned `str` when every byte is ASCII, failing `Malformed { at }` at the first byte `>= 128`.
+Copies `bytes` into an owned `str` when every byte is ASCII, failing `Malformed { at }` at
+the first byte `>= 128`. Short pure-ASCII inputs (`<= 64` bytes) return inline via
+`is_ascii_short`; longer or non-ASCII inputs go through `to_str_ascii_slow`.
 
 <div class="ref-item" id="std-bytes-trim_ascii"><a class="ref-name" href="#std-bytes-trim_ascii">std.bytes.trim_ascii</a></div>
 
@@ -990,7 +1156,8 @@ Copies `bytes` into an owned `str` when every byte is ASCII, failing `Malformed 
 pub fn std.bytes.trim_ascii(d: [u8]) -> [u8] from { d }
 ```
 
-Borrows `d` without ASCII whitespace at either end: space and bytes 9 through 13 (tab, LF, vertical tab, form feed, CR).
+Borrows `d` without ASCII whitespace at either end: space and bytes 9 through 13
+(tab, LF, vertical tab, form feed, CR). Non-ASCII bytes are never trimmed.
 
 <div class="ref-item" id="std-bytes-trim_ascii_end"><a class="ref-name" href="#std-bytes-trim_ascii_end">std.bytes.trim_ascii_end</a></div>
 
@@ -1015,6 +1182,8 @@ pub fn std.bytes.utf8_rewind_incomplete(bytes: [u8], at: u64) -> u64 requires at
 ```
 
 Rewinds `at` past any trailing incomplete UTF-8 lead (`<= 3` bytes) in `bytes[0..at]`.
+Checks lead-byte thresholds only, even for malformed input. Use [`std.bytes.utf8_safe_prefix_len`](std-bytes.html#std-bytes-utf8_safe_prefix_len)
+to retain only prefixes that could still form a valid scalar.
 
 <div class="ref-item" id="std-bytes-utf8_safe_prefix_len"><a class="ref-name" href="#std-bytes-utf8_safe_prefix_len">std.bytes.utf8_safe_prefix_len</a></div>
 
@@ -1022,7 +1191,11 @@ Rewinds `at` past any trailing incomplete UTF-8 lead (`<= 3` bytes) in `bytes[0.
 pub fn std.bytes.utf8_safe_prefix_len(bytes: [u8], at: u64) -> u64
 ```
 
-Longest prefix length at or before `min(at, bytes.len)` that does not end with a valid proper prefix (1 to 3 bytes) of an RFC 3629 multi-byte UTF-8 scalar, reusing `utf8_second_bounds`.
+Longest prefix length at or before `min(at, bytes.len)` that does not end with a valid proper
+prefix (1 to 3 bytes) of an RFC 3629 multi-byte UTF-8 scalar, reusing `utf8_second_bounds`.
+Returns `min(at, bytes.len)` immediately on trailing ASCII, complete sequences, and bytes that
+cannot begin a valid scalar (invalid leads `0xC0..=0xC1`/`0xF5..=0xFF`, lone continuations,
+overlongs, UTF-16 surrogates, and `> U+10FFFF` prefixes), so streaming decoders never stall.
 
 <div class="ref-item" id="std-bytes-utf8_step"><a class="ref-name" href="#std-bytes-utf8_step">std.bytes.utf8_step</a></div>
 
@@ -1030,7 +1203,10 @@ Longest prefix length at or before `min(at, bytes.len)` that does not end with a
 pub fn std.bytes.utf8_step(bytes: [u8], i: u64) -> u64 fails { std.Malformed }
 ```
 
-Validates one UTF-8 scalar starting at `bytes[i]` (`i` in bounds) and returns its byte width (`1..=4`), refusing a surrogate, an overlong form, a value past U+10FFFF and a cut-off sequence.
+Validates one UTF-8 scalar starting at `bytes[i]` (`i` in bounds) and returns its byte width
+(`1..=4`), refusing a surrogate, an overlong form, a value past U+10FFFF and a cut-off
+sequence. The one UTF-8 validator every decoder shares: `std.bytes.validate_utf8`,
+`std.bytes.to_str`, `std.text.from_utf8_lossy`, and byte-at-a-time callers.
 
 <div class="ref-item" id="std-bytes-validate_utf8"><a class="ref-name" href="#std-bytes-validate_utf8">std.bytes.validate_utf8</a></div>
 
@@ -1038,7 +1214,12 @@ Validates one UTF-8 scalar starting at `bytes[i]` (`i` in bounds) and returns it
 pub fn std.bytes.validate_utf8(bytes: [u8]) fails { std.Malformed }
 ```
 
-Validates that `bytes` is well-formed UTF-8 without allocating or copying, failing with `Malformed { at }` at the first invalid byte (matching `std.bytes.utf8_step`).
+Validates that `bytes` is well-formed UTF-8 without allocating or copying, failing with
+`Malformed { at }` at the first invalid byte (matching `std.bytes.utf8_step`).
+
+Short pure-ASCII inputs (`<= 64` bytes) return inline via `is_ascii_short`. Longer or
+non-ASCII inputs delegate to `validate_utf8_slow`, which skips pure-ASCII prefixes via
+`skip_ascii_ge64` and checks multi-byte runs with the Keiser-Lemire lookup algorithm.
 
 <div class="ref-item" id="std-rt-win_read_at_into"><a class="ref-name" href="#std-rt-win_read_at_into">std.rt.win_read_at_into</a></div>
 
@@ -1046,7 +1227,8 @@ Validates that `bytes` is well-formed UTF-8 without allocating or copying, faili
 pub fn std.rt.win_read_at_into(raw: i32, at: u64, len: u64, mut into: std.bytes.Bytes) -> u64 fails { std.os.Errno }
 ```
 
-Appends up to `len` bytes from `raw` at `at` directly into `into`'s spare tail on Windows (backing `Bytes.read_at` and `SystemFs.read_at`).
+Appends up to `len` bytes from `raw` at `at` directly into `into`'s spare tail on Windows
+(backing `Bytes.read_at` and `SystemFs.read_at`).
 
 <div class="ref-item" id="std-store_u24_be"><a class="ref-name" href="#std-store_u24_be">std.store_u24_be</a></div>
 
@@ -1066,7 +1248,7 @@ fn std.store_u24_le(mut data: buf<u8>, at: u64, v: u32)
 pub fn std.Vec.byte(v: Vec<u8>, i: u64) -> u8
 ```
 
-Byte `i`.
+Byte `i`. Traps `bounds_check` at or past `v.len()`.
 
 <div class="ref-item" id="std-Vec-consume"><a class="ref-name" href="#std-Vec-consume">std.Vec.consume</a></div>
 
@@ -1074,7 +1256,8 @@ Byte `i`.
 pub fn std.Vec.consume(mut v: Vec<u8>, count: u64)
 ```
 
-Drops the first `count` bytes and keeps the capacity: in O(1) when `count == v.len()`, else by moving the remaining tail to offset `0`.
+Drops the first `count` bytes and keeps the capacity: in O(1) when `count == v.len()`, else by
+moving the remaining tail to offset `0`. Traps `bounds_check` past `v.len()`.
 
 <div class="ref-item" id="std-Vec-copy_from_slice"><a class="ref-name" href="#std-Vec-copy_from_slice">std.Vec.copy_from_slice</a></div>
 
@@ -1098,7 +1281,9 @@ Copies `s[from..from + count]` over `v[at..at + count]` within `0..v.len()`, tra
 pub fn std.Vec.grow_u8(mut v: Vec<u8>, want: u64)
 ```
 
-Grows `v`'s backing capacity to hold at least `want` total bytes using [`std.bytes.Bytes.grow`](std-bytes.html#std-bytes-Bytes-grow)'s 64-byte empty floor and doubling policy, keeping `v.len()` intact.
+Grows `v`'s backing capacity to hold at least `want` total bytes using
+[`std.bytes.Bytes.grow`](std-bytes.html#std-bytes-Bytes-grow)'s 64-byte empty floor and doubling policy, keeping `v.len()` intact.
+Use [`std.Vec.reserve_u8`](std-vec.html#std-Vec-reserve_u8) to request additional spare bytes past `v.len()`.
 
 <div class="ref-item" id="std-Vec-into_buf"><a class="ref-name" href="#std-Vec-into_buf">std.Vec.into_buf</a></div>
 
@@ -1114,7 +1299,10 @@ Consumes `v` and returns its backing `buf<u8>` without copying.
 pub fn std.Vec.into_str(move v: Vec<u8>) -> str fails { std.Malformed }
 ```
 
-Consumes `v`, validates its bytes as UTF-8, and transfers its backing buffer into an owned `str` without copying, failing with `Malformed { at }` on invalid UTF-8 (and freeing `v`'s buffer).
+Consumes `v`, validates its bytes as UTF-8, and transfers its backing buffer into an owned
+`str` without copying, failing with `Malformed { at }` on invalid UTF-8 (and freeing `v`'s
+buffer). An empty vector returns `""` and drops any reserved block; a non-empty vector retains
+its capacity on the returned `str` without re-allocating.
 
 <div class="ref-item" id="std-Vec-push_byte"><a class="ref-name" href="#std-Vec-push_byte">std.Vec.push_byte</a></div>
 
@@ -1130,7 +1318,9 @@ Appends one byte `x` to `v`.
 pub fn std.Vec.push_hex(mut v: Vec<u8>, x: u64, width: u64, case: std.enc.Case)
 ```
 
-Appends `x` as hex digits in `case`, most significant first, zero-filled to at least `width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate), straight into `v`'s spare tail with no temporary allocation.
+Appends `x` as hex digits in `case`, most significant first, zero-filled to at least
+`width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate),
+straight into `v`'s spare tail with no temporary allocation.
 
 <div class="ref-item" id="std-Vec-push_hex_decoded"><a class="ref-name" href="#std-Vec-push_hex_decoded">std.Vec.push_hex_decoded</a></div>
 
@@ -1138,7 +1328,10 @@ Appends `x` as hex digits in `case`, most significant first, zero-filled to at l
 pub fn std.Vec.push_hex_decoded(mut v: Vec<u8>, s: str) -> u64 fails { std.Malformed }
 ```
 
-Appends the bytes decoded from hex string `s` (either case) straight into `v`'s unzeroed spare tail without zero-filling it first.
+Appends the bytes decoded from hex string `s` (either case) straight into `v`'s unzeroed
+spare tail without zero-filling it first. Fails `Malformed { at }` at `s.len` on an odd
+length or at the first invalid byte offset, leaving `v.len()` unchanged so partial or
+uninitialized tail bytes are never exposed.
 
 <div class="ref-item" id="std-Vec-push_i64"><a class="ref-name" href="#std-Vec-push_i64">std.Vec.push_i64</a></div>
 
@@ -1147,6 +1340,7 @@ pub fn std.Vec.push_i64(mut v: Vec<u8>, x: i64)
 ```
 
 Appends a signed decimal integer straight into `v`'s spare tail, including the most negative `i64`.
+Stays free of raw header loads so it remains `const`/VM-evaluable.
 
 <div class="ref-item" id="std-Vec-push_scalar"><a class="ref-name" href="#std-Vec-push_scalar">std.Vec.push_scalar</a></div>
 
@@ -1154,7 +1348,8 @@ Appends a signed decimal integer straight into `v`'s spare tail, including the m
 pub fn std.Vec.push_scalar(mut v: Vec<u8>, input: u32) -> u64
 ```
 
-Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that took.
+Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that
+took. Invalid scalars append U+FFFD, matching `std.text.from_scalar`.
 
 <div class="ref-item" id="std-Vec-push_str"><a class="ref-name" href="#std-Vec-push_str">std.Vec.push_str</a></div>
 
@@ -1226,7 +1421,8 @@ Appends `x`'s four little-endian bytes: one grow, one unaligned word store.
 pub fn std.Vec.push_u64(mut v: Vec<u8>, x: u64)
 ```
 
-Appends an unsigned decimal integer straight into `v`'s spare tail with zero `Arena` or temporary heap allocation.
+Appends an unsigned decimal integer straight into `v`'s spare tail with zero `Arena` or
+temporary heap allocation. Stays free of raw header loads so it remains `const`/VM-evaluable.
 
 <div class="ref-item" id="std-Vec-push_u64_be"><a class="ref-name" href="#std-Vec-push_u64_be">std.Vec.push_u64_be</a></div>
 
@@ -1266,7 +1462,8 @@ Overwrites two little-endian bytes at `at..at + 2` within `0..v.len()`, trapping
 pub fn std.Vec.put_u24_be(mut v: Vec<u8>, at: u64, x: u32)
 ```
 
-Overwrites `at..at + 3` with the low 24 bits of `x` in big-endian order, ignoring the high byte.
+Overwrites `at..at + 3` with the low 24 bits of `x` in big-endian order, ignoring the high
+byte. Traps `bounds_check` past `v.len()` before writing any byte.
 
 <div class="ref-item" id="std-Vec-put_u24_le"><a class="ref-name" href="#std-Vec-put_u24_le">std.Vec.put_u24_le</a></div>
 
@@ -1274,7 +1471,8 @@ Overwrites `at..at + 3` with the low 24 bits of `x` in big-endian order, ignorin
 pub fn std.Vec.put_u24_le(mut v: Vec<u8>, at: u64, x: u32)
 ```
 
-Overwrites `at..at + 3` with the low 24 bits of `x` in little-endian order, ignoring the high byte.
+Overwrites `at..at + 3` with the low 24 bits of `x` in little-endian order, ignoring the high
+byte. Traps `bounds_check` past `v.len()` before writing any byte.
 
 <div class="ref-item" id="std-Vec-put_u32_be"><a class="ref-name" href="#std-Vec-put_u32_be">std.Vec.put_u32_be</a></div>
 
@@ -1314,7 +1512,15 @@ Overwrites eight little-endian bytes at `at..at + 8` within `0..v.len()`, trappi
 pub fn std.Vec.read_at(mut v: Vec<u8>, raw: i32, at: u64, len: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at file offset `at`, through `pread`, so it neither uses nor moves the descriptor's own offset.
+Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at file offset
+`at`, through `pread`, so it neither uses nor moves the descriptor's own offset. Rejects
+`at > MAX_FILE_LEN` with `EINVAL` (even when `len == 0`) on all platforms. POSIX clamps the
+range to `MAX_FILE_LEN - at`, while Windows `read_at_win` stops at
+`total > MAX_FILE_LEN - at`. Initially reserves up to `min(len, 65536)` bytes when the
+spare tail is empty or below half a chunk and grows geometrically only as bytes arrive, and
+reuses existing spare capacity in place. Continues short reads and retries `EINTR`; returns
+how many it appended, fewer than `len` only at end of file or the POSIX file-limit clamp.
+Bytes appended before another error stay in `v`.
 
 <div class="ref-item" id="std-Vec-read_from_borrowed_fd"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd">std.Vec.read_from_borrowed_fd</a></div>
 
@@ -1322,7 +1528,13 @@ Appends up to `len` bytes of the file behind raw descriptor `raw`, starting at f
 pub fn std.Vec.read_from_borrowed_fd(mut v: Vec<u8>, fd: std.os.BorrowedFd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, first growing `v` so at least `min_spare` bytes are free (at least `1` when `min_spare == 0` so a new or full buffer still issues a non-empty read), and advances `v.len()` over the bytes the kernel wrote (at most `std.os.IO_MAX`).
+Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, first growing `v` so
+at least `min_spare` bytes are free (at least `1` when `min_spare == 0` so a new or full buffer
+still issues a non-empty read), and advances `v.len()` over the bytes the kernel wrote (at most
+`std.os.IO_MAX`). Returns how many it read; `0` is end of file. Retries `EINTR`; any other
+error leaves `v`'s contents and length unchanged (capacity may have grown). Use
+[`std.Vec.read_from_borrowed_fd_upto`](std-bytes.html#std-Vec-read_from_borrowed_fd_upto) when you need a strict cap (including `0`) on bytes
+read.
 
 <div class="ref-item" id="std-Vec-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd_upto">std.Vec.read_from_borrowed_fd_upto</a></div>
 
@@ -1330,7 +1542,11 @@ Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, first g
 pub fn std.Vec.read_from_borrowed_fd_upto(mut v: Vec<u8>, fd: std.os.BorrowedFd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)` even when `v` holds more spare capacity, and advances `v.len()` over the bytes the kernel wrote.
+Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, capped at
+`min(max_bytes, std.os.IO_MAX)` even when `v` holds more spare capacity, and advances `v.len()`
+over the bytes the kernel wrote. Returns `0` immediately when `max_bytes == 0` without
+reserving or calling [`std.os.BorrowedFd.read`](std-os.html#std-os-BorrowedFd-read). Fails `ENOMEM` when `v.len()` plus that cap
+would overflow `u64`. Retries `EINTR`, and leaves `v`'s contents unchanged on any other error.
 
 <div class="ref-item" id="std-Vec-read_from_fd"><a class="ref-name" href="#std-Vec-read_from_fd">std.Vec.read_from_fd</a></div>
 
@@ -1338,7 +1554,9 @@ Reads once from borrowed descriptor `fd` straight into `v`'s spare tail, capped 
 pub fn std.Vec.read_from_fd(mut v: Vec<u8>, fd: std.os.Fd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from `fd` straight into `v`'s spare tail; owning-descriptor counterpart of [`std.Vec.read_from_borrowed_fd`](std-bytes.html#std-Vec-read_from_borrowed_fd).
+Reads once from `fd` straight into `v`'s spare tail; owning-descriptor counterpart of
+[`std.Vec.read_from_borrowed_fd`](std-bytes.html#std-Vec-read_from_borrowed_fd). Use [`std.Vec.read_from_fd_upto`](std-bytes.html#std-Vec-read_from_fd_upto) when you need a strict cap
+(including `0`) on bytes read.
 
 <div class="ref-item" id="std-Vec-read_from_fd_upto"><a class="ref-name" href="#std-Vec-read_from_fd_upto">std.Vec.read_from_fd_upto</a></div>
 
@@ -1346,7 +1564,8 @@ Reads once from `fd` straight into `v`'s spare tail; owning-descriptor counterpa
 pub fn std.Vec.read_from_fd_upto(mut v: Vec<u8>, fd: std.os.Fd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from `fd` straight into `v`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`; owning-descriptor counterpart of [`std.Vec.read_from_borrowed_fd_upto`](std-bytes.html#std-Vec-read_from_borrowed_fd_upto).
+Reads once from `fd` straight into `v`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`;
+owning-descriptor counterpart of [`std.Vec.read_from_borrowed_fd_upto`](std-bytes.html#std-Vec-read_from_borrowed_fd_upto).
 
 <div class="ref-item" id="std-Vec-recv_from_fd"><a class="ref-name" href="#std-Vec-recv_from_fd">std.Vec.recv_from_fd</a></div>
 
@@ -1354,7 +1573,11 @@ Reads once from `fd` straight into `v`'s spare tail, capped at `min(max_bytes, s
 pub fn std.Vec.recv_from_fd(mut v: Vec<u8>, fd: std.os.Fd, probe: u64) -> std.sys.DatagramInfo needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Receives one datagram from socket `fd` straight into `v`'s spare tail, first growing `v` so at least `probe` bytes are free, and advances `v.len()` over exactly the bytes the kernel wrote (at most `min(probe, std.os.IO_MAX)`; `0` is a valid empty datagram, not EOF).
+Receives one datagram from socket `fd` straight into `v`'s spare tail, first growing `v` so at
+least `probe` bytes are free, and advances `v.len()` over exactly the bytes the kernel wrote
+(at most `min(probe, std.os.IO_MAX)`; `0` is a valid empty datagram, not EOF). Retries `EINTR`;
+any other error leaves `v` unchanged. POSIX only: fails `ENOSYS` before reserving on Windows and
+WASM (see [`std.os.recv_from_slice`](std-os.html#std-os-recv_from_slice)).
 
 <div class="ref-item" id="std-Vec-resize_u8"><a class="ref-name" href="#std-Vec-resize_u8">std.Vec.resize_u8</a></div>
 
@@ -1362,7 +1585,8 @@ Receives one datagram from socket `fd` straight into `v`'s spare tail, first gro
 pub fn std.Vec.resize_u8(mut v: Vec<u8>, new_len: u64, fill: u8)
 ```
 
-Sets `v`'s length to `new_len`, truncating in place when `new_len <= v.len()` and filling `v.len()..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
+Sets `v`'s length to `new_len`, truncating in place when `new_len <= v.len()` and filling
+`v.len()..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
 <div class="ref-item" id="std-Vec-to_str"><a class="ref-name" href="#std-Vec-to_str">std.Vec.to_str</a></div>
 
@@ -1370,7 +1594,8 @@ Sets `v`'s length to `new_len`, truncating in place when `new_len <= v.len()` an
 pub fn std.Vec.to_str(v: Vec<u8>) -> str fails { std.Malformed }
 ```
 
-Validates `v`'s bytes as UTF-8 and copies them into an owned `str`, failing with `Malformed { at }` on invalid UTF-8.
+Validates `v`'s bytes as UTF-8 and copies them into an owned `str`, failing with
+`Malformed { at }` on invalid UTF-8. Prefer [`std.Vec.into_str`](std-bytes.html#std-Vec-into_str) when `v` is no longer needed.
 
 <div class="ref-item" id="std-Vec-to_str_ascii"><a class="ref-name" href="#std-Vec-to_str_ascii">std.Vec.to_str_ascii</a></div>
 
@@ -1386,7 +1611,8 @@ pub fn std.Vec.to_str_ascii(v: Vec<u8>) -> str fails { std.Malformed }
 pub fn std.Vec.to_str_range(v: Vec<u8>, from: u64, to: u64) -> str fails { std.Malformed }
 ```
 
-Validates `from..to` (`from <= to <= v.len()`) as UTF-8 and copies them into an owned `str`, trapping `bounds_check` past `v.len()` and failing with `Malformed { at }` on invalid UTF-8.
+Validates `from..to` (`from <= to <= v.len()`) as UTF-8 and copies them into an owned `str`,
+trapping `bounds_check` past `v.len()` and failing with `Malformed { at }` on invalid UTF-8.
 
 <div class="ref-item" id="std-Vec-truncate_zeroize"><a class="ref-name" href="#std-Vec-truncate_zeroize">std.Vec.truncate_zeroize</a></div>
 
@@ -1402,7 +1628,7 @@ Wipes `new_len..v.len()` via volatile memset and truncates `v` to `new_len`.
 pub fn std.Vec.view_range(v: Vec<u8>, from: u64, to: u64) -> [u8]
 ```
 
-Subslice `from..to` of `v`, without copying.
+Subslice `from..to` of `v`, without copying. Traps `bounds_check` past `v.len()`.
 
 <div class="ref-item" id="std-Vec-view_span"><a class="ref-name" href="#std-Vec-view_span">std.Vec.view_span</a></div>
 
@@ -1410,7 +1636,7 @@ Subslice `from..to` of `v`, without copying.
 pub fn std.Vec.view_span(v: Vec<u8>, s: std.bytes.Span) -> [u8]
 ```
 
-The bytes `s` covers, without copying them.
+The bytes `s` covers, without copying them. Traps `bounds_check` when `s` ends past `v.len()`.
 
 <div class="ref-item" id="std-Vec-write_spare_u8"><a class="ref-name" href="#std-Vec-write_spare_u8">std.Vec.write_spare_u8</a></div>
 
@@ -1418,7 +1644,11 @@ The bytes `s` covers, without copying them.
 pub fn std.Vec.write_spare_u8(mut v: Vec<u8>, max_add: u64, f: |mut std.bytes.SpareWriter| -> () fails E) -> u64 fails E
 ```
 
-Ensures room for `max_add` bytes past `v.len()` without zero-filling them, hands `f` a write-only [`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) bounded to `max_add` bytes, and commits the cursor's written count on success.
+Ensures room for `max_add` bytes past `v.len()` without zero-filling them, hands `f` a
+write-only [`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) bounded to `max_add` bytes, and commits the cursor's
+written count on success. Unwritten tail bytes are never readable or committable. If `f` fails
+or exits early, `v.len()` is restored to its prior length. Traps `integer_overflow` if
+`v.len() + max_add` overflows.
 
 <div class="ref-item" id="std-Vec-zeroed_u8"><a class="ref-name" href="#std-Vec-zeroed_u8">std.Vec.zeroed_u8</a></div>
 
@@ -1426,7 +1656,7 @@ Ensures room for `max_add` bytes past `v.len()` without zero-filling them, hands
 pub fn std.Vec.zeroed_u8(n: u64) -> Vec<u8>
 ```
 
-`n` zero-filled bytes (`0..n` initialized to `0u8`).
+`n` zero-filled bytes (`0..n` initialized to `0u8`). An empty request allocates nothing.
 
 <div class="ref-item" id="std-Vec-zeroize"><a class="ref-name" href="#std-Vec-zeroize">std.Vec.zeroize</a></div>
 
@@ -1434,11 +1664,12 @@ pub fn std.Vec.zeroed_u8(n: u64) -> Vec<u8>
 pub fn std.Vec.zeroize(mut v: Vec<u8>)
 ```
 
-Wipes `v`'s full backing block (including spare capacity past `v.len()`) via volatile memset and resets `v.len()` to `0`, keeping `cap`.
+Wipes `v`'s full backing block (including spare capacity past `v.len()`) via volatile memset
+and resets `v.len()` to `0`, keeping `cap`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.bytes.Span</code> <code>std.Show for std.bytes.Span</code> <code>std.Default for std.bytes.Bytes</code></p>
+<p class="ref-impls"><code id="std-bytes-Eq_for_Span">std.Eq for std.bytes.Span</code> <code id="std-bytes-Show_for_Span">std.Show for std.bytes.Span</code> <code id="std-Default_for_bytes_Bytes">std.Default for std.bytes.Bytes</code></p>
 
 
 ## std/bytes/cursor.blood
@@ -1452,6 +1683,9 @@ pub struct std.bytes.Reader
 ```
 
 A zero-allocation, `Copy` read cursor over a borrowed `[u8]` slice.
+
+Invariant: `0 <= pos <= bytes.len()`. Fields are private so callers cannot advance past the
+end; copy a `Reader` value directly to bookmark and rewind a position.
 
 <div class="ref-item" id="std-bytes-Writer"><a class="ref-name" href="#std-bytes-Writer">std.bytes.Writer</a></div>
 
@@ -1469,7 +1703,9 @@ An owned, growable binary byte writer with explicit-endian append and in-place b
 pub fn std.bytes.Reader.bool(mut r: std.bytes.Reader) -> Option<bool>
 ```
 
-Reads a canonical boolean byte (`0` -> `false`, `1` -> `true`) and advances `r` by 1, or returns `.None` without moving `r` at EOF or when the byte is `>= 2` (matching `bind.Pack` for `bool`).
+Reads a canonical boolean byte (`0` -> `false`, `1` -> `true`) and advances `r` by 1, or
+returns `.None` without moving `r` at EOF or when the byte is `>= 2` (matching `bind.Pack`
+for `bool`).
 
 <div class="ref-item" id="std-bytes-Reader-i16_be"><a class="ref-name" href="#std-bytes-Reader-i16_be">std.bytes.Reader.i16_be</a></div>
 
@@ -1573,7 +1809,8 @@ Number of unread bytes remaining.
 pub fn std.bytes.Reader.seek(mut r: std.bytes.Reader, at: u64) -> Option<()>
 ```
 
-Moves `r` to absolute byte offset `at`, or returns `.None` without moving `r` when `at` lies past the end of the underlying slice.
+Moves `r` to absolute byte offset `at`, or returns `.None` without moving `r` when `at` lies
+past the end of the underlying slice. Seeking to `r.view_of().len()` places `r` at EOF.
 
 <div class="ref-item" id="std-bytes-Reader-skip"><a class="ref-name" href="#std-bytes-Reader-skip">std.bytes.Reader.skip</a></div>
 
@@ -1581,7 +1818,9 @@ Moves `r` to absolute byte offset `at`, or returns `.None` without moving `r` wh
 pub fn std.bytes.Reader.skip(mut r: std.bytes.Reader, n: u64) -> Option<()>
 ```
 
-Advances `r` by `n` bytes, or returns `.None` without moving `r` when fewer than `n` bytes remain.
+Advances `r` by `n` bytes, or returns `.None` without moving `r` when fewer than `n` bytes
+remain. `n` is compared against `remaining()` so `pos + n` never overflows; `skip(0)` succeeds
+even at EOF.
 
 <div class="ref-item" id="std-bytes-Reader-take"><a class="ref-name" href="#std-bytes-Reader-take">std.bytes.Reader.take</a></div>
 
@@ -1589,7 +1828,10 @@ Advances `r` by `n` bytes, or returns `.None` without moving `r` when fewer than
 pub fn std.bytes.Reader.take(mut r: std.bytes.Reader, n: u64) -> Option<[u8]>
 ```
 
-Borrows the next `n` bytes and advances `r` by `n`, or returns `.None` without moving `r` when fewer than `n` bytes remain.
+Borrows the next `n` bytes and advances `r` by `n`, or returns `.None` without moving `r` when
+fewer than `n` bytes remain. The returned slice borrows from `r` (finish using it before the
+next mutating call on `r`). `n` is compared against `remaining()` so `pos + n` never overflows;
+`take(0)` succeeds with an empty slice even at EOF.
 
 <div class="ref-item" id="std-bytes-Reader-u16_be"><a class="ref-name" href="#std-bytes-Reader-u16_be">std.bytes.Reader.u16_be</a></div>
 
@@ -1653,7 +1895,8 @@ Reads one byte and advances `r` by 1, or returns `.None` at EOF without moving `
 pub fn std.bytes.Reader.view_of(r: std.bytes.Reader) -> [u8]
 ```
 
-Borrows the full underlying slice from byte `0` without copying or moving `r`.
+Borrows the full underlying slice from byte `0` without copying or moving `r`. Finish using the
+returned slice before the next mutating call on `r`.
 
 <div class="ref-item" id="std-bytes-Writer-into_vec"><a class="ref-name" href="#std-bytes-Writer-into_vec">std.bytes.Writer.into_vec</a></div>
 
@@ -1701,7 +1944,9 @@ Appends every byte of `xs`.
 pub fn std.bytes.Writer.push_hex(mut w: std.bytes.Writer, x: u64, width: u64, case: std.enc.Case)
 ```
 
-Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width` digits (`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate), matching [`std.bytes.Bytes.push_hex`](std-bytes.html#std-bytes-Bytes-push_hex) and [`std.text.Builder.push_hex`](std-text.html#std-text-Builder-push_hex).
+Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width` digits
+(`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate),
+matching [`std.bytes.Bytes.push_hex`](std-bytes.html#std-bytes-Bytes-push_hex) and [`std.text.Builder.push_hex`](std-text.html#std-text-Builder-push_hex).
 
 <div class="ref-item" id="std-bytes-Writer-push_u16_be"><a class="ref-name" href="#std-bytes-Writer-push_u16_be">std.bytes.Writer.push_u16_be</a></div>
 
@@ -1765,7 +2010,9 @@ Appends one byte.
 pub fn std.bytes.Writer.put_bytes(mut w: std.bytes.Writer, at: u64, xs: [u8])
 ```
 
-Overwrites `at..at + xs.len()` with `xs` within `0..len`, trapping `bounds_check` if `at` or `at + xs.len()` exceeds `len`.
+Overwrites `at..at + xs.len()` with `xs` within `0..len`, trapping `bounds_check` if `at` or
+`at + xs.len()` exceeds `len`. An empty `xs` succeeds for any `at <= len` and traps when
+`at > len`.
 
 <div class="ref-item" id="std-bytes-Writer-put_u16_be"><a class="ref-name" href="#std-bytes-Writer-put_u16_be">std.bytes.Writer.put_u16_be</a></div>
 
@@ -1829,7 +2076,8 @@ Overwrites one byte at `at` within `0..len`, trapping `bounds_check` at or past 
 pub fn std.bytes.Writer.resize(mut w: std.bytes.Writer, new_len: u64, fill: u8)
 ```
 
-Sets `w`'s length to `new_len`, truncating in place when `new_len <= len` and filling `len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
+Sets `w`'s length to `new_len`, truncating in place when `new_len <= len` and filling
+`len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
 <div class="ref-item" id="std-bytes-Writer-view_of"><a class="ref-name" href="#std-bytes-Writer-view_of">std.bytes.Writer.view_of</a></div>
 
@@ -1845,11 +2093,12 @@ Borrows the bytes written so far without copying.
 pub fn std.bytes.Writer.with_capacity(cap: u64) -> std.bytes.Writer
 ```
 
-Creates an empty writer with room for at least `cap` bytes.
+Creates an empty writer with room for at least `cap` bytes. `cap == 0` allocates nothing.
+Traps on overflow or unsatisfiable capacity requests.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for std.bytes.Writer</code> <code>std.Eq for std.bytes.Writer</code></p>
+<p class="ref-impls"><code id="std-Default_for_bytes_Writer">std.Default for std.bytes.Writer</code> <code id="std-Eq_for_bytes_Writer">std.Eq for std.bytes.Writer</code></p>
 
 
 ## std/bytes/ops.blood
@@ -1859,10 +2108,15 @@ Creates an empty writer with room for at least `cap` bytes.
 <div class="ref-item" id="std-bytes-Hits"><a class="ref-name" href="#std-bytes-Hits">std.bytes.Hits</a></div>
 
 ```blood sig
-pub struct std.bytes.Hits
+pub struct std.bytes.Hits { c: u8, base: u64, mask: u64, ahead: u64 }
 ```
 
-A cursor over the offsets of one byte in a view, in order.
+A cursor over the offsets of one byte in a view, in order. Reads a 64-byte `mask64` at a time
+and yields hits via `trailing_zeros`, so a step costs one hit, not one byte.
+
+- `base: u64`: Where the block in `mask` starts.
+- `mask: u64`: That block's hits not given yet, a bit each.
+- `ahead: u64`: Where the next block starts.
 
 <p class="ref-kind">Functions</p>
 
@@ -1872,7 +2126,7 @@ A cursor over the offsets of one byte in a view, in order.
 pub fn std.bytes.cmp(a: [u8], b: [u8]) -> Ordering
 ```
 
-Unsigned lexicographic order.
+Unsigned lexicographic order. A proper prefix sorts before its extension.
 
 <div class="ref-item" id="std-bytes-common_prefix_len"><a class="ref-name" href="#std-bytes-common_prefix_len">std.bytes.common_prefix_len</a></div>
 
@@ -1888,7 +2142,7 @@ Number of consecutive equal bytes starting at offset zero, up to the shorter len
 pub fn std.bytes.eq_ignore_ascii_case(bytes: [u8], from: u64, to: u64, lit: str) -> bool requires from <= to && to <= bytes.len
 ```
 
-Whether `bytes[from..to]` is `lit` ignoring ASCII case.
+Whether `bytes[from..to]` is `lit` ignoring ASCII case. Other bytes compare exactly.
 
 <div class="ref-item" id="std-bytes-find"><a class="ref-name" href="#std-bytes-find">std.bytes.find</a></div>
 
@@ -1896,7 +2150,12 @@ Whether `bytes[from..to]` is `lit` ignoring ASCII case.
 pub fn std.bytes.find(buf: [u8], from: u64, to: u64, needle: [u8]) -> u64 requires from <= to && to <= buf.len ensures
 ```
 
-The offset of the first `needle` in `buf[from..to]`, or `to` when there is none; an empty needle is at `from`.
+The offset of the first `needle` in `buf[from..to]`, or `to` when there is none; an empty
+needle is at `from`. This is the one search for a run of bytes, under `std.text.find` and
+its family too. It looks for the needle's two rarest bytes at their distance apart
+(`BYTE_RANK`) and compares the whole needle only where both are, so text without them
+passes at under half an instruction a byte. When the pair is everywhere and the needle is
+not, it is the plain loop: up to `needle.len` comparisons at each offset.
 
 <div class="ref-item" id="std-bytes-find_any2"><a class="ref-name" href="#std-bytes-find_any2">std.bytes.find_any2</a></div>
 
@@ -1912,7 +2171,15 @@ First offset of either byte, independent of needle order.
 pub fn std.bytes.find_byte(buf: [u8], from: u64, to: u64, needle: u8) -> u64 requires from <= to && to <= buf.len ensures
 ```
 
-The offset of the first `needle` in `buf[from..to]`, or `to` when there is none.
+The offset of the first `needle` in `buf[from..to]`, or `to` when there is none. Under 16
+bytes, scans inline with a scalar byte loop (`find_byte_near`). For `16..=31` bytes, probes
+two overlapping 16-byte blocks with `match16_any` at `from` and `find_last16` at `to - 16`.
+From 32 bytes, probes up to three inline 32-byte blocks at `from`, `from + 32`, and
+`from + 64`, using an overlapping `find_last32` tail at `to - 32` for `32..=128`, and hands
+`to - from > 128` to the out-of-line `find_byte_wide` (passed `from` directly, starting
+`find_mid_rest` at `from + 96`, up to six 2x16-byte OR-reduced steps via `.any()`,
+deferring `.bitmask()` until a hit on 16-lane masks to avoid wide-mask scalarization on NEON;
+and `find_byte_far` for 256-byte (8x32) skips when `to - from > FIND_BYTE_MID_LIMIT`).
 
 <div class="ref-item" id="std-bytes-find_byte_opt"><a class="ref-name" href="#std-bytes-find_byte_opt">std.bytes.find_byte_opt</a></div>
 
@@ -1920,7 +2187,8 @@ The offset of the first `needle` in `buf[from..to]`, or `to` when there is none.
 pub fn std.bytes.find_byte_opt(haystack: [u8], needle: u8) -> Option<u64>
 ```
 
-First offset of `needle` in the whole slice.
+First offset of `needle` in the whole slice. The range kernel [`std.bytes.find_byte`](std-bytes.html#std-bytes-find_byte)
+uses the end of its range for a miss; this returns `None`.
 
 <div class="ref-item" id="std-bytes-find_byte2"><a class="ref-name" href="#std-bytes-find_byte2">std.bytes.find_byte2</a></div>
 
@@ -1936,7 +2204,9 @@ The first of either needle in `buf[from..to]`, or `to`.
 pub fn std.bytes.find_byte3(buf: [u8], from: u64, to: u64, a: u8, b: u8, c: u8) -> u64 requires from <= to && to <= buf.len ensures
 ```
 
-The offset of the first `a`, `b` or `c` in `buf[from..to]`, or `to` when there is none: shares `find_simd_prefix` with [`std.bytes.find_byte2`](std-bytes.html#std-bytes-find_byte2), with `find_byte3_near` under 16 bytes and `find_byte3_far` past `FIND_MID_LIMIT`.
+The offset of the first `a`, `b` or `c` in `buf[from..to]`, or `to` when there is none:
+shares `find_simd_prefix` with [`std.bytes.find_byte2`](std-bytes.html#std-bytes-find_byte2), with `find_byte3_near` under 16
+bytes and `find_byte3_far` past `FIND_MID_LIMIT`.
 
 <div class="ref-item" id="std-bytes-find_non_ascii"><a class="ref-name" href="#std-bytes-find_non_ascii">std.bytes.find_non_ascii</a></div>
 
@@ -1944,7 +2214,10 @@ The offset of the first `a`, `b` or `c` in `buf[from..to]`, or `to` when there i
 pub fn std.bytes.find_non_ascii(d: [u8], from: u64, to: u64) -> u64 requires from <= to && to <= d.len ensures
 ```
 
-The offset of the first byte in `d[from..to]` that is not ASCII (`>= 128u8`), or `to` when every byte is ASCII.
+The offset of the first byte in `d[from..to]` that is not ASCII (`>= 128u8`), or `to`
+when every byte is ASCII. Skips 256 bytes a step by OR-reducing eight 32-byte SIMD loads,
+then 32-byte and 16-byte SIMD masks, an 8-byte SWAR word, and single bytes, so a step costs a
+hit, not a byte. Never reads past `to`.
 
 <div class="ref-item" id="std-bytes-find_pair_offsets"><a class="ref-name" href="#std-bytes-find_pair_offsets">std.bytes.find_pair_offsets</a></div>
 
@@ -1952,7 +2225,11 @@ The offset of the first byte in `d[from..to]` that is not ASCII (`>= 128u8`), or
 pub fn std.bytes.find_pair_offsets(needle: [u8]) -> (u64, u64) requires needle.len >= 2
 ```
 
-Two distinct offsets `(k1, k2)` into `needle` for [`std.bytes.find`](std-bytes.html#std-bytes-find): `k1` is its rarest byte by `BYTE_RANK` (first on tie), and `k2` is the rarest offset holding a different byte value (`needle[k2] != needle[k1]`) so needles with repeated punctuation such as `"status":500` never probe the same byte twice.
+Two distinct offsets `(k1, k2)` into `needle` for [`std.bytes.find`](std-bytes.html#std-bytes-find): `k1` is its rarest byte
+by `BYTE_RANK` (first on tie), and `k2` is the rarest offset holding a different byte value
+(`needle[k2] != needle[k1]`) so needles with repeated punctuation such as `"status":500` never
+probe the same byte twice. When every byte in `needle` is equal (e.g. `"aaaa"`), `k2` pairs
+with the far end.
 
 <div class="ref-item" id="std-bytes-find_stop_nibble"><a class="ref-name" href="#std-bytes-find_stop_nibble">std.bytes.find_stop_nibble</a></div>
 
@@ -1961,6 +2238,8 @@ pub fn std.bytes.find_stop_nibble(d: [u8], from: u64, to: u64, lo: [u8; 16], hi:
 ```
 
 The first offset `i` in `d[from..to]` where `(lo[d[i] & 15] & hi[d[i] >> 4]) != 0`, or `to`.
+Probes 32 bytes inline, strides by 64 (2x32), then finishes with overlapping SIMD loads (never
+reading past `to`) and a scalar loop when `to < 16`.
 
 <div class="ref-item" id="std-bytes-find_stop_nibble_not"><a class="ref-name" href="#std-bytes-find_stop_nibble_not">std.bytes.find_stop_nibble_not</a></div>
 
@@ -1969,6 +2248,7 @@ pub fn std.bytes.find_stop_nibble_not(d: [u8], from: u64, to: u64, lo: [u8; 16],
 ```
 
 The first offset `i` in `d[from..to]` where `(lo[d[i] & 15] & hi[d[i] >> 4]) == 0`, or `to`.
+The complement of [`std.bytes.find_stop_nibble`](std-bytes.html#std-bytes-find_stop_nibble), for allow-list nibble tables.
 
 <div class="ref-item" id="std-bytes-find_stop_nibble_or2"><a class="ref-name" href="#std-bytes-find_stop_nibble_or2">std.bytes.find_stop_nibble_or2</a></div>
 
@@ -1976,7 +2256,8 @@ The first offset `i` in `d[from..to]` where `(lo[d[i] & 15] & hi[d[i] >> 4]) == 
 pub fn std.bytes.find_stop_nibble_or2(d: [u8], from: u64, to: u64, lo: [u8; 16], hi: [u8; 16], a: u8, b: u8) -> u64 requires from <= to && to <= d.len ensures
 ```
 
-The first offset `i` in `d[from..to]` matching `(lo[d[i] & 15] & hi[d[i] >> 4]) != 0`, `a`, or `b`, or `to`.
+The first offset `i` in `d[from..to]` matching `(lo[d[i] & 15] & hi[d[i] >> 4]) != 0`, `a`, or
+`b`, or `to`. Lets callers keep one constant base table and add two dynamic delimiter bytes.
 
 <div class="ref-item" id="std-bytes-hits"><a class="ref-name" href="#std-bytes-hits">std.bytes.hits</a></div>
 
@@ -1992,7 +2273,8 @@ The `c`s at or after `from`: `let h = std.bytes.hits(10u8, 0)`, then `h.next(d)`
 pub fn std.bytes.Hits.next(mut h: std.bytes.Hits, d: [u8]) -> Option<u64>
 ```
 
-The next hit in `d`, or None after the last.
+The next hit in `d`, or None after the last. A trailing block under 64 bytes scans byte-wise.
+hand: `d` comes with every call until a struct can hold a view.
 
 <div class="ref-item" id="std-bytes-mask64"><a class="ref-name" href="#std-bytes-mask64">std.bytes.mask64</a></div>
 
@@ -2016,7 +2298,8 @@ Bit `i` set where `d[at + i]` is `a` or `b`, for the 64 bytes at `at`.
 pub fn std.bytes.mask64_3(d: [u8], at: u64, a: u8, b: u8, c: u8) -> u64 requires at <= d.len && d.len - at >= 64
 ```
 
-Bit `i` set where `d[at + i]` is `a`, `b` or `c`, for the 64 bytes at `at`, each byte loaded once via two 32-byte SIMD loads.
+Bit `i` set where `d[at + i]` is `a`, `b` or `c`, for the 64 bytes at `at`, each byte loaded
+once via two 32-byte SIMD loads.
 
 <div class="ref-item" id="std-bytes-mask64_4"><a class="ref-name" href="#std-bytes-mask64_4">std.bytes.mask64_4</a></div>
 
@@ -2032,7 +2315,9 @@ Bit `i` set where `d[at + i]` is `a`, `b`, `c` or `e`, for the 64 bytes at `at`.
 pub fn std.bytes.of_str(s: str) -> Vec<u8>
 ```
 
-`s` as a fresh list of its bytes — the push loop every caller of `str.byte` writes out, as one call.
+`s` as a fresh list of its bytes — the push loop every caller of `str.byte` writes out, as
+one call. The other way round is `std.bytes.to_str`, which checks what it reads:
+`std.bytes.of_str("hi")` is `[104, 105]`.
 
 <div class="ref-item" id="std-bytes-repeat_lut16_to_32"><a class="ref-name" href="#std-bytes-repeat_lut16_to_32">std.bytes.repeat_lut16_to_32</a></div>
 
@@ -2041,6 +2326,7 @@ pub fn std.bytes.repeat_lut16_to_32(t: [u8; 16]) -> [u8; 32]
 ```
 
 Repeats a 16-byte lookup table twice for in-lane 32-byte [`std.simd.u8x32.swizzle`](std-simd.html#std-simd-u8x32-swizzle).
+Safe to call inside `const` initializers so callers write each 16-byte nibble table once.
 
 <div class="ref-item" id="std-bytes-repeat_lut16_to_64"><a class="ref-name" href="#std-bytes-repeat_lut16_to_64">std.bytes.repeat_lut16_to_64</a></div>
 
@@ -2049,6 +2335,7 @@ pub fn std.bytes.repeat_lut16_to_64(t: [u8; 16]) -> [u8; 64]
 ```
 
 Repeats a 16-byte lookup table four times for in-lane 64-byte [`std.simd.u8x64.swizzle`](std-simd.html#std-simd-u8x64-swizzle).
+Safe to call inside `const` initializers so callers write each 16-byte nibble table once.
 
 <div class="ref-item" id="std-bytes-store_u16_be_slice"><a class="ref-name" href="#std-bytes-store_u16_be_slice">std.bytes.store_u16_be_slice</a></div>
 
@@ -2065,6 +2352,7 @@ pub fn std.bytes.store_u16_le_slice(mut dst: [u8], at: u64, v: u16) = @intrinsic
 ```
 
 Unaligned little-endian two-, four-, and eight-byte word stores directly into `dst[at..at + width]`.
+Traps `bounds_check` when `at + width > dst.len`; the check is dropped where the checker knows `at + width <= dst.len`.
 
 <div class="ref-item" id="std-bytes-store_u32_be_slice"><a class="ref-name" href="#std-bytes-store_u32_be_slice">std.bytes.store_u32_be_slice</a></div>
 
@@ -2105,14 +2393,20 @@ pub fn std.bytes.store_u64_le_slice(mut dst: [u8], at: u64, v: u64) = @intrinsic
 pub struct std.bytes.ByteSet
 ```
 
-A precomputed 256-bit byte set with 16-byte nibble lookup tables (`lo_lut`, `hi_lut`) for `std.simd` `swizzle` (`vpshufb` / `tbl1` / `i8x16.swizzle`) character-class scanning.
+A precomputed 256-bit byte set with 16-byte nibble lookup tables (`lo_lut`, `hi_lut`) for
+`std.simd` `swizzle` (`vpshufb` / `tbl1` / `i8x16.swizzle`) character-class scanning.
+
+Any ASCII subset (at most 8 high-nibble rows) and any full-byte set whose non-zero high-nibble
+rows or low-nibble columns partition into at most 8 equivalence classes automatically takes
+`std.bytes.ByteSetMode.NibbleLut`; arbitrary >8-class byte sets fall back cleanly to
+`std.bytes.ByteSetMode.Bitmap`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-bytes-ByteSetMode"><a class="ref-name" href="#std-bytes-ByteSetMode">std.bytes.ByteSetMode</a></div>
 
 ```blood sig
-pub enum std.bytes.ByteSetMode
+pub enum std.bytes.ByteSetMode { Empty, Single, Dual, NibbleLut, Bitmap }
 ```
 
 Fast-path scan strategy derived automatically from a [`std.bytes.ByteSet`](std-bytes.html#std-bytes-ByteSet)'s 256-bit bitmap.
@@ -2125,7 +2419,9 @@ Fast-path scan strategy derived automatically from a [`std.bytes.ByteSet`](std-b
 pub fn std.bytes.ByteSet.ascii_ctrl_or(extra: [u8]) -> std.bytes.ByteSet
 ```
 
-A byte set containing all ASCII control bytes `0x00..=0x1F` plus every byte in `extra` (`const`-compatible: ideal for Windows invalid path characters `<>:"/\|?*`, JSON escapes `"\`, and HTTP/URI control+delimiter sets).
+A byte set containing all ASCII control bytes `0x00..=0x1F` plus every byte in `extra`
+(`const`-compatible: ideal for Windows invalid path characters `<>:"/\|?*`, JSON escapes `"\`,
+and HTTP/URI control+delimiter sets).
 
 <div class="ref-item" id="std-bytes-ByteSet-bitmap"><a class="ref-name" href="#std-bytes-ByteSet-bitmap">std.bytes.ByteSet.bitmap</a></div>
 
@@ -2157,7 +2453,8 @@ Whether `data` contains any byte in `set`.
 pub fn std.bytes.ByteSet.find_first(set: std.bytes.ByteSet, data: [u8], from: u64) -> Option<u64>
 ```
 
-The offset of the first byte in `data[from..]` belonging to `set`, or `None` when none match or `from >= data.len`.
+The offset of the first byte in `data[from..]` belonging to `set`, or `None` when none match
+or `from >= data.len`.
 
 <div class="ref-item" id="std-bytes-ByteSet-find_first_not"><a class="ref-name" href="#std-bytes-ByteSet-find_first_not">std.bytes.ByteSet.find_first_not</a></div>
 
@@ -2165,7 +2462,8 @@ The offset of the first byte in `data[from..]` belonging to `set`, or `None` whe
 pub fn std.bytes.ByteSet.find_first_not(set: std.bytes.ByteSet, data: [u8], from: u64) -> Option<u64>
 ```
 
-The offset of the first byte in `data[from..]` NOT belonging to `set`, or `None` when every byte in `data[from..]` belongs to `set` or `from >= data.len`.
+The offset of the first byte in `data[from..]` NOT belonging to `set`, or `None` when every
+byte in `data[from..]` belongs to `set` or `from >= data.len`.
 
 <div class="ref-item" id="std-bytes-ByteSet-from_bitmap"><a class="ref-name" href="#std-bytes-ByteSet-from_bitmap">std.bytes.ByteSet.from_bitmap</a></div>
 
@@ -2181,7 +2479,9 @@ Builds a canonical [`std.bytes.ByteSet`](std-bytes.html#std-bytes-ByteSet) direc
 pub fn std.bytes.ByteSet.mode(set: std.bytes.ByteSet) -> std.bytes.ByteSetMode
 ```
 
-The public classification mode selected for `set`.
+The public classification mode selected for `set`. Sets with `<= 16` members and distinct
+low nibbles (including some `std.bytes.ByteSetMode.Bitmap` sets) internally reuse `lo_lut`
+for a single-swizzle exact-match fast path without changing `mode()` or struct size (72 B).
 
 <div class="ref-item" id="std-bytes-ByteSet-new"><a class="ref-name" href="#std-bytes-ByteSet-new">std.bytes.ByteSet.new</a></div>
 
@@ -2197,7 +2497,8 @@ An empty byte set matching no byte.
 pub fn std.bytes.ByteSet.nibble_luts(set: std.bytes.ByteSet) -> ([u8; 16], [u8; 16])
 ```
 
-The 16-byte low- and high-nibble lookup tables `(lo_lut, hi_lut)` for `set.mode()` != `std.bytes.ByteSetMode.Bitmap`.
+The 16-byte low- and high-nibble lookup tables `(lo_lut, hi_lut)` for
+`set.mode()` != `std.bytes.ByteSetMode.Bitmap`.
 
 <div class="ref-item" id="std-bytes-ByteSet-of"><a class="ref-name" href="#std-bytes-ByteSet-of">std.bytes.ByteSet.of</a></div>
 
@@ -2225,5 +2526,5 @@ The set union of `a` and `b` (`const`-compatible).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.bytes.ByteSetMode</code> <code>std.Show for std.bytes.ByteSetMode</code> <code>std.Eq for std.bytes.ByteSet</code></p>
+<p class="ref-impls"><code id="std-bytes-Eq_for_ByteSetMode">std.Eq for std.bytes.ByteSetMode</code> <code id="std-bytes-Show_for_ByteSetMode">std.Show for std.bytes.ByteSetMode</code> <code id="std-Eq_for_bytes_ByteSet">std.Eq for std.bytes.ByteSet</code></p>
 

@@ -27,7 +27,7 @@ pub fn has_main(code: str) -> bool {
 priv fn is_name(c: u8) -> bool { docslib.is_word(c) || c == '.' }
 
 /// The program with its first `namespace` line removed (the play package has its own), as
-/// `/^\s*namespace [\w.]+;?\s*$/m` matches it. The same as docsserve.strip_namespace.
+/// `/^\s*namespace [\w.]+;?\s*$/m` matches it. The same as the server does.
 pub fn strip_namespace(code: str) -> str {
     let n = code.len()
     let starts: Vec<u64> = [0]

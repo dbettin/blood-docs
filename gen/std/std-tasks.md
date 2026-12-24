@@ -1,13 +1,13 @@
 ---
 title: std/tasks
-description: Tasks, pools, par_map, race, timeouts and cancellation. 85 public items, generated from blood's own signatures and doc comments.
+description: Tasks, pools, par_map, race, timeouts and cancellation. 106 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/tasks.blood](#std-tasks-blood) | 85 |
+| [std/tasks.blood](#std-tasks-blood) | 106 |
 
 ## std/tasks.blood
 
@@ -19,7 +19,9 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub service Tasks
 ```
 
-Each op runs on its calling thread.
+Each op runs on its calling thread. The std layers save and restore its token, so a worker
+may forward `Tasks` and nest `par_map` / `par_for` / `fork`; a layer that keeps state one
+thread owns is refused by the `CallbackShareable` crossing check at the call that wires it.
 
 <p class="ref-kind">Layers</p>
 
@@ -29,7 +31,39 @@ Each op runs on its calling thread.
 pub layer std.rt.OffPoolTasks: Tasks
 ```
 
-Internal off-pool blocking OS-thread scheduler layer (sealed to `std`/`compiler` via `std.rt.*`, retained for non-stealing joins across stack-held OS locks such as comptime lockfiles and internal off-pool tests; public callers use `PoolTasks`): native forks run on cached OS threads outside `PoolTasks` (`std.rt.blocking_fork`, even when `cpu_count() == 1`), with zero threads spawned until first use and zero 64 KiB Chase-Lev rings.
+Internal off-pool blocking OS-thread scheduler layer (sealed to `std`/`compiler` via `std.rt.*`,
+retained for non-stealing joins across stack-held OS locks such as comptime lockfiles and
+internal off-pool tests; public callers use `PoolTasks`): native forks run on cached OS threads outside `PoolTasks`
+(`std.rt.blocking_fork`, even when `cpu_count() == 1`), with zero threads spawned until first
+use and zero 64 KiB Chase-Lev rings. Waits park on `park_u32` (`std.rt.blocking_wait`).
+
+A job is not promised a thread of its own. `fork`:
+- queues it and wakes a worker when an idle one is free for it;
+- below the pool's cap, queues it and starts a worker when a unit of the shared OS-thread budget
+  is free;
+- below the cap with no unit free, runs it on the producer before returning when no blocking
+  worker exists or the producer itself runs a blocking job (a worker, or a job run inline);
+  any other producer queues it behind the busy workers, owed a worker once a unit frees;
+- at the cap (the queue not full), queues it behind the busy workers, from any producer, nested
+  forks included;
+- with the queue full (`std.rt.BLOCKING_QUEUE_CAP`), runs it on the producer before returning;
+- when the worker started for it fails to start, leaves it queued if idle workers are free for
+  every queued job (or a worker already took it), and otherwise takes it back unrun and runs it
+  on the producer before returning (a job is never dropped, nor run twice).
+A join, a scope exit or a fork waiting for a `max_concurrency` slot runs one of its own queued
+children on the waiting thread once the pool is starved: more jobs queued than idle workers,
+with every worker the budget allows busy or after a failed start.
+
+So a job must not depend on its producer returning from `fork`: below the cap with no idle
+worker and no unit free, when no blocking worker exists or the producer runs a blocking job
+itself; with the queue full; or when its worker fails to start and it is taken back unrun (no
+worker took it and idle workers are not free for every queued job), it runs on the producer
+before `fork` returns. And under a finite thread budget (a single worker at a budget of 2 or a cap of
+1, say), a busy worker must not wait on a channel or other outside signal for another queued job
+nobody joins while the producer waits on that worker instead of joining: no thread is left to
+run the queued job, and only a join, a scope exit or a fork waiting for a `max_concurrency` slot
+runs it on the waiting thread.
+Under the BIR VM's cooperative fibers it runs as `Tasks.Deterministic`.
 
 <div class="ref-item" id="std-tasks-PoolTasks"><a class="ref-name" href="#std-tasks-PoolTasks">std.tasks.PoolTasks</a></div>
 
@@ -37,7 +71,22 @@ Internal off-pool blocking OS-thread scheduler layer (sealed to `std`/`compiler`
 pub layer PoolTasks: Tasks
 ```
 
-Real threads: every fork a job on the process's work-stealing pool (`std.rt.pool_fork`), every wait spent running its own subtree's jobs (`std.rt.pool_wait`), with `width()` runnable tokens sized from the CPUs the process may run on.
+Real threads: every fork a job on the process's work-stealing pool (`std.rt.pool_fork`), every
+join and scope exit spent running its own subtree's jobs (`std.rt.pool_wait`), with `width()`
+runnable tokens sized from the CPUs the process may run on. The calling thread holds a token from
+a fork to its join, never a reserved seat: a thread about to park (a channel, `Mutex`,
+`WaitFlag`, `Poll.wait`, `Signals.wait`, a fork past `max_concurrency`, or a join out of its own
+work) gives its token to a carrier (`std.rt.enter_blocking`), so a supervisor parked in
+`Signals.wait` over `width()` long-lived workers starves none of them while `width()` stays below
+`Tasks.carrier_limit` (roughly `max(256, 16 * CPUs)` minus 2 reserved slots, up to
+`std.rt.POOL_MAX_SLOTS` (4096), or lower on a host with a tight thread budget).
+A fork never runs on its producer, even at `width() == 1`: a full deque spills to a FIFO queue.
+It runs inline only when no carrier thread can start, memory runs out, or
+`std.rt.QUEUE_SOFT_CAP` jobs already wait in that queue.
+Under the VM's fibers it runs as `Tasks.Deterministic` does. On single-threaded `wasm32`
+targets (`wasm32-unknown-unknown` and `wasm32-wasip1`) it runs inline with `width() == 1` and
+no OS threads. A program asks for it by name:
+`provide { std.tasks.PoolTasks } { ... }` (gated by `.Scheduler` on external `Dep` edges and explicit `caps` ceilings).
 
 <div class="ref-item" id="std-tasks-SimClock"><a class="ref-name" href="#std-tasks-SimClock">std.tasks.SimClock</a></div>
 
@@ -45,7 +94,8 @@ Real threads: every fork a job on the process's work-stealing pool (`std.rt.pool
 pub layer SimClock: std.sys.Clock
 ```
 
-Virtual time: `now` and `wall` read the VM's clock (the Unix epoch plus its nanoseconds), the zone is UTC, and a sleep parks the fiber on the VM's clock instead of the machine's.
+Virtual time: `now` and `wall` read the VM's clock (the Unix epoch plus its nanoseconds),
+the zone is UTC, and a sleep parks the fiber on the VM's clock instead of the machine's.
 
 <div class="ref-item" id="std-tasks-Tasks-Deterministic"><a class="ref-name" href="#std-tasks-Tasks-Deterministic">std.tasks.Tasks.Deterministic</a></div>
 
@@ -53,17 +103,22 @@ Virtual time: `now` and `wall` read the VM's clock (the Unix epoch plus its nano
 pub layer std.tasks.Tasks.Deterministic: Tasks
 ```
 
-Pure deterministic seeded scheduler layer; runs in the BIR VM with `TestPurity.Pure`, each fork a fiber.
+Pure deterministic seeded scheduler layer; runs in the BIR VM with `TestPurity.Pure`, each fork
+a fiber. Natively, forks run inline on the calling thread; `width()` is always `1` and
+`carrier_limit()` is always `std.rt.POOL_SLOTS` (64).
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-rt-SlicePin"><a class="ref-name" href="#std-rt-SlicePin">std.rt.SlicePin</a></div>
 
 ```blood sig
-pub struct std.rt.SlicePin<T>
+pub struct std.rt.SlicePin<T> { slice: [T] }
 ```
 
-A mutable slice pool tasks reach by the pin's address ([`std.rt.slice_pin_addr`](std-tasks.html#std-rt-slice_pin_addr)), each through a part of it no other task holds, as `par_for_chunks_mut` hands out its chunks.
+A mutable slice pool tasks reach by the pin's address ([`std.rt.slice_pin_addr`](std-tasks.html#std-rt-slice_pin_addr)), each through
+a part of it no other task holds, as `par_for_chunks_mut` hands out its chunks. Its owner keeps
+the pin and the slice's storage alive, and reaches the slice only by that address, until every
+task given it has ended.
 
 <div class="ref-item" id="std-tasks-Cancelled"><a class="ref-name" href="#std-tasks-Cancelled">std.tasks.Cancelled</a></div>
 
@@ -79,13 +134,31 @@ pub struct CancelSource
 
 Standalone, cross-scope cancellation source backed by a refcounted, heap-pinned `CancelHub`.
 
+Unlike `ScopeFrame`, a `CancelSource` is not tied to one lexical `scope { ... }`: it is
+`Portable + Shareable` (through its sealed [`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell)), non-`Copy`, and non-discard
+(linear), with no parent hub so it may safely outlive any scope that created it. Call
+`CancelSource.share` to mint an independent owning handle for another task, thread, channel,
+or scope, and spend every handle with `CancelSource.close`; closing one handle does not cancel
+the source while another remains live, and the backing heap cell is freed when the final handle
+closes (`1 -> 0`).
+
+Borrow a `CancelToken` from a live handle with `CancelSource.token` (`from { s }`), which
+ties the token statically to `s` so it cannot outlive `s` or survive `s.close()`.
+
+Heap layout (aligned to `max(16, align_of<CancelHub>())`):
+`{ refs: u64, cancel_cell: u64, [pad], hub: CancelHub }` (same single-field slot layout as
+`CancelHubSlot`, matching `std.rt.cell_store_at` in both native code and the BIR VM).
+
 <div class="ref-item" id="std-tasks-CancelToken"><a class="ref-name" href="#std-tasks-CancelToken">std.tasks.CancelToken</a></div>
 
 ```blood sig
 pub struct CancelToken
 ```
 
-A scope's cancellation flag, plus the parent flag it inherits.
+A scope's cancellation flag, plus the parent flag it inherits. Its addresses are sealed, so a
+token comes only from `Tasks`, `ScopeFrame.token`, or `CancelSource.token` and no caller can point one at arbitrary
+memory: cancelling is one atomic store of `1`, through `Tasks`. Strictly scope-bound: its
+address names the enclosing `ScopeFrame`'s inline `cancel_cell` (zero heap allocation).
 
 <div class="ref-item" id="std-tasks-CancelWaitNode"><a class="ref-name" href="#std-tasks-CancelWaitNode">std.tasks.CancelWaitNode</a></div>
 
@@ -93,7 +166,8 @@ A scope's cancellation flag, plus the parent flag it inherits.
 pub struct CancelWaitNode
 ```
 
-Stack-intrusive wait registration node (`0 B` heap) linked onto `CancelHub.waiters` while a fiber or OS thread blocks in `CancelToken.wait*`.
+Stack-intrusive wait registration node (`0 B` heap) linked onto `CancelHub.waiters` while a
+fiber or OS thread blocks in `CancelToken.wait*`.
 
 <div class="ref-item" id="std-tasks-NoError"><a class="ref-name" href="#std-tasks-NoError">std.tasks.NoError</a></div>
 
@@ -101,12 +175,14 @@ Stack-intrusive wait registration node (`0 B` heap) linked onto `CancelHub.waite
 pub struct NoError
 ```
 
-Sealed error marker for tasks that cannot fail (`Copy`).
+Sealed error marker for tasks that cannot fail (`Copy`). Zero-variant enums are
+currently rejected (`compiler/resolve/items.blood`), so a private unit field prevents
+construction outside `std.tasks`; `std.tasks` never constructs a value.
 
 <div class="ref-item" id="std-tasks-ScopeFrame"><a class="ref-name" href="#std-tasks-ScopeFrame">std.tasks.ScopeFrame</a></div>
 
 ```blood sig
-pub struct ScopeFrame
+pub struct ScopeFrame { max_concurrency: std.Option<u64>, .. }
 ```
 
 <div class="ref-item" id="std-tasks-Task"><a class="ref-name" href="#std-tasks-Task">std.tasks.Task</a></div>
@@ -121,7 +197,8 @@ pub linear struct Task<T, E>
 pub struct TaskCell
 ```
 
-Sealed outcome-box handle: only `std.tasks` constructs a `TaskCell`, so no caller outside `std.tasks` can forge a raw heap address into `Tasks.join`.
+Sealed outcome-box handle: only `std.tasks` constructs a `TaskCell`, so no caller outside
+`std.tasks` can forge a raw heap address into `Tasks.join`.
 
 <div class="ref-item" id="std-tasks-Timeout"><a class="ref-name" href="#std-tasks-Timeout">std.tasks.Timeout</a></div>
 
@@ -129,17 +206,54 @@ Sealed outcome-box handle: only `std.tasks` constructs a `TaskCell`, so no calle
 pub struct Timeout
 ```
 
-Raised by `with_timeout(d) { ...
+Raised by `with_timeout(d) { ... }` when `d <= 0` (immediately, without running the body) or
+when `d` elapses before the body finishes. `with_timeout` races the body against
+`CancelToken.wait_timeout` through `Tasks.fork` (matching `race` and `race_ok`), so for `d > 0`
+deadline cancellation requires a concurrent `Tasks` layer (`Tasks.Deterministic` under the BIR
+VM's cooperative fibers, or `PoolTasks` natively). Under native
+`Tasks.Deterministic` (where `Tasks.fork` runs inline) or when a pool falls back to inline
+execution under exhaustion, a blocking or long-running body cannot be preempted by the timer
+task.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-rt-ScopeExit"><a class="ref-name" href="#std-rt-ScopeExit">std.rt.ScopeExit</a></div>
 
 ```blood sig
-enum std.rt.ScopeExit
+enum std.rt.ScopeExit { Cancel, Drain }
 ```
 
+- `Drain`: A parallel dispatch joins without cancelling at submission's end. Its subtree still inherits caller cancellation and can be woken on a trap.
+
 <p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-rt-CANCEL_COOP_CANCELLED"><a class="ref-name" href="#std-rt-CANCEL_COOP_CANCELLED">std.rt.CANCEL_COOP_CANCELLED</a></div>
+
+```blood sig
+pub const std.rt.CANCEL_COOP_CANCELLED: u8
+```
+
+<div class="ref-item" id="std-rt-CANCEL_COOP_LINKED"><a class="ref-name" href="#std-rt-CANCEL_COOP_LINKED">std.rt.CANCEL_COOP_LINKED</a></div>
+
+```blood sig
+pub const std.rt.CANCEL_COOP_LINKED: u8
+```
+
+<div class="ref-item" id="std-rt-CANCEL_COOP_NONE"><a class="ref-name" href="#std-rt-CANCEL_COOP_NONE">std.rt.CANCEL_COOP_NONE</a></div>
+
+```blood sig
+pub const std.rt.CANCEL_COOP_NONE: u8
+```
+
+Status returned by [`std.rt.cancel_coop_register`](std-tasks.html#std-rt-cancel_coop_register) and [`std.rt.cancel_coop_arm`](std-tasks.html#std-rt-cancel_coop_arm).
+Inside a native `@export` frame, cooperative arms are not linked and callers receive
+[`std.rt.CANCEL_COOP_SLICE`](std-tasks.html#std-rt-CANCEL_COOP_SLICE) so they re-check in bounded slices instead of leaking across `_longjmp`.
+
+<div class="ref-item" id="std-rt-CANCEL_COOP_SLICE"><a class="ref-name" href="#std-rt-CANCEL_COOP_SLICE">std.rt.CANCEL_COOP_SLICE</a></div>
+
+```blood sig
+pub const std.rt.CANCEL_COOP_SLICE: u8
+```
 
 <div class="ref-item" id="std-rt-CANCEL_SCOPE_CANCELLED"><a class="ref-name" href="#std-rt-CANCEL_SCOPE_CANCELLED">std.rt.CANCEL_SCOPE_CANCELLED</a></div>
 
@@ -161,6 +275,16 @@ pub const std.rt.CANCEL_SCOPE_NONE: u8
 
 [`std.rt.cancel_scope_state`](std-tasks.html#std-rt-cancel_scope_state)'s answers for the calling thread's innermost dynamic scope.
 
+<div class="ref-item" id="std-rt-SCOPE_CANCELLED"><a class="ref-name" href="#std-rt-SCOPE_CANCELLED">std.rt.SCOPE_CANCELLED</a></div>
+
+```blood sig
+pub const std.rt.SCOPE_CANCELLED: u64
+```
+
+A cancel cell's value once its scope is cancelled or has exited. Before that it holds the
+parent's cancel address, which is a cell address or 0 and never 1. A failing arm of an `all`
+compares the two itself (`c_mark_error` in `compiler/check/conc.blood`).
+
 <div class="ref-item" id="std-tasks-TASK_BOX_CANCELLED"><a class="ref-name" href="#std-tasks-TASK_BOX_CANCELLED">std.tasks.TASK_BOX_CANCELLED</a></div>
 
 ```blood sig
@@ -173,7 +297,28 @@ pub const TASK_BOX_CANCELLED: u64
 pub const TASK_BOX_DONE: u64
 ```
 
-The outcome box's state word is the sum of the two parties' marks, each added once: the job adds `TASK_BOX_DONE` after its payload is in place, a cancel adds `TASK_BOX_CANCELLED`.
+The outcome box's state word is the sum of the two parties' marks, each added once: the job
+adds `TASK_BOX_DONE` after its payload is in place, a cancel adds `TASK_BOX_CANCELLED`.
+Whichever adds second frees the box (and drops the payload), so the payload is read only once
+written, and never twice. `conc_fork` writes the word 0 and adds 1 under the same names.
+
+The box has one handle: the linear `Task` that names it, taken by `move` at both `Task.join`
+and `Task.cancel`, so exactly one of them reaches the word and no box is freed under a reader.
+The marks are what keeps that one free safe: whoever adds second owns the payload, and a job
+still running frees the box itself once the cancel beside it has marked it.
+
+Until the worker starts the payload holds its parent CancelToken. The job reads
+that Copy value before overwriting it with the result; a cancel may only drop a
+payload after TASK_BOX_DONE. Both types share the larger size, never two allocations.
+
+Bit 3 (`TASK_BOX_INTERRUPTED`) is the payloadless terminal mark for a job that exited by
+interruption: mutually exclusive with `TASK_BOX_DONE`, additive with `TASK_BOX_CANCELLED`
+and `std.rt.TASK_BOX_TRAPPED_MARK`, and carrying no initialized payload at
+`TASK_BOX_PAYLOAD`.
+
+These constants are the box's whole layout and are read by `compiler/check/conc.blood`'s
+`conc_fork` too (through `std.tasks.TASK_BOX_*`), which builds and marks the same box when it
+lowers `fork { .. }`: one state word, the payload at `TASK_BOX_PAYLOAD`, and the state marks.
 
 <div class="ref-item" id="std-tasks-TASK_BOX_INTERRUPTED"><a class="ref-name" href="#std-tasks-TASK_BOX_INTERRUPTED">std.tasks.TASK_BOX_INTERRUPTED</a></div>
 
@@ -189,7 +334,138 @@ pub const TASK_BOX_PAYLOAD: u64
 
 Where the payload starts: past the state word, at the 16 bytes `rt_alloc` aligns to.
 
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-tasks-Tasks-cancel"><a class="ref-name" href="#std-tasks-Tasks-cancel">std.tasks.Tasks.cancel</a></div>
+
+```blood sig
+fn std.tasks.Tasks.cancel(token: CancelToken)
+```
+
+<div class="ref-item" id="std-tasks-Tasks-carrier_limit"><a class="ref-name" href="#std-tasks-Tasks-carrier_limit">std.tasks.Tasks.carrier_limit</a></div>
+
+```blood sig
+fn std.tasks.Tasks.carrier_limit() -> u64
+```
+
+Maximum number of jobs that can hold a carrier thread at once, including blocked jobs
+and the caller. Busy threads count toward this ceiling.
+
+Native `PoolTasks` uses the CPU count and host or container thread limits
+(`RLIMIT_NPROC` and Linux `pids.max`). With ample headroom, expect `254` slots on
+1 to 16 CPUs and `510` on 32 CPUs, up to `std.rt.POOL_MAX_SLOTS` (4096).
+The first call initializes the pool without starting carriers. Dead slots and spawn
+failures can lower the ceiling. `BLOOD_THREADS` and CPU quotas only affect `Tasks.width`.
+Wasm and pools unable to start a carrier return `1`. `Tasks.Deterministic` and VM
+fibers return `64`; native [`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) returns `std.rt.blocking_width`.
+
+For blocking work, choose a modest `scope(max_concurrency = N)` or fixed worker count.
+Each carrier reserves an 8 MiB stack. Leave slots for the caller and long-lived tasks.
+Channels, `Mutex`, and most `std.sys` waits lend their token. Most `std.os` and C calls
+keep it. For many concurrent sockets, prefer `std.sys.Poll`.
+
+<div class="ref-item" id="std-tasks-Tasks-fork"><a class="ref-name" href="#std-tasks-Tasks-fork">std.tasks.Tasks.fork</a></div>
+
+```blood sig
+fn std.tasks.Tasks.fork(frame: ScopeFrame, job: () -> ()) -> Task<(), NoError> from {}
+```
+
+<div class="ref-item" id="std-tasks-Tasks-is_cancelled"><a class="ref-name" href="#std-tasks-Tasks-is_cancelled">std.tasks.Tasks.is_cancelled</a></div>
+
+```blood sig
+fn std.tasks.Tasks.is_cancelled(token: CancelToken) -> bool
+```
+
+<div class="ref-item" id="std-tasks-Tasks-join"><a class="ref-name" href="#std-tasks-Tasks-join">std.tasks.Tasks.join</a></div>
+
+```blood sig
+fn std.tasks.Tasks.join(task_id: u64, cell: TaskCell)
+```
+
+Waits for the task `task_id` names; `cell` is its sealed outcome box handle (empty for a raw task).
+
+<div class="ref-item" id="std-tasks-Tasks-join_raw"><a class="ref-name" href="#std-tasks-Tasks-join_raw">std.tasks.Tasks.join_raw</a></div>
+
+```blood sig
+fn std.tasks.Tasks.join_raw(move task: Task<(), NoError>)
+```
+
+<div class="ref-item" id="std-tasks-Tasks-scope_context"><a class="ref-name" href="#std-tasks-Tasks-scope_context">std.tasks.Tasks.scope_context</a></div>
+
+```blood sig
+fn std.tasks.Tasks.scope_context(next: std.Option<CancelToken>) -> CancelToken from {}
+```
+
+Compiler-only save/restore around lexical scopes and task bodies. None reads.
+
+<div class="ref-item" id="std-tasks-Tasks-scope_enter"><a class="ref-name" href="#std-tasks-Tasks-scope_enter">std.tasks.Tasks.scope_enter</a></div>
+
+```blood sig
+fn std.tasks.Tasks.scope_enter(parent: CancelToken, max_concurrency: std.Option<u64>) -> ScopeFrame from {}
+```
+
+<div class="ref-item" id="std-tasks-Tasks-scope_exit"><a class="ref-name" href="#std-tasks-Tasks-scope_exit">std.tasks.Tasks.scope_exit</a></div>
+
+```blood sig
+fn std.tasks.Tasks.scope_exit(frame: ScopeFrame)
+```
+
+<div class="ref-item" id="std-tasks-Tasks-token"><a class="ref-name" href="#std-tasks-Tasks-token">std.tasks.Tasks.token</a></div>
+
+```blood sig
+fn std.tasks.Tasks.token(frame: ScopeFrame) -> CancelToken from frame
+```
+
+<div class="ref-item" id="std-tasks-Tasks-width"><a class="ref-name" href="#std-tasks-Tasks-width">std.tasks.Tasks.width</a></div>
+
+```blood sig
+fn std.tasks.Tasks.width() -> u64
+```
+
+How many tasks may run Blood code at once. Use this to size CPU-bound work.
+Native `PoolTasks` defaults to the available CPU count; `BLOOD_THREADS` (a decimal in
+`1..=std.rt.POOL_MAX_SLOTS`, 4096) sets it directly, clamped by `Tasks.carrier_limit`
+(and thread creation failures). `0`, invalid, and `> std.rt.POOL_MAX_SLOTS` values are
+ignored and fall back to the CPU count. When `BLOOD_THREADS` is unset or ignored, Linux
+CPU quotas can also reduce it. A parked task lends its token to another worker while a
+carrier slot is available. `Tasks.Deterministic`, VM fibers and Wasm return `1`. Native
+[`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) returns `std.rt.blocking_width`.
+
+<div class="ref-item" id="std-tasks-Tasks-yield_now"><a class="ref-name" href="#std-tasks-Tasks-yield_now">std.tasks.Tasks.yield_now</a></div>
+
+```blood sig
+fn std.tasks.Tasks.yield_now(frame: ScopeFrame) -> u64
+```
+
 <p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-rt-cancel_coop_arm"><a class="ref-name" href="#std-rt-cancel_coop_arm">std.rt.cancel_coop_arm</a></div>
+
+```blood sig
+pub fn std.rt.cancel_coop_arm(arm_a: u64) -> (u8, u64)
+```
+
+Arms `arm_a` on the calling thread's innermost scope hub, honoring native interruption masking.
+
+<div class="ref-item" id="std-rt-cancel_coop_register"><a class="ref-name" href="#std-rt-cancel_coop_register">std.rt.cancel_coop_register</a></div>
+
+```blood sig
+pub fn std.rt.cancel_coop_register(tok: CancelToken, arm_a: u64) -> (u8, u64)
+```
+
+Links an unlinked, ready `WaitArm` (`arm_a`) onto `tok`'s `CancelHub.coop_waiters` `WaitLine`.
+Returns `(CANCEL_COOP_LINKED, hub_a)` on success (pass `hub_a` to [`std.rt.cancel_coop_unregister`](std-tasks.html#std-rt-cancel_coop_unregister)
+before retiring), or `(status, 0)` otherwise.
+
+<div class="ref-item" id="std-rt-cancel_coop_unregister"><a class="ref-name" href="#std-rt-cancel_coop_unregister">std.rt.cancel_coop_unregister</a></div>
+
+```blood sig
+pub fn std.rt.cancel_coop_unregister(hub_a: u64, arm_a: u64)
+```
+
+Idempotently unlinks `arm_a` from `hub_a`'s `coop_waiters` line. Skips `hub.lock` only when
+`std.rt.wait_arm_is_detached` observes `WAIT_ARM_DETACHED_BIT` with `Acquire`. Callers must
+keep `hub_a` alive across this call and run `std.rt.wait_round_retire` before reusing `arm_a`.
 
 <div class="ref-item" id="std-rt-cancel_hub_meta_addr"><a class="ref-name" href="#std-rt-cancel_hub_meta_addr">std.rt.cancel_hub_meta_addr</a></div>
 
@@ -197,7 +473,8 @@ Where the payload starts: past the state word, at the 16 bytes `rt_alloc` aligns
 pub fn std.rt.cancel_hub_meta_addr(addr: u64) -> u64
 ```
 
-Recovering a trap skips every normal defer in the jumped-over stack.
+Recovering a trap skips every normal defer in the jumped-over stack. Signal the
+whole subtree first: a parked waiter sleeps on its own word, not the cancel cell.
 
 <div class="ref-item" id="std-rt-cancel_poll_arm"><a class="ref-name" href="#std-rt-cancel_poll_arm">std.rt.cancel_poll_arm</a></div>
 
@@ -205,7 +482,8 @@ Recovering a trap skips every normal defer in the jumped-over stack.
 pub fn std.rt.cancel_poll_arm(node: CancelWaitNode) -> bool
 ```
 
-Links `node` on the calling thread's innermost scope hub; `false` once that scope (or an enclosing one) is cancelled, with nothing linked.
+Links `node` on the calling thread's innermost scope hub; `false` once that scope (or an
+enclosing one) is cancelled, with nothing linked. Pair with [`std.rt.cancel_wait_unregister`](std-tasks.html#std-rt-cancel_wait_unregister).
 
 <div class="ref-item" id="std-rt-cancel_poll_node"><a class="ref-name" href="#std-rt-cancel_poll_node">std.rt.cancel_poll_node</a></div>
 
@@ -221,7 +499,8 @@ A wait node a native fire answers by signalling the [`std.sys.Poll.Live`](std-sy
 pub fn std.rt.cancel_poll_trackable() -> bool
 ```
 
-Whether a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait may arm a wait node: not inside an `@export` frame, whose trap unwind would have to unlink it, so such a wait re-checks its scope in short slices instead.
+Whether a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait may arm a wait node: not inside an `@export` frame, whose
+trap unwind would have to unlink it, so such a wait re-checks its scope in short slices instead.
 
 <div class="ref-item" id="std-rt-cancel_scope_state"><a class="ref-name" href="#std-rt-cancel_scope_state">std.rt.cancel_scope_state</a></div>
 
@@ -229,7 +508,11 @@ Whether a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait may arm a w
 pub fn std.rt.cancel_scope_state() -> u8
 ```
 
-Whether the calling thread runs inside a task scope ([`std.rt.exchange_scope`](std-tasks.html#std-rt-exchange_scope)'s token), and whether that scope or an enclosing one is cancelled.
+Whether the calling thread runs inside a task scope ([`std.rt.exchange_scope`](std-tasks.html#std-rt-exchange_scope)'s token), and
+whether that scope or an enclosing one is cancelled. Always `NONE` under the BIR VM
+(`std.perf.steps() != 0`, avoiding `fibers_active()`'s probe spawn so `Fibers.rng` stays
+untouched and pure callers do not acquire `fiber_spawn`/`fiber_join` edges in `fiber_case`,
+which would mark them `vm_only` and block native scrub runs).
 
 <div class="ref-item" id="std-rt-cancel_wait_futex_node"><a class="ref-name" href="#std-rt-cancel_wait_futex_node">std.rt.cancel_wait_futex_node</a></div>
 
@@ -251,7 +534,9 @@ pub fn std.rt.cancel_wait_register(tok: CancelToken, node: CancelWaitNode) -> bo
 pub fn std.rt.cancel_wait_unregister(node: CancelWaitNode)
 ```
 
-Idempotent: unlinks `node` in O(1) if it is still on its hub, waits out a fire still waking it, then takes it off this thread's trap-unwind chain (last, so a trap mid-unlink still finds it).
+Idempotent: unlinks `node` in O(1) if it is still on its hub, waits out a fire still waking it,
+then takes it off this thread's trap-unwind chain (last, so a trap mid-unlink still finds it).
+Once this returns no thread touches the node.
 
 <div class="ref-item" id="std-rt-cancel_wait_unwind"><a class="ref-name" href="#std-rt-cancel_wait_unwind">std.rt.cancel_wait_unwind</a></div>
 
@@ -259,7 +544,13 @@ Idempotent: unlinks `node` in O(1) if it is still on its hub, waits out a fire s
 pub fn std.rt.cancel_wait_unwind()
 ```
 
-Host trap recovery (`std.rt.scope_unwind`): `@__blood_export_unwind` has already lowered `TLS_EXPORT_DEPTH` below the frame it pops, so every chained node tagged deeper sits in a dead frame whose `defer` never ran.
+Host trap recovery (`std.rt.scope_unwind`): `@__blood_export_unwind` has already lowered
+`TLS_EXPORT_DEPTH` below the frame it pops, so every chained node tagged deeper sits in a dead
+frame whose `defer` never ran. Any node interrupted inside a lock/unlink critical section
+(`CANCEL_UNWIND_LOCKING_BIT`) is recovered first so an out-of-LIFO unwind never inherits and
+releases a hub lock while another node on this thread is mid-splice. Each node is popped from
+`TLS_CANCEL_WAIT` only after its idempotent detach finishes, so re-entry never drops a lock or
+double-unlocks.
 
 <div class="ref-item" id="std-rt-exchange_scope"><a class="ref-name" href="#std-rt-exchange_scope">std.rt.exchange_scope</a></div>
 
@@ -267,7 +558,8 @@ Host trap recovery (`std.rt.scope_unwind`): `@__blood_export_unwind` has already
 pub fn std.rt.exchange_scope(next: Option<CancelToken>) -> CancelToken
 ```
 
-This thread's (in the VM, this fiber's) dynamic cancellation chain.
+This thread's (in the VM, this fiber's) dynamic cancellation chain. Never a provider
+or a frame: a helper can inherit cancellation but cannot close or fork on its caller.
 
 <div class="ref-item" id="std-rt-fibers_active"><a class="ref-name" href="#std-rt-fibers_active">std.rt.fibers_active</a></div>
 
@@ -276,6 +568,9 @@ pub fn std.rt.fibers_active() -> bool
 ```
 
 Whether execution runs on the BIR VM's cooperative fiber scheduler.
+Natively `std.perf.steps()` lowers to `0`, skipping the probe closure; under the VM,
+`fiber_spawn` returns a non-zero fiber id when cooperative fibers are active (and initializes
+the fiber runtime so subsequent `park_u32` calls succeed) and `0` otherwise.
 
 <div class="ref-item" id="std-rt-fire_native_tree"><a class="ref-name" href="#std-rt-fire_native_tree">std.rt.fire_native_tree</a></div>
 
@@ -283,7 +578,9 @@ Whether execution runs on the BIR VM's cooperative fiber scheduler.
 pub fn std.rt.fire_native_tree(hub_a: u64, recovering_tid: u64)
 ```
 
-A trap may have interrupted this thread inside the same top-down walk.
+A trap may have interrupted this thread inside the same top-down walk. Inherit
+its locks rather than recursively acquiring them, then release on the way out.
+Waiters are detached under the locks and woken after all of them are released.
 
 <div class="ref-item" id="std-rt-par_worker_mask"><a class="ref-name" href="#std-rt-par_worker_mask">std.rt.par_worker_mask</a></div>
 
@@ -291,13 +588,27 @@ A trap may have interrupted this thread inside the same top-down walk.
 fn std.rt.par_worker_mask(count: u64) -> u64
 ```
 
+<div class="ref-item" id="std-rt-park_cancel"><a class="ref-name" href="#std-rt-park_cancel">std.rt.park_cancel</a></div>
+
+```blood sig
+pub fn std.rt.park_cancel(addr: u64, expect: u32, timeout_ns: std.Option<u64>) -> bool
+```
+
+`std.rt.park_point` for a wait that a cancel may end. Returns `false`, without parking, once the
+calling thread's scope (or an enclosing one) is cancelled. A cancel that comes during the park adds
+one to the word at `addr` and wakes everyone parked there, so callers look again after each return.
+
 <div class="ref-item" id="std-rt-pool_live_drain"><a class="ref-name" href="#std-rt-pool_live_drain">std.rt.pool_live_drain</a></div>
 
 ```blood sig
 pub fn std.rt.pool_live_drain(live_addr: u64) -> u8
 ```
 
-Waits until the `PoolTasks` scope at `live_addr` has no child left, trapped or not, then clears the trap bit on `live_addr` alone (not any enclosing or child scope word) so this scope's exit does not re-raise it: that trap, `0` when none.
+Waits until the `PoolTasks` scope at `live_addr` has no child left, trapped or not, then
+clears the trap bit on `live_addr` alone (not any enclosing or child scope word) so this
+scope's exit does not re-raise it: that trap, `0` when
+none. Once it returns, no child of the scope can touch what it captured. Returns `0` at once
+for no address and under the VM's fibers, whose scope exit itself parks until every child ends.
 
 <div class="ref-item" id="std-rt-pool_live_state"><a class="ref-name" href="#std-rt-pool_live_state">std.rt.pool_live_state</a></div>
 
@@ -305,7 +616,10 @@ Waits until the `PoolTasks` scope at `live_addr` has no child left, trapped or n
 pub fn std.rt.pool_live_state(live_addr: u64) -> (u64, u8)
 ```
 
-The live word of the `PoolTasks` scope at `live_addr` (a task's `Task.id`): its live children and the first trap one of them recorded (`0` when none has), so an owner waiting on its children's messages tells a trapped child from a slow one.
+The live word of the `PoolTasks` scope at `live_addr` (a task's `Task.id`): its live
+children and the first trap one of them recorded (`0` when none has), so an owner waiting on
+its children's messages tells a trapped child from a slow one. `(0, 0)` for no address and
+under the VM's fibers, where a task's id names a fiber rather than a live word.
 
 <div class="ref-item" id="std-rt-pool_task_drop_drained"><a class="ref-name" href="#std-rt-pool_task_drop_drained">std.rt.pool_task_drop_drained</a></div>
 
@@ -313,7 +627,10 @@ The live word of the `PoolTasks` scope at `live_addr` (a task's `Task.id`): its 
 pub fn std.rt.pool_task_drop_drained(move t: Task<(), NoError>) needs { Tasks }
 ```
 
-Retires a task forked with `fork { ..
+Retires a task forked with `fork { .. }` once its scope has no child left
+([`std.rt.pool_live_drain`](std-tasks.html#std-rt-pool_live_drain)): a finished one as `Task.join` does, and the box of one that
+trapped before it published freed here, unless an exported scope tracks it and its exit frees
+it. Under the VM's fibers, where no drain waits, it cancels the task (`Task.cancel`).
 
 <div class="ref-item" id="std-rt-pool_task_try_reap"><a class="ref-name" href="#std-rt-pool_task_try_reap">std.rt.pool_task_try_reap</a></div>
 
@@ -321,7 +638,8 @@ Retires a task forked with `fork { ..
 pub fn std.rt.pool_task_try_reap(move t: Task<(), NoError>) -> Option<Task<(), NoError>>
 ```
 
-A task forked with `fork { ..
+A task forked with `fork { .. }`, back while its job has not published, or retired without
+waiting once it has, its outcome box released as `Task.join` releases it.
 
 <div class="ref-item" id="std-rt-recover_cancel_hub"><a class="ref-name" href="#std-rt-recover_cancel_hub">std.rt.recover_cancel_hub</a></div>
 
@@ -349,7 +667,8 @@ pub fn std.rt.retire_cancel_hub(hs: CancelHubSlot)
 pub fn std.rt.slice_elem_mut_at<T: std.Portable>(pin_addr: u64, idx: u64, f: |mut T| -> () from {})
 ```
 
-Runs `f` on element `idx` of the slice pinned at `pin_addr` in place, never moving it: the caller alone holds that element until it hands `idx` on.
+Runs `f` on element `idx` of the slice pinned at `pin_addr` in place, never moving it: the
+caller alone holds that element until it hands `idx` on. Traps `requires_violation` past the end.
 
 <div class="ref-item" id="std-rt-slice_elem_swap_at"><a class="ref-name" href="#std-rt-slice_elem_swap_at">std.rt.slice_elem_swap_at</a></div>
 
@@ -357,7 +676,8 @@ Runs `f` on element `idx` of the slice pinned at `pin_addr` in place, never movi
 pub fn std.rt.slice_elem_swap_at<T: std.Portable + std.Storable>(pin_addr: u64, idx: u64, move val: T) -> T
 ```
 
-Puts `val` in element `idx` of the slice pinned at `pin_addr` and returns what it held: the caller alone holds that element.
+Puts `val` in element `idx` of the slice pinned at `pin_addr` and returns what it held: the
+caller alone holds that element. Traps `requires_violation` past the end.
 
 <div class="ref-item" id="std-rt-slice_pin_addr"><a class="ref-name" href="#std-rt-slice_pin_addr">std.rt.slice_pin_addr</a></div>
 
@@ -373,7 +693,9 @@ The address of `pin`, a local that must outlive every task given it.
 pub fn std.rt.vm_wait_arm(wake_a: u64, timeout_ns: u64) -> u64
 ```
 
-Arms a virtual-clock timer fiber that wakes `wake_a` after `timeout_ns` nanoseconds unless disarmed first via [`std.rt.vm_wait_disarm`](std-tasks.html#std-rt-vm_wait_disarm).
+Arms a virtual-clock timer fiber that wakes `wake_a` after `timeout_ns` nanoseconds unless
+disarmed first via [`std.rt.vm_wait_disarm`](std-tasks.html#std-rt-vm_wait_disarm). Caller must have verified
+`std.rt.fibers_active()` and must keep `wake_a` live until `vm_wait_disarm` returns.
 
 <div class="ref-item" id="std-rt-vm_wait_disarm"><a class="ref-name" href="#std-rt-vm_wait_disarm">std.rt.vm_wait_disarm</a></div>
 
@@ -381,7 +703,8 @@ Arms a virtual-clock timer fiber that wakes `wake_a` after `timeout_ns` nanoseco
 pub fn std.rt.vm_wait_disarm(cell: u64)
 ```
 
-Disarms a timer from [`std.rt.vm_wait_arm`](std-tasks.html#std-rt-vm_wait_arm) and drops the waiter's reference.
+Disarms a timer from [`std.rt.vm_wait_arm`](std-tasks.html#std-rt-vm_wait_arm) and drops the waiter's reference. Once this
+returns, the timer fiber will never read or wake `wake_a`.
 
 <div class="ref-item" id="std-rt-vm_wait_park"><a class="ref-name" href="#std-rt-vm_wait_park">std.rt.vm_wait_park</a></div>
 
@@ -389,7 +712,8 @@ Disarms a timer from [`std.rt.vm_wait_arm`](std-tasks.html#std-rt-vm_wait_arm) a
 pub fn std.rt.vm_wait_park(cell: u64, wake_a: u64, expected: u32) -> bool
 ```
 
-Parks the calling VM fiber on `wake_a` while `*wake_a == expected`, returning `false` without parking once the armed timer has started firing or expired.
+Parks the calling VM fiber on `wake_a` while `*wake_a == expected`, returning `false`
+without parking once the armed timer has started firing or expired.
 
 <div class="ref-item" id="std-tasks-all_n"><a class="ref-name" href="#std-tasks-all_n">std.tasks.all_n</a></div>
 
@@ -397,7 +721,23 @@ Parks the calling VM fiber on `wake_a` while `*wake_a == expected`, returning `f
 pub fn all_n<T: std.Portable, E: std.Portable>(n: u64, max_concurrency: u64, f: |u64| -> std.Result<T, E> from {}) -> std.Result<Vec<T>, E> needs { Tasks } requires max_concurrency > 0u64
 ```
 
-Runs `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to `PAR_MAX_RUNS`), returning `Ok(Vec<T>)` in index order `0..n` when all succeed (`Ok([])` when `n == 0`), or the first `Err`.
+Runs `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to
+`PAR_MAX_RUNS`), returning `Ok(Vec<T>)` in index order `0..n` when all succeed (`Ok([])` when
+`n == 0`), or the first `Err`.
+Takes a `Result`-returning closure because `f` runs under `BodyAmbient.Parallel` (no implicit
+error forwarding across worker boundaries).
+
+On the first `Err`, records it via atomic CAS, cancels the dispatch scope via `Tasks.cancel` so
+sibling scopes cancel and workers stop claiming new indices, and drops every already-initialized
+`T` slot and competing `Err` once all workers retire. Uses `.Drain` on the dispatch frame only
+so submitting forgotten worker handles does not cancel siblings before they finish; the first
+`Err` cancels `dispatch` explicitly, and trap unwind still cancels the frame unconditionally.
+
+Workers stop claiming only once an actual `Err` is recorded (not on bare parent cancellation),
+because `all_n` cannot synthesize an `E` and never returns `Ok` with missing or uninitialized
+entries; `f` inherits parent cancellation through its local scope and may return `Err` to exit
+early. Registers a `ParCleanupNode` while `TLS_EXPORT_DEPTH != 0` so traps drop initialized
+`T` slots and any recorded `E`.
 
 <div class="ref-item" id="std-tasks-CancelSource-cancel"><a class="ref-name" href="#std-tasks-CancelSource-cancel">std.tasks.CancelSource.cancel</a></div>
 
@@ -405,7 +745,9 @@ Runs `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers 
 pub fn CancelSource.cancel(s: CancelSource)
 ```
 
-Marks `s` cancelled (`SCOPE_CANCELLED`) and wakes every waiter registered on its hub or any child scope nested beneath its token.
+Marks `s` cancelled (`SCOPE_CANCELLED`) and wakes every waiter registered on its hub or any
+child scope nested beneath its token. Idempotent and safe to call concurrently from any thread
+or fiber without requiring `Tasks` or `.Scheduler`.
 
 <div class="ref-item" id="std-tasks-CancelSource-close"><a class="ref-name" href="#std-tasks-CancelSource-close">std.tasks.CancelSource.close</a></div>
 
@@ -413,7 +755,9 @@ Marks `s` cancelled (`SCOPE_CANCELLED`) and wakes every waiter registered on its
 pub fn CancelSource.close(move s: CancelSource)
 ```
 
-Consumes `s`, decrementing its atomic reference count without cancelling the source.
+Consumes `s`, decrementing its atomic reference count without cancelling the source. When the
+final handle closes (`1 -> 0`), traps if any hub lock, waiter, or child scope is still attached
+and otherwise marks the root hub retired and frees the backing heap cell.
 
 <div class="ref-item" id="std-tasks-CancelSource-is_cancelled"><a class="ref-name" href="#std-tasks-CancelSource-is_cancelled">std.tasks.CancelSource.is_cancelled</a></div>
 
@@ -421,7 +765,8 @@ Consumes `s`, decrementing its atomic reference count without cancelling the sou
 pub fn CancelSource.is_cancelled(s: CancelSource) -> bool
 ```
 
-Returns `true` once `s` has been cancelled (via `CancelSource.cancel` or `CancelToken.cancel` on a borrowed token).
+Returns `true` once `s` has been cancelled (via `CancelSource.cancel` or `CancelToken.cancel`
+on a borrowed token). Lock-free atomic `Acquire` load; does not require `Tasks`.
 
 <div class="ref-item" id="std-tasks-CancelSource-new"><a class="ref-name" href="#std-tasks-CancelSource-new">std.tasks.CancelSource.new</a></div>
 
@@ -437,7 +782,8 @@ Allocates a new, uncancelled standalone `CancelSource` with reference count `1`.
 pub fn CancelSource.share(s: CancelSource) -> CancelSource
 ```
 
-Returns another owning handle to the same `CancelSource` by incrementing its atomic reference count.
+Returns another owning handle to the same `CancelSource` by incrementing its atomic reference
+count. Every cloned handle must be closed with `CancelSource.close`.
 
 <div class="ref-item" id="std-tasks-CancelSource-token"><a class="ref-name" href="#std-tasks-CancelSource-token">std.tasks.CancelSource.token</a></div>
 
@@ -446,6 +792,11 @@ pub fn CancelSource.token(s: CancelSource) -> CancelToken from { s }
 ```
 
 Borrows a `CancelToken` tied statically to `s` (`from { s }`).
+
+The compiler refuses returning the token past `s` or calling `CancelSource.close` while the
+token (or any copy of it) is still live. To hand cancellation across an independent scope or
+task, transfer `CancelSource.share` across a `Channel` (or call `s.share()` / borrow `s`
+directly inside `fork { ... }`) and borrow its token there.
 
 <div class="ref-item" id="std-tasks-CancelToken-cancel"><a class="ref-name" href="#std-tasks-CancelToken-cancel">std.tasks.CancelToken.cancel</a></div>
 
@@ -465,7 +816,7 @@ pub fn CancelToken.is_cancelled(tok: CancelToken) -> bool needs { Tasks }
 pub fn CancelToken.wait(tok: CancelToken) needs { Tasks }
 ```
 
-Parks without spinning until `tok` (or an enclosing parent scope) is cancelled.
+Parks without spinning until `tok` (or an enclosing parent scope) is cancelled. Zero heap allocation.
 
 <div class="ref-item" id="std-tasks-CancelToken-wait_timeout"><a class="ref-name" href="#std-tasks-CancelToken-wait_timeout">std.tasks.CancelToken.wait_timeout</a></div>
 
@@ -473,7 +824,9 @@ Parks without spinning until `tok` (or an enclosing parent scope) is cancelled.
 pub fn CancelToken.wait_timeout(tok: CancelToken, timeout_ns: u64) -> bool needs { Tasks }
 ```
 
-Parks up to `timeout_ns` nanoseconds waiting for `tok` to be cancelled, returning `true` if cancelled or `false` on timeout (`0` FDs; `0 B` heap natively; under VM fibers parks on a local wait word raced against a virtual-clock timer fiber so cancellation wakes promptly).
+Parks up to `timeout_ns` nanoseconds waiting for `tok` to be cancelled, returning `true` if
+cancelled or `false` on timeout (`0` FDs; `0 B` heap natively; under VM fibers parks on a local
+wait word raced against a virtual-clock timer fiber so cancellation wakes promptly).
 
 <div class="ref-item" id="std-tasks-fiber_join"><a class="ref-name" href="#std-tasks-fiber_join">std.tasks.fiber_join</a></div>
 
@@ -513,7 +866,8 @@ Parks this fiber for `ns` of virtual time; the VM's clock jumps to the earliest 
 pub fn fiber_spawn(job: || -> ()) -> u64
 ```
 
-The VM's cooperative fibers (`src/eval/vm_fibers.blood`) serve these calls in place of their bodies, which are what a native run does: `fiber_spawn` runs `job` to the end and answers 0.
+The VM's cooperative fibers (`src/eval/vm_fibers.blood`) serve these calls in place of their
+bodies, which are what a native run does: `fiber_spawn` runs `job` to the end and answers 0.
 
 <div class="ref-item" id="std-tasks-fiber_yield"><a class="ref-name" href="#std-tasks-fiber_yield">std.tasks.fiber_yield</a></div>
 
@@ -527,7 +881,16 @@ pub fn fiber_yield()
 pub fn for_n_bounded<T: std.Portable>(n: u64, max_concurrency: u64, f: |u64| -> T from {}) -> Vec<T> needs { Tasks } requires max_concurrency > 0u64
 ```
 
-Runs `f(i)` for every `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to `PAR_MAX_RUNS`), returning results in index order `0..n`.
+Runs `f(i)` for every `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped
+to `PAR_MAX_RUNS`), returning results in index order `0..n`. Returns `[]` when `n == 0`.
+Spawns `min(n, max_concurrency, PAR_MAX_RUNS)` workers rather than `n` tasks, claiming indices
+dynamically from a shared atomic counter.
+
+Total even when the enclosing scope is cancelled (matching `par_map` and `par_map_dynamic`),
+because returning `Vec<T>` cannot leave uninitialized holes; use `for_n_unordered` to stop
+claiming new indices on cancellation, or `all_n` to cancel on an explicit `Err`.
+Registers a `ParCleanupNode` while `TLS_EXPORT_DEPTH != 0` so traps drop initialized slots
+and free the output block after quiescence.
 
 <div class="ref-item" id="std-tasks-for_n_unordered"><a class="ref-name" href="#std-tasks-for_n_unordered">std.tasks.for_n_unordered</a></div>
 
@@ -535,7 +898,10 @@ Runs `f(i)` for every `i` in `0..n` with at most `max_concurrency` concurrent wo
 pub fn for_n_unordered(n: u64, max_concurrency: u64, f: |u64| -> () from {}) needs { Tasks } requires max_concurrency > 0u64
 ```
 
-Runs side-effecting `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to `PAR_MAX_RUNS`).
+Runs side-effecting `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers
+(clamped to `PAR_MAX_RUNS`). Does nothing when `n == 0`.
+Workers claim indices dynamically and stop claiming new indices once the enclosing scope is
+cancelled (in-flight calls finish and join before returning).
 
 <div class="ref-item" id="std-tasks-job_id"><a class="ref-name" href="#std-tasks-job_id">std.tasks.job_id</a></div>
 
@@ -543,7 +909,10 @@ Runs side-effecting `f(i)` for `i` in `0..n` with at most `max_concurrency` conc
 pub fn job_id() -> u64
 ```
 
-The running job's process-unique, stable, non-zero execution id, distinct across concurrent, helped, and inline-fallback jobs on the same OS thread (and across cooperative VM fibers).
+The running job's process-unique, stable, non-zero execution id, distinct across concurrent, helped, and
+inline-fallback jobs on the same OS thread (and across cooperative VM fibers). Lazily minted
+on first call (zero atomics for jobs that never read it); returns `0` on a legacy 256-byte
+TLS host.
 
 <div class="ref-item" id="std-tasks-par_for"><a class="ref-name" href="#std-tasks-par_for">std.tasks.par_for</a></div>
 
@@ -551,7 +920,9 @@ The running job's process-unique, stable, non-zero execution id, distinct across
 pub fn par_for<T>(items: [T], f: |T| -> () from {}) needs { Tasks }
 ```
 
-`par_map` without a result block.
+`par_map` without a result block. Visits every item even under cancellation; a custom
+`Tasks` layer that drops a run, or returns from `scope_exit` before every worker retired, traps
+instead of returning early (`par_join_check`).
 
 <div class="ref-item" id="std-tasks-par_for_chunks_mut"><a class="ref-name" href="#std-tasks-par_for_chunks_mut">std.tasks.par_for_chunks_mut</a></div>
 
@@ -559,7 +930,12 @@ pub fn par_for<T>(items: [T], f: |T| -> () from {}) needs { Tasks }
 pub fn par_for_chunks_mut<T: std.Portable>(mut items: [T], chunk_len: u64, f: |u64, mut [T]| -> () from {}) needs { Tasks }
 ```
 
-Splits `items` into provably disjoint contiguous mutable sub-slices of `chunk_len` elements (the last chunk shorter when `items.len` is not a multiple) and runs `f(chunk_idx, mut chunk)` in parallel across `Tasks` workers using dynamic atomic work-stealing over chunks.
+Splits `items` into provably disjoint contiguous mutable sub-slices of `chunk_len` elements
+(the last chunk shorter when `items.len` is not a multiple) and runs `f(chunk_idx, mut chunk)`
+in parallel across `Tasks` workers using dynamic atomic work-stealing over chunks.
+Every chunk is visited once, even when the parent is cancelled; a custom `Tasks` layer that
+drops a worker or returns before every worker ends traps instead of leaving chunks unvisited.
+Traps `requires_violation` when `chunk_len == 0`; does nothing when `items.len == 0`.
 
 <div class="ref-item" id="std-tasks-par_map"><a class="ref-name" href="#std-tasks-par_map">std.tasks.par_map</a></div>
 
@@ -567,7 +943,18 @@ Splits `items` into provably disjoint contiguous mutable sub-slices of `chunk_le
 pub fn par_map<T: ?Discard, U>(items: [T], f: |T| -> U from {}) -> Vec<U> needs { Tasks }
 ```
 
-`f` over every item, results in `items` order, the items split into one run per thread (`Tasks.width()`), the calling thread running its share: one heap block (the result) and no other allocation.
+`f` over every item, results in `items` order, the items split into one run per thread
+(`Tasks.width()`), the calling thread running its share: one heap block (the result) and no
+other allocation. Each result is written straight into its slot, and a `Tasks` layer that drops
+or leaves any chunk unfinished frees initialized slots and the result block without running
+uninitialized `U` drops and traps instead of returning uninitialized memory.
+`f` runs on any thread at once, so it captures only what every thread may read and reaches
+only a `shareable` service: `std.tasks.Tasks` itself is one, so `f` may call a helper that
+parallelizes again and the nesting stays live (a waiting worker runs its own queued work,
+`std.rt.pool_wait`); an unshared service is refused where it is used, and a custom `Tasks`
+layer must hold only `Shareable` state. Its result borrows nothing (`from {}`) and crosses
+back to the caller. `items` is only lent to `f`, never moved or dropped, so it may hold linear
+values (`T: ?Discard`); `U` stays `Discard`, because the trap path drops finished slots.
 
 <div class="ref-item" id="std-tasks-par_map_dynamic"><a class="ref-name" href="#std-tasks-par_map_dynamic">std.tasks.par_map_dynamic</a></div>
 
@@ -575,7 +962,10 @@ pub fn par_map<T: ?Discard, U>(items: [T], f: |T| -> U from {}) -> Vec<U> needs 
 pub fn par_map_dynamic<T: std.Shareable, U: std.Portable>(items: [T], chunk_len: u64, f: |T| -> U from {}) -> Vec<U> needs { Tasks }
 ```
 
-Work-stealing `par_map` over `chunk_len`-sized tiles using a shared atomic tile counter so heterogeneous cores can share work.
+Work-stealing `par_map` over `chunk_len`-sized tiles using a shared atomic tile counter so
+heterogeneous cores can share work. Total even when the parent is cancelled;
+traps cleanly without exposing uninitialized `U` slots if a custom
+`Tasks` layer drops work.
 
 <div class="ref-item" id="std-tasks-parallel_for"><a class="ref-name" href="#std-tasks-parallel_for">std.tasks.parallel_for</a></div>
 
@@ -583,7 +973,13 @@ Work-stealing `par_map` over `chunk_len`-sized tiles using a shared atomic tile 
 pub fn parallel_for(workers: u64, f: |u64| -> () from {}) needs { Tasks }
 ```
 
-Runs `f(i)` exactly once for every worker index `i` in `0..workers`, split into `min(workers, PAR_MAX_RUNS)` contiguous runs: run 0 (worker `0`, alone up to `PAR_MAX_RUNS` workers) on the calling thread, runs 1..
+Runs `f(i)` exactly once for every worker index `i` in `0..workers`, split into
+`min(workers, PAR_MAX_RUNS)` contiguous runs: run 0 (worker `0`, alone up to `PAR_MAX_RUNS`
+workers) on the calling thread, runs 1.. forked into one scope that the call joins before it
+returns. Past `PAR_MAX_RUNS` no index is skipped or repeated, but the indices of one run run
+one after another, so `f` must not wait on another index. `workers == 0` does nothing. Like `par_for`, every
+index runs even when the parent is cancelled, and a custom `Tasks` layer that drops a run, or
+returns from `scope_exit` before every run retired, traps instead of returning early.
 
 <div class="ref-item" id="std-tasks-race_n_ok"><a class="ref-name" href="#std-tasks-race_n_ok">std.tasks.race_n_ok</a></div>
 
@@ -591,7 +987,24 @@ Runs `f(i)` exactly once for every worker index `i` in `0..workers`, split into 
 pub fn race_n_ok<T: std.Portable, E: std.Portable>(n: u64, max_concurrency: u64, f: |u64| -> std.Result<T, E> from {}) -> std.Result<T, E> needs { Tasks } requires n > 0u64 && max_concurrency > 0u64
 ```
 
-Races `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to `PAR_MAX_RUNS`), returning the first `Ok` or, when every index fails, the lowest-index `Err` (matching `race_ok`'s source-order rule).
+Races `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers (clamped to
+`PAR_MAX_RUNS`), returning the first `Ok` or, when every index fails, the lowest-index `Err`
+(matching `race_ok`'s source-order rule). Requires `n > 0` and `max_concurrency > 0`.
+Takes a `Result`-returning closure because `f` runs under `BodyAmbient.Parallel` (no implicit
+error forwarding across worker boundaries).
+
+On the first `Ok`, records it via atomic CAS, cancels the dispatch scope via `Tasks.cancel` so
+sibling scopes cancel and workers stop claiming new indices, and drops competing `Ok` values
+and any previously recorded `Err` cleanly. `Err` never cancels siblings; the lowest-index `Err`
+is kept in O(1) stack storage and any displaced `Err` is dropped outside the lock. Uses `.Drain`
+on the dispatch frame only so submitting forgotten worker handles does not cancel siblings
+before they finish; the first `Ok` cancels `dispatch` explicitly, and trap unwind still cancels
+the frame unconditionally.
+
+Workers stop claiming only once an `Ok` is claimed (not on bare parent cancellation), so
+`race_n_ok` cannot finish without an `Ok` or an `Err`; `f` inherits parent cancellation through
+its local scope and may return `Err` promptly. Registers a `ParCleanupNode` while
+`TLS_EXPORT_DEPTH != 0` so traps drop any recorded `Ok` or `Err`.
 
 <div class="ref-item" id="std-tasks-run_workers"><a class="ref-name" href="#std-tasks-run_workers">std.tasks.run_workers</a></div>
 
@@ -599,7 +1012,21 @@ Races `f(i)` for `i` in `0..n` with at most `max_concurrency` concurrent workers
 pub fn run_workers<T>(workers: u64, run_one: |u64| -> T from {}) -> Vec<T> needs { Tasks }
 ```
 
-Runs `run_one(i)` exactly once for every worker index `i` in `0..workers`, returning results in index order `0..workers`.
+Runs `run_one(i)` exactly once for every worker index `i` in `0..workers`, returning results
+in index order `0..workers`. `workers == 0` returns `[]`; `workers == 1` runs `run_one(0)`
+inline with no fork. For `workers >= 2`, splits `0..workers` into `min(workers, PAR_MAX_RUNS)`
+contiguous runs in one draining scope (matching `parallel_for`): runs `1..` are forked first
+and run `0` (worker `0` alone up to `PAR_MAX_RUNS`) runs on the calling thread, using one
+output buffer allocation natively. Past `PAR_MAX_RUNS` no index is skipped or repeated, and
+indices within one run execute sequentially, so `run_one` must not wait on another index when
+`workers > PAR_MAX_RUNS`.
+
+`run_one` runs in a parallel closure, so it captures only thread-safe bindings and may reach
+any `shareable` ambient service (such as `std.os.Libc`, `std.sys.Fs`, `std.sys.Stdio`, or
+`std.tasks.Tasks`). Like `par_map`, every index runs even when the parent is cancelled,
+registers a `ParCleanupNode` while `TLS_EXPORT_DEPTH != 0`, and traps instead of returning
+uninitialized memory if a `Tasks` layer drops a run or returns from `scope_exit` before every
+run retired.
 
 <div class="ref-item" id="std-tasks-scope_cancelled"><a class="ref-name" href="#std-tasks-scope_cancelled">std.tasks.scope_cancelled</a></div>
 
@@ -607,7 +1034,9 @@ Runs `run_one(i)` exactly once for every worker index `i` in `0..workers`, retur
 pub fn scope_cancelled() -> bool
 ```
 
-Whether the calling thread runs inside a cancelled native task scope (or has a cancelled ancestor scope), matching [`std.rt.cancel_scope_state`](std-tasks.html#std-rt-cancel_scope_state), [`std.sync.wait_any`](std-sync.html#std-sync-wait_any), and [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live).
+Whether the calling thread runs inside a cancelled native task scope (or has a cancelled
+ancestor scope), matching [`std.rt.cancel_scope_state`](std-tasks.html#std-rt-cancel_scope_state), [`std.sync.wait_any`](std-sync.html#std-sync-wait_any), and
+[`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live). Always `false` outside a scope and under the BIR VM.
 
 <div class="ref-item" id="std-tasks-scope_token"><a class="ref-name" href="#std-tasks-scope_token">std.tasks.scope_token</a></div>
 
@@ -615,7 +1044,7 @@ Whether the calling thread runs inside a cancelled native task scope (or has a c
 pub fn scope_token() -> CancelToken needs { Tasks }
 ```
 
-Returns the innermost enclosing `scope { ...
+Returns the innermost enclosing `scope { ... }`'s cancellation token; lowered by the compiler frontend.
 
 <div class="ref-item" id="std-tasks-scope_watches"><a class="ref-name" href="#std-tasks-scope_watches">std.tasks.scope_watches</a></div>
 
@@ -623,7 +1052,12 @@ Returns the innermost enclosing `scope { ...
 pub fn scope_watches(tok: CancelToken) -> bool
 ```
 
-True when `tok` belongs to the calling thread's active native scope or an ancestor scope (so [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) `wait` wakes promptly when `tok` is cancelled, including through native `Tasks.Deterministic`, via its armed wake node or bounded 20 ms slices inside `@export` or when no wake channel can be opened).
+True when `tok` belongs to the calling thread's active native scope or an ancestor scope
+(so [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) `wait` wakes promptly when `tok` is cancelled, including through
+native `Tasks.Deterministic`, via its armed wake node or bounded 20 ms slices inside `@export`
+or when no wake channel can be opened). Always `false` outside a scope, under the BIR VM
+(`std.perf.steps() != 0`, avoiding `fibers_active()`'s probe spawn so `Fibers.rng` stays
+untouched and pure callers stay out of `vm_only`), or for an empty token.
 
 <div class="ref-item" id="std-tasks-ScopeFrame-token"><a class="ref-name" href="#std-tasks-ScopeFrame-token">std.tasks.ScopeFrame.token</a></div>
 
@@ -637,7 +1071,10 @@ pub fn ScopeFrame.token(f: ScopeFrame) -> CancelToken
 pub fn sleep(d: std.time.Duration) needs { Tasks } fails { Cancelled }
 ```
 
-Sleeps for `d`, failing `Cancelled` if the calling thread's current scope (or an enclosing scope) is already cancelled or is cancelled before `d` elapses.
+Sleeps for `d`, failing `Cancelled` if the calling thread's current scope (or an enclosing
+scope) is already cancelled or is cancelled before `d` elapses. Non-positive durations still
+check cancellation and otherwise return immediately. Uses `CancelToken.wait_timeout` (`0` FDs;
+`0 B` heap natively; virtual clock under VM fibers). Outside a scope, waits the full duration.
 
 <div class="ref-item" id="std-tasks-Task-cancel"><a class="ref-name" href="#std-tasks-Task-cancel">std.tasks.Task.cancel</a></div>
 
@@ -645,7 +1082,12 @@ Sleeps for `d`, failing `Cancelled` if the calling thread's current scope (or an
 pub fn Task.cancel<T, E>(move t: Task<T, E>) needs { Tasks }
 ```
 
-Cancels the task: it flips its scope's cancel flag (the runtime's one cancellation domain) and never joins, because a fiber blocked on a channel or a sleep cannot be interrupted.
+Cancels the task: it flips its scope's cancel flag (the runtime's one cancellation domain)
+and never joins, because a fiber blocked on a channel or a sleep cannot be interrupted. A job
+that has run to the end has its payload dropped here; one still running drops it and frees
+its box when it ends, and the scope's exit waits for it. Dropping the outcome needs `T` and `E`
+to be `Discard` (the implicit bound of an unmarked `fn` parameter): a task whose `T` is
+linear is consumed only by `Task.join` / `Task.join_ok`.
 
 <div class="ref-item" id="std-tasks-Task-id"><a class="ref-name" href="#std-tasks-Task-id">std.tasks.Task.id</a></div>
 
@@ -659,7 +1101,15 @@ pub fn Task.id<T: ?Discard, E>(t: Task<T, E>) -> u64
 pub fn Task.join<T: ?Discard, E>(move t: Task<T, E>) -> std.Result<T, E> needs { Tasks }
 ```
 
-Waits for the task and returns its outcome.
+Waits for the task and returns its outcome. Native `PoolTasks`/`std.rt.OffPoolTasks` handles carry
+their spawning scheduler tag in `task_id` and always wait on that scheduler even if the caller
+moved the handle under a different `Tasks` layer. The one consumer of a `Task` whose `T` is
+linear (`T: ?Discard`): the value moves from the outcome box to the caller exactly once, and the
+handle itself is `linear`, so a task nobody joins is refused where its handle goes out of scope.
+`fork { .. }` accepts linear results. Because Blood has no `Drop` trait,
+recoverable `@export` traps unwind past `defer` (`_longjmp`) and abandon linear handles (e.g.
+`std.os.Fd`) uniformly without running user close functions, while still freeing the task box
+cell and tracking node and dropping owned buffer fields.
 
 <div class="ref-item" id="std-tasks-Task-join_ok"><a class="ref-name" href="#std-tasks-Task-join_ok">std.tasks.Task.join_ok</a></div>
 
@@ -667,9 +1117,11 @@ Waits for the task and returns its outcome.
 pub fn Task.join_ok<T: ?Discard>(move t: Task<T, NoError>) -> T needs { Tasks }
 ```
 
-Waits for an infallible task and returns its value directly.
+Waits for an infallible task and returns its value directly. Traps defensively if the outcome
+is `Err` (`NoError` is sealed with a private field and never constructed in `std.tasks`, and no
+`Task` constructor or infallible `fork` writes `Err`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for Cancelled</code> <code>std.Eq for CancelToken</code> <code>std.Eq for NoError</code> <code>std.Eq for TaskCell</code> <code>std.Eq for Timeout</code> <code>std.Show for Cancelled</code> <code>std.Show for NoError</code> <code>std.Show for Timeout</code></p>
+<p class="ref-impls"><code id="std-tasks-Eq_for_Cancelled">std.Eq for std.tasks.Cancelled</code> <code id="std-tasks-Eq_for_CancelToken">std.Eq for std.tasks.CancelToken</code> <code id="std-tasks-Eq_for_NoError">std.Eq for std.tasks.NoError</code> <code id="std-tasks-Eq_for_TaskCell">std.Eq for std.tasks.TaskCell</code> <code id="std-tasks-Eq_for_Timeout">std.Eq for std.tasks.Timeout</code> <code id="std-tasks-Show_for_Cancelled">std.Show for std.tasks.Cancelled</code> <code id="std-tasks-Show_for_NoError">std.Show for std.tasks.NoError</code> <code id="std-tasks-Show_for_Timeout">std.Show for std.tasks.Timeout</code></p>
 

@@ -1,19 +1,19 @@
 ---
 title: std/test
-description: Test helpers: TempDir, MemFs, capture layers. 99 public items, generated from blood's own signatures and doc comments.
+description: Test helpers: TempDir, MemFs, capture layers. 130 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
 | [std/test.blood](#std-test-blood) | 1 |
 | [std/test/fs_contract.blood](#std-test-fs-contract-blood) | 4 |
 | [std/test/host_helpers.blood](#std-test-host-helpers-blood) | 8 |
-| [std/test/layers.blood](#std-test-layers-blood) | 38 |
-| [std/test/memfs.blood](#std-test-memfs-blood) | 23 |
+| [std/test/layers.blood](#std-test-layers-blood) | 63 |
+| [std/test/memfs.blood](#std-test-memfs-blood) | 24 |
 | [std/test/temp_dir.blood](#std-test-temp-dir-blood) | 13 |
-| [std/test/trap.blood](#std-test-trap-blood) | 12 |
+| [std/test/trap.blood](#std-test-trap-blood) | 17 |
 
 ## std/test.blood
 
@@ -25,7 +25,8 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub layer std.sys.Fs.Empty: std.sys.Fs
 ```
 
-A deterministic read-only empty `Fs` for tests: `"/"` and `"."` are empty directories, every other read fails `NotFound`, and every write or mutation fails `Denied`.
+A deterministic read-only empty `Fs` for tests: `"/"` and `"."` are empty directories, every
+other read fails `NotFound`, and every write or mutation fails `Denied`.
 
 
 ## std/test/fs_contract.blood
@@ -38,7 +39,9 @@ A deterministic read-only empty `Fs` for tests: `"/"` and `"."` are empty direct
 pub fn std.test.verify_copy_contract(root: str) needs { std.sys.Fs, std.test.Asserts } fails { std.sys.IoError, std.Malformed }
 ```
 
-`Fs.copy_file` copies empty and multi-chunk files, replaces by default, refuses `FailIfExists`, a directory at either end, a missing source and a copy onto itself, and leaves no extra entry behind.
+`Fs.copy_file` copies empty and multi-chunk files, replaces by default, refuses
+`FailIfExists`, a directory at either end, a missing source and a copy onto itself, and leaves
+no extra entry behind.
 
 <div class="ref-item" id="std-test-verify_range_lock_contract"><a class="ref-name" href="#std-test-verify_range_lock_contract">std.test.verify_range_lock_contract</a></div>
 
@@ -46,7 +49,9 @@ pub fn std.test.verify_copy_contract(root: str) needs { std.sys.Fs, std.test.Ass
 pub fn std.test.verify_range_lock_contract(root: str) needs { std.sys.Fs, std.test.Asserts } fails { std.sys.IoError }
 ```
 
-`Fs.lock` answers `EBADF` for a read-only descriptor's exclusive range, `Invalid` for an empty or past-`MAX_FILE_LEN` range, keeps a whole-file flock through a range unlock, splits a partial unlock, and releases a range when its descriptor closes.
+`Fs.lock` answers `EBADF` for a read-only descriptor's exclusive range, `Invalid` for an empty
+or past-`MAX_FILE_LEN` range, keeps a whole-file flock through a range unlock, splits a
+partial unlock, and releases a range when its descriptor closes.
 
 <div class="ref-item" id="std-test-verify_write_at_contract"><a class="ref-name" href="#std-test-verify_write_at_contract">std.test.verify_write_at_contract</a></div>
 
@@ -54,7 +59,10 @@ pub fn std.test.verify_range_lock_contract(root: str) needs { std.sys.Fs, std.te
 pub fn std.test.verify_write_at_contract(root: str) needs { std.sys.Fs, std.test.Asserts } fails { std.sys.IoError }
 ```
 
-`Fs.write_at` writes at an offset without moving the cursor, does not extend a file for a zero-byte write, and rejects a read-only descriptor (`EBADF`), an append descriptor (`Invalid`) and an offset at or past `MAX_FILE_LEN` (`Invalid`).
+`Fs.write_at` writes at an offset without moving the cursor, does not extend a file for a
+zero-byte write, and rejects a read-only descriptor (`EBADF`), an append descriptor
+(`Invalid`) and an offset at or past `MAX_FILE_LEN` (`Invalid`). An empty `Fs.write_all`
+likewise preserves file size and cursor when the cursor sits past EOF after `truncate`.
 
 <div class="ref-item" id="std-test-verify_write_atomic_contract"><a class="ref-name" href="#std-test-verify_write_atomic_contract">std.test.verify_write_atomic_contract</a></div>
 
@@ -62,7 +70,8 @@ pub fn std.test.verify_write_at_contract(root: str) needs { std.sys.Fs, std.test
 pub fn std.test.verify_write_atomic_contract(root: str) needs { std.sys.Fs, std.test.Asserts } fails { std.sys.IoError, std.Malformed }
 ```
 
-`Fs.write_atomic` creates a file, replaces it with shorter and empty contents, and leaves one entry behind.
+`Fs.write_atomic` creates a file, replaces it with shorter and empty contents, and leaves one
+entry behind.
 
 
 ## std/test/host_helpers.blood
@@ -72,7 +81,7 @@ pub fn std.test.verify_write_atomic_contract(root: str) needs { std.sys.Fs, std.
 <div class="ref-item" id="std-test-ClangFile"><a class="ref-name" href="#std-test-ClangFile">std.test.ClangFile</a></div>
 
 ```blood sig
-pub struct ClangFile
+pub struct ClangFile { name: str, text: str }
 ```
 
 One C source or header file written into a temporary directory before a `clang` syntax check.
@@ -85,7 +94,9 @@ One C source or header file written into a temporary directory before a `clang` 
 pub fn assert_clang_c11(prefix: str, files: [ClangFile], checks: [str], extra_flags: [str]) needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero }
 ```
 
-Write `files` into a fresh temp directory and assert `clang` accepts every entry in `checks` under `-std=c11 -Wall -Wextra -Werror -fsyntax-only` plus `extra_flags` (adding `-x c` for `.h` inputs and `-I <dir>` so consumer `.c` files can include sibling headers).
+Write `files` into a fresh temp directory and assert `clang` accepts every entry in `checks`
+under `-std=c11 -Wall -Wextra -Werror -fsyntax-only` plus `extra_flags` (adding `-x c` for `.h`
+inputs and `-I <dir>` so consumer `.c` files can include sibling headers).
 
 <div class="ref-item" id="std-test-find_clang"><a class="ref-name" href="#std-test-find_clang">std.test.find_clang</a></div>
 
@@ -93,7 +104,8 @@ Write `files` into a fresh temp directory and assert `clang` accepts every entry
 pub fn find_clang() -> str needs { std.sys.Env, std.sys.Fs }
 ```
 
-Locates `clang` on the current host: `BLOOD_CC` -> `clang` on `PATH` -> standard Windows LLVM & Visual Studio `VC\Tools\Llvm\{x64,ARM64}\bin\clang.exe` -> `"clang"`/`"clang.exe"`.
+Locates `clang` on the current host: `BLOOD_CC` -> `clang` on `PATH` -> standard Windows LLVM &
+Visual Studio `VC\Tools\Llvm\{x64,ARM64}\bin\clang.exe` -> `"clang"`/`"clang.exe"`.
 
 <div class="ref-item" id="std-test-find_clang_in"><a class="ref-name" href="#std-test-find_clang_in">std.test.find_clang_in</a></div>
 
@@ -101,7 +113,9 @@ Locates `clang` on the current host: `BLOOD_CC` -> `clang` on `PATH` -> standard
 pub fn find_clang_in(flavor: std.path.PathFlavor) -> str needs { std.sys.Env, std.sys.Fs }
 ```
 
-Resolves `clang` under `flavor`: `BLOOD_CC` -> `std.sys.which_for(flavor, "clang", .BinaryOnly)` -> standard Windows LLVM & Visual Studio `VC\Tools\Llvm\{x64,ARM64}\bin\clang.exe` -> `"clang"`/`"clang.exe"`.
+Resolves `clang` under `flavor`: `BLOOD_CC` -> `std.sys.which_for(flavor, "clang", .BinaryOnly)`
+-> standard Windows LLVM & Visual Studio `VC\Tools\Llvm\{x64,ARM64}\bin\clang.exe` ->
+`"clang"`/`"clang.exe"`.
 
 <div class="ref-item" id="std-test-make_dir_link"><a class="ref-name" href="#std-test-make_dir_link">std.test.make_dir_link</a></div>
 
@@ -109,7 +123,8 @@ Resolves `clang` under `flavor`: `BLOOD_CC` -> `std.sys.which_for(flavor, "clang
 pub fn make_dir_link(link_path: str, target: str) needs { std.sys.Env, std.sys.Process } fails { std.sys.IoError }
 ```
 
-Creates a directory link at `link_path` pointing to `target` (`ln -s` on POSIX, unprivileged `cmd.exe /d /s /c mklink /J` NTFS junction on Windows).
+Creates a directory link at `link_path` pointing to `target` (`ln -s` on POSIX, unprivileged
+`cmd.exe /d /s /c mklink /J` NTFS junction on Windows).
 
 <div class="ref-item" id="std-test-make_dir_link_in"><a class="ref-name" href="#std-test-make_dir_link_in">std.test.make_dir_link_in</a></div>
 
@@ -117,7 +132,8 @@ Creates a directory link at `link_path` pointing to `target` (`ln -s` on POSIX, 
 pub fn make_dir_link_in(flavor: std.path.PathFlavor, link_path: str, target: str) needs { std.sys.Env, std.sys.Process } fails { std.sys.IoError }
 ```
 
-Creates a directory link at `link_path` pointing to `target` using `flavor` (`ln -s` on POSIX, unprivileged NTFS junction `cmd.exe /d /s /c mklink /J` on Windows).
+Creates a directory link at `link_path` pointing to `target` using `flavor` (`ln -s` on POSIX,
+unprivileged NTFS junction `cmd.exe /d /s /c mklink /J` on Windows).
 
 <div class="ref-item" id="std-test-try_make_file_link"><a class="ref-name" href="#std-test-try_make_file_link">std.test.try_make_file_link</a></div>
 
@@ -125,7 +141,8 @@ Creates a directory link at `link_path` pointing to `target` using `flavor` (`ln
 pub fn try_make_file_link(link_path: str, target: str) -> bool needs { std.sys.Env, std.sys.Process } fails { std.sys.IoError }
 ```
 
-Creates a file symlink at `link_path` pointing to `target` (`ln -s` on POSIX, `mklink` on Windows).
+Creates a file symlink at `link_path` pointing to `target` (`ln -s` on POSIX, `mklink` on
+Windows). Returns `true` when created, or `false` cleanly on Windows if `ERROR_PRIVILEGE_NOT_HELD`.
 
 <div class="ref-item" id="std-test-try_make_file_link_in"><a class="ref-name" href="#std-test-try_make_file_link_in">std.test.try_make_file_link_in</a></div>
 
@@ -133,7 +150,9 @@ Creates a file symlink at `link_path` pointing to `target` (`ln -s` on POSIX, `m
 pub fn try_make_file_link_in(flavor: std.path.PathFlavor, link_path: str, target: str) -> bool needs { std.sys.Env, std.sys.Process } fails { std.sys.IoError }
 ```
 
-Creates a file symlink at `link_path` pointing to `target` using `flavor`.
+Creates a file symlink at `link_path` pointing to `target` using `flavor`. Returns `true` when
+created, `false` on Windows when `mklink` fails with `ERROR_PRIVILEGE_NOT_HELD`, and fails
+`IoError` on any other error.
 
 
 ## std/test/layers.blood
@@ -147,6 +166,8 @@ pub shareable service std.sys.Clock.TestControl
 ```
 
 Internal control service for `std.sys.Clock.Test` (no duplicate `now` op).
+Call `std.sys.Clock.Test.{advance, set_step, reset, reading}` rather than its ops directly;
+list `std.sys.Clock.TestControl` in `needs { ... }` on helpers that drive the test clock.
 
 <div class="ref-item" id="std-sys-Env-TestControl"><a class="ref-name" href="#std-sys-Env-TestControl">std.sys.Env.TestControl</a></div>
 
@@ -155,6 +176,9 @@ pub shareable service std.sys.Env.TestControl
 ```
 
 Internal control service for `std.sys.Env.Test` (no duplicate `std.sys.Env` ops).
+Call `std.sys.Env.Test.{set, set_bytes, unset, push_arg, push_arg_bytes, clear_args,
+set_hostname, var_count}` rather than its ops directly; list `std.sys.Env.TestControl` in `needs { ... }` on
+helpers that drive the test environment.
 
 <div class="ref-item" id="std-sys-Stdio-CaptureControl"><a class="ref-name" href="#std-sys-Stdio-CaptureControl">std.sys.Stdio.CaptureControl</a></div>
 
@@ -163,6 +187,9 @@ pub shareable service std.sys.Stdio.CaptureControl
 ```
 
 Internal control service for `std.sys.Stdio.Capture` (no duplicate `std.sys.Stdio` ops).
+Call `std.sys.Stdio.Capture.{feed, feed_text, set_tty, stdout_bytes, stderr_bytes, stdout_text,
+stderr_text, stdin_left, clear_stdout, clear_stderr}` rather than its ops directly; list
+`std.sys.Stdio.CaptureControl` in `needs { ... }` on helpers that drive captured stdio.
 
 <div class="ref-item" id="std-sys-TlsRoots-TestControl"><a class="ref-name" href="#std-sys-TlsRoots-TestControl">std.sys.TlsRoots.TestControl</a></div>
 
@@ -171,6 +198,8 @@ pub shareable service std.sys.TlsRoots.TestControl
 ```
 
 Internal control service for `std.sys.TlsRoots.Test` (no duplicate `system_roots` op).
+Call `std.sys.TlsRoots.Test.{set_pem, set_der, set_error}` rather than its ops directly;
+list `std.sys.TlsRoots.TestControl` in `needs { ... }` on helpers that seed test roots.
 
 <p class="ref-kind">Layers</p>
 
@@ -180,7 +209,8 @@ Internal control service for `std.sys.TlsRoots.Test` (no duplicate `system_roots
 pub layer std.sys.Clock.Fixed: std.sys.Clock
 ```
 
-A deterministic `Clock` for tests: `now` always returns `0`, `wall` the Unix epoch (`ns: 0`), `zone_offset` UTC (`0`) at every instant, and every `sleep` returns at once.
+A deterministic `Clock` for tests: `now` always returns `0`, `wall` the Unix epoch
+(`ns: 0`), `zone_offset` UTC (`0`) at every instant, and every `sleep` returns at once.
 
 <div class="ref-item" id="std-sys-Clock-Test"><a class="ref-name" href="#std-sys-Clock-Test">std.sys.Clock.Test</a></div>
 
@@ -188,7 +218,12 @@ A deterministic `Clock` for tests: `now` always returns `0`, `wall` the Unix epo
 pub layer std.sys.Clock.Test: std.sys.Clock, std.sys.Clock.TestControl
 ```
 
-A `std.sys.Clock` that starts at `0` (the Unix epoch for `wall`) and moves only when driven or slept: `now` and `wall` share one saturating nanosecond counter (each read adds its step, with `wall` clamped at `std.i64.MAX`), `sleep` advances it by `d` at once (no-op for a zero or negative `d`), and the zone is UTC.
+A `std.sys.Clock` that starts at `0` (the Unix epoch for `wall`) and moves only when driven
+or slept: `now` and `wall` share one saturating nanosecond counter (each read adds its step,
+with `wall` clamped at `std.i64.MAX`), `sleep` advances it by `d` at once (no-op for a zero or
+negative `d`), and the zone is UTC. Provide `std.sys.Clock.Test` alone — each `provide`
+creates fresh state shared by `std.sys.Clock` and `std.sys.Clock.TestControl`.
+`std.sys.Clock.Fixed` is the stateless zero clock.
 
 <div class="ref-item" id="std-sys-Env-Test"><a class="ref-name" href="#std-sys-Env-Test">std.sys.Env.Test</a></div>
 
@@ -196,7 +231,10 @@ A `std.sys.Clock` that starts at `0` (the Unix epoch for `wall`) and moves only 
 pub layer std.sys.Env.Test: std.sys.Env, std.sys.Env.TestControl
 ```
 
-A `std.sys.Env` answered from memory: a test seeds variables, arguments and a host name via `std.sys.Env.Test.*`, and every read is a pure table lookup.
+A `std.sys.Env` answered from memory: a test seeds variables, arguments and a host name via
+`std.sys.Env.Test.*`, and every read is a pure table lookup. Provide `std.sys.Env.Test` alone —
+each `provide` creates fresh empty state with host name `"test-host"` shared by `std.sys.Env`
+and `std.sys.Env.TestControl`.
 
 <div class="ref-item" id="std-sys-Stdio-BrokenPipe"><a class="ref-name" href="#std-sys-Stdio-BrokenPipe">std.sys.Stdio.BrokenPipe</a></div>
 
@@ -204,7 +242,9 @@ A `std.sys.Env` answered from memory: a test seeds variables, arguments and a ho
 pub layer std.sys.Stdio.BrokenPipe: std.sys.Stdio
 ```
 
-A `std.sys.Stdio` whose writes fail `BrokenPipe` (`EPIPE`), the answer a real stdout gives once the reader closed it: the layer that proves a caller handles SIGPIPE and EPIPE without ending the process.
+A `std.sys.Stdio` whose writes fail `BrokenPipe` (`EPIPE`), the answer a real stdout
+gives once the reader closed it: the layer that proves a caller handles SIGPIPE and EPIPE
+without ending the process. Reads are end of input and no descriptor is a terminal.
 
 <div class="ref-item" id="std-sys-Stdio-Capture"><a class="ref-name" href="#std-sys-Stdio-Capture">std.sys.Stdio.Capture</a></div>
 
@@ -212,7 +252,13 @@ A `std.sys.Stdio` whose writes fail `BrokenPipe` (`EPIPE`), the answer a real st
 pub layer std.sys.Stdio.Capture: std.sys.Stdio, std.sys.Stdio.CaptureControl
 ```
 
-A `std.sys.Stdio` kept in memory: `std.sys.Stdio.Capture.feed` seeds standard input, `Stdio.write_out` and `Stdio.eprintln` append to stdout and stderr, and `std.sys.Stdio.Capture.stdout_text` reads the bytes a test checks.
+A `std.sys.Stdio` kept in memory: `std.sys.Stdio.Capture.feed` seeds standard input,
+`Stdio.write_out` and `Stdio.eprintln` append to stdout and stderr, and
+`std.sys.Stdio.Capture.stdout_text` reads the bytes a test checks. Provide
+`std.sys.Stdio.Capture` alone — each `provide` creates fresh state shared by `std.sys.Stdio`
+and `std.sys.Stdio.CaptureControl` behind one mutex, so a worker may write while the test reads.
+For custom readers or fault injection, provide `std.sys.Stdio.Capture` on the outside and a
+narrower `std.sys.Stdio` wrapper forwarding `needs { std.sys.Stdio }` inside it.
 
 <div class="ref-item" id="std-sys-Stdio-Full"><a class="ref-name" href="#std-sys-Stdio-Full">std.sys.Stdio.Full</a></div>
 
@@ -220,7 +266,10 @@ A `std.sys.Stdio` kept in memory: `std.sys.Stdio.Capture.feed` seeds standard in
 pub layer std.sys.Stdio.Full: std.sys.Stdio
 ```
 
-A `std.sys.Stdio` whose stdout writes fail with the disk-full errno (`ENOSPC`, reported as `IoKind.Other { code: 28 }`) while standard error still works: the layer that proves a caller reports a full output instead of retrying or crashing.
+A `std.sys.Stdio` whose stdout writes fail with the disk-full errno (`ENOSPC`, reported as
+`IoKind.Other { code: 28 }`) while standard error still works: the layer that proves a
+caller reports a full output instead of retrying or crashing. Reads are end of input and no
+descriptor is a terminal.
 
 <div class="ref-item" id="std-sys-Stdio-Null"><a class="ref-name" href="#std-sys-Stdio-Null">std.sys.Stdio.Null</a></div>
 
@@ -228,7 +277,8 @@ A `std.sys.Stdio` whose stdout writes fail with the disk-full errno (`ENOSPC`, r
 pub layer std.sys.Stdio.Null: std.sys.Stdio
 ```
 
-The `std.sys.Stdio` a command sees when its output is not what a test checks: every read is end of input, every write is discarded, and no descriptor is a terminal.
+The `std.sys.Stdio` a command sees when its output is not what a test checks: every read is
+end of input, every write is discarded, and no descriptor is a terminal.
 
 <div class="ref-item" id="std-sys-TlsRoots-Empty"><a class="ref-name" href="#std-sys-TlsRoots-Empty">std.sys.TlsRoots.Empty</a></div>
 
@@ -236,7 +286,8 @@ The `std.sys.Stdio` a command sees when its output is not what a test checks: ev
 pub layer std.sys.TlsRoots.Empty: std.sys.TlsRoots
 ```
 
-A `std.sys.TlsRoots` that answers with zero trust anchors (`RootSource.Der { certs: [] }`): pure, zero-state, deterministic, and identical on every OS.
+A `std.sys.TlsRoots` that answers with zero trust anchors (`RootSource.Der { certs: [] }`):
+pure, zero-state, deterministic, and identical on every OS.
 
 <div class="ref-item" id="std-sys-TlsRoots-Test"><a class="ref-name" href="#std-sys-TlsRoots-Test">std.sys.TlsRoots.Test</a></div>
 
@@ -244,7 +295,214 @@ A `std.sys.TlsRoots` that answers with zero trust anchors (`RootSource.Der { cer
 pub layer std.sys.TlsRoots.Test: std.sys.TlsRoots, std.sys.TlsRoots.TestControl
 ```
 
-A `std.sys.TlsRoots` answered from memory: seed PEM bytes, DER certificates, or an `IoError` via `std.sys.TlsRoots.Test.{set_pem, set_der, set_error}`.
+A `std.sys.TlsRoots` answered from memory: seed PEM bytes, DER certificates, or an `IoError`
+via `std.sys.TlsRoots.Test.{set_pem, set_der, set_error}`. Provide `std.sys.TlsRoots.Test`
+alone — each `provide` creates fresh empty state (`Der { certs: [] }`) shared by
+`std.sys.TlsRoots` and `std.sys.TlsRoots.TestControl`. `std.sys.TlsRoots.Empty` is the
+stateless empty root store.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Clock-TestControl-advance"><a class="ref-name" href="#std-sys-Clock-TestControl-advance">std.sys.Clock.TestControl.advance</a></div>
+
+```blood sig
+fn std.sys.Clock.TestControl.advance(d: std.time.Duration)
+```
+
+Adds `d` to the reading when `d.ns > 0` (saturating at `std.u64.MAX`).
+
+<div class="ref-item" id="std-sys-Clock-TestControl-reading"><a class="ref-name" href="#std-sys-Clock-TestControl-reading">std.sys.Clock.TestControl.reading</a></div>
+
+```blood sig
+fn std.sys.Clock.TestControl.reading() -> u64
+```
+
+The reading the next `now` returns, without stepping.
+
+<div class="ref-item" id="std-sys-Clock-TestControl-reset"><a class="ref-name" href="#std-sys-Clock-TestControl-reset">std.sys.Clock.TestControl.reset</a></div>
+
+```blood sig
+fn std.sys.Clock.TestControl.reset()
+```
+
+Returns the clock to `0` with no step.
+
+<div class="ref-item" id="std-sys-Clock-TestControl-set_step"><a class="ref-name" href="#std-sys-Clock-TestControl-set_step">std.sys.Clock.TestControl.set_step</a></div>
+
+```blood sig
+fn std.sys.Clock.TestControl.set_step(d: std.time.Duration)
+```
+
+Makes every later `now` or `wall` add `d` after returning (clamped at `0` for `d.ns <= 0`).
+
+<div class="ref-item" id="std-sys-Env-TestControl-clear_args"><a class="ref-name" href="#std-sys-Env-TestControl-clear_args">std.sys.Env.TestControl.clear_args</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.clear_args()
+```
+
+Removes every command-line argument.
+
+<div class="ref-item" id="std-sys-Env-TestControl-push_arg"><a class="ref-name" href="#std-sys-Env-TestControl-push_arg">std.sys.Env.TestControl.push_arg</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.push_arg(a: str)
+```
+
+Appends `a` as the next command-line argument.
+
+<div class="ref-item" id="std-sys-Env-TestControl-push_arg_bytes"><a class="ref-name" href="#std-sys-Env-TestControl-push_arg_bytes">std.sys.Env.TestControl.push_arg_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.push_arg_bytes(a: [u8])
+```
+
+Appends raw OS bytes `a` as the next command-line argument (lossless in `arg_bytes`,
+lossy `U+FFFD` in `arg`, matching `SystemEnv`).
+
+<div class="ref-item" id="std-sys-Env-TestControl-set"><a class="ref-name" href="#std-sys-Env-TestControl-set">std.sys.Env.TestControl.set</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.set(name: str, value: str)
+```
+
+Sets `name` to `value`, replacing any earlier value (invalid names or NUL values are ignored).
+
+<div class="ref-item" id="std-sys-Env-TestControl-set_bytes"><a class="ref-name" href="#std-sys-Env-TestControl-set_bytes">std.sys.Env.TestControl.set_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.set_bytes(name: str, value: [u8]) fails { std.Malformed }
+```
+
+Sets `name` to raw OS bytes `value`, failing `std.Malformed` on an invalid name or NUL byte.
+
+<div class="ref-item" id="std-sys-Env-TestControl-set_hostname"><a class="ref-name" href="#std-sys-Env-TestControl-set_hostname">std.sys.Env.TestControl.set_hostname</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.set_hostname(h: str)
+```
+
+Sets the name `hostname` answers.
+
+<div class="ref-item" id="std-sys-Env-TestControl-unset"><a class="ref-name" href="#std-sys-Env-TestControl-unset">std.sys.Env.TestControl.unset</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.unset(name: str)
+```
+
+Removes `name`, as if it were never set.
+
+<div class="ref-item" id="std-sys-Env-TestControl-var_count"><a class="ref-name" href="#std-sys-Env-TestControl-var_count">std.sys.Env.TestControl.var_count</a></div>
+
+```blood sig
+fn std.sys.Env.TestControl.var_count() -> u64
+```
+
+How many variables are set.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-clear_stderr"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-clear_stderr">std.sys.Stdio.CaptureControl.clear_stderr</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.clear_stderr()
+```
+
+Forgets everything written to stderr, keeping the input and stdout.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-clear_stdout"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-clear_stdout">std.sys.Stdio.CaptureControl.clear_stdout</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.clear_stdout()
+```
+
+Forgets everything written to stdout, keeping the input and stderr.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-feed"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-feed">std.sys.Stdio.CaptureControl.feed</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.feed(bytes: [u8])
+```
+
+Appends `bytes` to the input a later `read_in` hands out.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-feed_text"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-feed_text">std.sys.Stdio.CaptureControl.feed_text</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.feed_text(s: str)
+```
+
+Appends `s`'s bytes to the input a later `read_in` hands out.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-set_tty"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-set_tty">std.sys.Stdio.CaptureControl.set_tty</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.set_tty(on: bool)
+```
+
+Makes `is_tty` answer `on` for every descriptor.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-stderr_bytes"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-stderr_bytes">std.sys.Stdio.CaptureControl.stderr_bytes</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.stderr_bytes() -> std.Vec<u8>
+```
+
+stderr's bytes so far, as a fresh independent list without draining.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-stderr_text"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-stderr_text">std.sys.Stdio.CaptureControl.stderr_text</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.stderr_text() -> str fails { std.Malformed }
+```
+
+stderr's bytes as UTF-8 text without draining, or `Malformed` at the first invalid byte.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-stdin_left"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-stdin_left">std.sys.Stdio.CaptureControl.stdin_left</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.stdin_left() -> u64
+```
+
+How many input bytes have not been read yet.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-stdout_bytes"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-stdout_bytes">std.sys.Stdio.CaptureControl.stdout_bytes</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.stdout_bytes() -> std.Vec<u8>
+```
+
+stdout's bytes so far, as a fresh independent list without draining.
+
+<div class="ref-item" id="std-sys-Stdio-CaptureControl-stdout_text"><a class="ref-name" href="#std-sys-Stdio-CaptureControl-stdout_text">std.sys.Stdio.CaptureControl.stdout_text</a></div>
+
+```blood sig
+fn std.sys.Stdio.CaptureControl.stdout_text() -> str fails { std.Malformed }
+```
+
+stdout's bytes as UTF-8 text without draining, or `Malformed` at the first invalid byte.
+
+<div class="ref-item" id="std-sys-TlsRoots-TestControl-set_der"><a class="ref-name" href="#std-sys-TlsRoots-TestControl-set_der">std.sys.TlsRoots.TestControl.set_der</a></div>
+
+```blood sig
+fn std.sys.TlsRoots.TestControl.set_der(certs: std.Vec<std.Vec<u8>>)
+```
+
+Makes `system_roots` return `RootSource.Der` holding a copy of `certs`.
+
+<div class="ref-item" id="std-sys-TlsRoots-TestControl-set_error"><a class="ref-name" href="#std-sys-TlsRoots-TestControl-set_error">std.sys.TlsRoots.TestControl.set_error</a></div>
+
+```blood sig
+fn std.sys.TlsRoots.TestControl.set_error(kind: std.sys.IoKind, path: str)
+```
+
+Makes `system_roots` fail with `IoError { kind, path }`.
+
+<div class="ref-item" id="std-sys-TlsRoots-TestControl-set_pem"><a class="ref-name" href="#std-sys-TlsRoots-TestControl-set_pem">std.sys.TlsRoots.TestControl.set_pem</a></div>
+
+```blood sig
+fn std.sys.TlsRoots.TestControl.set_pem(bytes: [u8])
+```
+
+Makes `system_roots` return `RootSource.Pem` holding a copy of `bytes`.
 
 <p class="ref-kind">Functions</p>
 
@@ -278,7 +536,8 @@ Resets the active `std.sys.Clock.Test` to `0` with no per-read step.
 pub fn std.sys.Clock.Test.set_step(d: std.time.Duration) needs { std.sys.Clock.TestControl }
 ```
 
-Makes every later `now` or `wall` on the active `std.sys.Clock.Test` add `d` after returning (clamped at `0` for `d.ns <= 0`).
+Makes every later `now` or `wall` on the active `std.sys.Clock.Test` add `d` after returning
+(clamped at `0` for `d.ns <= 0`).
 
 <div class="ref-item" id="std-sys-Env-Test-clear_args"><a class="ref-name" href="#std-sys-Env-Test-clear_args">std.sys.Env.Test.clear_args</a></div>
 
@@ -310,7 +569,9 @@ Appends raw OS bytes `a` as the next command-line argument on the active `std.sy
 pub fn std.sys.Env.Test.set(name: str, value: str) needs { std.sys.Env.TestControl }
 ```
 
-Sets `name` to `value` on the active `std.sys.Env.Test`, replacing any earlier value.
+Sets `name` to `value` on the active `std.sys.Env.Test`, replacing any earlier value. Invalid
+names (empty, `=`, NUL) or values containing NUL are ignored without modifying existing entries;
+use [`std.sys.Env.Test.set_bytes`](std-test.html#std-sys-Env-Test-set_bytes) to receive `std.Malformed`.
 
 <div class="ref-item" id="std-sys-Env-Test-set_bytes"><a class="ref-name" href="#std-sys-Env-Test-set_bytes">std.sys.Env.Test.set_bytes</a></div>
 
@@ -318,7 +579,8 @@ Sets `name` to `value` on the active `std.sys.Env.Test`, replacing any earlier v
 pub fn std.sys.Env.Test.set_bytes(name: str, value: [u8]) needs { std.sys.Env.TestControl } fails { std.Malformed }
 ```
 
-Sets `name` to raw OS bytes `value` on the active `std.sys.Env.Test`, failing `std.Malformed` when `name` is invalid (empty, `=`, NUL) or `value` holds a NUL byte.
+Sets `name` to raw OS bytes `value` on the active `std.sys.Env.Test`, failing
+`std.Malformed` when `name` is invalid (empty, `=`, NUL) or `value` holds a NUL byte.
 
 <div class="ref-item" id="std-sys-Env-Test-set_hostname"><a class="ref-name" href="#std-sys-Env-Test-set_hostname">std.sys.Env.Test.set_hostname</a></div>
 
@@ -460,6 +722,8 @@ pub service std.sys.VolumeSwap
 ```
 
 Mount and unmount in matching pairs, in an isolated `MemFs` scope.
+Use each descriptor only with its own volume mounted. Like a kernel
+file descriptor, its number can mean something else on another mount.
 
 <p class="ref-kind">Layers</p>
 
@@ -469,7 +733,9 @@ Mount and unmount in matching pairs, in an isolated `MemFs` scope.
 pub layer std.sys.MemFs(): std.sys.Fs, std.sys.VolumeSwap
 ```
 
-`std.sys.Fs` answered from memory: each `provide` holds one fresh `MemFsBox` in a `Shared<Mutex<MemFsBox>>` and releases it when the provide ends, so std, store and user tests read, write, and `open`/`read_at`/`size`/`close` virtual descriptors with no system call.
+`std.sys.Fs` answered from memory: each `provide` holds one fresh `MemFsBox` in a
+`Shared<Mutex<MemFsBox>>` and releases it when the provide ends, so std, store and user tests
+read, write, and `open`/`read_at`/`size`/`close` virtual descriptors with no system call.
 
 <p class="ref-kind">Structs</p>
 
@@ -479,15 +745,27 @@ pub layer std.sys.MemFs(): std.sys.Fs, std.sys.VolumeSwap
 pub linear struct std.sys.MemoryVolume
 ```
 
-A mountable, in-process file system.
+A mountable, in-process file system. Unlike a fresh `provide`, an
+exchange preserves open file descriptions, unlinked files, inode
+identities and locks, not just the visible directory tree.
 
 <div class="ref-item" id="std-test-MemFs"><a class="ref-name" href="#std-test-MemFs">std.test.MemFs</a></div>
 
 ```blood sig
-pub struct MemFs
+pub struct MemFs { tree: std.sim.MemTree }
 ```
 
-In-memory file system for deterministic tests: files, directories (`/` and `.` exist initially) and symlinks.
+In-memory file system for deterministic tests: files, directories (`/` and `.` exist
+initially) and symlinks. A test owns its `MemFs` and mutates it through the `MemFs` methods'
+`mut fs` argument; no layer holds it.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-VolumeSwap-swap"><a class="ref-name" href="#std-sys-VolumeSwap-swap">std.sys.VolumeSwap.swap</a></div>
+
+```blood sig
+fn std.sys.VolumeSwap.swap(mut v: MemoryVolume)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -620,7 +898,13 @@ pub fn MemFs.write(mut fs: MemFs, path: str, bytes: Vec<u8>) fails { std.sys.IoE
 pub linear struct std.test.TempDir
 ```
 
-One temporary directory this process owns: the canonical `path` created and the canonical `root` it was made under.
+One temporary directory this process owns: the canonical `path` created and the canonical
+`root` it was made under. The handle is `linear` so a caller cannot forget the tree: `close`
+removes it, `close_quiet` removes it and drops any failure, and `keep` hands the path back.
+Under `blood test`, the runner gives each native `HostEffectful` test a dedicated temporary root
+(mode `0700` on POSIX via `TMPDIR`; inherited parent directory ACLs on Windows via
+`TEMP`/`TMP`/`TMPDIR`) and removes it when the test finishes, so directories created under
+`tmp_root` do not leak even if a failed `assert` or trap skips `defer`.
 
 <p class="ref-kind">Functions</p>
 
@@ -630,7 +914,11 @@ One temporary directory this process owns: the canonical `path` created and the 
 pub fn TempDir.close(move t: std.test.TempDir) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Removes the directory and everything under it.
+Removes the directory and everything under it. Before `remove_tree`, the path must be absolute,
+not a root, inside `root`, free of NUL, named like a temporary directory (`.` and
+`.blood-tmp-`), still a directory under `lstat`, and its own canonical path, so a path or
+ancestor swapped for a link fails `Denied` instead of deleting whatever it now reaches. A
+directory a test already removed is done, not a failure.
 
 <div class="ref-item" id="std-test-TempDir-close_quiet"><a class="ref-name" href="#std-test-TempDir-close_quiet">std.test.TempDir.close_quiet</a></div>
 
@@ -646,7 +934,10 @@ Removes the directory and drops any failure, the cleanup a scope runs on its way
 pub fn TempDir.join(t: std.test.TempDir, rel: str) -> str fails { std.sys.IoError }
 ```
 
-The path of `rel` inside the directory: `join("a/b")` is `<path>/a/b` (or `<path>\a/b` on Windows).
+The path of `rel` inside the directory: `join("a/b")` is `<path>/a/b` (or `<path>\a/b` on
+Windows). An empty `rel`, one holding a NUL, an absolute or drive-prefixed one, and one with a
+`..` component (separated by `/` or `\`) all fail `Invalid` naming `rel`, so no caller can step
+outside the directory it was handed.
 
 <div class="ref-item" id="std-test-TempDir-keep"><a class="ref-name" href="#std-test-TempDir-keep">std.test.TempDir.keep</a></div>
 
@@ -654,7 +945,8 @@ The path of `rel` inside the directory: `join("a/b")` is `<path>/a/b` (or `<path
 pub fn TempDir.keep(move t: std.test.TempDir) -> str
 ```
 
-Consumes the handle without removing anything and answers the directory's canonical path, for a caller that keeps the tree and removes it itself later.
+Consumes the handle without removing anything and answers the directory's canonical path, for
+a caller that keeps the tree and removes it itself later.
 
 <div class="ref-item" id="std-test-TempDir-new"><a class="ref-name" href="#std-test-TempDir-new">std.test.TempDir.new</a></div>
 
@@ -662,7 +954,8 @@ Consumes the handle without removing anything and answers the directory's canoni
 pub fn TempDir.new() -> std.test.TempDir needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError }
 ```
 
-A fresh temporary directory named `.tmp.blood-tmp-<pid>-<n>` under the resolved temp root, canonicalized and checked to be an existing directory.
+A fresh temporary directory named `.tmp.blood-tmp-<pid>-<n>` under the resolved temp root,
+canonicalized and checked to be an existing directory. `close` removes it.
 
 <div class="ref-item" id="std-test-TempDir-new_in"><a class="ref-name" href="#std-test-TempDir-new_in">std.test.TempDir.new_in</a></div>
 
@@ -670,7 +963,9 @@ A fresh temporary directory named `.tmp.blood-tmp-<pid>-<n>` under the resolved 
 pub fn TempDir.new_in(base: str, prefix: str) -> std.test.TempDir needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-A fresh temporary directory named `.<prefix>.blood-tmp-<pid>-<n>` under `base`, which is resolved first and must be an existing absolute directory.
+A fresh temporary directory named `.<prefix>.blood-tmp-<pid>-<n>` under `base`, which is
+resolved first and must be an existing absolute directory. A taken name steps to the next of
+64, then fails `Exists`; `close` removes the tree.
 
 <div class="ref-item" id="std-test-TempDir-path"><a class="ref-name" href="#std-test-TempDir-path">std.test.TempDir.path</a></div>
 
@@ -687,6 +982,8 @@ pub fn TempDir.with_prefix(prefix: str) -> std.test.TempDir needs { std.sys.Env,
 ```
 
 A fresh temporary directory named `.<prefix>.blood-tmp-<pid>-<n>` under the resolved temp root.
+`prefix` must be a single leaf name (no `/`, `\`, NUL, `.` or `..`), else fails `Invalid`;
+`close` removes the tree.
 
 <div class="ref-item" id="std-test-tmp_base_in"><a class="ref-name" href="#std-test-tmp_base_in">std.test.tmp_base_in</a></div>
 
@@ -694,7 +991,10 @@ A fresh temporary directory named `.<prefix>.blood-tmp-<pid>-<n>` under the reso
 pub fn tmp_base_in(flavor: std.path.PathFlavor) -> str needs { std.sys.Env }
 ```
 
-Reads the preferred temp directory environment variable under `flavor`, delegating to [`std.sys.temp_dir_for`](std-sys.html#std-sys-temp_dir_for): `TMPDIR` -> `"/tmp"` on POSIX; [`std.path.WIN_TEMP_VARS`](std-path.html#std-path-WIN_TEMP_VARS) (`TEMP`, `TMP`, `TMPDIR`) -> `%SystemRoot%\Temp` (defaulting `SystemRoot` to `"C:\\Windows"`) on Windows, skipping unset or empty values and trimming trailing non-root separators.
+Reads the preferred temp directory environment variable under `flavor`, delegating to
+[`std.sys.temp_dir_for`](std-sys.html#std-sys-temp_dir_for): `TMPDIR` -> `"/tmp"` on POSIX; [`std.path.WIN_TEMP_VARS`](std-path.html#std-path-WIN_TEMP_VARS) (`TEMP`,
+`TMP`, `TMPDIR`) -> `%SystemRoot%\Temp` (defaulting `SystemRoot` to `"C:\\Windows"`) on Windows,
+skipping unset or empty values and trimming trailing non-root separators.
 
 <div class="ref-item" id="std-test-tmp_root"><a class="ref-name" href="#std-test-tmp_root">std.test.tmp_root</a></div>
 
@@ -702,7 +1002,8 @@ Reads the preferred temp directory environment variable under `flavor`, delegati
 pub fn tmp_root() -> str needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError }
 ```
 
-The directory `TMPDIR` (POSIX) or `TEMP`/`TMP`/`TMPDIR`/`%SystemRoot%\Temp` (Windows) names, canonical and checked to be an existing directory.
+The directory `TMPDIR` (POSIX) or `TEMP`/`TMP`/`TMPDIR`/`%SystemRoot%\Temp` (Windows) names, canonical and checked
+to be an existing directory. A test provides `std.sys.Env.Test` to keep it in memory.
 
 <div class="ref-item" id="std-test-with_temp_dir"><a class="ref-name" href="#std-test-with_temp_dir">std.test.with_temp_dir</a></div>
 
@@ -710,7 +1011,11 @@ The directory `TMPDIR` (POSIX) or `TEMP`/`TMP`/`TMPDIR`/`%SystemRoot%\Temp` (Win
 pub fn with_temp_dir<T>(prefix: str, body: |str| -> T from { body } fails E) -> T needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError, E }
 ```
 
-Runs `body` on a fresh temporary directory under the resolved temp root, attempting cleanup via `TempDir.close_quiet` on return or failure (ignoring cleanup errors), and returns `body`'s result or forwards `E`.
+Runs `body` on a fresh temporary directory under the resolved temp root, removing it
+immediately via `TempDir.close_quiet` on return or `fail` (ignoring cleanup errors), and
+returns `body`'s result or forwards `E`. Under `blood test`, the runner's per-test temporary
+root (`0700` on POSIX; inherited parent directory ACLs on Windows) also reclaims the directory
+if `body` aborts via a failed `assert` or trap.
 
 <div class="ref-item" id="std-test-with_temp_dir_in"><a class="ref-name" href="#std-test-with_temp_dir_in">std.test.with_temp_dir_in</a></div>
 
@@ -718,7 +1023,12 @@ Runs `body` on a fresh temporary directory under the resolved temp root, attempt
 pub fn with_temp_dir_in<T>(base: str, prefix: str, body: |str| -> T from { body } fails E) -> T needs { std.sys.Fs } fails { std.sys.IoError, E }
 ```
 
-Runs `body` on a fresh temporary directory under `base`, attempting cleanup via `TempDir.close_quiet` on return or failure (ignoring cleanup errors), and returns `body`'s result or forwards `E`.
+Runs `body` on a fresh temporary directory under `base`, removing it immediately via
+`TempDir.close_quiet` on return or `fail` (ignoring cleanup errors), and returns `body`'s
+result or forwards `E`. `base` must already exist; a test provides `std.sys.MemFs` to keep it
+in memory. Because a failed `assert` or runtime trap bypasses `defer`, a directory under a
+custom `base` outside the test runner's temporary root (`tmp_root`) is only removed on
+structured return or `fail`.
 
 
 ## std/test/trap.blood
@@ -731,17 +1041,53 @@ Runs `body` on a fresh temporary directory under `base`, attempting cleanup via 
 pub extern service std.test.TrapChild
 ```
 
-The five libc calls a trap test needs.
+The five libc calls a trap test needs. Each libc call reports failure as `Errno`, `fork`
+included, so a caller never reads a negative `pid` as a status. `wait` retries `EINTR`
+through `std.os.settle`. The service is POSIX-only: on Windows (target `2`) and WASM (target
+`3`) every entry point returns before touching it, so a target without `fork` never emits a
+reachable `@target` call.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-test-TrapKind"><a class="ref-name" href="#std-test-TrapKind">std.test.TrapKind</a></div>
 
 ```blood sig
-pub enum std.test.TrapKind
+pub enum std.test.TrapKind { IntegerOverflow, DivisionByZero, ShiftOutOfBounds, BoundsCheck, RequiresViolation, EnsuresViolation, ArenaOutOfMemory, StepBudgetExceeded, AssertionFailed, Utf8Boundary, HeapBudgetExceeded, CallbackOffThread, HostMemoryLimit, HostDepthLimit, BufferCopyBudgetExceeded, HostStepLimit, EmptyRead, UseAfterFree, DoubleFree, ChangeUnderView, Deadlock }
 ```
 
 Every runtime trap kind, matching `std.rt.TRAP_*` (`1..=21`) and `compiler.TRAPS`.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-test-TrapChild-alarm"><a class="ref-name" href="#std-test-TrapChild-alarm">std.test.TrapChild.alarm</a></div>
+
+```blood sig
+fn std.test.TrapChild.alarm(seconds: u32) -> u32 = "alarm"
+```
+
+<div class="ref-item" id="std-test-TrapChild-dup2"><a class="ref-name" href="#std-test-TrapChild-dup2">std.test.TrapChild.dup2</a></div>
+
+```blood sig
+fn std.test.TrapChild.dup2(oldfd: i32, newfd: i32) -> i32 fails { std.os.Errno } = "dup2"
+```
+
+<div class="ref-item" id="std-test-TrapChild-fork"><a class="ref-name" href="#std-test-TrapChild-fork">std.test.TrapChild.fork</a></div>
+
+```blood sig
+fn std.test.TrapChild.fork() -> i32 fails { std.os.Errno } = "fork"
+```
+
+<div class="ref-item" id="std-test-TrapChild-pipe"><a class="ref-name" href="#std-test-TrapChild-pipe">std.test.TrapChild.pipe</a></div>
+
+```blood sig
+fn std.test.TrapChild.pipe(mut fds: std.sys.PipePair) -> i32 fails { std.os.Errno } = "pipe"
+```
+
+<div class="ref-item" id="std-test-TrapChild-wait"><a class="ref-name" href="#std-test-TrapChild-wait">std.test.TrapChild.wait</a></div>
+
+```blood sig
+fn std.test.TrapChild.wait(pid: i32, mut status: std.sys.SpawnStatus, options: i32) -> i32 fails { std.os.Errno } = "waitpid"
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -751,7 +1097,9 @@ Every runtime trap kind, matching `std.rt.TRAP_*` (`1..=21`) and `compiler.TRAPS
 pub fn std.test.child_report(run: || -> ()) -> (i32, str) needs { std.os.Libc, std.test.TrapChild } fails { std.os.Errno }
 ```
 
-Runs `run` in a forked child whose stderr is captured on a pipe, then answers the child's wait status and the text it wrote there.
+Runs `run` in a forked child whose stderr is captured on a pipe, then answers the child's wait
+status and the text it wrote there. A destructive probe is confined to that child, and a trap
+inside it reaches the parent only as `_exit(101)` and its report on stderr.
 
 <div class="ref-item" id="std-test-expect_clean"><a class="ref-name" href="#std-test-expect_clean">std.test.expect_clean</a></div>
 
@@ -760,6 +1108,8 @@ pub fn std.test.expect_clean(run: || -> ()) needs { std.test.TrapChild, std.test
 ```
 
 `run` must finish on its own: exit `0` with no trap report.
+Supplies `std.os.Libc` internally for the stderr pipe and reports harness `std.os.Errno` via
+`std.test.fail_msg` instead of propagating.
 
 <div class="ref-item" id="std-test-expect_exit"><a class="ref-name" href="#std-test-expect_exit">std.test.expect_exit</a></div>
 
@@ -768,6 +1118,8 @@ pub fn std.test.expect_exit(want: i32, run: || -> ()) needs { std.test.TrapChild
 ```
 
 `run` must exit with `want`, whatever it printed.
+Supplies `std.os.Libc` internally for the stderr pipe and reports harness `std.os.Errno` via
+`std.test.fail_msg` instead of propagating.
 
 <div class="ref-item" id="std-test-expect_trap"><a class="ref-name" href="#std-test-expect_trap">std.test.expect_trap</a></div>
 
@@ -776,6 +1128,8 @@ pub fn std.test.expect_trap(run: || -> ()) needs { std.test.TrapChild, std.test.
 ```
 
 `run` must die through a runtime trap: exit `101` with the runtime's `blood trap:` report.
+Supplies `std.os.Libc` internally for the stderr pipe and reports harness `std.os.Errno` via
+`std.test.fail_msg` instead of propagating.
 
 <div class="ref-item" id="std-test-expect_trap_kind"><a class="ref-name" href="#std-test-expect_trap_kind">std.test.expect_trap_kind</a></div>
 
@@ -784,6 +1138,8 @@ pub fn std.test.expect_trap_kind(kind: TrapKind, run: || -> ()) needs { std.test
 ```
 
 `run` must die through a runtime trap of `kind`: exit `101` with a `blood trap: <label>` report.
+Supplies `std.os.Libc` internally for the stderr pipe and reports harness `std.os.Errno` via
+`std.test.fail_msg` instead of propagating.
 
 <div class="ref-item" id="std-test-expect_trap_msg"><a class="ref-name" href="#std-test-expect_trap_msg">std.test.expect_trap_msg</a></div>
 
@@ -792,6 +1148,8 @@ pub fn std.test.expect_trap_msg(needle: str, run: || -> ()) needs { std.test.Tra
 ```
 
 `run` must die through a runtime trap whose report names `needle`.
+Supplies `std.os.Libc` internally for the stderr pipe and reports harness `std.os.Errno` via
+`std.test.fail_msg` instead of propagating.
 
 <div class="ref-item" id="std-test-run_child"><a class="ref-name" href="#std-test-run_child">std.test.run_child</a></div>
 
@@ -799,7 +1157,8 @@ pub fn std.test.expect_trap_msg(needle: str, run: || -> ()) needs { std.test.Tra
 pub fn std.test.run_child(run: || -> ()) -> i32 needs { std.test.TrapChild } fails { std.os.Errno }
 ```
 
-Runs `run` in a forked child with a five-second alarm and answers its raw wait status, without capturing stderr: a page-fault check reads the signal bits itself.
+Runs `run` in a forked child with a five-second alarm and answers its raw wait status, without
+capturing stderr: a page-fault check reads the signal bits itself.
 
 <div class="ref-item" id="std-test-TrapKind-code"><a class="ref-name" href="#std-test-TrapKind-code">std.test.TrapKind.code</a></div>
 
@@ -827,5 +1186,5 @@ Waits for `pid` and answers its raw wait status, retrying an interrupted wait.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for std.test.TrapKind</code> <code>Show for std.test.TrapKind</code></p>
+<p class="ref-impls"><code id="std-test-Eq_for_TrapKind">Eq for std.test.TrapKind</code> <code id="std-test-Show_for_TrapKind">Show for std.test.TrapKind</code></p>
 

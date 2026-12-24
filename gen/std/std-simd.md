@@ -1,13 +1,13 @@
 ---
 title: std/simd
-description: Fixed-width SIMD vectors such as u8x32 and f32x8. 473 public items, generated from blood's own signatures and doc comments.
+description: Fixed-width SIMD vectors such as u8x32 and f32x8. 514 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/simd.blood](#std-simd-blood) | 473 |
+| [std/simd.blood](#std-simd-blood) | 514 |
 
 ## std/simd.blood
 
@@ -101,7 +101,7 @@ pub fn std.simd.boolx2.from_array(a: [bool; 2]) -> simd<bool, 2> = @intrinsic("s
 pub fn std.simd.boolx2.lane(m: simd<bool, 2>, i: u64) -> bool = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 2`.
 
 <div class="ref-item" id="std-simd-boolx2-splat"><a class="ref-name" href="#std-simd-boolx2-splat">std.simd.boolx2.splat</a></div>
 
@@ -325,7 +325,9 @@ Lane-wise `a + b`.
 pub fn std.simd.f16x2.clamp(v: simd<f16, 2>, lo: f16, hi: f16) -> simd<f16, 2> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`.
 
 <div class="ref-item" id="std-simd-f16x2-div"><a class="ref-name" href="#std-simd-f16x2-div">std.simd.f16x2.div</a></div>
 
@@ -341,7 +343,16 @@ Lane-wise `a / b`.
 pub fn std.simd.f16x2.fma(a: simd<f16, 2>, b: simd<f16, 2>, c: simd<f16, 2>) -> simd<f16, 2> = @intrinsic("simd_fma")
 ```
 
-Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`, `fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets default to `generic`/`apple-a7` without `+fp16`).
+Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`,
+`fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with
+hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple
+simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets
+default to `generic`/`apple-a7` without `+fp16`). On LLVM without hardware FP16 FMA, LLVM 18–21
+double-rounds via `f32` on both `x86-64` without `avx512fp16` and `aarch64` without `+fp16`
+(e.g. `0x3c01 * 0x3e00 + 0x8001 -> 0x3e02` instead of `0x3e01`); LLVM 22+ SelectionDAG rounds
+once via `f64` (`x86-64` at all optimization levels; `aarch64` at `-O1` and above), except
+`aarch64` without `+fp16` at `-O0` / `CodeGenLevelNone` (e.g. `-O0` LLVM dev/test builds and
+`libLLVM` cold/entry shards), where GlobalISel still double-rounds `f16` `G_FMA` via `f32`.
 
 <div class="ref-item" id="std-simd-f16x2-from_array"><a class="ref-name" href="#std-simd-f16x2-from_array">std.simd.f16x2.from_array</a></div>
 
@@ -355,7 +366,7 @@ pub fn std.simd.f16x2.from_array(a: [f16; 2]) -> simd<f16, 2> = @intrinsic("simd
 pub fn std.simd.f16x2.lane(v: simd<f16, 2>, i: u64) -> f16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 2`.
 
 <div class="ref-item" id="std-simd-f16x2-load"><a class="ref-name" href="#std-simd-f16x2-load">std.simd.f16x2.load</a></div>
 
@@ -419,7 +430,9 @@ The sum of every lane, in lane order.
 pub fn std.simd.f16x2.reduce_max(v: simd<f16, 2>) -> f16
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x2-reduce_min"><a class="ref-name" href="#std-simd-f16x2-reduce_min">std.simd.f16x2.reduce_min</a></div>
 
@@ -427,7 +440,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f16x2.reduce_min(v: simd<f16, 2>) -> f16
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x2-select"><a class="ref-name" href="#std-simd-f16x2-select">std.simd.f16x2.select</a></div>
 
@@ -511,7 +526,9 @@ Lane-wise `a + b`.
 pub fn std.simd.f16x4.clamp(v: simd<f16, 4>, lo: f16, hi: f16) -> simd<f16, 4> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`.
 
 <div class="ref-item" id="std-simd-f16x4-div"><a class="ref-name" href="#std-simd-f16x4-div">std.simd.f16x4.div</a></div>
 
@@ -527,7 +544,16 @@ Lane-wise `a / b`.
 pub fn std.simd.f16x4.fma(a: simd<f16, 4>, b: simd<f16, 4>, c: simd<f16, 4>) -> simd<f16, 4> = @intrinsic("simd_fma")
 ```
 
-Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`, `fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets default to `generic`/`apple-a7` without `+fp16`).
+Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`,
+`fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with
+hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple
+simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets
+default to `generic`/`apple-a7` without `+fp16`). On LLVM without hardware FP16 FMA, LLVM 18–21
+double-rounds via `f32` on both `x86-64` without `avx512fp16` and `aarch64` without `+fp16`
+(e.g. `0x3c01 * 0x3e00 + 0x8001 -> 0x3e02` instead of `0x3e01`); LLVM 22+ SelectionDAG rounds
+once via `f64` (`x86-64` at all optimization levels; `aarch64` at `-O1` and above), except
+`aarch64` without `+fp16` at `-O0` / `CodeGenLevelNone` (e.g. `-O0` LLVM dev/test builds and
+`libLLVM` cold/entry shards), where GlobalISel still double-rounds `f16` `G_FMA` via `f32`.
 
 <div class="ref-item" id="std-simd-f16x4-from_array"><a class="ref-name" href="#std-simd-f16x4-from_array">std.simd.f16x4.from_array</a></div>
 
@@ -541,7 +567,7 @@ pub fn std.simd.f16x4.from_array(a: [f16; 4]) -> simd<f16, 4> = @intrinsic("simd
 pub fn std.simd.f16x4.lane(v: simd<f16, 4>, i: u64) -> f16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 4`.
 
 <div class="ref-item" id="std-simd-f16x4-load"><a class="ref-name" href="#std-simd-f16x4-load">std.simd.f16x4.load</a></div>
 
@@ -605,7 +631,9 @@ The sum of every lane, in lane order.
 pub fn std.simd.f16x4.reduce_max(v: simd<f16, 4>) -> f16
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x4-reduce_min"><a class="ref-name" href="#std-simd-f16x4-reduce_min">std.simd.f16x4.reduce_min</a></div>
 
@@ -613,7 +641,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f16x4.reduce_min(v: simd<f16, 4>) -> f16
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x4-select"><a class="ref-name" href="#std-simd-f16x4-select">std.simd.f16x4.select</a></div>
 
@@ -697,7 +727,9 @@ Lane-wise `a + b`.
 pub fn std.simd.f16x8.clamp(v: simd<f16, 8>, lo: f16, hi: f16) -> simd<f16, 8> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`.
 
 <div class="ref-item" id="std-simd-f16x8-div"><a class="ref-name" href="#std-simd-f16x8-div">std.simd.f16x8.div</a></div>
 
@@ -713,7 +745,16 @@ Lane-wise `a / b`.
 pub fn std.simd.f16x8.fma(a: simd<f16, 8>, b: simd<f16, 8>, c: simd<f16, 8>) -> simd<f16, 8> = @intrinsic("simd_fma")
 ```
 
-Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`, `fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets default to `generic`/`apple-a7` without `+fp16`).
+Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -> f32 -> f64`,
+`fmul` + `fadd` in `f64`, single `fptrunc` back to `f16`), native asm, and LLVM targets with
+hardware FP16 FMA (`x86-64 +avx512fp16`, `aarch64 +fp16`; only macOS, Mac Catalyst, and Apple
+simulators default to `apple-m1` with `+fp16`, while iOS/tvOS/watchOS/visionOS device targets
+default to `generic`/`apple-a7` without `+fp16`). On LLVM without hardware FP16 FMA, LLVM 18–21
+double-rounds via `f32` on both `x86-64` without `avx512fp16` and `aarch64` without `+fp16`
+(e.g. `0x3c01 * 0x3e00 + 0x8001 -> 0x3e02` instead of `0x3e01`); LLVM 22+ SelectionDAG rounds
+once via `f64` (`x86-64` at all optimization levels; `aarch64` at `-O1` and above), except
+`aarch64` without `+fp16` at `-O0` / `CodeGenLevelNone` (e.g. `-O0` LLVM dev/test builds and
+`libLLVM` cold/entry shards), where GlobalISel still double-rounds `f16` `G_FMA` via `f32`.
 
 <div class="ref-item" id="std-simd-f16x8-from_array"><a class="ref-name" href="#std-simd-f16x8-from_array">std.simd.f16x8.from_array</a></div>
 
@@ -721,7 +762,8 @@ Computes `a * b + c` with a single rounding on the BIR VM, Wasm32 (widens `f16 -
 pub fn std.simd.f16x8.from_array(a: [f16; 8]) -> simd<f16, 8> = @intrinsic("simd_from_array")
 ```
 
-An eight-lane `f16` vector: one 128-bit NEON register, or the half-precision feed of an AVX2/F16C `f32x8` loop.
+An eight-lane `f16` vector: one 128-bit NEON register, or the half-precision feed of an
+AVX2/F16C `f32x8` loop.
 
 <div class="ref-item" id="std-simd-f16x8-lane"><a class="ref-name" href="#std-simd-f16x8-lane">std.simd.f16x8.lane</a></div>
 
@@ -729,7 +771,7 @@ An eight-lane `f16` vector: one 128-bit NEON register, or the half-precision fee
 pub fn std.simd.f16x8.lane(v: simd<f16, 8>, i: u64) -> f16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 8`.
 
 <div class="ref-item" id="std-simd-f16x8-load"><a class="ref-name" href="#std-simd-f16x8-load">std.simd.f16x8.load</a></div>
 
@@ -793,7 +835,9 @@ The sum of every lane, in lane order.
 pub fn std.simd.f16x8.reduce_max(v: simd<f16, 8>) -> f16
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x8-reduce_min"><a class="ref-name" href="#std-simd-f16x8-reduce_min">std.simd.f16x8.reduce_min</a></div>
 
@@ -801,7 +845,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f16x8.reduce_min(v: simd<f16, 8>) -> f16
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f16x8-select"><a class="ref-name" href="#std-simd-f16x8-select">std.simd.f16x8.select</a></div>
 
@@ -885,7 +931,10 @@ Lane-wise `a + b`.
 pub fn std.simd.f32x2.clamp(v: simd<f32, 2>, lo: f32, hi: f32) -> simd<f32, 2> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`
+(e.g. `clamp(v, -0.0, +0.0)` yields `+0.0`, and `clamp(v, +0.0, -0.0)` yields `-0.0`).
 
 <div class="ref-item" id="std-simd-f32x2-div"><a class="ref-name" href="#std-simd-f32x2-div">std.simd.f32x2.div</a></div>
 
@@ -969,7 +1018,9 @@ pub fn std.simd.f32x2.reduce_add(v: simd<f32, 2>) -> f32 = @intrinsic("simd_redu
 pub fn std.simd.f32x2.reduce_max(v: simd<f32, 2>) -> f32
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x2-reduce_min"><a class="ref-name" href="#std-simd-f32x2-reduce_min">std.simd.f32x2.reduce_min</a></div>
 
@@ -977,7 +1028,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f32x2.reduce_min(v: simd<f32, 2>) -> f32
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x2-select"><a class="ref-name" href="#std-simd-f32x2-select">std.simd.f32x2.select</a></div>
 
@@ -1057,7 +1110,10 @@ Lane-wise `a + b`.
 pub fn std.simd.f32x4.clamp(v: simd<f32, 4>, lo: f32, hi: f32) -> simd<f32, 4> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`
+(e.g. `clamp(v, -0.0, +0.0)` yields `+0.0`, and `clamp(v, +0.0, -0.0)` yields `-0.0`).
 
 <div class="ref-item" id="std-simd-f32x4-div"><a class="ref-name" href="#std-simd-f32x4-div">std.simd.f32x4.div</a></div>
 
@@ -1149,7 +1205,9 @@ The sum of every lane, in lane order.
 pub fn std.simd.f32x4.reduce_max(v: simd<f32, 4>) -> f32
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x4-reduce_min"><a class="ref-name" href="#std-simd-f32x4-reduce_min">std.simd.f32x4.reduce_min</a></div>
 
@@ -1157,7 +1215,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f32x4.reduce_min(v: simd<f32, 4>) -> f32
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x4-select"><a class="ref-name" href="#std-simd-f32x4-select">std.simd.f32x4.select</a></div>
 
@@ -1221,7 +1281,8 @@ Narrow each `f32` lane to `f16` with IEEE-754 round-to-nearest-even (matching [`
 pub fn std.simd.f32x4.to_i32(v: simd<f32, 4>) -> simd<i32, 4>
 ```
 
-Convert each `f32` lane to `i32`, truncating toward zero, saturating to `std.i32.MIN..=std.i32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_i32`](std-num.html#std-f32-to_i32)).
+Convert each `f32` lane to `i32`, truncating toward zero, saturating to
+`std.i32.MIN..=std.i32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_i32`](std-num.html#std-f32-to_i32)).
 
 <div class="ref-item" id="std-simd-f32x4-to_u32"><a class="ref-name" href="#std-simd-f32x4-to_u32">std.simd.f32x4.to_u32</a></div>
 
@@ -1229,7 +1290,8 @@ Convert each `f32` lane to `i32`, truncating toward zero, saturating to `std.i32
 pub fn std.simd.f32x4.to_u32(v: simd<f32, 4>) -> simd<u32, 4>
 ```
 
-Convert each `f32` lane to `u32`, truncating toward zero, saturating to `0..=std.u32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_u32`](std-num.html#std-f32-to_u32)).
+Convert each `f32` lane to `u32`, truncating toward zero, saturating to `0..=std.u32.MAX`,
+and mapping any NaN to `0` (matching [`std.f32.to_u32`](std-num.html#std-f32-to_u32)).
 
 <div class="ref-item" id="std-simd-f32x8-abs"><a class="ref-name" href="#std-simd-f32x8-abs">std.simd.f32x8.abs</a></div>
 
@@ -1277,7 +1339,9 @@ pub fn std.simd.f32x8.fma(a: simd<f32, 8>, b: simd<f32, 8>, c: simd<f32, 8>) -> 
 pub fn std.simd.f32x8.from_array(a: [f32; 8]) -> simd<f32, 8> = @intrinsic("simd_from_array")
 ```
 
-An eight-lane `f32` vector: one AVX2 register, or two NEON ones.
+An eight-lane `f32` vector: one AVX2 register, or two NEON ones. Every op is the same
+portable lane arithmetic `f32x4` carries, so LLVM folds `fma` into `vfmadd` and `sqrt` into
+`vsqrtps` without a hand-written intrinsic for either.
 
 <div class="ref-item" id="std-simd-f32x8-lane"><a class="ref-name" href="#std-simd-f32x8-lane">std.simd.f32x8.lane</a></div>
 
@@ -1285,7 +1349,7 @@ An eight-lane `f32` vector: one AVX2 register, or two NEON ones.
 pub fn std.simd.f32x8.lane(v: simd<f32, 8>, i: u64) -> f32 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 8`.
 
 <div class="ref-item" id="std-simd-f32x8-load"><a class="ref-name" href="#std-simd-f32x8-load">std.simd.f32x8.load</a></div>
 
@@ -1349,7 +1413,9 @@ The sum of every lane, in lane order.
 pub fn std.simd.f32x8.reduce_max(v: simd<f32, 8>) -> f32
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x8-reduce_min"><a class="ref-name" href="#std-simd-f32x8-reduce_min">std.simd.f32x8.reduce_min</a></div>
 
@@ -1357,7 +1423,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f32x8.reduce_min(v: simd<f32, 8>) -> f32
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f32x8-select"><a class="ref-name" href="#std-simd-f32x8-select">std.simd.f32x8.select</a></div>
 
@@ -1423,7 +1491,8 @@ Narrow each `f32` lane to `f16` with IEEE-754 round-to-nearest-even (matching [`
 pub fn std.simd.f32x8.to_i32(v: simd<f32, 8>) -> simd<i32, 8>
 ```
 
-Convert each `f32` lane to `i32`, truncating toward zero, saturating to `std.i32.MIN..=std.i32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_i32`](std-num.html#std-f32-to_i32)).
+Convert each `f32` lane to `i32`, truncating toward zero, saturating to
+`std.i32.MIN..=std.i32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_i32`](std-num.html#std-f32-to_i32)).
 
 <div class="ref-item" id="std-simd-f32x8-to_u32"><a class="ref-name" href="#std-simd-f32x8-to_u32">std.simd.f32x8.to_u32</a></div>
 
@@ -1431,7 +1500,8 @@ Convert each `f32` lane to `i32`, truncating toward zero, saturating to `std.i32
 pub fn std.simd.f32x8.to_u32(v: simd<f32, 8>) -> simd<u32, 8>
 ```
 
-Convert each `f32` lane to `u32`, truncating toward zero, saturating to `0..=std.u32.MAX`, and mapping any NaN to `0` (matching [`std.f32.to_u32`](std-num.html#std-f32-to_u32)).
+Convert each `f32` lane to `u32`, truncating toward zero, saturating to `0..=std.u32.MAX`,
+and mapping any NaN to `0` (matching [`std.f32.to_u32`](std-num.html#std-f32-to_u32)).
 
 <div class="ref-item" id="std-simd-f64x2-abs"><a class="ref-name" href="#std-simd-f64x2-abs">std.simd.f64x2.abs</a></div>
 
@@ -1455,7 +1525,10 @@ Lane-wise `a + b`.
 pub fn std.simd.f64x2.clamp(v: simd<f64, 2>, lo: f64, hi: f64) -> simd<f64, 2> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`
+(e.g. `clamp(v, -0.0, +0.0)` yields `+0.0`, and `clamp(v, +0.0, -0.0)` yields `-0.0`).
 
 <div class="ref-item" id="std-simd-f64x2-div"><a class="ref-name" href="#std-simd-f64x2-div">std.simd.f64x2.div</a></div>
 
@@ -1539,7 +1612,9 @@ pub fn std.simd.f64x2.reduce_add(v: simd<f64, 2>) -> f64 = @intrinsic("simd_redu
 pub fn std.simd.f64x2.reduce_max(v: simd<f64, 2>) -> f64
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f64x2-reduce_min"><a class="ref-name" href="#std-simd-f64x2-reduce_min">std.simd.f64x2.reduce_min</a></div>
 
@@ -1547,7 +1622,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f64x2.reduce_min(v: simd<f64, 2>) -> f64
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f64x2-select"><a class="ref-name" href="#std-simd-f64x2-select">std.simd.f64x2.select</a></div>
 
@@ -1619,7 +1696,10 @@ Lane-wise `a + b`.
 pub fn std.simd.f64x4.clamp(v: simd<f64, 4>, lo: f64, hi: f64) -> simd<f64, 4> requires lo <= hi
 ```
 
-Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when `lo > hi` or either bound is NaN).
+Every lane clamped into `lo..=hi` via `min(max(v, lo), hi)` (traps `requires_violation` when
+`lo > hi` or either bound is NaN). On NaN lanes or signed-zero ties (`-0.0` vs `+0.0`), the
+second operand (`b`) wins, so a NaN lane yields `lo` when `lo < hi` and `hi` when `lo == hi`
+(e.g. `clamp(v, -0.0, +0.0)` yields `+0.0`, and `clamp(v, +0.0, -0.0)` yields `-0.0`).
 
 <div class="ref-item" id="std-simd-f64x4-div"><a class="ref-name" href="#std-simd-f64x4-div">std.simd.f64x4.div</a></div>
 
@@ -1707,7 +1787,9 @@ pub fn std.simd.f64x4.reduce_add(v: simd<f64, 4>) -> f64 = @intrinsic("simd_redu
 pub fn std.simd.f64x4.reduce_max(v: simd<f64, 4>) -> f64
 ```
 
-The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f64x4-reduce_min"><a class="ref-name" href="#std-simd-f64x4-reduce_min">std.simd.f64x4.reduce_min</a></div>
 
@@ -1715,7 +1797,9 @@ The largest lane, folding left from lane 0 (`if lane > acc { lane } else { acc }
 pub fn std.simd.f64x4.reduce_min(v: simd<f64, 4>) -> f64
 ```
 
-The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0` vs `+0.0`).
+The smallest lane, folding left from lane 0 (`if lane < acc { lane } else { acc }`): a NaN in
+lane 0 is preserved, later NaNs are ignored, and the earlier lane wins ties (including `-0.0`
+vs `+0.0`).
 
 <div class="ref-item" id="std-simd-f64x4-select"><a class="ref-name" href="#std-simd-f64x4-select">std.simd.f64x4.select</a></div>
 
@@ -1777,7 +1861,7 @@ pub fn std.simd.i16x16.from_array(a: [i16; 16]) -> simd<i16, 16> = @intrinsic("s
 pub fn std.simd.i16x16.lane(v: simd<i16, 16>, i: u64) -> i16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 16`.
 
 <div class="ref-item" id="std-simd-i16x16-load"><a class="ref-name" href="#std-simd-i16x16-load">std.simd.i16x16.load</a></div>
 
@@ -1801,7 +1885,9 @@ Element-aligned load of 16 `i16` lanes from `xs[at..at + 16]`.
 pub fn std.simd.i16x16.madd(a: simd<i16, 16>, b: simd<i16, 16>) -> simd<i32, 8> = @intrinsic("simd_madd")
 ```
 
-Adjacent `i16` pairs multiplied in `i32` and added modulo 2^32: lane `k` is `a[2 * k] * b[2 * k] + a[2 * k + 1] * b[2 * k + 1]`, lowering to one 256-bit `VPMADDWD` on AVX2 and `SMULL`/`SMLAL` on ARM64 NEON.
+Adjacent `i16` pairs multiplied in `i32` and added modulo 2^32: lane `k` is
+`a[2 * k] * b[2 * k] + a[2 * k + 1] * b[2 * k + 1]`, lowering to one 256-bit `VPMADDWD`
+on AVX2 and `SMULL`/`SMLAL` on ARM64 NEON.
 
 <div class="ref-item" id="std-simd-i16x16-max"><a class="ref-name" href="#std-simd-i16x16-max">std.simd.i16x16.max</a></div>
 
@@ -1909,7 +1995,7 @@ pub fn std.simd.i16x8.from_array(a: [i16; 8]) -> simd<i16, 8> = @intrinsic("simd
 pub fn std.simd.i16x8.lane(v: simd<i16, 8>, i: u64) -> i16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 8`.
 
 <div class="ref-item" id="std-simd-i16x8-load"><a class="ref-name" href="#std-simd-i16x8-load">std.simd.i16x8.load</a></div>
 
@@ -1933,7 +2019,9 @@ Element-aligned load of 8 `i16` lanes from `xs[at..at + 8]`.
 pub fn std.simd.i16x8.madd(a: simd<i16, 8>, b: simd<i16, 8>) -> simd<i32, 4> = @intrinsic("simd_madd")
 ```
 
-Adjacent `i16` pairs multiplied in `i32` and added modulo 2^32: lane `k` is `a[2 * k] * b[2 * k] + a[2 * k + 1] * b[2 * k + 1]`, matching x86 `VPMADDWD` (including `(-32768) * (-32768) * 2 == -2147483648`) and lowering to NEON `SMULL`/`SMLAL` on ARM64.
+Adjacent `i16` pairs multiplied in `i32` and added modulo 2^32: lane `k` is
+`a[2 * k] * b[2 * k] + a[2 * k + 1] * b[2 * k + 1]`, matching x86 `VPMADDWD` (including
+`(-32768) * (-32768) * 2 == -2147483648`) and lowering to NEON `SMULL`/`SMLAL` on ARM64.
 
 <div class="ref-item" id="std-simd-i16x8-max"><a class="ref-name" href="#std-simd-i16x8-max">std.simd.i16x8.max</a></div>
 
@@ -2013,6 +2101,110 @@ pub fn std.simd.i16x8.wrapping_add(a: simd<i16, 8>, b: simd<i16, 8>) -> simd<i16
 pub fn std.simd.i16x8.wrapping_sub(a: simd<i16, 8>, b: simd<i16, 8>) -> simd<i16, 8>
 ```
 
+<div class="ref-item" id="std-simd-i32x16-clamp"><a class="ref-name" href="#std-simd-i32x16-clamp">std.simd.i32x16.clamp</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.clamp(v: simd<i32, 16>, lo: i32, hi: i32) -> simd<i32, 16> requires lo <= hi
+```
+
+<div class="ref-item" id="std-simd-i32x16-from_array"><a class="ref-name" href="#std-simd-i32x16-from_array">std.simd.i32x16.from_array</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.from_array(a: [i32; 16]) -> simd<i32, 16> = @intrinsic("simd_from_array")
+```
+
+<div class="ref-item" id="std-simd-i32x16-lane"><a class="ref-name" href="#std-simd-i32x16-lane">std.simd.i32x16.lane</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.lane(v: simd<i32, 16>, i: u64) -> i32 = @intrinsic("simd_lane")
+```
+
+Lane `i`. Traps `bounds_check` unless `i < 16`.
+
+<div class="ref-item" id="std-simd-i32x16-load"><a class="ref-name" href="#std-simd-i32x16-load">std.simd.i32x16.load</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.load(bytes: [u8], at: u64) -> simd<i32, 16> = @intrinsic("simd_load")
+```
+
+Unaligned 64-byte load of 16 `i32` lanes from `bytes[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i32x16-load_slice"><a class="ref-name" href="#std-simd-i32x16-load_slice">std.simd.i32x16.load_slice</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.load_slice(xs: [i32], at: u64) -> simd<i32, 16> = @intrinsic("simd_load_slice")
+```
+
+Element-aligned load of 16 `i32` lanes from `xs[at..at + 16]`.
+
+<div class="ref-item" id="std-simd-i32x16-max"><a class="ref-name" href="#std-simd-i32x16-max">std.simd.i32x16.max</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.max(a: simd<i32, 16>, b: simd<i32, 16>) -> simd<i32, 16>
+```
+
+<div class="ref-item" id="std-simd-i32x16-min"><a class="ref-name" href="#std-simd-i32x16-min">std.simd.i32x16.min</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.min(a: simd<i32, 16>, b: simd<i32, 16>) -> simd<i32, 16>
+```
+
+<div class="ref-item" id="std-simd-i32x16-reduce_add"><a class="ref-name" href="#std-simd-i32x16-reduce_add">std.simd.i32x16.reduce_add</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.reduce_add(v: simd<i32, 16>) -> i32 = @intrinsic("simd_reduce_add")
+```
+
+The wrapping sum of every lane.
+
+<div class="ref-item" id="std-simd-i32x16-select"><a class="ref-name" href="#std-simd-i32x16-select">std.simd.i32x16.select</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.select(m: simd<bool, 16>, t: simd<i32, 16>, f: simd<i32, 16>) -> simd<i32, 16> = @intrinsic("simd_select")
+```
+
+Per-lane select: `t` where `m` is true, `f` where false.
+
+<div class="ref-item" id="std-simd-i32x16-splat"><a class="ref-name" href="#std-simd-i32x16-splat">std.simd.i32x16.splat</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.splat(x: i32) -> simd<i32, 16> = @intrinsic("simd_splat")
+```
+
+<div class="ref-item" id="std-simd-i32x16-store"><a class="ref-name" href="#std-simd-i32x16-store">std.simd.i32x16.store</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.store(v: simd<i32, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store")
+```
+
+Unaligned 64-byte store of 16 `i32` lanes into `dst[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i32x16-store_slice"><a class="ref-name" href="#std-simd-i32x16-store_slice">std.simd.i32x16.store_slice</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.store_slice(v: simd<i32, 16>, mut dst: [i32], at: u64) = @intrinsic("simd_store_slice")
+```
+
+Element-aligned store of 16 `i32` lanes into `dst[at..at + 16]`.
+
+<div class="ref-item" id="std-simd-i32x16-to_array"><a class="ref-name" href="#std-simd-i32x16-to_array">std.simd.i32x16.to_array</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.to_array(v: simd<i32, 16>) -> [i32; 16] = @intrinsic("simd_to_array")
+```
+
+<div class="ref-item" id="std-simd-i32x16-wrapping_add"><a class="ref-name" href="#std-simd-i32x16-wrapping_add">std.simd.i32x16.wrapping_add</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.wrapping_add(a: simd<i32, 16>, b: simd<i32, 16>) -> simd<i32, 16>
+```
+
+<div class="ref-item" id="std-simd-i32x16-wrapping_sub"><a class="ref-name" href="#std-simd-i32x16-wrapping_sub">std.simd.i32x16.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.simd.i32x16.wrapping_sub(a: simd<i32, 16>, b: simd<i32, 16>) -> simd<i32, 16>
+```
+
 <div class="ref-item" id="std-simd-i32x4-clamp"><a class="ref-name" href="#std-simd-i32x4-clamp">std.simd.i32x4.clamp</a></div>
 
 ```blood sig
@@ -2031,7 +2223,7 @@ pub fn std.simd.i32x4.from_array(a: [i32; 4]) -> simd<i32, 4> = @intrinsic("simd
 pub fn std.simd.i32x4.lane(v: simd<i32, 4>, i: u64) -> i32 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 4`.
 
 <div class="ref-item" id="std-simd-i32x4-load"><a class="ref-name" href="#std-simd-i32x4-load">std.simd.i32x4.load</a></div>
 
@@ -2143,7 +2335,7 @@ pub fn std.simd.i32x8.from_array(a: [i32; 8]) -> simd<i32, 8> = @intrinsic("simd
 pub fn std.simd.i32x8.lane(v: simd<i32, 8>, i: u64) -> i32 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 8`.
 
 <div class="ref-item" id="std-simd-i32x8-load"><a class="ref-name" href="#std-simd-i32x8-load">std.simd.i32x8.load</a></div>
 
@@ -2265,7 +2457,7 @@ pub fn std.simd.i8x16.from_array(a: [i8; 16]) -> simd<i8, 16> = @intrinsic("simd
 pub fn std.simd.i8x16.lane(v: simd<i8, 16>, i: u64) -> i8 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 16`.
 
 <div class="ref-item" id="std-simd-i8x16-load"><a class="ref-name" href="#std-simd-i8x16-load">std.simd.i8x16.load</a></div>
 
@@ -2329,7 +2521,10 @@ Per-lane saturating signed subtraction, clamping to `std.i8.MIN..=std.i8.MAX`.
 pub fn std.simd.i8x16.sdot(acc: simd<i32, 4>, a: simd<i8, 16>, b: simd<i8, 16>) -> simd<i32, 4> = @intrinsic("simd_sdot")
 ```
 
-Each of the four `i32` lanes accumulates `acc[k]` plus the four signed products of its 4-byte operand quarter, wrapping modulo 2^32: lowers to `LaneOpKind.SDot` (ARM64 `SDOT` when dotprod is enabled, else widening vector multiply-add).
+Each of the four `i32` lanes accumulates `acc[k]` plus the four signed products of its
+4-byte operand quarter, wrapping modulo 2^32 (uses ARM64 `SDOT` when
+dotprod is enabled, else widening vector multiply-add). `-128 * -128 * 4 = 65536` fits
+exactly in `i16`/`i32` before adding `acc`.
 
 <div class="ref-item" id="std-simd-i8x16-select"><a class="ref-name" href="#std-simd-i8x16-select">std.simd.i8x16.select</a></div>
 
@@ -2343,7 +2538,8 @@ pub fn std.simd.i8x16.select(m: simd<bool, 16>, t: simd<i8, 16>, f: simd<i8, 16>
 pub fn std.simd.i8x16.splat(x: i8) -> simd<i8, 16> = @intrinsic("simd_splat")
 ```
 
-Signed bytes, the arithmetic side of `std.simd.u8x16`: the same portable vector, and the operands of [`std.simd.i8x16.sdot`](std-simd.html#std-simd-i8x16-sdot) that a Q8_0 dequant or GEMV inner loop feeds.
+Signed bytes, the arithmetic side of `std.simd.u8x16`: the same portable vector, and the
+operands of [`std.simd.i8x16.sdot`](std-simd.html#std-simd-i8x16-sdot) that a Q8_0 dequant or GEMV inner loop feeds.
 
 <div class="ref-item" id="std-simd-i8x16-store"><a class="ref-name" href="#std-simd-i8x16-store">std.simd.i8x16.store</a></div>
 
@@ -2399,7 +2595,7 @@ pub fn std.simd.i8x32.from_array(a: [i8; 32]) -> simd<i8, 32> = @intrinsic("simd
 pub fn std.simd.i8x32.lane(v: simd<i8, 32>, i: u64) -> i8 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 32`.
 
 <div class="ref-item" id="std-simd-i8x32-load"><a class="ref-name" href="#std-simd-i8x32-load">std.simd.i8x32.load</a></div>
 
@@ -2487,7 +2683,9 @@ Per-lane saturating signed subtraction, clamping to `std.i8.MIN..=std.i8.MAX`.
 pub fn std.simd.i8x32.sdot(acc: simd<i32, 8>, a: simd<i8, 32>, b: simd<i8, 32>) -> simd<i32, 8>
 ```
 
-Each of the eight `i32` lanes accumulates `acc[k]` plus the four signed products of its 4-byte operand group, wrapping modulo 2^32.
+Each of the eight `i32` lanes accumulates `acc[k]` plus the four signed products of its
+4-byte operand group, wrapping modulo 2^32. Splits into two [`std.simd.i8x16.sdot`](std-simd.html#std-simd-i8x16-sdot) calls on
+lanes `0..16` and `16..32`.
 
 <div class="ref-item" id="std-simd-i8x32-select"><a class="ref-name" href="#std-simd-i8x32-select">std.simd.i8x32.select</a></div>
 
@@ -2501,7 +2699,10 @@ pub fn std.simd.i8x32.select(m: simd<bool, 32>, t: simd<i8, 32>, f: simd<i8, 32>
 pub fn std.simd.i8x32.splat(x: i8) -> simd<i8, 32> = @intrinsic("simd_splat")
 ```
 
-Thirty-two signed bytes, the signed counterpart of `std.simd.u8x32` (one AVX2 register or two NEON registers).
+Thirty-two signed bytes, the signed counterpart of `std.simd.u8x32` (one AVX2 register or
+two NEON registers). Mirrors `std.simd.i8x16` plus `popcount`, `reduce_min`, and
+`reduce_max`; omits `std.simd.u8x32`'s `u8`-only intrinsics and helpers (`swizzle`,
+`alignr`, `load_tail`, `in_range`, `to_ascii_lower`).
 
 <div class="ref-item" id="std-simd-i8x32-store"><a class="ref-name" href="#std-simd-i8x32-store">std.simd.i8x32.store</a></div>
 
@@ -2537,6 +2738,159 @@ pub fn std.simd.i8x32.wrapping_add(a: simd<i8, 32>, b: simd<i8, 32>) -> simd<i8,
 pub fn std.simd.i8x32.wrapping_sub(a: simd<i8, 32>, b: simd<i8, 32>) -> simd<i8, 32>
 ```
 
+<div class="ref-item" id="std-simd-i8x64-clamp"><a class="ref-name" href="#std-simd-i8x64-clamp">std.simd.i8x64.clamp</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.clamp(v: simd<i8, 64>, lo: i8, hi: i8) -> simd<i8, 64> requires lo <= hi
+```
+
+Every lane clamped into `lo..=hi` (traps `requires_violation` unless `lo <= hi`).
+
+<div class="ref-item" id="std-simd-i8x64-from_array"><a class="ref-name" href="#std-simd-i8x64-from_array">std.simd.i8x64.from_array</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.from_array(a: [i8; 64]) -> simd<i8, 64> = @intrinsic("simd_from_array")
+```
+
+<div class="ref-item" id="std-simd-i8x64-lane"><a class="ref-name" href="#std-simd-i8x64-lane">std.simd.i8x64.lane</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.lane(v: simd<i8, 64>, i: u64) -> i8 = @intrinsic("simd_lane")
+```
+
+Lane `i`. Traps `bounds_check` unless `i < 64`.
+
+<div class="ref-item" id="std-simd-i8x64-load"><a class="ref-name" href="#std-simd-i8x64-load">std.simd.i8x64.load</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.load(bytes: [u8], at: u64) -> simd<i8, 64> = @intrinsic("simd_load")
+```
+
+Unaligned 64-byte load of 64 `i8` lanes from `bytes[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i8x64-load_slice"><a class="ref-name" href="#std-simd-i8x64-load_slice">std.simd.i8x64.load_slice</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.load_slice(xs: [i8], at: u64) -> simd<i8, 64> = @intrinsic("simd_load_slice")
+```
+
+Element-aligned load of 64 `i8` lanes from `xs[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i8x64-max"><a class="ref-name" href="#std-simd-i8x64-max">std.simd.i8x64.max</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.max(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64>
+```
+
+The larger lane of each pair.
+
+<div class="ref-item" id="std-simd-i8x64-min"><a class="ref-name" href="#std-simd-i8x64-min">std.simd.i8x64.min</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.min(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64>
+```
+
+The smaller lane of each pair.
+
+<div class="ref-item" id="std-simd-i8x64-popcount"><a class="ref-name" href="#std-simd-i8x64-popcount">std.simd.i8x64.popcount</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.popcount(v: simd<i8, 64>) -> simd<i8, 64> = @intrinsic("simd_popcount")
+```
+
+Per-lane population count (`0..=8`).
+
+<div class="ref-item" id="std-simd-i8x64-reduce_add"><a class="ref-name" href="#std-simd-i8x64-reduce_add">std.simd.i8x64.reduce_add</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.reduce_add(v: simd<i8, 64>) -> i8 = @intrinsic("simd_reduce_add")
+```
+
+The wrapping sum of every lane.
+
+<div class="ref-item" id="std-simd-i8x64-reduce_max"><a class="ref-name" href="#std-simd-i8x64-reduce_max">std.simd.i8x64.reduce_max</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.reduce_max(v: simd<i8, 64>) -> i8
+```
+
+The largest lane.
+
+<div class="ref-item" id="std-simd-i8x64-reduce_min"><a class="ref-name" href="#std-simd-i8x64-reduce_min">std.simd.i8x64.reduce_min</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.reduce_min(v: simd<i8, 64>) -> i8
+```
+
+The smallest lane.
+
+<div class="ref-item" id="std-simd-i8x64-sat_add"><a class="ref-name" href="#std-simd-i8x64-sat_add">std.simd.i8x64.sat_add</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.sat_add(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64> = @intrinsic("simd_sat_add")
+```
+
+Per-lane saturating signed addition, clamping to `std.i8.MIN..=std.i8.MAX`.
+
+<div class="ref-item" id="std-simd-i8x64-sat_sub"><a class="ref-name" href="#std-simd-i8x64-sat_sub">std.simd.i8x64.sat_sub</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.sat_sub(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64> = @intrinsic("simd_sat_sub")
+```
+
+Per-lane saturating signed subtraction, clamping to `std.i8.MIN..=std.i8.MAX`.
+
+<div class="ref-item" id="std-simd-i8x64-select"><a class="ref-name" href="#std-simd-i8x64-select">std.simd.i8x64.select</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.select(m: simd<bool, 64>, t: simd<i8, 64>, f: simd<i8, 64>) -> simd<i8, 64> = @intrinsic("simd_select")
+```
+
+<div class="ref-item" id="std-simd-i8x64-splat"><a class="ref-name" href="#std-simd-i8x64-splat">std.simd.i8x64.splat</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.splat(x: i8) -> simd<i8, 64> = @intrinsic("simd_splat")
+```
+
+Sixty-four signed bytes, the signed counterpart of `std.simd.u8x64` (one AVX-512
+register or four NEON registers). Mirrors `std.simd.i8x32` without `sdot`, and omits
+`std.simd.u8x64`'s `u8`-only intrinsics and helpers (`swizzle`, `alignr`, `load_tail`,
+`in_range`, `to_ascii_lower`, `compress`, `usdot`).
+
+<div class="ref-item" id="std-simd-i8x64-store"><a class="ref-name" href="#std-simd-i8x64-store">std.simd.i8x64.store</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.store(v: simd<i8, 64>, mut dst: [u8], at: u64) = @intrinsic("simd_store")
+```
+
+Unaligned 64-byte store of 64 `i8` lanes into `dst[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i8x64-store_slice"><a class="ref-name" href="#std-simd-i8x64-store_slice">std.simd.i8x64.store_slice</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.store_slice(v: simd<i8, 64>, mut dst: [i8], at: u64) = @intrinsic("simd_store_slice")
+```
+
+Element-aligned store of 64 `i8` lanes into `dst[at..at + 64]`.
+
+<div class="ref-item" id="std-simd-i8x64-to_array"><a class="ref-name" href="#std-simd-i8x64-to_array">std.simd.i8x64.to_array</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.to_array(v: simd<i8, 64>) -> [i8; 64] = @intrinsic("simd_to_array")
+```
+
+<div class="ref-item" id="std-simd-i8x64-wrapping_add"><a class="ref-name" href="#std-simd-i8x64-wrapping_add">std.simd.i8x64.wrapping_add</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.wrapping_add(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64>
+```
+
+<div class="ref-item" id="std-simd-i8x64-wrapping_sub"><a class="ref-name" href="#std-simd-i8x64-wrapping_sub">std.simd.i8x64.wrapping_sub</a></div>
+
+```blood sig
+pub fn std.simd.i8x64.wrapping_sub(a: simd<i8, 64>, b: simd<i8, 64>) -> simd<i8, 64>
+```
+
 <div class="ref-item" id="std-simd-u16x16-from_array"><a class="ref-name" href="#std-simd-u16x16-from_array">std.simd.u16x16.from_array</a></div>
 
 ```blood sig
@@ -2549,7 +2903,7 @@ pub fn std.simd.u16x16.from_array(a: [u16; 16]) -> simd<u16, 16> = @intrinsic("s
 pub fn std.simd.u16x16.lane(v: simd<u16, 16>, i: u64) -> u16 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 16`.
 
 <div class="ref-item" id="std-simd-u16x16-load"><a class="ref-name" href="#std-simd-u16x16-load">std.simd.u16x16.load</a></div>
 
@@ -2649,7 +3003,7 @@ pub fn std.simd.u32x4.from_array(a: [u32; 4]) -> simd<u32, 4> = @intrinsic("simd
 pub fn std.simd.u32x4.lane(v: simd<u32, 4>, i: u64) -> u32 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 4`, as an array index does.
 
 <div class="ref-item" id="std-simd-u32x4-load"><a class="ref-name" href="#std-simd-u32x4-load">std.simd.u32x4.load</a></div>
 
@@ -2821,7 +3175,7 @@ pub fn std.simd.u32x8.from_array(a: [u32; 8]) -> simd<u32, 8> = @intrinsic("simd
 pub fn std.simd.u32x8.lane(v: simd<u32, 8>, i: u64) -> u32 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 8`, as an array index does.
 
 <div class="ref-item" id="std-simd-u32x8-load"><a class="ref-name" href="#std-simd-u32x8-load">std.simd.u32x8.load</a></div>
 
@@ -2977,7 +3331,18 @@ pub fn std.simd.u32x8.wrapping_sub(a: simd<u32, 8>, b: simd<u32, 8>) -> simd<u32
 pub fn std.simd.u8x16.alignr(prev: simd<u8, 16>, curr: simd<u8, 16>, k: u32) -> simd<u8, 16> = @intrinsic("simd_alignr")
 ```
 
-Lane `i` reads `prev[k + i]` while `k + i < 16`, then `curr[k + i - 16]`, as `palignr` does; traps `bounds_check` unless `k <= 16`.
+Lane `i` reads `prev[k + i]` while `k + i < 16`, then `curr[k + i - 16]`, as `palignr` does;
+traps `bounds_check` unless `k <= 16`.
+
+<div class="ref-item" id="std-simd-u8x16-compress"><a class="ref-name" href="#std-simd-u8x16-compress">std.simd.u8x16.compress</a></div>
+
+```blood sig
+pub fn std.simd.u8x16.compress(v: simd<u8, 16>, mask: simd<bool, 16>) -> simd<u8, 16> = @intrinsic("simd_compress")
+```
+
+Packs lanes where `mask[i]` is `true` into the lowest output lanes preserving order,
+zero-filling the trailing lanes. Uses x86-64 `vpcompressb` when `avx512f`, `avx512bw`,
+`avx512vbmi2`, and `avx512vl` are enabled, else a portable fallback.
 
 <div class="ref-item" id="std-simd-u8x16-from_array"><a class="ref-name" href="#std-simd-u8x16-from_array">std.simd.u8x16.from_array</a></div>
 
@@ -2999,7 +3364,7 @@ A mask of the lanes in `lo..=hi` (`lo <= hi`), as `(v - lo) <= hi - lo`.
 pub fn std.simd.u8x16.lane(v: simd<u8, 16>, i: u64) -> u8 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 16`.
 
 <div class="ref-item" id="std-simd-u8x16-load"><a class="ref-name" href="#std-simd-u8x16-load">std.simd.u8x16.load</a></div>
 
@@ -3125,7 +3490,21 @@ ASCII `A..=Z` lowered by 32, every other byte unchanged.
 pub fn std.simd.u8x16.udot(acc: simd<u32, 4>, a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u32, 4> = @intrinsic("simd_udot")
 ```
 
-Each of the four `u32` lanes accumulates `acc[k]` plus the four unsigned products of its 4-byte operand quarter, wrapping modulo 2^32: lowers to `LaneOpKind.UDot` (ARM64 `UDOT` when dotprod is enabled, else widening vector multiply-add).
+Each of the four `u32` lanes accumulates `acc[k]` plus the four unsigned products of its
+4-byte operand quarter, wrapping modulo 2^32 (uses ARM64 `UDOT` when
+dotprod is enabled, else widening vector multiply-add). `255 * 255 * 4 = 260100` fits
+exactly in `u16`/`u32` before adding `acc`.
+
+<div class="ref-item" id="std-simd-u8x16-usdot"><a class="ref-name" href="#std-simd-u8x16-usdot">std.simd.u8x16.usdot</a></div>
+
+```blood sig
+pub fn std.simd.u8x16.usdot(acc: simd<i32, 4>, a: simd<u8, 16>, b: simd<i8, 16>) -> simd<i32, 4> = @intrinsic("simd_usdot")
+```
+
+Each of the four `i32` lanes accumulates `acc[k]` plus the four unsigned-by-signed products
+`a[4 * k + j] * b[4 * k + j]` (`u8 * i8`, exact and never saturating; the sum wraps modulo
+2^32 when added to `acc`). Uses x86-64 `vpdpbusd` when `avx512f`, `avx512vnni`, and `avx512vl`
+are enabled, else exact widening multiply-add.
 
 <div class="ref-item" id="std-simd-u8x16-wrapping_add"><a class="ref-name" href="#std-simd-u8x16-wrapping_add">std.simd.u8x16.wrapping_add</a></div>
 
@@ -3145,7 +3524,18 @@ pub fn std.simd.u8x16.wrapping_sub(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8,
 pub fn std.simd.u8x32.alignr(prev: simd<u8, 32>, curr: simd<u8, 32>, k: u32) -> simd<u8, 32> = @intrinsic("simd_alignr")
 ```
 
-Lane `i` reads `prev[k + i]` while `k + i < 32`, then `curr[k + i - 32]`; traps `bounds_check` unless `k <= 32`.
+Lane `i` reads `prev[k + i]` while `k + i < 32`, then `curr[k + i - 32]`;
+traps `bounds_check` unless `k <= 32`.
+
+<div class="ref-item" id="std-simd-u8x32-compress"><a class="ref-name" href="#std-simd-u8x32-compress">std.simd.u8x32.compress</a></div>
+
+```blood sig
+pub fn std.simd.u8x32.compress(v: simd<u8, 32>, mask: simd<bool, 32>) -> simd<u8, 32> = @intrinsic("simd_compress")
+```
+
+Packs lanes where `mask[i]` is `true` into the lowest output lanes preserving order,
+zero-filling the trailing lanes. Uses x86-64 `vpcompressb` when `avx512f`, `avx512bw`,
+`avx512vbmi2`, and `avx512vl` are enabled, else a portable fallback.
 
 <div class="ref-item" id="std-simd-u8x32-from_array"><a class="ref-name" href="#std-simd-u8x32-from_array">std.simd.u8x32.from_array</a></div>
 
@@ -3165,7 +3555,7 @@ pub fn std.simd.u8x32.in_range(v: simd<u8, 32>, lo: u8, hi: u8) -> simd<bool, 32
 pub fn std.simd.u8x32.lane(v: simd<u8, 32>, i: u64) -> u8 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 32`.
 
 <div class="ref-item" id="std-simd-u8x32-load"><a class="ref-name" href="#std-simd-u8x32-load">std.simd.u8x32.load</a></div>
 
@@ -3279,6 +3669,17 @@ pub fn std.simd.u8x32.to_array(v: simd<u8, 32>) -> [u8; 32] = @intrinsic("simd_t
 pub fn std.simd.u8x32.to_ascii_lower(v: simd<u8, 32>) -> simd<u8, 32>
 ```
 
+<div class="ref-item" id="std-simd-u8x32-usdot"><a class="ref-name" href="#std-simd-u8x32-usdot">std.simd.u8x32.usdot</a></div>
+
+```blood sig
+pub fn std.simd.u8x32.usdot(acc: simd<i32, 8>, a: simd<u8, 32>, b: simd<i8, 32>) -> simd<i32, 8> = @intrinsic("simd_usdot")
+```
+
+Each of the eight `i32` lanes accumulates `acc[k]` plus the four unsigned-by-signed products
+`a[4 * k + j] * b[4 * k + j]` (`u8 * i8`, exact and never saturating; the sum wraps modulo
+2^32 when added to `acc`). Uses x86-64 `vpdpbusd` when `avx512f`, `avx512vnni`, and `avx512vl`
+are enabled, else exact widening multiply-add.
+
 <div class="ref-item" id="std-simd-u8x32-wrapping_add"><a class="ref-name" href="#std-simd-u8x32-wrapping_add">std.simd.u8x32.wrapping_add</a></div>
 
 ```blood sig
@@ -3297,7 +3698,18 @@ pub fn std.simd.u8x32.wrapping_sub(a: simd<u8, 32>, b: simd<u8, 32>) -> simd<u8,
 pub fn std.simd.u8x64.alignr(prev: simd<u8, 64>, curr: simd<u8, 64>, k: u32) -> simd<u8, 64> = @intrinsic("simd_alignr")
 ```
 
-Lane `i` reads `prev[k + i]` while `k + i < 64`, then `curr[k + i - 64]`; traps `bounds_check` unless `k <= 64`.
+Lane `i` reads `prev[k + i]` while `k + i < 64`, then `curr[k + i - 64]`;
+traps `bounds_check` unless `k <= 64`.
+
+<div class="ref-item" id="std-simd-u8x64-compress"><a class="ref-name" href="#std-simd-u8x64-compress">std.simd.u8x64.compress</a></div>
+
+```blood sig
+pub fn std.simd.u8x64.compress(v: simd<u8, 64>, mask: simd<bool, 64>) -> simd<u8, 64> = @intrinsic("simd_compress")
+```
+
+Packs lanes where `mask[i]` is `true` into the lowest output lanes preserving order,
+zero-filling the trailing lanes. Uses x86-64 `vpcompressb` when `avx512f`, `avx512bw`, and
+`avx512vbmi2` are enabled (without `-evex512`), else a portable fallback.
 
 <div class="ref-item" id="std-simd-u8x64-from_array"><a class="ref-name" href="#std-simd-u8x64-from_array">std.simd.u8x64.from_array</a></div>
 
@@ -3317,7 +3729,7 @@ pub fn std.simd.u8x64.in_range(v: simd<u8, 64>, lo: u8, hi: u8) -> simd<bool, 64
 pub fn std.simd.u8x64.lane(v: simd<u8, 64>, i: u64) -> u8 = @intrinsic("simd_lane")
 ```
 
-Lane `i`.
+Lane `i`. Traps `bounds_check` unless `i < 64`.
 
 <div class="ref-item" id="std-simd-u8x64-load"><a class="ref-name" href="#std-simd-u8x64-load">std.simd.u8x64.load</a></div>
 
@@ -3430,6 +3842,17 @@ pub fn std.simd.u8x64.to_array(v: simd<u8, 64>) -> [u8; 64] = @intrinsic("simd_t
 ```blood sig
 pub fn std.simd.u8x64.to_ascii_lower(v: simd<u8, 64>) -> simd<u8, 64>
 ```
+
+<div class="ref-item" id="std-simd-u8x64-usdot"><a class="ref-name" href="#std-simd-u8x64-usdot">std.simd.u8x64.usdot</a></div>
+
+```blood sig
+pub fn std.simd.u8x64.usdot(acc: simd<i32, 16>, a: simd<u8, 64>, b: simd<i8, 64>) -> simd<i32, 16> = @intrinsic("simd_usdot")
+```
+
+Each of the sixteen `i32` lanes accumulates `acc[k]` plus the four unsigned-by-signed
+products `a[4 * k + j] * b[4 * k + j]` (`u8 * i8`, exact and never saturating; the sum wraps
+modulo 2^32 when added to `acc`). Uses x86-64 `vpdpbusd` when `avx512f` and `avx512vnni` are
+enabled (without `-evex512`), else exact widening multiply-add.
 
 <div class="ref-item" id="std-simd-u8x64-wrapping_add"><a class="ref-name" href="#std-simd-u8x64-wrapping_add">std.simd.u8x64.wrapping_add</a></div>
 

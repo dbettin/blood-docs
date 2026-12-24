@@ -1,9 +1,9 @@
 ---
 title: std/compress
-description: gzip, Deflate, zlib and Zstandard. 169 public items, generated from blood's own signatures and doc comments.
+description: gzip, Deflate, zlib and Zstandard. 172 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -13,13 +13,13 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 | [std/compress/deflate/inflate/compact.blood](#std-compress-deflate-inflate-compact-blood) | 3 |
 | [std/compress/deflate/inflate/prefix.blood](#std-compress-deflate-inflate-prefix-blood) | 2 |
 | [std/compress/deflate/inflate/tables.blood](#std-compress-deflate-inflate-tables-blood) | 6 |
-| [std/compress/gzip.blood](#std-compress-gzip-blood) | 31 |
+| [std/compress/gzip.blood](#std-compress-gzip-blood) | 33 |
 | [std/compress/gzip/huffman.blood](#std-compress-gzip-huffman-blood) | 1 |
 | [std/compress/gzip/oneshot.blood](#std-compress-gzip-oneshot-blood) | 2 |
 | [std/compress/zstd.blood](#std-compress-zstd-blood) | 31 |
 | [std/compress/zstd/decode.blood](#std-compress-zstd-decode-blood) | 9 |
 | [std/compress/zstd/decode/stream.blood](#std-compress-zstd-decode-stream-blood) | 19 |
-| [std/compress/zstd/encode.blood](#std-compress-zstd-encode-blood) | 17 |
+| [std/compress/zstd/encode.blood](#std-compress-zstd-encode-blood) | 18 |
 
 ## std/compress/deflate.blood
 
@@ -28,29 +28,32 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-compress-deflate-Bits"><a class="ref-name" href="#std-compress-deflate-Bits">std.compress.deflate.Bits</a></div>
 
 ```blood sig
-pub struct Bits
+pub struct Bits { at: u64, buffer: u64, count: u64 }
 ```
 
 <div class="ref-item" id="std-compress-deflate-Inflated"><a class="ref-name" href="#std-compress-deflate-Inflated">std.compress.deflate.Inflated</a></div>
 
 ```blood sig
-pub struct Inflated
+pub struct Inflated { bytes: std.Vec<u8>, consumed: u64 }
 ```
 
 <div class="ref-item" id="std-compress-deflate-Options"><a class="ref-name" href="#std-compress-deflate-Options">std.compress.deflate.Options</a></div>
 
 ```blood sig
-pub struct Options
+pub struct Options { max_out: u64, max_blocks: u64, size_hint: u64 }
 ```
 
-`max_out` is a hard bound on the decoded bytes (`0` admits only an empty result).
+`max_out` is a hard bound on the decoded bytes (`0` admits only an empty
+result). `size_hint` is the first allocation for a stream whose size no
+header declares: a guess only, clamped to `max_out` and never trusted as a
+bound, so a crafted claim cannot become an allocation past the cap.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-compress-deflate-Error"><a class="ref-name" href="#std-compress-deflate-Error">std.compress.deflate.Error</a></div>
 
 ```blood sig
-pub enum Error
+pub enum Error { Malformed, Truncated, OutputTooLarge, ChecksumMismatch, BlockLimit, UnsupportedDictionary }
 ```
 
 <p class="ref-kind">Constants</p>
@@ -61,7 +64,8 @@ pub enum Error
 pub const BLOCK: u64
 ```
 
-Input bytes per encoder block.
+Input bytes per encoder block. Small enough that a stored 16-bit length always fits and that
+a block's dynamic Huffman header pays for itself, large enough to keep the header rare.
 
 <div class="ref-item" id="std-compress-deflate-CHAIN"><a class="ref-name" href="#std-compress-deflate-CHAIN">std.compress.deflate.CHAIN</a></div>
 
@@ -99,7 +103,12 @@ RFC 1951's maximum backward distance and the encoder's LZ77 window.
 pub fn adler32(bytes: [u8]) -> u32
 ```
 
-RFC 1950 Adler-32.
+RFC 1950 Adler-32. Processes 128 bytes per iteration (two 64-byte steps, plus an optional
+64-byte remainder) in 5504-byte chunks (`86 * 64 <= NMAX = 5552`), deferring horizontal
+reductions and position-weighted `madd` products to the chunk boundary in `adler32_from`.
+Over 86 64-byte blocks of `0xff`: each `i16x16` lane holds at most `86 * 255 = 21,930 <= 32,767`,
+`255 * 5504 * 5505 / 2 = 3,863,188,800`, and with starting `a, b <= 65,520`,
+`b <= 65,520 * 5505 + 3,863,188,800 = 4,223,876,400 < std.u32.MAX`.
 
 <div class="ref-item" id="std-compress-deflate-adler32_from"><a class="ref-name" href="#std-compress-deflate-adler32_from">std.compress.deflate.adler32_from</a></div>
 
@@ -140,6 +149,11 @@ pub fn deflate_level_into(input: [u8], level: u8, mut out: Vec<u8>)
 ```
 
 Appends a raw RFC 1951 stream for `input` directly into `out` at compression `level`.
+`0` emits stored (uncompressed) blocks of at most 65,535 bytes; `1..=2` use single-table
+fast hashing; `3` uses dual-table hashing; `4..=5` use dual-link lazy matching; `6` (default)
+through `9` use 4 KiB backward-DP parsing with greedy block splitting. Inputs under 4 bytes
+emit a fixed literal block; inputs of `4..=1,024` bytes share stack-only LZ77 tiers across all
+levels `1..=9`. Levels above `9` are clamped to `9`.
 
 <div class="ref-item" id="std-compress-deflate-deflate_level_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-deflate_level_with_scratch_into">std.compress.deflate.deflate_level_with_scratch_into</a></div>
 
@@ -147,7 +161,15 @@ Appends a raw RFC 1951 stream for `input` directly into `out` at compression `le
 pub fn deflate_level_with_scratch_into(input: [u8], level: u8, mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
 ```
 
-Appends a raw RFC 1951 stream for `input` to `out` at compression `level` using reusable `scratch` buffers and returns the bytes written.
+Appends a raw RFC 1951 stream for `input` to `out` at compression `level` using reusable
+`scratch` buffers and returns the bytes written. Warm calls perform zero heap allocations once
+`scratch` and `out` fit, including `+24` bytes of spare `out` capacity beyond the worst-case
+emitted block payload while `out.items.len() < 262_144` (and `+65_568` bytes, i.e.
+`raw_need + 65_544`, once `out.items.len() >= 262_144`) used by `emit_tokens_packed` for
+overlapping 64-bit stores. Inputs under
+4 bytes emit a fixed literal block; inputs of `4..=1,024` bytes share stack-only LZ77 tiers
+across all levels `1..=9`. Output is byte-identical to one-shot `deflate_level_into` across
+all levels and input sizes. Levels above `9` clamp to `9`.
 
 <div class="ref-item" id="std-compress-deflate-deflate_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-deflate_with_scratch_into">std.compress.deflate.deflate_with_scratch_into</a></div>
 
@@ -155,7 +177,11 @@ Appends a raw RFC 1951 stream for `input` to `out` at compression `level` using 
 pub fn deflate_with_scratch_into(input: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
 ```
 
-Appends a raw RFC 1951 stream for `input` to `out` at the default level (`6`) using reusable `scratch` buffers and returns the bytes written.
+Appends a raw RFC 1951 stream for `input` to `out` at the default level (`6`) using reusable
+`scratch` buffers and returns the bytes written. Warm calls perform zero heap allocations once
+`scratch` and `out` fit, including `+24` bytes of spare `out` capacity beyond the worst-case
+emitted block payload while `out.items.len() < 262_144` (and `+65_568` bytes, i.e.
+`raw_need + 65_544`, once `out.items.len() >= 262_144`) used by `emit_tokens_packed`.
 
 <div class="ref-item" id="std-compress-deflate-deflate_zlib"><a class="ref-name" href="#std-compress-deflate-deflate_zlib">std.compress.deflate.deflate_zlib</a></div>
 
@@ -171,7 +197,8 @@ RFC 1950 zlib stream around `deflate` at the default level (`6`).
 pub fn deflate_zlib_into(input: [u8], mut out: Vec<u8>) -> u64
 ```
 
-Appends an RFC 1950 zlib stream for `input` onto `out` at the default level (`6`) and returns the bytes written.
+Appends an RFC 1950 zlib stream for `input` onto `out` at the default level (`6`) and returns
+the bytes written.
 
 <div class="ref-item" id="std-compress-deflate-deflate_zlib_level"><a class="ref-name" href="#std-compress-deflate-deflate_zlib_level">std.compress.deflate.deflate_zlib_level</a></div>
 
@@ -187,7 +214,9 @@ RFC 1950 zlib stream around `deflate_level` (`0..=9`; higher values clamp to `9`
 pub fn deflate_zlib_level_into(input: [u8], level: u8, mut out: Vec<u8>) -> u64
 ```
 
-Appends an RFC 1950 zlib stream for `input` onto `out` at compression `level` (CMF/FLG for a 32 KiB window with no preset dictionary, raw DEFLATE body, and big-endian Adler-32) and returns the bytes written.
+Appends an RFC 1950 zlib stream for `input` onto `out` at compression `level` (CMF/FLG for a
+32 KiB window with no preset dictionary, raw DEFLATE body, and big-endian Adler-32) and returns
+the bytes written. Levels above `9` are clamped to `9`.
 
 <div class="ref-item" id="std-compress-deflate-deflate_zlib_level_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-deflate_zlib_level_with_scratch_into">std.compress.deflate.deflate_zlib_level_with_scratch_into</a></div>
 
@@ -195,7 +224,13 @@ Appends an RFC 1950 zlib stream for `input` onto `out` at compression `level` (C
 pub fn deflate_zlib_level_with_scratch_into(input: [u8], level: u8, mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
 ```
 
-Appends an RFC 1950 zlib stream for `input` to `out` at compression `level` using reusable `scratch` buffers and returns the bytes written.
+Appends an RFC 1950 zlib stream for `input` to `out` at compression `level` using reusable
+`scratch` buffers and returns the bytes written. Warm calls perform zero heap allocations once
+`scratch` and `out` fit, including `+24` bytes of spare `out` capacity beyond the worst-case
+emitted block payload while `out.items.len() < 262_144` (and `+65_568` bytes, i.e.
+`raw_need + 65_544`, once `out.items.len() >= 262_144`) used by `emit_tokens_packed`. Output is
+byte-identical to one-shot
+`deflate_zlib_level_into` across all levels and input sizes. Levels above `9` clamp to `9`.
 
 <div class="ref-item" id="std-compress-deflate-inflate"><a class="ref-name" href="#std-compress-deflate-inflate">std.compress.deflate.inflate</a></div>
 
@@ -211,7 +246,9 @@ Decode one raw RFC 1951 stream under `options`; trailing bytes are ignored.
 pub fn inflate_consumed(input: [u8], options: Options, max_window: u64) -> Inflated fails { Error }
 ```
 
-Decode one raw RFC 1951 stream that may be followed by other bytes (a gzip trailer, the next zip entry).
+Decode one raw RFC 1951 stream that may be followed by other bytes (a gzip
+trailer, the next zip entry). `consumed` is the offset just past its final
+block. `options.max_out` bounds the output exactly; see `Options`.
 
 <div class="ref-item" id="std-compress-deflate-inflate_consumed_into"><a class="ref-name" href="#std-compress-deflate-inflate_consumed_into">std.compress.deflate.inflate_consumed_into</a></div>
 
@@ -220,6 +257,9 @@ pub fn inflate_consumed_into(input: [u8], options: Options, max_window: u64, mut
 ```
 
 Decode one raw RFC 1951 stream that may be followed by other bytes onto the end of `out`.
+`consumed` is the offset just past its final block, and `options.max_out` bounds only the bytes
+this call appends (`0` admits only an empty result). A backward match never reaches bytes
+already in `out`. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_consumed_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_consumed_with_scratch_into">std.compress.deflate.inflate_consumed_with_scratch_into</a></div>
 
@@ -227,7 +267,8 @@ Decode one raw RFC 1951 stream that may be followed by other bytes onto the end 
 pub fn inflate_consumed_with_scratch_into(input: [u8], options: Options, max_window: u64, mut scratch: InflateScratch, mut out: Vec<u8>) -> InflatedInto fails { Error }
 ```
 
-Decode one raw RFC 1951 stream that may be followed by other bytes onto the end of `out`, reusing `scratch`'s decode tables.
+Decode one raw RFC 1951 stream that may be followed by other bytes onto the end of `out`,
+reusing `scratch`'s decode tables. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_into"><a class="ref-name" href="#std-compress-deflate-inflate_into">std.compress.deflate.inflate_into</a></div>
 
@@ -235,7 +276,10 @@ Decode one raw RFC 1951 stream that may be followed by other bytes onto the end 
 pub fn inflate_into(input: [u8], options: Options, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decode one raw RFC 1951 stream onto the end of `out` and return the bytes appended; trailing bytes are ignored.
+Decode one raw RFC 1951 stream onto the end of `out` and return the bytes appended; trailing
+bytes are ignored. `options.max_out` bounds only the bytes this call appends (`0` admits only
+an empty result). A backward match never reaches bytes already in `out`. On failure `out`
+keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_into_exact"><a class="ref-name" href="#std-compress-deflate-inflate_into_exact">std.compress.deflate.inflate_into_exact</a></div>
 
@@ -244,6 +288,8 @@ pub fn inflate_into_exact(input: [u8], expected: u64, max_blocks: u64) -> Vec<u8
 ```
 
 Inflate one zlib stream into a single allocation of `expected` bytes.
+The caller must first budget this size independently of the stream. Fewer bytes fail
+`Malformed`, and more fail `OutputTooLarge`.
 
 <div class="ref-item" id="std-compress-deflate-inflate_prefix_into"><a class="ref-name" href="#std-compress-deflate-inflate_prefix_into">std.compress.deflate.inflate_prefix_into</a></div>
 
@@ -251,7 +297,8 @@ Inflate one zlib stream into a single allocation of `expected` bytes.
 pub fn inflate_prefix_into(input: [u8], options: Options, max_window: u64, mut out: Vec<u8>) -> InflatePrefix fails { Error }
 ```
 
-Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of `out` without a caller-owned scratch workspace (see `inflate_prefix_with_scratch_into` and `InflatePrefix`).
+Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of `out` without a
+caller-owned scratch workspace (see `inflate_prefix_with_scratch_into` and `InflatePrefix`).
 
 <div class="ref-item" id="std-compress-deflate-inflate_prefix_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_prefix_with_scratch_into">std.compress.deflate.inflate_prefix_with_scratch_into</a></div>
 
@@ -259,7 +306,11 @@ Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of 
 pub fn inflate_prefix_with_scratch_into(input: [u8], options: Options, max_window: u64, mut scratch: InflateScratch, mut out: Vec<u8>) -> InflatePrefix fails { Error }
 ```
 
-Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of `out`, reusing `scratch`'s compact Huffman buffers and distinguishing stream completion, reached prefix, and truncated input (see `InflatePrefix`).
+Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of `out`, reusing
+`scratch`'s compact Huffman buffers and distinguishing stream completion, reached prefix, and
+truncated input (see `InflatePrefix`). Trailing bytes after a complete stream are ignored.
+A backward match never reaches bytes already in `out`. On error (`Error`), `out` keeps its prior
+contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_raw"><a class="ref-name" href="#std-compress-deflate-inflate_raw">std.compress.deflate.inflate_raw</a></div>
 
@@ -267,7 +318,11 @@ Decode at most `options.max_out` bytes of a raw RFC 1951 stream onto the end of 
 pub fn inflate_raw(input: [u8], max_out: u64) -> Vec<u8> fails { Error }
 ```
 
-Decode a raw RFC 1951 stream (a zip entry, a gzip member body) under a hard `max_out` byte cap with no artificial block-count cap (each DEFLATE block consumes at least 10 input bits).
+Decode a raw RFC 1951 stream (a zip entry, a gzip member body) under a hard
+`max_out` byte cap with no artificial block-count cap (each DEFLATE block
+consumes at least 10 input bits). `0` permits no output at all; an uncapped
+caller passes `std.u64.MAX`. The caller still owns whatever integrity check
+its container defines.
 
 <div class="ref-item" id="std-compress-deflate-inflate_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_with_scratch_into">std.compress.deflate.inflate_with_scratch_into</a></div>
 
@@ -275,7 +330,8 @@ Decode a raw RFC 1951 stream (a zip entry, a gzip member body) under a hard `max
 pub fn inflate_with_scratch_into(input: [u8], options: Options, mut scratch: InflateScratch, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decode one raw RFC 1951 stream onto the end of `out` using a reusable `scratch`, returning the bytes appended; trailing bytes are ignored.
+Decode one raw RFC 1951 stream onto the end of `out` using a reusable `scratch`, returning the
+bytes appended; trailing bytes are ignored. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib"><a class="ref-name" href="#std-compress-deflate-inflate_zlib">std.compress.deflate.inflate_zlib</a></div>
 
@@ -283,7 +339,8 @@ Decode one raw RFC 1951 stream onto the end of `out` using a reusable `scratch`,
 pub fn inflate_zlib(input: [u8], options: Options) -> Vec<u8> fails { Error }
 ```
 
-Decode one RFC 1950 zlib stream; `options.max_out` bounds the output exactly.
+Decode one RFC 1950 zlib stream; `options.max_out` bounds the output exactly. HTTP's
+`Content-Encoding: deflate` is this format.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_consumed_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_consumed_into">std.compress.deflate.inflate_zlib_consumed_into</a></div>
 
@@ -291,7 +348,9 @@ Decode one RFC 1950 zlib stream; `options.max_out` bounds the output exactly.
 pub fn inflate_zlib_consumed_into(input: [u8], options: Options, mut out: Vec<u8>) -> InflatedInto fails { Error }
 ```
 
-Decode one RFC 1950 zlib stream that may be followed by other bytes onto the end of `out`, returning the decoded length and total framed input length (`2 + body + 4`).
+Decode one RFC 1950 zlib stream that may be followed by other bytes onto the end of `out`,
+returning the decoded length and total framed input length (`2 + body + 4`). On failure `out`
+keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_consumed_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_consumed_with_scratch_into">std.compress.deflate.inflate_zlib_consumed_with_scratch_into</a></div>
 
@@ -299,7 +358,10 @@ Decode one RFC 1950 zlib stream that may be followed by other bytes onto the end
 pub fn inflate_zlib_consumed_with_scratch_into(input: [u8], options: Options, mut scratch: InflateScratch, mut out: Vec<u8>) -> InflatedInto fails { Error }
 ```
 
-Decode one RFC 1950 zlib stream that may be followed by other bytes (such as concatenated packfile entries) onto the end of `out` using a reusable `scratch`.
+Decode one RFC 1950 zlib stream that may be followed by other bytes (such as concatenated
+packfile entries) onto the end of `out` using a reusable `scratch`. Verifies the 2-byte header
+and 4-byte Adler-32 trailer over only the bytes newly appended, and returns the decoded length
+and total framed input length (`2 + body + 4`). On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_into">std.compress.deflate.inflate_zlib_into</a></div>
 
@@ -308,6 +370,8 @@ pub fn inflate_zlib_into(input: [u8], options: Options, mut out: Vec<u8>) -> u64
 ```
 
 Decode one RFC 1950 zlib stream onto the end of `out` and return the bytes appended.
+`options.max_out` bounds only the bytes this call appends (`0` admits only an empty result).
+A backward match never reaches bytes already in `out`. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_prefix_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_prefix_into">std.compress.deflate.inflate_zlib_prefix_into</a></div>
 
@@ -315,7 +379,9 @@ Decode one RFC 1950 zlib stream onto the end of `out` and return the bytes appen
 pub fn inflate_zlib_prefix_into(input: [u8], options: Options, mut out: Vec<u8>) -> InflatePrefix fails { Error }
 ```
 
-Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end of `out` without a caller-owned scratch workspace (see `inflate_zlib_prefix_with_scratch_into` and `InflatePrefix`).
+Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end of `out` without
+a caller-owned scratch workspace (see `inflate_zlib_prefix_with_scratch_into` and
+`InflatePrefix`).
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_prefix_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_prefix_with_scratch_into">std.compress.deflate.inflate_zlib_prefix_with_scratch_into</a></div>
 
@@ -323,7 +389,13 @@ Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end o
 pub fn inflate_zlib_prefix_with_scratch_into(input: [u8], options: Options, mut scratch: InflateScratch, mut out: Vec<u8>) -> InflatePrefix fails { Error }
 ```
 
-Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end of `out` using a reusable `scratch` (see `InflatePrefix`).
+Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end of `out` using a
+reusable `scratch` (see `InflatePrefix`). Verifies the 4-byte Adler-32 trailer over the newly
+appended bytes only when the stream reaches `Complete` (a missing or partial trailer after final
+end-of-block returns `NeedInput`, and a mismatch fails `Error.ChecksumMismatch`). Because the
+full stream is not inflated on `PrefixReached`, Adler-32 is not verified on `PrefixReached`.
+Trailing bytes after a complete stream's trailer are ignored. On error, `out` keeps its prior
+contents.
 
 <div class="ref-item" id="std-compress-deflate-inflate_zlib_with_scratch_into"><a class="ref-name" href="#std-compress-deflate-inflate_zlib_with_scratch_into">std.compress.deflate.inflate_zlib_with_scratch_into</a></div>
 
@@ -331,7 +403,8 @@ Decode at most `options.max_out` bytes of an RFC 1950 zlib stream onto the end o
 pub fn inflate_zlib_with_scratch_into(input: [u8], options: Options, mut scratch: InflateScratch, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decode one RFC 1950 zlib stream onto the end of `out` using a reusable `scratch`, returning the bytes appended.
+Decode one RFC 1950 zlib stream onto the end of `out` using a reusable `scratch`, returning
+the bytes appended. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-deflate-Options-default"><a class="ref-name" href="#std-compress-deflate-Options-default">std.compress.deflate.Options.default</a></div>
 
@@ -345,11 +418,12 @@ pub fn Options.default() -> Options
 pub fn stored_block_count(n: u64) -> u64
 ```
 
-Exact number of RFC 1951 stored blocks (at most 65,535 bytes each; one empty final block when `n == 0`) emitted for `n` input bytes at level `0`.
+Exact number of RFC 1951 stored blocks (at most 65,535 bytes each; one empty final block
+when `n == 0`) emitted for `n` input bytes at level `0`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for Error</code> <code>Eq for Options</code> <code>Show for Error</code> <code>Show for Options</code></p>
+<p class="ref-impls"><code id="std-compress-deflate-Eq_for_Error">Eq for std.compress.deflate.Error</code> <code id="std-compress-deflate-Eq_for_Options">Eq for std.compress.deflate.Options</code> <code id="std-compress-deflate-Show_for_Error">Show for std.compress.deflate.Error</code> <code id="std-compress-deflate-Show_for_Options">Show for std.compress.deflate.Options</code></p>
 
 
 ## std/compress/deflate/encode/huff.blood
@@ -380,10 +454,11 @@ Reverses the low `len` bits of `code` (`len <= 16`) for LSB-first DEFLATE bit st
 <div class="ref-item" id="std-compress-deflate-BitWriter"><a class="ref-name" href="#std-compress-deflate-BitWriter">std.compress.deflate.BitWriter</a></div>
 
 ```blood sig
-pub struct BitWriter
+pub struct BitWriter { acc: u64, nb: u64 }
 ```
 
-LSB-first bit writer.
+LSB-first bit writer. acc holds fewer than eight pending bits after every write, so a code of
+at most sixteen bits and a shift of at most seven never leave the 64-bit word.
 
 <div class="ref-item" id="std-compress-deflate-CompressScratch"><a class="ref-name" href="#std-compress-deflate-CompressScratch">std.compress.deflate.CompressScratch</a></div>
 
@@ -391,7 +466,11 @@ LSB-first bit writer.
 pub struct CompressScratch
 ```
 
-Reusable compression tables and block workspace for `deflate_with_scratch_into`, `deflate_level_with_scratch_into`, and `deflate_zlib_level_with_scratch_into`.
+Reusable compression tables and block workspace for `deflate_with_scratch_into`,
+`deflate_level_with_scratch_into`, and `deflate_zlib_level_with_scratch_into`.
+Keeping one scratch across calls avoids reallocating the hash, link, token, and DP buffers;
+each call clears only the active hash-head slice in place via `memset` and produces output
+byte-identical to one-shot `deflate_level_into` across all levels and input sizes.
 
 <p class="ref-kind">Functions</p>
 
@@ -428,7 +507,17 @@ Invalidates cached table sentinels while retaining all allocated backing storage
 pub struct InflateScratch
 ```
 
-Reusable decode tables for `inflate_with_scratch_into`, `inflate_zlib_with_scratch_into`, `inflate_consumed_with_scratch_into`, `inflate_zlib_consumed_with_scratch_into`, `inflate_prefix_with_scratch_into`, and `inflate_zlib_prefix_with_scratch_into`.
+Reusable decode tables for `inflate_with_scratch_into`, `inflate_zlib_with_scratch_into`,
+`inflate_consumed_with_scratch_into`, `inflate_zlib_consumed_with_scratch_into`,
+`inflate_prefix_with_scratch_into`, and `inflate_zlib_prefix_with_scratch_into`.
+
+Keeping one scratch across streams avoids reallocating the dynamic SoA tables and the cached
+fused 12-bit fixed-Huffman table. Every dynamic block rebuilds its tables from scratch, and
+the cached fixed table depends only on RFC 1951's constant lengths and `max_window`, so
+reusing a scratch after any decode error never leaks stale state. For zero-allocation warm
+reuse, warm once on a stream exercising the block kind (dynamic and/or fixed) and ensure `out`
+has capacity for at least `out.len() + decoded_len` bytes (plus `FAST_OUT_SLACK` = 328 bytes
+of spare room so the fast loop runs without early fallback).
 
 <p class="ref-kind">Functions</p>
 
@@ -456,24 +545,45 @@ Invalidates cached logical table state while keeping allocated backing buffers f
 <div class="ref-item" id="std-compress-deflate-InflatedInto"><a class="ref-name" href="#std-compress-deflate-InflatedInto">std.compress.deflate.InflatedInto</a></div>
 
 ```blood sig
-pub struct InflatedInto
+pub struct InflatedInto { written: u64, consumed: u64 }
 ```
 
-Byte counts returned by `inflate_consumed_into`, `inflate_consumed_with_scratch_into`, `inflate_zlib_consumed_into`, and `inflate_zlib_consumed_with_scratch_into`.
+Byte counts returned by `inflate_consumed_into`, `inflate_consumed_with_scratch_into`,
+`inflate_zlib_consumed_into`, and `inflate_zlib_consumed_with_scratch_into`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-compress-deflate-InflatePrefix"><a class="ref-name" href="#std-compress-deflate-InflatePrefix">std.compress.deflate.InflatePrefix</a></div>
 
 ```blood sig
-pub enum InflatePrefix
+pub enum InflatePrefix { Complete { written: u64, consumed: u64 }, PrefixReached { written: u64, consumed: u64 }, NeedInput { written: u64, consumed: u64 } }
 ```
 
-Outcome of `inflate_prefix_with_scratch_into`, `inflate_prefix_into`, `inflate_zlib_prefix_with_scratch_into`, and `inflate_zlib_prefix_into`.
+Outcome of `inflate_prefix_with_scratch_into`, `inflate_prefix_into`,
+`inflate_zlib_prefix_with_scratch_into`, and `inflate_zlib_prefix_into`.
+
+- `Complete`: the stream finished cleanly within `options.max_out` bytes (and, for zlib, the
+  4-byte Adler-32 trailer was present and matched). `consumed` is the offset just past the end
+  of the final DEFLATE block (raw) or the 4-byte Adler-32 trailer (zlib).
+- `PrefixReached`: `options.max_out` decoded bytes were appended (`written == options.max_out`)
+  and the stream had not finished (more uncompressed output remains, or for `options.max_out > 0`
+  the input ended before the final end-of-block symbol was reached). For zlib streams, the
+  Adler-32 trailer is not verified when returning `PrefixReached` because the full stream was
+  not decoded.
+- `NeedInput`: the input ended before `options.max_out` decoded bytes were produced and before
+  the stream finished (including a truncated zlib header, a missing or partial 4-byte Adler-32
+  trailer after final end-of-block, or truncated input before the first symbol/EOB when
+  `options.max_out == 0`).
+
+On `PrefixReached` and `NeedInput`, `written` is the number of bytes appended after `out`'s
+prior contents and `consumed` is the byte-aligned offset (rounded up past any partially read
+byte, `<= input.len()`) where decoding stopped. Because prefix inflation
+is stateless and does not retain mid-symbol bit state, callers retrying with more input should
+re-pass the slice starting from offset `0`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for InflatedInto</code> <code>Eq for InflatePrefix</code> <code>Show for InflatedInto</code> <code>Show for InflatePrefix</code></p>
+<p class="ref-impls"><code id="std-compress-deflate-Eq_for_InflatedInto">Eq for std.compress.deflate.InflatedInto</code> <code id="std-compress-deflate-Eq_for_InflatePrefix">Eq for std.compress.deflate.InflatePrefix</code> <code id="std-compress-deflate-Show_for_InflatedInto">Show for std.compress.deflate.InflatedInto</code> <code id="std-compress-deflate-Show_for_InflatePrefix">Show for std.compress.deflate.InflatePrefix</code></p>
 
 
 ## std/compress/deflate/inflate/tables.blood
@@ -483,7 +593,7 @@ Outcome of `inflate_prefix_with_scratch_into`, `inflate_prefix_into`, `inflate_z
 <div class="ref-item" id="std-compress-deflate-Alphabet"><a class="ref-name" href="#std-compress-deflate-Alphabet">std.compress.deflate.Alphabet</a></div>
 
 ```blood sig
-enum std.compress.deflate.Alphabet
+enum std.compress.deflate.Alphabet { CodeLengths, Literals, Distances }
 ```
 
 <p class="ref-kind">Constants</p>
@@ -520,7 +630,10 @@ pub const LENGTH_EXTRA: [u8; 29]
 fn std.compress.deflate.kraft_counts(lengths: [u8], alphabet: Alphabet) -> ([u16; 16], u32, u64) fails { Error }
 ```
 
-Count non-zero code lengths (`0..=15`) and validate canonical 15-bit Kraft balance for `alphabet`.
+Count non-zero code lengths (`0..=15`) and validate canonical 15-bit Kraft balance for
+`alphabet`. Shared by streaming gzip decoding in `std.compress.gzip`; fails with
+`Error.Malformed` when `lengths` exceeds 288 symbols, contains a length above 15,
+oversubscribes the 15-bit space, or violates `alphabet`'s completeness rule.
 
 
 ## std/compress/gzip.blood
@@ -530,10 +643,13 @@ Count non-zero code lengths (`0..=15`) and validate canonical 15-bit Kraft balan
 <div class="ref-item" id="std-compress-gzip-Bits"><a class="ref-name" href="#std-compress-gzip-Bits">std.compress.gzip.Bits</a></div>
 
 ```blood sig
-pub struct Bits
+pub struct Bits { at: u64, buffer: u64, count: u64 }
 ```
 
-LSB-first bit reader state.
+LSB-first bit reader state. at is the cursor in the chunk handed to the current push; the
+64-bit buffer keeps up to seven prefetched bytes alive across calls so a value split by a
+chunk boundary resumes without rewinding. Scalars may consume part of a value's bits when they
+run dry (the accumulator keeps them); composite units save and restore Bits instead.
 
 <div class="ref-item" id="std-compress-gzip-Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder">std.compress.gzip.Decoder</a></div>
 
@@ -541,38 +657,45 @@ LSB-first bit reader state.
 pub struct Decoder
 ```
 
-The streaming RFC 1952 decoder.
+The streaming RFC 1952 decoder. Input chunks are staged in `feed` so a Huffman code or a block
+header may straddle a chunk boundary without ever being decoded twice; output is staged in
+`win` (history plus pending bytes) and handed over in bounded steps. Live memory is therefore a
+fixed window plus one 64 KiB input stage, never the decoded size.
 
 <div class="ref-item" id="std-compress-gzip-Options"><a class="ref-name" href="#std-compress-gzip-Options">std.compress.gzip.Options</a></div>
 
 ```blood sig
-pub struct Options
+pub struct Options { max_out: u64 }
 ```
 
-Per-stream decompression knobs.
+Per-stream decompression knobs. max_out is a hard bound on a stream's total decoded bytes (and
+so refuses a zip bomb before it fills memory): `0` admits only an empty stream, and a streaming
+caller that wants no lifetime cap passes `std.u64.MAX`.
 
 <div class="ref-item" id="std-compress-gzip-Reader"><a class="ref-name" href="#std-compress-gzip-Reader">std.compress.gzip.Reader</a></div>
 
 ```blood sig
-pub struct Reader
+pub struct Reader { buf: std.bytes.Bytes, .. }
 ```
 
-A bounded reader over a borrowed descriptor: each next call fills the caller's buffer with at most max_step decoded bytes (64 KiB is a sensible step), reading compressed input only as the decoder needs it.
+A bounded reader over a borrowed descriptor: each next call fills the caller's buffer with at
+most max_step decoded bytes (64 KiB is a sensible step), reading compressed input only as the
+decoder needs it. Returns .None once the stream is complete; the descriptor stays the caller's.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-compress-gzip-Error"><a class="ref-name" href="#std-compress-gzip-Error">std.compress.gzip.Error</a></div>
 
 ```blood sig
-pub enum Error
+pub enum Error { BadMagic, Corrupt, Truncated, ChecksumMismatch, OutputTooLarge }
 ```
 
-Why a stream was refused; std.text.show writes the variant (e.g.
+Why a stream was refused; std.text.show writes the variant (e.g. Error.ChecksumMismatch).
 
 <div class="ref-item" id="std-compress-gzip-Phase"><a class="ref-name" href="#std-compress-gzip-Phase">std.compress.gzip.Phase</a></div>
 
 ```blood sig
-pub enum Phase
+pub enum Phase { Magic, Method, Flags, Mtime, Xfl, Os, ExtraLen, Extra, Name, Comment, HeaderCrc, BlockHeader, StoredLen, StoredData, Compressed, Trailer }
 ```
 
 The RFC 1952 header fields still to parse, then the RFC 1951 block machine and the member trailer.
@@ -593,7 +716,8 @@ Aggregate output cap used when a caller names none (64 MiB, like std.compress.zs
 pub const EMIT_HIGH: u64
 ```
 
-Pending decoded bytes that stop decoding so the window can be handed to the caller.
+Pending decoded bytes that stop decoding so the window can be handed to the caller. Live window
+memory therefore stays at WINDOW + EMIT_HIGH + one match regardless of the output size.
 
 <div class="ref-item" id="std-compress-gzip-READ_CHUNK"><a class="ref-name" href="#std-compress-gzip-READ_CHUNK">std.compress.gzip.READ_CHUNK</a></div>
 
@@ -633,7 +757,10 @@ pub fn Bits.empty() -> Bits
 pub fn compress(input: [u8]) -> Vec<u8>
 ```
 
-Encodes `input` as one RFC 1952 member at the default level (`6`): a canonical 10-byte header, an RFC 1951 DEFLATE body from `std.compress.deflate` (LZ77 plus fixed/dynamic Huffman, stored fallback), and the 8-byte `(CRC32, ISIZE)` trailer.
+Encodes `input` as one RFC 1952 member at the default level (`6`): a canonical 10-byte header,
+an RFC 1951 DEFLATE body from `std.compress.deflate` (LZ77 plus fixed/dynamic Huffman, stored
+fallback), and the 8-byte `(CRC32, ISIZE)` trailer. Every stream decodes with gzip, zlib, and
+this module.
 
 <div class="ref-item" id="std-compress-gzip-compress_into"><a class="ref-name" href="#std-compress-gzip-compress_into">std.compress.gzip.compress_into</a></div>
 
@@ -641,7 +768,8 @@ Encodes `input` as one RFC 1952 member at the default level (`6`): a canonical 1
 pub fn compress_into(input: [u8], mut out: Vec<u8>) -> u64
 ```
 
-Appends one RFC 1952 member for `input` onto `out` at the default level (`6`) and returns the bytes appended.
+Appends one RFC 1952 member for `input` onto `out` at the default level (`6`) and returns the
+bytes appended.
 
 <div class="ref-item" id="std-compress-gzip-compress_level"><a class="ref-name" href="#std-compress-gzip-compress_level">std.compress.gzip.compress_level</a></div>
 
@@ -649,7 +777,8 @@ Appends one RFC 1952 member for `input` onto `out` at the default level (`6`) an
 pub fn compress_level(input: [u8], level: u8) -> Vec<u8>
 ```
 
-Encodes `input` as one RFC 1952 member at compression `level` (`0..=9`; higher values clamp to `9`).
+Encodes `input` as one RFC 1952 member at compression `level` (`0..=9`; higher values clamp to
+`9`).
 
 <div class="ref-item" id="std-compress-gzip-compress_level_into"><a class="ref-name" href="#std-compress-gzip-compress_level_into">std.compress.gzip.compress_level_into</a></div>
 
@@ -657,7 +786,48 @@ Encodes `input` as one RFC 1952 member at compression `level` (`0..=9`; higher v
 pub fn compress_level_into(input: [u8], level: u8, mut out: Vec<u8>) -> u64
 ```
 
-Appends one RFC 1952 member for `input` onto `out` at compression `level` and returns the bytes appended: a canonical 10-byte header (`MTIME=0`, `XFL=0`, `OS=3`), an RFC 1951 DEFLATE body from `std.compress.deflate.deflate_level_into`, and the 8-byte `(CRC32, ISIZE)` trailer.
+Appends one RFC 1952 member for `input` onto `out` at compression `level` and returns the
+bytes appended: a canonical 10-byte header (`MTIME=0`, RFC 1952 `XFL` = `4` at level `1`, `2`
+at level `>= 9`, `0` otherwise, `OS=3`), an RFC 1951 DEFLATE body from `std.compress.deflate`,
+and the 8-byte `(CRC32, ISIZE)` trailer. Delegates to `compress_level_with_scratch_into` with
+a fresh `std.compress.deflate.CompressScratch`. Levels `0..=9` match `std.compress.deflate`
+(`0` emits stored blocks of at most 65,535 bytes; `6` is the default); values above `9` clamp
+to `9`. Every stream decodes with gzip, zlib, and this module.
+
+<div class="ref-item" id="std-compress-gzip-compress_level_with_scratch_into"><a class="ref-name" href="#std-compress-gzip-compress_level_with_scratch_into">std.compress.gzip.compress_level_with_scratch_into</a></div>
+
+```blood sig
+pub fn compress_level_with_scratch_into(input: [u8], level: u8, mut scratch: std.compress.deflate.CompressScratch, mut out: Vec<u8>) -> u64
+```
+
+Appends one RFC 1952 member for `input` onto `out` at compression `level` using reusable
+`scratch` buffers and returns the bytes appended, preserving any existing prefix: a canonical
+10-byte header (`MTIME=0`, RFC 1952 `XFL` = `4` at level `1`, `2` at level `>= 9`, `0`
+otherwise, `OS=3`), an RFC 1951 DEFLATE body from
+`std.compress.deflate.deflate_level_with_scratch_into`, and the 8-byte `(CRC32, ISIZE)`
+trailer. Let `n = input.len()`. Warm calls perform zero heap allocations once `scratch` fits
+and `out` has enough capacity beyond its existing prefix for both the initial reserve hint and
+the complete emitted member (10-byte header, DEFLATE body, and 8-byte `(CRC32, ISIZE)`
+trailer). The reserve hint is `n + std.compress.deflate.stored_block_count(n) * 5 + 18` at
+level `0`; otherwise it is `n + 20` for `n < 4`, `n + 82` for `4..=1_024`, and `n / 2 + 82` for
+larger inputs. Emitting the DEFLATE body may also require transient per-block headroom in `out`
+while writing each block; see `std.compress.deflate.deflate_level_with_scratch_into` for those
+bounds.
+Output is byte-identical to `compress_level_into` across all levels and input sizes.
+Levels `0..=9` match `std.compress.deflate` (`0` emits stored blocks of at most 65,535 bytes;
+`6` is the default); values above `9` clamp to `9`. Every stream decodes with gzip, zlib, and
+this module.
+
+<div class="ref-item" id="std-compress-gzip-compress_with_scratch_into"><a class="ref-name" href="#std-compress-gzip-compress_with_scratch_into">std.compress.gzip.compress_with_scratch_into</a></div>
+
+```blood sig
+pub fn compress_with_scratch_into(input: [u8], mut scratch: std.compress.deflate.CompressScratch, mut out: Vec<u8>) -> u64
+```
+
+Appends one RFC 1952 member for `input` onto `out` at the default level (`6`) using reusable
+`scratch` buffers and returns the bytes appended. Warm zero-allocation requirements match
+`compress_level_with_scratch_into` (at `level = 6`). Output is byte-identical to
+`compress_into`.
 
 <div class="ref-item" id="std-compress-gzip-Decoder-bytes_out"><a class="ref-name" href="#std-compress-gzip-Decoder-bytes_out">std.compress.gzip.Decoder.bytes_out</a></div>
 
@@ -673,7 +843,8 @@ Total bytes decoded so far, across every member.
 pub fn Decoder.finish(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Completes the stream: decodes what the staged feed still holds, emits everything staged, then refuses unless the stream ended cleanly.
+Completes the stream: decodes what the staged feed still holds, emits everything staged, then
+refuses unless the stream ended cleanly. Returns the total decoded byte count.
 
 <div class="ref-item" id="std-compress-gzip-Decoder-finish_bounded"><a class="ref-name" href="#std-compress-gzip-Decoder-finish_bounded">std.compress.gzip.Decoder.finish_bounded</a></div>
 
@@ -681,7 +852,10 @@ Completes the stream: decodes what the staged feed still holds, emits everything
 pub fn Decoder.finish_bounded(mut d: Decoder, max_step: u64, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Emits up to `max_step` bytes (`0` means every byte) of the tail at end of input, resuming across calls, and records `is_finished` once the stream ended cleanly.
+Emits up to `max_step` bytes (`0` means every byte) of the tail at end of input, resuming
+across calls, and records `is_finished` once the stream ended cleanly. Unlike `finish`, the
+cap is the caller's step, so a trailing block smaller than a block-header window is decoded
+under that same step instead of being held back or expanded past it.
 
 <div class="ref-item" id="std-compress-gzip-Decoder-is_finished"><a class="ref-name" href="#std-compress-gzip-Decoder-is_finished">std.compress.gzip.Decoder.is_finished</a></div>
 
@@ -711,7 +885,9 @@ pub fn Decoder.new() -> Decoder
 pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
 ```
 
-Returns (input bytes taken, output bytes appended).
+Returns (input bytes taken, output bytes appended). A successful call takes the entire
+chunk, even if output reaches `max_step_out`. Advance by the input count. To drain pending
+output without supplying more input, pass an empty chunk. Repeating a chunk adds it again.
 
 <div class="ref-item" id="std-compress-gzip-Decoder-staged_input"><a class="ref-name" href="#std-compress-gzip-Decoder-staged_input">std.compress.gzip.Decoder.staged_input</a></div>
 
@@ -719,7 +895,8 @@ Returns (input bytes taken, output bytes appended).
 pub fn Decoder.staged_input(d: Decoder) -> u64
 ```
 
-Compressed bytes staged inside the decoder and not yet turned into output.
+Compressed bytes staged inside the decoder and not yet turned into output. A streaming caller
+keeps this bounded by draining staged bytes before it reads another chunk.
 
 <div class="ref-item" id="std-compress-gzip-Decoder-with_options"><a class="ref-name" href="#std-compress-gzip-Decoder-with_options">std.compress.gzip.Decoder.with_options</a></div>
 
@@ -735,7 +912,9 @@ A decoder with explicit options; its window allocates lazily on the first decode
 pub fn decompress_fd(move fd: std.os.BorrowedFd, max_out: u64, sink: |[u8]| -> bool) -> u64 needs { std.os.Libc } fails { std.os.Errno, Error }
 ```
 
-Streams a gzip descriptor into sink in 64 KiB chunks under a hard lifetime cap (`max_out`, `std.u64.MAX` for none), never holding the output: `sink` returns false to stop early.
+Streams a gzip descriptor into sink in 64 KiB chunks under a hard lifetime cap (`max_out`,
+`std.u64.MAX` for none), never holding the output: `sink` returns false to stop early. Returns
+the number of bytes handed over.
 
 <div class="ref-item" id="std-compress-gzip-Options-standard"><a class="ref-name" href="#std-compress-gzip-Options-standard">std.compress.gzip.Options.standard</a></div>
 
@@ -755,7 +934,8 @@ pub fn Reader.bytes_out(r: Reader) -> u64
 pub fn Reader.next(mut r: Reader, mut out: Vec<u8>, max_step: u64) -> Option<u64> needs { std.os.Libc } fails { std.os.Errno, Error }
 ```
 
-Appends up to max_step decoded bytes to out (`0` means a whole 64 KiB step) and returns how many, or .None at the end of the stream.
+Appends up to max_step decoded bytes to out (`0` means a whole 64 KiB step) and returns how
+many, or .None at the end of the stream.
 
 <div class="ref-item" id="std-compress-gzip-Reader-open"><a class="ref-name" href="#std-compress-gzip-Reader-open">std.compress.gzip.Reader.open</a></div>
 
@@ -771,7 +951,7 @@ pub fn Reader.with_options(move fd: std.os.BorrowedFd, opts: Options) -> Reader
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for Bits</code> <code>Eq for Error</code> <code>Eq for Options</code> <code>Eq for Phase</code> <code>Show for Bits</code> <code>Show for Error</code> <code>Show for Options</code> <code>Show for Phase</code></p>
+<p class="ref-impls"><code id="std-compress-gzip-Eq_for_Bits">Eq for std.compress.gzip.Bits</code> <code id="std-compress-gzip-Eq_for_Error">Eq for std.compress.gzip.Error</code> <code id="std-compress-gzip-Eq_for_Options">Eq for std.compress.gzip.Options</code> <code id="std-compress-gzip-Eq_for_Phase">Eq for std.compress.gzip.Phase</code> <code id="std-compress-gzip-Show_for_Bits">Show for std.compress.gzip.Bits</code> <code id="std-compress-gzip-Show_for_Error">Show for std.compress.gzip.Error</code> <code id="std-compress-gzip-Show_for_Options">Show for std.compress.gzip.Options</code> <code id="std-compress-gzip-Show_for_Phase">Show for std.compress.gzip.Phase</code></p>
 
 
 ## std/compress/gzip/huffman.blood
@@ -781,10 +961,20 @@ pub fn Reader.with_options(move fd: std.os.BorrowedFd, opts: Options) -> Reader
 <div class="ref-item" id="std-compress-gzip-Huffman"><a class="ref-name" href="#std-compress-gzip-Huffman">std.compress.gzip.Huffman</a></div>
 
 ```blood sig
-pub struct Huffman
+pub struct Huffman { counts: [u16; 16], symbols: buf<u16>, codes: buf<u32>, table: buf<u32>, root_bits: u64 }
 ```
 
-A canonical Huffman code: length counts for the bit-by-bit cold path, the symbol order those lengths imply, and a lookup table sized to the code's own longest length.
+A canonical Huffman code: length counts for the bit-by-bit cold path, the symbol order those
+lengths imply, and a lookup table sized to the code's own longest length.
+
+The table covers every code of `root_bits` bits or fewer with one lookup and reaches longer
+codes through one subtable read. `root_bits` is `min(longest code, ROOT_BITS)`, so the tiny
+code-length and distance alphabets (a few dozen symbols) build a 32- or 64-entry table instead
+of a 1024-entry one; a sync-flushed stream rebuilds these tables for every block, and that is
+where the difference shows. Buffers are reused through `huffman_fill`, so a block costs no
+allocation at all.
+A root entry is (symbol << 8) | length; a long-code root entry is
+(subtable_offset << 8) | 0x80 | extra_bits, and its subtable entry is (symbol << 8) | length.
 
 
 ## std/compress/gzip/oneshot.blood
@@ -797,7 +987,14 @@ A canonical Huffman code: length counts for the bit-by-bit cold path, the symbol
 pub fn decompress(input: [u8], max_out: u64) -> Vec<u8> fails { Error }
 ```
 
-Decodes a whole gzip buffer (one member or many concatenated members).
+Decodes a whole gzip buffer (one member or many concatenated members). A plain stored first
+member, a small fixed-Huffman first member of a multi-member stream, and later plain
+stored/fixed members after a non-dynamic first member may take the direct fast paths; other
+member bodies go through the shared `std.compress.deflate` codec (`inflate_consumed_into` or
+`inflate_consumed_with_scratch_into`), under what is left of `max_out`.
+`max_out` is a hard bound on the total output: `0` admits only an empty result, and a caller
+that trusts its input passes `std.u64.MAX`. A match may reach only its own member's bytes.
+Bytes after a complete member may be zero padding, as `gzip` and `rg -z` allow.
 
 <div class="ref-item" id="std-compress-gzip-decompress_into"><a class="ref-name" href="#std-compress-gzip-decompress_into">std.compress.gzip.decompress_into</a></div>
 
@@ -805,7 +1002,12 @@ Decodes a whole gzip buffer (one member or many concatenated members).
 pub fn decompress_into(input: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decodes a whole gzip buffer (one member or many concatenated members) onto the end of `out` and returns the bytes appended.
+Decodes a whole gzip buffer (one member or many concatenated members) onto the end of `out` and
+returns the bytes appended. `max_out` bounds only the bytes this call appends (`0` admits only
+an empty result, and a caller that trusts its input passes `std.u64.MAX`). A match may reach
+only its own member's bytes, never prior bytes in `out` or an earlier member. On failure `out`
+keeps its prior contents. Bytes after a complete member may be zero padding, as `gzip` and
+`rg -z` allow.
 
 
 ## std/compress/zstd.blood
@@ -815,7 +1017,7 @@ Decodes a whole gzip buffer (one member or many concatenated members) onto the e
 <div class="ref-item" id="std-compress-zstd-BlockHeader"><a class="ref-name" href="#std-compress-zstd-BlockHeader">std.compress.zstd.BlockHeader</a></div>
 
 ```blood sig
-pub struct BlockHeader
+pub struct BlockHeader { last: bool, kind: BlockKind, size: u64 }
 ```
 
 Decoded 3-byte RFC 8878 block header (`Last_Block`, `Block_Type`, `Block_Size`).
@@ -826,15 +1028,21 @@ Decoded 3-byte RFC 8878 block header (`Last_Block`, `Block_Type`, `Block_Size`).
 pub struct CompressScratch
 ```
 
-Reusable compression tables and block workspace for `compress_with_scratch_into` and `compress_with_scratch`.
+Reusable compression tables and block workspace for `compress_with_scratch_into` and
+`compress_with_scratch`. Keeping one scratch across frames avoids reallocating the hash,
+literal, sequence and entropy buffers. Per-frame state is invalidated before every call so
+nothing leaks across frames.
 
 <div class="ref-item" id="std-compress-zstd-DecodeOptions"><a class="ref-name" href="#std-compress-zstd-DecodeOptions">std.compress.zstd.DecodeOptions</a></div>
 
 ```blood sig
-pub struct DecodeOptions
+pub struct DecodeOptions { max_out: u64, max_window: u64, reject_large_window: bool }
 ```
 
-Per-stream decompression knobs: the aggregate output cap (a hard bound, exactly like `decompress`'s `max_out`: pass `std.u64.MAX` for a stream whose size is already bounded elsewhere, never `0`) and the largest accepted window.
+Per-stream decompression knobs: the aggregate output cap (a hard bound, exactly like
+`decompress`'s `max_out`: pass `std.u64.MAX` for a stream whose size is already bounded
+elsewhere, never `0`) and the largest accepted window. Live window memory is bounded by
+`<= 2 * min(declared_window, max_window) + 128 KiB`.
 
 <div class="ref-item" id="std-compress-zstd-DecompressScratch"><a class="ref-name" href="#std-compress-zstd-DecompressScratch">std.compress.zstd.DecompressScratch</a></div>
 
@@ -843,6 +1051,8 @@ pub struct DecompressScratch
 ```
 
 Reusable decode tables and literal workspace for `decompress_with_scratch_into`.
+Keeping one scratch across frames avoids reallocating the Huffman, FSE and literal buffers.
+Per-frame state is reset before every frame and after every error so nothing leaks across calls.
 
 <div class="ref-item" id="std-compress-zstd-Dict"><a class="ref-name" href="#std-compress-zstd-Dict">std.compress.zstd.Dict</a></div>
 
@@ -850,30 +1060,36 @@ Reusable decode tables and literal workspace for `decompress_with_scratch_into`.
 pub struct Dict
 ```
 
-An RFC 8878 dictionary: either a formatted zstd dictionary (magic `0xEC30A437`, entropy tables, repeat offsets, content) or raw content treated as the history suffix.
+An RFC 8878 dictionary: either a formatted zstd dictionary (magic `0xEC30A437`, entropy
+tables, repeat offsets, content) or raw content treated as the history suffix. Owns a copy of
+its bytes so it may outlive the slice passed to `Dict.parse` or `Dict.raw_content`.
 
 <div class="ref-item" id="std-compress-zstd-EncodeOptions"><a class="ref-name" href="#std-compress-zstd-EncodeOptions">std.compress.zstd.EncodeOptions</a></div>
 
 ```blood sig
-pub struct EncodeOptions
+pub struct EncodeOptions { window_log: u64, checksum: bool, content_size: std.Option<u64> }
 ```
 
-Per-stream compression knobs.
+Per-stream compression knobs. `Encoder.with_options` clamps `window_log` to `10..=23`, so any
+value here selects a valid RFC 8878 window.
 
 <div class="ref-item" id="std-compress-zstd-FrameHeaderInfo"><a class="ref-name" href="#std-compress-zstd-FrameHeaderInfo">std.compress.zstd.FrameHeaderInfo</a></div>
 
 ```blood sig
-pub struct FrameHeaderInfo
+pub struct FrameHeaderInfo { window: u64, content_size: std.Option<u64>, dict_id: u32, has_checksum: bool, single_segment: bool, header_len: u64 }
 ```
 
 The structural fields of an RFC 8878 standard frame header, without decoding blocks.
+`header_len` counts from the first byte passed to the parser through the last header byte
+(including the 4-byte magic for `inspect_frame_header`, or starting at the descriptor byte
+for `parse_frame_descriptor`).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-compress-zstd-BlockKind"><a class="ref-name" href="#std-compress-zstd-BlockKind">std.compress.zstd.BlockKind</a></div>
 
 ```blood sig
-pub enum BlockKind
+pub enum BlockKind { Raw, Rle, Compressed }
 ```
 
 The three non-reserved RFC 8878 §3.1.1.2.2 block types.
@@ -881,18 +1097,20 @@ The three non-reserved RFC 8878 §3.1.1.2.2 block types.
 <div class="ref-item" id="std-compress-zstd-EncodeError"><a class="ref-name" href="#std-compress-zstd-EncodeError">std.compress.zstd.EncodeError</a></div>
 
 ```blood sig
-pub enum EncodeError
+pub enum EncodeError { ContentSizeMismatch }
 ```
 
-Why an encoder refused to finish a frame: `EncodeOptions.content_size` promised a length the bytes `push` delivered did not reach, so the frame header already written would lie about the data behind it and every decoder would read the frame as `Corrupt` or `Truncated`.
+Why an encoder refused to finish a frame: `EncodeOptions.content_size` promised a length the
+bytes `push` delivered did not reach, so the frame header already written would lie about the
+data behind it and every decoder would read the frame as `Corrupt` or `Truncated`.
 
 <div class="ref-item" id="std-compress-zstd-Error"><a class="ref-name" href="#std-compress-zstd-Error">std.compress.zstd.Error</a></div>
 
 ```blood sig
-pub enum Error
+pub enum Error { BadMagic, Corrupt, OutputTooLarge, UnsupportedDict, DictMismatch, WindowTooLarge, ChecksumMismatch, Truncated }
 ```
 
-Why a frame was refused; `std.text.show` writes the variant (e.g.
+Why a frame was refused; `std.text.show` writes the variant (e.g. `Error.Corrupt`).
 
 <p class="ref-kind">Constants</p>
 
@@ -998,7 +1216,8 @@ The default cap (`DEFAULT_MAX_OUT`) and an 8 MiB window ceiling.
 pub fn DecodeOptions.strict_window(max_out: u64, max_window: u64) -> DecodeOptions
 ```
 
-Strict options that fail a frame whose declared window exceeds `max_window` instead of clamping its history window silently.
+Strict options that fail a frame whose declared window exceeds `max_window` instead of
+clamping its history window silently.
 
 <div class="ref-item" id="std-compress-zstd-DecompressScratch-new"><a class="ref-name" href="#std-compress-zstd-DecompressScratch-new">std.compress.zstd.DecompressScratch.new</a></div>
 
@@ -1022,7 +1241,8 @@ The content suffix of `d` as a view; the raw dictionary bytes stay alive in `d.r
 pub fn Dict.id(d: Dict) -> u32
 ```
 
-The RFC 8878 Dictionary_ID of `d`, or `0` when it has none (raw content or a formatted dictionary whose Dictionary_ID is 0).
+The RFC 8878 Dictionary_ID of `d`, or `0` when it has none (raw content or a formatted
+dictionary whose Dictionary_ID is 0).
 
 <div class="ref-item" id="std-compress-zstd-Dict-parse"><a class="ref-name" href="#std-compress-zstd-Dict-parse">std.compress.zstd.Dict.parse</a></div>
 
@@ -1030,7 +1250,10 @@ The RFC 8878 Dictionary_ID of `d`, or `0` when it has none (raw content or a for
 pub fn Dict.parse(raw: [u8]) -> Dict fails { Error }
 ```
 
-Parses a formatted RFC 8878 §5 dictionary or wraps `raw` as raw-content dictionary.
+Parses a formatted RFC 8878 §5 dictionary or wraps `raw` as raw-content dictionary. RFC 8878
+§5 reserves Dictionary_ID 0 for "no Dictionary_ID"; like zstd 1.6.0, this parser accepts it as
+an unidentified dictionary. A formatted dictionary must have a valid Huffman table, valid OF, ML
+and LL FSE tables in that order, three repeat offsets in `1..=content.len`, and nonzero content.
 
 <div class="ref-item" id="std-compress-zstd-Dict-raw_content"><a class="ref-name" href="#std-compress-zstd-Dict-raw_content">std.compress.zstd.Dict.raw_content</a></div>
 
@@ -1038,7 +1261,8 @@ Parses a formatted RFC 8878 §5 dictionary or wraps `raw` as raw-content diction
 pub fn Dict.raw_content(content: [u8]) -> Dict
 ```
 
-A raw-content dictionary: `content` is copied as the past history suffix and frames carry Dictionary_ID `0`, repeat offsets `[1, 4, 8]`, and no preloaded entropy tables.
+A raw-content dictionary: `content` is copied as the past history suffix and frames carry
+Dictionary_ID `0`, repeat offsets `[1, 4, 8]`, and no preloaded entropy tables.
 
 <div class="ref-item" id="std-compress-zstd-EncodeOptions-small"><a class="ref-name" href="#std-compress-zstd-EncodeOptions-small">std.compress.zstd.EncodeOptions.small</a></div>
 
@@ -1066,7 +1290,7 @@ Reports whether `magic` falls in the RFC 8878 §3.1.2 skippable-frame range.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for BlockHeader</code> <code>Eq for BlockKind</code> <code>Eq for DecodeOptions</code> <code>Eq for EncodeError</code> <code>Eq for EncodeOptions</code> <code>Eq for Error</code> <code>Eq for FrameHeaderInfo</code> <code>Show for BlockHeader</code> <code>Show for BlockKind</code> <code>Show for DecodeOptions</code> <code>Show for EncodeError</code> <code>Show for EncodeOptions</code> <code>Show for Error</code> <code>Show for FrameHeaderInfo</code></p>
+<p class="ref-impls"><code id="std-compress-zstd-Eq_for_BlockHeader">Eq for std.compress.zstd.BlockHeader</code> <code id="std-compress-zstd-Eq_for_BlockKind">Eq for std.compress.zstd.BlockKind</code> <code id="std-compress-zstd-Eq_for_DecodeOptions">Eq for std.compress.zstd.DecodeOptions</code> <code id="std-compress-zstd-Eq_for_EncodeError">Eq for std.compress.zstd.EncodeError</code> <code id="std-compress-zstd-Eq_for_EncodeOptions">Eq for std.compress.zstd.EncodeOptions</code> <code id="std-compress-zstd-Eq_for_Error">Eq for std.compress.zstd.Error</code> <code id="std-compress-zstd-Eq_for_FrameHeaderInfo">Eq for std.compress.zstd.FrameHeaderInfo</code> <code id="std-compress-zstd-Show_for_BlockHeader">Show for std.compress.zstd.BlockHeader</code> <code id="std-compress-zstd-Show_for_BlockKind">Show for std.compress.zstd.BlockKind</code> <code id="std-compress-zstd-Show_for_DecodeOptions">Show for std.compress.zstd.DecodeOptions</code> <code id="std-compress-zstd-Show_for_EncodeError">Show for std.compress.zstd.EncodeError</code> <code id="std-compress-zstd-Show_for_EncodeOptions">Show for std.compress.zstd.EncodeOptions</code> <code id="std-compress-zstd-Show_for_Error">Show for std.compress.zstd.Error</code> <code id="std-compress-zstd-Show_for_FrameHeaderInfo">Show for std.compress.zstd.FrameHeaderInfo</code></p>
 
 
 ## std/compress/zstd/decode.blood
@@ -1085,7 +1309,8 @@ pub fn decompress(input: [u8], max_out: u64) -> Vec<u8> fails { Error }
 pub fn decompress_into(input: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decodes onto the end of `out` and returns the bytes appended; `max_out` bounds only the bytes this call appends.
+Decodes onto the end of `out` and returns the bytes appended; `max_out` bounds only the
+bytes this call appends. On failure `out` keeps its prior contents.
 
 <div class="ref-item" id="std-compress-zstd-decompress_with_dict"><a class="ref-name" href="#std-compress-zstd-decompress_with_dict">std.compress.zstd.decompress_with_dict</a></div>
 
@@ -1093,7 +1318,10 @@ Decodes onto the end of `out` and returns the bytes appended; `max_out` bounds o
 pub fn decompress_with_dict(input: [u8], dict: Dict, max_out: u64) -> Vec<u8> fails { Error }
 ```
 
-Decodes standard and skippable frames using `dict` as past history and preloaded entropy tables.
+Decodes standard and skippable frames using `dict` as past history and preloaded entropy
+tables. A frame carrying a nonzero Dictionary_ID must match `dict.id()`; dictionaries with no
+ID (raw content, or a formatted dictionary whose Dictionary_ID is 0) serve frames whose
+Dictionary_ID is 0.
 
 <div class="ref-item" id="std-compress-zstd-decompress_with_scratch_into"><a class="ref-name" href="#std-compress-zstd-decompress_with_scratch_into">std.compress.zstd.decompress_with_scratch_into</a></div>
 
@@ -1101,7 +1329,9 @@ Decodes standard and skippable frames using `dict` as past history and preloaded
 pub fn decompress_with_scratch_into(input: [u8], max_out: u64, mut scratch: DecompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decodes onto the end of `out` using `scratch` for reusable Huffman, FSE and literal buffers, returning the bytes appended; `max_out` bounds only the bytes this call appends (`0` admits only an empty result).
+Decodes onto the end of `out` using `scratch` for reusable Huffman, FSE and literal buffers,
+returning the bytes appended; `max_out` bounds only the bytes this call appends (`0` admits
+only an empty result). On failure `out` keeps its prior contents and `scratch` is reset.
 
 <div class="ref-item" id="std-compress-zstd-frame_header_len"><a class="ref-name" href="#std-compress-zstd-frame_header_len">std.compress.zstd.frame_header_len</a></div>
 
@@ -1109,7 +1339,9 @@ Decodes onto the end of `out` using `scratch` for reusable Huffman, FSE and lite
 pub fn frame_header_len(descriptor: u8) -> u64 fails { Error }
 ```
 
-Total standard-frame header length implied by `descriptor` (`2..=14`, counting from the descriptor byte and excluding the 4-byte magic).
+Total standard-frame header length implied by `descriptor` (`2..=14`, counting from the
+descriptor byte and excluding the 4-byte magic). Fails `Error.Corrupt` if the reserved
+bit (`0x08`) is set.
 
 <div class="ref-item" id="std-compress-zstd-inspect_frame_header"><a class="ref-name" href="#std-compress-zstd-inspect_frame_header">std.compress.zstd.inspect_frame_header</a></div>
 
@@ -1125,7 +1357,8 @@ Reads the structural fields of the first standard frame header without decoding 
 pub fn parse_block_header(input: [u8], block_limit: u64) -> BlockHeader fails { Error }
 ```
 
-Decodes a 3-byte RFC 8878 block header from the start of `input`, rejecting truncation, reserved block type `3`, and `size > block_limit`.
+Decodes a 3-byte RFC 8878 block header from the start of `input`, rejecting truncation,
+reserved block type `3`, and `size > block_limit`.
 
 <div class="ref-item" id="std-compress-zstd-parse_frame_descriptor"><a class="ref-name" href="#std-compress-zstd-parse_frame_descriptor">std.compress.zstd.parse_frame_descriptor</a></div>
 
@@ -1134,6 +1367,10 @@ pub fn parse_frame_descriptor(input: [u8]) -> FrameHeaderInfo fails { Error }
 ```
 
 Parses a standard frame header starting at its descriptor byte (without the 4-byte magic).
+`header_len` counts from the descriptor byte (`2..=14`). Accepts `Window_Log == 31` mantissas
+above `MAX_DECODE_WINDOW` (up to `4_026_531_840` bytes) so callers such as listing or custom
+window policies can enforce their own `WindowTooLarge` cap before `MAX_DECODE_WINDOW`, while
+still rejecting reserved bits and `Window_Log > MAX_DECODE_WINDOW_LOG`.
 
 <div class="ref-item" id="std-compress-zstd-scan_frame"><a class="ref-name" href="#std-compress-zstd-scan_frame">std.compress.zstd.scan_frame</a></div>
 
@@ -1141,7 +1378,11 @@ Parses a standard frame header starting at its descriptor byte (without the 4-by
 pub fn scan_frame(input: [u8]) -> (FrameHeaderInfo, u64) fails { Error }
 ```
 
-Walks one complete RFC 8878 standard frame starting at byte 0 of `input` (magic, header, block headers and payloads, and optional 4-byte content checksum) without decompressing blocks or verifying the checksum.
+Walks one complete RFC 8878 standard frame starting at byte 0 of `input` (magic, header, block
+headers and payloads, and optional 4-byte content checksum) without decompressing blocks or
+verifying the checksum. Returns `(header, frame_len)` with `frame_len <= input.len`. Rejects
+skippable frames (`BadMagic`), truncation (`Truncated`), and invalid headers, windows above
+`MAX_DECODE_WINDOW`, or invalid block headers (`Corrupt`).
 
 
 ## std/compress/zstd/decode/stream.blood
@@ -1154,7 +1395,12 @@ Walks one complete RFC 8878 standard frame starting at byte 0 of `input` (magic,
 pub struct Decoder
 ```
 
-Streaming RFC 8878 decoder: accepts arbitrary chunk splits (including 1-byte and empty chunks), never pre-allocates from an untrusted window or content size, bounds live window memory by `<= 2 * min(declared_window, max_window) + 128 KiB`, and bounds output by `DecodeOptions.max_out` while bounding back-references by `min(window, DecodeOptions.max_window)`.
+Streaming RFC 8878 decoder: accepts arbitrary chunk splits (including 1-byte and empty chunks),
+never pre-allocates from an untrusted window or content size, bounds live window memory by
+`<= 2 * min(declared_window, max_window) + 128 KiB`, and bounds output by
+`DecodeOptions.max_out` while bounding back-references by `min(window, DecodeOptions.max_window)`.
+`push_bounded` stages one decoded block in the window and emits it in budget-sized pieces, so a
+bounded step resumes at an exact byte of that block without re-decoding or losing history.
 
 <p class="ref-kind">Functions</p>
 
@@ -1172,7 +1418,8 @@ Total bytes decoded so far.
 pub fn Decoder.consume_pending(mut d: Decoder, n: u64) -> u64 fails { Error }
 ```
 
-Marks `n` staged output bytes from `Decoder.pending` as consumed, updating the frame checksum and total output counter and advancing frame/block state once the staged block drains.
+Marks `n` staged output bytes from `Decoder.pending` as consumed, updating the frame checksum
+and total output counter and advancing frame/block state once the staged block drains.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-drain_with"><a class="ref-name" href="#std-compress-zstd-Decoder-drain_with">std.compress.zstd.Decoder.drain_with</a></div>
 
@@ -1180,7 +1427,8 @@ Marks `n` staged output bytes from `Decoder.pending` as consumed, updating the f
 pub fn Decoder.drain_with(mut d: Decoder, chunk: [u8], max_step_out: u64, sink: |[u8]| -> () from { sink }) -> (u64, u64) fails { Error }
 ```
 
-Feeds `chunk` while lending at most `max_step_out` decoded bytes (`0` means no step cap) in place from the bounded window to `sink`, avoiding an intermediate `Vec<u8>` copy.
+Feeds `chunk` while lending at most `max_step_out` decoded bytes (`0` means no step cap) in
+place from the bounded window to `sink`, avoiding an intermediate `Vec<u8>` copy.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-finish"><a class="ref-name" href="#std-compress-zstd-Decoder-finish">std.compress.zstd.Decoder.finish</a></div>
 
@@ -1188,7 +1436,8 @@ Feeds `chunk` while lending at most `max_step_out` decoded bytes (`0` means no s
 pub fn Decoder.finish(move d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Completes the stream: emits any staged step output to `out`, then fails `Truncated` unless the decoder stops between frames having seen at least one.
+Completes the stream: emits any staged step output to `out`, then fails `Truncated` unless the
+decoder stops between frames having seen at least one. Returns the total decoded byte count.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-finish_reuse"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_reuse">std.compress.zstd.Decoder.finish_reuse</a></div>
 
@@ -1196,7 +1445,9 @@ Completes the stream: emits any staged step output to `out`, then fails `Truncat
 pub fn Decoder.finish_reuse(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Completes the stream without consuming `d` so the caller can invoke `Decoder.reset` and reuse its window and entropy buffers.
+Completes the stream without consuming `d` so the caller can invoke `Decoder.reset` and
+reuse its window and entropy buffers. Emits any staged output to `out` and returns the total
+decoded byte count.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-finish_with"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with">std.compress.zstd.Decoder.finish_with</a></div>
 
@@ -1204,7 +1455,8 @@ Completes the stream without consuming `d` so the caller can invoke `Decoder.res
 pub fn Decoder.finish_with(move d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
 ```
 
-Completes the stream without materializing an intermediate `Vec<u8>`, lending any remaining staged output directly from `d.win` to `sink`.
+Completes the stream without materializing an intermediate `Vec<u8>`, lending any remaining
+staged output directly from `d.win` to `sink`. Returns the total decoded byte count.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-finish_with_reuse"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with_reuse">std.compress.zstd.Decoder.finish_with_reuse</a></div>
 
@@ -1212,7 +1464,9 @@ Completes the stream without materializing an intermediate `Vec<u8>`, lending an
 pub fn Decoder.finish_with_reuse(mut d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
 ```
 
-Completes the stream without consuming `d` or materializing an intermediate `Vec<u8>`, lending any remaining staged output directly from `d.win` to `sink`.
+Completes the stream without consuming `d` or materializing an intermediate `Vec<u8>`, lending
+any remaining staged output directly from `d.win` to `sink`. Call `Decoder.reset` before
+feeding another stream. Returns the total decoded byte count.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-frames"><a class="ref-name" href="#std-compress-zstd-Decoder-frames">std.compress.zstd.Decoder.frames</a></div>
 
@@ -1236,7 +1490,9 @@ A streaming decoder with `DecodeOptions.standard()`.
 pub fn Decoder.pending(d: view Decoder, max_len: u64) -> [u8] from { d }
 ```
 
-Returns up to `max_len` staged output bytes (`0` means all staged bytes) directly from the decoder's internal sliding window without copying.
+Returns up to `max_len` staged output bytes (`0` means all staged bytes) directly from the
+decoder's internal sliding window without copying. Call `Decoder.consume_pending` after the
+caller finishes writing or inspecting the slice.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-push"><a class="ref-name" href="#std-compress-zstd-Decoder-push">std.compress.zstd.Decoder.push</a></div>
 
@@ -1252,7 +1508,11 @@ Feeds the next chunk (any size, including empty), appending every byte that beco
 pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
 ```
 
-Feeds `chunk` while appending at most `max_step_out` decoded bytes to `out` (`0` means no step cap, unlike `max_out`) and returns `(consumed, produced)`.
+Feeds `chunk` while appending at most `max_step_out` decoded bytes to `out` (`0` means no step
+cap, unlike `max_out`) and returns `(consumed, produced)`. A step that reaches the cap stops at
+the exact byte of the block being emitted: drain `out`, resume with `chunk[consumed..]`, and
+once the chunk is spent keep calling with an empty chunk until `produced == 0`. A dense chunk
+therefore never expands past `max_step_out` in one call, however many blocks it holds.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-reset"><a class="ref-name" href="#std-compress-zstd-Decoder-reset">std.compress.zstd.Decoder.reset</a></div>
 
@@ -1260,7 +1520,8 @@ Feeds `chunk` while appending at most `max_step_out` decoded bytes to `out` (`0`
 pub fn Decoder.reset(mut d: Decoder)
 ```
 
-Clears stream state for a fresh stream while reusing the allocated window, header, body and frame-table buffers, keeping options and any dictionary configuration with zero reallocation.
+Clears stream state for a fresh stream while reusing the allocated window, header, body and
+frame-table buffers, keeping options and any dictionary configuration with zero reallocation.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-step"><a class="ref-name" href="#std-compress-zstd-Decoder-step">std.compress.zstd.Decoder.step</a></div>
 
@@ -1268,7 +1529,9 @@ Clears stream state for a fresh stream while reusing the allocated window, heade
 pub fn Decoder.step(mut d: Decoder, chunk: [u8]) -> u64 fails { Error }
 ```
 
-Advances the decoder over `chunk` until either staged output bytes are ready in `Decoder.pending` (`d.emit_from < d.emit_to`) or all of `chunk` has been consumed, returning the number of input bytes consumed from `chunk`.
+Advances the decoder over `chunk` until either staged output bytes are ready in
+`Decoder.pending` (`d.emit_from < d.emit_to`) or all of `chunk` has been consumed, returning
+the number of input bytes consumed from `chunk`.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-take_pending"><a class="ref-name" href="#std-compress-zstd-Decoder-take_pending">std.compress.zstd.Decoder.take_pending</a></div>
 
@@ -1276,7 +1539,9 @@ Advances the decoder over `chunk` until either staged output bytes are ready in 
 pub fn Decoder.take_pending(mut d: Decoder, max_len: u64) -> [u8] from { d } fails { Error }
 ```
 
-Drains up to `max_len` staged output bytes (`0` means all staged bytes) in place, updating the frame checksum and output total, advancing block/frame end state, and returning a zero-copy view directly into the decoder's sliding window (valid until the next `Decoder.step` call).
+Drains up to `max_len` staged output bytes (`0` means all staged bytes) in place, updating
+the frame checksum and output total, advancing block/frame end state, and returning a zero-copy
+view directly into the decoder's sliding window (valid until the next `Decoder.step` call).
 
 <div class="ref-item" id="std-compress-zstd-Decoder-window_slides"><a class="ref-name" href="#std-compress-zstd-Decoder-window_slides">std.compress.zstd.Decoder.window_slides</a></div>
 
@@ -1292,7 +1557,8 @@ Number of window-compaction slides performed so far (amortized <= 1 per `eff_win
 pub fn Decoder.with_dict(opts: DecodeOptions, dict: Dict) -> Decoder
 ```
 
-A streaming decoder that preloads `dict` history, entropy tables and repeat offsets at the start of every matching frame, rejecting a nonzero Dictionary_ID that differs from `dict.id()`.
+A streaming decoder that preloads `dict` history, entropy tables and repeat offsets at the
+start of every matching frame, rejecting a nonzero Dictionary_ID that differs from `dict.id()`.
 
 <div class="ref-item" id="std-compress-zstd-Decoder-with_options"><a class="ref-name" href="#std-compress-zstd-Decoder-with_options">std.compress.zstd.Decoder.with_options</a></div>
 
@@ -1313,7 +1579,22 @@ A streaming decoder with explicit options; no window or output buffer is allocat
 pub struct Encoder
 ```
 
-Streaming RFC 8878 frame encoder with constant bounded memory (`window + max(window, 2 * block_max)` bytes of history plus scratch), LZ77 matches across retained history, and an optional content checksum.
+Streaming RFC 8878 frame encoder with constant bounded memory (`window + max(window, 2 * block_max)` bytes
+of history plus scratch), LZ77 matches across retained history, and an optional content checksum.
+`push` emits each full block eagerly, `flush` closes the current block early, and `finish`
+writes the last block and checksum.
+
+<p class="ref-kind">Constants</p>
+
+<div class="ref-item" id="std-compress-zstd-ONESHOT_WINDOW_LOG"><a class="ref-name" href="#std-compress-zstd-ONESHOT_WINDOW_LOG">std.compress.zstd.ONESHOT_WINDOW_LOG</a></div>
+
+```blood sig
+pub const ONESHOT_WINDOW_LOG: u64
+```
+
+Maximum one-shot back-reference window exponent (4 MiB). Frames larger than
+`1 << ONESHOT_WINDOW_LOG` declare this window descriptor instead of single-segment mode so
+decoders with bounded windows (such as browsers at 8 MiB or `zstd` at 128 MiB) do not refuse them.
 
 <p class="ref-kind">Functions</p>
 
@@ -1337,7 +1618,8 @@ Appends the compressed frame for `input` to `out` and returns the bytes appended
 pub fn compress_with_dict(input: [u8], dict: Dict) -> Vec<u8>
 ```
 
-Compresses `input` as one checksummed frame using `dict` as past history and preloaded-state seed, recording the input length as Frame_Content_Size.
+Compresses `input` as one checksummed frame using `dict` as past history and preloaded-state
+seed, recording the input length as Frame_Content_Size.
 
 <div class="ref-item" id="std-compress-zstd-compress_with_dict_options"><a class="ref-name" href="#std-compress-zstd-compress_with_dict_options">std.compress.zstd.compress_with_dict_options</a></div>
 
@@ -1345,7 +1627,9 @@ Compresses `input` as one checksummed frame using `dict` as past history and pre
 pub fn compress_with_dict_options(input: [u8], dict: Dict, opts: EncodeOptions) -> Vec<u8>
 ```
 
-Compresses `input` as one frame with `dict` history and explicit options.
+Compresses `input` as one frame with `dict` history and explicit options. The frame carries
+the dictionary's Dictionary_ID when nonzero and is decodable by `zstd -d -D` and
+`decompress_with_dict`.
 
 <div class="ref-item" id="std-compress-zstd-compress_with_scratch"><a class="ref-name" href="#std-compress-zstd-compress_with_scratch">std.compress.zstd.compress_with_scratch</a></div>
 
@@ -1361,7 +1645,8 @@ Compresses `input` into a newly allocated `Vec<u8>` using reusable `scratch` buf
 pub fn compress_with_scratch_into(input: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
 ```
 
-Appends the compressed frame for `input` to `out` using reusable `scratch` buffers and returns the bytes appended.
+Appends the compressed frame for `input` to `out` using reusable `scratch` buffers and returns
+the bytes appended. Warm calls perform zero heap allocations once `scratch` and `out` fit.
 
 <div class="ref-item" id="std-compress-zstd-Encoder-bytes_in"><a class="ref-name" href="#std-compress-zstd-Encoder-bytes_in">std.compress.zstd.Encoder.bytes_in</a></div>
 
@@ -1377,7 +1662,7 @@ Total bytes accepted by `push` since construction.
 pub fn Encoder.finish(move e: Encoder, mut out: Vec<u8>) fails { EncodeError }
 ```
 
-Writes the final block and optional checksum, consuming `e`.
+Writes the final block and optional checksum, consuming `e`. See `Encoder.finish_reuse`.
 
 <div class="ref-item" id="std-compress-zstd-Encoder-finish_reuse"><a class="ref-name" href="#std-compress-zstd-Encoder-finish_reuse">std.compress.zstd.Encoder.finish_reuse</a></div>
 
@@ -1385,7 +1670,11 @@ Writes the final block and optional checksum, consuming `e`.
 pub fn Encoder.finish_reuse(mut e: Encoder, mut out: Vec<u8>) fails { EncodeError }
 ```
 
-Writes the frame header if needed, the remaining bytes as the last block (a valid empty raw block when nothing is pending), and the 4-byte content checksum when enabled, without consuming `e`.
+Writes the frame header if needed, the remaining bytes as the last block (a valid empty raw
+block when nothing is pending), and the 4-byte content checksum when enabled, without consuming
+`e`. Call `Encoder.reset` before starting the next frame to reuse the encoder's window and
+scratch buffers without reallocating. A declared `content_size` must equal the bytes `push`
+delivered.
 
 <div class="ref-item" id="std-compress-zstd-Encoder-flush"><a class="ref-name" href="#std-compress-zstd-Encoder-flush">std.compress.zstd.Encoder.flush</a></div>
 
@@ -1409,7 +1698,8 @@ A streaming encoder with `EncodeOptions.standard()`.
 pub fn Encoder.push(mut e: Encoder, chunk: [u8], mut out: Vec<u8>)
 ```
 
-Absorbs `chunk`, emitting a non-last block each time `block_max` pending bytes accumulate.
+Absorbs `chunk`, emitting a non-last block each time `block_max` pending bytes accumulate. The
+retained history is at most one window, capped at `ORIGIN_MAX_TAG - 2` bytes for dictionary-free encoders (and `window + 2 * block_max` with a dictionary).
 
 <div class="ref-item" id="std-compress-zstd-Encoder-reset"><a class="ref-name" href="#std-compress-zstd-Encoder-reset">std.compress.zstd.Encoder.reset</a></div>
 
@@ -1417,7 +1707,8 @@ Absorbs `chunk`, emitting a non-last block each time `block_max` pending bytes a
 pub fn Encoder.reset(mut e: Encoder)
 ```
 
-Clears stream state for a fresh frame while reusing the allocated window, chain and scratch buffers, keeping options and any dictionary prefix in place with zero reallocation.
+Clears stream state for a fresh frame while reusing the allocated window, chain and scratch
+buffers, keeping options and any dictionary prefix in place with zero reallocation.
 
 <div class="ref-item" id="std-compress-zstd-Encoder-with_dict"><a class="ref-name" href="#std-compress-zstd-Encoder-with_dict">std.compress.zstd.Encoder.with_dict</a></div>
 
@@ -1425,7 +1716,8 @@ Clears stream state for a fresh frame while reusing the allocated window, chain 
 pub fn Encoder.with_dict(opts: EncodeOptions, dict: Dict) -> Encoder
 ```
 
-A streaming encoder that seeds its LZ77 history with `dict` content, emits the dictionary's Dictionary_ID when nonzero, and starts repeat offsets at the dictionary's values.
+A streaming encoder that seeds its LZ77 history with `dict` content, emits the dictionary's
+Dictionary_ID when nonzero, and starts repeat offsets at the dictionary's values.
 
 <div class="ref-item" id="std-compress-zstd-Encoder-with_options"><a class="ref-name" href="#std-compress-zstd-Encoder-with_options">std.compress.zstd.Encoder.with_options</a></div>
 
@@ -1441,5 +1733,11 @@ A streaming encoder whose window is clamped to `10..=23` so every declared windo
 pub fn write_frame_header(opts: EncodeOptions, dict_id: u32, compact: bool, mut out: Vec<u8>)
 ```
 
-Appends an RFC 8878 standard frame header (4-byte magic, descriptor, optional window descriptor, shortest `Dictionary_ID`, and optional `Frame_Content_Size`) to `out`.
+Appends an RFC 8878 standard frame header (4-byte magic, descriptor, optional window
+descriptor, shortest `Dictionary_ID`, and optional `Frame_Content_Size`) to `out`.
+`window_log` is clamped to `MIN_WINDOW_LOG..=MAX_DECODE_WINDOW_LOG`.
+When `compact` is true, sets `Single_Segment_Flag` whenever `content_size <= 1 << window_log`
+(callers must then keep back-references bounded by `content_size`) and picks the shortest legal
+`Frame_Content_Size` width (1, 2 with `+256` bias, 4, or 8 bytes). When `compact` is false,
+always emits a `Window_Descriptor` and uses a 4- or 8-byte `Frame_Content_Size` when declared.
 

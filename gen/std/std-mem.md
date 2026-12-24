@@ -1,14 +1,14 @@
 ---
 title: std/mem
-description: Memory: size_of, take, replace, swap, Box and arenas. 71 public items, generated from blood's own signatures and doc comments.
+description: Memory: size_of, take, replace, swap, Box and arenas. 73 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
 | [std/mem.blood](#std-mem-blood) | 11 |
-| [std/mem/box.blood](#std-mem-box-blood) | 7 |
+| [std/mem/box.blood](#std-mem-box-blood) | 9 |
 | [std/mem/buf_view_of.blood](#std-mem-buf-view-of-blood) | 4 |
 | [std/mem/mmap_table.blood](#std-mem-mmap-table-blood) | 49 |
 
@@ -30,7 +30,12 @@ pub service std.mem.Arena
 pub trait std.mem.Zeroable
 ```
 
-Sealed trait for plain scalar types whose all-zero bit pattern is a valid inhabitant with no heap ownership, linear resource, borrowed view, or padding bytes.
+Sealed trait for plain scalar types whose all-zero bit pattern is a valid inhabitant with no
+heap ownership, linear resource, borrowed view, or padding bytes.
+
+Sealed via a private parameter token so only `std` may implement it (`u8`..`u64`, `i8`..`i64`,
+`f16`, `f32`, `f64`, and `bool`). Always pair with `std.Storable` (and `std.Copy`) on generic
+helpers, because trait impl lookup strips outer `view` wrappers and `std.Copy` permits `view T`.
 
 <p class="ref-kind">Functions</p>
 
@@ -47,6 +52,8 @@ pub fn std.mem.replace<T: std.Storable + ?Discard>(mut place: T, move value: T) 
 ```
 
 Put `value` in `place` and return its previous contents, even for a linear value.
+The value must own everything it contains. A field of a vector element works:
+`std.mem.replace(mut tracks[i].notes, Vec.new())`.
 
 <div class="ref-item" id="std-mem-same_type"><a class="ref-name" href="#std-mem-same_type">std.mem.same_type</a></div>
 
@@ -54,7 +61,8 @@ Put `value` in `place` and return its previous contents, even for a linear value
 pub fn std.mem.same_type<A: ?Discard, B: ?Discard>() -> bool
 ```
 
-Whether `A` and `B` name the same concrete type under 128-bit nominal identity (`blood.type_id.v1`).
+Whether `A` and `B` name the same concrete type under 128-bit nominal identity
+(`blood.type_id.v1`). Distinct nominal structs with identical layout return `false`.
 
 <div class="ref-item" id="std-mem-size_of"><a class="ref-name" href="#std-mem-size_of">std.mem.size_of</a></div>
 
@@ -71,6 +79,7 @@ pub fn std.mem.swap<T: std.Storable + ?Discard>(mut a: T, mut b: T)
 ```
 
 Exchange two disjoint owned values without copying or dropping either one.
+For two indices in one vector, use `v.swap(i, j)`.
 
 <div class="ref-item" id="std-mem-take"><a class="ref-name" href="#std-mem-take">std.mem.take</a></div>
 
@@ -78,7 +87,8 @@ Exchange two disjoint owned values without copying or dropping either one.
 pub fn std.mem.take<T: std.Default + std.Storable + ?Discard>(mut place: T) -> T
 ```
 
-Move out an owned value and leave its default, such as an empty `Vec` or `None`.
+Move out an owned value and leave its default, such as an empty `Vec` or `None`. If what follows
+can fail, put the value back with `defer`.
 
 <div class="ref-item" id="std-mem-trim_heap"><a class="ref-name" href="#std-mem-trim_heap">std.mem.trim_heap</a></div>
 
@@ -86,7 +96,10 @@ Move out an owned value and leave its default, such as an empty `Vec` or `None`.
 pub fn std.mem.trim_heap() -> bool
 ```
 
-Best-effort return of free heap pages back to the OS (`malloc_trim(0)` on Linux glibc, `malloc_zone_pressure_relief` on macOS, `HeapCompact` on Windows; no-op returning `false` on musl, WASM, and the BIR VM).
+Best-effort return of free heap pages back to the OS (`malloc_trim(0)` on Linux glibc,
+`malloc_zone_pressure_relief` on macOS, `HeapCompact` on Windows; no-op returning `false` on
+musl, WASM, and the BIR VM). Returns `true` when the host allocator reported releasing or
+compacting memory.
 
 <div class="ref-item" id="std-mem-volatile_zero"><a class="ref-name" href="#std-mem-volatile_zero">std.mem.volatile_zero</a></div>
 
@@ -94,7 +107,8 @@ Best-effort return of free heap pages back to the OS (`malloc_trim(0)` on Linux 
 pub fn std.mem.volatile_zero(mut bytes: [u8]) = @intrinsic("volatile_zero_bytes")
 ```
 
-Overwrites every byte of `bytes` with zero using a volatile write (`llvm.memset(..., true)`) that the optimizer may not drop as a dead store.
+Overwrites every byte of `bytes` with zero using a volatile write (`llvm.memset(..., true)`)
+that the optimizer may not drop as a dead store.
 
 <div class="ref-item" id="std-mem-volatile_zero_slice"><a class="ref-name" href="#std-mem-volatile_zero_slice">std.mem.volatile_zero_slice</a></div>
 
@@ -102,11 +116,23 @@ Overwrites every byte of `bytes` with zero using a volatile write (`llvm.memset(
 pub fn std.mem.volatile_zero_slice<T: std.mem.Zeroable + std.Copy + std.Storable>(mut values: [T]) = @intrinsic("volatile_zero_slice")
 ```
 
-Overwrites every element of `values` in place with its all-zero bit pattern using a volatile write (`llvm.memset(..., true)`) that the optimizer may not drop as a dead store.
+Overwrites every element of `values` in place with its all-zero bit pattern using a volatile
+write (`llvm.memset(..., true)`) that the optimizer may not drop as a dead store.
+
+Accepts mutable slices, fixed-size arrays (`mut arr`), subslices (`mut s[lo..hi]`), and
+`mut Vec<T>` via slice coercion. Coercing a `Vec<T>` wipes `0..v.len()` only, not spare
+capacity past `len`; use `Vec.zeroize` or `std.bytes.Bytes.zeroize` when clearing full backing
+capacity of byte buffers. Only types implementing the sealed [`std.mem.Zeroable`](std-mem.html#std-mem-Zeroable) trait are
+accepted, so owning types (`Vec`, `str`), `linear` types, refined types, borrows, padded
+structs, and enums are rejected at compile time.
+
+Lowered deterministically via `@intrinsic("volatile_zero_slice")` with zero heap allocations
+and no host effects: a volatile byte clear natively and an in-place zero-value element clear
+under the BIR VM and `const` evaluation.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.mem.Zeroable for bool</code> <code>std.mem.Zeroable for f16</code> <code>std.mem.Zeroable for f32</code> <code>std.mem.Zeroable for f64</code> <code>std.mem.Zeroable for i16</code> <code>std.mem.Zeroable for i32</code> <code>std.mem.Zeroable for i64</code> <code>std.mem.Zeroable for i8</code> <code>std.mem.Zeroable for u16</code> <code>std.mem.Zeroable for u32</code> <code>std.mem.Zeroable for u64</code> <code>std.mem.Zeroable for u8</code></p>
+<p class="ref-impls"><code id="std-mem_Zeroable_for_bool">std.mem.Zeroable for bool</code> <code id="std-mem_Zeroable_for_f16">std.mem.Zeroable for f16</code> <code id="std-mem_Zeroable_for_f32">std.mem.Zeroable for f32</code> <code id="std-mem_Zeroable_for_f64">std.mem.Zeroable for f64</code> <code id="std-mem_Zeroable_for_i16">std.mem.Zeroable for i16</code> <code id="std-mem_Zeroable_for_i32">std.mem.Zeroable for i32</code> <code id="std-mem_Zeroable_for_i64">std.mem.Zeroable for i64</code> <code id="std-mem_Zeroable_for_i8">std.mem.Zeroable for i8</code> <code id="std-mem_Zeroable_for_u16">std.mem.Zeroable for u16</code> <code id="std-mem_Zeroable_for_u32">std.mem.Zeroable for u32</code> <code id="std-mem_Zeroable_for_u64">std.mem.Zeroable for u64</code> <code id="std-mem_Zeroable_for_u8">std.mem.Zeroable for u8</code></p>
 
 
 ## std/mem/box.blood
@@ -145,7 +171,7 @@ Whether the box has been emptied: true after `take`, false while it holds a valu
 pub fn std.Box.new<T>(move value: T) -> std.Box<T>
 ```
 
-A box holding `value`, one heap allocation.
+A box holding `value`, one heap allocation. `std.Box.new(7u64)` is a `Box<u64>`.
 
 <div class="ref-item" id="std-Box-set"><a class="ref-name" href="#std-Box-set">std.Box.set</a></div>
 
@@ -153,7 +179,8 @@ A box holding `value`, one heap allocation.
 pub fn std.Box.set<T>(mut b: std.Box<T>, move value: T)
 ```
 
-Replaces the boxed value in its one slot, in place; a box emptied by `take` puts the new value back into that same slot instead of trapping past its zero length.
+Replaces the boxed value in its one slot, in place; a box emptied by `take` puts the new
+value back into that same slot instead of trapping past its zero length.
 
 <div class="ref-item" id="std-Box-take"><a class="ref-name" href="#std-Box-take">std.Box.take</a></div>
 
@@ -171,9 +198,26 @@ pub fn std.Box.view<T>(b: std.Box<T>) -> view T from { b }
 
 A read of the boxed value where it lies, so no copy is made.
 
+<div class="ref-item" id="std-Box-view_of"><a class="ref-name" href="#std-Box-view_of">std.Box.view_of</a></div>
+
+```blood sig
+pub fn std.Box.view_of<T>(b: std.Box<T>) -> [T] from { b }
+```
+
+The boxed value as a zero- or one-element read-only slice (`[]` when emptied by `take`).
+
+<div class="ref-item" id="std-Box-view_of_mut"><a class="ref-name" href="#std-Box-view_of_mut">std.Box.view_of_mut</a></div>
+
+```blood sig
+pub fn std.Box.view_of_mut<T>(mut b: std.Box<T>) -> [T] from { b }
+```
+
+The boxed value as a zero- or one-element mutable slice (`[]` when emptied by `take`),
+allowing in-place mutation of the boxed item without cloning or moving it out.
+
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T: std.Eq> std.Eq for std.Box&lt;T></code> <code>impl&lt;T: std.Hash> std.Hash for std.Box&lt;T></code> <code>impl&lt;T: std.Ord> std.Ord for std.Box&lt;T></code> <code>impl&lt;T: std.Show> std.Show for std.Box&lt;T></code></p>
+<p class="ref-impls"><code id="std-Eq_for_Box">impl&lt;T: std.Eq> std.Eq for std.Box&lt;T></code> <code id="std-Hash_for_Box">impl&lt;T: std.Hash> std.Hash for std.Box&lt;T></code> <code id="std-Ord_for_Box">impl&lt;T: std.Ord> std.Ord for std.Box&lt;T></code> <code id="std-Show_for_Box">impl&lt;T: std.Show> std.Show for std.Box&lt;T></code></p>
 
 
 ## std/mem/buf_view_of.blood
@@ -218,15 +262,17 @@ The items as a mutable slice without copying when unique.
 <div class="ref-item" id="std-MmapTable"><a class="ref-name" href="#std-MmapTable">std.MmapTable</a></div>
 
 ```blood sig
-pub linear struct std.MmapTable
+pub linear struct std.MmapTable { header: MmapTableHeader, .. }
 ```
 
 Linear zero-copy reader over an immutable sorted binary table.
+Uniquely owns its `std.ReadMap` (or `Bytes`) until `close(move v)` so zero-copy slice borrows
+never outlive `munmap`; flat fields borrow in place without consuming `v`.
 
 <div class="ref-item" id="std-MmapTableBuilder"><a class="ref-name" href="#std-MmapTableBuilder">std.MmapTableBuilder</a></div>
 
 ```blood sig
-pub struct std.MmapTableBuilder
+pub struct std.MmapTableBuilder { keys: Vec<[u8; 32]>, val_offs: Vec<u64>, val_lens: Vec<u64>, val_data: std.bytes.Bytes }
 ```
 
 Builder that sorts 32-byte keys and encodes a canonical immutable `MmapTable` image.
@@ -234,7 +280,7 @@ Builder that sorts 32-byte keys and encodes a canonical immutable `MmapTable` im
 <div class="ref-item" id="std-MmapTableHeader"><a class="ref-name" href="#std-MmapTableHeader">std.MmapTableHeader</a></div>
 
 ```blood sig
-pub struct std.MmapTableHeader
+pub struct std.MmapTableHeader { count: u64, keys_off: u64, offsets_off: u64, values_off: u64, values_len: u64, total_len: u64 }
 ```
 
 Validated section layout of an `MmapTable` image (O(1) to construct, zero heap memory).
@@ -242,7 +288,7 @@ Validated section layout of an `MmapTable` image (O(1) to construct, zero heap m
 <div class="ref-item" id="std-MmapTableValue"><a class="ref-name" href="#std-MmapTableValue">std.MmapTableValue</a></div>
 
 ```blood sig
-pub struct std.MmapTableValue
+pub struct std.MmapTableValue { index: u64, off: u64, len: u64 }
 ```
 
 Byte location of a matched entry's value inside the table image.
@@ -253,22 +299,25 @@ Byte location of a matched entry's value inside the table image.
 pub linear struct std.ReadMap
 ```
 
-Linear read-only file mapping returned by `std.os.mmap_ro`, `std.os.mmap_ro_prefix`, `std.os.mmap_ro_fd`, and `std.sys.Fs.mmap_ro_os`: uniquely owns its VMA (or in-memory `Bytes` buffer on virtual `Fs` layers) until `close(move m)` so `view_of()` never dangles.
+Linear read-only file mapping returned by `std.os.mmap_ro`, `std.os.mmap_ro_prefix`,
+`std.os.mmap_ro_fd`, and `std.sys.Fs.mmap_ro_os`: uniquely owns its VMA (or in-memory
+`Bytes` buffer on virtual `Fs` layers) until `close(move m)` so `view_of()` never dangles.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-MmapAdvice"><a class="ref-name" href="#std-MmapAdvice">std.MmapAdvice</a></div>
 
 ```blood sig
-pub enum std.MmapAdvice
+pub enum std.MmapAdvice { Normal, Random, Sequential, WillNeed, DontNeed }
 ```
 
-Access-pattern hint for [`std.ReadMap.advise`](std-mem.html#std-ReadMap-advise) (`madvise(2)` on Linux and macOS; no-op on Windows, WASM, empty mappings, and in-memory `ReadMap` values).
+Access-pattern hint for [`std.ReadMap.advise`](std-mem.html#std-ReadMap-advise) (`madvise(2)` on Linux and macOS;
+no-op on Windows, WASM, empty mappings, and in-memory `ReadMap` values).
 
 <div class="ref-item" id="std-MmapTableBacking"><a class="ref-name" href="#std-MmapTableBacking">std.MmapTableBacking</a></div>
 
 ```blood sig
-pub enum std.MmapTableBacking
+pub enum std.MmapTableBacking { Mapped { rv: std.rt.ReadView }, Mem { bytes: std.bytes.Bytes } }
 ```
 
 Non-linear value-read backing (`read_le` / `read_into`): OS `ReadView` or in-memory `Bytes`.
@@ -276,7 +325,7 @@ Non-linear value-read backing (`read_le` / `read_into`): OS `ReadView` or in-mem
 <div class="ref-item" id="std-MmapTableError"><a class="ref-name" href="#std-MmapTableError">std.MmapTableError</a></div>
 
 ```blood sig
-pub enum std.MmapTableError
+pub enum std.MmapTableError { Truncated { have: u64, need: u64 }, BadMagic, UnsupportedVersion { version: u32 }, BadReserved { value: u64 }, TooManyEntries { count: u64 }, SizeMismatch { have: u64, expected: u64 }, BadFanout { bucket: u64 }, BadOffsets, ChecksumMismatch, DuplicateKey { index: u64 } }
 ```
 
 Why building, opening, or verifying an `MmapTable` failed.
@@ -493,7 +542,8 @@ Adds a 32-byte key mapped to an 8-byte little-endian `u64`.
 pub fn std.MmapTableBuilder.finish(b: std.MmapTableBuilder) -> std.bytes.Bytes fails { std.MmapTableError }
 ```
 
-Emits the canonical immutable `MmapTable` bytes (header + fanout + sorted keys + offsets + values + 32-byte BLAKE3 footer).
+Emits the canonical immutable `MmapTable` bytes (header + fanout + sorted keys + offsets +
+values + 32-byte BLAKE3 footer). Fails `DuplicateKey` if two entries share a key.
 
 <div class="ref-item" id="std-MmapTableBuilder-len"><a class="ref-name" href="#std-MmapTableBuilder-len">std.MmapTableBuilder.len</a></div>
 
@@ -514,6 +564,8 @@ pub fn std.ReadMap.advise(m: std.ReadMap, advice: std.MmapAdvice) fails { std.os
 ```
 
 Advises the kernel how `m`'s mapped pages will be accessed (`madvise(2)` on Linux and macOS).
+No-op on empty mappings, in-memory `ReadMap` values (`from_bytes` / `from_vec`), Windows,
+and WASM.
 
 <div class="ref-item" id="std-ReadMap-byte"><a class="ref-name" href="#std-ReadMap-byte">std.ReadMap.byte</a></div>
 
@@ -585,9 +637,13 @@ pub fn std.ReadMap.view_of(m: std.ReadMap) -> [u8]
 pub fn std.rt.read_map_into_view(move m: std.ReadMap) -> std.rt.ReadView
 ```
 
-Internal bridge (`std.rt.*`, excluded from public `std.sig`) converting an OS-mapped linear `std.ReadMap` into a generation-checked `std.rt.ReadView` for `compiler/store` and `compiler/ingest`.
+Internal bridge (`std.rt.*`, excluded from public `std.sig`) converting an OS-mapped linear
+`std.ReadMap` into a generation-checked `std.rt.ReadView` for `compiler/store` and
+`compiler/ingest`. Traps with `requires_violation` on an in-memory `ReadMap` (use
+[`std.MmapTableBacking.from_map`](std-mem.html#std-MmapTableBacking-from_map) to keep `.Mem` bytes, or `std.rt.ReadView.empty` for an
+empty view).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.MmapAdvice</code> <code>std.Eq for std.MmapTableError</code> <code>std.Eq for std.MmapTableHeader</code> <code>std.Eq for std.MmapTableValue</code> <code>std.Show for std.MmapAdvice</code> <code>std.Show for std.MmapTableError</code> <code>std.Show for std.MmapTableHeader</code> <code>std.Show for std.MmapTableValue</code></p>
+<p class="ref-impls"><code id="std-Eq_for_MmapAdvice">std.Eq for std.MmapAdvice</code> <code id="std-Eq_for_MmapTableError">std.Eq for std.MmapTableError</code> <code id="std-Eq_for_MmapTableHeader">std.Eq for std.MmapTableHeader</code> <code id="std-Eq_for_MmapTableValue">std.Eq for std.MmapTableValue</code> <code id="std-Show_for_MmapAdvice">std.Show for std.MmapAdvice</code> <code id="std-Show_for_MmapTableError">std.Show for std.MmapTableError</code> <code id="std-Show_for_MmapTableHeader">std.Show for std.MmapTableHeader</code> <code id="std-Show_for_MmapTableValue">std.Show for std.MmapTableValue</code></p>
 

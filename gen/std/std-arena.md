@@ -1,13 +1,13 @@
 ---
 title: std/arena
-description: std.mem.Arena: scratch memory freed all at once when a provide block ends. 41 public items, generated from blood's own signatures and doc comments.
+description: std.mem.Arena: scratch memory freed all at once when a provide block ends. 43 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/arena.blood](#std-arena-blood) | 41 |
+| [std/arena.blood](#std-arena-blood) | 43 |
 
 ## std/arena.blood
 
@@ -21,6 +21,11 @@ pub trait Ordinal
 
 Dense table coordinate convertible to and from a zero-based `u64` index.
 
+Derive with `@derive(std.arena.Ordinal)` on any non-linear single-field struct wrapping
+`u8`, `u16`, `u32`, `u64`, or a non-generic refinement of one (such as `NonMaxU32`), or on
+any non-linear fieldless enum with at least one variant (phantom type parameters are allowed
+and receive no `Ordinal` bound).
+
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-arena-Arena"><a class="ref-name" href="#std-arena-Arena">std.arena.Arena</a></div>
@@ -31,6 +36,9 @@ pub struct Arena<Id, T>
 
 Dense contiguous storage indexed strictly by a typed ordinal `Id`.
 
+The backing `buf<T>` is private so callers cannot index it with raw integers or mix IDs from
+two arenas.
+
 <div class="ref-item" id="std-arena-SlabArena"><a class="ref-name" href="#std-arena-SlabArena">std.arena.SlabArena</a></div>
 
 ```blood sig
@@ -38,6 +46,28 @@ pub struct SlabArena
 ```
 
 Chained 1 MiB slab bump allocator backed by `std.rt.slab_*`.
+
+Allocates in 1 MiB segments (`std.rt.ARENA_SLAB_BYTES`) with 3-instruction fast-path bumping,
+chaining fresh segments only on overflow; `reset` frees overflow segments and rewinds the base
+1 MiB slab for zero-syscall reuse, and `free` releases the entire chain.
+
+Linear via `guard`: a chain is one owned resource, so copying it (two `free`s on one chain,
+then a use-after-free) or dropping it without `free` (a silent 1 MiB+ leak) is a check error.
+`alloc_bytes` and `reset` borrow it inout, so the caller keeps that one owner throughout.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-arena-Ordinal-index"><a class="ref-name" href="#std-arena-Ordinal-index">std.arena.Ordinal.index</a></div>
+
+```blood sig
+fn std.arena.Ordinal.index(id: Self) -> u64
+```
+
+<div class="ref-item" id="std-arena-Ordinal-of"><a class="ref-name" href="#std-arena-Ordinal-of">std.arena.Ordinal.of</a></div>
+
+```blood sig
+fn std.arena.Ordinal.of(value: u64) -> Self from {}
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -48,6 +78,9 @@ pub fn Arena.alloc<Id: Ordinal, T>(mut a: Arena<Id, T>, move value: T) -> Id
 ```
 
 Appends `value` to `a` and returns its freshly assigned typed `Id`.
+
+`a` is a uniquely owned local here, so its buffer is uniquely referenced and the push grows in
+place; nothing is copied out of the arena.
 
 <div class="ref-item" id="std-arena-Arena-at"><a class="ref-name" href="#std-arena-Arena-at">std.arena.Arena.at</a></div>
 
@@ -63,7 +96,9 @@ Direct read of `id`; traps `bounds_check` if `id` is outside `0..a.len()`.
 pub fn Arena.at_view<I: Ordinal, T>(a: Arena<I, T>, id: I) -> view T from { a }
 ```
 
-Direct borrow of the entry at `id` in place as `view T` without copying; traps `bounds_check` if `id` is outside `0..a.len()`.
+Direct borrow of the entry at `id` in place as `view T` without copying; traps `bounds_check`
+if `id` is outside `0..a.len()`. Requires no `std.Clone` bound; pairs with `Arena.at` and
+`Arena.get_view`.
 
 <div class="ref-item" id="std-arena-Arena-clear"><a class="ref-name" href="#std-arena-Arena-clear">std.arena.Arena.clear</a></div>
 
@@ -71,7 +106,8 @@ Direct borrow of the entry at `id` in place as `view T` without copying; traps `
 pub fn Arena.clear<Id, T>(mut a: Arena<Id, T>)
 ```
 
-Removes every entry from `a` and keeps the backing block, so an arena cleared and refilled each round allocates once (assign `Arena.new()` to release backing memory).
+Removes every entry from `a` and keeps the backing block, so an arena cleared and refilled
+each round allocates once (assign `Arena.new()` to release backing memory).
 
 <div class="ref-item" id="std-arena-Arena-contains"><a class="ref-name" href="#std-arena-Arena-contains">std.arena.Arena.contains</a></div>
 
@@ -128,6 +164,7 @@ pub fn Arena.get_view<Id: Ordinal, T>(a: Arena<Id, T>, id: Id) -> std.Option<vie
 ```
 
 Borrows the entry at `id` in place as `view T` without copying, or `None` when out of range.
+Requires no `std.Clone` bound; matches [`std.Vec.get_view`](std-vec.html#std-Vec-get_view).
 
 <div class="ref-item" id="std-arena-Arena-ids"><a class="ref-name" href="#std-arena-Arena-ids">std.arena.Arena.ids</a></div>
 
@@ -207,7 +244,8 @@ Truncates `a` to at most `len` entries (no-op if `len >= a.len()`).
 pub fn Arena.update<I: Ordinal, T>(mut a: Arena<I, T>, id: I, f: |mut T| -> () fails E) fails { NotFound, E }
 ```
 
-Bounds-checked in-place update of the entry at `id` without cloning; fails `NotFound` if out of range.
+Bounds-checked in-place update of the entry at `id` without cloning; fails `NotFound` if out
+of range. Pairs with `Arena.set`.
 
 <div class="ref-item" id="std-arena-Arena-update_at"><a class="ref-name" href="#std-arena-Arena-update_at">std.arena.Arena.update_at</a></div>
 
@@ -215,7 +253,8 @@ Bounds-checked in-place update of the entry at `id` without cloning; fails `NotF
 pub fn Arena.update_at<I: Ordinal, T>(mut a: Arena<I, T>, id: I, f: |mut T| -> () fails E) fails E
 ```
 
-Direct in-place update of the entry at `id` without cloning; traps `bounds_check` if out of range.
+Direct in-place update of the entry at `id` without cloning; traps `bounds_check` if out of
+range. Pairs with `Arena.set_at`.
 
 <div class="ref-item" id="std-arena-Arena-values"><a class="ref-name" href="#std-arena-Arena-values">std.arena.Arena.values</a></div>
 
@@ -231,7 +270,8 @@ Returns a `std.Vec<T>` view (COW-shared) of the entries in ordinal order.
 pub fn Arena.values_view<I, T>(a: Arena<I, T>) -> [T]
 ```
 
-Returns the entries in ordinal order as a borrowed slice with no copy, allocation, or `std.Clone` bound.
+Returns the entries in ordinal order as a borrowed slice with no copy, allocation, or
+`std.Clone` bound. Pairs with `Arena.values` and matches [`std.Map.values_view`](std-map.html#std-Map-values_view).
 
 <div class="ref-item" id="std-arena-Arena-with_capacity"><a class="ref-name" href="#std-arena-Arena-with_capacity">std.arena.Arena.with_capacity</a></div>
 
@@ -329,9 +369,16 @@ pub fn SlabArena.with_min_bytes(min_bytes: u64) -> SlabArena
 pub fn std.meta.derive_ordinal(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-Deriver for `@derive(std.arena.Ordinal)`: emits `of` and `index` for a non-linear single-field unsigned integer struct (or a non-generic refinement of one) or a non-linear fieldless enum with at least one variant (phantom type parameters receive no `Ordinal` bound).
+Deriver for `@derive(std.arena.Ordinal)`: emits `of` and `index` for a non-linear
+single-field unsigned integer struct (or a non-generic refinement of one) or a non-linear
+fieldless enum with at least one variant (phantom type parameters receive no `Ordinal` bound).
+
+Narrower widths trap `requires_violation` via `narrow_u*` when out of range; refined fields
+preserve their unshifted numeric value and check the refinement predicate in `of` (trapping
+on violation), so `NonMaxU*` fits zero-based `Arena` IDs directly while `NonZeroU*` traps on
+`0`. Fieldless enums trap `requires_violation` via `check_ordinal_bound` when `value >= N`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;Id, T: bind.Pack> bind.Pack for Arena&lt;Id, T></code> <code>impl&lt;Id, T: std.Eq> std.Eq for Arena&lt;Id, T></code></p>
+<p class="ref-impls"><code id="std-arena-bind_Pack_for_Arena">impl&lt;Id, T: bind.Pack> bind.Pack for std.arena.Arena&lt;Id, T></code> <code id="std-arena-Eq_for_Arena">impl&lt;Id, T: std.Eq> std.Eq for std.arena.Arena&lt;Id, T></code></p>
 

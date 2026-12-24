@@ -3,7 +3,7 @@ title: std/enc
 description: Hex, base32, base64 and percent encoding. 45 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -20,29 +20,34 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-enc-Base32"><a class="ref-name" href="#std-enc-Base32">std.enc.Base32</a></div>
 
 ```blood sig
-pub enum std.enc.Base32
+pub enum std.enc.Base32 { Standard, StandardNoPad, Hex, HexNoPad }
 ```
 
-The base32 alphabets of RFC 4648: `Standard` (`A`–`Z`, `2`–`7`, padded), `StandardNoPad` (`A`–`Z`, `2`–`7`, no `=`), `Hex` (`0`–`9`, `A`–`V`, padded) and `HexNoPad` (`0`–`9`, `A`–`V`, no `=`).
+The base32 alphabets of RFC 4648: `Standard` (`A`–`Z`, `2`–`7`, padded), `StandardNoPad`
+(`A`–`Z`, `2`–`7`, no `=`), `Hex` (`0`–`9`, `A`–`V`, padded) and `HexNoPad` (`0`–`9`,
+`A`–`V`, no `=`).
 
 <div class="ref-item" id="std-enc-Base64"><a class="ref-name" href="#std-enc-Base64">std.enc.Base64</a></div>
 
 ```blood sig
-pub enum std.enc.Base64
+pub enum std.enc.Base64 { Standard, StandardNoPad, Url, UrlNoPad }
 ```
 
 <div class="ref-item" id="std-enc-Base64Mode"><a class="ref-name" href="#std-enc-Base64Mode">std.enc.Base64Mode</a></div>
 
 ```blood sig
-pub enum std.enc.Base64Mode
+pub enum std.enc.Base64Mode { Strict, Lenient }
 ```
 
 Padding and trailing-bit policy for base64 decoding.
 
+- `Strict`: Enforce the alphabet's RFC 4648 padding rules and require unused trailing bits to be zero.
+- `Lenient`: Stop at the first `=` without requiring padding, and ignore non-zero unused trailing bits. Before it, whitespace and other characters outside the alphabet still fail `Malformed`.
+
 <div class="ref-item" id="std-enc-Case"><a class="ref-name" href="#std-enc-Case">std.enc.Case</a></div>
 
 ```blood sig
-pub enum std.enc.Case
+pub enum std.enc.Case { Lower, Upper }
 ```
 
 Which letters the hex digits above 9 take.
@@ -50,10 +55,14 @@ Which letters the hex digits above 9 take.
 <div class="ref-item" id="std-enc-PercentSet"><a class="ref-name" href="#std-enc-PercentSet">std.enc.PercentSet</a></div>
 
 ```blood sig
-pub enum std.enc.PercentSet
+pub enum std.enc.PercentSet { Component, Path, Query, Form }
 ```
 
-Which bytes `push_percent` leaves alone.
+Which bytes `push_percent` leaves alone. Letters, digits and `-` `.` `_` are always kept.
+`Component` also keeps `~` (RFC 3986 unreserved, like JavaScript's `encodeURIComponent`);
+`Path` also keeps `~` `/` `:` `@` `!` `$` `&` `'` `(` `)` `*` `+` `,` `;` `=`; `Query` (a key or
+value inside a query) keeps `~` `/` `?` `:` `@` `!` `$` `'` `(` `)` `*` `,` `;`; `Form`
+(`application/x-www-form-urlencoded`) keeps `*` and writes a space as `+`.
 
 <p class="ref-kind">Constants</p>
 
@@ -63,7 +72,8 @@ Which bytes `push_percent` leaves alone.
 pub const std.enc.HEX_VALUES: [u8; 256]
 ```
 
-The value of each byte a hex decoder can see, 0 to 15 for a digit of either case and 255 for everything else: one load where `std.num.digit_value` ran three range tests.
+The value of each byte a hex decoder can see, 0 to 15 for a digit of either case and 255 for
+everything else: one load where `std.num.digit_value` ran three range tests.
 
 <p class="ref-kind">Functions</p>
 
@@ -73,7 +83,8 @@ The value of each byte a hex decoder can see, 0 to 15 for a digit of either case
 pub fn std.enc.hex_digit_in(v: u64, case: std.enc.Case) -> u8
 ```
 
-The ASCII hex digit for the low four bits of `v` in `case`: the one place std spells a hex digit one at a time, for the fixed-width writers and the percent encoder.
+The ASCII hex digit for the low four bits of `v` in `case`: the one place std spells a hex
+digit one at a time, for the fixed-width writers and the percent encoder.
 
 <div class="ref-item" id="std-enc-hex_digit_lower"><a class="ref-name" href="#std-enc-hex_digit_lower">std.enc.hex_digit_lower</a></div>
 
@@ -113,11 +124,12 @@ pub fn std.enc.push_percent_decode_form_lossy(mut text: str, s: str)
 pub fn std.enc.push_percent_decode_lossy(mut text: str, s: str)
 ```
 
-Appends percent-encoded `s`, decoded, to `text`.
+Appends percent-encoded `s`, decoded, to `text`. `+` stays `+`. Stray or malformed `%` escapes
+stay verbatim, and ill-formed UTF-8 sequences become `U+FFFD`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.enc.Base32</code> <code>std.Eq for std.enc.Base64Mode</code> <code>std.Show for std.enc.Base32</code> <code>std.Show for std.enc.Base64Mode</code></p>
+<p class="ref-impls"><code id="std-enc-Eq_for_Base32">std.Eq for std.enc.Base32</code> <code id="std-enc-Eq_for_Base64Mode">std.Eq for std.enc.Base64Mode</code> <code id="std-enc-Show_for_Base32">std.Show for std.enc.Base32</code> <code id="std-enc-Show_for_Base64Mode">std.Show for std.enc.Base64Mode</code></p>
 
 
 ## std/enc/base32.blood
@@ -130,7 +142,10 @@ Appends percent-encoded `s`, decoded, to `text`.
 pub fn std.enc.base32_decode(s: [u8], alphabet: std.enc.Base32, mut out: buf<u8>) -> u64 fails { std.Malformed }
 ```
 
-Appends the strict RFC 4648 base32 decoding of `s` to `out` and returns the number of bytes added.
+Appends the strict RFC 4648 base32 decoding of `s` to `out` and returns the number of bytes
+added. On malformed input `out` may contain a decoded prefix of completed groups. Padded
+alphabets require canonical `=` padding; unpadded alphabets reject `=`; all alphabets reject
+lowercase digits and require unused trailing bits to be zero.
 
 <div class="ref-item" id="std-enc-base32_decode_into"><a class="ref-name" href="#std-enc-base32_decode_into">std.enc.base32_decode_into</a></div>
 
@@ -138,7 +153,11 @@ Appends the strict RFC 4648 base32 decoding of `s` to `out` and returns the numb
 pub fn std.enc.base32_decode_into(s: [u8], alphabet: std.enc.Base32, mut out: [u8]) -> u64 fails { std.Malformed }
 ```
 
-Decodes strict RFC 4648 base32 `s` directly into `out[0..]` without allocating, returning bytes written.
+Decodes strict RFC 4648 base32 `s` directly into `out[0..]` without allocating, returning
+bytes written. Fails `Malformed` at `s.len` when the length is invalid or `out` is too short
+(without writing `out`), at the first trailing `=` when the padding count is invalid, and at
+the first invalid byte or non-zero trailing-bit digit otherwise (on malformed input `out` may
+contain a decoded prefix of completed groups).
 
 <div class="ref-item" id="std-enc-base32_decode_vec"><a class="ref-name" href="#std-enc-base32_decode_vec">std.enc.base32_decode_vec</a></div>
 
@@ -146,7 +165,8 @@ Decodes strict RFC 4648 base32 `s` directly into `out[0..]` without allocating, 
 pub fn std.enc.base32_decode_vec(s: [u8], alphabet: std.enc.Base32) -> Vec<u8> fails { std.Malformed }
 ```
 
-Decodes strict RFC 4648 base32 `s` under `alphabet` into an owned `Vec<u8>` in one allocation: [`std.enc.base32_decode`](std-enc.html#std-enc-base32_decode) without a caller-supplied buffer.
+Decodes strict RFC 4648 base32 `s` under `alphabet` into an owned `Vec<u8>` in one allocation:
+[`std.enc.base32_decode`](std-enc.html#std-enc-base32_decode) without a caller-supplied buffer.
 
 <div class="ref-item" id="std-enc-base32_encode_into"><a class="ref-name" href="#std-enc-base32_encode_into">std.enc.base32_encode_into</a></div>
 
@@ -154,7 +174,10 @@ Decodes strict RFC 4648 base32 `s` under `alphabet` into an owned `Vec<u8>` in o
 pub fn std.enc.base32_encode_into(bytes: [u8], alphabet: std.enc.Base32, mut out: [u8]) -> u64 requires out.len >= std.enc.base32_encoded_len(bytes.len, alphabet)
 ```
 
-Encodes `bytes` in RFC 4648 base32 directly into `out[0..]` without allocating, returning bytes written (counterpart to [`std.enc.base32_decode_into`](std-enc.html#std-enc-base32_decode_into)).
+Encodes `bytes` in RFC 4648 base32 directly into `out[0..]` without allocating, returning bytes
+written (counterpart to [`std.enc.base32_decode_into`](std-enc.html#std-enc-base32_decode_into)). Requires `out` to hold at least
+[`std.enc.base32_encoded_len`](std-enc.html#std-enc-base32_encoded_len)`(bytes.len, alphabet)` bytes; any bytes past the written prefix
+are left untouched.
 
 <div class="ref-item" id="std-enc-base32_encoded_len"><a class="ref-name" href="#std-enc-base32_encoded_len">std.enc.base32_encoded_len</a></div>
 
@@ -162,7 +185,8 @@ Encodes `bytes` in RFC 4648 base32 directly into `out[0..]` without allocating, 
 pub fn std.enc.base32_encoded_len(len: u64, alphabet: std.enc.Base32) -> u64
 ```
 
-Exact byte length of `len` bytes encoded under `alphabet`, without writing.
+Exact byte length of `len` bytes encoded under `alphabet`, without writing. Traps on `u64`
+overflow.
 
 <div class="ref-item" id="std-enc-base32_str"><a class="ref-name" href="#std-enc-base32_str">std.enc.base32_str</a></div>
 
@@ -170,7 +194,9 @@ Exact byte length of `len` bytes encoded under `alphabet`, without writing.
 pub fn std.enc.base32_str(bs: [u8], alphabet: std.enc.Base32) -> str
 ```
 
-`bs` base32-encoded under `alphabet` in one allocation (inline SSO with 0 allocations when the encoded length is `<= 23`): [`std.enc.push_base32`](std-enc.html#std-enc-push_base32) without a string to append to (counterpart to [`std.enc.base64_str`](std-enc.html#std-enc-base64_str)).
+`bs` base32-encoded under `alphabet` in one allocation (inline SSO with 0 allocations when the
+encoded length is `<= 23`): [`std.enc.push_base32`](std-enc.html#std-enc-push_base32) without a string to append to (counterpart
+to [`std.enc.base64_str`](std-enc.html#std-enc-base64_str)).
 
 <div class="ref-item" id="std-enc-push_base32"><a class="ref-name" href="#std-enc-push_base32">std.enc.push_base32</a></div>
 
@@ -178,7 +204,10 @@ pub fn std.enc.base32_str(bs: [u8], alphabet: std.enc.Base32) -> str
 pub fn std.enc.push_base32(mut s: str, bytes: [u8], len: u64, alphabet: std.enc.Base32) requires len <= bytes.len
 ```
 
-Appends `bytes[0..len]` in RFC 4648 base32 with zero UTF-8 re-scan.
+Appends `bytes[0..len]` in RFC 4648 base32 with zero UTF-8 re-scan. Short outputs (`add <= 46`)
+encode on the stack and push via inline `<= 23`-byte SSO chunks. Longer outputs encode directly
+into `s`'s spare capacity (preserving a pre-allocated or cleared heap string's capacity with 0
+heap allocations, or reserving once without an intermediate buffer copy).
 
 
 ## std/enc/base64.blood
@@ -191,7 +220,9 @@ Appends `bytes[0..len]` in RFC 4648 base32 with zero UTF-8 re-scan.
 pub fn std.enc.base64_decode(s: [u8], alphabet: std.enc.Base64, mut out: buf<u8>) -> u64 fails { std.Malformed }
 ```
 
-Appends the RFC 4648 decoding of `s` to `out` and returns the number of bytes added.
+Appends the RFC 4648 decoding of `s` to `out` and returns the number of bytes
+added. On malformed input `out` may contain a decoded prefix. Padded alphabets
+require padding; all alphabets require unused tail bits to be zero.
 
 <div class="ref-item" id="std-enc-base64_decode_into"><a class="ref-name" href="#std-enc-base64_decode_into">std.enc.base64_decode_into</a></div>
 
@@ -199,7 +230,10 @@ Appends the RFC 4648 decoding of `s` to `out` and returns the number of bytes ad
 pub fn std.enc.base64_decode_into(s: [u8], alphabet: std.enc.Base64, mut out: [u8]) -> u64 fails { std.Malformed }
 ```
 
-Decodes RFC 4648 base64 `s` directly into `out[0..]` without allocating, returning bytes written.
+Decodes RFC 4648 base64 `s` directly into `out[0..]` without allocating, returning bytes
+written. Fails `Malformed { at: s.len }` when the length is invalid or `out` is too short
+(without writing `out`), and at the first invalid byte or non-zero trailing-bit digit otherwise
+(on malformed input `out` may contain a decoded prefix or partial bulk chunk).
 
 <div class="ref-item" id="std-enc-base64_decode_vec"><a class="ref-name" href="#std-enc-base64_decode_vec">std.enc.base64_decode_vec</a></div>
 
@@ -207,7 +241,8 @@ Decodes RFC 4648 base64 `s` directly into `out[0..]` without allocating, returni
 pub fn std.enc.base64_decode_vec(s: [u8], alphabet: std.enc.Base64) -> Vec<u8> fails { std.Malformed }
 ```
 
-Decodes strict RFC 4648 base64 `s` under `alphabet` into an owned `Vec<u8>` in one allocation: [`std.enc.base64_decode_into`](std-enc.html#std-enc-base64_decode_into) without a caller-supplied buffer.
+Decodes strict RFC 4648 base64 `s` under `alphabet` into an owned `Vec<u8>` in one
+allocation: [`std.enc.base64_decode_into`](std-enc.html#std-enc-base64_decode_into) without a caller-supplied buffer.
 
 <div class="ref-item" id="std-enc-base64_decode_vec_with"><a class="ref-name" href="#std-enc-base64_decode_vec_with">std.enc.base64_decode_vec_with</a></div>
 
@@ -215,7 +250,8 @@ Decodes strict RFC 4648 base64 `s` under `alphabet` into an owned `Vec<u8>` in o
 pub fn std.enc.base64_decode_vec_with(s: [u8], alphabet: std.enc.Base64, mode: std.enc.Base64Mode) -> Vec<u8> fails { std.Malformed }
 ```
 
-Decodes base64 `s` under `alphabet` and `mode` into an owned `Vec<u8>` in one allocation: [`std.enc.base64_decode_with`](std-enc.html#std-enc-base64_decode_with) without a caller-supplied buffer.
+Decodes base64 `s` under `alphabet` and `mode` into an owned `Vec<u8>` in one allocation:
+[`std.enc.base64_decode_with`](std-enc.html#std-enc-base64_decode_with) without a caller-supplied buffer.
 
 <div class="ref-item" id="std-enc-base64_decode_with"><a class="ref-name" href="#std-enc-base64_decode_with">std.enc.base64_decode_with</a></div>
 
@@ -224,6 +260,9 @@ pub fn std.enc.base64_decode_with(s: [u8], alphabet: std.enc.Base64, mode: std.e
 ```
 
 Appends the base64 decoding of `s` to `out` under `alphabet` and `mode`, returning bytes added.
+On malformed input `out` may contain a decoded prefix. In `Lenient` mode, decoding stops at the
+first `=`, non-zero unused trailing bits are ignored, and a single valid trailing digit fails
+`Malformed { at: data_len }` (after checking all bytes).
 
 <div class="ref-item" id="std-enc-base64_encode_into"><a class="ref-name" href="#std-enc-base64_encode_into">std.enc.base64_encode_into</a></div>
 
@@ -231,7 +270,10 @@ Appends the base64 decoding of `s` to `out` under `alphabet` and `mode`, returni
 pub fn std.enc.base64_encode_into(bytes: [u8], alphabet: std.enc.Base64, mut out: [u8]) -> u64 requires out.len >= std.enc.base64_encoded_len(bytes.len, alphabet)
 ```
 
-Encodes `bytes` in RFC 4648 base64 directly into `out[0..]` without allocating, returning bytes written (counterpart to [`std.enc.base64_decode_into`](std-enc.html#std-enc-base64_decode_into)).
+Encodes `bytes` in RFC 4648 base64 directly into `out[0..]` without allocating, returning bytes
+written (counterpart to [`std.enc.base64_decode_into`](std-enc.html#std-enc-base64_decode_into)). Requires `out` to hold at least
+[`std.enc.base64_encoded_len`](std-enc.html#std-enc-base64_encoded_len)`(bytes.len, alphabet)` bytes; any bytes past the written prefix
+are left untouched.
 
 <div class="ref-item" id="std-enc-base64_encoded_len"><a class="ref-name" href="#std-enc-base64_encoded_len">std.enc.base64_encoded_len</a></div>
 
@@ -239,7 +281,8 @@ Encodes `bytes` in RFC 4648 base64 directly into `out[0..]` without allocating, 
 pub fn std.enc.base64_encoded_len(len: u64, alphabet: std.enc.Base64) -> u64
 ```
 
-Exact byte length of `len` bytes encoded under `alphabet`, without writing.
+Exact byte length of `len` bytes encoded under `alphabet`, without writing. Traps on `u64`
+overflow.
 
 <div class="ref-item" id="std-enc-base64_str"><a class="ref-name" href="#std-enc-base64_str">std.enc.base64_str</a></div>
 
@@ -247,7 +290,8 @@ Exact byte length of `len` bytes encoded under `alphabet`, without writing.
 pub fn std.enc.base64_str(bs: [u8], alphabet: std.enc.Base64) -> str
 ```
 
-`bs` base64-encoded under `alphabet` in one allocation: [`std.enc.push_base64`](std-enc.html#std-enc-push_base64) without a string to append to (counterpart to [`std.enc.hex_str`](std-enc.html#std-enc-hex_str)).
+`bs` base64-encoded under `alphabet` in one allocation: [`std.enc.push_base64`](std-enc.html#std-enc-push_base64) without a
+string to append to (counterpart to [`std.enc.hex_str`](std-enc.html#std-enc-hex_str)).
 
 <div class="ref-item" id="std-enc-push_base64"><a class="ref-name" href="#std-enc-push_base64">std.enc.push_base64</a></div>
 
@@ -255,7 +299,11 @@ pub fn std.enc.base64_str(bs: [u8], alphabet: std.enc.Base64) -> str
 pub fn std.enc.push_base64(mut s: str, bytes: [u8], len: u64, alphabet: std.enc.Base64) requires len <= bytes.len
 ```
 
-Appends `bytes[0..len]` in base64 with zero UTF-8 re-scan.
+Appends `bytes[0..len]` in base64 with zero UTF-8 re-scan. Short outputs (`add <= 46`, covering
+up to 33–34 input bytes) encode on the stack and push via inline `<= 23`-byte SSO chunks. Longer
+outputs encode via `enc_b64_bulk` and `enc_b64_scalar` directly into `s`'s spare capacity
+(preserving a pre-allocated or cleared heap string's capacity with 0 heap allocations, or
+reserving once without an intermediate buffer copy).
 
 
 ## std/enc/hex.blood
@@ -268,7 +316,8 @@ Appends `bytes[0..len]` in base64 with zero UTF-8 re-scan.
 pub fn std.enc.hex_32(bytes: [u8; 32]) -> str
 ```
 
-A 32-byte digest as 64 lowercase hex digits in one unzeroed allocation: the one-shot writer for a fixed 32-byte hash digest.
+A 32-byte digest as 64 lowercase hex digits in one unzeroed allocation: the one-shot writer for
+a fixed 32-byte hash digest.
 
 <div class="ref-item" id="std-enc-hex_decode"><a class="ref-name" href="#std-enc-hex_decode">std.enc.hex_decode</a></div>
 
@@ -276,7 +325,9 @@ A 32-byte digest as 64 lowercase hex digits in one unzeroed allocation: the one-
 pub fn std.enc.hex_decode(s: str, mut out: [u8]) -> u64 fails { std.Malformed }
 ```
 
-Decodes hex (either case) into `out`, which needs room for `s.len / 2` bytes.
+Decodes hex (either case) into `out`, which needs room for `s.len / 2` bytes. Fails `Malformed`
+at `s.len` on an odd input length or at `out.len * 2` when `out` is too short (without writing
+`out`), and at the first invalid byte offset otherwise.
 
 <div class="ref-item" id="std-enc-hex_decode_vec"><a class="ref-name" href="#std-enc-hex_decode_vec">std.enc.hex_decode_vec</a></div>
 
@@ -284,7 +335,8 @@ Decodes hex (either case) into `out`, which needs room for `s.len / 2` bytes.
 pub fn std.enc.hex_decode_vec(s: str) -> Vec<u8> fails { std.Malformed }
 ```
 
-Decodes hex (either case) into an owned `Vec<u8>` in one unzeroed allocation (zero allocations on empty or odd-length input): [`std.enc.hex_decode`](std-enc.html#std-enc-hex_decode) without a caller-supplied buffer.
+Decodes hex (either case) into an owned `Vec<u8>` in one unzeroed allocation (zero allocations
+on empty or odd-length input): [`std.enc.hex_decode`](std-enc.html#std-enc-hex_decode) without a caller-supplied buffer.
 
 <div class="ref-item" id="std-enc-hex_str"><a class="ref-name" href="#std-enc-hex_str">std.enc.hex_str</a></div>
 
@@ -309,6 +361,9 @@ pub fn std.enc.is_lower_hex(s: str) -> bool
 ```
 
 Whether every byte of `s` is a lowercase ASCII hexadecimal digit (`'0'..'9'` or `'a'..'f'`).
+Returns `true` for the empty string `""` (vacuously true, matching [`std.enc.hex_decode`](std-enc.html#std-enc-hex_decode) and
+`std.bytes.is_ascii`); callers that require a non-empty or fixed-width hex string should also
+check `s.len()`.
 
 <div class="ref-item" id="std-enc-is_lower_hex_byte"><a class="ref-name" href="#std-enc-is_lower_hex_byte">std.enc.is_lower_hex_byte</a></div>
 
@@ -332,7 +387,10 @@ Appends `bytes[0..len]` as lowercase hex, two digits a byte, via [`std.enc.push_
 pub fn std.enc.push_hex_in(mut s: str, bytes: [u8], len: u64, case: std.enc.Case) requires len <= bytes.len
 ```
 
-Appends `bytes[0..len]` as hex in `case` with zero UTF-8 re-scan, writing directly into `s`'s spare capacity when `s` already has room (preserving a pre-allocated or cleared heap string's capacity with 0 heap allocations) and reserving once without an intermediate buffer copy otherwise.
+Appends `bytes[0..len]` as hex in `case` with zero UTF-8 re-scan, writing directly into `s`'s
+spare capacity when `s` already has room (preserving a pre-allocated or cleared heap string's
+capacity with 0 heap allocations) and reserving once without an intermediate buffer copy
+otherwise. Short slices (`len <= 11`) push via a single inline SSO chunk.
 
 
 ## std/enc/percent.blood
@@ -345,7 +403,10 @@ Appends `bytes[0..len]` as hex in `case` with zero UTF-8 re-scan, writing direct
 pub fn std.enc.percent_decode_bytes(s: [u8]) -> Vec<u8> fails { std.Malformed }
 ```
 
-Decodes percent-encoded `s` into an owned `Vec<u8>` without UTF-8 validation (allocating once for the exact decoded length, subject to `buf<u8>` size-class rounding, and zero allocations on empty input or when any `%` escape is malformed).
+Decodes percent-encoded `s` into an owned `Vec<u8>` without UTF-8 validation (allocating once
+for the exact decoded length, subject to `buf<u8>` size-class rounding, and zero allocations on
+empty input or when any `%` escape is malformed). `+` stays `+` (`0x2B`).
+Complements [`std.enc.push_percent_bytes`](std-enc.html#std-enc-push_percent_bytes) and [`std.url.encode_component_bytes`](std-url.html#std-url-encode_component_bytes).
 
 <div class="ref-item" id="std-enc-percent_decode_form_bytes"><a class="ref-name" href="#std-enc-percent_decode_form_bytes">std.enc.percent_decode_form_bytes</a></div>
 
@@ -353,7 +414,9 @@ Decodes percent-encoded `s` into an owned `Vec<u8>` without UTF-8 validation (al
 pub fn std.enc.percent_decode_form_bytes(s: [u8]) -> Vec<u8> fails { std.Malformed }
 ```
 
-[`std.enc.percent_decode_bytes`](std-enc.html#std-enc-percent_decode_bytes), treating `+` as a space (`0x20`) for `application/x-www-form-urlencoded` inputs (`%2B`/`%2b` still decodes to `0x2B`), complementing [`std.url.encode_form_bytes`](std-url.html#std-url-encode_form_bytes).
+[`std.enc.percent_decode_bytes`](std-enc.html#std-enc-percent_decode_bytes), treating `+` as a space (`0x20`) for
+`application/x-www-form-urlencoded` inputs (`%2B`/`%2b` still decodes to `0x2B`),
+complementing [`std.url.encode_form_bytes`](std-url.html#std-url-encode_form_bytes).
 
 <div class="ref-item" id="std-enc-percent_decode_form_into"><a class="ref-name" href="#std-enc-percent_decode_form_into">std.enc.percent_decode_form_into</a></div>
 
@@ -361,7 +424,8 @@ pub fn std.enc.percent_decode_form_bytes(s: [u8]) -> Vec<u8> fails { std.Malform
 pub fn std.enc.percent_decode_form_into(s: [u8], mut out: [u8]) -> u64 fails { std.Malformed }
 ```
 
-[`std.enc.percent_decode_into`](std-enc.html#std-enc-percent_decode_into), treating `+` as a space (`0x20`) for `application/x-www-form-urlencoded` inputs (`%2B`/`%2b` still decodes to `0x2B`).
+[`std.enc.percent_decode_into`](std-enc.html#std-enc-percent_decode_into), treating `+` as a space (`0x20`) for
+`application/x-www-form-urlencoded` inputs (`%2B`/`%2b` still decodes to `0x2B`).
 
 <div class="ref-item" id="std-enc-percent_decode_into"><a class="ref-name" href="#std-enc-percent_decode_into">std.enc.percent_decode_into</a></div>
 
@@ -369,7 +433,12 @@ pub fn std.enc.percent_decode_form_into(s: [u8], mut out: [u8]) -> u64 fails { s
 pub fn std.enc.percent_decode_into(s: [u8], mut out: [u8]) -> u64 fails { std.Malformed }
 ```
 
-Decodes percent-encoded `s` into `out` and returns the number of bytes written.
+Decodes percent-encoded `s` into `out` and returns the number of bytes written. `+` stays `+`
+(`0x2B`). Accepts arbitrary raw bytes without UTF-8 validation (including `%00` and non-UTF-8
+escapes such as `%FF`), complementing [`std.enc.push_percent_bytes`](std-enc.html#std-enc-push_percent_bytes) and
+[`std.url.encode_component_bytes`](std-url.html#std-url-encode_component_bytes). Fails `Malformed { at }` at the first truncated or invalid
+`%XX` escape, or `Malformed { at: s.len }` when `out` is shorter than the decoded length;
+`out` is left untouched on any error.
 
 <div class="ref-item" id="std-enc-push_percent"><a class="ref-name" href="#std-enc-push_percent">std.enc.push_percent</a></div>
 
@@ -378,6 +447,7 @@ pub fn std.enc.push_percent(mut s: str, x: str, set: std.enc.PercentSet)
 ```
 
 Appends `x` percent-encoded for `set`: every other byte becomes `%XX` (uppercase hex).
+Delegates to [`std.enc.push_percent_bytes`](std-enc.html#std-enc-push_percent_bytes).
 
 <div class="ref-item" id="std-enc-push_percent_bytes"><a class="ref-name" href="#std-enc-push_percent_bytes">std.enc.push_percent_bytes</a></div>
 
@@ -385,7 +455,14 @@ Appends `x` percent-encoded for `set`: every other byte becomes `%XX` (uppercase
 pub fn std.enc.push_percent_bytes(mut s: str, bytes: [u8], set: std.enc.PercentSet)
 ```
 
-Appends `bytes` percent-encoded for `set` (with `PercentSet.Form` mapping space to `+` and every other escaped byte becoming uppercase `%XX`).
+Appends `bytes` percent-encoded for `set` (with `PercentSet.Form` mapping space to `+` and
+every other escaped byte becoming uppercase `%XX`). Accepts arbitrary bytes, including non-UTF-8
+sequences (every byte `>= 0x80` is escaped, so every kept byte is 7-bit ASCII). Inputs `<= 15`
+bytes push via stack SSO chunks (inputs `16..=31` encode on the stack and may allocate when the
+output exceeds 23 bytes). Longer inputs count escaped bytes with SIMD and write directly into
+`s`'s spare capacity (preserving a pre-allocated or cleared heap string with 0 heap allocations
+once `s` has room for `len + out_len + 36` bytes of scratch slack on the escaped path, or
+`len + bytes.len` when unchanged).
 
 <div class="ref-item" id="std-enc-push_percent_decode"><a class="ref-name" href="#std-enc-push_percent_decode">std.enc.push_percent_decode</a></div>
 
@@ -393,7 +470,9 @@ Appends `bytes` percent-encoded for `set` (with `PercentSet.Form` mapping space 
 pub fn std.enc.push_percent_decode(mut text: str, s: str) fails { std.Malformed }
 ```
 
-Appends percent-encoded `s`, decoded, to `text`.
+Appends percent-encoded `s`, decoded, to `text`. `+` stays `+`. Fails at a bad escape, or at
+the first byte that makes the decoded bytes invalid UTF-8; `text` keeps what it had when it
+does, because the decoded bytes reach it only once the whole input is known to be UTF-8.
 
 <div class="ref-item" id="std-enc-push_percent_decode_form"><a class="ref-name" href="#std-enc-push_percent_decode_form">std.enc.push_percent_decode_form</a></div>
 
@@ -401,5 +480,6 @@ Appends percent-encoded `s`, decoded, to `text`.
 pub fn std.enc.push_percent_decode_form(mut text: str, s: str) fails { std.Malformed }
 ```
 
-`push_percent_decode`, and `+` is a space: a query value or an HTML form field (`application/x-www-form-urlencoded`, where `+` is the short spelling of `%20`).
+`push_percent_decode`, and `+` is a space: a query value or an HTML form field
+(`application/x-www-form-urlencoded`, where `+` is the short spelling of `%20`).
 

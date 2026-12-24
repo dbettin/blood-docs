@@ -1,16 +1,16 @@
 ---
 title: Ownership
-description: One writer or many readers, checked at compile time, with no lifetime annotations and no garbage collector.
+description: Who frees a value, who may read or change it, and what the compiler refuses.
 ---
 
 ## The short version
 
-Every value has one **owner**, which frees it. Other code can **borrow** it: many readers at once, or one writer. The checker enforces this at compile time, so there's no garbage collector and no use-after-free.
+Every value has one **owner**, which frees it. Other code can **borrow** it: many readers at once, or one writer. The compiler checks this, so Blood needs no garbage collector.
 
-If you know Rust, the rules will feel familiar. The difference is that **you never write a lifetime**. For each function, the checker works out which places its result can point into and which places it can change, and checks every caller against that summary.
+The rules are close to Rust's, but **you never write a lifetime**. For each function, the checker works out what its result can point into and what it can change, then checks every caller against that.
 
 > [!RUST]
-> No `'a`, no `&` or `&mut` in types, no `mem::replace` dance. Parameters say `mut` or `move` instead, and so do call sites. Several patterns Rust refuses are accepted, such as a `mut` call that changes a different field from the one you're viewing. See [The ownership rules](ownership-rules).
+> There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing. See [The ownership rules](ownership-rules).
 
 ## Three ways to pass a value
 
@@ -57,7 +57,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 A **view** is a read-only borrow kept in a variable. `let w = v[0]` makes `w` a view of `v[0]`, not a copy. Slices such as `s[1..4]` are views too.
 
-A view **locks** the place it points into for as long as the view is still used. The loan ends at the view's last use, not at the end of the block:
+A view **locks** the place it points into until the view's last use, which can come before the end of the block:
 
 ```blood
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -73,7 +73,7 @@ test "loan ends at last use" {
 }
 ```
 
-Use the view after the push, and the push is refused, because a push can move the list's storage and leave `w` pointing at freed memory:
+If you use the view after the push, the push is refused. It could move the list's storage and leave `w` pointing at freed memory:
 
 ```blood refused=live_view
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -85,7 +85,7 @@ pub fn first_len(mut v: Vec<str>) -> u64 {
 
 ## Where views come from
 
-The checker tracks each view's **origins**: the places it may point into. A function can return a view of its parameters, and the caller's arguments stay locked while the result is used:
+A view's **origins** are the places it may point into. When a function returns a view of its parameters, the caller's arguments stay locked while the result is used:
 
 ```blood
 pub fn longer(a: str, b: str) -> view str {
@@ -104,7 +104,7 @@ You can say which parameters a result may borrow from with `from { a, b }` on th
 
 ## Copies are explicit
 
-Blood never copies heap memory behind your back. `.clone()` makes a deep copy, and you can see each one in the code:
+Blood never copies heap memory unless you ask. `.clone()` makes a deep copy:
 
 ```blood
 pub struct User { name: str, tags: Vec<str> }
@@ -119,13 +119,13 @@ test "clone is visible" {
 
 To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice.
 
-When you're deciding how to pass something, go down this ladder and stop at the first step that works:
+To choose how to pass a value, stop at the first of these that works:
 
 1. **Borrow.** Pass it as a plain parameter, or keep a view with `v[i]` or `get_view`.
 2. **Move** it, if the caller is done with it.
 3. **Copy** it with `.clone()`, `.to_owned()` or `.to_vec()`.
 
-A local's last use moves it for free, so you rarely need to think about step 2.
+A local's last use moves it automatically, so step 2 is often done for you.
 
 ## Types decide how they're passed
 
@@ -135,15 +135,15 @@ A local's last use moves it for free, so you rarely need to think about step 2.
 | Affine (default) | nothing | Moved; `.clone()` for a second copy |
 | Linear | `linear struct` / `linear enum` | Moved, and must be consumed exactly once |
 
-[Linear types](linear-types) are how Blood makes sure files get closed and tasks get joined.
+Blood uses [linear types](linear-types) to make sure files get closed and tasks get joined.
 
-## What the checker gives you
+## What the checker refuses
 
-- No use after free, no double free, no use after move.
-- No writing to data while something else reads it, within a thread and across threads.
-- No iterator invalidation: `for x in mut xs` locks `xs` for the loop.
+- Using a value after it was freed or moved, and freeing it twice.
+- Writing to data while something else reads it, in one thread or across threads.
+- Changing a list while you loop over it: `for x in mut xs` locks `xs` for the loop.
 
 > [!WARNING]
-> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha. The compiler also inserts run-time checks that trap with `use_after_free`, `double_free` or `change_under_view` where the static checker can't decide.
+> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Where the checker can't decide, the compiler adds run-time checks that trap with `empty_read`, `use_after_free`, `double_free` or `change_under_view`.
 
-Next: [the sixteen rules](ownership-rules) that say exactly what the checker accepts.
+For exactly what the checker accepts, see [the sixteen rules](ownership-rules).

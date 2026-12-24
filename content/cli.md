@@ -3,7 +3,7 @@ title: The blood command
 description: Every blood verb and flag, from check and test to profile, pkg, toolchain and the language server.
 ---
 
-One binary does everything: checks, tests, builds, lints, benchmarks, profiles, looks up code, manages packages and compiler versions, and runs the language server. This page covers every verb and flag in blood 0.0.19. `blood VERB -h` prints the same list for one verb.
+The `blood` binary checks, tests, builds, lints, benchmarks and profiles code. It also looks up code, manages packages and compiler versions, and runs the language server. Every verb and flag below is from blood 0.0.21. `blood VERB -h` prints the flags for one verb.
 
 ## All the verbs
 
@@ -32,16 +32,14 @@ One binary does everything: checks, tests, builds, lints, benchmarks, profiles, 
 
 Blood keeps a **store** of checked results in `.blood/` next to your code. Each function's results are keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
 
-What gets rechecked depends on what you changed:
-
 | You edit | Blood rechecks | Tests rerun |
 |---|---|---|
 | A function's body, keeping its signature | That function only. Its callers' type checks are reused | Tests that reach the function |
 | A function's signature | The function and its callers | Tests that reach any of them |
 
-Tests work the same way: a test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds. The [benchmarks](benchmarks#recheck) compare this with Cargo.
+A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds. The [benchmarks](benchmarks#recheck) compare this with Cargo.
 
-`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do, and say so. Run every verb at or below a `package.blood` or `workspace.blood`; outside a project, `check`, `test` and `build` exit 2 with `no_project`.
+`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do, and say so. Run every verb at or below a `package.blood` or `workspace.blood`. Outside a project, `check`, `test` and `build` exit 2 with `no_project`.
 
 ## check
 
@@ -89,13 +87,15 @@ Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests 
 | `--replay TOKEN` | Replay a printed `bt1_` failure token |
 | `--trials N`, `--shrink-probes N` | How many inputs a property tries, and how hard it shrinks a failure |
 | `--engine vm\|native` | Blood's interpreter, or native code. The VM needs no Clang |
-| `--trace` | Run one case in the VM and print its last 256 events, and its locals if it traps |
+| `--trace` | Run one test, seed or `bt1_` token in the VM and print its last 256 events, and its locals if it traps. Add `--seed N` for a seeded test |
 | `--timeout SEC`, `--timeout TEST=SEC` | Time limit for all tests, or one |
 | `--show-output` | Show what passing tests printed |
 | `--update` | Rewrite expected values in the source. This edits your files |
 | `--slowest N` | List the N slowest tests |
 
-Environment: `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. More in [Testing](testing).
+`--release` combines with `--guard` or with one sanitizer. `--fuzz` needs a value, and can't be combined with `--guard`. With `--tsan`, `blood test` turns off the runtime's cache of freed blocks for you.
+
+Environment: `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings. More in [Testing](testing).
 
 ## build
 
@@ -117,15 +117,19 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `--emit exe\|cdylib\|staticlib\|dylib\|ir` | A program, a C shared library, a static archive, a hot-reload image, or LLVM IR with a script that builds it with Clang alone |
 | `--opt 0\|1\|2\|3\|s\|z` | Optimization level; `s` and `z` for size |
 | `--lto off\|thin\|full` | Link-time optimization |
-| `--pgo generate[=DIR]`, `--pgo use=PATH` | Profile-guided optimization |
+| `--pgo generate[=DIR]`, `--pgo use=PATH`, `--pgo off` | Profile-guided optimization |
 | `--asan`, `--tsan`, `--ubsan` | One sanitizer. `--ubsan` covers C sources; Blood checks its own arithmetic and bounds |
-| `--symbols` | Keep symbols and line tables (and a `.dSYM` on a Mac) |
+| `--symbols` | Keep symbols. ELF and Mach-O builds include source lines, arguments, locals and struct fields where available, and ELF builds get a build ID. On a Mac, programs and dynamic libraries for Apple systems also get `OUT.dSYM` if `dsymutil` works |
 | `--emit-header PATH` | Write a C header for the library's `@export` functions |
 | `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process |
 | `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps |
-| `--target TRIPLE` | Build for another platform. See [Targets](targets) |
+| `--target TRIPLE` | Build for another platform. See [Cross-compiling](targets) |
 
-Overflow checks stay on in every mode. `blood build --std-store DIR` builds the standard library into DIR, for trying out a changed `std`.
+Overflow checks stay on in every mode.
+
+On Linux and macOS, a program built with `--asan` skips the runtime's cache of freed blocks, so ASan reports a read of a freed block. You don't need `BLOOD_RT_NOCACHE=1` for it, and `BLOOD_RT_NOCACHE=0` doesn't turn the cache back on. For a `--tsan` build you run yourself, set `BLOOD_RT_NOCACHE=1`.
+
+`blood build --std-store DIR` builds the standard library into an empty DIR, for trying out a changed `std`. Run that same `blood` in another project with `BLOOD_STD_STORE=DIR` to use it.
 
 ## run
 
@@ -146,7 +150,72 @@ blood lint --fix                 # make them
 blood lint --dead --entry app.main
 ```
 
-`blood lint` checks for soundness problems, [style](style) and naming. `--dead` lists definitions nothing reaches from the `--entry` names (repeat `--entry` for several). A `blood-lint.json` with `{"lexicon": true}` turns on the naming lexicon.
+`blood lint` checks for soundness problems, [style](style) and naming. `--dead` lists definitions nothing reaches from the `--entry` names (repeat `--entry` for several).
+
+Each finding is a `warning` or an `advice`. `blood lint` exits 1 when there's a warning and 0 when there's only advice. A `blood-lint.json` at the project root configures it:
+
+```json
+{ "allow": ["bool_param_flag"], "affine": ["app.Handle"], "lexicon": true }
+```
+
+`allow` turns rules off, and an unknown rule name makes `blood lint` exit 2. `affine` lists types made only of copyable values that you keep without `@derive(Copy)` on purpose, so `unmarked_copy` skips them. `lexicon: true` runs the naming rules on every file.
+
+### Every lint
+
+`--fix` rewrites the rules marked "fix". This is the full list in 0.0.21 (`compiler/lint/types.blood`):
+
+| Rule | Level | Flags |
+|---|---|---|
+| `unused_local` | warning | A local that's never read |
+| `unused_closure_param` | warning | A closure parameter that's never read |
+| `shadowed_param` | advice | A local that shadows a parameter |
+| `empty_catch_swallow` | warning | A `catch` arm that swallows the failure by returning a fixed value |
+| `silent_catch` | warning | A catch-all arm that neither fails again, reports the failure, nor returns an error value |
+| `silent_try_discard` | advice | A `try` whose result is thrown away, along with any failure |
+| `unused_pure_result` | advice | The ignored result of a call that has no other effect. Write `let _ = ...` to discard it |
+| `todo_left_in_prod` | warning | `@todo` left in code that isn't a test |
+| `assertless_test` | warning | A test with no `assert`, `fail`, `?` or check call |
+| `conditional_assert` | warning | A test whose every check sits in a branch some run skips |
+| `sleep_in_test` | warning | A test that really sleeps |
+| `blocking_sleep_in_task` | warning | `std.time.sleep` in a concurrent task. Use `std.tasks.sleep` |
+| `unwired_export` | warning | A public, tested definition that no production code reaches |
+| `is_and_fallthrough` | warning | An `is … && …` guard with no `else` that falls through when the pattern matches and the condition doesn't |
+| `duplicate_match_arm` | warning | A `match` arm that repeats an earlier pattern |
+| `irrefutable_let_assert` | warning | `let assert` with a pattern that always matches |
+| `bare_interp_access` | warning | `"$user.name"` or `"$items[0]"`, which print the whole value and then the text. Write `${user.name}` |
+| `unsafe_text_push_byte` | warning | `std.text.push_byte` with a byte not proven to be ASCII |
+| `unchecked_hash_mul` | warning | Checked multiplication by a mixing constant in hashing code, which traps on overflow |
+| `redundant_self_copy` | warning, fix | A copy of a value that copies anyway |
+| `needless_clone` | warning, fix | A copy of a literal |
+| `clone_in_loop` | warning | A copy that allocates on every loop iteration |
+| `needless_get_cloned` | advice, fix | `get_cloned` used only to match or borrow. Becomes `get_view` |
+| `clone_then_clear` | advice | Cloning a collection right before clearing it |
+| `loop_transient_buffer` | advice | A heap buffer made fresh on every loop iteration that never leaves it |
+| `discarded_allocating_call` | advice | An allocation built and dropped at once, such as an unused interpolated string |
+| `remove_front_in_loop` | advice | `Vec.remove(0)` in a loop |
+| `eager_front_compact` | advice | `copy_within(0, off, rem)` then `truncate(rem)` on every call |
+| `reverse_pop_drain` | advice | `reverse()` followed by popping in a loop to consume in order |
+| `while_push_grow` | advice | A `while` loop that grows a `Vec` one `push` at a time without `reserve` |
+| `map_double_probe` | advice | `contains` followed by a read of the same key |
+| `large_copy_struct` | advice | A `@derive(Copy)` struct over the size limit |
+| `checked_arith_in_wrap_helper` | advice | An `@overflow(wrap)` function calling an `@inline` helper that does checked arithmetic |
+| `redundant_overflow_wrap` | advice | `@overflow(wrap)` on a function with no arithmetic to wrap |
+| `unmarked_copy` | advice, fix | A type made only of copyable values without `@derive(Copy)`. The fix adds it |
+| `dead_provide_arena` | advice, fix | `provide { std.mem.Arena }` around code that never uses the arena |
+| `unused_needs` | advice | A `needs` entry nothing in the function uses |
+| `unused_fails` | advice | A `fails` entry nothing in the function raises |
+| `bool_param_flag` | advice | A public function with several `bool` parameters |
+| `swappable_str_params` | advice | A function with consecutive `str` parameters that are easy to swap |
+| `redundant_is_before_match` | advice | `if x is …` followed at once by `match x` |
+| `manual_for_else` | advice | A search loop that sets a variable and breaks. Use `for ... else` |
+| `indexed_for_mut` | advice | An indexed loop that changes each element. Use `for x in mut v` |
+| `ui_paired_open_end` | advice | Manual `open_*`/`end` pairs in `pkg/ui` code where a scoped call works |
+| `ui_hoisted_style` | advice | A `let` for a `v.style(...)` used once in the next statement |
+| `ui_empty_button_box` | advice | A `button_box` with an empty label, which has no accessible text |
+
+The naming rules run on files under `std/` and `pkg/`, or everywhere with `lexicon: true`: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning). See [Style](style).
+
+Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), and `multi_letter_generic` (`std/`).
 
 ## map
 
@@ -190,11 +259,11 @@ blood show --expanded app.Config             # the code its @derive writes
 blood show std.Vec std.Map                   # several at once
 ```
 
-Ask for several names in one call: each call opens the store again. `--all` includes private items.
+Ask for several names in one call, since each call opens the store again. `--all` includes private items.
 
 ## profile
 
-`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags pick the question:
+`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures:
 
 | Flag | Answers |
 |---|---|
@@ -244,7 +313,7 @@ blood new . --name tools     # in the current folder, with a package name
 
 ## load
 
-`blood load DIR` records a checkout in the store and checks all of it. `--stage-only` records the files without checking, which is quick. Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI.
+`blood load DIR` records a checkout in the store and checks all of it. DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick. Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI.
 
 ## pkg
 
@@ -269,17 +338,19 @@ Each subcommand and flag is explained in [Packages](packages#blood-pkg).
 ## toolchain
 
 ```sh
-blood toolchain use 0.0.19        # pin this project to a version
-blood toolchain install 0.0.19    # download a version
-blood toolchain default 0.0.19    # make it the one ~/.blood/bin/blood runs
+blood toolchain use 0.0.21        # pin this project to a version
+blood toolchain install 0.0.21    # download a version
+blood toolchain default 0.0.21    # make it the one ~/.blood/bin/blood runs
 blood toolchain list              # * marks the version you're running
 ```
 
-A pinned project switches to its version automatically, downloading it if needed. See [Packages](packages#compiler-version).
+A pinned project switches to its version automatically, downloading it if needed. Since 0.0.20, a pin older than 0.0.20 is refused unless you set `BLOOD_TOOLCHAIN`. `blood toolchain use 0.0.21` raises the pin. Downloads and `default` don't work on Windows yet. See [Packages](packages#compiler-version).
 
 ## update
 
-`blood update` installs the latest release. `--check` only checks: it exits 0 when you're current, 1 when an update is available, and 2 on error. `--offline` never touches the network. Blood checks for updates only when you run this; it sends no usage data.
+`blood update` installs the latest release. `--check` only checks, and exits 0 when you're current, 1 when an update is available, and 2 on error. `--offline` never touches the network. Blood checks for updates only when you run this, and it sends no usage data.
+
+It reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it) and installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](install).
 
 ## daemon
 
@@ -287,7 +358,7 @@ A pinned project switches to its version automatically, downloading it if needed
 
 ## lsp
 
-`blood lsp` is the language server: diagnostics, hover, go to definition, document and workspace symbols, and folding, from the same store `check` uses. Point your editor's LSP client at it.
+`blood lsp` is the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. Point your editor's LSP client at it.
 
 ## guide
 
@@ -297,7 +368,7 @@ blood guide list
 blood guide effects
 ```
 
-Topics: `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for agents as much as people; see [With agents](with-agents).
+Topics: `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for agents as well as people. See [With agents](with-agents).
 
 ## Global flags
 
@@ -319,15 +390,27 @@ These go before or after the verb:
 | Variable | Effect |
 |---|---|
 | `BLOOD_CC` | The Clang to use |
+| `BLOOD_LLVM_BIN` | The folder to take LLVM tools from, before the usual places |
 | `BLOOD_CPU` | The CPU to build for, such as `generic` or `x86-64-v4` |
-| `BLOOD_THREADS` | Width of the `PoolTasks` thread pool in your program |
+| `BLOOD_THREADS` | Width of the `PoolTasks` thread pool in your program, `1` to `4096`. Other values fall back to the CPU count |
 | `BLOOD_JOBS` | Compiler worker count |
 | `BLOOD_OBJ_CACHE=0` | Turn off the object cache |
+| `BLOOD_DB` | The store folder, like `--db` |
+| `BLOOD_CACHE_MAX_GB` | The cap `blood cache prune` uses without `--max-gb`. `0`, `off` or `none` turns pruning off |
+| `BLOOD_COMPTIME_NATIVE=0\|1` | Where native compile-time runs are supported: `0` always interprets, `1` builds a missing native library first. See [Compile-time code](comptime) |
 | `BLOOD_DAEMON=1` | Use the resident daemon for `check` and `build` |
-| `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin |
+| `BLOOD_DAEMON_IDLE_MS`, `BLOOD_DAEMON_MAX_MB` | How long the daemon waits idle before it exits (5 minutes by default), and its memory ceiling (1024 MiB by default) |
+| `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than 0.0.20 |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
+| `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Packages](packages#environment) |
 | `BLOOD_OFFLINE=1` | No network access at all |
+| `BLOOD_RELEASE_URL` | Where `blood update` looks for releases |
+| `BLOOD_CALLS=1` | Turn on the local command log, `~/.blood/calls.jsonl`. It's off unless you set this |
 | `BLOOD_STD_STORE` | Another prebuilt standard library; `0` for none |
 | `BLOOD_PKG_CACHE` | Where fetched packages are kept |
+| `BLOOD_PKG_OFFICIAL_REPO`, `BLOOD_PKG_ALLOW_LOCAL=1` | Where Blood's own packages come from; let fetched packages use local repositories. See [Packages](packages#environment) |
+| `BLOOD_GIT` | The `git` to run for `blood pkg`, as an absolute path |
 | `BLOOD_NO_VERDICT_CACHE=1` | Rerun cached tests |
 | `BLOOD_RT_SCRUB=1`, `BLOOD_RT_NOCACHE=1`, `BLOOD_RT_GUARD=1` | Memory debugging in your program. See [Defaults](defaults#memory) |
+| `BLOOD_RT_GUARD_UNDERFLOW=1`, `BLOOD_RT_GUARD_QUARANTINE=N` | With `BLOOD_RT_GUARD=1`: put the guard page before each allocation, and how many freed blocks to hold back before reuse (65536 by default, `0` never reuses) |
+| `BLOOD_RT_LOCKDEP=1` | Trap with `deadlock` when your program takes locks in an order that could deadlock |

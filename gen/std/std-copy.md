@@ -3,7 +3,7 @@ title: std/copy
 description: The Copy, Clone and related marker traits. 7 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -19,7 +19,8 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub service std.Unsafe
 ```
 
-The ambient capability unchecked work needs: pointer arithmetic, transmute, uninitialized memory.
+The ambient capability unchecked work needs: pointer arithmetic, transmute, uninitialized
+memory. A package that holds it `provide`s it; `main` is never granted it.
 
 <p class="ref-kind">Traits</p>
 
@@ -29,7 +30,10 @@ The ambient capability unchecked work needs: pointer arithmetic, transmute, unin
 pub trait std.Clone
 ```
 
-A value of `T: std.Clone` can be duplicated with `.clone()`: free for a bitwise value, and for a heap owner (`str`, `buf`, `Vec`, `Map`, `Set`) an O(N) allocation the caller sees.
+A value of `T: std.Clone` can be duplicated with `.clone()`:
+free for a bitwise value, and for a heap owner (`str`, `buf`, `Vec`, `Map`, `Set`) an O(N)
+allocation the caller sees. Every std.Copy type is a Clone; a `linear` type, a `mut`
+reference, a slice and an unbounded type parameter are not, judged by the type's parts.
 
 <div class="ref-item" id="std-Copy"><a class="ref-name" href="#std-Copy">std.Copy</a></div>
 
@@ -43,7 +47,11 @@ pub trait std.Copy
 pub trait std.Discard
 ```
 
-A scope may drop a value of `T: std.Discard`: every type but a `linear` one and whatever holds one.
+A scope may drop a value of `T: std.Discard`: every type but a `linear` one and whatever holds
+one. On `fn`, `trait` and `impl` headers, unmarked `<T>` carries the bound implicitly and
+`<T: ?Discard>` relaxes it so the body must consume each `T`. On `struct`, `enum` and `type`
+headers, unmarked `<T>` imposes no `Discard` bound unless written explicitly (`T: Discard`).
+A type meets it by its parts, never by an impl; this trait has no methods.
 
 <div class="ref-item" id="std-Portable"><a class="ref-name" href="#std-Portable">std.Portable</a></div>
 
@@ -65,5 +73,11 @@ pub trait std.Shareable
 pub trait std.Storable
 ```
 
-A value of `T: std.Storable` owns everything it reaches, so it may be stored where the frame that built it cannot follow (a box, a process-wide cell): no `view`, slice, closure, bare `fn` or unbounded type parameter meets it.
+A value of `T: std.Storable` owns everything it reaches, so it may be stored where the frame
+that built it cannot follow (a box, a process-wide cell): no `view`, slice, closure, bare `fn`
+or unbounded type parameter meets it. A `linear` handle owns what it reaches, so it meets this
+bound too; a scope drops such a value only when `Discard` says so, which is why a box verb
+spells `<T: std.Storable + ?Discard>`. A `fn` is refused because its code pointer belongs to
+the image that built it, and a reload may unload that image. A type meets it by its parts,
+never by an impl; this trait has no methods.
 

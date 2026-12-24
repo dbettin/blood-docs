@@ -9,7 +9,7 @@ description: Make a package, run its test, build a binary and learn the edit-tes
 blood new hello && cd hello
 ```
 
-That makes three files:
+That makes three files, plus a `.gitignore` that leaves out the `.blood/` cache and built binaries, and a `.gitattributes`:
 
 | File | Holds |
 |---|---|
@@ -55,7 +55,7 @@ blood run      # hello from hello
 blood build -o ./hello && ./hello
 ```
 
-`blood test` finds the tests that could be affected by what changed and runs only those. `blood run` builds the entry from the manifest and runs it. `blood build` makes a native binary; this one is about 100 KB.
+`blood test` finds the tests that could be affected by what changed and runs only those. `blood run` builds the entry from the manifest and runs it. `blood build` makes a native binary. This one is about 100 KB.
 
 ## The loop
 
@@ -63,9 +63,9 @@ blood build -o ./hello && ./hello
 2. Run `blood test`. It checks the code the tests reach and reruns only tests whose answers could have changed.
 3. When you're done, run `blood check` and `blood lint` once over everything.
 
-`blood test` can skip code no test reaches, such as `main`. That's why the last step matters.
+You need step 3 because `blood test` can skip code no test reaches, such as `main`.
 
-There's no separate build step to keep in sync. Blood stores checked results in a `.blood/` folder next to your code and reads your edits from disk each time you run it.
+Blood stores checked results in a `.blood/` folder next to your code and reads your edits from disk each time you run it, so there's no separate build step to keep in sync.
 
 ## Make a test fail
 
@@ -106,4 +106,12 @@ Release builds strip `dbg` and warn about it, so it can't leak into a shipped pr
 blood run script.blood -- some arguments
 ```
 
-Next: the [tour](tour) covers most of the language on one page.
+A script can start with a `#!` line, so on macOS and Linux you can make it executable and run it directly:
+
+```sh
+#!/usr/bin/env -S blood run
+```
+
+`std.os.args()[0]` is the first argument after `--`, not the script's name. Reading the arguments needs `std.sys.Env`.
+
+Next, try the [tour](tour), eleven short examples you can step through.

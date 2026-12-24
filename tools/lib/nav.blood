@@ -3,7 +3,7 @@ namespace docslib
 // The sidebar, in reading order. Each slug is a file in content/.
 // Pages with a file in pages/ instead of content/ are built from custom HTML.
 
-/// One sidebar section. `is_ref` marks the generated std reference, which folds.
+/// One sidebar section. `is_ref` marks the standard library, whose modules the sidebar shows as a tree of topics.
 @derive(Eq, Show)
 pub struct Section {
     pub title: str
@@ -24,8 +24,9 @@ pub struct Custom {
 /// The custom pages, in sidebar order.
 pub fn customs() -> Vec<Custom> {
     [
+        Custom { slug: "learn", title: "Interactive tour", description: "Short lessons, each with a program you can edit and run.", script: "learn.js" },
         Custom { slug: "playground", title: "Playground", description: "Write a Blood program, compile it to WebAssembly and run it in your browser.", script: "play.js" },
-        Custom { slug: "benchmarks", title: "Benchmarks", description: "Blood against ripgrep, jq, simdjson, libdeflate, libjpeg-turbo and more, with every win and loss from the benchmark receipts." },
+        Custom { slug: "benchmarks", title: "Benchmarks", description: "Blood against ripgrep, jq, simdjson, libdeflate, libjpeg-turbo and more, from the project's published benchmark receipts." },
     ]
 }
 
@@ -43,10 +44,11 @@ priv fn section(title: str, pages: [str]) -> Section {
     Section { title: title.clone(), pages: v }
 }
 
-/// The hand-written sections. The build appends the std reference.
+/// The sidebar sections. The build adds the generated module pages after "std".
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "first-project", "tour", "playground"]),
+        section("Start", ["introduction", "install", "first-project", "tour", "learn", "playground"]),
+        section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
         section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
         section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
         section("Effects and errors", ["errors", "effects", "layers"]),
@@ -54,11 +56,49 @@ pub fn nav() -> Vec<Section> {
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
-        section("Tooling", ["cli", "packages", "capabilities"]),
+        section("Tooling", ["cli", "packages", "capabilities", "documenting"]),
         section("Performance", ["benchmarks", "tools", "performance"]),
-        section("Platforms", ["targets", "ffi", "webassembly"]),
-        section("Libraries", ["batteries", "native-ui", "http-sql"]),
-        section("Reference", ["std", "diagnostics", "style", "defaults", "not-yet"]),
+        section("Cross-compile", ["targets"]),
+        section("FFI", ["ffi"]),
+        section("WebAssembly", ["webassembly"]),
+        Section { title: "Standard library", pages: ["std"], is_ref: true },
+        section("Libraries", ["batteries", "command-line-apps", "native-ui", "http-sql"]),
+        section("Reference", ["diagnostics", "style", "defaults", "not-yet"]),
         section("Releases", ["releases", "changelog"]),
     ]
+}
+
+/// The std module pages among `pages`, grouped by topic. A module no topic names lands in "Other".
+pub fn std_tree(pages: [str]) -> Vec<Section> {
+    let topics = [
+        section("Core types", ["core", "option", "option_ops", "result", "tuple", "copy", "ord", "patch", "meta"]),
+        section("Collections", ["vec", "slice", "map", "btree", "heap", "slot_map", "worklist", "bit", "soa", "iter", "sort", "algebra"]),
+        section("Text and data formats", ["text", "unicode", "utf16", "parse", "json", "url", "enc", "mime", "uuid"]),
+        section("Numbers", ["num", "math", "bigint", "bits", "simd", "rand"]),
+        section("Memory and bytes", ["mem", "arena", "bytes"]),
+        section("Concurrency", ["sync", "tasks"]),
+        section("System and I/O", ["sys", "os", "io", "fs_ops", "path", "time", "log", "ffi", "cpu", "hot"]),
+        section("Hash, crypto, compress", ["hash", "hash_fast", "crypto", "compress"]),
+        section("Testing and profiling", ["test", "asserts", "draw", "gen", "tape", "sim", "perf"]),
+    ]
+    let placed: Set<str> = Set.new()
+    let _ = placed.insert("std")
+    let out: Vec<Section> = []
+    for t in topics {
+        let found: Vec<str> = []
+        for m in t.pages {
+            let slug = "std-$m"
+            for p in pages {
+                if p == slug { found.push(p.clone()) }
+            }
+            let _ = placed.insert(slug)
+        }
+        if !found.is_empty() { out.push(Section { title: t.title.clone(), pages: found, is_ref: true }) }
+    }
+    let rest: Vec<str> = []
+    for p in pages {
+        if !placed.contains(p) { rest.push(p.clone()) }
+    }
+    if !rest.is_empty() { out.push(Section { title: "Other", pages: rest, is_ref: true }) }
+    out
 }

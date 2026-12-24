@@ -40,8 +40,8 @@ test "for loops" {
 | Loop | Each item is |
 |---|---|
 | `for x in xs` | Borrowed |
-| `for x in mut xs` | Borrowed mutably; you edit `xs` in place |
-| `for x in move xs` | Moved out; `xs` is used up |
+| `for x in mut xs` | Borrowed mutably, so you edit `xs` in place |
+| `for x in move xs` | Moved out, and `xs` is used up |
 
 While `for x in mut xs` runs, the loop body can't touch `xs` through another path.
 
@@ -113,11 +113,11 @@ test "comprehension" {
 }
 ```
 
-A comprehension says what goes in the list instead of how to build it. The `.clone()` is there because each name belongs to the new list.
+Each name needs `.clone()` because it belongs to the new list.
 
 ## break, continue, return
 
-`break` and `return` on their own give `()`. `break value` makes the value the loop's result. There are no labeled breaks; return from a helper function instead.
+`break` and `return` on their own give `()`. `break value` makes the value the loop's result. There are no labeled breaks, so return from a helper function instead.
 
 ## defer and errdefer
 
@@ -145,4 +145,4 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and can't fail itself. Traps skip deferred actions, because a trap stops the program. More on cleanup in [Errors](errors#cleanup) and [Linear types](linear-types).
+`errdefer` runs only when the block fails, and can't fail itself. Traps skip deferred actions, because a trap stops the program. For more on cleanup, see [Errors](errors#cleanup) and [Linear types](linear-types).

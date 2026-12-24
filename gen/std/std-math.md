@@ -3,7 +3,7 @@ title: std/math
 description: Floating-point and integer math. 110 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -40,7 +40,7 @@ Machine epsilon `2^-23` (`1.1920929e-7`), the step above `1.0f32`.
 pub const std.f32.HALF_PI: f32
 ```
 
-Half of `pi`, i.e.
+Half of `pi`, i.e. `pi / 2`, at `f32` width (`1.5707964`).
 
 <div class="ref-item" id="std-f32-INFINITY"><a class="ref-name" href="#std-f32-INFINITY">std.f32.INFINITY</a></div>
 
@@ -56,7 +56,7 @@ Positive infinity (`+inf`) at `f32` width.
 pub const std.f32.INV_PI: f32
 ```
 
-Reciprocal of `pi`, i.e.
+Reciprocal of `pi`, i.e. `1 / pi`, at `f32` width (`0.31830987`).
 
 <div class="ref-item" id="std-f32-MAX"><a class="ref-name" href="#std-f32-MAX">std.f32.MAX</a></div>
 
@@ -72,7 +72,8 @@ Largest finite `f32` value (`3.4028235e38`).
 pub const std.f32.MIN: f32
 ```
 
-Smallest (most negative) finite `f32` value (`-3.4028235e38`, i.e.
+Smallest (most negative) finite `f32` value (`-3.4028235e38`, i.e. `-std.f32.MAX`).
+Use `std.f32.MIN_POSITIVE` for the smallest positive normal value.
 
 <div class="ref-item" id="std-f32-MIN_POSITIVE"><a class="ref-name" href="#std-f32-MIN_POSITIVE">std.f32.MIN_POSITIVE</a></div>
 
@@ -136,7 +137,7 @@ Machine epsilon `2^-52` (`2.220446049250313e-16`), the step above `1.0`.
 pub const std.f64.HALF_PI: f64
 ```
 
-Half of `pi`, i.e.
+Half of `pi`, i.e. `pi / 2` (`1.57079632679489661923...`).
 
 <div class="ref-item" id="std-f64-INFINITY"><a class="ref-name" href="#std-f64-INFINITY">std.f64.INFINITY</a></div>
 
@@ -152,7 +153,7 @@ Positive infinity (`+inf`).
 pub const std.f64.INV_PI: f64
 ```
 
-Reciprocal of `pi`, i.e.
+Reciprocal of `pi`, i.e. `1 / pi` (`0.31830988618379067153...`).
 
 <div class="ref-item" id="std-f64-MAX"><a class="ref-name" href="#std-f64-MAX">std.f64.MAX</a></div>
 
@@ -168,7 +169,8 @@ Largest finite `f64` value (`1.7976931348623157e308`).
 pub const std.f64.MIN: f64
 ```
 
-Smallest (most negative) finite `f64` value (`-1.7976931348623157e308`, i.e.
+Smallest (most negative) finite `f64` value (`-1.7976931348623157e308`, i.e. `-std.f64.MAX`).
+Use `std.f64.MIN_POSITIVE` for the smallest positive normal value.
 
 <div class="ref-item" id="std-f64-MIN_POSITIVE"><a class="ref-name" href="#std-f64-MIN_POSITIVE">std.f64.MIN_POSITIVE</a></div>
 
@@ -218,7 +220,9 @@ A full circle turn `2 * pi` (`6.28318530717958647692...`).
 pub fn std.f32.clamp(x: f32, lo: f32, hi: f32) -> f32 requires lo <= hi
 ```
 
-`lo` when `x < lo`, `hi` when `x > hi`, else `x`.
+`lo` when `x < lo`, `hi` when `x > hi`, else `x`. Matches [`std.num.clamp`](std-core.html#std-num-clamp) for `f32`:
+requires ordered bounds with `lo <= hi` (trapping when `lo > hi` or either bound is NaN),
+and returns `x` unchanged when `x` is NaN or compares equal to a bound (including `-0.0`).
 
 <div class="ref-item" id="std-f32-copysign"><a class="ref-name" href="#std-f32-copysign">std.f32.copysign</a></div>
 
@@ -226,7 +230,8 @@ pub fn std.f32.clamp(x: f32, lo: f32, hi: f32) -> f32 requires lo <= hi
 pub fn std.f32.copysign(x: f32, y: f32) -> f32
 ```
 
-`x` with the sign bit of `y` (IEEE-754 `copySign`): pure bit operation, so `-0.0` and NaN payloads keep their bits and sNaN never signals.
+`x` with the sign bit of `y` (IEEE-754 `copySign`): pure bit operation, so `-0.0` and NaN
+payloads keep their bits and sNaN never signals.
 
 <div class="ref-item" id="std-f32-fma"><a class="ref-name" href="#std-f32-fma">std.f32.fma</a></div>
 
@@ -236,13 +241,20 @@ pub fn std.f32.fma(a: f32, b: f32, c: f32) -> f32
 
 Explicit opt-in fused multiply-add `(a * b) + c` with a single IEEE-754 rounding.
 
+Plain `a * b + c` stays two roundings (`-ffp-contract=off`); call `fma` when you want
+single-rounding accuracy or a hardware FMA instruction. Delegates to `std.simd.f32x2.fma`
+so the VM, native dev backend, LLVM (folding to scalar `vfmadd*ss` / `fmadd` when the target
+supports FMA, or a single scalar `fmaf` call otherwise), and Wasm32 all share the exact same
+single-rounding semantics.
+
 <div class="ref-item" id="std-f32-is_finite"><a class="ref-name" href="#std-f32-is_finite">std.f32.is_finite</a></div>
 
 ```blood sig
 pub fn std.f32.is_finite(x: f32) -> bool
 ```
 
-`true` when `x` is neither infinite nor NaN (both zeros, all subnormals and all normals up to `±f32.MAX`): exponent not all ones.
+`true` when `x` is neither infinite nor NaN (both zeros, all subnormals and all normals up to
+`±f32.MAX`): exponent not all ones.
 
 <div class="ref-item" id="std-f32-is_infinite"><a class="ref-name" href="#std-f32-is_infinite">std.f32.is_infinite</a></div>
 
@@ -258,7 +270,8 @@ pub fn std.f32.is_infinite(x: f32) -> bool
 pub fn std.f32.is_nan(x: f32) -> bool
 ```
 
-`true` when `x` is any IEEE-754 NaN (quiet or signaling, either sign): exponent all ones and nonzero mantissa.
+`true` when `x` is any IEEE-754 NaN (quiet or signaling, either sign): exponent all ones and
+nonzero mantissa. Inspects raw bits so fast-math cannot fold it away and sNaN never signals.
 
 <div class="ref-item" id="std-f32-lerp"><a class="ref-name" href="#std-f32-lerp">std.f32.lerp</a></div>
 
@@ -266,7 +279,10 @@ pub fn std.f32.is_nan(x: f32) -> bool
 pub fn std.f32.lerp(a: f32, b: f32, t: f32) -> f32
 ```
 
-Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolating outside `[0, 1]`.
+Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolating outside
+`[0, 1]`. Exact at `t == 0` and `t == 1` for finite endpoints, monotonic on `[0, 1]`,
+preserves equal finite endpoints for finite `t`, and avoids spurious overflow in `b - a` when
+`a` and `b` have opposite signs. Any NaN or indeterminate infinite operation yields NaN.
 
 <div class="ref-item" id="std-f32-max"><a class="ref-name" href="#std-f32-max">std.f32.max</a></div>
 
@@ -274,7 +290,9 @@ Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolatin
 pub fn std.f32.max(a: f32, b: f32) -> f32
 ```
 
-The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses to the number, two NaNs stay NaN, and `max(+0.0, -0.0)` is `+0.0` because the equal case reads the sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses to the
+number, two NaNs stay NaN, and `max(+0.0, -0.0)` is `+0.0` because the equal case reads the
+sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f32-maximum"><a class="ref-name" href="#std-f32-maximum">std.f32.maximum</a></div>
 
@@ -282,7 +300,10 @@ The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses t
 pub fn std.f32.maximum(a: f32, b: f32) -> f32
 ```
 
-The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f32.max`): unlike [`std.f32.max`](std-math.html#std-f32-max) (`maximumNumber`), a NaN operand (quiet or signaling) propagates as the canonical quiet NaN [`std.f32.NAN`](std-math.html#std-f32-NAN), and `maximum(+0.0, -0.0)` is `+0.0` because the equal case reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f32.max`): unlike
+[`std.f32.max`](std-math.html#std-f32-max) (`maximumNumber`), a NaN operand (quiet or signaling) propagates as the
+canonical quiet NaN [`std.f32.NAN`](std-math.html#std-f32-NAN), and `maximum(+0.0, -0.0)` is `+0.0` because the equal case
+reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f32-min"><a class="ref-name" href="#std-f32-min">std.f32.min</a></div>
 
@@ -290,7 +311,9 @@ The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f32.ma
 pub fn std.f32.min(a: f32, b: f32) -> f32
 ```
 
-The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses to the number, two NaNs stay NaN, and `min(+0.0, -0.0)` is `-0.0` because the equal case reads the sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses to the
+number, two NaNs stay NaN, and `min(+0.0, -0.0)` is `-0.0` because the equal case reads the
+sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f32-minimum"><a class="ref-name" href="#std-f32-minimum">std.f32.minimum</a></div>
 
@@ -298,7 +321,10 @@ The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses 
 pub fn std.f32.minimum(a: f32, b: f32) -> f32
 ```
 
-The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f32.min`): unlike [`std.f32.min`](std-math.html#std-f32-min) (`minimumNumber`), a NaN operand (quiet or signaling) propagates as the canonical quiet NaN [`std.f32.NAN`](std-math.html#std-f32-NAN), and `minimum(+0.0, -0.0)` is `-0.0` because the equal case reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f32.min`): unlike
+[`std.f32.min`](std-math.html#std-f32-min) (`minimumNumber`), a NaN operand (quiet or signaling) propagates as the
+canonical quiet NaN [`std.f32.NAN`](std-math.html#std-f32-NAN), and `minimum(+0.0, -0.0)` is `-0.0` because the equal case
+reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f32-rem_euclid"><a class="ref-name" href="#std-f32-rem_euclid">std.f32.rem_euclid</a></div>
 
@@ -306,7 +332,9 @@ The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f32.m
 pub fn std.f32.rem_euclid(x: f32, rhs: f32) -> f32
 ```
 
-Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifted by `rhs.abs()` when negative (`(-7.0f32).rem_euclid(4.0)` is `1.0`).
+Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifted by
+`rhs.abs()` when negative (`(-7.0f32).rem_euclid(4.0)` is `1.0`). Returns NaN when either
+operand is NaN, `x` is infinite, or `rhs` is zero.
 
 <div class="ref-item" id="std-f32-signum"><a class="ref-name" href="#std-f32-signum">std.f32.signum</a></div>
 
@@ -314,7 +342,8 @@ Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifte
 pub fn std.f32.signum(x: f32) -> f32
 ```
 
-The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negative values, `-0.0`, and `-inf`).
+The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negative values,
+`-0.0`, and `-inf`). Any NaN returns [`std.f32.NAN`](std-math.html#std-f32-NAN).
 
 <div class="ref-item" id="std-f32-smoothstep"><a class="ref-name" href="#std-f32-smoothstep">std.f32.smoothstep</a></div>
 
@@ -322,7 +351,11 @@ The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negati
 pub fn std.f32.smoothstep(edge0: f32, edge1: f32, x: f32) -> f32
 ```
 
-Smooth Hermite interpolation `3t^2 - 2t^3` between `0.0` at `edge0` and `1.0` at `edge1`, clamped outside the interval (supporting reversed edges `edge0 > edge1`).
+Smooth Hermite interpolation `3t^2 - 2t^3` between `0.0` at `edge0` and `1.0` at `edge1`,
+clamped outside the interval (supporting reversed edges `edge0 > edge1`). When
+`edge0 == edge1`, acts as a step (`0.0` for `x < edge0`, else `1.0`). Scales finite spans
+whose difference overflows by `0.5`, returns NaN if any argument is NaN, and returns NaN
+when both edges are opposite infinities with finite `x`.
 
 <div class="ref-item" id="std-f64-clamp"><a class="ref-name" href="#std-f64-clamp">std.f64.clamp</a></div>
 
@@ -330,7 +363,9 @@ Smooth Hermite interpolation `3t^2 - 2t^3` between `0.0` at `edge0` and `1.0` at
 pub fn std.f64.clamp(x: f64, lo: f64, hi: f64) -> f64 requires lo <= hi
 ```
 
-`lo` when `x < lo`, `hi` when `x > hi`, else `x`.
+`lo` when `x < lo`, `hi` when `x > hi`, else `x`. Matches [`std.num.clamp`](std-core.html#std-num-clamp) for `f64`:
+requires ordered bounds with `lo <= hi` (trapping when `lo > hi` or either bound is NaN),
+and returns `x` unchanged when `x` is NaN or compares equal to a bound (including `-0.0`).
 
 <div class="ref-item" id="std-f64-copysign"><a class="ref-name" href="#std-f64-copysign">std.f64.copysign</a></div>
 
@@ -338,7 +373,8 @@ pub fn std.f64.clamp(x: f64, lo: f64, hi: f64) -> f64 requires lo <= hi
 pub fn std.f64.copysign(x: f64, y: f64) -> f64
 ```
 
-`x` with the sign bit of `y` (IEEE-754 `copySign`): pure bit operation, so `-0.0` and NaN payloads keep their bits and sNaN never signals.
+`x` with the sign bit of `y` (IEEE-754 `copySign`): pure bit operation, so `-0.0` and NaN
+payloads keep their bits and sNaN never signals.
 
 <div class="ref-item" id="std-f64-fma"><a class="ref-name" href="#std-f64-fma">std.f64.fma</a></div>
 
@@ -348,13 +384,20 @@ pub fn std.f64.fma(a: f64, b: f64, c: f64) -> f64
 
 Explicit opt-in fused multiply-add `(a * b) + c` with a single IEEE-754 rounding.
 
+Plain `a * b + c` stays two roundings (`-ffp-contract=off`); call `fma` when you want
+single-rounding accuracy or a hardware FMA instruction. Delegates to `std.simd.f64x2.fma`
+so the VM, native dev backend, LLVM (folding to scalar `vfmadd*sd` / `fmadd` when the target
+supports FMA, or a single scalar `fma` call otherwise), and Wasm32 all share the exact same
+single-rounding semantics.
+
 <div class="ref-item" id="std-f64-is_finite"><a class="ref-name" href="#std-f64-is_finite">std.f64.is_finite</a></div>
 
 ```blood sig
 pub fn std.f64.is_finite(x: f64) -> bool
 ```
 
-`true` when `x` is neither infinite nor NaN (both zeros, all subnormals and all normals up to `±f64.MAX`): exponent not all ones.
+`true` when `x` is neither infinite nor NaN (both zeros, all subnormals and all normals up to
+`±f64.MAX`): exponent not all ones.
 
 <div class="ref-item" id="std-f64-is_infinite"><a class="ref-name" href="#std-f64-is_infinite">std.f64.is_infinite</a></div>
 
@@ -370,7 +413,8 @@ pub fn std.f64.is_infinite(x: f64) -> bool
 pub fn std.f64.is_nan(x: f64) -> bool
 ```
 
-`true` when `x` is any IEEE-754 NaN (quiet or signaling, either sign): exponent all ones and nonzero mantissa.
+`true` when `x` is any IEEE-754 NaN (quiet or signaling, either sign): exponent all ones and
+nonzero mantissa. Inspects raw bits so fast-math cannot fold it away and sNaN never signals.
 
 <div class="ref-item" id="std-f64-lerp"><a class="ref-name" href="#std-f64-lerp">std.f64.lerp</a></div>
 
@@ -378,7 +422,10 @@ pub fn std.f64.is_nan(x: f64) -> bool
 pub fn std.f64.lerp(a: f64, b: f64, t: f64) -> f64
 ```
 
-Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolating outside `[0, 1]`.
+Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolating outside
+`[0, 1]`. Exact at `t == 0` and `t == 1` for finite endpoints, monotonic on `[0, 1]`,
+preserves equal finite endpoints for finite `t`, and avoids spurious overflow in `b - a` when
+`a` and `b` have opposite signs. Any NaN or indeterminate infinite operation yields NaN.
 
 <div class="ref-item" id="std-f64-max"><a class="ref-name" href="#std-f64-max">std.f64.max</a></div>
 
@@ -386,7 +433,9 @@ Linear interpolation between `a` (at `t = 0`) and `b` (at `t = 1`), extrapolatin
 pub fn std.f64.max(a: f64, b: f64) -> f64
 ```
 
-The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses to the number, two NaNs stay NaN, and `max(+0.0, -0.0)` is `+0.0` because the equal case reads the sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses to the
+number, two NaNs stay NaN, and `max(+0.0, -0.0)` is `+0.0` because the equal case reads the
+sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f64-maximum"><a class="ref-name" href="#std-f64-maximum">std.f64.maximum</a></div>
 
@@ -394,7 +443,10 @@ The larger of `a` and `b` (IEEE-754-2019 `maximumNumber`): a NaN operand loses t
 pub fn std.f64.maximum(a: f64, b: f64) -> f64
 ```
 
-The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f64.max`): unlike [`std.f64.max`](std-math.html#std-f64-max) (`maximumNumber`), a NaN operand (quiet or signaling) propagates as the canonical quiet NaN [`std.f64.NAN`](std-math.html#std-f64-NAN), and `maximum(+0.0, -0.0)` is `+0.0` because the equal case reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f64.max`): unlike
+[`std.f64.max`](std-math.html#std-f64-max) (`maximumNumber`), a NaN operand (quiet or signaling) propagates as the
+canonical quiet NaN [`std.f64.NAN`](std-math.html#std-f64-NAN), and `maximum(+0.0, -0.0)` is `+0.0` because the equal case
+reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f64-min"><a class="ref-name" href="#std-f64-min">std.f64.min</a></div>
 
@@ -402,7 +454,9 @@ The larger of `a` and `b` (IEEE-754-2019 `maximum`, matching WebAssembly `f64.ma
 pub fn std.f64.min(a: f64, b: f64) -> f64
 ```
 
-The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses to the number, two NaNs stay NaN, and `min(+0.0, -0.0)` is `-0.0` because the equal case reads the sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses to the
+number, two NaNs stay NaN, and `min(+0.0, -0.0)` is `-0.0` because the equal case reads the
+sign bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f64-minimum"><a class="ref-name" href="#std-f64-minimum">std.f64.minimum</a></div>
 
@@ -410,7 +464,10 @@ The smaller of `a` and `b` (IEEE-754-2019 `minimumNumber`): a NaN operand loses 
 pub fn std.f64.minimum(a: f64, b: f64) -> f64
 ```
 
-The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f64.min`): unlike [`std.f64.min`](std-math.html#std-f64-min) (`minimumNumber`), a NaN operand (quiet or signaling) propagates as the canonical quiet NaN [`std.f64.NAN`](std-math.html#std-f64-NAN), and `minimum(+0.0, -0.0)` is `-0.0` because the equal case reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
+The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f64.min`): unlike
+[`std.f64.min`](std-math.html#std-f64-min) (`minimumNumber`), a NaN operand (quiet or signaling) propagates as the
+canonical quiet NaN [`std.f64.NAN`](std-math.html#std-f64-NAN), and `minimum(+0.0, -0.0)` is `-0.0` because the equal case
+reads the raw bits instead of comparing, so the interpreter and LLVM answer with the same bits.
 
 <div class="ref-item" id="std-f64-rem_euclid"><a class="ref-name" href="#std-f64-rem_euclid">std.f64.rem_euclid</a></div>
 
@@ -418,7 +475,9 @@ The smaller of `a` and `b` (IEEE-754-2019 `minimum`, matching WebAssembly `f64.m
 pub fn std.f64.rem_euclid(x: f64, rhs: f64) -> f64
 ```
 
-Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifted by `rhs.abs()` when negative (`(-7.0).rem_euclid(4.0)` is `1.0`).
+Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifted by
+`rhs.abs()` when negative (`(-7.0).rem_euclid(4.0)` is `1.0`). Returns NaN when either
+operand is NaN, `x` is infinite, or `rhs` is zero.
 
 <div class="ref-item" id="std-f64-signum"><a class="ref-name" href="#std-f64-signum">std.f64.signum</a></div>
 
@@ -426,7 +485,8 @@ Least nonnegative Euclidean remainder of `x` divided by `rhs`: `x % rhs`, shifte
 pub fn std.f64.signum(x: f64) -> f64
 ```
 
-The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negative values, `-0.0`, and `-inf`).
+The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negative values,
+`-0.0`, and `-inf`). Any NaN returns [`std.f64.NAN`](std-math.html#std-f64-NAN).
 
 <div class="ref-item" id="std-f64-smoothstep"><a class="ref-name" href="#std-f64-smoothstep">std.f64.smoothstep</a></div>
 
@@ -434,7 +494,11 @@ The sign of `x` as `1.0` (positive values, `+0.0`, and `+inf`) or `-1.0` (negati
 pub fn std.f64.smoothstep(edge0: f64, edge1: f64, x: f64) -> f64
 ```
 
-Smooth Hermite interpolation `3t^2 - 2t^3` between `0.0` at `edge0` and `1.0` at `edge1`, clamped outside the interval (supporting reversed edges `edge0 > edge1`).
+Smooth Hermite interpolation `3t^2 - 2t^3` between `0.0` at `edge0` and `1.0` at `edge1`,
+clamped outside the interval (supporting reversed edges `edge0 > edge1`). When
+`edge0 == edge1`, acts as a step (`0.0` for `x < edge0`, else `1.0`). Scales finite spans
+whose difference overflows by `0.5`, returns NaN if any argument is NaN, and returns NaN
+when both edges are opposite infinities with finite `x`.
 
 
 ## std/math/atan.blood
@@ -487,7 +551,8 @@ pub fn std.f32.hypot(x: f32, y: f32) -> f32
 pub fn std.f64.acos(x: f64) -> f64
 ```
 
-`acos x` in radians in `[0, pi]`, within 1 ulp on `[-1, 1]`: avoids `pi/2` cancellation near `x = 1` via `2 * asin(sqrt((1 - x) / 2))` (`acos(1.0)` is `+0.0`).
+`acos x` in radians in `[0, pi]`, within 1 ulp on `[-1, 1]`: avoids `pi/2` cancellation near
+`x = 1` via `2 * asin(sqrt((1 - x) / 2))` (`acos(1.0)` is `+0.0`). `|x| > 1` and NaN give NaN.
 
 <div class="ref-item" id="std-f64-asin"><a class="ref-name" href="#std-f64-asin">std.f64.asin</a></div>
 
@@ -495,7 +560,9 @@ pub fn std.f64.acos(x: f64) -> f64
 pub fn std.f64.asin(x: f64) -> f64
 ```
 
-`asin x` in radians in `[-pi/2, pi/2]`, within 1 ulp on `[-1, 1]`: direct rational series below `0.5` and exact `t = (1 - |x|) / 2` half-angle reduction with 106-bit `sqrt(t)` split above.
+`asin x` in radians in `[-pi/2, pi/2]`, within 1 ulp on `[-1, 1]`: direct rational series below
+`0.5` and exact `t = (1 - |x|) / 2` half-angle reduction with 106-bit `sqrt(t)` split above.
+Preserves `-0.0`; `|x| > 1` and NaN give NaN.
 
 <div class="ref-item" id="std-f64-atan"><a class="ref-name" href="#std-f64-atan">std.f64.atan</a></div>
 
@@ -503,7 +570,9 @@ pub fn std.f64.asin(x: f64) -> f64
 pub fn std.f64.atan(x: f64) -> f64
 ```
 
-`atan x` in radians in `[-pi/2, pi/2]`, within 1 ulp across all `f64` (fdlibm 4-interval rational reduction onto `|z| <= 7/16` with `(hi, lo)` anchor splits).
+`atan x` in radians in `[-pi/2, pi/2]`, within 1 ulp across all `f64` (fdlibm 4-interval
+rational reduction onto `|z| <= 7/16` with `(hi, lo)` anchor splits). Preserves `-0.0`;
+`atan(±inf)` is `±pi/2`, and NaN stays NaN.
 
 <div class="ref-item" id="std-f64-atan2"><a class="ref-name" href="#std-f64-atan2">std.f64.atan2</a></div>
 
@@ -511,7 +580,8 @@ pub fn std.f64.atan(x: f64) -> f64
 pub fn std.f64.atan2(y: f64, x: f64) -> f64
 ```
 
-`atan2(y, x)`, the angle of the point `(x, y)` in `(-pi, pi]`: every quadrant and both zeros answer as C's `atan2` does (`atan2(±0, -0.0)` is `±pi`), and the infinities get their limits, not `inf / inf`.
+`atan2(y, x)`, the angle of the point `(x, y)` in `(-pi, pi]`: every quadrant and both zeros answer
+as C's `atan2` does (`atan2(±0, -0.0)` is `±pi`), and the infinities get their limits, not `inf / inf`.
 
 <div class="ref-item" id="std-f64-hypot"><a class="ref-name" href="#std-f64-hypot">std.f64.hypot</a></div>
 
@@ -519,7 +589,9 @@ pub fn std.f64.atan2(y: f64, x: f64) -> f64
 pub fn std.f64.hypot(x: f64, y: f64) -> f64
 ```
 
-Euclidean distance `sqrt(x^2 + y^2)` within 1 ulp across all `f64`, scaling by `2^±600` to prevent intermediate overflow (`1e308`) or subnormal underflow (`5e-324`).
+Euclidean distance `sqrt(x^2 + y^2)` within 1 ulp across all `f64`, scaling by `2^±600` to
+prevent intermediate overflow (`1e308`) or subnormal underflow (`5e-324`). Per IEEE-754,
+`hypot(±inf, NaN)` and `hypot(NaN, ±inf)` return `+infinity`.
 
 
 ## std/math/exp.blood
@@ -540,7 +612,11 @@ The cube root at `f32` width: [`std.f64.cbrt`](std-math.html#std-f64-cbrt) in `f
 pub fn std.f32.cosh(x: f32) -> f32
 ```
 
-Hyperbolic cosine `cosh x` at `f32` width: `1 + t^2 / (2 * (1 + t))` with `t = expm1(|x|)` in plain `f64` via `expm1_f64_fast`, rounded once.
+Hyperbolic cosine `cosh x` at `f32` width: `1 + t^2 / (2 * (1 + t))` with `t = expm1(|x|)` in
+plain `f64` via `expm1_f64_fast`, rounded once. Strictly even, returns `1.0` for
+`|x| < 2^-13` (including `±0.0` and subnormals), stays finite up to `|x| = 89.4159851`
+(`0x42b2_d4fc`), overflows to `+infinity` beyond, and leaves NaN as NaN (0 ulp vs MPFR across
+all `2^32` `f32` bit patterns).
 
 <div class="ref-item" id="std-f32-exp"><a class="ref-name" href="#std-f32-exp">std.f32.exp</a></div>
 
@@ -548,7 +624,13 @@ Hyperbolic cosine `cosh x` at `f32` width: `1 + t^2 / (2 * (1 + t))` with `t = e
 pub fn std.f32.exp(x: f32) -> f32
 ```
 
-`e^x`, within 1 ulp for every finite `x` (measured): below `-87.34` (where the true value is under `f32`'s smallest normal) it is `0.0`, and above `88.72` it is infinity.
+`e^x`, within 1 ulp for every finite `x` (measured): below `-87.34` (where the true value is
+under `f32`'s smallest normal) it is `0.0`, and above `88.72` it is infinity. NaN stays NaN.
+
+At `let y: f32 = x * 1.442_695_02;`: x = k ln2 + r with |r| <= ln2 / 2; the split of ln2 keeps
+`k * ln2` exact to 33 bits. `exp_kernel32` evaluates `e^r` via degree-7 Estrin Taylor
+(truncation `5e-9`). The last branch scales by `2^k` through the exponent bits, and
+`k >= -126` throughout the domain, so the answer is always a normal `f32` or `0.0`.
 
 <div class="ref-item" id="std-f32-exp2"><a class="ref-name" href="#std-f32-exp2">std.f32.exp2</a></div>
 
@@ -556,7 +638,14 @@ pub fn std.f32.exp(x: f32) -> f32
 pub fn std.f32.exp2(x: f32) -> f32
 ```
 
-`2^x`, within 1 ulp for **every** `f32` (measured exhaustively over all 2^32 bit patterns, against `exp2l`: four in ten answer the same bits and none is 2 ulp away): exact for every integer in `[-149, 127]`, the subnormals included; at or below `-150` it is `0.0` and at or above `128` it is infinity.
+`2^x`, within 1 ulp for **every** `f32` (measured exhaustively over all 2^32 bit patterns,
+against `exp2l`: four in ten answer the same bits and none is 2 ulp away): exact for every integer in
+`[-149, 127]`, the subnormals included; at or below `-150` it is `0.0` and at or above `128` it is
+infinity. NaN stays NaN, and a zero or denormal argument (`|x| < 2^-126`) returns `1.0` directly without calling `flush32`.
+
+At `let z`: `x = kf + r` with `|r| <= 1/2` (round-to-nearest-even via `1.5 * 2^23`, exact in
+both VM and LLVM). `2^r = e^t` through degree-7 Estrin Taylor, and `2^k` scales in two steps
+below `2^-126` so a subnormal result rounds once.
 
 <div class="ref-item" id="std-f32-expm1"><a class="ref-name" href="#std-f32-expm1">std.f32.expm1</a></div>
 
@@ -564,7 +653,11 @@ pub fn std.f32.exp2(x: f32) -> f32
 pub fn std.f32.expm1(x: f32) -> f32
 ```
 
-`e^x - 1` at `f32` width: plain-`f64` range reduction and `expm1_kernel64` (no double-double) via `expm1_f64_fast`, rounded once, keeping the same IEEE-754 special cases and subnormal inputs (`|x| < 2^-24` returns `x`, saturates to `-1.0` at and below `-17.32868` and to `+infinity` above `88.72283`; 0 ulp vs [`std.f64.expm1`](std-math.html#std-f64-expm1) rounded to `f32` across all finite, infinite, and `±0.0` `f32` inputs, with NaN preserved).
+`e^x - 1` at `f32` width: plain-`f64` range reduction and `expm1_kernel64` (no double-double)
+via `expm1_f64_fast`, rounded once, keeping the same IEEE-754 special cases and subnormal
+inputs (`|x| < 2^-24` returns `x`, saturates to `-1.0` at and below `-17.32868` and to
+`+infinity` above `88.72283`; 0 ulp vs [`std.f64.expm1`](std-math.html#std-f64-expm1) rounded to `f32` across all finite,
+infinite, and `±0.0` `f32` inputs, with NaN preserved).
 
 <div class="ref-item" id="std-f32-ln"><a class="ref-name" href="#std-f32-ln">std.f32.ln</a></div>
 
@@ -572,7 +665,8 @@ pub fn std.f32.expm1(x: f32) -> f32
 pub fn std.f32.ln(x: f32) -> f32
 ```
 
-`ln x` at `f32` width: [`std.f64.ln`](std-math.html#std-f64-ln) in `f64`, rounded once, so a subnormal argument keeps its value instead of reading as `-infinity`.
+`ln x` at `f32` width: [`std.f64.ln`](std-math.html#std-f64-ln) in `f64`, rounded once, so a subnormal argument keeps
+its value instead of reading as `-infinity`.
 
 <div class="ref-item" id="std-f32-log10"><a class="ref-name" href="#std-f32-log10">std.f32.log10</a></div>
 
@@ -580,7 +674,8 @@ pub fn std.f32.ln(x: f32) -> f32
 pub fn std.f32.log10(x: f32) -> f32
 ```
 
-`log10 x` at `f32` width: [`std.f64.log10`](std-math.html#std-f64-log10) in `f64`, rounded once, exact for every exact `f32` power of 10 (`10^0` through `10^10`) and keeping subnormal arguments finite.
+`log10 x` at `f32` width: [`std.f64.log10`](std-math.html#std-f64-log10) in `f64`, rounded once, exact for every exact `f32`
+power of 10 (`10^0` through `10^10`) and keeping subnormal arguments finite.
 
 <div class="ref-item" id="std-f32-log1p"><a class="ref-name" href="#std-f32-log1p">std.f32.log1p</a></div>
 
@@ -588,7 +683,11 @@ pub fn std.f32.log10(x: f32) -> f32
 pub fn std.f32.log1p(x: f32) -> f32
 ```
 
-`ln(1 + x)` at `f32` width: [`std.f64.log1p`](std-math.html#std-f64-log1p) evaluated in `f64` and cast to `f32`, preserving `±0.0`, subnormals, `-infinity` at `-1.0`, quiet NaN for `x < -1.0`, `+infinity`, and NaN (0 ulp vs [`std.f64.log1p`](std-math.html#std-f64-log1p) rounded to `f32` across all finite, infinite, and `±0.0` `f32` inputs, with NaN preserved; double rounding via `f64` differs by 1 `f32` ulp from 24-bit round-to-nearest-even MPFR on 9 verified midpoint inputs).
+`ln(1 + x)` at `f32` width: [`std.f64.log1p`](std-math.html#std-f64-log1p) evaluated in `f64` and cast to `f32`,
+preserving `±0.0`, subnormals, `-infinity` at `-1.0`, quiet NaN for `x < -1.0`, `+infinity`,
+and NaN (0 ulp vs [`std.f64.log1p`](std-math.html#std-f64-log1p) rounded to `f32` across all finite, infinite, and `±0.0`
+`f32` inputs, with NaN preserved; double rounding via `f64` differs by 1 `f32` ulp from
+24-bit round-to-nearest-even MPFR on 9 verified midpoint inputs).
 
 <div class="ref-item" id="std-f32-log2"><a class="ref-name" href="#std-f32-log2">std.f32.log2</a></div>
 
@@ -596,7 +695,8 @@ pub fn std.f32.log1p(x: f32) -> f32
 pub fn std.f32.log2(x: f32) -> f32
 ```
 
-`log2 x` at `f32` width: [`std.f64.log2`](std-math.html#std-f64-log2) in `f64`, rounded once, exact for every `f32` power of 2 including subnormals (`2^-149` through `2^127`).
+`log2 x` at `f32` width: [`std.f64.log2`](std-math.html#std-f64-log2) in `f64`, rounded once, exact for every `f32` power
+of 2 including subnormals (`2^-149` through `2^127`).
 
 <div class="ref-item" id="std-f32-pow"><a class="ref-name" href="#std-f32-pow">std.f32.pow</a></div>
 
@@ -604,7 +704,8 @@ pub fn std.f32.log2(x: f32) -> f32
 pub fn std.f32.pow(x: f32, y: f32) -> f32
 ```
 
-`x^y` at `f32` width: [`std.f64.pow`](std-math.html#std-f64-pow) in `f64`, rounded once, keeping the same C99/IEEE-754 special cases and staying within 1 ulp of a correctly rounded `powf`.
+`x^y` at `f32` width: [`std.f64.pow`](std-math.html#std-f64-pow) in `f64`, rounded once, keeping the same C99/IEEE-754
+special cases and staying within 1 ulp of a correctly rounded `powf`.
 
 <div class="ref-item" id="std-f32-sinh"><a class="ref-name" href="#std-f32-sinh">std.f32.sinh</a></div>
 
@@ -612,7 +713,13 @@ pub fn std.f32.pow(x: f32, y: f32) -> f32
 pub fn std.f32.sinh(x: f32) -> f32
 ```
 
-Hyperbolic sine `sinh x` at `f32` width: `0.5 * t * (t + 2) / (t + 1)` with `t = expm1(|x|)` in plain `f64` via `expm1_f64_fast`, evaluated in `f64` and cast to `f32`.
+Hyperbolic sine `sinh x` at `f32` width: `0.5 * t * (t + 2) / (t + 1)` with
+`t = expm1(|x|)` in plain `f64` via `expm1_f64_fast`, evaluated in `f64` and cast to `f32`.
+Strictly odd, preserves `±0.0` and subnormals (`|x| < 2^-12` returns `x`), stays finite up to
+`|x| = 89.4159851` (`0x42b2_d4fc`), overflows to `±infinity` beyond, and leaves NaN as NaN
+(0 ulp vs [`std.f64.sinh`](std-math.html#std-f64-sinh) rounded to `f32` across all finite, infinite, and `±0.0` `f32`
+inputs, with NaN preserved; double rounding via `f64` differs by 1 `f32` ulp from 24-bit
+round-to-nearest-even MPFR on `0x3a12_85ff` and `0xba12_85ff`).
 
 <div class="ref-item" id="std-f32-tanh"><a class="ref-name" href="#std-f32-tanh">std.f32.tanh</a></div>
 
@@ -620,7 +727,11 @@ Hyperbolic sine `sinh x` at `f32` width: `0.5 * t * (t + 2) / (t + 1)` with `t =
 pub fn std.f32.tanh(x: f32) -> f32
 ```
 
-Hyperbolic tangent `tanh x` at `f32` width: `e / (e + 2)` with `e = expm1(2 |x|)` in plain `f64` (no double-double) via `expm1_f64_fast`, rounded once, odd in `x` and keeping the same IEEE-754 special cases and subnormal inputs (`|x| < 2^-12` returns `x`, saturates to `±1.0` at and above `9.010914`; 0 ulp vs [`std.f64.tanh`](std-math.html#std-f64-tanh) rounded to `f32` across all finite, infinite, and `±0.0` `f32` inputs, with NaN preserved).
+Hyperbolic tangent `tanh x` at `f32` width: `e / (e + 2)` with `e = expm1(2 |x|)` in plain
+`f64` (no double-double) via `expm1_f64_fast`, rounded once, odd in `x` and keeping the
+same IEEE-754 special cases and subnormal inputs (`|x| < 2^-12` returns `x`, saturates to
+`±1.0` at and above `9.010914`; 0 ulp vs [`std.f64.tanh`](std-math.html#std-f64-tanh) rounded to `f32` across all finite,
+infinite, and `±0.0` `f32` inputs, with NaN preserved).
 
 <div class="ref-item" id="std-f64-cbrt"><a class="ref-name" href="#std-f64-cbrt">std.f64.cbrt</a></div>
 
@@ -628,7 +739,10 @@ Hyperbolic tangent `tanh x` at `f32` width: `e / (e + 2)` with `e = expm1(2 |x|)
 pub fn std.f64.cbrt(x: f64) -> f64
 ```
 
-The cube root, `cbrt` in C: `cbrt(-8.0)` is `-2.0` and `cbrt(27.0)` is `3.0` exactly, because Newton's step corrects its own rounding; within 1 ulp (measured over 20,000 arguments from `1e-300` to `1e300`).
+The cube root, `cbrt` in C: `cbrt(-8.0)` is `-2.0` and `cbrt(27.0)` is `3.0` exactly, because
+Newton's step corrects its own rounding; within 1 ulp (measured over 20,000 arguments from
+`1e-300` to `1e300`). The seed thirds the exponent bits (`u / 3 + 0x2aa0…`, within 6%), four
+steps follow, and an `|x|` under `1e-290` is scaled by `2^54` first so a subnormal keeps its bits.
 
 <div class="ref-item" id="std-f64-cosh"><a class="ref-name" href="#std-f64-cosh">std.f64.cosh</a></div>
 
@@ -636,7 +750,12 @@ The cube root, `cbrt` in C: `cbrt(-8.0)` is `-2.0` and `cbrt(27.0)` is `3.0` exa
 pub fn std.f64.cosh(x: f64) -> f64
 ```
 
-Hyperbolic cosine `cosh x`, within 1 integer ulp of the nearest `f64` for every finite `x`: strictly even, returns `1.0` for `|x| < 2^-27` (including `±0.0` and subnormals), stays finite up to `|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `+infinity` beyond (and at `±infinity`), and leaves NaN as NaN.
+Hyperbolic cosine `cosh x`, within 1 integer ulp of the nearest `f64` for every finite `x`:
+strictly even, returns `1.0` for `|x| < 2^-27` (including `±0.0` and subnormals), stays finite
+up to `|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `+infinity` beyond
+(and at `±infinity`), and leaves NaN as NaN. Uses `(2(t + 1) + t^2) / (2(t + 1))` for
+`t = expm1(|x|)`
+in compensated precision below `22.0` via `expm1_dd64`, and `half_exp64` above.
 
 <div class="ref-item" id="std-f64-exp"><a class="ref-name" href="#std-f64-exp">std.f64.exp</a></div>
 
@@ -644,7 +763,13 @@ Hyperbolic cosine `cosh x`, within 1 integer ulp of the nearest `f64` for every 
 pub fn std.f64.exp(x: f64) -> f64
 ```
 
-`e^x`, within `1e-15` relative (measured against the platform's libm over 20,000 arguments): `0.0` below `-745.1332191019412` (under half the smallest subnormal), infinity above `709.782712893384` (past `f64.MAX`), NaN stays NaN.
+`e^x`, the nearest `f64` for 98 arguments in 100 and within 1 ulp for the rest (measured against
+80-bit `expl`): `0.0` below `-745.1332191019412` (under half the smallest subnormal), infinity
+above `709.782712893384` (past `f64.MAX`), NaN stays NaN.
+
+At `let z`: `x = kf ln2 + (w - t)` (round-to-nearest-even via `ROUND_MAGIC64`). `w`, which takes
+off `LN2_HI` alone, is exact. `w - t` would round, so `t` goes to `exp_kernel64` on its own.
+`2^k` comes in two steps so the second reaches the subnormals.
 
 <div class="ref-item" id="std-f64-exp2"><a class="ref-name" href="#std-f64-exp2">std.f64.exp2</a></div>
 
@@ -652,7 +777,13 @@ pub fn std.f64.exp(x: f64) -> f64
 pub fn std.f64.exp2(x: f64) -> f64
 ```
 
-`2^x`, within 1 ulp for every finite `x` (measured): exact for every integer in `[-1074, 1023]`, the subnormals included; at or below `-1075` (half the smallest subnormal) it is `0.0` and at or above `1024` it is infinity.
+`2^x`, within 1 ulp for every finite `x` (measured): exact for every integer in
+`[-1074, 1023]`, the subnormals included; at or below `-1075` (half the smallest subnormal)
+it is `0.0` and at or above `1024` it is infinity. NaN stays NaN.
+
+At `let z`: `x = kf + r` with `|r| <= 1/2` (round-to-nearest-even via `ROUND_MAGIC64`).
+`2^r = e^(r ln 2)` through `exp_kernel64` (one rounded product feeds the degree-12
+polynomial), and `2^k` is scaled in two steps below `2^-1022` so a subnormal rounds once.
 
 <div class="ref-item" id="std-f64-expm1"><a class="ref-name" href="#std-f64-expm1">std.f64.expm1</a></div>
 
@@ -660,7 +791,11 @@ pub fn std.f64.exp2(x: f64) -> f64
 pub fn std.f64.expm1(x: f64) -> f64
 ```
 
-`e^x - 1`, within 1 ulp for every finite `x` (avoiding cancellation near zero): preserves `±0.0` and subnormals (`|x| < 2^-54` returns `x`), saturates to `-1.0` at and below `-54 * ln 2` (`-37.43`) including `-infinity`, overflows to `+infinity` above `709.782712893384` (and at `+infinity`), and leaves NaN as NaN.
+`e^x - 1`, within 1 ulp for every finite `x` (avoiding cancellation near zero): preserves
+`±0.0` and subnormals (`|x| < 2^-54` returns `x`), saturates to `-1.0` at and below
+`-54 * ln 2` (`-37.43`) including `-infinity`, overflows to `+infinity` above
+`709.782712893384` (and at `+infinity`), and leaves NaN as NaN. Pure IEEE-754 arithmetic
+via `expm1_dd64` with no FMA or libm calls.
 
 <div class="ref-item" id="std-f64-ln"><a class="ref-name" href="#std-f64-ln">std.f64.ln</a></div>
 
@@ -669,6 +804,7 @@ pub fn std.f64.ln(x: f64) -> f64
 ```
 
 `ln x`, the natural logarithm: within 1 ulp (measured against libm over 1,000,000 arguments).
+`ln(±0)` is `-infinity`, a negative `x` is NaN and `+infinity` is `+infinity`.
 
 <div class="ref-item" id="std-f64-log10"><a class="ref-name" href="#std-f64-log10">std.f64.log10</a></div>
 
@@ -676,7 +812,9 @@ pub fn std.f64.ln(x: f64) -> f64
 pub fn std.f64.log10(x: f64) -> f64
 ```
 
-`log10 x`, the base-10 logarithm: exact for every exact power of 10 in `f64` (`10^0` through `10^22`), 0 ulp across `10^-323..10^308`, and within 1 ulp elsewhere (measured over 1,000,000 arguments).
+`log10 x`, the base-10 logarithm: exact for every exact power of 10 in `f64` (`10^0` through
+`10^22`), 0 ulp across `10^-323..10^308`, and within 1 ulp elsewhere (measured over 1,000,000
+arguments). `log10(±0)` is `-infinity`, a negative `x` is NaN and `+infinity` is `+infinity`.
 
 <div class="ref-item" id="std-f64-log1p"><a class="ref-name" href="#std-f64-log1p">std.f64.log1p</a></div>
 
@@ -684,7 +822,12 @@ pub fn std.f64.log10(x: f64) -> f64
 pub fn std.f64.log1p(x: f64) -> f64
 ```
 
-`ln(1 + x)`, accurate near zero without `1 + x` cancellation (within 1 ulp for every finite `x > -1.0`): preserves `±0.0` and subnormals (`|x| < 2^-54` returns `x`), returns `-infinity` at `-1.0`, quiet NaN for `x < -1.0` (including `-infinity`), `+infinity` at `+infinity`, and leaves NaN as NaN.
+`ln(1 + x)`, accurate near zero without `1 + x` cancellation (within 1 ulp for every finite
+`x > -1.0`): preserves `±0.0` and subnormals (`|x| < 2^-54` returns `x`), returns `-infinity`
+at `-1.0`, quiet NaN for `x < -1.0` (including `-infinity`), `+infinity` at `+infinity`, and
+leaves NaN as NaN. Outside `[sqrt(1/2) - 1, sqrt(2) - 1]`, splits `1 + x = sum + corr` via
+`two_sum64`, reduces `sum` branchlessly into `[sqrt(1/2), sqrt(2)]`, evaluates
+`log_tail64`, and folds back `corr / sum`.
 
 <div class="ref-item" id="std-f64-log2"><a class="ref-name" href="#std-f64-log2">std.f64.log2</a></div>
 
@@ -692,7 +835,9 @@ pub fn std.f64.log1p(x: f64) -> f64
 pub fn std.f64.log2(x: f64) -> f64
 ```
 
-`log2 x`, the base-2 logarithm: exact for every power of 2 in `f64` (`2^-1074` through `2^1023`, including subnormals) and within 1 ulp elsewhere (measured over 1,000,000 arguments).
+`log2 x`, the base-2 logarithm: exact for every power of 2 in `f64` (`2^-1074` through
+`2^1023`, including subnormals) and within 1 ulp elsewhere (measured over 1,000,000 arguments).
+`log2(±0)` is `-infinity`, a negative `x` is NaN and `+infinity` is `+infinity`.
 
 <div class="ref-item" id="std-f64-pow"><a class="ref-name" href="#std-f64-pow">std.f64.pow</a></div>
 
@@ -700,7 +845,11 @@ pub fn std.f64.log2(x: f64) -> f64
 pub fn std.f64.pow(x: f64, y: f64) -> f64
 ```
 
-`x^y`, `pow` in C: `pow(0, 0)`, `pow(1, y)`, `pow(x, 0)` and `pow(-1, ±inf)` are `1.0`, `pow(±0, y < 0)` is `±inf` (negative only for odd integer `y` on `-0.0`), and a negative `x` needs a whole `y` to lend its parity for the sign (all finite `|y| >= 2^53` are even; non-integer is NaN).
+`x^y`, `pow` in C: `pow(0, 0)`, `pow(1, y)`, `pow(x, 0)` and `pow(-1, ±inf)` are `1.0`,
+`pow(±0, y < 0)` is `±inf` (negative only for odd integer `y` on `-0.0`), and a negative `x`
+needs a whole `y` to lend its parity for the sign (all finite `|y| >= 2^53` are even; non-integer
+is NaN). Evaluated via table-driven `2^(y * log2(|x|))`, exact on all powers of 2 and within
+1 ulp across `f64`.
 
 <div class="ref-item" id="std-f64-sinh"><a class="ref-name" href="#std-f64-sinh">std.f64.sinh</a></div>
 
@@ -708,7 +857,12 @@ pub fn std.f64.pow(x: f64, y: f64) -> f64
 pub fn std.f64.sinh(x: f64) -> f64
 ```
 
-Hyperbolic sine `sinh x`, within 1 integer ulp of the nearest `f64` for every finite `x` (avoiding cancellation near zero): strictly odd, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`), stays finite up to `|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `±infinity` beyond (and at `±infinity`), and leaves NaN as NaN.
+Hyperbolic sine `sinh x`, within 1 integer ulp of the nearest `f64` for every finite `x`
+(avoiding cancellation near zero):
+strictly odd, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`), stays finite up to
+`|x| = 710.47586007394386` (`0x4086_33ce_8fb9_f87d`), overflows to `±infinity` beyond (and at
+`±infinity`), and leaves NaN as NaN. Uses `0.5 * t * (t + 2) / (t + 1)` for `t = expm1(|x|)`
+in compensated precision below `22.0` via `expm1_dd64`, and `half_exp64` above.
 
 <div class="ref-item" id="std-f64-tanh"><a class="ref-name" href="#std-f64-tanh">std.f64.tanh</a></div>
 
@@ -716,7 +870,11 @@ Hyperbolic sine `sinh x`, within 1 integer ulp of the nearest `f64` for every fi
 pub fn std.f64.tanh(x: f64) -> f64
 ```
 
-Hyperbolic tangent `tanh x`, within 1 ulp for every finite `x` (avoiding cancellation near zero): strictly odd in `x`, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`), saturates to `±1.0` at and above `55 * ln 2 / 2` (`19.0615`) including `±infinity`, and leaves NaN as NaN.
+Hyperbolic tangent `tanh x`, within 1 ulp for every finite `x` (avoiding cancellation near
+zero): strictly odd in `x`, preserves `±0.0` and subnormals (`|x| < 2^-28` returns `x`),
+saturates to `±1.0` at and above `55 * ln 2 / 2` (`19.0615`) including `±infinity`, and
+leaves NaN as NaN. Evaluates `e / (e + 2)` for `e = expm1(2 |x|)` in compensated precision
+via `expm1_dd64`, `two_sum64` and `div_dd64`.
 
 
 ## std/math/round.blood
@@ -729,7 +887,9 @@ Hyperbolic tangent `tanh x`, within 1 ulp for every finite `x` (avoiding cancell
 pub fn std.f32.ceil(x: f32) -> f32 = @intrinsic("f32_ceil")
 ```
 
-The least whole number at or above `x`: NaN, both infinities, both zeros and every `|x| >= 2^23` pass through; a whole `x` returns unchanged, and a positive fraction moves away from zero (`1.5` is `2.0`).
+The least whole number at or above `x`: NaN, both infinities, both zeros and every
+`|x| >= 2^23` pass through; a whole `x` returns unchanged, and a positive fraction moves
+away from zero (`1.5` is `2.0`). `-0.0` keeps its sign.
 
 <div class="ref-item" id="std-f32-floor"><a class="ref-name" href="#std-f32-floor">std.f32.floor</a></div>
 
@@ -743,7 +903,8 @@ pub fn std.f32.floor(x: f32) -> f32 = @intrinsic("f32_floor")
 pub fn std.f32.fract(x: f32) -> f32
 ```
 
-The fractional part `x - x.trunc()` at `f32` width (`-2.75.fract()` is `-0.75`); NaN and both infinities give NaN.
+The fractional part `x - x.trunc()` at `f32` width (`-2.75.fract()` is `-0.75`);
+NaN and both infinities give NaN.
 
 <div class="ref-item" id="std-f32-round"><a class="ref-name" href="#std-f32-round">std.f32.round</a></div>
 
@@ -751,7 +912,10 @@ The fractional part `x - x.trunc()` at `f32` width (`-2.75.fract()` is `-0.75`);
 pub fn std.f32.round(x: f32) -> f32
 ```
 
-The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is `-3.0`), the way `roundf` reads.
+The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is `-3.0`),
+the way `roundf` reads. NaN, both infinities and every `|x| >= 2^23` pass through, and a
+fraction under a half keeps its sign in the zero it rounds to: `0.49999997` (whose
+`x + 0.5` trick reads `1.0` in floating point) is `0.0`, not `1.0`.
 
 <div class="ref-item" id="std-f32-round_ties_even"><a class="ref-name" href="#std-f32-round_ties_even">std.f32.round_ties_even</a></div>
 
@@ -759,7 +923,10 @@ The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is 
 pub fn std.f32.round_ties_even(x: f32) -> f32
 ```
 
-The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5` is `-0.0`, `1.5` is `2.0`, `2.5` is `2.0`), matching IEEE-754 `roundTiesToEven`.
+The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5` is `-0.0`,
+`1.5` is `2.0`, `2.5` is `2.0`), matching IEEE-754 `roundTiesToEven`. NaN, both infinities,
+and every `|x| >= 2^23` pass through unchanged; `|x| <= 0.5` rounds to zero with `x`'s sign
+kept, and `0.49999997` is `0.0`, not `1.0`.
 
 <div class="ref-item" id="std-f32-trunc"><a class="ref-name" href="#std-f32-trunc">std.f32.trunc</a></div>
 
@@ -767,7 +934,8 @@ The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5
 pub fn std.f32.trunc(x: f32) -> f32 = @intrinsic("f32_trunc")
 ```
 
-`x` with its fraction dropped toward zero (`-1.5` is `-1.0`), keeping the sign in the zero it leaves (`-0.4` is `-0.0`); every `|x| >= 2^23` and every special passes through unchanged.
+`x` with its fraction dropped toward zero (`-1.5` is `-1.0`), keeping the sign in the zero
+it leaves (`-0.4` is `-0.0`); every `|x| >= 2^23` and every special passes through unchanged.
 
 <div class="ref-item" id="std-f64-ceil"><a class="ref-name" href="#std-f64-ceil">std.f64.ceil</a></div>
 
@@ -783,7 +951,8 @@ The least whole number at or above `x` (`1.5` is `2.0`): [`std.f64.floor`](std-m
 pub fn std.f64.floor(x: f64) -> f64 = @intrinsic("f64_floor")
 ```
 
-The greatest whole number at or below `x` (`-1.5` is `-2.0`): NaN yields NaN, both infinities, both zeros, and every `|x| >= 2^52` pass through, and `-0.0` keeps its sign.
+The greatest whole number at or below `x` (`-1.5` is `-2.0`): NaN yields NaN, both infinities,
+both zeros, and every `|x| >= 2^52` pass through, and `-0.0` keeps its sign.
 
 <div class="ref-item" id="std-f64-fract"><a class="ref-name" href="#std-f64-fract">std.f64.fract</a></div>
 
@@ -791,7 +960,8 @@ The greatest whole number at or below `x` (`-1.5` is `-2.0`): NaN yields NaN, bo
 pub fn std.f64.fract(x: f64) -> f64
 ```
 
-The fractional part `x - x.trunc()` (`-2.75.fract()` is `-0.75`, `2.0.fract()` is `0.0`); NaN and both infinities give NaN.
+The fractional part `x - x.trunc()` (`-2.75.fract()` is `-0.75`, `2.0.fract()` is `0.0`);
+NaN and both infinities give NaN.
 
 <div class="ref-item" id="std-f64-round"><a class="ref-name" href="#std-f64-round">std.f64.round</a></div>
 
@@ -799,7 +969,9 @@ The fractional part `x - x.trunc()` (`-2.75.fract()` is `-0.75`, `2.0.fract()` i
 pub fn std.f64.round(x: f64) -> f64
 ```
 
-The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is `-3.0`): [`std.f64.trunc`](std-math.html#std-f64-trunc)'s fraction answered exactly, so `0.49999999999999994` is `0.0`, not the `1.0` an `x + 0.5` would give.
+The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is `-3.0`):
+[`std.f64.trunc`](std-math.html#std-f64-trunc)'s fraction answered exactly, so `0.49999999999999994` is `0.0`, not the `1.0`
+an `x + 0.5` would give.
 
 <div class="ref-item" id="std-f64-round_ties_even"><a class="ref-name" href="#std-f64-round_ties_even">std.f64.round_ties_even</a></div>
 
@@ -807,7 +979,10 @@ The nearest whole number, a tie going away from zero (`2.5` is `3.0`, `-2.5` is 
 pub fn std.f64.round_ties_even(x: f64) -> f64
 ```
 
-The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5` is `-0.0`, `1.5` is `2.0`, `2.5` is `2.0`), matching IEEE-754 `roundTiesToEven`.
+The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5` is `-0.0`,
+`1.5` is `2.0`, `2.5` is `2.0`), matching IEEE-754 `roundTiesToEven`. NaN, both infinities,
+and every `|x| >= 2^52` pass through unchanged; `|x| <= 0.5` rounds to zero with `x`'s sign
+kept, and `0.49999999999999994` is `0.0`, not `1.0`.
 
 <div class="ref-item" id="std-f64-trunc"><a class="ref-name" href="#std-f64-trunc">std.f64.trunc</a></div>
 
@@ -815,7 +990,8 @@ The nearest whole number, a tie going to the even integer (`0.5` is `0.0`, `-0.5
 pub fn std.f64.trunc(x: f64) -> f64 = @intrinsic("f64_trunc")
 ```
 
-`x` with its fraction dropped toward zero (`-1.5` is `-1.0`), keeping the sign in the zero it leaves (`-0.4` is `-0.0`); every `|x| >= 2^52` and every special passes through unchanged.
+`x` with its fraction dropped toward zero (`-1.5` is `-1.0`), keeping the sign in the zero it
+leaves (`-0.4` is `-0.0`); every `|x| >= 2^52` and every special passes through unchanged.
 
 
 ## std/math/special.blood
@@ -828,7 +1004,9 @@ pub fn std.f64.trunc(x: f64) -> f64 = @intrinsic("f64_trunc")
 pub fn std.f32.erf(x: f32) -> f32
 ```
 
-Gauss error function `erf x` at `f32` width: [`std.f64.erf`](std-math.html#std-f64-erf) in `f64`, rounded once, preserving `±0.0`, subnormals, odd symmetry, `±1.0` at `±infinity`, and NaN (0 ulp vs MPFR across all `2^32` `f32` bit patterns).
+Gauss error function `erf x` at `f32` width: [`std.f64.erf`](std-math.html#std-f64-erf) in `f64`, rounded once,
+preserving `±0.0`, subnormals, odd symmetry, `±1.0` at `±infinity`, and NaN (0 ulp vs MPFR
+across all `2^32` `f32` bit patterns).
 
 <div class="ref-item" id="std-f32-erfc"><a class="ref-name" href="#std-f32-erfc">std.f32.erfc</a></div>
 
@@ -836,7 +1014,11 @@ Gauss error function `erf x` at `f32` width: [`std.f64.erf`](std-math.html#std-f
 pub fn std.f32.erfc(x: f32) -> f32
 ```
 
-Complementary error function `erfc x = 1 - erf x` at `f32` width: [`std.f64.erfc`](std-math.html#std-f64-erfc) evaluated in `f64` and cast to `f32`, preserving `1.0` at `±0.0`, subnormal tail accuracy, `0.0` at `+infinity`, `2.0` at `-infinity`, and NaN (0 ulp vs [`std.f64.erfc`](std-math.html#std-f64-erfc) rounded to `f32` across all finite, infinite, and `±0.0` `f32` inputs, with NaN preserved; double rounding via `f64` differs by 1 `f32` ulp from 24-bit round-to-nearest-even MPFR on `0xb76c_9f62`).
+Complementary error function `erfc x = 1 - erf x` at `f32` width: [`std.f64.erfc`](std-math.html#std-f64-erfc) evaluated
+in `f64` and cast to `f32`, preserving `1.0` at `±0.0`, subnormal tail accuracy, `0.0` at
+`+infinity`, `2.0` at `-infinity`, and NaN (0 ulp vs [`std.f64.erfc`](std-math.html#std-f64-erfc) rounded to `f32` across
+all finite, infinite, and `±0.0` `f32` inputs, with NaN preserved; double rounding via `f64`
+differs by 1 `f32` ulp from 24-bit round-to-nearest-even MPFR on `0xb76c_9f62`).
 
 <div class="ref-item" id="std-f64-erf"><a class="ref-name" href="#std-f64-erf">std.f64.erf</a></div>
 
@@ -844,7 +1026,12 @@ Complementary error function `erfc x = 1 - erf x` at `f32` width: [`std.f64.erfc
 pub fn std.f64.erf(x: f64) -> f64
 ```
 
-Gauss error function `erf x = (2 / sqrt(pi)) * integral_0^x e^(-t^2) dt`, within 1 integer ulp of the nearest `f64` for every finite `x` (in signed unrounded real error `(got - exact) / ulp(exact)`, `erf` reaches `-1.015` real ulp at `0x3efc_5bbc_64d0_c4e5`, `1` integer ulp): strictly odd, preserves `±0.0` and subnormals (`|x| < 2^-28` scales `x * 2 / sqrt(pi)` via `0.125 * (8x + EFX8 * x)` without underflow), saturates to `±1.0` at `|x| >= 6.0` (and at `±infinity`), and leaves NaN as NaN.
+Gauss error function `erf x = (2 / sqrt(pi)) * integral_0^x e^(-t^2) dt`, within 1 integer ulp
+of the nearest `f64` for every finite `x` (in signed unrounded real error
+`(got - exact) / ulp(exact)`, `erf` reaches `-1.015` real
+ulp at `0x3efc_5bbc_64d0_c4e5`, `1` integer ulp): strictly odd, preserves `±0.0` and subnormals
+(`|x| < 2^-28` scales `x * 2 / sqrt(pi)` via `0.125 * (8x + EFX8 * x)` without underflow),
+saturates to `±1.0` at `|x| >= 6.0` (and at `±infinity`), and leaves NaN as NaN.
 
 <div class="ref-item" id="std-f64-erfc"><a class="ref-name" href="#std-f64-erfc">std.f64.erfc</a></div>
 
@@ -852,7 +1039,12 @@ Gauss error function `erf x = (2 / sqrt(pi)) * integral_0^x e^(-t^2) dt`, within
 pub fn std.f64.erfc(x: f64) -> f64
 ```
 
-Complementary error function `erfc x = 1 - erf x`, within 2 integer ulp of the nearest `f64` for every finite `x` (and within 1 integer ulp across `[26.5, 27.3]`, true subnormals from `x ≈ 26.5433`; in signed unrounded real error `(got - exact) / ulp(exact)`, `erfc_tail64` reaches `+2.383` real ulp near the `2^-4` cliff at `0x3ff5_133e_4a0e_7630`, `+2` integer ulp): returns `1.0` for `|x| < 2^-56` (including `±0.0`), `0.0` for `x >= 28.0` and `+infinity`, `2.0` for `x <= -6.0` and `-infinity`, and leaves NaN as NaN.
+Complementary error function `erfc x = 1 - erf x`, within 2 integer ulp of the nearest `f64`
+for every finite `x` (and within 1 integer ulp across `[26.5, 27.3]`, true subnormals from
+`x ≈ 26.5433`; in signed unrounded real error `(got - exact) / ulp(exact)`, `erfc_tail64` reaches
+`+2.383` real ulp near the `2^-4` cliff at `0x3ff5_133e_4a0e_7630`, `+2` integer ulp): returns
+`1.0` for `|x| < 2^-56` (including `±0.0`), `0.0` for `x >= 28.0` and `+infinity`, `2.0` for
+`x <= -6.0` and `-infinity`, and leaves NaN as NaN.
 
 
 ## std/math/trig.blood
@@ -865,7 +1057,8 @@ Complementary error function `erfc x = 1 - erf x`, within 2 integer ulp of the n
 pub fn std.f32.cos(x: f32) -> f32
 ```
 
-`cos x` in radians: within 1.5 ulp on `[-pi, pi]`, `1e-7` absolute for `|x| <= 10^4`, and 1.4 ulp for every larger finite `f32` up to `f32.MAX` (measured).
+`cos x` in radians: within 1.5 ulp on `[-pi, pi]`, `1e-7` absolute for `|x| <= 10^4`, and
+1.4 ulp for every larger finite `f32` up to `f32.MAX` (measured). NaN and infinities give NaN.
 
 <div class="ref-item" id="std-f32-sin"><a class="ref-name" href="#std-f32-sin">std.f32.sin</a></div>
 
@@ -873,7 +1066,12 @@ pub fn std.f32.cos(x: f32) -> f32
 pub fn std.f32.sin(x: f32) -> f32
 ```
 
-`sin x` in radians: within 1.5 ulp on `[-pi, pi]`, `1e-7` absolute for `|x| <= 10^4`, and 1.4 ulp for every larger finite `f32` up to `f32.MAX` (measured).
+`sin x` in radians: within 1.5 ulp on `[-pi, pi]`, `1e-7` absolute for `|x| <= 10^4`, and
+1.4 ulp for every larger finite `f32` up to `f32.MAX` (measured). NaN and infinities give NaN.
+
+At `x`: Below 2^-12, x^3 / 6 is under half an ulp of x; this also keeps the sign of -0.0.
+Above `10^4` it takes `sin_large32`'s Payne-Hanek reduction, so no finite angle is
+a zero.
 
 <div class="ref-item" id="std-f32-sin_cos"><a class="ref-name" href="#std-f32-sin_cos">std.f32.sin_cos</a></div>
 
@@ -881,7 +1079,9 @@ pub fn std.f32.sin(x: f32) -> f32
 pub fn std.f32.sin_cos(x: f32) -> (f32, f32)
 ```
 
-`(sin x, cos x)` in radians: [`std.f32.sin`](std-math.html#std-f32-sin)'s accuracy and domain, sharing a single range reduction and bit-identical to `([`std.f32.sin`](std-math.html#std-f32-sin)(x), [`std.f32.cos`](std-math.html#std-f32-cos)(x))`.
+`(sin x, cos x)` in radians: [`std.f32.sin`](std-math.html#std-f32-sin)'s accuracy and domain, sharing a single range
+reduction and bit-identical to `([`std.f32.sin`](std-math.html#std-f32-sin)(x), [`std.f32.cos`](std-math.html#std-f32-cos)(x))`. NaN and infinities
+give `(NaN, NaN)`.
 
 <div class="ref-item" id="std-f32-tan"><a class="ref-name" href="#std-f32-tan">std.f32.tan</a></div>
 
@@ -905,7 +1105,8 @@ pub fn std.f64.cos(x: f64) -> f64
 pub fn std.f64.sin(x: f64) -> f64
 ```
 
-`sin x` in radians for every finite `f64`: 4-part Cody-Waite below `2^26`, 1216-bit integer Payne-Hanek beyond (within 2 ulp up to `f64.MAX`).
+`sin x` in radians for every finite `f64`: 4-part Cody-Waite below `2^26`, 1216-bit integer
+Payne-Hanek beyond (within 2 ulp up to `f64.MAX`). NaN and infinities give NaN.
 
 <div class="ref-item" id="std-f64-sin_cos"><a class="ref-name" href="#std-f64-sin_cos">std.f64.sin_cos</a></div>
 
@@ -913,7 +1114,8 @@ pub fn std.f64.sin(x: f64) -> f64
 pub fn std.f64.sin_cos(x: f64) -> (f64, f64)
 ```
 
-`(sin x, cos x)` in radians for every finite `f64`, sharing a single range reduction and bit-identical to `([`std.f64.sin`](std-math.html#std-f64-sin)(x), [`std.f64.cos`](std-math.html#std-f64-cos)(x))`.
+`(sin x, cos x)` in radians for every finite `f64`, sharing a single range reduction and
+bit-identical to `([`std.f64.sin`](std-math.html#std-f64-sin)(x), [`std.f64.cos`](std-math.html#std-f64-cos)(x))`. NaN and infinities give `(NaN, NaN)`.
 
 <div class="ref-item" id="std-f64-tan"><a class="ref-name" href="#std-f64-tan">std.f64.tan</a></div>
 
@@ -921,5 +1123,7 @@ pub fn std.f64.sin_cos(x: f64) -> (f64, f64)
 pub fn std.f64.tan(x: f64) -> f64
 ```
 
-`tan x` in radians for every finite `f64`: within 1 ulp across `(-f64.MAX, f64.MAX)`, reusing Cody-Waite below `2^26` and 1216-bit integer Payne-Hanek beyond.
+`tan x` in radians for every finite `f64`: within 1 ulp across `(-f64.MAX, f64.MAX)`, reusing
+Cody-Waite below `2^26` and 1216-bit integer Payne-Hanek beyond. Preserves `-0.0`; NaN and
+infinities give NaN.
 

@@ -3,7 +3,7 @@ title: std/btree
 description: BTreeMap and BTreeSet, ordered by std.Ord. 37 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -23,15 +23,23 @@ pub struct std.BTreeMap<K, V>
 
 An ordered map from keys `K` to values `V` sorted by `std.Ord`.
 
+Lookup, insert, and remove run in `O(log N)` time with zero element clones (keys and values
+are moved in place on insert/remove and borrowed on read). Callers needing owned copies of
+stored entries invoke the explicit `*_cloned` methods.
+
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-Bound"><a class="ref-name" href="#std-Bound">std.Bound</a></div>
 
 ```blood sig
-pub enum std.Bound<T>
+pub enum std.Bound<T> { Unbounded, Included { value: T }, Excluded { value: T } }
 ```
 
 One endpoint of an ordered range query on [`std.BTreeMap`](std-btree.html#std-BTreeMap) or [`std.BTreeSet`](std-btree.html#std-BTreeSet).
+
+- `Unbounded`: No limit on this side of the range.
+- `Included { value: T }`: Includes the endpoint key `value`.
+- `Excluded { value: T }`: Excludes the endpoint key `value`.
 
 <p class="ref-kind">Functions</p>
 
@@ -41,7 +49,8 @@ One endpoint of an ordered range query on [`std.BTreeMap`](std-btree.html#std-BT
 pub fn std.BTreeMap.clear<K, V>(mut m: BTreeMap<K, V>)
 ```
 
-Removes every entry from `m`, dropping all keys and values while keeping the outer arena buffer capacities for reuse.
+Removes every entry from `m`, dropping all keys and values while keeping the outer arena
+buffer capacities for reuse.
 
 <div class="ref-item" id="std-BTreeMap-contains"><a class="ref-name" href="#std-BTreeMap-contains">std.BTreeMap.contains</a></div>
 
@@ -65,7 +74,8 @@ Returns an owned clone of the smallest `(key, value)` pair in `m`, or `None` whe
 pub fn std.BTreeMap.get_cloned<K: std.Ord, V: std.Clone>(m: BTreeMap<K, V>, k: K) -> Option<V>
 ```
 
-Returns an owned clone of the value stored for `k`, or `None` when `k` is absent.
+Returns an owned clone of the value stored for `k`, or `None` when `k` is absent. Prefer
+[`std.BTreeMap.get_view`](std-btree.html#std-BTreeMap-get_view) when a read borrow suffices.
 
 <div class="ref-item" id="std-BTreeMap-get_view"><a class="ref-name" href="#std-BTreeMap-get_view">std.BTreeMap.get_view</a></div>
 
@@ -73,7 +83,8 @@ Returns an owned clone of the value stored for `k`, or `None` when `k` is absent
 pub fn std.BTreeMap.get_view<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> Option<view V>
 ```
 
-Borrows the value stored for `k` in place as `view V` without cloning, or `None` when `k` is absent.
+Borrows the value stored for `k` in place as `view V` without cloning, or `None` when `k` is
+absent.
 
 <div class="ref-item" id="std-BTreeMap-insert"><a class="ref-name" href="#std-BTreeMap-insert">std.BTreeMap.insert</a></div>
 
@@ -81,7 +92,9 @@ Borrows the value stored for `k` in place as `view V` without cloning, or `None`
 pub fn std.BTreeMap.insert<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V)
 ```
 
-Sets the value at `k`: inserts `(k, v)` when absent, or overwrites its value in place without cloning or splitting (keeping the existing key instance) and discards the previous value.
+Sets the value at `k`: inserts `(k, v)` when absent, or overwrites its value in place without
+cloning or splitting (keeping the existing key instance) and discards the previous value. Use
+[`std.BTreeMap.replace`](std-btree.html#std-BTreeMap-replace) when the previous value is needed.
 
 <div class="ref-item" id="std-BTreeMap-is_empty"><a class="ref-name" href="#std-BTreeMap-is_empty">std.BTreeMap.is_empty</a></div>
 
@@ -113,7 +126,7 @@ Returns the number of entries stored in `m`.
 pub fn std.BTreeMap.new<K, V>() -> BTreeMap<K, V>
 ```
 
-Returns an empty `BTreeMap`.
+Returns an empty `BTreeMap`. Allocates nothing until the first insertion.
 
 <div class="ref-item" id="std-BTreeMap-remove"><a class="ref-name" href="#std-BTreeMap-remove">std.BTreeMap.remove</a></div>
 
@@ -121,7 +134,8 @@ Returns an empty `BTreeMap`.
 pub fn std.BTreeMap.remove<K: std.Ord, V>(mut m: BTreeMap<K, V>, k: K) -> Option<V>
 ```
 
-Removes the entry matching `k` from `m` and returns its value without cloning, or `None` when `k` is absent (leaving the tree untouched).
+Removes the entry matching `k` from `m` and returns its value without cloning, or `None` when
+`k` is absent (leaving the tree untouched).
 
 <div class="ref-item" id="std-BTreeMap-replace"><a class="ref-name" href="#std-BTreeMap-replace">std.BTreeMap.replace</a></div>
 
@@ -129,11 +143,13 @@ Removes the entry matching `k` from `m` and returns its value without cloning, o
 pub fn std.BTreeMap.replace<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V) -> Option<V>
 ```
 
-Replaces the value at `k` in place (inserting `(k, v)` when absent) without cloning or splitting, keeping the existing key instance.
+Replaces the value at `k` in place (inserting `(k, v)` when absent) without cloning or
+splitting, keeping the existing key instance. Returns `Some(old_value)` when `k` was already
+present, or `None` otherwise.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T> Eq for std.Bound&lt;T></code> <code>impl&lt;T> Hash for std.Bound&lt;T></code> <code>impl&lt;T> Show for std.Bound&lt;T></code></p>
+<p class="ref-impls"><code id="std-Eq_for_Bound">impl&lt;T> Eq for std.Bound&lt;T></code> <code id="std-Hash_for_Bound">impl&lt;T> Hash for std.Bound&lt;T></code> <code id="std-Show_for_Bound">impl&lt;T> Show for std.Bound&lt;T></code></p>
 
 
 ## std/btree/iter.blood
@@ -154,7 +170,8 @@ Returns owned clones of all `(key, value)` pairs in `m` in ascending key order.
 pub fn std.BTreeMap.for_each<K, V>(m: BTreeMap<K, V>, f: |K, V| -> () fails E) fails E
 ```
 
-Calls `f` on every `(key, value)` pair in `m` in ascending key order, borrowing each entry without cloning or allocating traversal state.
+Calls `f` on every `(key, value)` pair in `m` in ascending key order, borrowing each entry
+without cloning or allocating traversal state.
 
 <div class="ref-item" id="std-BTreeMap-for_each_range"><a class="ref-name" href="#std-BTreeMap-for_each_range">std.BTreeMap.for_each_range</a></div>
 
@@ -162,7 +179,9 @@ Calls `f` on every `(key, value)` pair in `m` in ascending key order, borrowing 
 pub fn std.BTreeMap.for_each_range<K: std.Ord, V>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>, f: |K, V| -> () fails E) fails E
 ```
 
-Calls `f` on every `(key, value)` pair in `m` whose key falls within `(lo, hi)` (according to each [`std.Bound`](std-btree.html#std-Bound)), in ascending key order, borrowing each entry without cloning.
+Calls `f` on every `(key, value)` pair in `m` whose key falls within `(lo, hi)` (according to
+each [`std.Bound`](std-btree.html#std-Bound)), in ascending key order, borrowing each entry without cloning. Empty or
+inverted ranges visit zero entries.
 
 <div class="ref-item" id="std-BTreeMap-keys_cloned"><a class="ref-name" href="#std-BTreeMap-keys_cloned">std.BTreeMap.keys_cloned</a></div>
 
@@ -178,7 +197,8 @@ Returns owned clones of all keys in `m` in ascending order.
 pub fn std.BTreeMap.pop_first<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
 ```
 
-Removes and returns the smallest `(key, value)` pair in `m` without cloning, or `None` when empty.
+Removes and returns the smallest `(key, value)` pair in `m` without cloning, or `None` when
+empty.
 
 <div class="ref-item" id="std-BTreeMap-pop_last"><a class="ref-name" href="#std-BTreeMap-pop_last">std.BTreeMap.pop_last</a></div>
 
@@ -186,7 +206,8 @@ Removes and returns the smallest `(key, value)` pair in `m` without cloning, or 
 pub fn std.BTreeMap.pop_last<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
 ```
 
-Removes and returns the largest `(key, value)` pair in `m` without cloning, or `None` when empty.
+Removes and returns the largest `(key, value)` pair in `m` without cloning, or `None` when
+empty.
 
 <div class="ref-item" id="std-BTreeMap-range_cloned"><a class="ref-name" href="#std-BTreeMap-range_cloned">std.BTreeMap.range_cloned</a></div>
 
@@ -194,11 +215,12 @@ Removes and returns the largest `(key, value)` pair in `m` without cloning, or `
 pub fn std.BTreeMap.range_cloned<K: std.Ord + std.Clone, V: std.Clone>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>) -> Vec<(K, V)>
 ```
 
-Returns owned clones of all `(key, value)` pairs whose key falls within `(lo, hi)` in ascending key order.
+Returns owned clones of all `(key, value)` pairs whose key falls within `(lo, hi)` in ascending
+key order. Empty or inverted ranges return an empty `Vec`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;K, V> std.Default for std.BTreeMap&lt;K, V></code> <code>impl&lt;K: std.Eq, V: std.Eq> std.Eq for std.BTreeMap&lt;K, V></code> <code>impl&lt;K: std.Show, V: std.Show> std.Show for std.BTreeMap&lt;K, V></code></p>
+<p class="ref-impls"><code id="std-Default_for_BTreeMap">impl&lt;K, V> std.Default for std.BTreeMap&lt;K, V></code> <code id="std-Eq_for_BTreeMap">impl&lt;K: std.Eq, V: std.Eq> std.Eq for std.BTreeMap&lt;K, V></code> <code id="std-Show_for_BTreeMap">impl&lt;K: std.Show, V: std.Show> std.Show for std.BTreeMap&lt;K, V></code></p>
 
 
 ## std/btree/set.blood
@@ -253,7 +275,8 @@ Calls `f` on every item in `s` in ascending order, borrowing each without clonin
 pub fn std.BTreeSet.for_each_range<T: std.Ord>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>, f: |T| -> () fails E) fails E
 ```
 
-Calls `f` on every item in `s` within `(lo, hi)` in ascending order, borrowing each without cloning.
+Calls `f` on every item in `s` within `(lo, hi)` in ascending order, borrowing each without
+cloning. Empty or inverted ranges visit zero items.
 
 <div class="ref-item" id="std-BTreeSet-insert"><a class="ref-name" href="#std-BTreeSet-insert">std.BTreeSet.insert</a></div>
 
@@ -261,7 +284,8 @@ Calls `f` on every item in `s` within `(lo, hi)` in ascending order, borrowing e
 pub fn std.BTreeSet.insert<T: std.Ord>(mut s: BTreeSet<T>, move v: T) -> bool
 ```
 
-Inserts `v` into `s`, returning `true` if `v` was newly added or `false` if an equal item was already present (keeping the existing item).
+Inserts `v` into `s`, returning `true` if `v` was newly added or `false` if an equal item was
+already present (keeping the existing item).
 
 <div class="ref-item" id="std-BTreeSet-is_empty"><a class="ref-name" href="#std-BTreeSet-is_empty">std.BTreeSet.is_empty</a></div>
 
@@ -293,7 +317,7 @@ Returns the number of items stored in `s`.
 pub fn std.BTreeSet.new<T>() -> BTreeSet<T>
 ```
 
-Returns an empty `BTreeSet`.
+Returns an empty `BTreeSet`. Allocates nothing until the first insertion.
 
 <div class="ref-item" id="std-BTreeSet-pop_first"><a class="ref-name" href="#std-BTreeSet-pop_first">std.BTreeSet.pop_first</a></div>
 
@@ -317,7 +341,8 @@ Removes and returns the largest item in `s` without cloning, or `None` when empt
 pub fn std.BTreeSet.range_cloned<T: std.Ord + std.Clone>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>) -> Vec<T>
 ```
 
-Returns owned clones of all items in `s` within `(lo, hi)` in ascending order.
+Returns owned clones of all items in `s` within `(lo, hi)` in ascending order. Empty or
+inverted ranges return an empty `Vec`.
 
 <div class="ref-item" id="std-BTreeSet-remove"><a class="ref-name" href="#std-BTreeSet-remove">std.BTreeSet.remove</a></div>
 
@@ -337,5 +362,5 @@ Returns owned clones of all items in `s` in ascending order.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T> std.Default for std.BTreeSet&lt;T></code> <code>impl&lt;T: std.Eq> std.Eq for std.BTreeSet&lt;T></code> <code>impl&lt;T: std.Show> std.Show for std.BTreeSet&lt;T></code></p>
+<p class="ref-impls"><code id="std-Default_for_BTreeSet">impl&lt;T> std.Default for std.BTreeSet&lt;T></code> <code id="std-Eq_for_BTreeSet">impl&lt;T: std.Eq> std.Eq for std.BTreeSet&lt;T></code> <code id="std-Show_for_BTreeSet">impl&lt;T: std.Show> std.Show for std.BTreeSet&lt;T></code></p>
 

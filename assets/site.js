@@ -19,12 +19,29 @@
   $('.layout')?.addEventListener('click', (e) => {
     if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar')) document.body.classList.remove('nav-open')
   })
+  // Standard library tree: topics stay as you left them while you move between pages.
+  const topics = $$('.ref-topic')
+  if (topics.length) {
+    const all = $('.ref-all')
+    const name = (d) => $('summary', d).firstChild.textContent
+    let kept = []
+    try { kept = JSON.parse(sessionStorage.getItem('ref-open')) || [] } catch {}
+    const label = () => { const shut = topics.every((d) => d.open); all.textContent = shut ? 'Close' : 'Open'; all.title = `${all.textContent} every topic`; all.setAttribute('aria-label', all.title) }
+    for (const d of topics) if (kept.includes(name(d))) d.open = true
+    label()
+    all.hidden = false
+    for (const d of topics) d.addEventListener('toggle', () => {
+      label()
+      try { sessionStorage.setItem('ref-open', JSON.stringify(topics.filter((t) => t.open).map(name))) } catch {}
+    })
+    all.addEventListener('click', () => { const show = !topics.every((d) => d.open); for (const d of topics) d.open = show })
+  }
   const cur = $('.sidebar [aria-current]')
   const side = $('.sidebar')
   if (cur && side) side.scrollTop = cur.offsetTop - side.clientHeight / 2
 
   // Copy buttons
-  const flash = (btn, text = 'copied') => { const old = btn.textContent; btn.textContent = text; setTimeout(() => (btn.textContent = old), 1200) }
+  const flash = (btn, text = 'copied') => { const old = (btn.dataset.label ||= btn.textContent); btn.textContent = text; clearTimeout(btn.flashing); btn.flashing = setTimeout(() => (btn.textContent = old), 1200) }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.copy')
     if (!btn) return
@@ -38,6 +55,8 @@
     const btn = e.target.closest('[data-act]')
     if (!btn) return
     const box = btn.closest('[data-md]')
+    const label = $('.am-label', box) || btn
+    if (box.open) { box.open = false; $('summary', box).focus() }
     const url = new URL(box.dataset.md, location.href).href
     const llms = new URL('llms.txt', location.href).href
     let text
@@ -48,17 +67,25 @@
         `The index of every Blood docs page is ${llms}. Blood changes between releases, so prefer these docs, ` +
         `\`blood guide\` and \`blood show --sig\` over what you remember, and run \`blood test\` after each edit.`
     }
-    if (!text) return flash(btn, 'failed')
-    navigator.clipboard?.writeText(text).then(() => flash(btn, 'copied ✓'), () => flash(btn, 'blocked'))
+    if (!text) return flash(label, 'failed')
+    navigator.clipboard?.writeText(text).then(() => flash(label, 'copied ✓'), () => flash(label, 'blocked'))
   })
+  // The "Copy for agent" menu closes on Escape and on a click outside it.
+  const agentMenu = $('.agent-menu')
+  if (agentMenu) {
+    document.addEventListener('click', (e) => { if (!agentMenu.contains(e.target)) agentMenu.open = false })
+    agentMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && agentMenu.open) { agentMenu.open = false; $('summary', agentMenu).focus() } })
+  }
 
   // On-this-page highlighting
   const tocLinks = $$('.toc a')
   if (tocLinks.length) {
     const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean)
     const onScroll = () => {
-      let current = heads[0]
-      for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h
+      // The tour hides every slide but one.
+      const shown = heads.filter((h) => h.offsetParent)
+      let current = shown[0]
+      for (const h of shown) if (h.getBoundingClientRect().top < 120) current = h
       tocLinks.forEach((a) => a.classList.toggle('active', a.hash.slice(1) === current?.id))
     }
     addEventListener('scroll', onScroll, { passive: true })
@@ -71,12 +98,16 @@
   const list = $('.search-results')
   let index = null
   let sel = 0
+  const SHOWN = 40
   const open = async () => {
     search.hidden = false
     input.value = ''
     list.innerHTML = ''
     input.focus()
-    if (!index) index = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
+    if (index) return
+    const es = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
+    index = es.map((e) => ({ ...e, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: e.u.includes('#') ? '' : e.s.toLowerCase(), item: e.u.startsWith('std-') && e.u.includes('#') }))
+    run() // for anything typed while the index loaded
   }
   const close = () => { search.hidden = true }
   const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -91,28 +122,34 @@
     const words = q.split(/\s+/).filter(Boolean)
     const scored = []
     for (const e of index) {
-      const t = e.t.toLowerCase()
-      const x = e.x.toLowerCase()
       let score = 0
       for (const w of words) {
-        if (t === w) score += 30
-        else if (t.startsWith(w)) score += 16
-        else if (t.includes(w)) score += 10
-        else if (x.includes(w)) score += 3
+        if (e.lt === w) score += 30
+        // The FFI section's page comes before a heading called FFI.
+        else if (e.ls === w) score += 29
+        else if (e.lt.startsWith(w)) score += 16
+        // `read_text` or `Fs.read_text` for std.sys.Fs.read_text
+        else if (e.item && e.lt.endsWith('.' + w)) score += 14
+        // `race` is a word of `race_n_ok` but not of `trace`.
+        else if (e.item && /[a-z0-9]/.test(e.lt[e.lt.indexOf(w) - 1] || '.')) score += e.lt.includes(w) ? 2 : e.lx.includes(w) ? 1 : -1e9
+        else if (e.lt.includes(w)) score += e.item ? 8 : 10
+        // A guide that mentions the word comes before a std item that does.
+        else if (e.lx.includes(w)) score += e.item ? 1 : 3
         else { score = 0; break }
       }
+      if (score && e.ls === q) score += 30
       if (score) scored.push([score + (e.u.includes('#') ? 0 : 2), e])
     }
     scored.sort((a, b) => b[0] - a[0])
     sel = 0
-    list.innerHTML = scored.slice(0, 12).map(([, e], i) => {
-      const at = e.x.toLowerCase().indexOf(words[0])
+    list.innerHTML = scored.slice(0, SHOWN).map(([, e], i) => {
+      const at = e.lx.indexOf(words[0])
       const snip = at > 40 ? '…' + e.x.slice(at - 30, at + 110) : e.x.slice(0, 140)
       return `<li${i === 0 ? ' class="sel"' : ''}><a href="${e.u}"><span class="where">${escHtml(e.s)}</span><br>${mark(e.t, words)}<span class="snip">${mark(snip, words)}</span></a></li>`
-    }).join('') || '<li><a><span class="snip">No results. Try a keyword such as <b>needs</b>, <b>linear</b> or <b>fork</b>.</span></a></li>'
+    }).join('') + (scored.length > SHOWN ? `<li class="more">${scored.length - SHOWN} more. Add a word to narrow it down.</li>` : '') || '<li><a><span class="snip">No results. Try a keyword such as <b>needs</b>, <b>linear</b> or <b>fork</b>.</span></a></li>'
   }
   const move = (d) => {
-    const items = $$('li', list)
+    const items = $$('li:not(.more)', list)
     if (!items.length) return
     items[sel]?.classList.remove('sel')
     sel = (sel + d + items.length) % items.length

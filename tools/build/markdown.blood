@@ -125,6 +125,29 @@ pub fn playground_markdown(page: Page) -> str {
     "# ${page.title}\n\n> ${page.description}\n\nThe playground page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. To run Blood yourself, install it: see [Install](install.md).\n"
 }
 
+/// The interactive tour as Markdown, from data/tour-lessons.json: one section per lesson.
+pub fn learn_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { std.json.Bad } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\nThe page shows one lesson at a time, with the program in an editor that compiles it to WebAssembly and runs it in the browser, like the [playground](playground).\n")
+    let all = std.json.Cursor.new(lessons)
+    let n: u64 = 0
+    while all.next_elem()? is .Some(l) {
+        n += 1
+        out.push_str("\n## $n. ${text(l, "title")?}\n\n")
+        let paras: Vec<str> = []
+        let ps = l.field("text")?
+        while ps.next_elem()? is .Some(p) { paras.push(p.as_str()?) }
+        out.push_str(std.text.join(paras, " "))
+        out.push_str("\n\n```blood\n")
+        let lines: Vec<str> = []
+        let cs = l.field("code")?
+        while cs.next_elem()? is .Some(c) { lines.push(c.as_str()?) }
+        out.push_str(std.text.join(lines, "\n"))
+        out.push_str("\n```\n\nMore in [${text(l, "docTitle")?}](${text(l, "doc")?}).\n")
+    }
+    to_text(md_links(out.view_of(), known))
+}
+
 /// `t(x)`: ratios, whole above 10.
 priv fn ratio(x: f64) -> str {
     if x >= 10.0 { to_fixed(x, 0) } else { to_fixed(x, 2) }

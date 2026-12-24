@@ -1,6 +1,8 @@
 // Home bands after blood-lang.org's #verify (airlock) and #shrinking (vault).
-// The steps and verdicts come from running both examples with blood 0.0.19.
+// The steps and verdicts come from running both examples with blood 0.0.19 and 0.0.20.
 (() => {
+  import('./hemo.js').then((m) => m.mount(document.querySelector('.hero-hemo'))).catch(() => {})
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms))
 

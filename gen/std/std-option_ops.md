@@ -3,7 +3,7 @@ title: std/option_ops
 description: Option.map, and_then, filter, map_or, ok_or. 6 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -49,7 +49,8 @@ pub fn std.Option.map_or<T: ?Discard, U>(move o: Option<T>, move default: U, f: 
 pub fn std.Option.ok_or<T: ?Discard, X>(move o: Option<T>, move error: X) -> Result<T, X>
 ```
 
-`Ok` of the value, or `Err` of `error` when there is none.
+`Ok` of the value, or `Err` of `error` when there is none. To fail with `NotFound` instead,
+`o.get()?`.
 
 <div class="ref-item" id="std-Result-is_err"><a class="ref-name" href="#std-Result-is_err">std.Result.is_err</a></div>
 

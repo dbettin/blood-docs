@@ -137,7 +137,8 @@ pub fn plain(html: [u8]) -> str {
     }
     let b = replace_all(a.view_of(), b"&lt;", b"<")
     let c = replace_all(b.view_of(), b"&gt;", b">")
-    let d = replace_all(c.view_of(), b"&amp;", b"&")
+    let q = replace_all(c.view_of(), b"&#39;", b"'")
+    let d = replace_all(q.view_of(), b"&amp;", b"&")
     let e = replace_all(d.view_of(), b"&quot;", b"\"")
     let s = e.view_of()
     let out = std.bytes.Bytes.with_capacity(s.len())

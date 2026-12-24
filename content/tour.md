@@ -1,11 +1,13 @@
 ---
 title: A tour of Blood
-description: Most of the language on one page. Each section links to the page that covers it in full.
+description: Eleven short examples. Each links to the page with the details.
 ---
+
+Want to edit and run the code? Take the [interactive tour](learn).
 
 ## Values and types
 
-`let` makes a variable you can reassign. Types are inferred where the context fixes them. A bare number has no type of its own, so `let count: u64 = 3` names one.
+`let` makes a variable you can reassign. Blood infers most types. A bare number has no type of its own, so give it one: `let count: u64 = 3`.
 
 ```blood
 test "values" {
@@ -17,7 +19,7 @@ test "values" {
 }
 ```
 
-`$name` and `${expr}` put values into strings. There's no `+` on strings; build longer text with `push`. More in [Basics](basics).
+`$name` and `${expr}` put values into strings. There's no `+` on strings. Build longer text with `push`. More in [Basics](basics).
 
 ## Structs and enums
 
@@ -51,7 +53,7 @@ Fields can have defaults. `..p` takes the remaining fields from `p`. `@derive` w
 
 ## Options and errors
 
-There's no null and there are no exceptions. A value that might be missing is an `Option`. A function that can fail says so with `fails`, and callers deal with it using `?`, `??` or `try`/`catch`.
+Blood has no null and no exceptions. A value that might be missing is an `Option`. A function that can fail lists its errors in `fails`, and the caller handles them with `?`, `??` or `try`/`catch`.
 
 ```blood
 @derive(Show)
@@ -92,11 +94,11 @@ test "a fixed clock" {
 }
 ```
 
-In `main` the real clock is used. In this test the clock always reads zero. More in [Effects](effects).
+`main` would get the real clock. In this test the clock always reads zero. More in [Effects](effects).
 
 ## Ownership
 
-Parameters are read-only borrows unless they say `mut` or `move`, and the call site repeats the word, so you can see at a glance what a call may change.
+Parameters are read-only borrows unless they say `mut` or `move`. You repeat the word at the call, so a reader can tell which arguments may change.
 
 ```blood
 pub fn add_tag(mut tags: Vec<str>, tag: str) {
@@ -115,7 +117,7 @@ test "borrow, mutate, move" {
 }
 ```
 
-After `move tags`, `tags` is gone, and using it again is a compile error. You never write a lifetime. More in [Ownership](ownership).
+After `move tags`, using `tags` again is a compile error. More in [Ownership](ownership).
 
 ## Loops
 
@@ -169,7 +171,7 @@ test "race two requests" {
 }
 ```
 
-`race` returns the first result, cancels the other task and waits for it to stop. The deterministic scheduler makes this test give the same answer every run. More in [Structured concurrency](structured-concurrency).
+`race` returns the first result, cancels the other task and waits for it to stop. `Tasks.Deterministic` simulates the clock, so the test gives the same answer every run. More in [Structured concurrency](structured-concurrency).
 
 ## Property tests
 
@@ -199,7 +201,7 @@ test "refined" {
 }
 ```
 
-A literal that breaks the rule doesn't compile. A run-time value is checked where it becomes a `Percent`. More in [Refinement types and contracts](refinement-contracts).
+`half(150)` wouldn't compile. A run-time value is checked where it becomes a `Percent`. More in [Refinement types and contracts](refinement-contracts).
 
 ## Code from types
 

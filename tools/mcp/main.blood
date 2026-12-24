@@ -1,0 +1,96 @@
+/// MCP server for the built docs:
+///
+///     docsmcp stdio [DIST]          MCP over stdio
+///     docsmcp http [PORT [DIST]]    MCP over Streamable HTTP at /mcp
+///     docsmcp site [PORT [DIST]]    the docs site and its playground, with MCP at /mcp
+///
+/// `$PORT` wins over the PORT argument (default 8000); DIST defaults to `dist`. HTTP listens on
+/// every interface.
+namespace docsmcp
+
+pub const DEFAULT_PORT: u16 = 8000
+priv const USAGE: str = "usage: docsmcp stdio [DIST] | docsmcp http [PORT [DIST]] | docsmcp site [PORT [DIST]]"
+
+/// The port from `$PORT`, else `arg`, else DEFAULT_PORT; `.None` when it isn't a port number.
+pub fn port_of(env: Option<str>, arg: str) -> Option<u16> {
+    let text = env ?? arg.clone()
+    if text.is_empty() { return .Some(DEFAULT_PORT) }
+    let n = std.num.parse_u64(text) catch {
+        std.Malformed { .. } => return .None,
+        std.Overflow { .. } => return .None,
+    }
+    if n == 0 || n > 65535 { return .None }
+    .Some(n.to_u16())
+}
+
+pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+    let mode = if args.len() > 0 { args[0].clone() } else { "" }
+    let networked = mode == "http" || mode == "site"
+    if !networked && mode != "stdio" {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    let max_args: u64 = if networked { 3 } else { 2 }
+    if args.len() > max_args {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    let port_arg = if networked && args.len() > 1 { args[1].clone() } else { "" }
+    let dist_at: u64 = if networked { 2 } else { 1 }
+    let dist = if args.len() > dist_at { args[dist_at].clone() } else { "dist" }
+    let port: u16 = if networked {
+        let .Some(p) = port_of(std.sys.Env.var("PORT"), port_arg) else {
+            std.sys.Stdio.eprintln("docsmcp: bad port '${std.sys.Env.var("PORT") ?? port_arg}'")
+            return 2
+        }
+        p
+    } else { 0 }
+    let docs = try { load(dist)? } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("docsmcp: cannot read $dist ($kind $path); run docsbuild first or pass DIST")
+            return 1
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("docsmcp: $dist has a file that isn't UTF-8")
+            return 1
+        },
+        std.json.Bad { .. } => {
+            std.sys.Stdio.eprintln("docsmcp: $dist/assets/search.json isn't the expected JSON")
+            return 1
+        },
+    }
+    let fault: str = if mode == "site" {
+        std.sys.Stdio.eprintln("docsmcp: serving $dist on :$port (all interfaces), MCP at /mcp with ${docs.pages.len()} pages")
+        serve_site(move docs, port, dist.clone(), site.play_from_env())
+    } else {
+        try {
+            if networked {
+                std.sys.Stdio.eprintln("docsmcp: ${docs.pages.len()} pages; serving MCP at http://0.0.0.0:$port/mcp")
+                serve_http(move docs, port)?
+            } else {
+                serve_stdio(move docs)?
+            }
+            ""
+        } catch {
+            std.sys.IoError { kind, path } => "cannot serve ($kind $path)",
+            conflict => "routes conflict: ${std.text.show(conflict)}",
+        }
+    }
+    if fault.is_empty() { return 0 }
+    std.sys.Stdio.eprintln("docsmcp: $fault")
+    1
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        try {
+            // The hub for SSE streams over HTTP; it has to be provided at the root.
+            provide { http.SseHub.Memory(http.SseHubConfig {}) } { run(std.os.args()) }
+        } catch {
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("docsmcp: cannot start ($kind $path)")
+                1
+            },
+        }
+    }
+}

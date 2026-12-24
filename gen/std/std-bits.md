@@ -3,7 +3,7 @@ title: std/bits
 description: Bit tricks on integers: counts, rotations, masks. 60 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,27 +16,28 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-u16-Wide"><a class="ref-name" href="#std-u16-Wide">std.u16.Wide</a></div>
 
 ```blood sig
-pub struct std.u16.Wide
+pub struct std.u16.Wide { hi: u16, lo: u16 }
 ```
 
 <div class="ref-item" id="std-u32-Wide"><a class="ref-name" href="#std-u32-Wide">std.u32.Wide</a></div>
 
 ```blood sig
-pub struct std.u32.Wide
+pub struct std.u32.Wide { hi: u32, lo: u32 }
 ```
 
 <div class="ref-item" id="std-u64-Wide"><a class="ref-name" href="#std-u64-Wide">std.u64.Wide</a></div>
 
 ```blood sig
-pub struct std.u64.Wide
+pub struct std.u64.Wide { hi: u64, lo: u64 }
 ```
 
-A `u64`×`u64` product split into its high and low halves: `hi * 2^64 + lo` is the exact product, the closest the language has to a `u128`.
+A `u64`×`u64` product split into its high and low halves: `hi * 2^64 + lo` is the exact
+product, the closest the language has to a `u128`.
 
 <div class="ref-item" id="std-u8-Wide"><a class="ref-name" href="#std-u8-Wide">std.u8.Wide</a></div>
 
 ```blood sig
-pub struct std.u8.Wide
+pub struct std.u8.Wide { hi: u8, lo: u8 }
 ```
 
 <p class="ref-kind">Functions</p>
@@ -227,7 +228,8 @@ pub fn std.u32.trailing_zeros(x: u32) -> u32 = @intrinsic("trailing_zeros")
 pub fn std.u64.add_carry(a: u64, b: u64, carry: u64) -> (u64, u64)
 ```
 
-Adds `a`, `b`, and an incoming carry (`0` when `carry == 0`, else `1`), returning `(low_sum, carry_out)` where `carry_out` is always `0` or `1`.
+Adds `a`, `b`, and an incoming carry (`0` when `carry == 0`, else `1`), returning
+`(low_sum, carry_out)` where `carry_out` is always `0` or `1`.
 
 <div class="ref-item" id="std-u64-bit"><a class="ref-name" href="#std-u64-bit">std.u64.bit</a></div>
 
@@ -251,7 +253,9 @@ pub fn std.u64.clear_lowest(x: u64) -> u64
 pub fn std.u64.clmul(lhs: u64, rhs: u64) -> u64 = @intrinsic("clmul_u64")
 ```
 
-The low 64 bits of the carry-less (GF(2)) product of `lhs` and `rhs`: partial products combine with XOR instead of add.
+The low 64 bits of the carry-less (GF(2)) product of `lhs` and `rhs`: partial products
+combine with XOR instead of add. One `pclmulqdq` or `pmull` where the target has it, a
+portable loop otherwise; CRC, GHASH, and quote-parity masks build on it.
 
 <div class="ref-item" id="std-u64-div_rem_wide"><a class="ref-name" href="#std-u64-div_rem_wide">std.u64.div_rem_wide</a></div>
 
@@ -259,7 +263,10 @@ The low 64 bits of the carry-less (GF(2)) product of `lhs` and `rhs`: partial pr
 pub fn std.u64.div_rem_wide(w: std.u64.Wide, d: u64) -> (u64, u64) fails { std.DivByZero, std.Overflow }
 ```
 
-Exact `(quotient, remainder)` of `(w.hi * 2^64 + w.lo) / d`, failing `std.DivByZero` when `d == 0` and `std.Overflow` when `w.hi >= d` (quotient would not fit in `u64`).
+Exact `(quotient, remainder)` of `(w.hi * 2^64 + w.lo) / d`, failing `std.DivByZero` when
+`d == 0` and `std.Overflow` when `w.hi >= d` (quotient would not fit in `u64`).
+For a full 128-bit quotient when `w.hi >= d`, divide the high half first:
+`let (q_hi, r_hi) = (w.hi / d, w.hi % d)` then `std.u64.div_rem_wide(std.u64.Wide { hi: r_hi, lo: w.lo }, d)?`.
 
 <div class="ref-item" id="std-u64-leading_zeros"><a class="ref-name" href="#std-u64-leading_zeros">std.u64.leading_zeros</a></div>
 
@@ -299,7 +306,8 @@ pub fn std.u64.popcount(x: u64) -> u64 = @intrinsic("popcount")
 pub fn std.u64.prefix_xor(x: u64) -> u64
 ```
 
-Cumulative XOR parity across bits `0..64`: bit `i` is the parity of bits `0..=i` in `x`, turning paired delimiter bits (such as quote masks) into interior region masks.
+Cumulative XOR parity across bits `0..64`: bit `i` is the parity of bits `0..=i` in `x`,
+turning paired delimiter bits (such as quote masks) into interior region masks.
 
 <div class="ref-item" id="std-u64-reverse_bits"><a class="ref-name" href="#std-u64-reverse_bits">std.u64.reverse_bits</a></div>
 
@@ -325,7 +333,8 @@ pub fn std.u64.rotate_right(x: u64, n: u64) -> u64 = @intrinsic("rotate_right")
 pub fn std.u64.sub_borrow(a: u64, b: u64, borrow: u64) -> (u64, u64)
 ```
 
-Subtracts `b` and an incoming borrow (`0` when `borrow == 0`, else `1`) from `a`, returning `(low_diff, borrow_out)` where `borrow_out` is always `0` or `1`.
+Subtracts `b` and an incoming borrow (`0` when `borrow == 0`, else `1`) from `a`, returning
+`(low_diff, borrow_out)` where `borrow_out` is always `0` or `1`.
 
 <div class="ref-item" id="std-u64-swap_bytes"><a class="ref-name" href="#std-u64-swap_bytes">std.u64.swap_bytes</a></div>
 
@@ -373,7 +382,9 @@ pub fn std.u8.popcount(x: u8) -> u8 = @intrinsic("popcount")
 pub fn std.u8.reverse_bits(x: u8) -> u8
 ```
 
-The bits of `x` in reverse order (bit `0` swaps with bit `width - 1`).
+The bits of `x` in reverse order (bit `0` swaps with bit `width - 1`). Uses branchless
+parallel bit swaps within each byte (plus `swap_bytes` for widths above 8) and never traps;
+signed widths reverse the raw two's-complement bit pattern.
 
 <div class="ref-item" id="std-u8-rotate_left"><a class="ref-name" href="#std-u8-rotate_left">std.u8.rotate_left</a></div>
 
@@ -381,7 +392,8 @@ The bits of `x` in reverse order (bit `0` swaps with bit `width - 1`).
 pub fn std.u8.rotate_left(x: u8, n: u8) -> u8 = @intrinsic("rotate_left")
 ```
 
-The bits of `x` rotated left by `n` places, the amount taken modulo the width, as `rotate_right` is.
+The bits of `x` rotated left by `n` places, the amount taken modulo the width, as
+`rotate_right` is.
 
 <div class="ref-item" id="std-u8-rotate_right"><a class="ref-name" href="#std-u8-rotate_right">std.u8.rotate_right</a></div>
 
@@ -389,7 +401,8 @@ The bits of `x` rotated left by `n` places, the amount taken modulo the width, a
 pub fn std.u8.rotate_right(x: u8, n: u8) -> u8 = @intrinsic("rotate_right")
 ```
 
-The bits of `x` rotated right by `n` places, the amount taken modulo the width: 0 and the width both give `x`, a signed negative `n` counts from the other end, and no amount traps.
+The bits of `x` rotated right by `n` places, the amount taken modulo the width: 0 and the
+width both give `x`, a signed negative `n` counts from the other end, and no amount traps.
 
 <div class="ref-item" id="std-u8-swap_bytes"><a class="ref-name" href="#std-u8-swap_bytes">std.u8.swap_bytes</a></div>
 

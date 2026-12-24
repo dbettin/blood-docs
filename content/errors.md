@@ -3,7 +3,7 @@ title: Errors
 description: fails, fail, ?, ??, try and catch, cleanup, and traps.
 ---
 
-Blood has two kinds of going wrong. A **failure** is an error the program expects and handles, such as a missing file. A **trap** is a bug, such as an index out of range, and stops the program.
+Blood separates two kinds of problem. A **failure** is an error the program expects and handles, such as a missing file. A **trap** is a bug, such as an index out of range, and stops the program.
 
 ## Declare what can fail
 
@@ -48,7 +48,7 @@ pub fn quiet() -> u64 {
 }
 ```
 
-Tests don't need a `fails` list; theirs is inferred.
+Tests don't need a `fails` list. The compiler infers it.
 
 ## Pass it on with ?
 
@@ -115,7 +115,7 @@ test "try catch" {
 
 A `catch` must cover every failure the `try` block can raise. For an enum error, name each variant. `|` joins patterns, even across error types. End with `_ => ?` to pass the rest on, or `_ => value` to replace it.
 
-A last arm `e => ...` catches whatever the earlier arms didn't. If that's a single type, you can print it with `"$e"`; if it's several, you can only `fail e` again.
+A last arm `e => ...` catches whatever the earlier arms didn't. If that's a single type that has `Show`, you can print it with `"$e"`. If it's several, you can only `fail e` again.
 
 > [!TIP]
 > The linter warns when a catch-all throws an error away silently (`SilentCatch`, `EmptyCatchSwallow`). Name the errors you expect and pass the rest on.
@@ -141,11 +141,11 @@ test "try to a value" {
 }
 ```
 
-`std.num.parse_u64` can fail with `std.Malformed` or `std.Overflow`, so it can't become a single `Result`; the `Option` form drops which one it was.
+`std.num.parse_u64` can fail with `std.Malformed` or `std.Overflow`, so it can't become a single `Result`. The `Option` form drops which one it was.
 
 ## main and exit codes
 
-`main` returns `()` or a `u8` exit status. An uncaught failure prints `blood failure:` and exits with 1. To say something useful, catch it:
+`main` returns `()` or a `u8` exit status. An uncaught failure prints `blood failure:` and exits with 1. To print your own message, catch it:
 
 ```blood
 @derive(Show)
@@ -187,13 +187,13 @@ test "write a line" {
 }
 ```
 
-`std.os.Fd` is [linear](linear-types): the program must close it exactly once on every path, and `defer` is how you make sure. If a cleanup can fail, `defer close(move fd)?` passes that failure up on a normal exit; during a failure, the first failure wins.
+`std.os.Fd` is [linear](linear-types), so the program must close it exactly once on every path. `defer` makes sure it does. If a cleanup can fail, `defer close(move fd)?` passes that failure up on a normal exit. If the block is already failing, the first failure wins.
 
 Code inside a `defer` can't jump out with `?` or `return` (`jump_out_of_defer`).
 
 ## Traps
 
-A trap means the program hit a bug. `blood test` prints `blood trap: <code>`; a built program exits with status 101.
+A trap means the program hit a bug. `blood test` prints `blood trap: <code>`, and a built program exits with status 101.
 
 | Trap | Cause |
 |---|---|
@@ -204,6 +204,7 @@ A trap means the program hit a bug. `blood test` prints `blood trap: <code>`; a 
 | `utf8_boundary` | Slicing text inside a character |
 | `requires_violation`, `ensures_violation` | A contract failed |
 | `assertion_failed` | An `assert` was false outside a test |
-| `step_budget_exceeded`, `heap_budget_exceeded` | A `@budget` was broken |
+| `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | A `@budget` was broken |
+| `empty_read`, `use_after_free`, `double_free`, `change_under_view` | A run-time [ownership](ownership) check failed |
 
 Traps skip `defer`. If a situation can happen in correct use, make it a failure instead.

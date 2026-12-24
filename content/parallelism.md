@@ -61,7 +61,9 @@ test "edit disjoint chunks in parallel" {
 }
 ```
 
-`par_for_chunks_mut` is how you write to one array from many threads without locks: the checker knows the chunks don't overlap. A `chunk_len` of 0 traps.
+`par_for_chunks_mut` lets many threads write to one array without locks, because the checker knows the chunks don't overlap. A `chunk_len` of 0 traps.
+
+These functions take `[T]`. In 0.0.21, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
 
 ## What workers can reach
 

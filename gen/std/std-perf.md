@@ -3,7 +3,7 @@ title: std/perf
 description: Clocks, allocation counters, benchmarks and statistics. 139 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -24,14 +24,20 @@ pub linear struct std.perf.HwCounters
 ```
 
 Linear handle to user-space hardware performance counters.
+Open once (`open`), sample cheaply (`read`), and release explicitly (`close(move hw)`).
+Linux reads calling-thread counters atomically via a `PERF_FORMAT_GROUP` leader
+(`perf_event_open` with `pid = 0`); macOS reads unprivileged **process-wide** instructions and
+cycles via `proc_pid_rusage(getpid(), RUSAGE_INFO_V4)` (so sibling threads contribute when
+multi-threaded). Unavailable counters return `Option.None`, never `0`.
 
 <div class="ref-item" id="std-perf-HwExtended"><a class="ref-name" href="#std-perf-HwExtended">std.perf.HwExtended</a></div>
 
 ```blood sig
-pub struct std.perf.HwExtended
+pub struct std.perf.HwExtended { instructions: std.Option<u64>, cycles: std.Option<u64>, branch_misses: std.Option<u64>, cache_misses: std.Option<u64>, l1d_misses: std.Option<u64>, dtlb_misses: std.Option<u64>, llc_misses: std.Option<u64>, fe_stalls: std.Option<u64>, be_stall_slots: std.Option<u64>, stlf_stalls: std.Option<u64>, be_dispatch_width: u8, time_enabled: std.Option<u64>, time_running: std.Option<u64> }
 ```
 
 Extended snapshot or scaled delta of inherited child PMU counters for `blood profile`.
+Unavailable counters (e.g. `LLC` `ENOENT` on KVM, non-AMD `be_stall_slots`) stay `Option.None`.
 
 <div class="ref-item" id="std-perf-HwExtSnap"><a class="ref-name" href="#std-perf-HwExtSnap">std.perf.HwExtSnap</a></div>
 
@@ -44,10 +50,14 @@ Raw scaled readings captured before/after a child run for `HwExtended.diff`.
 <div class="ref-item" id="std-perf-HwSample"><a class="ref-name" href="#std-perf-HwSample">std.perf.HwSample</a></div>
 
 ```blood sig
-pub struct std.perf.HwSample
+pub struct std.perf.HwSample { instructions: std.Option<u64>, cycles: std.Option<u64>, branch_misses: std.Option<u64>, cache_misses: std.Option<u64>, time_enabled: std.Option<u64>, time_running: std.Option<u64> }
 ```
 
 Snapshot or delta of user-space hardware performance counters.
+Every unavailable counter is `Option.None` — never a fake `0`.
+`HwCounters.read` (including `Span.end_with` and `Bencher.step_hw`) intentionally leaves
+`time_enabled` and `time_running` as `Option.None` on all platforms; only
+`open_profile_{core,mem,aux}` + `snap_extended` + `HwExtended.diff` populate them.
 
 <div class="ref-item" id="std-perf-InstCounter"><a class="ref-name" href="#std-perf-InstCounter">std.perf.InstCounter</a></div>
 
@@ -56,11 +66,12 @@ pub linear struct std.perf.InstCounter
 ```
 
 Linear handle to the calling thread's user-space retired-instruction hardware counter.
+Preserved for existing callers (`bench/bvr`); new code should prefer `HwCounters`.
 
 <div class="ref-item" id="std-perf-PerfIpSample"><a class="ref-name" href="#std-perf-PerfIpSample">std.perf.PerfIpSample</a></div>
 
 ```blood sig
-pub struct std.perf.PerfIpSample
+pub struct std.perf.PerfIpSample { ip: u64, callchain: std.Vec<u64> }
 ```
 
 One `PERF_RECORD_SAMPLE` (`PERF_SAMPLE_IP | PERF_SAMPLE_CALLCHAIN`, user PCs only).
@@ -68,7 +79,7 @@ One `PERF_RECORD_SAMPLE` (`PERF_SAMPLE_IP | PERF_SAMPLE_CALLCHAIN`, user PCs onl
 <div class="ref-item" id="std-perf-PerfMmap"><a class="ref-name" href="#std-perf-PerfMmap">std.perf.PerfMmap</a></div>
 
 ```blood sig
-pub struct std.perf.PerfMmap
+pub struct std.perf.PerfMmap { addr: u64, len: u64, pgoff: u64, path: str }
 ```
 
 Executable mapping captured from `PERF_RECORD_MMAP2` (or `PERF_RECORD_MMAP`).
@@ -84,15 +95,18 @@ Linear handle owning a Linux `perf_event_open(2)` fd and its `(1 + N)`-page mmap
 <div class="ref-item" id="std-perf-PerfTrace"><a class="ref-name" href="#std-perf-PerfTrace">std.perf.PerfTrace</a></div>
 
 ```blood sig
-pub struct std.perf.PerfTrace
+pub struct std.perf.PerfTrace { freq_hz: u64, samples: std.Vec<PerfIpSample>, mmaps: std.Vec<PerfMmap>, lost: u64 }
 ```
 
 Records drained from a Linux `perf_event_open(2)` `cycles:u` sampling ring buffer.
+`lost` counts the records the kernel dropped (`PERF_RECORD_LOST` events) plus one per ring-wrap
+overflow epoch whose unread bytes the drain had to skip, so a sampler that overran its ring
+never reads as a clean drain. A clean run leaves it `0`.
 
 <div class="ref-item" id="std-perf-RusageDelta"><a class="ref-name" href="#std-perf-RusageDelta">std.perf.RusageDelta</a></div>
 
 ```blood sig
-pub struct std.perf.RusageDelta
+pub struct std.perf.RusageDelta { peak_rss_bytes: std.Option<u64>, minor_faults: u64, major_faults: u64, voluntary_csw: u64, involuntary_csw: u64, user_ns: u64, sys_ns: u64 }
 ```
 
 Child `rusage` counters collected from `wait4(2)`.
@@ -103,12 +117,13 @@ Child `rusage` counters collected from `wait4(2)`.
 pub linear struct std.perf.Span
 ```
 
-Linear timing and allocation span.
+Linear timing and allocation span. `Span.begin` / `Span.end` perform zero FD syscalls;
+use `Span.begin_with_rss` to include `rss_delta` or `hw.span()` / `Span.end_with` for PMU deltas.
 
 <div class="ref-item" id="std-perf-SpanDelta"><a class="ref-name" href="#std-perf-SpanDelta">std.perf.SpanDelta</a></div>
 
 ```blood sig
-pub struct std.perf.SpanDelta
+pub struct std.perf.SpanDelta { elapsed_ns: u64, allocs: u64, rss_delta: std.Option<i64>, hw: HwSample, heap_bytes: u64, buffer_copies: u64 }
 ```
 
 Measurements captured between `Span.begin` and `Span.end`.
@@ -145,7 +160,9 @@ Cumulative heap bytes this thread has allocated so far (buffer, string, slab, an
 pub fn std.perf.host_loadavg_1m() -> Option<f64> needs { std.os.Libc }
 ```
 
-Returns the host 1-minute load average via POSIX `getloadavg(3)` on Linux and macOS, or `None` on unsupported targets (Windows, WASM) or when unavailable.
+Returns the host 1-minute load average via POSIX `getloadavg(3)` on Linux and macOS,
+or `None` on unsupported targets (Windows, WASM) or when unavailable.
+Requires `std.os.Libc` so sandboxed packages cannot observe host load.
 
 <div class="ref-item" id="std-perf-HwCounters-available"><a class="ref-name" href="#std-perf-HwCounters-available">std.perf.HwCounters.available</a></div>
 
@@ -153,7 +170,9 @@ Returns the host 1-minute load average via POSIX `getloadavg(3)` on Linux and ma
 pub fn std.perf.HwCounters.available(hw: std.perf.HwCounters) -> bool
 ```
 
-Whether this handle reports any counter: a `PERF_FORMAT_GROUP` leader, a Darwin rusage probe, or any of the four descriptors `open` takes.
+Whether this handle reports any counter: a `PERF_FORMAT_GROUP` leader, a Darwin rusage probe,
+or any of the four descriptors `open` takes. `none`, and a host that refused every descriptor,
+answer false; the `open_profile_*` handles are read by `snap_extended`, not `read`.
 
 <div class="ref-item" id="std-perf-HwCounters-close"><a class="ref-name" href="#std-perf-HwCounters-close">std.perf.HwCounters.close</a></div>
 
@@ -177,7 +196,9 @@ An inactive `HwCounters` handle holding zero OS descriptors; every `read` return
 pub fn std.perf.HwCounters.open() -> std.perf.HwCounters
 ```
 
-Opens all supported user-space hardware counters (calling thread on Linux; process-wide via `proc_pid_rusage(getpid())` on macOS).
+Opens all supported user-space hardware counters (calling thread on Linux; process-wide via
+`proc_pid_rusage(getpid())` on macOS).
+Counters refused by the kernel or unsupported on the host stay `Option.None` on `read`.
 
 <div class="ref-item" id="std-perf-HwCounters-open_inherited"><a class="ref-name" href="#std-perf-HwCounters-open_inherited">std.perf.HwCounters.open_inherited</a></div>
 
@@ -186,6 +207,10 @@ pub fn std.perf.HwCounters.open_inherited() -> std.perf.HwCounters needs { std.s
 ```
 
 Opens inherited user-space hardware counters (+ optional x86-64 raw STLF stalls) for child runs.
+Charges the five descriptors it may hold against the process-wide self-PMU budget, like
+`open`, so a privileged profiler cannot exhaust the FD table; `close` releases what it charged.
+Returns an inactive `HwCounters.none()` when the active `std.sys.Process` layer is not
+[`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-HwCounters-open_profile_aux"><a class="ref-name" href="#std-perf-HwCounters-open_profile_aux">std.perf.HwCounters.open_profile_aux</a></div>
 
@@ -193,7 +218,12 @@ Opens inherited user-space hardware counters (+ optional x86-64 raw STLF stalls)
 pub fn std.perf.HwCounters.open_profile_aux() -> std.perf.HwCounters needs { std.sys.Process }
 ```
 
-Opens the <=3-active-fd auxiliary inherited bank: same-run `cycles`, AMD Zen 4 raw backend stalls (`0x100001ea0`), and raw `STLF` (`0x0224`); probes `LLC` (`None` on KVM `ENOENT`).
+Opens the <=3-active-fd auxiliary inherited bank: same-run `cycles`, AMD Zen 4 raw backend
+stalls (`0x100001ea0`), and raw `STLF` (`0x0224`); probes `LLC` (`None` on KVM `ENOENT`).
+Its fd ceiling is 3 (`cycles` + backend stall + one of `STLF`/`LLC`/`cache-misses`), so it
+charges three descriptors against the process-wide self-PMU budget; `close` releases them.
+Returns an inactive `HwCounters.none()` when the active `std.sys.Process` layer is not
+[`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-HwCounters-open_profile_core"><a class="ref-name" href="#std-perf-HwCounters-open_profile_core">std.perf.HwCounters.open_profile_core</a></div>
 
@@ -201,7 +231,12 @@ Opens the <=3-active-fd auxiliary inherited bank: same-run `cycles`, AMD Zen 4 r
 pub fn std.perf.HwCounters.open_profile_core() -> std.perf.HwCounters needs { std.sys.Process }
 ```
 
-Opens the 3-counter core inherited bank (`instructions`, `cycles`, `branch_misses`) with `time_enabled / time_running` scaling.
+Opens the 3-counter core inherited bank (`instructions`, `cycles`, `branch_misses`) with
+`time_enabled / time_running` scaling. Capping active inherited fds at 3 avoids a Linux 6.12
+KVM Zen 4 vPMU bug where `inherit=1` PMC slot >= 3 silently reads 0 across child exec. Charges
+its three descriptors against the process-wide self-PMU budget; `close` releases them.
+Returns an inactive `HwCounters.none()` when the active `std.sys.Process` layer is not
+[`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-HwCounters-open_profile_mem"><a class="ref-name" href="#std-perf-HwCounters-open_profile_mem">std.perf.HwCounters.open_profile_mem</a></div>
 
@@ -210,6 +245,9 @@ pub fn std.perf.HwCounters.open_profile_mem() -> std.perf.HwCounters needs { std
 ```
 
 Opens the 3-counter cache/frontend inherited bank (`L1d`, `dTLB`, `stalled-cycles-frontend`).
+Charges its three descriptors against the process-wide self-PMU budget; `close` releases them.
+Returns an inactive `HwCounters.none()` when the active `std.sys.Process` layer is not
+[`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-HwCounters-read"><a class="ref-name" href="#std-perf-HwCounters-read">std.perf.HwCounters.read</a></div>
 
@@ -218,6 +256,9 @@ pub fn std.perf.HwCounters.read(hw: std.perf.HwCounters) -> std.perf.HwSample
 ```
 
 Reads cumulative counter values; unavailable counters are `Option.None`.
+Intentionally leaves `time_enabled` and `time_running` as `Option.None` on all platforms
+(including `Span.end_with` and `Bencher.step_hw`); only `open_profile_{core,mem,aux}` +
+`snap_extended` + `HwExtended.diff` populate them.
 
 <div class="ref-item" id="std-perf-HwCounters-read_stlf"><a class="ref-name" href="#std-perf-HwCounters-read_stlf">std.perf.HwCounters.read_stlf</a></div>
 
@@ -241,7 +282,7 @@ Captures raw `(value, time_enabled, time_running)` readings from a profile count
 pub fn std.perf.HwCounters.span(hw: std.perf.HwCounters) -> std.perf.Span
 ```
 
-Starts a `Span` seeded with a reading from `hw`.
+Starts a `Span` seeded with a reading from `hw`. Finish with `Span.end_with(move s, hw)`.
 
 <div class="ref-item" id="std-perf-HwExtended-diff"><a class="ref-name" href="#std-perf-HwExtended-diff">std.perf.HwExtended.diff</a></div>
 
@@ -250,6 +291,13 @@ pub fn std.perf.HwExtended.diff(after: std.perf.HwExtSnap, before: std.perf.HwEx
 ```
 
 Per-counter `time_enabled / time_running`-scaled delta `after - before`.
+`time_enabled` and `time_running` report the lowest-residency (`dr / de`) non-regressing
+counter delta with `de > 0` (including unscheduled counters with `dr == 0`), or `Option.None`
+when no counter advanced `time_enabled`.
+Each counter clamps `dr` to `de` (`dr <= de`) before comparing residency, matching
+`scale_perf_delta` and `bbench --ingest-jsonl`. For residency helpers, `enabled == 0` yields
+`mux_residency_pct = None` and `is_full_mux = false`, and `(None, None)` yields
+`is_full_mux = false`.
 
 <div class="ref-item" id="std-perf-HwExtended-empty"><a class="ref-name" href="#std-perf-HwExtended-empty">std.perf.HwExtended.empty</a></div>
 
@@ -270,6 +318,12 @@ pub fn std.perf.HwSample.diff(after: std.perf.HwSample, before: std.perf.HwSampl
 ```
 
 Per-counter delta `after - before`; yields `None` if either reading is `None` or regressed.
+When both `time_enabled` and `time_running` deltas are present, `time_running` is clamped to
+`time_enabled` (`dr <= de`), matching `scale_perf_delta` and `bbench --ingest-jsonl`.
+A one-sided regression or `None` still emits the other residency delta unchanged (e.g.
+`(Some(de), None)`). For residency helpers, `enabled == 0` yields
+`mux_residency_pct = None` and `is_full_mux = false`, and `(None, None)` yields
+`is_full_mux = false`.
 
 <div class="ref-item" id="std-perf-HwSample-empty"><a class="ref-name" href="#std-perf-HwSample-empty">std.perf.HwSample.empty</a></div>
 
@@ -291,7 +345,8 @@ Closes the counter descriptor, consuming the linear handle.
 pub fn std.perf.InstCounter.open() -> std.perf.InstCounter
 ```
 
-Opens a user-space hardware instruction counter for the calling thread (capped at 16 concurrent self-profiling descriptors per process so untrusted `needs {}` callers cannot exhaust FDs).
+Opens a user-space hardware instruction counter for the calling thread (capped at 16 concurrent
+self-profiling descriptors per process so untrusted `needs {}` callers cannot exhaust FDs).
 
 <div class="ref-item" id="std-perf-InstCounter-read"><a class="ref-name" href="#std-perf-InstCounter-read">std.perf.InstCounter.read</a></div>
 
@@ -299,7 +354,9 @@ Opens a user-space hardware instruction counter for the calling thread (capped a
 pub fn std.perf.InstCounter.read(c: std.perf.InstCounter) -> u64
 ```
 
-Reads the cumulative retired user-space instruction count, or `0` when unavailable: the lossy convenience for a suite that ranks counts and never needs the distinction.
+Reads the cumulative retired user-space instruction count, or `0` when unavailable: the lossy
+convenience for a suite that ranks counts and never needs the distinction.
+[`std.perf.InstCounter.try_read`](std-perf.html#std-perf-InstCounter-try_read) keeps the unavailable state.
 
 <div class="ref-item" id="std-perf-InstCounter-try_read"><a class="ref-name" href="#std-perf-InstCounter-try_read">std.perf.InstCounter.try_read</a></div>
 
@@ -307,7 +364,9 @@ Reads the cumulative retired user-space instruction count, or `0` when unavailab
 pub fn std.perf.InstCounter.try_read(c: std.perf.InstCounter) -> Option<u64>
 ```
 
-Reads the cumulative retired user-space instruction count, or `None` when the counter could not be opened (no PMU, another host, or an exhausted self-PMU budget).
+Reads the cumulative retired user-space instruction count, or `None` when the counter could
+not be opened (no PMU, another host, or an exhausted self-PMU budget). A caller that must tell
+"no instructions retired" from "the counter is unavailable" asks this.
 
 <div class="ref-item" id="std-perf-is_full_mux"><a class="ref-name" href="#std-perf-is_full_mux">std.perf.is_full_mux</a></div>
 
@@ -315,7 +374,8 @@ Reads the cumulative retired user-space instruction count, or `None` when the co
 pub fn std.perf.is_full_mux(enabled: Option<u64>, running: Option<u64>) -> bool
 ```
 
-Returns `true` iff both `enabled` and `running` are present with `enabled > 0` and `running >= enabled` (no PMU time-multiplexing).
+Returns `true` iff both `enabled` and `running` are present with `enabled > 0` and
+`running >= enabled` (no PMU time-multiplexing).
 
 <div class="ref-item" id="std-perf-mux_residency_pct"><a class="ref-name" href="#std-perf-mux_residency_pct">std.perf.mux_residency_pct</a></div>
 
@@ -323,7 +383,8 @@ Returns `true` iff both `enabled` and `running` are present with `enabled > 0` a
 pub fn std.perf.mux_residency_pct(enabled: Option<u64>, running: Option<u64>) -> Option<f64>
 ```
 
-Returns PMU scheduling residency as a percentage in `0.0..=100.0`, or `Option.None` when either counter is absent or `enabled == 0`.
+Returns PMU scheduling residency as a percentage in `0.0..=100.0`, or `Option.None` when
+either counter is absent or `enabled == 0`. Values with `running >= enabled` clamp to `100.0`.
 
 <div class="ref-item" id="std-perf-now_ns"><a class="ref-name" href="#std-perf-now_ns">std.perf.now_ns</a></div>
 
@@ -331,7 +392,9 @@ Returns PMU scheduling residency as a percentage in `0.0..=100.0`, or `Option.No
 pub fn std.perf.now_ns() -> u64 = @intrinsic("now_ns")
 ```
 
-Monotonic clock in nanoseconds since boot (`CLOCK_UPTIME_RAW` on macOS, `CLOCK_MONOTONIC` on Linux, `QueryPerformanceCounter` on Windows), for timing spans; not wall-clock time (`std.time.wall_ns` is).
+Monotonic clock in nanoseconds since boot (`CLOCK_UPTIME_RAW` on macOS, `CLOCK_MONOTONIC` on
+Linux, `QueryPerformanceCounter` on Windows), for timing spans; not wall-clock time
+(`std.time.wall_ns` is). Pauses while the system is asleep on macOS and Linux.
 
 <div class="ref-item" id="std-perf-peak_rss_bytes"><a class="ref-name" href="#std-perf-peak_rss_bytes">std.perf.peak_rss_bytes</a></div>
 
@@ -339,7 +402,13 @@ Monotonic clock in nanoseconds since boot (`CLOCK_UPTIME_RAW` on macOS, `CLOCK_M
 pub fn std.perf.peak_rss_bytes() -> Option<u64>
 ```
 
-Peak resident set size of this process in bytes via `getrusage(RUSAGE_SELF)` on Linux/macOS or `K32GetProcessMemoryInfo` (`PeakWorkingSetSize`) on Windows, or `None` when unavailable.
+Peak resident set size of this process in bytes, or `None` when unavailable.
+On Linux, reads `/proc/self/status` `VmHWM` with zero heap allocations so child processes
+spawned from a larger parent via `fork`/`posix_spawnp` + `execve` report their own
+post-`execve` high-water RSS rather than inheriting the parent's `mm->hiwater_rss` through
+`signal->maxrss`; falls back to `getrusage(RUSAGE_SELF)` when `/proc/self/status` is
+unavailable. Uses `getrusage(RUSAGE_SELF)` on macOS and `K32GetProcessMemoryInfo`
+(`PeakWorkingSetSize`) on Windows.
 
 <div class="ref-item" id="std-perf-PerfSampler-close"><a class="ref-name" href="#std-perf-PerfSampler-close">std.perf.PerfSampler.close</a></div>
 
@@ -356,6 +425,8 @@ pub fn std.perf.PerfSampler.drain(s: std.perf.PerfSampler, mut out: std.perf.Per
 ```
 
 Drains unread ring records into `out` with acquire/release ordering on `data_head`/`data_tail`.
+A ring that wrapped past unread records (`avail > data_size`) skips their bytes, advances the
+tail to head, and counts one loss epoch, so an overflowing ring never reads as a clean drain.
 
 <div class="ref-item" id="std-perf-PerfSampler-open"><a class="ref-name" href="#std-perf-PerfSampler-open">std.perf.PerfSampler.open</a></div>
 
@@ -363,7 +434,9 @@ Drains unread ring records into `out` with acquire/release ordering on `data_hea
 pub fn std.perf.PerfSampler.open(pid: i32, freq_hz: u64, ring_pages: u64) -> Option<std.perf.PerfSampler> needs { std.sys.Process }
 ```
 
-Opens a Linux `cycles:u` (`PERF_SAMPLE_IP | PERF_SAMPLE_CALLCHAIN`, `mmap2`, `enable_on_exec`) sampling ring buffer for `pid`.
+Opens a Linux `cycles:u` (`PERF_SAMPLE_IP | PERF_SAMPLE_CALLCHAIN`, `mmap2`, `enable_on_exec`)
+sampling ring buffer for `pid`. Returns `None` on macOS, when `perf_event_open` is refused, or
+when the active `std.sys.Process` layer is not [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-PerfSampler-sample_exec"><a class="ref-name" href="#std-perf-PerfSampler-sample_exec">std.perf.PerfSampler.sample_exec</a></div>
 
@@ -371,7 +444,11 @@ Opens a Linux `cycles:u` (`PERF_SAMPLE_IP | PERF_SAMPLE_CALLCHAIN`, `mmap2`, `en
 pub fn std.perf.PerfSampler.sample_exec(bin: str, args: Vec<str>, freq_hz: u64, ring_pages: u64) -> Option<std.perf.PerfTrace> needs { std.sys.Process }
 ```
 
-Spawns `bin` with `args` under `cycles:u` sampling (`enable_on_exec=1`), drains records via `poll(2)` until exit, and returns `None` on macOS, when `perf_event_open` is unavailable, when the wait itself broke, when the child did not exit `0` (a failed `exec` exits `127`), or when the active `std.sys.Process` layer is not [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess), so a profile is never reported for a run that failed.
+Spawns `bin` with `args` under `cycles:u` sampling (`enable_on_exec=1`), drains records via
+`poll(2)` until exit, and returns `None` on macOS, when `perf_event_open` is unavailable, when
+the wait itself broke, when the child did not exit `0` (a failed `exec` exits `127`), or when
+the active `std.sys.Process` layer is not [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess), so a profile is never
+reported for a run that failed.
 
 <div class="ref-item" id="std-perf-rss_bytes"><a class="ref-name" href="#std-perf-rss_bytes">std.perf.rss_bytes</a></div>
 
@@ -380,6 +457,9 @@ pub fn std.perf.rss_bytes() -> Option<u64>
 ```
 
 Current resident set size of this process in bytes, or `None` if the host cannot report it.
+Reads `/proc/self/statm` with zero heap allocations on Linux, `proc_pid_rusage`
+(`RUSAGE_INFO_V4.ri_resident_size`) on macOS, and `K32GetProcessMemoryInfo` (`WorkingSetSize`)
+on Windows.
 
 <div class="ref-item" id="std-perf-Span-begin"><a class="ref-name" href="#std-perf-Span-begin">std.perf.Span.begin</a></div>
 
@@ -395,7 +475,7 @@ Starts a zero-FD-syscall span recording `now_ns()`, `heap_allocs()`, `heap_bytes
 pub fn std.perf.Span.begin_with(hw: std.perf.HwCounters) -> std.perf.Span
 ```
 
-Starts a span seeded with a reading from `hw`.
+Starts a span seeded with a reading from `hw`. Finish with `Span.end_with(move s, hw)`.
 
 <div class="ref-item" id="std-perf-Span-begin_with_rss"><a class="ref-name" href="#std-perf-Span-begin_with_rss">std.perf.Span.begin_with_rss</a></div>
 
@@ -403,7 +483,9 @@ Starts a span seeded with a reading from `hw`.
 pub fn std.perf.Span.begin_with_rss() -> std.perf.Span needs { std.sys.Process }
 ```
 
-Starts a span that also snapshots `rss_bytes()` at begin and end.
+Starts a span that also snapshots `rss_bytes()` at begin and end. Starts without a begin RSS
+reading (`rss_delta` stays `None`) when the active `std.sys.Process` layer is not
+[`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-perf-Span-end"><a class="ref-name" href="#std-perf-Span-end">std.perf.Span.end</a></div>
 
@@ -411,7 +493,7 @@ Starts a span that also snapshots `rss_bytes()` at begin and end.
 pub fn std.perf.Span.end(move s: std.perf.Span) -> std.perf.SpanDelta
 ```
 
-Ends `s` and returns its deltas.
+Ends `s` and returns its deltas. Makes zero FD syscalls unless started via `begin_with_rss`.
 
 <div class="ref-item" id="std-perf-Span-end_with"><a class="ref-name" href="#std-perf-Span-end_with">std.perf.Span.end_with</a></div>
 
@@ -444,6 +526,8 @@ pub fn std.perf.wait4_rusage(pid: i32) -> (std.sys.Exit, std.perf.RusageDelta) n
 ```
 
 Reaps child `pid` with `wait4(2)` (retrying `EINTR`) and returns its exit status and `rusage`.
+Fails `ENOSYS` on Windows and WASM where POSIX `wait4(2)` does not exist, and `EPERM` when the
+active `std.sys.Process` layer is not [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
 <div class="ref-item" id="std-rt-perf_self_fd_release"><a class="ref-name" href="#std-rt-perf_self_fd_release">std.rt.perf_self_fd_release</a></div>
 
@@ -459,7 +543,7 @@ pub fn perf_self_fd_try_acquire(want: u32) -> bool
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.perf.HwExtended</code> <code>std.Eq for std.perf.HwSample</code> <code>std.Eq for std.perf.PerfIpSample</code> <code>std.Eq for std.perf.PerfMmap</code> <code>std.Eq for std.perf.PerfTrace</code> <code>std.Eq for std.perf.RusageDelta</code> <code>std.Eq for std.perf.SpanDelta</code> <code>std.Json for std.perf.HwExtended</code> <code>std.Json for std.perf.HwSample</code> <code>std.Json for std.perf.PerfIpSample</code> <code>std.Json for std.perf.PerfMmap</code> <code>std.Json for std.perf.PerfTrace</code> <code>std.Json for std.perf.RusageDelta</code> <code>std.Show for std.perf.HwExtended</code> <code>std.Show for std.perf.HwSample</code> <code>std.Show for std.perf.PerfIpSample</code> <code>std.Show for std.perf.PerfMmap</code> <code>std.Show for std.perf.PerfTrace</code> <code>std.Show for std.perf.RusageDelta</code> <code>std.Show for std.perf.SpanDelta</code></p>
+<p class="ref-impls"><code id="std-perf-Eq_for_HwExtended">std.Eq for std.perf.HwExtended</code> <code id="std-perf-Eq_for_HwSample">std.Eq for std.perf.HwSample</code> <code id="std-perf-Eq_for_PerfIpSample">std.Eq for std.perf.PerfIpSample</code> <code id="std-perf-Eq_for_PerfMmap">std.Eq for std.perf.PerfMmap</code> <code id="std-perf-Eq_for_PerfTrace">std.Eq for std.perf.PerfTrace</code> <code id="std-perf-Eq_for_RusageDelta">std.Eq for std.perf.RusageDelta</code> <code id="std-perf-Eq_for_SpanDelta">std.Eq for std.perf.SpanDelta</code> <code id="std-perf-Json_for_HwExtended">std.Json for std.perf.HwExtended</code> <code id="std-perf-Json_for_HwSample">std.Json for std.perf.HwSample</code> <code id="std-perf-Json_for_PerfIpSample">std.Json for std.perf.PerfIpSample</code> <code id="std-perf-Json_for_PerfMmap">std.Json for std.perf.PerfMmap</code> <code id="std-perf-Json_for_PerfTrace">std.Json for std.perf.PerfTrace</code> <code id="std-perf-Json_for_RusageDelta">std.Json for std.perf.RusageDelta</code> <code id="std-perf-Show_for_HwExtended">std.Show for std.perf.HwExtended</code> <code id="std-perf-Show_for_HwSample">std.Show for std.perf.HwSample</code> <code id="std-perf-Show_for_PerfIpSample">std.Show for std.perf.PerfIpSample</code> <code id="std-perf-Show_for_PerfMmap">std.Show for std.perf.PerfMmap</code> <code id="std-perf-Show_for_PerfTrace">std.Show for std.perf.PerfTrace</code> <code id="std-perf-Show_for_RusageDelta">std.Show for std.perf.RusageDelta</code> <code id="std-perf-Show_for_SpanDelta">std.Show for std.perf.SpanDelta</code></p>
 
 
 ## std/perf/bench.blood
@@ -469,10 +553,17 @@ pub fn perf_self_fd_try_acquire(want: u32) -> bool
 <div class="ref-item" id="std-perf-BenchConfig"><a class="ref-name" href="#std-perf-BenchConfig">std.perf.BenchConfig</a></div>
 
 ```blood sig
-pub struct std.perf.BenchConfig
+pub struct std.perf.BenchConfig { target_batch_ns: u64, warmup_batches: u64, samples: u64, max_batch_iters: u64, fixed_batch_iters: std.Option<u64>, bytes_per_iter: std.Option<u64> }
 ```
 
 Tuning parameters for `Bencher`'s calibration, warmup, and timed measurement batches.
+
+- `target_batch_ns: u64`: Target wall-clock duration for each timed batch in nanoseconds (default: 5 ms).
+- `warmup_batches: u64`: Number of warmup batches run after calibration and before recording (default: 3, clamped to `0..=BENCH_MAX_WARMUP_BATCHES`).
+- `samples: u64`: Number of timed batches to record (default: 15).
+- `max_batch_iters: u64`: Upper bound on iterations per batch during auto-calibration (default and ceiling: `BENCH_MAX_FIXED_BATCH_ITERS`).
+- `fixed_batch_iters: std.Option<u64>`: When `Some`, skips auto-calibration and runs this many iterations per batch (clamped to `1..=BENCH_MAX_FIXED_BATCH_ITERS`).
+- `bytes_per_iter: std.Option<u64>`: Optional bytes processed per iteration, enabling SI `mb_per_sec` in `BenchReport`.
 
 <div class="ref-item" id="std-perf-Bencher"><a class="ref-name" href="#std-perf-Bencher">std.perf.Bencher</a></div>
 
@@ -480,20 +571,24 @@ Tuning parameters for `Bencher`'s calibration, warmup, and timed measurement bat
 pub struct std.perf.Bencher
 ```
 
-Closure-free micro-benchmark cursor driven by `while b.step() { ...
+Closure-free micro-benchmark cursor driven by `while b.step() { ... }` (or `while b.step_hw(hw)`
+to record hardware PMU counters using a caller-owned linear `HwCounters` handle).
+Code before the first step call is untimed setup; views, `mut` borrows, and `fails` propagation
+work directly in the loop body. Owns zero OS descriptors.
 
 <div class="ref-item" id="std-perf-BenchHwStats"><a class="ref-name" href="#std-perf-BenchHwStats">std.perf.BenchHwStats</a></div>
 
 ```blood sig
-pub struct std.perf.BenchHwStats
+pub struct std.perf.BenchHwStats { instr_per_iter: std.Option<f64>, cycles_per_iter: std.Option<f64>, branch_misses_per_iter: std.Option<f64>, cache_misses_per_iter: std.Option<f64> }
 ```
 
 Median per-iteration hardware counter deltas across timed batches.
+Counters unavailable on the host remain `Option.None` (`null` in JSON), never `0`.
 
 <div class="ref-item" id="std-perf-BenchReport"><a class="ref-name" href="#std-perf-BenchReport">std.perf.BenchReport</a></div>
 
 ```blood sig
-pub struct std.perf.BenchReport
+pub struct std.perf.BenchReport { name: str, stats: BenchStats, bytes_per_iter: std.Option<u64>, mb_per_sec: std.Option<f64>, hw: std.Option<BenchHwStats>, rss_bytes: std.Option<u64>, peak_rss_bytes: std.Option<u64>, checksum: u64, batch_ns: std.Vec<u64> }
 ```
 
 Presentation-free benchmark report emitted by `Bencher.finish`.
@@ -501,7 +596,7 @@ Presentation-free benchmark report emitted by `Bencher.finish`.
 <div class="ref-item" id="std-perf-BenchSample"><a class="ref-name" href="#std-perf-BenchSample">std.perf.BenchSample</a></div>
 
 ```blood sig
-pub struct std.perf.BenchSample
+pub struct std.perf.BenchSample { name: str, wall_ns: u64, round: std.Option<u64>, seq: std.Option<u64>, exit_code: std.Option<i32>, stdout_bytes: std.Option<u64>, digest: std.Option<str>, peak_rss_bytes: std.Option<u64>, instructions: std.Option<u64>, cycles: std.Option<u64>, branch_misses: std.Option<u64>, hw_time_enabled: std.Option<u64>, hw_time_running: std.Option<u64>, bytes: std.Option<u64>, coded_bytes: std.Option<u64> }
 ```
 
 One benchmark sample record compatible with `bbench --ingest-jsonl`.
@@ -509,7 +604,7 @@ One benchmark sample record compatible with `bbench --ingest-jsonl`.
 <div class="ref-item" id="std-perf-BenchStats"><a class="ref-name" href="#std-perf-BenchStats">std.perf.BenchStats</a></div>
 
 ```blood sig
-pub struct std.perf.BenchStats
+pub struct std.perf.BenchStats { samples: u64, iters_per_sample: u64, total_iters: u64, total_ns: u64, min_ns_per_iter: f64, median_ns_per_iter: f64, mean_ns_per_iter: f64, p95_ns_per_iter: f64, max_ns_per_iter: f64, allocs_per_iter: f64, heap_bytes_per_iter: f64, buffer_copies_per_iter: f64 }
 ```
 
 Summary statistics over timed benchmark batches (all rates in nanoseconds per iteration).
@@ -517,10 +612,13 @@ Summary statistics over timed benchmark batches (all rates in nanoseconds per it
 <div class="ref-item" id="std-perf-RatioCi"><a class="ref-name" href="#std-perf-RatioCi">std.perf.RatioCi</a></div>
 
 ```blood sig
-pub struct std.perf.RatioCi
+pub struct std.perf.RatioCi { ci_lo: f64, median: f64, ci_hi: f64 }
 ```
 
-Two-sided 95% nonparametric Hodges-Lehmann ratio confidence interval over pairwise (`cur / prev`) timing combinations (strided-downsampled to at most 128 positive samples per side).
+Two-sided 95% nonparametric Hodges-Lehmann ratio confidence interval over pairwise
+(`cur / prev`) timing combinations (strided-downsampled to at most 128 positive samples per side). This is an unpaired all-pairs estimator, not a paired
+bootstrap, and its `cur / prev` time orientation means `> 1.0` is slower — the inverse of
+`std.perf.stats` and `bbench`'s `baseline / candidate` speedup ratio.
 
 <p class="ref-kind">Constants</p>
 
@@ -530,7 +628,9 @@ Two-sided 95% nonparametric Hodges-Lehmann ratio confidence interval over pairwi
 pub const BENCH_MAX_FIXED_BATCH_ITERS: u64
 ```
 
-The one iteration bound calibrated and fixed batches share: 16,777,216 iterations.
+The one iteration bound calibrated and fixed batches share: 16,777,216 iterations. It is
+`BenchConfig.max_batch_iters`'s default, and `sanitize_config` clamps both fields to it, so
+`std.u64.MAX` in either one cannot turn a benchmark into an endless loop.
 
 <div class="ref-item" id="std-perf-BENCH_MAX_SAMPLES"><a class="ref-name" href="#std-perf-BENCH_MAX_SAMPLES">std.perf.BENCH_MAX_SAMPLES</a></div>
 
@@ -538,7 +638,8 @@ The one iteration bound calibrated and fixed batches share: 16,777,216 iteration
 pub const BENCH_MAX_SAMPLES: u64
 ```
 
-Upper bound on timed sample vectors pre-allocated by `Bencher.with_config`, preventing OOM from bogus `BenchConfig.samples` values.
+Upper bound on timed sample vectors pre-allocated by `Bencher.with_config`, preventing OOM
+from bogus `BenchConfig.samples` values.
 
 <div class="ref-item" id="std-perf-BENCH_MAX_WARMUP_BATCHES"><a class="ref-name" href="#std-perf-BENCH_MAX_WARMUP_BATCHES">std.perf.BENCH_MAX_WARMUP_BATCHES</a></div>
 
@@ -546,7 +647,8 @@ Upper bound on timed sample vectors pre-allocated by `Bencher.with_config`, prev
 pub const BENCH_MAX_WARMUP_BATCHES: u64
 ```
 
-Upper bound on warmup batches accepted by `Bencher.with_config`, so `std.u64.MAX` cannot turn warmup into an endless loop.
+Upper bound on warmup batches accepted by `Bencher.with_config`, so `std.u64.MAX` cannot turn
+warmup into an endless loop. Zero still disables warmup.
 
 <p class="ref-kind">Functions</p>
 
@@ -578,7 +680,7 @@ Creates a `Bencher` with default config (`5 ms` target batch, `3` warmup, `15` t
 pub fn std.perf.Bencher.set_bytes_per_iter(mut b: std.perf.Bencher, bytes: u64)
 ```
 
-Sets bytes processed per iteration (e.g.
+Sets bytes processed per iteration (e.g. after untimed fixture setup computes input size).
 
 <div class="ref-item" id="std-perf-Bencher-step"><a class="ref-name" href="#std-perf-Bencher-step">std.perf.Bencher.step</a></div>
 
@@ -587,6 +689,7 @@ pub fn std.perf.Bencher.step(mut b: std.perf.Bencher) -> bool
 ```
 
 Advances the benchmark by one iteration (clock + allocations only).
+Hot path inside a batch is a single decrement and branch.
 
 <div class="ref-item" id="std-perf-Bencher-step_hw"><a class="ref-name" href="#std-perf-Bencher-step_hw">std.perf.Bencher.step_hw</a></div>
 
@@ -595,6 +698,7 @@ pub fn std.perf.Bencher.step_hw(mut b: std.perf.Bencher, hw: std.perf.HwCounters
 ```
 
 Advances the benchmark by one iteration, sampling caller-owned `hw` at each batch boundary.
+Hot path inside a batch is a single decrement and branch.
 
 <div class="ref-item" id="std-perf-Bencher-with_config"><a class="ref-name" href="#std-perf-Bencher-with_config">std.perf.Bencher.with_config</a></div>
 
@@ -602,7 +706,8 @@ Advances the benchmark by one iteration, sampling caller-owned `hw` at each batc
 pub fn std.perf.Bencher.with_config(name: str, cfg: std.perf.BenchConfig) -> std.perf.Bencher
 ```
 
-Creates a `Bencher` with explicit `cfg`, pre-reserving sample vectors so batch recording does not reallocate mid-benchmark.
+Creates a `Bencher` with explicit `cfg`, pre-reserving sample vectors so batch recording does
+not reallocate mid-benchmark.
 
 <div class="ref-item" id="std-perf-BenchHwStats-from_samples"><a class="ref-name" href="#std-perf-BenchHwStats-from_samples">std.perf.BenchHwStats.from_samples</a></div>
 
@@ -611,6 +716,7 @@ pub fn std.perf.BenchHwStats.from_samples(samples: [std.perf.HwSample], iters_pe
 ```
 
 Pure median per-iteration summary across batch `HwSample` deltas.
+Returns `None` when no counter had any valid reading.
 
 <div class="ref-item" id="std-perf-BenchReport-to_json"><a class="ref-name" href="#std-perf-BenchReport-to_json">std.perf.BenchReport.to_json</a></div>
 
@@ -650,11 +756,16 @@ Pure summary of batch elapsed nanoseconds and allocation counts.
 pub fn std.perf.ratio_ci_95(cur_ns: [u64], cur_ips: u64, prev_ns: [u64], prev_ips: u64, scale: f64) -> Option<std.perf.RatioCi>
 ```
 
-Unpaired 95% Hodges-Lehmann ratio CI over pairwise per-iteration timing combinations (`cur / prev`, so `> 1.0` is slower), strided-downsampled to at most 128 positive samples per side.
+Unpaired 95% Hodges-Lehmann ratio CI over pairwise per-iteration timing combinations
+(`cur / prev`, so `> 1.0` is slower), strided-downsampled to at most 128 positive samples per
+side. Hodges-Lehmann is not a paired bootstrap: each current sample is divided by each previous
+sample, never index-paired. `scale` folds paired twin ratios without losing batch dispersion.
+Returns `None` when either side has zero `iters_per_sample`, `!(scale > 0.0)` (including NaN),
+`scale == +inf`, or no positive samples.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.perf.BenchConfig</code> <code>std.Eq for std.perf.BenchHwStats</code> <code>std.Eq for std.perf.BenchReport</code> <code>std.Eq for std.perf.BenchSample</code> <code>std.Eq for std.perf.BenchStats</code> <code>std.Eq for std.perf.RatioCi</code> <code>std.Json for std.perf.BenchHwStats</code> <code>std.Json for std.perf.BenchReport</code> <code>std.Json for std.perf.BenchSample</code> <code>std.Json for std.perf.BenchStats</code> <code>std.Json for std.perf.RatioCi</code> <code>std.Show for std.perf.BenchConfig</code> <code>std.Show for std.perf.BenchHwStats</code> <code>std.Show for std.perf.BenchReport</code> <code>std.Show for std.perf.BenchSample</code> <code>std.Show for std.perf.BenchStats</code> <code>std.Show for std.perf.RatioCi</code></p>
+<p class="ref-impls"><code id="std-perf-Eq_for_BenchConfig">std.Eq for std.perf.BenchConfig</code> <code id="std-perf-Eq_for_BenchHwStats">std.Eq for std.perf.BenchHwStats</code> <code id="std-perf-Eq_for_BenchReport">std.Eq for std.perf.BenchReport</code> <code id="std-perf-Eq_for_BenchSample">std.Eq for std.perf.BenchSample</code> <code id="std-perf-Eq_for_BenchStats">std.Eq for std.perf.BenchStats</code> <code id="std-perf-Eq_for_RatioCi">std.Eq for std.perf.RatioCi</code> <code id="std-perf-Json_for_BenchHwStats">std.Json for std.perf.BenchHwStats</code> <code id="std-perf-Json_for_BenchReport">std.Json for std.perf.BenchReport</code> <code id="std-perf-Json_for_BenchSample">std.Json for std.perf.BenchSample</code> <code id="std-perf-Json_for_BenchStats">std.Json for std.perf.BenchStats</code> <code id="std-perf-Json_for_RatioCi">std.Json for std.perf.RatioCi</code> <code id="std-perf-Show_for_BenchConfig">std.Show for std.perf.BenchConfig</code> <code id="std-perf-Show_for_BenchHwStats">std.Show for std.perf.BenchHwStats</code> <code id="std-perf-Show_for_BenchReport">std.Show for std.perf.BenchReport</code> <code id="std-perf-Show_for_BenchSample">std.Show for std.perf.BenchSample</code> <code id="std-perf-Show_for_BenchStats">std.Show for std.perf.BenchStats</code> <code id="std-perf-Show_for_RatioCi">std.Show for std.perf.RatioCi</code></p>
 
 
 ## std/perf/epoch_lock.blood
@@ -667,28 +778,32 @@ Unpaired 95% Hodges-Lehmann ratio CI over pairwise per-iteration timing combinat
 pub linear struct std.perf.EpochLock
 ```
 
-One epoch of the lock in `dir`, held by `owner`.
+One epoch of the lock in `dir`, held by `owner`. `release` gives it back.
 
 <div class="ref-item" id="std-perf-EpochLockConfig"><a class="ref-name" href="#std-perf-EpochLockConfig">std.perf.EpochLockConfig</a></div>
 
 ```blood sig
-pub struct std.perf.EpochLockConfig
+pub struct std.perf.EpochLockConfig { stale_after_ns: u64 }
 ```
 
 Setup shared by every owner of one lock directory.
 
+- `stale_after_ns: u64`: How long a held epoch may go without `renew` before another owner may reclaim it.
+
 <div class="ref-item" id="std-perf-EpochRecord"><a class="ref-name" href="#std-perf-EpochRecord">std.perf.EpochRecord</a></div>
 
 ```blood sig
-pub struct std.perf.EpochRecord
+pub struct std.perf.EpochRecord { epoch: u64, owner: str, since_ns: u64, state: EpochState }
 ```
 
 What one epoch file holds.
 
+- `since_ns: u64`: `std.sys.Clock` reading when the epoch was taken, last renewed, or released.
+
 <div class="ref-item" id="std-perf-LockBusy"><a class="ref-name" href="#std-perf-LockBusy">std.perf.LockBusy</a></div>
 
 ```blood sig
-pub struct std.perf.LockBusy
+pub struct std.perf.LockBusy { holder: EpochRecord }
 ```
 
 `try_acquire` met a live holder.
@@ -696,17 +811,18 @@ pub struct std.perf.LockBusy
 <div class="ref-item" id="std-perf-LockLost"><a class="ref-name" href="#std-perf-LockLost">std.perf.LockLost</a></div>
 
 ```blood sig
-pub struct std.perf.LockLost
+pub struct std.perf.LockLost { epoch: u64, top: std.Option<u64> }
 ```
 
-`renew` or `release` found the epoch is no longer this owner's: another owner reclaimed it after it went stale.
+`renew` or `release` found the epoch is no longer this owner's: another owner reclaimed it
+after it went stale. `top` is the highest epoch in the directory now.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-perf-EpochState"><a class="ref-name" href="#std-perf-EpochState">std.perf.EpochState</a></div>
 
 ```blood sig
-pub enum std.perf.EpochState
+pub enum std.perf.EpochState { Held, Released }
 ```
 
 Whether an epoch is still held or was given back.
@@ -743,7 +859,10 @@ The record of the lock's current epoch in `dir`, or `None` when it holds no read
 pub fn std.perf.EpochLock.release(move l: std.perf.EpochLock) needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError, std.perf.LockLost }
 ```
 
-Gives the epoch back: its record stays as the directory's top, marked `Released`, so the next owner takes the following epoch at once.
+Gives the epoch back: its record stays as the directory's top, marked `Released`, so the
+next owner takes the following epoch at once. A newer owner that reclaimed and pruned the
+epoch while this call was rewriting it would see that file come back, so it is removed again
+whenever the epoch is no longer the top.
 
 <div class="ref-item" id="std-perf-EpochLock-release_quiet"><a class="ref-name" href="#std-perf-EpochLock-release_quiet">std.perf.EpochLock.release_quiet</a></div>
 
@@ -751,7 +870,8 @@ Gives the epoch back: its record stays as the directory's top, marked `Released`
 pub fn std.perf.EpochLock.release_quiet(move l: std.perf.EpochLock) needs { std.sys.Fs, std.sys.Clock }
 ```
 
-Releases `l` and drops any failure, the cleanup a scope runs on its way out (`errdefer std.perf.EpochLock.release_quiet(move l)`); a stale holder simply loses the lock.
+Releases `l` and drops any failure, the cleanup a scope runs on its way out
+(`errdefer std.perf.EpochLock.release_quiet(move l)`); a stale holder simply loses the lock.
 
 <div class="ref-item" id="std-perf-EpochLock-renew"><a class="ref-name" href="#std-perf-EpochLock-renew">std.perf.EpochLock.renew</a></div>
 
@@ -759,7 +879,11 @@ Releases `l` and drops any failure, the cleanup a scope runs on its way out (`er
 pub fn std.perf.EpochLock.renew(mut l: std.perf.EpochLock) needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError, std.perf.LockLost }
 ```
 
-Restarts the stale timeout for a run longer than `stale_after_ns` by taking the next epoch over the one `l` holds.
+Restarts the stale timeout for a run longer than `stale_after_ns` by taking the next epoch
+over the one `l` holds. Renewing publishes the same name a contender reclaiming the held
+epoch as stale would, so exactly one of them wins it: a holder that loses fails `LockLost`
+and never believes it still holds the lock beside the new owner. Fails `Invalid` when the
+held epoch is the last one a name can carry.
 
 <div class="ref-item" id="std-perf-EpochLock-try_acquire"><a class="ref-name" href="#std-perf-EpochLock-try_acquire">std.perf.EpochLock.try_acquire</a></div>
 
@@ -767,7 +891,10 @@ Restarts the stale timeout for a run longer than `stale_after_ns` by taking the 
 pub fn std.perf.EpochLock.try_acquire(dir: str, owner: str, cfg: std.perf.EpochLockConfig) -> std.perf.EpochLock needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError, std.perf.LockBusy }
 ```
 
-Takes the lock in `dir` (created when missing) for `owner` without waiting: the next epoch when the directory holds none, a released one, or a stale one; fails `LockBusy` naming the live holder otherwise.
+Takes the lock in `dir` (created when missing) for `owner` without waiting: the next epoch
+when the directory holds none, a released one, or a stale one; fails `LockBusy` naming the
+live holder otherwise. Fails `TimedOut` if other contenders keep changing the directory
+through every retry.
 
 <div class="ref-item" id="std-perf-EpochRecord-is_live"><a class="ref-name" href="#std-perf-EpochRecord-is_live">std.perf.EpochRecord.is_live</a></div>
 
@@ -779,7 +906,7 @@ Whether `r` still holds the lock at clock reading `now_ns`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.perf.EpochLockConfig</code> <code>std.Eq for std.perf.EpochRecord</code> <code>std.Eq for std.perf.EpochState</code> <code>std.Eq for std.perf.LockBusy</code> <code>std.Eq for std.perf.LockLost</code> <code>std.Json for std.perf.EpochRecord</code> <code>std.Json for std.perf.EpochState</code> <code>std.Show for std.perf.EpochLockConfig</code> <code>std.Show for std.perf.EpochRecord</code> <code>std.Show for std.perf.EpochState</code> <code>std.Show for std.perf.LockBusy</code> <code>std.Show for std.perf.LockLost</code></p>
+<p class="ref-impls"><code id="std-perf-Eq_for_EpochLockConfig">std.Eq for std.perf.EpochLockConfig</code> <code id="std-perf-Eq_for_EpochRecord">std.Eq for std.perf.EpochRecord</code> <code id="std-perf-Eq_for_EpochState">std.Eq for std.perf.EpochState</code> <code id="std-perf-Eq_for_LockBusy">std.Eq for std.perf.LockBusy</code> <code id="std-perf-Eq_for_LockLost">std.Eq for std.perf.LockLost</code> <code id="std-perf-Json_for_EpochRecord">std.Json for std.perf.EpochRecord</code> <code id="std-perf-Json_for_EpochState">std.Json for std.perf.EpochState</code> <code id="std-perf-Show_for_EpochLockConfig">std.Show for std.perf.EpochLockConfig</code> <code id="std-perf-Show_for_EpochRecord">std.Show for std.perf.EpochRecord</code> <code id="std-perf-Show_for_EpochState">std.Show for std.perf.EpochState</code> <code id="std-perf-Show_for_LockBusy">std.Show for std.perf.LockBusy</code> <code id="std-perf-Show_for_LockLost">std.Show for std.perf.LockLost</code></p>
 
 
 ## std/perf/paired.blood
@@ -789,18 +916,28 @@ Whether `r` still holds the lock at clock reading `now_ns`.
 <div class="ref-item" id="std-perf-PairedConfig"><a class="ref-name" href="#std-perf-PairedConfig">std.perf.PairedConfig</a></div>
 
 ```blood sig
-pub struct std.perf.PairedConfig
+pub struct std.perf.PairedConfig { pairs: u64, warmup_pairs: u64, checkpoint: std.Option<str> }
 ```
 
 Setup for one paired run.
 
+- `pairs: u64`: Timed pairs to collect.
+- `warmup_pairs: u64`: Untimed pairs run before the timed ones, again after every resume, in the same alternating order.
+- `checkpoint: std.Option<str>`: JSONL log holding one [`std.perf.PairedSample`](std-perf.html#std-perf-PairedSample) per line, appended as each timed pair lands. A run opened on an existing log resumes with the pairs it does not hold yet.
+
 <div class="ref-item" id="std-perf-PairedReport"><a class="ref-name" href="#std-perf-PairedReport">std.perf.PairedReport</a></div>
 
 ```blood sig
-pub struct std.perf.PairedReport
+pub struct std.perf.PairedReport { pairs: u64, cand_faster_pairs: u64, base: BenchStats, cand: BenchStats, median_delta_ns: f64, p95_delta_ns: f64, ratio_ci: std.Option<RatioCi>, verdict: std.perf.stats.PerfVerdict }
 ```
 
-Summary of a paired run.
+Summary of a paired run. `median_delta_ns` and `p95_delta_ns` are candidate minus base, so a
+negative delta means the candidate is faster. Two ratios answer in opposite orientations, as
+their sources do: `ratio_ci` is the Hodges-Lehmann `cand / base` time ratio (`< 1.0` means
+the candidate is faster), and `verdict` is the paired bootstrap's `base / cand` speedup
+(`> 1.0` means the candidate is faster).
+
+- `cand_faster_pairs: u64`: Pairs where the candidate took strictly less time than the base.
 
 <div class="ref-item" id="std-perf-PairedRun"><a class="ref-name" href="#std-perf-PairedRun">std.perf.PairedRun</a></div>
 
@@ -808,12 +945,13 @@ Summary of a paired run.
 pub struct std.perf.PairedRun
 ```
 
-A paired run in progress.
+A paired run in progress. `next` names the pair to run and `record` takes its durations,
+so the caller owns how each side is launched and timed.
 
 <div class="ref-item" id="std-perf-PairedSample"><a class="ref-name" href="#std-perf-PairedSample">std.perf.PairedSample</a></div>
 
 ```blood sig
-pub struct std.perf.PairedSample
+pub struct std.perf.PairedSample { pair_idx: u64, order: PairOrder, base_ns: u64, cand_ns: u64 }
 ```
 
 One timed pair: base and candidate elapsed nanoseconds measured back to back in `order`.
@@ -821,25 +959,27 @@ One timed pair: base and candidate elapsed nanoseconds measured back to back in 
 <div class="ref-item" id="std-perf-PairSlot"><a class="ref-name" href="#std-perf-PairSlot">std.perf.PairSlot</a></div>
 
 ```blood sig
-pub struct std.perf.PairSlot
+pub struct std.perf.PairSlot { phase: PairPhase, pair_idx: u64, order: PairOrder }
 ```
 
-The pair [`std.perf.PairedRun.next`](std-perf.html#std-perf-PairedRun-next) asks the caller to run: time both sides in `order`, then hand both durations to [`std.perf.PairedRun.record`](std-perf.html#std-perf-PairedRun-record).
+The pair [`std.perf.PairedRun.next`](std-perf.html#std-perf-PairedRun-next) asks the caller to run: time both sides in `order`, then
+hand both durations to [`std.perf.PairedRun.record`](std-perf.html#std-perf-PairedRun-record).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-perf-PairOrder"><a class="ref-name" href="#std-perf-PairOrder">std.perf.PairOrder</a></div>
 
 ```blood sig
-pub enum std.perf.PairOrder
+pub enum std.perf.PairOrder { BaseFirst, CandFirst }
 ```
 
-Which side runs first inside one pair.
+Which side runs first inside one pair. Even pairs run the base first and odd pairs the
+candidate first, so cache warmth, turbo budget and thermal drift favour neither side.
 
 <div class="ref-item" id="std-perf-PairPhase"><a class="ref-name" href="#std-perf-PairPhase">std.perf.PairPhase</a></div>
 
 ```blood sig
-pub enum std.perf.PairPhase
+pub enum std.perf.PairPhase { Warmup, Timed }
 ```
 
 Whether a pair only warms the host (its durations are discarded) or is measured.
@@ -852,7 +992,11 @@ Whether a pair only warms the host (its durations are discarded) or is measured.
 pub fn std.perf.paired_decode_log(text: str, pairs: u64) -> (Vec<std.perf.PairedSample>, bool) fails { std.Malformed }
 ```
 
-Decodes a checkpoint log for a run of `pairs` timed pairs, answering its samples and whether a torn last line was dropped.
+Decodes a checkpoint log for a run of `pairs` timed pairs, answering its samples and whether
+a torn last line was dropped. A last line without its newline is a write an interrupted run
+never finished, so it is dropped rather than trusted. Every complete line must decode, name a
+pair below `pairs` in that pair's scheduled order, and name it once; otherwise this fails
+`Malformed` at that line's first byte. A line may end in `\r\n` as well as `\n`.
 
 <div class="ref-item" id="std-perf-paired_encode_log"><a class="ref-name" href="#std-perf-paired_encode_log">std.perf.paired_encode_log</a></div>
 
@@ -884,7 +1028,8 @@ pub fn std.perf.PairedReport.to_json(r: std.perf.PairedReport) -> str
 pub fn std.perf.PairedReport.to_table(r: std.perf.PairedReport) -> str
 ```
 
-`r` as a plain-text table: base, candidate and delta rows of median and p95 nanoseconds, then the win count, the time-ratio interval and the verdict.
+`r` as a plain-text table: base, candidate and delta rows of median and p95 nanoseconds, then
+the win count, the time-ratio interval and the verdict.
 
 <div class="ref-item" id="std-perf-PairedRun-next"><a class="ref-name" href="#std-perf-PairedRun-next">std.perf.PairedRun.next</a></div>
 
@@ -892,7 +1037,8 @@ pub fn std.perf.PairedReport.to_table(r: std.perf.PairedReport) -> str
 pub fn std.perf.PairedRun.next(run: std.perf.PairedRun) -> Option<std.perf.PairSlot>
 ```
 
-The pair to run next, or `None` once every timed pair holds a sample.
+The pair to run next, or `None` once every timed pair holds a sample. Warmups come first and
+only while a timed pair is still missing.
 
 <div class="ref-item" id="std-perf-PairedRun-open"><a class="ref-name" href="#std-perf-PairedRun-open">std.perf.PairedRun.open</a></div>
 
@@ -900,7 +1046,9 @@ The pair to run next, or `None` once every timed pair holds a sample.
 pub fn std.perf.PairedRun.open(move cfg: std.perf.PairedConfig) -> std.perf.PairedRun needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }
 ```
 
-Opens a run.
+Opens a run. With a checkpoint that already exists, its samples are loaded and the run
+resumes with the first pair the log lacks; a torn last line is dropped from the file too, so
+the next append starts on a fresh line.
 
 <div class="ref-item" id="std-perf-PairedRun-record"><a class="ref-name" href="#std-perf-PairedRun-record">std.perf.PairedRun.record</a></div>
 
@@ -908,7 +1056,11 @@ Opens a run.
 pub fn std.perf.PairedRun.record(mut run: std.perf.PairedRun, base_ns: u64, cand_ns: u64) -> Option<std.perf.PairedSample> needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Records the durations of the pair `next` answered.
+Records the durations of the pair `next` answered. A warmup's durations are discarded. A
+timed pair is appended to the checkpoint before the cursor moves, so an interrupted run
+neither loses nor repeats a pair; if writing or closing fails, the checkpoint is truncated back
+to its prior length on a best-effort basis and the run stays on the same pair. Answers the timed
+sample, or `None` for a warmup or a run that is already complete.
 
 <div class="ref-item" id="std-perf-PairedRun-report"><a class="ref-name" href="#std-perf-PairedRun-report">std.perf.PairedRun.report</a></div>
 
@@ -944,7 +1096,7 @@ The order pair `pair_idx` runs in: the one schedule warmup and timed pairs share
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.perf.PairedConfig</code> <code>std.Eq for std.perf.PairedReport</code> <code>std.Eq for std.perf.PairedSample</code> <code>std.Eq for std.perf.PairOrder</code> <code>std.Eq for std.perf.PairPhase</code> <code>std.Eq for std.perf.PairSlot</code> <code>std.Json for std.perf.PairedReport</code> <code>std.Json for std.perf.PairedSample</code> <code>std.Json for std.perf.PairOrder</code> <code>std.Show for std.perf.PairedConfig</code> <code>std.Show for std.perf.PairedReport</code> <code>std.Show for std.perf.PairedSample</code> <code>std.Show for std.perf.PairOrder</code> <code>std.Show for std.perf.PairPhase</code> <code>std.Show for std.perf.PairSlot</code></p>
+<p class="ref-impls"><code id="std-perf-Eq_for_PairedConfig">std.Eq for std.perf.PairedConfig</code> <code id="std-perf-Eq_for_PairedReport">std.Eq for std.perf.PairedReport</code> <code id="std-perf-Eq_for_PairedSample">std.Eq for std.perf.PairedSample</code> <code id="std-perf-Eq_for_PairOrder">std.Eq for std.perf.PairOrder</code> <code id="std-perf-Eq_for_PairPhase">std.Eq for std.perf.PairPhase</code> <code id="std-perf-Eq_for_PairSlot">std.Eq for std.perf.PairSlot</code> <code id="std-perf-Json_for_PairedReport">std.Json for std.perf.PairedReport</code> <code id="std-perf-Json_for_PairedSample">std.Json for std.perf.PairedSample</code> <code id="std-perf-Json_for_PairOrder">std.Json for std.perf.PairOrder</code> <code id="std-perf-Show_for_PairedConfig">std.Show for std.perf.PairedConfig</code> <code id="std-perf-Show_for_PairedReport">std.Show for std.perf.PairedReport</code> <code id="std-perf-Show_for_PairedSample">std.Show for std.perf.PairedSample</code> <code id="std-perf-Show_for_PairOrder">std.Show for std.perf.PairOrder</code> <code id="std-perf-Show_for_PairPhase">std.Show for std.perf.PairPhase</code> <code id="std-perf-Show_for_PairSlot">std.Show for std.perf.PairSlot</code></p>
 
 
 ## std/perf/stats.blood
@@ -954,7 +1106,7 @@ The order pair `pair_idx` runs in: the one schedule warmup and timed pairs share
 <div class="ref-item" id="std-perf-stats-AbbaSlot"><a class="ref-name" href="#std-perf-stats-AbbaSlot">std.perf.stats.AbbaSlot</a></div>
 
 ```blood sig
-pub struct AbbaSlot
+pub struct AbbaSlot { round: u64, index: u64 }
 ```
 
 One slot in a palindromic ABBA schedule (`blood profile --against` and `bbench`).
@@ -962,15 +1114,19 @@ One slot in a palindromic ABBA schedule (`blood profile --against` and `bbench`)
 <div class="ref-item" id="std-perf-stats-Sample"><a class="ref-name" href="#std-perf-stats-Sample">std.perf.stats.Sample</a></div>
 
 ```blood sig
-pub struct Sample
+pub struct Sample { candidate_ns: u64, baseline_ns: u64 }
 ```
 
-One paired timing observation from an interleaved ABBA (or ABBA/BAAB) run: the candidate and baseline elapsed nanoseconds measured next to each other, so drift cancels inside the pair.
+One paired timing observation from an interleaved ABBA (or ABBA/BAAB) run: the candidate and
+baseline elapsed nanoseconds measured next to each other, so drift cancels inside the pair.
+
+- `candidate_ns: u64`: Candidate (A) elapsed nanoseconds for this pair.
+- `baseline_ns: u64`: Baseline (B) elapsed nanoseconds for the same pair.
 
 <div class="ref-item" id="std-perf-stats-SpreadSummary"><a class="ref-name" href="#std-perf-stats-SpreadSummary">std.perf.stats.SpreadSummary</a></div>
 
 ```blood sig
-pub struct SpreadSummary
+pub struct SpreadSummary { count: u64, median: f64, relative_mad: f64, relative_iqr: f64 }
 ```
 
 Robust spread summary for one series of measurements (shared by `blood profile` and callers).
@@ -978,28 +1134,47 @@ Robust spread summary for one series of measurements (shared by `blood profile` 
 <div class="ref-item" id="std-perf-stats-VerdictConfig"><a class="ref-name" href="#std-perf-stats-VerdictConfig">std.perf.stats.VerdictConfig</a></div>
 
 ```blood sig
-pub struct VerdictConfig
+pub struct VerdictConfig { bootstrap_resamples: u64, confidence_permille: u32, min_effect_permille: u32, min_samples: u64, max_relative_iqr: f64, max_relative_mad: f64, max_relative_gap: f64 }
 ```
 
-Tunables for `analyze`: at least 6 pairs, a 2% practical effect, and a quiet host (`IQR <= 10%`, `MAD <= 8%`).
+Tunables for `analyze`: at least 6 pairs, a 2% practical effect, and a quiet host
+(`IQR <= 10%`, `MAD <= 8%`).
+
+- `bootstrap_resamples: u64`: Percentile-bootstrap resamples. `2000` gives a stable 2.5/97.5 percentile pair; `0` names that default rather than a single degenerate draw.
+- `confidence_permille: u32`: Two-sided confidence in thousandths (`950` = 95%); `0` names `950` and anything past `MAX_CONFIDENCE_PERMILLE` clamps to it.
+- `min_effect_permille: u32`: Smallest relative speedup worth crowning, in thousandths (`20` = 2%).
+- `min_samples: u64`: Fewest usable pairs before any verdict other than `InsufficientSamples`.
+- `max_relative_iqr: f64`: Largest `IQR / median` a quiet measurement may show.
+- `max_relative_mad: f64`: Largest `MAD / median` a quiet measurement may show.
+- `max_relative_gap: f64`: Largest gap between neighbouring sorted ratios that still reads as one population.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-perf-stats-InconclusiveReason"><a class="ref-name" href="#std-perf-stats-InconclusiveReason">std.perf.stats.InconclusiveReason</a></div>
 
 ```blood sig
-pub enum InconclusiveReason
+pub enum InconclusiveReason { InsufficientSamples, InvalidSamples, OverlappingCi, BelowThreshold, Noisy, Bimodal }
 ```
 
-Why a measurement earned no crown.
+Why a measurement earned no crown. Each reason names the next action: collect more pairs,
+quiet the host, split the two populations, or accept that the effect is too small to matter.
+
+- `InsufficientSamples`: Fewer usable pairs than `VerdictConfig.min_samples`.
+- `InvalidSamples`: A pair had a zero duration, so no honest ratio exists.
+- `OverlappingCi`: The confidence interval contains `1.0`: the two sides are indistinguishable.
+- `BelowThreshold`: The interval is one-sided but inside the `min_effect_permille` indifference band.
+- `Noisy`: Paired ratios are too dispersed for a quiet-host verdict (MAD/IQR gate) and their confidence interval does not decisively clear `1.0`.
+- `Bimodal`: Sorted ratios split into two separated clusters, not one population, and their confidence interval does not decisively clear `1.0`.
 
 <div class="ref-item" id="std-perf-stats-PerfVerdict"><a class="ref-name" href="#std-perf-stats-PerfVerdict">std.perf.stats.PerfVerdict</a></div>
 
 ```blood sig
-pub enum PerfVerdict
+pub enum PerfVerdict { Faster { ratio: f64, ci_lo: f64, ci_hi: f64 }, Slower { ratio: f64, ci_lo: f64, ci_hi: f64 }, Inconclusive { ratio: f64, ci_lo: f64, ci_hi: f64, reason: InconclusiveReason } }
 ```
 
-The verdict `blood` may print: `Faster`/`Slower` only when the whole confidence interval clears the practical-effect band, otherwise `Inconclusive` carrying the exact reason.
+The verdict `blood` may print: `Faster`/`Slower` only when the whole confidence interval clears
+the practical-effect band, otherwise `Inconclusive` carrying the exact reason.
+`ratio` is `median(baseline / candidate)`, so `1.10` means the candidate is 10% faster.
 
 <p class="ref-kind">Constants</p>
 
@@ -1009,7 +1184,8 @@ The verdict `blood` may print: `Faster`/`Slower` only when the whole confidence 
 pub const MAX_BOOTSTRAP_RESAMPLES: u64
 ```
 
-Most resamples one bootstrap interval draws: a config asking for more is clamped, so a bogus count cannot allocate and sort without bound (100,000 resamples is 800 KB of `f64`).
+Most resamples one bootstrap interval draws: a config asking for more is clamped, so a bogus
+count cannot allocate and sort without bound (100,000 resamples is 800 KB of `f64`).
 
 <div class="ref-item" id="std-perf-stats-MAX_CONFIDENCE_PERMILLE"><a class="ref-name" href="#std-perf-stats-MAX_CONFIDENCE_PERMILLE">std.perf.stats.MAX_CONFIDENCE_PERMILLE</a></div>
 
@@ -1017,7 +1193,8 @@ Most resamples one bootstrap interval draws: a config asking for more is clamped
 pub const MAX_CONFIDENCE_PERMILLE: u32
 ```
 
-The highest two-sided confidence an interval may name, in thousandths: `1000` would leave both tails empty, so the top permille is `999`.
+The highest two-sided confidence an interval may name, in thousandths: `1000` would leave both
+tails empty, so the top permille is `999`.
 
 <div class="ref-item" id="std-perf-stats-MAX_SCHEDULE_SLOTS"><a class="ref-name" href="#std-perf-stats-MAX_SCHEDULE_SLOTS">std.perf.stats.MAX_SCHEDULE_SLOTS</a></div>
 
@@ -1025,7 +1202,8 @@ The highest two-sided confidence an interval may name, in thousandths: `1000` wo
 pub const MAX_SCHEDULE_SLOTS: u64
 ```
 
-Most slots (`num_cmds * rounds`) `build_abba_schedule` allocates for one schedule (1,000,000 `AbbaSlot` values is 16 MB); larger products return an empty vector.
+Most slots (`num_cmds * rounds`) `build_abba_schedule` allocates for one schedule
+(1,000,000 `AbbaSlot` values is 16 MB); larger products return an empty vector.
 
 <p class="ref-kind">Functions</p>
 
@@ -1043,7 +1221,12 @@ Execution order for ABBA pair `round`: `(0, 1)` on even rounds, `(1, 0)` on odd 
 pub fn analyze(samples: [Sample], cfg: VerdictConfig) -> PerfVerdict
 ```
 
-Judge paired samples.
+Judge paired samples. Order of reasons is deliberate: an invalid pair fails closed, too few
+pairs ask for more data, a bimodal measurement (two separated populations) is checked before
+dispersion, and either a bimodal or noisy measurement crowns only when its whole CI strictly
+clears `1.0` past `decisive_noisy_margin` with median and mean agreeing on direction
+(otherwise reporting `InconclusiveReason.Bimodal` or `InconclusiveReason.Noisy`). A quiet
+measurement crowns once it clears the effect threshold.
 
 <div class="ref-item" id="std-perf-stats-analyze_ns"><a class="ref-name" href="#std-perf-stats-analyze_ns">std.perf.stats.analyze_ns</a></div>
 
@@ -1059,7 +1242,9 @@ Judge one pair per index from two duration vectors; the shorter vector bounds th
 pub fn build_abba_schedule(num_cmds: u64, rounds: u64) -> Vec<AbbaSlot>
 ```
 
-Builds a palindromic ABBA schedule (`num_cmds * rounds` slots): even rounds run `0..num_cmds`, odd rounds run `(num_cmds - 1)..=0`, cancelling linear drift across rounds.
+Builds a palindromic ABBA schedule (`num_cmds * rounds` slots): even rounds run `0..num_cmds`,
+odd rounds run `(num_cmds - 1)..=0`, cancelling linear drift across rounds. Returns an empty
+vector when either count is zero or `num_cmds * rounds` exceeds `MAX_SCHEDULE_SLOTS`.
 
 <div class="ref-item" id="std-perf-stats-is_bimodal"><a class="ref-name" href="#std-perf-stats-is_bimodal">std.perf.stats.is_bimodal</a></div>
 
@@ -1067,7 +1252,10 @@ Builds a palindromic ABBA schedule (`num_cmds * rounds` slots): even rounds run 
 pub fn is_bimodal(samples: [Sample], config: VerdictConfig) -> bool
 ```
 
-Whether paired samples split into two clusters separated by more than `config.max_relative_gap` relative to their median.
+Whether paired samples split into two clusters separated by more than `config.max_relative_gap`
+relative to their median. Matches the bimodality check in `analyze` so callers can report a
+magnitude-uncertainty flag alongside a decisive `Faster` or `Slower` verdict. Returns `false`
+if any pair has a zero duration or fewer than `config.min_samples` (or 6) pairs are supplied.
 
 <div class="ref-item" id="std-perf-stats-median_sorted"><a class="ref-name" href="#std-perf-stats-median_sorted">std.perf.stats.median_sorted</a></div>
 
@@ -1131,7 +1319,9 @@ pub fn relative_mad(sorted: [f64], med: f64) -> f64
 pub fn resample_median(sorted: [f64], mut counts: Vec<u64>, mut rng: std.rand.Rng) -> f64 requires sorted.len >= 1u64 && counts.len() >= sorted.len
 ```
 
-One bootstrap resample's median via an O(n) cumulative-count rank scan over `sorted`, reusing caller-supplied `counts` (at least `sorted.len` elements, overwritten in place) so no inner sort or allocation happens per resample.
+One bootstrap resample's median via an O(n) cumulative-count rank scan over `sorted`,
+reusing caller-supplied `counts` (at least `sorted.len` elements, overwritten in place) so
+no inner sort or allocation happens per resample.
 
 <div class="ref-item" id="std-perf-stats-sort_f64"><a class="ref-name" href="#std-perf-stats-sort_f64">std.perf.stats.sort_f64</a></div>
 
@@ -1139,7 +1329,8 @@ One bootstrap resample's median via an O(n) cumulative-count rank scan over `sor
 pub fn sort_f64(mut xs: Vec<f64>)
 ```
 
-Sorts `xs` in ascending order in place.
+Sorts `xs` in ascending order in place. Comparisons involving `NaN` return `Ordering.Equal`
+(treating `NaN` as equal to non-`NaN`), so callers must pass non-`NaN` values for a total order.
 
 <div class="ref-item" id="std-perf-stats-summarize_spread_ns"><a class="ref-name" href="#std-perf-stats-summarize_spread_ns">std.perf.stats.summarize_spread_ns</a></div>
 
@@ -1173,5 +1364,5 @@ The same tunables with a different minimum practical effect, in thousandths.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for AbbaSlot</code> <code>std.Eq for InconclusiveReason</code> <code>std.Eq for PerfVerdict</code> <code>std.Eq for Sample</code> <code>std.Eq for SpreadSummary</code> <code>std.Eq for VerdictConfig</code> <code>std.Json for InconclusiveReason</code> <code>std.Json for PerfVerdict</code> <code>std.Json for SpreadSummary</code> <code>std.Show for AbbaSlot</code> <code>std.Show for InconclusiveReason</code> <code>std.Show for PerfVerdict</code> <code>std.Show for Sample</code> <code>std.Show for SpreadSummary</code> <code>std.Show for VerdictConfig</code></p>
+<p class="ref-impls"><code id="std-perf-stats-Eq_for_AbbaSlot">std.Eq for std.perf.stats.AbbaSlot</code> <code id="std-perf-stats-Eq_for_InconclusiveReason">std.Eq for std.perf.stats.InconclusiveReason</code> <code id="std-perf-stats-Eq_for_PerfVerdict">std.Eq for std.perf.stats.PerfVerdict</code> <code id="std-perf-stats-Eq_for_Sample">std.Eq for std.perf.stats.Sample</code> <code id="std-perf-stats-Eq_for_SpreadSummary">std.Eq for std.perf.stats.SpreadSummary</code> <code id="std-perf-stats-Eq_for_VerdictConfig">std.Eq for std.perf.stats.VerdictConfig</code> <code id="std-perf-stats-Json_for_InconclusiveReason">std.Json for std.perf.stats.InconclusiveReason</code> <code id="std-perf-stats-Json_for_PerfVerdict">std.Json for std.perf.stats.PerfVerdict</code> <code id="std-perf-stats-Json_for_SpreadSummary">std.Json for std.perf.stats.SpreadSummary</code> <code id="std-perf-stats-Show_for_AbbaSlot">std.Show for std.perf.stats.AbbaSlot</code> <code id="std-perf-stats-Show_for_InconclusiveReason">std.Show for std.perf.stats.InconclusiveReason</code> <code id="std-perf-stats-Show_for_PerfVerdict">std.Show for std.perf.stats.PerfVerdict</code> <code id="std-perf-stats-Show_for_Sample">std.Show for std.perf.stats.Sample</code> <code id="std-perf-stats-Show_for_SpreadSummary">std.Show for std.perf.stats.SpreadSummary</code> <code id="std-perf-stats-Show_for_VerdictConfig">std.Show for std.perf.stats.VerdictConfig</code></p>
 

@@ -3,7 +3,7 @@ title: std/path
 description: Paths: join, normalize, relative, Windows and POSIX flavors. 105 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -18,44 +18,63 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-path-ResolveWalk"><a class="ref-name" href="#std-path-ResolveWalk">std.path.ResolveWalk</a></div>
 
 ```blood sig
-pub struct ResolveWalk
+pub struct ResolveWalk { flavor: PathFlavor, abs: bool, prefix: str, prefix_has_sep: bool, resolved: std.Vec<str>, queue: std.Vec<str>, hops: u64 }
 ```
 
-Incremental state for symlink-aware path resolution, shared by `std.sys.SystemFs` and `std.r#test.MemFs` so every filesystem layer resolves `.`, `..` and symbolic links by one rule.
+Incremental state for symlink-aware path resolution, shared by `std.sys.SystemFs` and
+`std.r#test.MemFs` so every filesystem layer resolves `.`, `..` and symbolic links by one rule.
 
 <div class="ref-item" id="std-path-WinPrefix"><a class="ref-name" href="#std-path-WinPrefix">std.path.WinPrefix</a></div>
 
 ```blood sig
-pub struct WinPrefix
+pub struct WinPrefix { kind: WinPrefixKind, prefix_end: u64, root_end: u64, drive: u8, has_root: bool }
 ```
 
-Parsed Windows prefix geometry over a byte slice `b`: - `b[0..prefix_end]` is the non-removable volume/prefix (`C:`, `\\server\share`, `\\?\C:`, `\\?\UNC\server\share`, `\\.\COM1`, or empty for `Relative`/`Rooted`).
+Parsed Windows prefix geometry over a byte slice `b`:
+- `b[0..prefix_end]` is the non-removable volume/prefix (`C:`, `\\server\share`, `\\?\C:`,
+  `\\?\UNC\server\share`, `\\.\COM1`, or empty for `Relative`/`Rooted`).
+- `b[0..root_end]` includes the root separator immediately following the prefix (if any);
+  `b[root_end..]` holds the path components.
+- `drive` is the ASCII-uppercased drive letter (`'A'..'Z'`) for drive prefixes, or `0u8`.
+- `has_root` is true whenever `..` clamps at the prefix/root and the path is rooted/absolute.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-path-PathFlavor"><a class="ref-name" href="#std-path-PathFlavor">std.path.PathFlavor</a></div>
 
 ```blood sig
-pub enum PathFlavor
+pub enum PathFlavor { Posix, Windows }
 ```
 
-Path syntax rules: POSIX (`'/'` only, no volume prefixes) or Windows (`'/'` and `'\\'`, drive letters, UNC shares, `\\?\` verbatim, and `\\.\` device prefixes).
+Path syntax rules: POSIX (`'/'` only, no volume prefixes) or Windows (`'/'` and `'\\'`,
+drive letters, UNC shares, `\\?\` verbatim, and `\\.\` device prefixes).
 
 <div class="ref-item" id="std-path-WinLongPrefix"><a class="ref-name" href="#std-path-WinLongPrefix">std.path.WinLongPrefix</a></div>
 
 ```blood sig
-pub enum WinLongPrefix
+pub enum WinLongPrefix { None, Drive, Unc }
 ```
 
-The Win32 long-path prefix a path needs: `\\?\` for a drive-absolute path, `\\?\UNC\` for a UNC share, and none for anything else.
+The Win32 long-path prefix a path needs: `\\?\` for a drive-absolute path, `\\?\UNC\` for a
+UNC share, and none for anything else.
 
 <div class="ref-item" id="std-path-WinPrefixKind"><a class="ref-name" href="#std-path-WinPrefixKind">std.path.WinPrefixKind</a></div>
 
 ```blood sig
-pub enum WinPrefixKind
+pub enum WinPrefixKind { Relative, Rooted, DriveRel, DriveAbs, Unc, VerbatimDrive, VerbatimUnc, Verbatim, Device }
 ```
 
 Kind of leading Windows path prefix recognized by [`std.path.parse_win_prefix`](std-path.html#std-path-parse_win_prefix).
+
+- `Relative`: No prefix and not rooted (`foo\bar`, `.`, `""`).
+- `Rooted`: Rooted without drive or UNC (`\foo`, `/foo`, `\`, `/`).
+- `DriveRel`: Drive-relative (`C:`, `C:foo`).
+- `DriveAbs`: Drive-absolute (`C:\foo`, `C:/foo`).
+- `Unc`: UNC share (`\\server\share`, `//server/share`, or incomplete `\\server`).
+- `VerbatimDrive`: Verbatim drive (`\\?\C:\...` or `\\?\C:`).
+- `VerbatimUnc`: Verbatim UNC (`\\?\UNC\server\share\...`).
+- `Verbatim`: Other verbatim (`\\?\Volume{...}\...` or `\\?\`).
+- `Device`: Device namespace (`\\.\COM1`, `\\.\pipe\name`, `//./...`, non-verbatim `\\?/...` / `//?/...`, bare `\\.` / `\\?`, and DOS device UNC prefixes `\\.\UNC\server\share`, `//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`).
 
 <p class="ref-kind">Constants</p>
 
@@ -91,7 +110,8 @@ Owned extension of `p` under `flavor`, or `NotFound`.
 pub fn extension_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 ```
 
-Zero-copy view of `p`'s extension under `flavor` (after the last `'.'` of its leaf, excluding a leading `'.'` on a dotfile), or `None`.
+Zero-copy view of `p`'s extension under `flavor` (after the last `'.'` of its leaf, excluding a
+leading `'.'` on a dotfile), or `None`.
 
 <div class="ref-item" id="std-path-file_name_in"><a class="ref-name" href="#std-path-file_name_in">std.path.file_name_in</a></div>
 
@@ -131,7 +151,9 @@ Native path flavor of the current compilation target (`Windows` on Win32, `Posix
 pub fn is_abs_in(flavor: PathFlavor, p: str) -> bool
 ```
 
-Whether `p` is an absolute/rooted path under `flavor`.
+Whether `p` is an absolute/rooted path under `flavor`. On Windows, drive-absolute (`C:\...`,
+`C:/...`), UNC (`\\server\share`, `//server/share`), verbatim (`\\?\...`), device (`\\.\...`),
+and rooted (`\...`, `/...`) paths are true; drive-relative (`C:foo`) and relative paths are false.
 
 <div class="ref-item" id="std-path-is_fully_qualified_win"><a class="ref-name" href="#std-path-is_fully_qualified_win">std.path.is_fully_qualified_win</a></div>
 
@@ -139,7 +161,13 @@ Whether `p` is an absolute/rooted path under `flavor`.
 pub fn is_fully_qualified_win(p: str) -> bool
 ```
 
-Whether `p` is a fully-qualified Windows path independent of the current drive and working directory: drive-absolute (`C:\...`, `C:/...`), UNC with non-empty server and share (`\\srv\share`, `//srv/share/...`), verbatim (`\\?\C:\...`, `\\?\UNC\srv\share`, `\\?\Volume{...}`), or device (`\\.\...`, including DOS device UNC `\\.\UNC\srv\share`, `//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`).
+Whether `p` is a fully-qualified Windows path independent of the current drive and working
+directory: drive-absolute (`C:\...`, `C:/...`), UNC with non-empty server and share
+(`\\srv\share`, `//srv/share/...`), verbatim (`\\?\C:\...`, `\\?\UNC\srv\share`,
+`\\?\Volume{...}`), or device (`\\.\...`, including DOS device UNC `\\.\UNC\srv\share`,
+`//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`). Rejects bare rooted paths (`\foo`, `/foo`),
+drive-relative paths (`C:foo`, `C:`), relative paths, and incomplete UNC, verbatim, or device
+prefixes (`\\srv`, `\\?\`, `\\?\UNC`, `\\?\C:`, `\\.`, `\\.\UNC`, `\\.\UNC\srv`).
 
 <div class="ref-item" id="std-path-is_root_in"><a class="ref-name" href="#std-path-is_root_in">std.path.is_root_in</a></div>
 
@@ -164,6 +192,10 @@ pub fn is_under_in(flavor: PathFlavor, path: str, dir: str) -> bool
 ```
 
 Whether `path` lies strictly inside directory `dir` at any depth under `flavor`.
+On Windows, compares volume prefixes via `win_prefixes_match` (refusing either spelling of
+the bare current-drive root), compares directory bytes ASCII
+case-insensitively, and folds `'/'` and `'\\'` outside `\\?\` verbatim paths. Compares only the
+text: it doesn't resolve `..` or symlinks, so it can't confine a path by itself.
 
 <div class="ref-item" id="std-path-join_in"><a class="ref-name" href="#std-path-join_in">std.path.join_in</a></div>
 
@@ -171,7 +203,10 @@ Whether `path` lies strictly inside directory `dir` at any depth under `flavor`.
 pub fn join_in(flavor: PathFlavor, base: str, child: str) -> str
 ```
 
-Joins `base` and `child` under `flavor`.
+Joins `base` and `child` under `flavor`. On POSIX matches [`std.path.join`](std-path.html#std-path-join); on Windows a
+child carrying a drive/UNC/verbatim/device prefix replaces `base`, a rooted child (`\foo`,
+`/foo`) keeps `base`'s volume prefix if any, `"C:"` joins without an extra separator (`"C:foo"`),
+and relative children join with `'\\'` when `base` does not already end in a separator.
 
 <div class="ref-item" id="std-path-normalize"><a class="ref-name" href="#std-path-normalize">std.path.normalize</a></div>
 
@@ -179,7 +214,10 @@ Joins `base` and `child` under `flavor`.
 pub fn normalize(p: str) -> str
 ```
 
-Lexically normalizes POSIX path `p`: collapses repeated `'/'`, drops `.` and trailing slashes, and folds `..` against the preceding component (`"/a/b/../c/"` -> `"/a/c"`, `""` -> `"."`).
+Lexically normalizes POSIX path `p`: collapses repeated `'/'`, drops `.` and trailing slashes,
+and folds `..` against the preceding component (`"/a/b/../c/"` -> `"/a/c"`, `""` -> `"."`).
+Matches the POSIX base operations in `std/path/posix.blood`; use [`std.path.normalize_in`](std-path.html#std-path-normalize_in) with
+[`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows path normalization.
 
 <div class="ref-item" id="std-path-normalize_in"><a class="ref-name" href="#std-path-normalize_in">std.path.normalize_in</a></div>
 
@@ -212,6 +250,7 @@ pub fn parse_win_prefix(b: [u8]) -> WinPrefix
 ```
 
 Parses any leading Windows volume/UNC/verbatim/device/root prefix from raw path bytes `b`.
+Zero heap allocations; works identically on UTF-8 `str` and raw `OsPath` bytes.
 
 <div class="ref-item" id="std-path-relative"><a class="ref-name" href="#std-path-relative">std.path.relative</a></div>
 
@@ -219,7 +258,12 @@ Parses any leading Windows volume/UNC/verbatim/device/root prefix from raw path 
 pub fn relative(base: str, path: str) -> str
 ```
 
-Relative POSIX path from directory `base` to `path` (`relative("/repo", "/repo/src/a.blood")` is `"src/a.blood"`, `relative("/repo/sub", "/repo/src/a.blood")` is `"../src/a.blood"`, equal paths give `"."`).
+Relative POSIX path from directory `base` to `path` (`relative("/repo", "/repo/src/a.blood")`
+is `"src/a.blood"`, `relative("/repo/sub", "/repo/src/a.blood")` is `"../src/a.blood"`, equal
+paths give `"."`). For two relative paths, returns `""` when normalized `base` has more
+leading `..` components than normalized `path` (e.g. `relative("../b", "c/d")`).
+Matches the POSIX base operations in `std/path/posix.blood`; use
+[`std.path.relative_in`](std-path.html#std-path-relative_in) with [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows relative paths.
 
 <div class="ref-item" id="std-path-relative_in"><a class="ref-name" href="#std-path-relative_in">std.path.relative_in</a></div>
 
@@ -227,7 +271,11 @@ Relative POSIX path from directory `base` to `path` (`relative("/repo", "/repo/s
 pub fn relative_in(flavor: PathFlavor, base: str, path: str) -> str
 ```
 
-Relative path from directory `base` to `path` under `flavor`.
+Relative path from directory `base` to `path` under `flavor`. For two relative paths with
+matching prefixes, returns `""` if normalized `base` has more leading `..` components than
+normalized `path`: descending again would require a directory name neither path supplies.
+On Windows, drive letters compare ASCII case-insensitively and differing drives return the
+normalized target path.
 
 <div class="ref-item" id="std-path-resolve"><a class="ref-name" href="#std-path-resolve">std.path.resolve</a></div>
 
@@ -235,7 +283,8 @@ Relative path from directory `base` to `path` under `flavor`.
 pub fn resolve(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Resolves `path` against the current filesystem (`std.sys.Fs.resolve`), following symbolic links and folding `.` and `..`.
+Resolves `path` against the current filesystem (`std.sys.Fs.resolve`), following symbolic links
+and folding `.` and `..`.
 
 <div class="ref-item" id="std-path-resolve_finish"><a class="ref-name" href="#std-path-resolve_finish">std.path.resolve_finish</a></div>
 
@@ -251,7 +300,9 @@ The resolved path once [`std.path.resolve_next`](std-path.html#std-path-resolve_
 pub fn resolve_link(mut w: ResolveWalk, target: str, raw_path: str) fails { std.sys.IoError }
 ```
 
-Records that the candidate just returned by [`std.path.resolve_next`](std-path.html#std-path-resolve_next) is a symbolic link to `target`, rewinding that component and prepending `target`'s components to the walk.
+Records that the candidate just returned by [`std.path.resolve_next`](std-path.html#std-path-resolve_next) is a symbolic link to
+`target`, rewinding that component and prepending `target`'s components to the walk. Fails
+`ELOOP` past [`std.path.MAX_SYMLINKS`](std-path.html#std-path-MAX_SYMLINKS) expansions.
 
 <div class="ref-item" id="std-path-resolve_next"><a class="ref-name" href="#std-path-resolve_next">std.path.resolve_next</a></div>
 
@@ -259,7 +310,8 @@ Records that the candidate just returned by [`std.path.resolve_next`](std-path.h
 pub fn resolve_next(mut w: ResolveWalk) -> std.Option<str>
 ```
 
-Advances `w` past `.` and `..` components to the next candidate path whose final component should be tested for a symbolic link, or `None` when the walk is complete.
+Advances `w` past `.` and `..` components to the next candidate path whose final component
+should be tested for a symbolic link, or `None` when the walk is complete.
 
 <div class="ref-item" id="std-path-resolve_start"><a class="ref-name" href="#std-path-resolve_start">std.path.resolve_start</a></div>
 
@@ -267,7 +319,9 @@ Advances `w` past `.` and `..` components to the next candidate path whose final
 pub fn resolve_start(base: str, path: str) -> ResolveWalk
 ```
 
-Starts a POSIX symlink-aware walk of `path` anchored at `base` (ignored when `base` is empty or `path` is absolute).
+Starts a POSIX symlink-aware walk of `path` anchored at `base` (ignored when `base` is empty
+or `path` is absolute). Matches `MemFs` and the POSIX operations in `std/path/posix.blood`; use
+[`std.path.resolve_start_in`](std-path.html#std-path-resolve_start_in) with [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows resolution.
 
 <div class="ref-item" id="std-path-resolve_start_in"><a class="ref-name" href="#std-path-resolve_start_in">std.path.resolve_start_in</a></div>
 
@@ -275,7 +329,8 @@ Starts a POSIX symlink-aware walk of `path` anchored at `base` (ignored when `ba
 pub fn resolve_start_in(flavor: PathFlavor, base: str, path: str) -> ResolveWalk
 ```
 
-Starts a symlink-aware walk of `path` anchored at `base` under `flavor` (ignoring `base` when `base` is empty or `path` is absolute/prefixed).
+Starts a symlink-aware walk of `path` anchored at `base` under `flavor` (ignoring `base` when
+`base` is empty or `path` is absolute/prefixed).
 
 <div class="ref-item" id="std-path-split_paths"><a class="ref-name" href="#std-path-split_paths">std.path.split_paths</a></div>
 
@@ -297,7 +352,9 @@ pub fn split_paths_in(flavor: PathFlavor, raw: str) -> std.Vec<str>
 pub fn temp_base_of_in(flavor: PathFlavor, from_env: str) -> str
 ```
 
-Normalizes a raw env temp directory string under `flavor`: empty falls back to `"/tmp"`, trailing separators are trimmed, and roots (`"/"`, `"\\"`, `"C:\\"`, `"C:/"`, `"\\\\srv\\sh\\"`, `"\\\\?\\C:\\"`) are preserved intact.
+Normalizes a raw env temp directory string under `flavor`: empty falls back to `"/tmp"`,
+trailing separators are trimmed, and roots (`"/"`, `"\\"`, `"C:\\"`, `"C:/"`, `"\\\\srv\\sh\\"`,
+`"\\\\?\\C:\\"`) are preserved intact.
 
 <div class="ref-item" id="std-path-trim_dir_in"><a class="ref-name" href="#std-path-trim_dir_in">std.path.trim_dir_in</a></div>
 
@@ -305,7 +362,8 @@ Normalizes a raw env temp directory string under `flavor`: empty falls back to `
 pub fn trim_dir_in(flavor: PathFlavor, p: str) -> str
 ```
 
-Trims trailing separators from directory path `p` under `flavor` while preserving roots (`"C:\\Temp\\"` -> `"C:\\Temp"`, `"C:\\\\"` -> `"C:\\"`, `"///"` -> `"/"`, `""` -> `""`).
+Trims trailing separators from directory path `p` under `flavor` while preserving roots
+(`"C:\\Temp\\"` -> `"C:\\Temp"`, `"C:\\\\"` -> `"C:\\"`, `"///"` -> `"/"`, `""` -> `""`).
 
 <div class="ref-item" id="std-path-win_has_parent_segment"><a class="ref-name" href="#std-path-win_has_parent_segment">std.path.win_has_parent_segment</a></div>
 
@@ -314,6 +372,7 @@ pub fn win_has_parent_segment(b: [u8], wp: WinPrefix) -> bool
 ```
 
 Whether non-verbatim Windows path `b` contains a `..` component after `wp.root_end`.
+Always returns `false` for strict verbatim (`\\?\`) paths where Win32 does not fold `..`.
 
 <div class="ref-item" id="std-path-win_is_verbatim_path"><a class="ref-name" href="#std-path-win_is_verbatim_path">std.path.win_is_verbatim_path</a></div>
 
@@ -321,7 +380,8 @@ Whether non-verbatim Windows path `b` contains a `..` component after `wp.root_e
 pub fn win_is_verbatim_path(p: str) -> bool
 ```
 
-Whether `p` already carries a verbatim (`\\?\`) or device (`\\.\`) prefix, so a caller never prefixes it twice or rewrites the separators Win32 requires verbatim paths to keep.
+Whether `p` already carries a verbatim (`\\?\`) or device (`\\.\`) prefix, so a caller never
+prefixes it twice or rewrites the separators Win32 requires verbatim paths to keep.
 
 <div class="ref-item" id="std-path-win_kind_is_verbatim"><a class="ref-name" href="#std-path-win_kind_is_verbatim">std.path.win_kind_is_verbatim</a></div>
 
@@ -329,7 +389,9 @@ Whether `p` already carries a verbatim (`\\?\`) or device (`\\.\`) prefix, so a 
 pub fn win_kind_is_verbatim(kind: WinPrefixKind) -> bool
 ```
 
-Whether a path of `kind` is left exactly as written: verbatim (`\\?\`) and device (`\\.\`) paths are never long-path prefixed, and `normalize_in` does not fold their `.` or `..`.
+Whether a path of `kind` is left exactly as written: verbatim (`\\?\`) and device (`\\.\`)
+paths are never long-path prefixed, and `normalize_in` does not fold their `.` or `..`.
+Separator rules are `win_kind_seps_literal`'s, not this.
 
 <div class="ref-item" id="std-path-win_kind_seps_literal"><a class="ref-name" href="#std-path-win_kind_seps_literal">std.path.win_kind_seps_literal</a></div>
 
@@ -337,7 +399,9 @@ Whether a path of `kind` is left exactly as written: verbatim (`\\?\`) and devic
 pub fn win_kind_seps_literal(kind: WinPrefixKind) -> bool
 ```
 
-Whether `'/'` is a literal name byte (only `'\\'` separates) in a path of `kind`.
+Whether `'/'` is a literal name byte (only `'\\'` separates) in a path of `kind`. Only the
+verbatim `\\?\` kinds: Win32 converts `'/'` to `'\\'` in device (`\\.\`, `//./`) paths
+like any other non-verbatim path.
 
 <div class="ref-item" id="std-path-win_long_prefix"><a class="ref-name" href="#std-path-win_long_prefix">std.path.win_long_prefix</a></div>
 
@@ -345,7 +409,11 @@ Whether `'/'` is a literal name byte (only `'\\'` separates) in a path of `kind`
 pub fn win_long_prefix(path: str, utf16_len: u64, has_dot: bool) -> WinLongPrefix
 ```
 
-The long-path prefix Win32 needs for `path`, whose exact UTF-16 length is `utf16_len` and which carries a dot segment when `has_dot`.
+The long-path prefix Win32 needs for `path`, whose exact UTF-16 length is `utf16_len` and which
+carries a dot segment when `has_dot`. A path already verbatim (`\\?\`) or device (`\\.\`) prefixed,
+shorter than 248 UTF-16 code units, or with a dot segment takes none; otherwise a drive-absolute
+path takes `\\?\` and a UNC one `\\?\UNC\`. The Win32 PAL writes exactly the prefix this returns,
+so the two never disagree about what needs prefixing.
 
 <div class="ref-item" id="std-path-win_mkdir_ends"><a class="ref-name" href="#std-path-win_mkdir_ends">std.path.win_mkdir_ends</a></div>
 
@@ -353,7 +421,13 @@ The long-path prefix Win32 needs for `path`, whose exact UTF-16 length is `utf16
 pub fn win_mkdir_ends(b: [u8]) -> Option<std.Vec<u64>>
 ```
 
-Every directory prefix of `b` that `mkdir` must create, as byte end offsets in ascending order: each `b[0..end]` slice adds exactly one component past the previous one.
+Every directory prefix of `b` that `mkdir` must create, as byte end offsets in ascending
+order: each `b[0..end]` slice adds exactly one component past the previous one. Returns `None`
+when `b` is empty or its Windows volume/UNC/verbatim prefix is incomplete (`\\?`, `\\?\C:`,
+`\\?\UNC\srv`, `\\.`, `\\server`, ...). Trailing separators are trimmed and the root or
+prefix itself is never a step. A verbatim `\\?\` prefix treats `'/'` as a literal name byte,
+so `\\?\C:\a/\b` yields `\\?\C:\a/` and `\\?\C:\a/\b`; other Windows paths split on
+both `'\\'` and `'/'`. Complete roots yield an empty vector.
 
 <div class="ref-item" id="std-path-win_next_dir_end"><a class="ref-name" href="#std-path-win_next_dir_end">std.path.win_next_dir_end</a></div>
 
@@ -361,7 +435,8 @@ Every directory prefix of `b` that `mkdir` must create, as byte end offsets in a
 pub fn win_next_dir_end(b: [u8], from: u64, end: u64, verbatim: bool) -> u64
 ```
 
-Returns the byte end of the next directory component in `b[from..end]` (strictly `> from`), or `0u64` if `b[from..end]` contains only separators or is empty.
+Returns the byte end of the next directory component in `b[from..end]` (strictly `> from`),
+or `0u64` if `b[from..end]` contains only separators or is empty.
 
 <div class="ref-item" id="std-path-win_prefix_is_complete"><a class="ref-name" href="#std-path-win_prefix_is_complete">std.path.win_prefix_is_complete</a></div>
 
@@ -369,7 +444,14 @@ Returns the byte end of the next directory component in `b[from..end]` (strictly
 pub fn win_prefix_is_complete(b: [u8], wp: WinPrefix) -> bool
 ```
 
-Whether raw bytes `b` under parsed prefix `wp` carry enough of a Windows volume, UNC, verbatim, or device prefix to name a stable root: UNC needs a server and a non-empty share, verbatim drive needs its trailing separator (`\\?\C:\`), verbatim UNC needs a server and non-empty share (`\\?\UNC\srv\share`), DOS device UNC prefixes (`\\.\UNC`, `//./UNC`, `\\?/UNC`, `//?/UNC`) also need a non-empty server and share, bare `\\?\` / `\\?\UNC` are incomplete, bare two-separator UNC introducers (`\\`, `//`, `\/`, `/\`) are incomplete, and device needs a name past `\\.\`.
+Whether raw bytes `b` under parsed prefix `wp` carry enough of a Windows volume, UNC,
+verbatim, or device prefix to name a stable root: UNC needs a server and a non-empty share,
+verbatim drive needs its trailing separator (`\\?\C:\`), verbatim UNC needs a server and
+non-empty share (`\\?\UNC\srv\share`), DOS device UNC prefixes (`\\.\UNC`, `//./UNC`,
+`\\?/UNC`, `//?/UNC`) also need a non-empty server and share, bare `\\?\` /
+`\\?\UNC` are incomplete, bare two-separator UNC introducers (`\\`, `//`, `\/`, `/\`)
+are incomplete, and device needs a name past `\\.\`. Relative and drive paths are always
+complete; rooted paths are complete except bare two-separator UNC introducers.
 
 <div class="ref-item" id="std-path-win_trim_end"><a class="ref-name" href="#std-path-win_trim_end">std.path.win_trim_end</a></div>
 
@@ -377,7 +459,8 @@ Whether raw bytes `b` under parsed prefix `wp` carry enough of a Windows volume,
 pub fn win_trim_end(b: [u8], wp: WinPrefix) -> u64
 ```
 
-Byte offset in `b` after trimming trailing separators down to the parsed prefix's root floor (never stripping bytes below `wp.root_end`, and treating `'/'` as literal in verbatim paths).
+Byte offset in `b` after trimming trailing separators down to the parsed prefix's root floor
+(never stripping bytes below `wp.root_end`, and treating `'/'` as literal in verbatim paths).
 
 <div class="ref-item" id="std-path-with_extension_in"><a class="ref-name" href="#std-path-with_extension_in">std.path.with_extension_in</a></div>
 
@@ -385,11 +468,16 @@ Byte offset in `b` after trimming trailing separators down to the parsed prefix'
 pub fn with_extension_in(flavor: PathFlavor, p: str, ext: str) -> str fails { std.NotFound }
 ```
 
-Returns `p` with its leaf extension replaced by `ext` under `flavor`, or fails `NotFound` when `p` has no file name (empty, root/prefix, `.`, or `..`, matching `file_name_in`).
+Returns `p` with its leaf extension replaced by `ext` under `flavor`, or fails `NotFound` when
+`p` has no file name (empty, root/prefix, `.`, or `..`, matching `file_name_in`). Trailing
+separators are trimmed and dotfiles keep their leading `'.'` (`".bashrc"` -> `".bashrc.bak"`,
+`".env.local"` -> `".env.prod"`). A single leading `'.'` on `ext` is stripped (`".md"` and
+`"md"` both yield `".md"`); an empty `ext` (or `"."`) removes the existing extension and its
+`'.'`, while any remaining bytes are appended verbatim after `'.'`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for PathFlavor</code> <code>std.Eq for WinLongPrefix</code> <code>std.Eq for WinPrefix</code> <code>std.Eq for WinPrefixKind</code></p>
+<p class="ref-impls"><code id="std-path-Eq_for_PathFlavor">std.Eq for std.path.PathFlavor</code> <code id="std-path-Eq_for_WinLongPrefix">std.Eq for std.path.WinLongPrefix</code> <code id="std-path-Eq_for_WinPrefix">std.Eq for std.path.WinPrefix</code> <code id="std-path-Eq_for_WinPrefixKind">std.Eq for std.path.WinPrefixKind</code></p>
 
 
 ## std/path/os_path.blood
@@ -412,7 +500,9 @@ Owned, lossless OS path holding raw bytes without requiring UTF-8.
 pub fn OsPath.display_safe(p: OsPath) -> str
 ```
 
-Formats `p` for diagnostics without ever substituting `U+FFFD` for ill-formed bytes: valid UTF-8 runs (including literal `U+FFFD`) stay verbatim, while each ill-formed byte is escaped as `\xHH` so a non-UTF-8 filename never prints as an existing `U+FFFD` sibling.
+Formats `p` for diagnostics without ever substituting `U+FFFD` for ill-formed bytes:
+valid UTF-8 runs (including literal `U+FFFD`) stay verbatim, while each ill-formed byte is
+escaped as `\xHH` so a non-UTF-8 filename never prints as an existing `U+FFFD` sibling.
 
 <div class="ref-item" id="std-path-OsPath-ends_with_bytes"><a class="ref-name" href="#std-path-OsPath-ends_with_bytes">std.path.OsPath.ends_with_bytes</a></div>
 
@@ -436,7 +526,8 @@ Whether `p`'s raw bytes equal `other` exactly.
 pub fn OsPath.extension(p: OsPath) -> Option<[u8]>
 ```
 
-Bytes after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile), as a zero-copy byte slice, or `.None` when extensionless or without a file name.
+Bytes after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
+as a zero-copy byte slice, or `.None` when extensionless or without a file name.
 
 <div class="ref-item" id="std-path-OsPath-extension_in"><a class="ref-name" href="#std-path-OsPath-extension_in">std.path.OsPath.extension_in</a></div>
 
@@ -444,7 +535,8 @@ Bytes after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dot
 pub fn OsPath.extension_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 ```
 
-Bytes after the last `'.'` of `file_name_in(p, flavor)` (excluding a leading `'.'` on a dotfile), as a zero-copy byte slice, or `.None` when extensionless or without a file name.
+Bytes after the last `'.'` of `file_name_in(p, flavor)` (excluding a leading `'.'` on a
+dotfile), as a zero-copy byte slice, or `.None` when extensionless or without a file name.
 
 <div class="ref-item" id="std-path-OsPath-file_name"><a class="ref-name" href="#std-path-OsPath-file_name">std.path.OsPath.file_name</a></div>
 
@@ -452,7 +544,8 @@ Bytes after the last `'.'` of `file_name_in(p, flavor)` (excluding a leading `'.
 pub fn OsPath.file_name(p: OsPath) -> Option<[u8]>
 ```
 
-Final component of `p` without trailing separators as a zero-copy byte slice, or `.None` when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
+Final component of `p` without trailing separators as a zero-copy byte slice, or `.None`
+when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
 
 <div class="ref-item" id="std-path-OsPath-file_name_in"><a class="ref-name" href="#std-path-OsPath-file_name_in">std.path.OsPath.file_name_in</a></div>
 
@@ -460,7 +553,8 @@ Final component of `p` without trailing separators as a zero-copy byte slice, or
 pub fn OsPath.file_name_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 ```
 
-Final component of `p` without trailing separators under `flavor` as a zero-copy byte slice, or `.None` when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
+Final component of `p` without trailing separators under `flavor` as a zero-copy byte slice,
+or `.None` when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
 
 <div class="ref-item" id="std-path-OsPath-file_stem"><a class="ref-name" href="#std-path-OsPath-file_stem">std.path.OsPath.file_stem</a></div>
 
@@ -468,7 +562,9 @@ Final component of `p` without trailing separators under `flavor` as a zero-copy
 pub fn OsPath.file_stem(p: OsPath) -> Option<[u8]>
 ```
 
-`file_name(p)` without its trailing `.extension` (keeping leading dots on dotfiles such as `".bashrc"` -> `".bashrc"`, `".env.local"` -> `".env"`), or `.None` where `OsPath.file_name` is `.None`.
+`file_name(p)` without its trailing `.extension` (keeping leading dots on dotfiles
+such as `".bashrc"` -> `".bashrc"`, `".env.local"` -> `".env"`), or `.None` where
+`OsPath.file_name` is `.None`.
 
 <div class="ref-item" id="std-path-OsPath-file_stem_in"><a class="ref-name" href="#std-path-OsPath-file_stem_in">std.path.OsPath.file_stem_in</a></div>
 
@@ -476,7 +572,8 @@ pub fn OsPath.file_stem(p: OsPath) -> Option<[u8]>
 pub fn OsPath.file_stem_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 ```
 
-`file_name_in(p, flavor)` without its trailing `.extension` (keeping leading dots on dotfiles), or `.None` where `OsPath.file_name_in` is `.None`.
+`file_name_in(p, flavor)` without its trailing `.extension` (keeping leading dots on dotfiles),
+or `.None` where `OsPath.file_name_in` is `.None`.
 
 <div class="ref-item" id="std-path-OsPath-from_bytes"><a class="ref-name" href="#std-path-OsPath-from_bytes">std.path.OsPath.from_bytes</a></div>
 
@@ -524,7 +621,8 @@ Consumes `p` and returns its underlying `std.bytes.Bytes` buffer without copying
 pub fn OsPath.is_absolute(p: OsPath) -> bool
 ```
 
-Whether `p` is absolute/rooted using the host OS's path flavor (`'/'` on POSIX; drive-absolute, UNC, verbatim, device, or rooted on Windows).
+Whether `p` is absolute/rooted using the host OS's path flavor (`'/'` on POSIX; drive-absolute,
+UNC, verbatim, device, or rooted on Windows).
 
 <div class="ref-item" id="std-path-OsPath-is_absolute_in"><a class="ref-name" href="#std-path-OsPath-is_absolute_in">std.path.OsPath.is_absolute_in</a></div>
 
@@ -564,7 +662,8 @@ Whether `p`'s bytes are valid UTF-8, without allocating or copying.
 pub fn OsPath.join(p: OsPath, seg: [u8]) -> OsPath
 ```
 
-Joins `p` and raw segment `seg` using the host OS's path flavor.
+Joins `p` and raw segment `seg` using the host OS's path flavor. An empty `seg` keeps `p`;
+an empty `p` or an absolute/prefixed `seg` returns `seg`; a trailing separator avoids doubling.
 
 <div class="ref-item" id="std-path-OsPath-join_in"><a class="ref-name" href="#std-path-OsPath-join_in">std.path.OsPath.join_in</a></div>
 
@@ -620,7 +719,8 @@ Empty `OsPath` (allocates nothing).
 pub fn OsPath.normalize(p: OsPath) -> OsPath
 ```
 
-Lexically normalizes `p` byte-for-byte using the host OS's path flavor, matching `std.path.normalize_in(std.path.host_flavor(), ...)`.
+Lexically normalizes `p` byte-for-byte using the host OS's path flavor, matching
+`std.path.normalize_in(std.path.host_flavor(), ...)`.
 
 <div class="ref-item" id="std-path-OsPath-normalize_in"><a class="ref-name" href="#std-path-OsPath-normalize_in">std.path.OsPath.normalize_in</a></div>
 
@@ -636,7 +736,8 @@ Lexically normalizes `p` byte-for-byte under `flavor`, matching [`std.path.norma
 pub fn OsPath.parent(p: OsPath) -> Option<[u8]>
 ```
 
-`p` without its final component as a zero-copy byte slice (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`), or `.None` when `p` is empty or at a root.
+`p` without its final component as a zero-copy byte slice (`"/a/b"` -> `"/a"`,
+`"/a"` -> `"/"`, `"a"` -> `""`), or `.None` when `p` is empty or at a root.
 
 <div class="ref-item" id="std-path-OsPath-parent_in"><a class="ref-name" href="#std-path-OsPath-parent_in">std.path.OsPath.parent_in</a></div>
 
@@ -644,7 +745,8 @@ pub fn OsPath.parent(p: OsPath) -> Option<[u8]>
 pub fn OsPath.parent_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 ```
 
-`p` without its final component under `flavor` as a zero-copy byte slice, or `.None` when `p` is empty or already at a root/prefix.
+`p` without its final component under `flavor` as a zero-copy byte slice, or `.None` when `p`
+is empty or already at a root/prefix.
 
 <div class="ref-item" id="std-path-OsPath-push"><a class="ref-name" href="#std-path-OsPath-push">std.path.OsPath.push</a></div>
 
@@ -700,7 +802,8 @@ Whether `p` starts with raw byte prefix `prefix`.
 pub fn OsPath.to_cstr(p: OsPath) -> std.bytes.Bytes fails { std.Malformed }
 ```
 
-Copies `p` into a NUL-terminated `Bytes` buffer for C syscalls, failing `Malformed { at }` at the first embedded NUL byte.
+Copies `p` into a NUL-terminated `Bytes` buffer for C syscalls, failing `Malformed { at }`
+at the first embedded NUL byte.
 
 <div class="ref-item" id="std-path-OsPath-to_str"><a class="ref-name" href="#std-path-OsPath-to_str">std.path.OsPath.to_str</a></div>
 
@@ -708,7 +811,8 @@ Copies `p` into a NUL-terminated `Bytes` buffer for C syscalls, failing `Malform
 pub fn OsPath.to_str(p: OsPath) -> str fails { std.Malformed }
 ```
 
-Validates `p` as UTF-8 and copies it into an owned `str`, failing `Malformed { at }` at the first invalid byte (matching `std.bytes.Bytes.to_str`).
+Validates `p` as UTF-8 and copies it into an owned `str`, failing `Malformed { at }`
+at the first invalid byte (matching `std.bytes.Bytes.to_str`).
 
 <div class="ref-item" id="std-path-OsPath-to_str_lossy"><a class="ref-name" href="#std-path-OsPath-to_str_lossy">std.path.OsPath.to_str_lossy</a></div>
 
@@ -716,7 +820,8 @@ Validates `p` as UTF-8 and copies it into an owned `str`, failing `Malformed { a
 pub fn OsPath.to_str_lossy(p: OsPath) -> str
 ```
 
-Decodes `p` as UTF-8, replacing each maximal ill-formed byte subsequence with `U+FFFD` (`\u{fffd}`).
+Decodes `p` as UTF-8, replacing each maximal ill-formed byte subsequence with
+`U+FFFD` (`\u{fffd}`). Never panics.
 
 <div class="ref-item" id="std-path-OsPath-to_win32_wide"><a class="ref-name" href="#std-path-OsPath-to_win32_wide">std.path.OsPath.to_win32_wide</a></div>
 
@@ -724,7 +829,11 @@ Decodes `p` as UTF-8, replacing each maximal ill-formed byte subsequence with `U
 pub fn OsPath.to_win32_wide(p: OsPath) -> Vec<u16> fails { std.Malformed }
 ```
 
-Encodes `p` as a NUL-terminated UTF-16 path for Win32 `*W` APIs via [`std.sys.to_win32_wide_path`](std-sys.html#std-sys-to_win32_wide_path), rewriting `'/'` to `'\\'` outside verbatim paths and adding `\\?\` / `\\?\UNC\` for normalized long (>= 248 UTF-16 unit) drive-absolute or UNC paths.
+Encodes `p` as a NUL-terminated UTF-16 path for Win32 `*W` APIs via
+[`std.sys.to_win32_wide_path`](std-sys.html#std-sys-to_win32_wide_path), rewriting `'/'` to `'\\'` outside verbatim paths and adding
+`\\?\` / `\\?\UNC\` for normalized long (>= 248 UTF-16 unit) drive-absolute or UNC paths.
+Fails closed with `Malformed { at }` on invalid UTF-8 or embedded NUL bytes (matching
+`OsPath.to_cstr`), so ill-formed paths are never silently rewritten to a different filename.
 
 <div class="ref-item" id="std-path-OsPath-view_of"><a class="ref-name" href="#std-path-OsPath-view_of">std.path.OsPath.view_of</a></div>
 
@@ -748,7 +857,8 @@ Empty `OsPath` with space reserved for `cap` bytes.
 pub fn OsPath.with_extension(p: OsPath, ext: [u8]) -> Option<OsPath>
 ```
 
-Returns `p` with its leaf extension replaced by raw bytes `ext` under the host flavor (see `OsPath.with_extension_in`).
+Returns `p` with its leaf extension replaced by raw bytes `ext` under the host flavor (see
+`OsPath.with_extension_in`).
 
 <div class="ref-item" id="std-path-OsPath-with_extension_in"><a class="ref-name" href="#std-path-OsPath-with_extension_in">std.path.OsPath.with_extension_in</a></div>
 
@@ -756,7 +866,11 @@ Returns `p` with its leaf extension replaced by raw bytes `ext` under the host f
 pub fn OsPath.with_extension_in(p: OsPath, flavor: PathFlavor, ext: [u8]) -> Option<OsPath>
 ```
 
-Returns `p` with its leaf extension replaced by raw bytes `ext` under `flavor`, or `.None` where `OsPath.file_name_in` is `.None`.
+Returns `p` with its leaf extension replaced by raw bytes `ext` under `flavor`, or `.None`
+where `OsPath.file_name_in` is `.None`. Preserves arbitrary non-UTF-8 bytes, trims trailing
+separators, keeps leading dots on dotfiles, strips a single leading `'.'` from `ext`, removes
+the extension and `'.'` when `ext` is empty (or `"."`), and appends any remaining bytes
+verbatim after `'.'`.
 
 <div class="ref-item" id="std-path-OsPath-with_extension_str"><a class="ref-name" href="#std-path-OsPath-with_extension_str">std.path.OsPath.with_extension_str</a></div>
 
@@ -764,7 +878,8 @@ Returns `p` with its leaf extension replaced by raw bytes `ext` under `flavor`, 
 pub fn OsPath.with_extension_str(p: OsPath, ext: str) -> Option<OsPath>
 ```
 
-Returns `p` with its leaf extension replaced by UTF-8 `ext` under the host flavor (see `OsPath.with_extension_in`).
+Returns `p` with its leaf extension replaced by UTF-8 `ext` under the host flavor (see
+`OsPath.with_extension_in`).
 
 <div class="ref-item" id="std-path-OsPath-with_extension_str_in"><a class="ref-name" href="#std-path-OsPath-with_extension_str_in">std.path.OsPath.with_extension_str_in</a></div>
 
@@ -772,11 +887,12 @@ Returns `p` with its leaf extension replaced by UTF-8 `ext` under the host flavo
 pub fn OsPath.with_extension_str_in(p: OsPath, flavor: PathFlavor, ext: str) -> Option<OsPath>
 ```
 
-Returns `p` with its leaf extension replaced by UTF-8 `ext` under `flavor` (see `OsPath.with_extension_in`).
+Returns `p` with its leaf extension replaced by UTF-8 `ext` under `flavor` (see
+`OsPath.with_extension_in`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for OsPath</code> <code>std.Eq for OsPath</code> <code>std.Hash for OsPath</code> <code>std.Ord for OsPath</code> <code>std.Show for OsPath</code></p>
+<p class="ref-impls"><code id="std-path-Default_for_OsPath">std.Default for std.path.OsPath</code> <code id="std-path-Eq_for_OsPath">std.Eq for std.path.OsPath</code> <code id="std-path-Hash_for_OsPath">std.Hash for std.path.OsPath</code> <code id="std-path-Ord_for_OsPath">std.Ord for std.path.OsPath</code> <code id="std-path-Show_for_OsPath">std.Show for std.path.OsPath</code></p>
 
 
 ## std/path/posix.blood
@@ -799,7 +915,8 @@ The directories every in-memory filesystem answers for: `/` and `.` themselves.
 pub fn extension(p: str) -> str fails { NotFound }
 ```
 
-The text after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile), or `NotFound`.
+The text after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
+or `NotFound`. An owned copy, like [`std.path.file_name`](std-path.html#std-path-file_name).
 
 <div class="ref-item" id="std-path-extension_view"><a class="ref-name" href="#std-path-extension_view">std.path.extension_view</a></div>
 
@@ -815,7 +932,8 @@ Zero-copy view of [`std.path.extension`](std-path.html#std-path-extension), or `
 pub fn file_name(p: str) -> str fails { NotFound }
 ```
 
-The owned final component without trailing slashes, or `NotFound` for an empty path, a root, or a final `.` or `..`.
+The owned final component without trailing slashes, or `NotFound` for an empty path,
+a root, or a final `.` or `..`.
 
 <div class="ref-item" id="std-path-file_name_view"><a class="ref-name" href="#std-path-file_name_view">std.path.file_name_view</a></div>
 
@@ -847,7 +965,8 @@ Whether `p` is one of [`std.path.ROOTS`](std-path.html#std-path-ROOTS).
 pub fn join(base: str, child: str) -> str
 ```
 
-Joins `base` and `child` with `'/'`.
+Joins `base` and `child` with `'/'`. An empty `child` keeps `base`; an empty `base` or an
+absolute `child` returns `child`.
 
 <div class="ref-item" id="std-path-parent"><a class="ref-name" href="#std-path-parent">std.path.parent</a></div>
 
@@ -855,7 +974,8 @@ Joins `base` and `child` with `'/'`.
 pub fn parent(p: str) -> str fails { NotFound }
 ```
 
-The owned parent (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`), or `NotFound` for an empty path or a root.
+The owned parent (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`),
+or `NotFound` for an empty path or a root. `.` and `..` give `""`.
 
 <div class="ref-item" id="std-path-parent_view"><a class="ref-name" href="#std-path-parent_view">std.path.parent_view</a></div>
 
@@ -879,5 +999,6 @@ Byte length after stripping all trailing slashes, including the root slash.
 pub fn with_extension(p: str, ext: str) -> str fails { NotFound }
 ```
 
-Returns `p` with its POSIX leaf extension replaced by `ext`, or fails `NotFound` when `p` has no file name (see [`std.path.with_extension_in`](std-path.html#std-path-with_extension_in) for dotfile, empty-`ext`, and separator rules).
+Returns `p` with its POSIX leaf extension replaced by `ext`, or fails `NotFound` when `p` has
+no file name (see [`std.path.with_extension_in`](std-path.html#std-path-with_extension_in) for dotfile, empty-`ext`, and separator rules).
 

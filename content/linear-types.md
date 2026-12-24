@@ -5,7 +5,7 @@ description: Values that must be used up exactly once, so files get closed, task
 
 ## Must be used, exactly once
 
-A normal value can be dropped whenever the program is done with it. A **linear** value can't: the program must hand it to a function that consumes it, exactly once, on every path. Forget, and the code doesn't compile.
+A normal value can be dropped whenever the program is done with it. A **linear** value can't. The program must pass it to a function that consumes it, exactly once, on every path, or the code doesn't compile.
 
 ```blood
 pub linear struct Ticket { id: u64 }
@@ -35,7 +35,6 @@ pub fn forget() {
 }
 ```
 
-That's a resource leak caught at compile time.
 
 ## Where Blood uses them
 
@@ -45,6 +44,7 @@ That's a resource leak caught at compile time.
 | `std.tasks.Task<T, E>` | `join`, `join_ok` or `cancel` |
 | `std.sync.Shared<T>` | `release` (or `release_mutex`, `release_with`) |
 | `std.sync.Mutex<T>`, `std.sync.Channel<T>` | `into_inner`, `release`, `close_drain` |
+| `std.sync.SingleFlight<K, V, E>` | `release` |
 | `std.r#test.TempDir` | `close` or `keep` |
 | `kv.KvDb` | Closing the database |
 
@@ -84,9 +84,11 @@ Vec.drain_with(move fds) { move fd => close(move fd) }
 
 `if x is .Some(v)` on a named local only borrows. Write `if move x is .Some(v)` to consume it.
 
+A `std.SlotMap<T>` can hold linear values too. `SlotMap.into_values(move m)` ends it and returns them in a `Vec`. See [Memory](memory#stable-keys-with-slotmap).
+
 ## Generic code
 
-A plain type parameter `<T>` on a function means `T` can be dropped, which rules out linear types. Write `<T: ?Discard>` to accept them; the body must then consume every `T` it owns.
+A plain type parameter `<T>` on a function means `T` can be dropped, which rules out linear types. Write `<T: ?Discard>` to accept them. The body must then consume every `T` it owns.
 
 ```blood
 pub fn pass<T: ?Discard>(move x: T) -> T { x }

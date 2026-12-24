@@ -25,11 +25,11 @@ test "building structs" {
 }
 ```
 
-Fields can have defaults, and a literal can leave those fields out. `..a` fills the remaining fields from `a`; fields that aren't `Copy` move out of it. `Row { name }` is short for `Row { name: name }`.
+Fields can have defaults, and a literal can leave those fields out. `..a` fills the remaining fields from `a`, and fields that aren't `Copy` move out of it. `Row { name }` is short for `Row { name: name }`.
 
 Fields can be separated by newlines or commas.
 
-A struct can't contain itself directly. Break the cycle with a `Vec` or a `Box`; wrapping the field in `Option` isn't enough, because an `Option<Row>` still holds a whole `Row`.
+A struct can't contain itself directly. Break the cycle with a `Vec` or a `Box`. Wrapping the field in `Option` doesn't break it, because an `Option<Row>` still holds a whole `Row`.
 
 ## Enums
 
@@ -83,7 +83,7 @@ test "recursive enum" {
 }
 ```
 
-### Make wrong states impossible
+### Use an enum for exclusive states
 
 This door can be both open and locked:
 
@@ -113,7 +113,7 @@ test "option" {
 }
 ```
 
-`Result<T, E>` holds `.Ok(value)` or `.Err(error)`. Most Blood code doesn't return `Result`; it declares `fails { E }` instead (see [Errors](errors)). `try f()` turns a failing call into a `Result` when you want one as a value.
+`Result<T, E>` holds `.Ok(value)` or `.Err(error)`. Most Blood code doesn't return `Result`. It declares `fails { E }` instead (see [Errors](errors)). `try f()` turns a failing call into a `Result` when you want one as a value.
 
 Useful methods: `is_some`, `is_none`, `unwrap_or`, `map`, and `ok` and `err` on a `Result`. `??` gives a default for `.None`.
 
@@ -158,7 +158,7 @@ test "arrays, vecs and slices" {
 }
 ```
 
-Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. `v[i]` borrows the element and traps if `i` is out of range. `v.get_view(i)` returns an `Option` instead. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
+Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. One exception in 0.0.21: a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, passed to a generic function that expects `[T]` is refused with `type_mismatch`. Pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, and it didn't land. `v[i]` borrows the element and traps if `i` is out of range. `v.get_view(i)` returns an `Option` instead. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
 
 ## Map and Set
 
@@ -182,9 +182,26 @@ test "map and set" {
 > [!WARNING]
 > `Map` and `Set` hash without a random seed. That makes them fast and their order repeatable, but someone who picks the keys can make lookups slow. For keys from users or the network, use `std.SecureMap`.
 
+## Converting numbers
+
+There's no `as`. Call `x.to_u8()`, `x.to_i64()`, `x.to_f64()` and so on. An integer conversion never traps: a value that doesn't fit wraps. Clamp it first if that matters.
+
+```blood
+test "conversions wrap" {
+    let n: i64 = -4
+    assert n.to_u64() == 18446744073709551612
+    assert std.num.max(n, 0).to_u64() == 0
+    let big: u64 = 300
+    assert big.to_u8() == 44
+    assert std.num.clamp(big, 0, 255).to_u8() == 255
+}
+```
+
+A float stops at the limits of the integer type instead, and NaN becomes 0.
+
 ## Box
 
-`Box<T>` puts one value on the heap with one owner: `Box.new(x)`, `.view()`, `.set(x)`, `.take()`. You rarely need it; `Vec` and recursive enums cover most cases.
+`Box<T>` puts one value on the heap with one owner. The handle is 8 bytes on 64-bit targets. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element. You rarely need it, because `Vec` and recursive enums cover most cases.
 
 ## Copy, affine and linear
 
@@ -196,7 +213,7 @@ Every type is one of three kinds, decided where the type is declared:
 | Affine | nothing (the default) | Moves on assignment; `.clone()` makes a second copy |
 | Linear | `linear struct` or `linear enum` | Must be consumed exactly once |
 
-[Linear types](linear-types) covers the third kind. `.clone()` is built in for every type whose parts can be cloned; you never derive or write it.
+[Linear types](linear-types) covers the third kind. `.clone()` is built in for every type whose parts can be cloned. You don't derive or write it.
 
 ## Layout
 

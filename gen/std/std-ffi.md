@@ -3,7 +3,7 @@ title: std/ffi
 description: C strings, raw pointers and sizes for calling C. 67 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -32,7 +32,9 @@ pub struct CFn<F>
 pub fn CFn.from_raw<F>(addr: u64) -> CFn<F> needs { std.Unsafe }
 ```
 
-The C function at `addr`, for a `dlsym` answer or a slot read out of a C vtable.
+The C function at `addr`, for a `dlsym` answer or a slot read out of a C vtable. Nothing
+checks that `addr` is code, or code of signature `F`: calling a wrong one is C's undefined
+behaviour, which is what `std.Unsafe` buys.
 
 <div class="ref-item" id="std-ffi-CFn-is_null"><a class="ref-name" href="#std-ffi-CFn-is_null">std.ffi.CFn.is_null</a></div>
 
@@ -48,7 +50,9 @@ Whether this is the `NULL` a C table stores in an empty slot.
 pub fn CFn.null<F>() -> CFn<F>
 ```
 
-The null pointer, for a table built whole; a nullable field wants `Option<CFn<F>>`'s `None`, which is the same word.
+The null pointer, for a nullable `@repr(C)` record field or a table built whole (Blood's
+tagged `Option` cannot cross inside a C record; reserve `Option<CFn<F>>` for a standalone
+nullable function pointer across the C ABI). Calling one traps in C, never in Blood.
 
 <div class="ref-item" id="std-ffi-CFn-raw"><a class="ref-name" href="#std-ffi-CFn-raw">std.ffi.CFn.raw</a></div>
 
@@ -66,7 +70,7 @@ The address this holds: C compares it with `NULL`; Blood never mints another `CF
 <div class="ref-item" id="std-ffi-CStr"><a class="ref-name" href="#std-ffi-CStr">std.ffi.CStr</a></div>
 
 ```blood sig
-pub enum CStr
+pub enum CStr { Raw { addr: u64 } }
 ```
 
 Non-null NUL-terminated `const char *`; crosses `extern service` and `@export` as `ptr`.
@@ -87,7 +91,8 @@ pub const CSTR_STACK_MAX: u64
 pub fn cstr_static(s: str) -> CStr
 ```
 
-Compiler entry for `c"..."` static `CStr` literals: wraps a static NUL-terminated `.rodata` string literal with zero heap or `Arena` allocation.
+Compiler entry for `c"..."` static `CStr` literals: wraps a static NUL-terminated `.rodata` string
+literal with zero heap or `Arena` allocation. Direct calls with non-literal arguments are refused by `check`.
 
 <div class="ref-item" id="std-ffi-CStr-as_ptr"><a class="ref-name" href="#std-ffi-CStr-as_ptr">std.ffi.CStr.as_ptr</a></div>
 
@@ -103,7 +108,7 @@ Raw `const char *` address; traps `use_after_free` if `c` is null or its `Arena`
 pub fn CStr.from_bytes(bytes: [u8]) -> CStr needs { std.mem.Arena } fails { std.Malformed }
 ```
 
-Copies `bytes` and a trailing NUL into the current arena.
+Copies `bytes` and a trailing NUL into the current arena. Rejects any interior NUL.
 
 <div class="ref-item" id="std-ffi-CStr-from_str"><a class="ref-name" href="#std-ffi-CStr-from_str">std.ffi.CStr.from_str</a></div>
 
@@ -111,7 +116,7 @@ Copies `bytes` and a trailing NUL into the current arena.
 pub fn CStr.from_str(s: str) -> CStr needs { std.mem.Arena } fails { std.Malformed }
 ```
 
-Copies `s` and a trailing NUL into the current arena.
+Copies `s` and a trailing NUL into the current arena. Rejects any interior NUL.
 
 <div class="ref-item" id="std-ffi-CStr-len"><a class="ref-name" href="#std-ffi-CStr-len">std.ffi.CStr.len</a></div>
 
@@ -241,7 +246,8 @@ pub fn MutPtr.write_at<T: std.Copy>(p: MutPtr<T>, i: u64, move value: T) needs {
 pub fn Ptr.add<T>(p: Ptr<T>, n: u64) -> Ptr<T> needs { std.Unsafe }
 ```
 
-The pointer `n` elements on, as C's `p + n`: the step is `size_of<T>()` bytes, so a C array is walked in its own stride.
+The pointer `n` elements on, as C's `p + n`: the step is `size_of<T>()` bytes, so a C
+array is walked in its own stride. Stepping a null pointer traps.
 
 <div class="ref-item" id="std-ffi-Ptr-as_const"><a class="ref-name" href="#std-ffi-Ptr-as_const">std.ffi.Ptr.as_const</a></div>
 
@@ -249,7 +255,8 @@ The pointer `n` elements on, as C's `p + n`: the step is `size_of<T>()` bytes, s
 pub fn Ptr.as_const<T>(p: MutPtr<T>) -> Ptr<T>
 ```
 
-The read-only view of the same address, as one of `Ptr`'s own definitions: only the type a `priv` word belongs to builds it, so this is a companion of the type it returns.
+The read-only view of the same address, as one of `Ptr`'s own definitions: only the type a
+`priv` word belongs to builds it, so this is a companion of the type it returns.
 
 <div class="ref-item" id="std-ffi-Ptr-byte_add"><a class="ref-name" href="#std-ffi-Ptr-byte_add">std.ffi.Ptr.byte_add</a></div>
 
@@ -257,7 +264,9 @@ The read-only view of the same address, as one of `Ptr`'s own definitions: only 
 pub fn Ptr.byte_add<T>(p: Ptr<T>, n: u64) -> Ptr<T> needs { std.Unsafe }
 ```
 
-The pointer `n` bytes on, regardless of `size_of<T>()`, so byte offsets stay exact on zero-sized types such as `[u8; 0]` (and opaque `()` once unit is zero-sized).
+The pointer `n` bytes on, regardless of `size_of<T>()`, so byte offsets stay exact on
+zero-sized types such as `[u8; 0]` (and opaque `()` once unit is zero-sized). Stepping a null
+pointer or wrapping the address space traps.
 
 <div class="ref-item" id="std-ffi-Ptr-from_raw"><a class="ref-name" href="#std-ffi-Ptr-from_raw">std.ffi.Ptr.from_raw</a></div>
 
@@ -265,7 +274,8 @@ The pointer `n` bytes on, regardless of `size_of<T>()`, so byte offsets stay exa
 pub fn Ptr.from_raw<T>(addr: u64) -> Ptr<T> needs { std.Unsafe }
 ```
 
-The pointer at `addr`, for an address C hands over as an integer (a `dlsym` answer, a `wl_argument` word, a COM vtable slot).
+The pointer at `addr`, for an address C hands over as an integer (a `dlsym` answer, a
+`wl_argument` word, a COM vtable slot). Nothing checks it points at a `T`.
 
 <div class="ref-item" id="std-ffi-Ptr-is_null"><a class="ref-name" href="#std-ffi-Ptr-is_null">std.ffi.Ptr.is_null</a></div>
 
@@ -297,7 +307,8 @@ The address this holds: C compares it with `NULL`, and Blood never mints another
 pub fn Ptr.read<T: std.Copy>(p: Ptr<T>) -> T needs { std.Unsafe }
 ```
 
-The `T` C stored at this address.
+The `T` C stored at this address. Reading `NULL` traps before the load instead of faulting
+inside it; any other bad address is C's undefined behaviour, which is what `std.Unsafe` buys.
 
 <div class="ref-item" id="std-ffi-Ptr-read_at"><a class="ref-name" href="#std-ffi-Ptr-read_at">std.ffi.Ptr.read_at</a></div>
 
@@ -323,7 +334,7 @@ Growable UTF-8 string pool for C out-sinks (`blood_strpool_t *`).
 <div class="ref-item" id="std-ffi-TextSpan"><a class="ref-name" href="#std-ffi-TextSpan">std.ffi.TextSpan</a></div>
 
 ```blood sig
-pub struct TextSpan
+pub struct TextSpan { off: u32, len: u32 }
 ```
 
 Stable offset/length range inside a `StringPool` (`blood_span_t`).
@@ -342,7 +353,9 @@ pub fn StringPool.capacity(p: StringPool) -> u64
 pub fn StringPool.check_tail(p: StringPool, old_len: u64) fails { std.Malformed }
 ```
 
-Validates both any prefix `0..old_len` (which a `mut StringPool` C loan may have mutated in place without growing `len`) and any appended tail `old_len..len`, failing `Malformed { at }` at the exact invalid byte offset.
+Validates both any prefix `0..old_len` (which a `mut StringPool` C loan may have mutated in
+place without growing `len`) and any appended tail `old_len..len`, failing `Malformed { at }`
+at the exact invalid byte offset.
 
 <div class="ref-item" id="std-ffi-StringPool-clear"><a class="ref-name" href="#std-ffi-StringPool-clear">std.ffi.StringPool.clear</a></div>
 
@@ -357,6 +370,9 @@ pub fn StringPool.get(p: StringPool, span: TextSpan) -> str
 ```
 
 Bounds-, boundary-, and SIMD-UTF-8-validated read of `span` from a pool.
+Because a `mut StringPool` loaned across C FFI can be mutated in `0..old_len` without growing
+`len` (where `c_validate_strpools` only inspects `old_len..new_len`), `get` always verifies
+`span` with zero-alloc SIMD `std.bytes.is_valid_utf8` before constructing `str`.
 
 <div class="ref-item" id="std-ffi-StringPool-len"><a class="ref-name" href="#std-ffi-StringPool-len">std.ffi.StringPool.len</a></div>
 
@@ -382,7 +398,8 @@ pub fn StringPool.push(mut p: StringPool, s: str) -> TextSpan
 pub fn StringPool.validate_tail(p: StringPool, old_len: u64)
 ```
 
-Validates the pool including `0..old_len` and `old_len..len`, trapping `utf8_boundary` on bad UTF-8 or a mid-codepoint `old_len`.
+Validates the pool including `0..old_len` and `old_len..len`, trapping `utf8_boundary` on bad
+UTF-8 or a mid-codepoint `old_len`.
 
 <div class="ref-item" id="std-ffi-StringPool-view_of"><a class="ref-name" href="#std-ffi-StringPool-view_of">std.ffi.StringPool.view_of</a></div>
 
@@ -398,7 +415,7 @@ pub fn StringPool.with_capacity(cap: u64) -> StringPool
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for TextSpan</code> <code>std.Show for TextSpan</code></p>
+<p class="ref-impls"><code id="std-ffi-Eq_for_TextSpan">std.Eq for std.ffi.TextSpan</code> <code id="std-ffi-Show_for_TextSpan">std.Show for std.ffi.TextSpan</code></p>
 
 
 ## std/ffi/types.blood

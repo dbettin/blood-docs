@@ -44,7 +44,7 @@ test "blocks get a namespace unless they have one" {
     assert file_name("model-checking-0123456789") == "model_checking_0123456789.blood"
     assert file_body("a-b", "a-b-ff", "fn f() {}") == "namespace docs.a_b.xff\n\nfn f() {}\n"
     assert file_body("a", "a-ff", "\n  namespace mine\nfn f() {}") == "\n  namespace mine\nfn f() {}\n"
-    assert test_count("test \"a\" {}\n  test \"b\" {}\nfn test() {}") == 2
+    assert test_count("test \"a\" {}\n  test \"b\" {}\nprop \"c\" (x: u8) {}\nfn test() {}") == 3
 }
 
 test "times are written as toISOString does" {

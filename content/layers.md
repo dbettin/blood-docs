@@ -41,7 +41,7 @@ test "memory notes" {
 }
 ```
 
-Operations read layer state; to change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the work happens in small helper functions that take the state as a parameter.
+Operations can read layer state. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so do the work in small helper functions that take the state as a parameter.
 
 A layer can also take parameters, by `view` or `move`, and declare `fails` for errors while it's being built. `let` steps run in order when the `provide` block starts, and are dropped in reverse order when it ends. `defer` and `errdefer` steps register cleanup:
 
@@ -101,20 +101,47 @@ test "wrapping layers" {
 }
 ```
 
-Wrapping layers stack left to right on top of the base layer, wherever the base sits in the list. In `provide { Log.Memory, Log.Stamped, Log.Upper }`, `Log.Upper` sits closest to the body: a write goes through `Upper`, then `Stamped`, then reaches `Memory`. That makes middleware stacks one line long.
+Wrapping layers stack on top of the base layer, wherever the base sits in the list. They stack left to right, so the last one written sits closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, so `Log.Tag(3)` sits closest to the body.
+
+Up to 0.0.20, bare names like `Log.Upper` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
+
+```blood
+pub service Tag {
+    fn wrap(s: str) -> str;
+}
+
+pub layer Tag.Plain: Tag {
+    fn wrap(s: str) -> str { s.clone() }
+}
+
+pub layer Tag.A: Tag needs { Tag } {
+    fn wrap(s: str) -> str { Tag.wrap("A($s)") }
+}
+
+pub layer Tag.B: Tag needs { Tag } {
+    fn wrap(s: str) -> str { Tag.wrap("B($s)") }
+}
+
+test "the last wrapper runs first" {
+    provide { Tag.Plain, Tag.A, Tag.B } { assert Tag.wrap("x") == "A(B(x))" }
+    provide { Tag.B, Tag.A, Tag.Plain } { assert Tag.wrap("x") == "B(A(x))" }
+}
+```
+
+`Tag.B` is written last in the first `provide`, so it wraps `x` first and `Tag.A` wraps the result.
 
 ## How provide orders layers
 
-Within one `provide`, layers for different services can come in any order; Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
+Within one `provide`, layers for different services can come in any order. Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
 
 To choose between layers that provide several services, write `Service = Layer`.
 
 ## Who may provide what
 
-Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`. Otherwise the checker refuses it with `service_wiring`. This is what makes `needs` trustworthy: no function can quietly start using the disk by providing it to itself.
+Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`. Otherwise the checker refuses it with `service_wiring`. Without this rule, a function could start using the disk by providing it to itself, and its `needs` would no longer tell you what it touches.
 
-`provide { std.mem.Arena }` is the exception that every function may use, because an arena only hands out memory. See [Memory](memory#arenas).
+Any function may write `provide { std.mem.Arena }`, because an arena only hands out memory. See [Memory](memory#arenas).
 
 ## Services that cross threads
 
-A service marked `shareable` can be used from worker threads in a pool. Most `std.sys` services are. Data-parallel workers can only reach shareable services; see [Parallelism](parallelism).
+A service marked `shareable` can be used from worker threads in a pool. Most `std.sys` services are. Data-parallel workers can only reach shareable services. See [Parallelism](parallelism).

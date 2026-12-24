@@ -7,7 +7,7 @@ description: A package you depend on can't read files, open sockets or run C cod
 
 Every way a program touches the outside world goes through a [service](effects): files through `std.sys.Fs`, sockets through `std.sys.Net` and so on. That lets the manifest decide which services a package may reach at all.
 
-A package you fetch gets **no** access until you grant it. A CSV parser has no reason to open sockets, and in Blood it can't.
+A package you fetch gets no access until you grant it, so a CSV parser you depend on can't open sockets.
 
 | Capability | Covers |
 |---|---|
@@ -31,21 +31,22 @@ Package {
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
-        Grant { via: ["http", "tls"], caps: [.Fs] }                      // http's own dependency
+        Grant { via: ["http", "schedule"], caps: [.Clock] }              // http's own dependencies
+        Grant { via: ["http", "tls"], caps: [.Fs] }
         Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
     ]
 }
 ```
 
-- A **direct dependency** gets what its `Dep { caps }` lists. Its own manifest can only ask for less.
-- A **dependency of a dependency** that asks for access needs a `Grant` in your root manifest, naming the chain with `via`. Only the root's grants count, and a new chain or a wider request needs a new grant.
-- **Your own package** may do what its `needs` add up to. `caps` narrows that, `caps: []` allows nothing, and `test_caps` adds access for tests.
+- A direct dependency gets what its `Dep { caps }` lists. Its own manifest can only ask for less.
+- A dependency of a dependency that asks for access needs a `Grant` in your root manifest, naming the chain with `via`. Only the root's grants count, and a new chain or a wider request needs a new grant. A package that's also in your `deps` gets its access from its `Dep` only, never from a `Grant`.
+- Your own package may do what its `needs` add up to. `caps` narrows that, `caps: []` allows nothing, and `test_caps` adds access for tests.
 
 `blood pkg add` prints the lines you need and changes nothing until you add them. See [Packages](packages#blood-pkg).
 
 ## C code is all or nothing
 
-C code can do anything the process can, so it isn't sandboxed by capabilities. A fetched package may call C only with `allow_ffi: true` on its `Dep` or `Grant`, and may define C callbacks only for names you list in `allow_callbacks`. Its `ffi.symbols` list says exactly which C symbols it links, so read it before you allow it.
+C code can do anything the process can, so capabilities can't limit it. A fetched package may call C only with `allow_ffi: true` on its `Dep` or `Grant`, and may define C callbacks only for names you list in `allow_callbacks`. Its `ffi.symbols` list says exactly which C symbols it links, so read it before you allow it.
 
 ```blood show
 Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
@@ -53,7 +54,7 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 
 ## Locked contents
 
-`package.lock` pins every fetched file. If a file in `.blood/pkgs/` changes or disappears, Blood refuses the copy. Extra files such as `.DS_Store` are tolerated and the copy is restored from the verified cache.
+`package.lock` pins every fetched file. If a file in `.blood/pkgs/` changes or disappears, or a new one appears, Blood refuses the copy. That includes stray files such as `.DS_Store`. Remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch` to restore it.
 
 ## What this protects against
 

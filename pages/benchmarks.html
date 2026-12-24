@@ -2,10 +2,14 @@
   <section class="bh">
     <div class="page-head">
       <div class="eyebrow">Benchmarks</div>
-      <div class="agent-actions" data-md="benchmarks.md" data-title="Benchmarks">
-        <button type="button" class="act" data-act="copy-md">Copy for agent</button>
-        <a class="act" href="benchmarks.md">.md</a>
-      </div>
+      <details class="agent-menu" data-md="benchmarks.md" data-title="Benchmarks">
+        <summary class="act"><span class="am-label">Copy for agent</span></summary>
+        <div class="am-items">
+          <button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button>
+          <button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this page</small></button>
+          <a href="benchmarks.md">View Markdown<small>Opens benchmarks.md</small></a>
+        </div>
+      </details>
     </div>
     <h1 class="bh-title">really fast</h1>
     <div class="odo-wrap" aria-live="polite">
@@ -13,13 +17,13 @@
       <p class="odo-text"></p>
     </div>
     <div class="odo-chips" role="tablist" aria-label="Headline results"></div>
-    <p class="bh-note">Blood against the best-known tool or library for each job, with identical output checked before any timing. Numbers come from Blood 0.0.17 receipts (size from 0.0.18), the same ones blood-lang.org shows. <a href="#method">How they were measured</a>.</p>
+    <p class="bh-note">Each row compares Blood with a well-known tool or library that does the same job. Numbers come from the Blood 0.0.17 receipts that blood-lang.org shows, and sizes from 0.0.18. <a href="#method">How they were measured</a>.</p>
   </section>
 
   <section class="band" id="race">
     <div class="band-head">
-      <h2>Race them</h2>
-      <p class="sub">Each pair of bars runs at the speed the two programs did, scaled so the slowest finishes in two seconds. Ties are marked; they're inside the noise.</p>
+      <h2>Race</h2>
+      <p class="sub">The bars keep the measured speed ratio, scaled so the slowest finishes in two seconds. A tie means the difference was inside the noise.</p>
     </div>
     <div class="race-tabs" role="tablist" aria-label="Benchmark groups"></div>
     <div class="race-board">
@@ -55,7 +59,7 @@
   <section class="band" id="all">
     <div class="band-head">
       <h2>Every workload</h2>
-      <p class="sub">All 41 measured rows from the benchmark receipts, wins and losses. Right of the line, Blood is faster; left, it's slower. Log scale. Hover a bar for details.</p>
+      <p class="sub">All 41 rows from the benchmark receipts, on a log scale. Blood is faster to the right of the line and slower to the left. Hover over a bar for details.</p>
     </div>
     <div class="dv-filters" role="group" aria-label="Filter">
       <button class="chip" data-f="all" aria-pressed="true">all 41</button>
@@ -78,10 +82,10 @@
   <section class="band" id="method">
     <div class="band-head"><h2>How they were measured</h2></div>
     <div class="method">
-      <div><h3>Same output first</h3><p>Before any timing, both programs' output is hashed and compared, or pixels and volumes are compared exactly. A run that differs doesn't count. A pass with <code>BLOOD_RT_SCRUB=1</code> checks memory handling too.</p></div>
+      <div><h3>Same output</h3><p>Before any timing, both programs' output is hashed and compared, or pixels and volumes are compared exactly. A run that differs doesn't count. A pass with <code>BLOOD_RT_SCRUB=1</code> checks memory handling too.</p></div>
       <div><h3>Matched settings</h3><p>Both sides build for the same CPU (<code>x86-64-v3</code>, no AVX-512), with the allocator named, overflow checks labeled and LTO tried both ways. Rivals are the fastest well-known library for the job, built with <code>-O3</code>.</p></div>
       <div><h3>Interleaved runs</h3><p><code>bbench</code> alternates the two programs (ABBA), at least 10 runs each, only on a quiet machine. It records instruction counts from the CPU's counters, which noisy neighbours can't skew, as well as wall time and memory.</p></div>
-      <div><h3>Honest about noise</h3><p>The 0.0.17 receipts ran on a shared 8-vCPU cloud VM (AMD EPYC 9554P), so they're tagged exploratory, not bare-metal results. Verdicts come from each receipt's statistical judge, not a fixed cutoff.</p></div>
+      <div><h3>Noise</h3><p>The 0.0.17 receipts ran on a shared 8-vCPU cloud VM (AMD EPYC 9554P), so they're tagged exploratory. Bare-metal results may differ. Each verdict comes from the receipt's own statistical test.</p></div>
     </div>
     <p class="fine">Every receipt, harness script and implementation is in <a href="https://github.com/anomalyco/blood-benchmarks" target="_blank" rel="noopener">anomalyco/blood-benchmarks<span class="ext">↗</span></a>. The grep and tools groups time command-line tools written in Blood: <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep</a> against ripgrep, bjq against jq and jaq, and bawk against gawk and mawk. To measure your own code, see <a href="performance.html">Performance</a>.</p>
   </section>

@@ -2,7 +2,7 @@
 
 Unofficial documentation for the [Blood](https://github.com/anomalyco/blood) programming language, in the style of [blood-lang.org](https://blood-lang.org). Not affiliated with or endorsed by the Blood team.
 
-Every Blood example on the site is compiled, and its tests run, with blood 0.0.19 before the site is built. The site also has a std reference generated from the compiler, an animated benchmarks page, a WebAssembly playground and an `llms.txt` for coding agents.
+Every Blood example on the site is compiled, and its tests run, with blood 0.0.21 before the site is built. The site also has standard library pages generated from the compiler, an animated benchmarks page, a WebAssembly playground and an `llms.txt` for coding agents.
 
 ## Build
 
@@ -13,10 +13,10 @@ cd tools
 blood test                                  # the tools' own tests
 (cd verify && blood run -- )                # compile and test every example, writes verified.json
 (cd build  && blood run -- ../..)           # write the site to dist/
-(cd serve  && blood run -- 4321 ../../dist) # serve dist/ and the playground's build endpoint
+(cd mcp && blood run -- site 4321 ../../dist) # serve the site, playground and MCP
 ```
 
-For a deployed server, build a binary once with `cd tools/serve && blood build -o docsserve` and run `docsserve PORT DIST`. `$PORT` overrides the port argument.
+For a deployed server, build a binary once with `cd tools/mcp && blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. `tools/mcp` is a separate package, not a workspace member, because it depends on the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), pinned to v0.3.0. That release doesn't build with Blood 0.0.21, so `tools/mcp` is pinned to Blood 0.0.20.
 
 | Package | What it does |
 |---|---|
@@ -24,9 +24,14 @@ For a deployed server, build a binary once with `cd tools/serve && blood build -
 | `tools/build` (`docsbuild`) | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
 | `tools/verify` (`docsverify`) | Compiles every example and runs its tests |
 | `tools/gen` (`docsgen`) | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
-| `tools/serve` (`docsserve`) | The web server and the playground's compile endpoint |
+| `tools/mcp` (`docsmcp`) | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`) |
 
-`gen/` holds pages generated from the installed compiler. Rebuild them from `tools/gen` with `blood run -- std ../.. PROJECT` (any Blood project) and `blood run -- guide ../..`.
+`gen/` holds pages generated from the installed compiler. Rebuild them from `tools/gen`:
+
+```sh
+blood run -- std ../..                    # the std reference
+blood run -- guide ../..                  # the blood guide cards
+```
 
 The browser scripts in `assets/` are plain JavaScript.
 

@@ -1,15 +1,15 @@
 ---
 title: std/sim
-description: Deterministic simulation: networks, disks and clocks under test. 139 public items, generated from blood's own signatures and doc comments.
+description: Deterministic simulation: networks, disks and clocks under test. 227 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/sim/env.blood](#std-sim-env-blood) | 39 |
-| [std/sim/fs.blood](#std-sim-fs-blood) | 73 |
-| [std/sim/net.blood](#std-sim-net-blood) | 27 |
+| [std/sim/env.blood](#std-sim-env-blood) | 73 |
+| [std/sim/fs.blood](#std-sim-fs-blood) | 83 |
+| [std/sim/net.blood](#std-sim-net-blood) | 71 |
 
 ## std/sim/env.blood
 
@@ -21,7 +21,9 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub layer SimHost
 ```
 
-Bundle of all deterministic `std.sys.*` simulation adapters (`Clock`, `Random`, `Fs`, `Net`, `Poll`, `Env`, `Stdio`, `Process`).
+Bundle of all deterministic `std.sys.*` simulation adapters (`Clock`, `Random`, `Fs`, `Net`,
+`Poll`, `Env`, `Stdio`, `Process`). Provide beside the per-service stateful
+stores (`SimTapeStore`, `SimClockStore`, `SimNetStore`, `SimDisk`, `SimEnvStore`).
 
 <p class="ref-kind">Services</p>
 
@@ -47,7 +49,9 @@ Control service for the simulated `std.sys.Env` inside `SimHost`.
 pub shareable service TapeCtrl
 ```
 
-Shared `std.Tape` control service: one choice stream drives `SimRandom`, `SimNet` faults, `SimFs` crash cuts, and caller-level simulation decisions so an entire run replays bit-for-bit from a single recorded draw sequence.
+Shared `std.Tape` control service: one choice stream drives `SimRandom`, `SimNet` faults,
+`SimFs` crash cuts, and caller-level simulation decisions so an entire run replays bit-for-bit
+from a single recorded draw sequence.
 
 <p class="ref-kind">Layers</p>
 
@@ -57,7 +61,10 @@ Shared `std.Tape` control service: one choice stream drives `SimRandom`, `SimNet
 pub layer std.Gen.FromTape: std.Gen needs { TapeCtrl }
 ```
 
-Bridges `std.Gen` onto the active `TapeCtrl` tape for a whole `SimHost` run: every `Gen` draw consumes the same replayable tape as `SimRandom`, `SimNet` faults, and `SimFs` crash cuts.
+Bridges `std.Gen` onto the active `TapeCtrl` tape for a whole `SimHost` run: every `Gen` draw
+consumes the same replayable tape as `SimRandom`, `SimNet` faults, and `SimFs` crash cuts.
+Provide it lexically inside the scope whose `std.Gen` calls should draw from the simulation
+tape; standalone use (`!st.runner_owned`) records no `sometimes` events.
 
 <div class="ref-item" id="std-sim-SimClock"><a class="ref-name" href="#std-sim-SimClock">std.sim.SimClock</a></div>
 
@@ -65,7 +72,8 @@ Bridges `std.Gen` onto the active `TapeCtrl` tape for a whole `SimHost` run: eve
 pub layer SimClock: std.sys.Clock needs { ClockCtrl }
 ```
 
-Deterministic virtual `std.sys.Clock` backed by `ClockCtrl`: `now` and `wall` read the virtual clock, the zone is UTC, and `sleep` advances the clock instead of blocking.
+Deterministic virtual `std.sys.Clock` backed by `ClockCtrl`: `now` and `wall` read the
+virtual clock, the zone is UTC, and `sleep` advances the clock instead of blocking.
 
 <div class="ref-item" id="std-sim-SimClockStore"><a class="ref-name" href="#std-sim-SimClockStore">std.sim.SimClockStore</a></div>
 
@@ -82,6 +90,7 @@ pub layer SimEnvStore(): EnvCtrl
 ```
 
 Fresh per-`provide` stateful store backing `EnvCtrl`, defaulting to host name `"sim-host"`.
+Uses `EnvCase.Exact` on every host so simulation runs stay deterministic across platforms.
 
 <div class="ref-item" id="std-sim-SimRandom"><a class="ref-name" href="#std-sim-SimRandom">std.sim.SimRandom</a></div>
 
@@ -89,7 +98,9 @@ Fresh per-`provide` stateful store backing `EnvCtrl`, defaulting to host name `"
 pub layer SimRandom: std.sys.Random needs { TapeCtrl }
 ```
 
-Deterministic `std.sys.Random` driven by the shared `std.Tape` (via `TapeCtrl`): every call advances the stream cleanly with zero OS entropy syscalls and replays bit-for-bit from the recorded tape.
+Deterministic `std.sys.Random` driven by the shared `std.Tape` (via `TapeCtrl`): every call
+advances the stream cleanly with zero OS entropy syscalls and replays bit-for-bit from the
+recorded tape.
 
 <div class="ref-item" id="std-sim-SimSysEnv"><a class="ref-name" href="#std-sim-SimSysEnv">std.sim.SimSysEnv</a></div>
 
@@ -112,7 +123,7 @@ Fresh per-`provide` stateful store backing `TapeCtrl`.
 <div class="ref-item" id="std-sim-ClockState"><a class="ref-name" href="#std-sim-ClockState">std.sim.ClockState</a></div>
 
 ```blood sig
-pub struct ClockState
+pub struct ClockState { mono_ns: u64, wall_base_ns: i64, wall_skew_ns: i64, auto_step_ns: u64, sleeps: u64 }
 ```
 
 Virtual clock state shared by `SimClock`, `SimNet`, and `SimPoll`.
@@ -123,7 +134,8 @@ Virtual clock state shared by `SimClock`, `SimNet`, and `SimPoll`.
 pub struct Env
 ```
 
-Unified controller facade for driving a `std.sim.SimHost` run from one `std.Tape` and one virtual clock.
+Unified controller facade for driving a `std.sim.SimHost` run from one `std.Tape` and one virtual
+clock.
 
 <div class="ref-item" id="std-sim-EnvState"><a class="ref-name" href="#std-sim-EnvState">std.sim.EnvState</a></div>
 
@@ -139,7 +151,293 @@ Mutable state behind one `SimEnvStore`: variables, arguments, and host name.
 pub linear struct GenLease
 ```
 
-Linear lease returned by `Env.open_gen`: holds the simulation tape that was displaced when the outer `std.Gen` runner tape was installed into `TapeCtrl`, its `TapeCtrl` lease id, and the outer `std.Gen` checkout token.
+Linear lease returned by `Env.open_gen`: holds the simulation tape that was displaced when
+the outer `std.Gen` runner tape was installed into `TapeCtrl`, its `TapeCtrl` lease id, and
+the outer `std.Gen` checkout token. Consume it with `Env.close_gen`.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sim-ClockCtrl-advance"><a class="ref-name" href="#std-sim-ClockCtrl-advance">std.sim.ClockCtrl.advance</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.advance(ns: u64)
+```
+
+Advances monotonic time by `ns` nanoseconds (saturating at `u64.MAX`).
+
+<div class="ref-item" id="std-sim-ClockCtrl-now_ns"><a class="ref-name" href="#std-sim-ClockCtrl-now_ns">std.sim.ClockCtrl.now_ns</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.now_ns() -> u64
+```
+
+Current monotonic time in nanoseconds, advancing by `auto_step_ns` after reading.
+
+<div class="ref-item" id="std-sim-ClockCtrl-peek_ns"><a class="ref-name" href="#std-sim-ClockCtrl-peek_ns">std.sim.ClockCtrl.peek_ns</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.peek_ns() -> u64
+```
+
+Current monotonic time in nanoseconds without applying `auto_step_ns`.
+
+<div class="ref-item" id="std-sim-ClockCtrl-reset"><a class="ref-name" href="#std-sim-ClockCtrl-reset">std.sim.ClockCtrl.reset</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.reset()
+```
+
+Resets the virtual clock back to zero with no skew or step.
+
+<div class="ref-item" id="std-sim-ClockCtrl-set_mono"><a class="ref-name" href="#std-sim-ClockCtrl-set_mono">std.sim.ClockCtrl.set_mono</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.set_mono(ns: u64)
+```
+
+Sets monotonic time to `ns` nanoseconds (monotonic: ignores values below current).
+
+<div class="ref-item" id="std-sim-ClockCtrl-set_step"><a class="ref-name" href="#std-sim-ClockCtrl-set_step">std.sim.ClockCtrl.set_step</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.set_step(step_ns: u64)
+```
+
+Sets the automatic increment added on each `Clock.now` / `Clock.wall` read (`0` disables).
+
+<div class="ref-item" id="std-sim-ClockCtrl-set_wall_base"><a class="ref-name" href="#std-sim-ClockCtrl-set_wall_base">std.sim.ClockCtrl.set_wall_base</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.set_wall_base(ns: i64)
+```
+
+Sets the wall-clock epoch base (nanoseconds since Unix epoch at `mono_ns == 0`).
+
+<div class="ref-item" id="std-sim-ClockCtrl-set_wall_skew"><a class="ref-name" href="#std-sim-ClockCtrl-set_wall_skew">std.sim.ClockCtrl.set_wall_skew</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.set_wall_skew(skew_ns: i64)
+```
+
+Sets signed wall-clock skew relative to `wall_base_ns + mono_ns` (for clock-jump tests).
+
+<div class="ref-item" id="std-sim-ClockCtrl-sleep"><a class="ref-name" href="#std-sim-ClockCtrl-sleep">std.sim.ClockCtrl.sleep</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.sleep(ns: u64)
+```
+
+Advances virtual monotonic time by `ns` and records one virtual sleep.
+
+<div class="ref-item" id="std-sim-ClockCtrl-sleeps"><a class="ref-name" href="#std-sim-ClockCtrl-sleeps">std.sim.ClockCtrl.sleeps</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.sleeps() -> u64
+```
+
+Total number of virtual `Clock.sleep` calls served.
+
+<div class="ref-item" id="std-sim-ClockCtrl-wall_now"><a class="ref-name" href="#std-sim-ClockCtrl-wall_now">std.sim.ClockCtrl.wall_now</a></div>
+
+```blood sig
+fn std.sim.ClockCtrl.wall_now() -> std.time.Timestamp
+```
+
+Current wall clock reading (`wall_base_ns + mono_ns + wall_skew_ns`), stepping if enabled.
+
+<div class="ref-item" id="std-sim-EnvCtrl-arg"><a class="ref-name" href="#std-sim-EnvCtrl-arg">std.sim.EnvCtrl.arg</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.arg(i: u64) -> std.Option<str>
+```
+
+Returns the `i`th simulated command-line argument.
+
+<div class="ref-item" id="std-sim-EnvCtrl-arg_bytes"><a class="ref-name" href="#std-sim-EnvCtrl-arg_bytes">std.sim.EnvCtrl.arg_bytes</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.arg_bytes(i: u64) -> std.Option<std.bytes.Bytes>
+```
+
+Returns the raw UTF-8 bytes of the `i`th simulated command-line argument.
+
+<div class="ref-item" id="std-sim-EnvCtrl-hostname"><a class="ref-name" href="#std-sim-EnvCtrl-hostname">std.sim.EnvCtrl.hostname</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.hostname() -> str fails { std.sys.IoError }
+```
+
+Returns the simulated host name.
+
+<div class="ref-item" id="std-sim-EnvCtrl-push_arg"><a class="ref-name" href="#std-sim-EnvCtrl-push_arg">std.sim.EnvCtrl.push_arg</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.push_arg(a: str)
+```
+
+Appends `a` as the next command-line argument.
+
+<div class="ref-item" id="std-sim-EnvCtrl-set"><a class="ref-name" href="#std-sim-EnvCtrl-set">std.sim.EnvCtrl.set</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.set(name: str, value: str)
+```
+
+Sets `name` to `value`, replacing any earlier value (invalid names or NUL values are ignored).
+
+<div class="ref-item" id="std-sim-EnvCtrl-set_hostname"><a class="ref-name" href="#std-sim-EnvCtrl-set_hostname">std.sim.EnvCtrl.set_hostname</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.set_hostname(h: str)
+```
+
+Sets the host name returned by `std.sys.Env.hostname`.
+
+<div class="ref-item" id="std-sim-EnvCtrl-var"><a class="ref-name" href="#std-sim-EnvCtrl-var">std.sim.EnvCtrl.var</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.var(name: str) -> std.Option<str>
+```
+
+Looks up `name` in the simulated environment table.
+
+<div class="ref-item" id="std-sim-EnvCtrl-var_bytes"><a class="ref-name" href="#std-sim-EnvCtrl-var_bytes">std.sim.EnvCtrl.var_bytes</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.var_bytes(name: str) -> std.Option<std.bytes.Bytes>
+```
+
+Looks up the raw OS bytes of `name` in the simulated environment table.
+
+<div class="ref-item" id="std-sim-EnvCtrl-vars_bytes"><a class="ref-name" href="#std-sim-EnvCtrl-vars_bytes">std.sim.EnvCtrl.vars_bytes</a></div>
+
+```blood sig
+fn std.sim.EnvCtrl.vars_bytes() -> std.Vec<std.sys.EnvEntryBytes>
+```
+
+Returns all simulated environment entries as raw `(key, value)` pairs.
+
+<div class="ref-item" id="std-sim-TapeCtrl-check_exact"><a class="ref-name" href="#std-sim-TapeCtrl-check_exact">std.sim.TapeCtrl.check_exact</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.check_exact() -> std.Option<str>
+```
+
+Strict-replay drift diagnostic (`None` when every draw matched and none remained unread).
+
+<div class="ref-item" id="std-sim-TapeCtrl-draws"><a class="ref-name" href="#std-sim-TapeCtrl-draws">std.sim.TapeCtrl.draws</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.draws() -> std.Vec<u64>
+```
+
+Clones the draws recorded on the shared tape so far.
+
+<div class="ref-item" id="std-sim-TapeCtrl-enter_gen"><a class="ref-name" href="#std-sim-TapeCtrl-enter_gen">std.sim.TapeCtrl.enter_gen</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.enter_gen(move tape: std.Tape) -> (std.Tape, u64)
+```
+
+Marks the shared tape as owned by an `Env.open_gen` runner with a fresh lease id, clears
+its `sometimes` events, swaps in `tape`, and returns the previous tape and the lease id.
+Traps if a runner already owns the tape or a tape is checked out.
+
+<div class="ref-item" id="std-sim-TapeCtrl-leave_gen"><a class="ref-name" href="#std-sim-TapeCtrl-leave_gen">std.sim.TapeCtrl.leave_gen</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.leave_gen(move prev: std.Tape, lease_id: u64) -> (std.Tape, std.Vec<std.gen.SometimesEvent>)
+```
+
+Clears runner ownership, swaps `prev` back in, and returns the runner's updated tape
+together with the drained `sometimes` events. Traps unless a runner owns the tape with
+`lease_id` and no tape is checked out.
+
+<div class="ref-item" id="std-sim-TapeCtrl-load"><a class="ref-name" href="#std-sim-TapeCtrl-load">std.sim.TapeCtrl.load</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.load(draws: std.Vec<u64>)
+```
+
+Loads `draws` in clamping replay mode (`std.Tape.replaying`).
+
+<div class="ref-item" id="std-sim-TapeCtrl-load_strict"><a class="ref-name" href="#std-sim-TapeCtrl-load_strict">std.sim.TapeCtrl.load_strict</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.load_strict(draws: std.Vec<u64>)
+```
+
+Loads `draws` in strict replay mode (`std.Tape.replaying_strict`).
+
+<div class="ref-item" id="std-sim-TapeCtrl-load_tape"><a class="ref-name" href="#std-sim-TapeCtrl-load_tape">std.sim.TapeCtrl.load_tape</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.load_tape(move tape: std.Tape)
+```
+
+Replaces the shared tape with `tape`. Traps while a runner owns the tape or a tape is
+checked out.
+
+<div class="ref-item" id="std-sim-TapeCtrl-pick"><a class="ref-name" href="#std-sim-TapeCtrl-pick">std.sim.TapeCtrl.pick</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.pick(n: u64) -> u64
+```
+
+Draws one choice in `0..n` from the shared tape (`n == 0` clamps to `1`). Traps while a
+tape is checked out.
+
+<div class="ref-item" id="std-sim-TapeCtrl-put_tape"><a class="ref-name" href="#std-sim-TapeCtrl-put_tape">std.sim.TapeCtrl.put_tape</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.put_tape(move tape: std.Tape, token: u64)
+```
+
+Returns `tape` previously taken with `take_tape` and its matching `token`. Traps unless
+`token` matches the active checkout.
+
+<div class="ref-item" id="std-sim-TapeCtrl-record_sometimes"><a class="ref-name" href="#std-sim-TapeCtrl-record_sometimes">std.sim.TapeCtrl.record_sometimes</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.record_sometimes(label: str, cond: bool)
+```
+
+Records a `sometimes` observation while an `Env.open_gen` runner owns the tape (a no-op
+otherwise so standalone `std.Gen.FromTape` cannot accumulate unbounded events).
+
+<div class="ref-item" id="std-sim-TapeCtrl-replay_token"><a class="ref-name" href="#std-sim-TapeCtrl-replay_token">std.sim.TapeCtrl.replay_token</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.replay_token(suite: str, seed: u64) -> str
+```
+
+Encodes the recorded draws as a `bt1_` replay token.
+
+<div class="ref-item" id="std-sim-TapeCtrl-seed"><a class="ref-name" href="#std-sim-TapeCtrl-seed">std.sim.TapeCtrl.seed</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.seed(seed: u64)
+```
+
+Resets the shared tape to a fresh explore stream seeded with `seed`.
+
+<div class="ref-item" id="std-sim-TapeCtrl-take_tape"><a class="ref-name" href="#std-sim-TapeCtrl-take_tape">std.sim.TapeCtrl.take_tape</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.take_tape() -> (std.Tape, u64)
+```
+
+Swaps out the shared tape (leaving a fresh seed-0 placeholder) so a caller can pass it
+`mut` into a tape-driven helper like `Disk.crash_from` without holding nested locks, and
+returns the tape with a unique non-zero checkout token. Traps if a tape is already checked out.
+
+<div class="ref-item" id="std-sim-TapeCtrl-uint_span"><a class="ref-name" href="#std-sim-TapeCtrl-uint_span">std.sim.TapeCtrl.uint_span</a></div>
+
+```blood sig
+fn std.sim.TapeCtrl.uint_span(lo: u64, hi: u64) -> u64
+```
+
+Draws an inclusive `u64` in `lo..=hi` from the shared tape (`hi < lo` clamps to `lo`).
 
 <p class="ref-kind">Functions</p>
 
@@ -149,7 +447,8 @@ Linear lease returned by `Env.open_gen`: holds the simulation tape that was disp
 pub fn Env.advance(d: std.time.Duration) needs { ClockCtrl, NetCtrl }
 ```
 
-Advances virtual monotonic time by `d` (clamping negative durations to zero) and delivers any network chunks now due.
+Advances virtual monotonic time by `d` (clamping negative durations to zero) and delivers any
+network chunks now due.
 
 <div class="ref-item" id="std-sim-Env-advance_ns"><a class="ref-name" href="#std-sim-Env-advance_ns">std.sim.Env.advance_ns</a></div>
 
@@ -157,7 +456,8 @@ Advances virtual monotonic time by `d` (clamping negative durations to zero) and
 pub fn Env.advance_ns(ns: u64) needs { ClockCtrl, NetCtrl }
 ```
 
-Advances virtual monotonic time by `ns` nanoseconds and delivers any network chunks now due (prefer `Env.advance` for `std.time.Duration` values).
+Advances virtual monotonic time by `ns` nanoseconds and delivers any network chunks now due
+(prefer `Env.advance` for `std.time.Duration` values).
 
 <div class="ref-item" id="std-sim-Env-check_exact"><a class="ref-name" href="#std-sim-Env-check_exact">std.sim.Env.check_exact</a></div>
 
@@ -173,7 +473,13 @@ Verifies a strict replay matched every draw with zero drift and no unread tail.
 pub fn Env.close_gen(move lease: GenLease) needs { TapeCtrl, std.Gen }
 ```
 
-Restores the simulation tape displaced by `Env.open_gen`, returns the runner's updated tape to the active outer `std.Gen`, and replays the drained `sometimes` events onto it.
+Restores the simulation tape displaced by `Env.open_gen`, returns the runner's updated tape
+to the active outer `std.Gen`, and replays the drained `sometimes` events onto it. Must be
+called in the same outer `std.Gen` scope as `Env.open_gen` — never inside
+`provide { std.Gen.FromTape }`, where `std.Gen.put_tape` routes to `TapeCtrl.put_tape` with
+no tape checked out and traps. The `std.Gen.put_tape` call checks the checkout `gen_token`
+taken by `Env.open_gen`; a mismatched store or `std.Gen` traps immediately, and a trap never
+unwinds so no state swapped out by `TapeCtrl.leave_gen` can escape.
 
 <div class="ref-item" id="std-sim-Env-disk_crash"><a class="ref-name" href="#std-sim-Env-disk_crash">std.sim.Env.disk_crash</a></div>
 
@@ -245,7 +551,13 @@ Current virtual monotonic time in nanoseconds without stepping.
 pub fn Env.open_gen() -> GenLease needs { TapeCtrl, std.Gen }
 ```
 
-Installs the active outer `std.Gen` tape as the `TapeCtrl` tape and returns a linear `GenLease` holding the previous simulation tape.
+Installs the active outer `std.Gen` tape as the `TapeCtrl` tape and returns a linear
+`GenLease` holding the previous simulation tape. Draw inside a lexically scoped
+`provide { std.Gen.FromTape } { ... }` block so `Gen.*`, `SimRandom`, `SimNet` faults, and
+`SimFs` crash cuts share one replayable tape, then call `Env.close_gen` in the same outer
+`std.Gen` scope (use `defer` to restore on `fails` exits). Refuses `TapeCtrl.seed`, `load`,
+`load_strict`, and `load_tape` while the runner owns the tape. Non-reentrant on the same
+`TapeCtrl`.
 
 <div class="ref-item" id="std-sim-Env-partition"><a class="ref-name" href="#std-sim-Env-partition">std.sim.Env.partition</a></div>
 
@@ -301,7 +613,8 @@ Encodes the recorded draws as a `bt1_` replay token.
 pub fn Env.seed(seed: u64) needs { TapeCtrl, ClockCtrl, NetCtrl }
 ```
 
-Resets the shared tape to `seed`, resets virtual time to `0`, and clears all simulated network state (sockets, in-flight chunks, partitions, faults, and ephemeral port counter).
+Resets the shared tape to `seed`, resets virtual time to `0`, and clears all simulated network
+state (sockets, in-flight chunks, partitions, faults, and ephemeral port counter).
 
 <div class="ref-item" id="std-sim-Env-set_hostname"><a class="ref-name" href="#std-sim-Env-set_hostname">std.sim.Env.set_hostname</a></div>
 
@@ -325,7 +638,8 @@ Configures tape-driven network faults on the active `SimNet`.
 pub fn Env.set_var(name: str, value: str) needs { EnvCtrl }
 ```
 
-Sets an environment variable in the active `SimEnvStore` (invalid names or NUL values are ignored without modifying existing entries).
+Sets an environment variable in the active `SimEnvStore` (invalid names or NUL values are
+ignored without modifying existing entries).
 
 <div class="ref-item" id="std-sim-Env-step_partition"><a class="ref-name" href="#std-sim-Env-step_partition">std.sim.Env.step_partition</a></div>
 
@@ -333,7 +647,9 @@ Sets an environment variable in the active `SimEnvStore` (invalid names or NUL v
 pub fn Env.step_partition(a: Endpoint, b: Endpoint, flip_one_in: u64) -> bool needs { NetCtrl, TapeCtrl }
 ```
 
-Draws from the shared tape whether to toggle a symmetric partition between `a` and `b` (`flip_one_in == 0` never toggles; choice `0` keeps the current state when `flip_one_in >= 2`).
+Draws from the shared tape whether to toggle a symmetric partition between `a` and `b`
+(`flip_one_in == 0` never toggles; choice `0` keeps the current state when `flip_one_in >= 2`).
+Returns `true` iff `a` and `b` are partitioned after this step.
 
 
 ## std/sim/fs.blood
@@ -346,7 +662,10 @@ Draws from the shared tape whether to toggle a symmetric partition between `a` a
 pub service std.sim.CutSweepTarget
 ```
 
-The three steps one cut sweep drives: a pre-operation tree, the operation under test, and the recovery invariant.
+The three steps one cut sweep drives: a pre-operation tree, the operation under test, and the
+recovery invariant. A caller implements this layer beside `std.sim.Disk` and `std.sys.SimFs`
+instead of hand-rolling a `Cuts`/`Process` harness (a closure cannot carry `needs { Fs }`
+into a non-inline helper, so the body arrives as a service).
 
 <div class="ref-item" id="std-sim-Disk"><a class="ref-name" href="#std-sim-Disk">std.sim.Disk</a></div>
 
@@ -354,7 +673,8 @@ The three steps one cut sweep drives: a pre-operation tree, the operation under 
 pub shareable service std.sim.Disk
 ```
 
-The disk a `std.sys.SimFs` writes through: `run` one op, `crash` or `crash_from` it, or set its `faults` directly or from a `std.Tape`.
+The disk a `std.sys.SimFs` writes through: `run` one op, `crash` or `crash_from` it, or set
+its `faults` directly or from a `std.Tape`.
 
 <p class="ref-kind">Layers</p>
 
@@ -364,7 +684,8 @@ The disk a `std.sys.SimFs` writes through: `run` one op, `crash` or `crash_from`
 pub layer std.sim.SimDisk(): std.sim.Disk
 ```
 
-A fresh `SimFs` behind a lock for each `provide`; a crash outlives the `std.sys.SimFs` provides inside it, as a disk outlives the process.
+A fresh `SimFs` behind a lock for each `provide`; a crash outlives the `std.sys.SimFs`
+provides inside it, as a disk outlives the process.
 
 <div class="ref-item" id="std-sys-SimFs"><a class="ref-name" href="#std-sys-SimFs">std.sys.SimFs</a></div>
 
@@ -379,31 +700,39 @@ pub layer std.sys.SimFs: std.sys.Fs needs { std.sim.Disk }
 <div class="ref-item" id="std-sim-CutSweep"><a class="ref-name" href="#std-sim-CutSweep">std.sim.CutSweep</a></div>
 
 ```blood sig
-pub struct std.sim.CutSweep
+pub struct std.sim.CutSweep { edges: u64, checks: u64, passed: bool, baseline_ok: bool, first_bad_at: u64, first_bad_before: bool }
 ```
 
-What one [`std.sim.sim_fs_cut_sweep`](std-sim.html#std-sim-sim_fs_cut_sweep) learned: how many mutating edges the baseline run produced, how many crash checks ran (`CUT_CRASH_SEEDS * (1 + 2 * edges)` for a passing baseline: every seed in `0..CUT_CRASH_SEEDS` after completion and on each side of every edge, or `0` if the baseline failed), whether every recovery held, and the first cut that did not.
+What one [`std.sim.sim_fs_cut_sweep`](std-sim.html#std-sim-sim_fs_cut_sweep) learned: how many mutating edges the baseline run
+produced, how many crash checks ran (`CUT_CRASH_SEEDS * (1 + 2 * edges)` for a passing
+baseline: every seed in `0..CUT_CRASH_SEEDS` after completion and on each side of every edge,
+or `0` if the baseline failed), whether every recovery held, and the first cut that did not.
 
 <div class="ref-item" id="std-sim-MemTree"><a class="ref-name" href="#std-sim-MemTree">std.sim.MemTree</a></div>
 
 ```blood sig
-pub struct std.sim.MemTree
+pub struct std.sim.MemTree { files: std.Map<str, std.Vec<u8>>, dirs: std.Set<str>, links: std.Map<str, str> }
 ```
 
-In-memory file system for deterministic tests: files, directories (`"/"` and `"."` exist initially) and symlinks.
+In-memory file system for deterministic tests: files, directories (`"/"` and `"."` exist
+initially) and symlinks. A test owns its `MemTree` and mutates it through the `mem_tree` fns'
+`mut fs` argument; no layer holds it.
 
 <div class="ref-item" id="std-sim-MemTreeCopy"><a class="ref-name" href="#std-sim-MemTreeCopy">std.sim.MemTreeCopy</a></div>
 
 ```blood sig
-pub struct std.sim.MemTreeCopy
+pub struct std.sim.MemTreeCopy { fail_if_exists: bool, stage: MemTreeCopyStage, same_inode: bool }
 ```
 
-Sans-I/O validator for copying `from` to `to`, shared by `MemFs` (direct `MemTree` lookups) and `SimFs` (through `std.sim.Disk`).
+Sans-I/O validator for copying `from` to `to`, shared by `MemFs` (direct `MemTree` lookups)
+and `SimFs` (through `std.sim.Disk`). Keeps empty/NUL/trailing-separator (`/` and `\`)
+checks, non-file rejection, `FailIfExists`, hard-link self-copy detection, and resolved-path
+self-copy detection in one place and one exact order.
 
 <div class="ref-item" id="std-sim-MemTreeOpened"><a class="ref-name" href="#std-sim-MemTreeOpened">std.sim.MemTreeOpened</a></div>
 
 ```blood sig
-pub struct std.sim.MemTreeOpened
+pub struct std.sim.MemTreeOpened { path: str, id: u64, existed: bool, is_dir: bool, raw: i32 }
 ```
 
 Result of opening a path inside a `MemTree` via [`std.sim.mem_tree_open`](std-sim.html#std-sim-mem_tree_open).
@@ -411,63 +740,81 @@ Result of opening a path inside a `MemTree` via [`std.sim.mem_tree_open`](std-si
 <div class="ref-item" id="std-sim-SimBarrier"><a class="ref-name" href="#std-sim-SimBarrier">std.sim.SimBarrier</a></div>
 
 ```blood sig
-pub struct std.sim.SimBarrier
+pub struct std.sim.SimBarrier { epoch: u64, live: MemTree, ino: std.Map<str, u64>, pending: std.Vec<SimRename>, pending_exchanges: std.Vec<SimExchange>, same_parent_origins: std.Vec<SimOrigin>, next_seq: u64, dir: str, id: u64, bytes: std.Vec<u8>, mtime_by_id: std.Map<u64, i64>, dir_mtime: std.Option<i64>, mtime: std.Option<i64> }
 ```
 
-One volatile write-order barrier recorded by `SyncAs(_, Ordered)` when `ordered_volatile` is enabled: the global monotonic epoch, the live namespace snapshot at the barrier (upper bound if a crash drops this barrier), and the directory path or file `(id, bytes)` flushed at the barrier.
+One volatile write-order barrier recorded by `SyncAs(_, Ordered)` when `ordered_volatile` is
+enabled: the global monotonic epoch, the live namespace snapshot at the barrier (upper bound if
+a crash drops this barrier), and the directory path or file `(id, bytes)` flushed at the barrier.
 
 <div class="ref-item" id="std-sim-SimExchange"><a class="ref-name" href="#std-sim-SimExchange">std.sim.SimExchange</a></div>
 
 ```blood sig
-pub struct std.sim.SimExchange
+pub struct std.sim.SimExchange { id_a: u64, id_b: u64, dir_a: str, dir_b: str, seq: u64 }
 ```
 
-An unlanded atomic exchange linking both exchanged inodes and both parent directories so a partial-directory sync or crash lands both halves and reconciles both directories together.
+An unlanded atomic exchange linking both exchanged inodes and both parent directories so a
+partial-directory sync or crash lands both halves and reconciles both directories together.
 
 <div class="ref-item" id="std-sim-SimFd"><a class="ref-name" href="#std-sim-SimFd">std.sim.SimFd</a></div>
 
 ```blood sig
-pub struct std.sim.SimFd
+pub struct std.sim.SimFd { path: str, id: u64, dir: bool, pos: u64, how: std.sys.OpenHow, lock: SimLock }
 ```
 
-An open descriptor: the inode it opened (it outlives its path), whether it is a directory, the path it was opened at as a label, its cursor and a non-append write's, and its inode-keyed lock.
+An open descriptor: the inode it opened (it outlives its path), whether it is a directory, the
+path it was opened at as a label, its cursor and a non-append write's, and its inode-keyed lock.
 
 <div class="ref-item" id="std-sim-SimFs"><a class="ref-name" href="#std-sim-SimFs">std.sim.SimFs</a></div>
 
 ```blood sig
-pub struct std.sim.SimFs
+pub struct std.sim.SimFs { live: MemTree, disk: MemTree, ino: std.Map<str, u64>, disk_ino: std.Map<str, u64>, disk_link_ino: std.Map<str, u64>, disk_dir_ino: std.Map<str, u64>, synced: std.Map<u64, std.Vec<u8>>, files_by_id: std.Map<u64, std.Vec<u8>>, mtime_by_id: std.Map<u64, i64>, disk_mtime: std.Map<u64, i64>, clock_ns: i64, pending: std.Vec<SimRename>, pending_exchanges: std.Vec<SimExchange>, same_parent_origins: std.Vec<SimOrigin>, next_seq: u64, fds: std.Vec<std.Option<SimFd>>, free_fds: std.Vec<u64>, diverged_inodes: std.Set<u64>, has_unlinked_open: bool, ranges: std.Vec<SimRangeLock>, next_id: u64, ops: u64, faults: SimFsFaults, read_ops: u64, meta_ops: u64, eintr_ops: u64, write_ops: u64, ordered_epoch: u64, barriers: std.Vec<SimBarrier>, edges: u64, cut_at: u64, cut_before: bool, cut_hit: bool }
 ```
 
-The two tiers: `live` is what reads see and `disk` what a crash keeps.
+The two tiers: `live` is what reads see and `disk` what a crash keeps. `ino` and `disk_ino`
+name the file id each path reaches in each tier; `synced` holds each id's last flushed bytes,
+so a name that lands later lands with what its file had flushed.
+
+- `edges: u64`: Mutating edges seen since `std.sim.SimOp.Cut` last reset the count, including failing ops that already mutated state (short writes and `drop_dirty_on_sync_eio` drops).
+- `cut_at: u64`: The edge `std.sim.SimOp.Cut` stops at (`0`: never).
+- `cut_hit: bool`: Whether the armed cut fired (so a sweep can tell it from a real failure).
 
 <div class="ref-item" id="std-sim-SimFsFaults"><a class="ref-name" href="#std-sim-SimFsFaults">std.sim.SimFsFaults</a></div>
 
 ```blood sig
-pub struct std.sim.SimFsFaults
+pub struct std.sim.SimFsFaults { eio_at: u64, space: u64, eintr_mask: u64, read_eio_at: u64, meta_eio_at: u64, short_write_at: u64, drop_dirty_on_sync_eio: bool, ordered_volatile: bool, subsector_tear: bool }
 ```
 
-What a `SimDisk` fails on purpose: the `eio_at`th write, sync or truncate fails `EIO` (`0`: never), and one that would grow the files past `space` bytes fails `ENOSPC` (`0`: no cap).
+What a `SimDisk` fails on purpose: the `eio_at`th write, sync or truncate fails `EIO` (`0`:
+never), and one that would grow the files past `space` bytes fails `ENOSPC` (`0`: no cap).
+Optional fields fault reads, metadata, `EINTR` (bitmask of I/O calls), descriptor short writes
+(prefix applied then `EIO`), dropping dirty file pages when sync fails `EIO`, volatile global
+write-order barriers for `SyncMode.Ordered` (`ordered_volatile`), and intra-512 B sector tears
+(`subsector_tear`). A lock another descriptor holds fails `EAGAIN` with no fault set.
 
 <div class="ref-item" id="std-sim-SimOrigin"><a class="ref-name" href="#std-sim-SimOrigin">std.sim.SimOrigin</a></div>
 
 ```blood sig
-pub struct std.sim.SimOrigin
+pub struct std.sim.SimOrigin { from: str, cur: str, id: u64, seq: u64 }
 ```
 
-An unlanded same-parent rename tracking the current live alias `cur` back to a durable (or barrier-visible) origin `from` of the same inode `id`, kept out of `pending` until flushed by a cross-parent move, exchange, or sync promotion.
+An unlanded same-parent rename tracking the current live alias `cur` back to a durable (or
+barrier-visible) origin `from` of the same inode `id`, kept out of `pending` until flushed
+by a cross-parent move, exchange, or sync promotion.
 
 <div class="ref-item" id="std-sim-SimRangeLock"><a class="ref-name" href="#std-sim-SimRangeLock">std.sim.SimRangeLock</a></div>
 
 ```blood sig
-pub struct std.sim.SimRangeLock
+pub struct std.sim.SimRangeLock { slot: u64, id: u64, start: u64, len: u64, exclusive: bool }
 ```
 
-One Open File Description byte-range lock held on a virtual descriptor in `SimFs`, kept separate from whole-file `SimFd.lock`.
+One Open File Description byte-range lock held on a virtual descriptor in `SimFs`, kept
+separate from whole-file `SimFd.lock`.
 
 <div class="ref-item" id="std-sim-SimRename"><a class="ref-name" href="#std-sim-SimRename">std.sim.SimRename</a></div>
 
 ```blood sig
-pub struct std.sim.SimRename
+pub struct std.sim.SimRename { from: str, id: u64, seq: u64, from_origin: bool, is_link: bool }
 ```
 
 A name moved across directories that neither has landed yet; a crash lands both sides together.
@@ -477,7 +824,7 @@ A name moved across directories that neither has landed yet; a crash lands both 
 <div class="ref-item" id="std-sim-MemTreeCopyNeed"><a class="ref-name" href="#std-sim-MemTreeCopyNeed">std.sim.MemTreeCopyNeed</a></div>
 
 ```blood sig
-pub enum std.sim.MemTreeCopyNeed
+pub enum std.sim.MemTreeCopyNeed { Stat { is_to: bool, allow_missing: bool }, Resolve { is_to: bool }, Ready { to_abs: str } }
 ```
 
 Next lookup requested while validating a `MemTree` copy from `from` to `to`.
@@ -485,7 +832,7 @@ Next lookup requested while validating a `MemTree` copy from `from` to `to`.
 <div class="ref-item" id="std-sim-MemTreeCopyStage"><a class="ref-name" href="#std-sim-MemTreeCopyStage">std.sim.MemTreeCopyStage</a></div>
 
 ```blood sig
-pub enum std.sim.MemTreeCopyStage
+pub enum std.sim.MemTreeCopyStage { TrailFrom, TrailTo, Src, Dst { src_inode: u64 }, ResolveFrom, ResolveTo { from_abs: str }, Done }
 ```
 
 Phase tracked inside [`std.sim.MemTreeCopy`](std-sim.html#std-sim-MemTreeCopy).
@@ -493,21 +840,30 @@ Phase tracked inside [`std.sim.MemTreeCopy`](std-sim.html#std-sim-MemTreeCopy).
 <div class="ref-item" id="std-sim-SimLock"><a class="ref-name" href="#std-sim-SimLock">std.sim.SimLock</a></div>
 
 ```blood sig
-pub enum std.sim.SimLock
+pub enum std.sim.SimLock { Free, Shared, Exclusive }
 ```
 
 <div class="ref-item" id="std-sim-SimOp"><a class="ref-name" href="#std-sim-SimOp">std.sim.SimOp</a></div>
 
 ```blood sig
-pub enum std.sim.SimOp
+pub enum std.sim.SimOp { Read { path: str }, Write { path: str, bytes: std.Vec<u8> }, List { path: str }, Stat { path: str }, Remove { path: str }, Rename { from: str, to: str }, Exchange { from: str, to: str }, Link { from: str, to: str }, Symlink { target: str, link: str }, SetTimes { path: str, atime: std.sys.FileTime, mtime: std.sys.FileTime, follow: bool }, CreateDir { path: str }, ReadLink { path: str }, Resolve { path: str }, Exists { path: str }, MakeDirAll { path: str }, RemoveTree { path: str }, Open { path: str, how: std.sys.OpenHow }, ReadSome { fd: i32 }, ReadSomeMax { fd: i32, max_bytes: u64 }, ReadAt { fd: i32, at: u64, len: u64 }, WriteAt { fd: i32, at: u64, bytes: std.Vec<u8> }, WriteFd { fd: i32, bytes: std.Vec<u8> }, Sync { fd: i32 }, SyncAs { fd: i32, mode: std.os.SyncMode }, OrderedVolatile, Lock { fd: i32, how: std.os.FlockMode }, StatFd { fd: i32 }, Truncate { fd: i32, len: u64 }, SetTimesFd { fd: i32, atime: std.sys.FileTime, mtime: std.sys.FileTime }, Close { fd: i32 }, Reset, Cut { at: u64, before: bool }, CutState, CutCrash { seed: u64 }, Dump }
 ```
 
 One `std.sys.Fs` call as `std.sim.Disk.run` takes it; a descriptor is its raw number.
 
+- `Write { path: str, bytes: std.Vec<u8> }`: A whole-file replacement, durable the moment it answers, as `std.sys.Fs.write` is (`std.os.save_atomic`): it lands the bytes and the name together, so no later `fsync` is owed.
+- `SyncAs { fd: i32, mode: std.os.SyncMode }`: Flush `fd` under `mode`: `Stable` persists like `Sync` (draining prior barriers); `Ordered` persists like `Sync` unless `ordered_volatile` is set, in which case it records a global monotonic write-order barrier without updating durable storage.
+- `OrderedVolatile`: Whether `ordered_volatile` is enabled (returns `Flag` without advancing counters or edges).
+- `Reset`: Replace the whole simulated disk with an empty one (counters and faults reset).
+- `Cut { at: u64, before: bool }`: Arm a deterministic power-loss cut at mutating edge `at`, or reset the edge count (`at: 0`) for a baseline pass. `before` cuts just before that edge applies; otherwise just after it lands in the live tier.
+- `CutState`: How many mutating edges the disk has seen, and whether the armed cut fired.
+- `CutCrash { seed: u64 }`: Replay a power loss from `seed` at the cut: unsynced names land or drop, and dirty files keep their durable bytes, land whole, or tear at a seed-drawn offset.
+- `Dump`: Snapshot of durable disk files `(path, bytes)`, sorted by path for determinism.
+
 <div class="ref-item" id="std-sim-SimOut"><a class="ref-name" href="#std-sim-SimOut">std.sim.SimOut</a></div>
 
 ```blood sig
-pub enum std.sim.SimOut
+pub enum std.sim.SimOut { Done, Bytes { bytes: std.Vec<u8> }, Text { text: str }, Entries { entries: std.Vec<std.sys.DirEntry> }, Meta { stat: std.sys.Stat }, Flag { yes: bool }, Fd { raw: i32 }, Cut { edges: u64, hit: bool }, Files { files: std.Vec<(str, std.Vec<u8>)> } }
 ```
 
 What a `SimOp` answers.
@@ -520,7 +876,8 @@ What a `SimOp` answers.
 const std.sim.CUT_CRASH_SEEDS: u64
 ```
 
-Crash seeds one cut replays.
+Crash seeds one cut replays. Enough seeds touch base, whole-live and torn writeback plus both
+directory-landing outcomes, while the order and count stay deterministic.
 
 <div class="ref-item" id="std-sim-CUT_ERRNO"><a class="ref-name" href="#std-sim-CUT_ERRNO">std.sim.CUT_ERRNO</a></div>
 
@@ -528,7 +885,61 @@ Crash seeds one cut replays.
 const std.sim.CUT_ERRNO: i32
 ```
 
-The errno-shaped signal an armed `std.sim.SimOp.Cut` raises: an operation sees an interrupted call, never a trap, so the sweep can stop at the edge and replay a power loss.
+The errno-shaped signal an armed `std.sim.SimOp.Cut` raises: an operation sees an
+interrupted call, never a trap, so the sweep can stop at the edge and replay a power loss.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sim-CutSweepTarget-run"><a class="ref-name" href="#std-sim-CutSweepTarget-run">std.sim.CutSweepTarget.run</a></div>
+
+```blood sig
+fn std.sim.CutSweepTarget.run() fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-CutSweepTarget-setup"><a class="ref-name" href="#std-sim-CutSweepTarget-setup">std.sim.CutSweepTarget.setup</a></div>
+
+```blood sig
+fn std.sim.CutSweepTarget.setup() fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-CutSweepTarget-verify"><a class="ref-name" href="#std-sim-CutSweepTarget-verify">std.sim.CutSweepTarget.verify</a></div>
+
+```blood sig
+fn std.sim.CutSweepTarget.verify() -> bool fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-Disk-crash"><a class="ref-name" href="#std-sim-Disk-crash">std.sim.Disk.crash</a></div>
+
+```blood sig
+fn std.sim.Disk.crash(seed: u64)
+```
+
+<div class="ref-item" id="std-sim-Disk-crash_from"><a class="ref-name" href="#std-sim-Disk-crash_from">std.sim.Disk.crash_from</a></div>
+
+```blood sig
+fn std.sim.Disk.crash_from(mut t: std.Tape)
+```
+
+<div class="ref-item" id="std-sim-Disk-faults"><a class="ref-name" href="#std-sim-Disk-faults">std.sim.Disk.faults</a></div>
+
+```blood sig
+fn std.sim.Disk.faults(f: SimFsFaults)
+```
+
+Replaces the fault policy. The operation counts carry on, except that a different
+`eintr_mask` restarts its own.
+
+<div class="ref-item" id="std-sim-Disk-faults_from"><a class="ref-name" href="#std-sim-Disk-faults_from">std.sim.Disk.faults_from</a></div>
+
+```blood sig
+fn std.sim.Disk.faults_from(mut t: std.Tape, max_eio_op: u64, max_space: u64)
+```
+
+<div class="ref-item" id="std-sim-Disk-run"><a class="ref-name" href="#std-sim-Disk-run">std.sim.Disk.run</a></div>
+
+```blood sig
+fn std.sim.Disk.run(op: SimOp) -> SimOut fails { std.sys.IoError }
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -546,7 +957,8 @@ Whether the uncut baseline operation succeeded.
 pub fn std.sim.CutSweep.checks(s: std.sim.CutSweep) -> u64
 ```
 
-Crash checks this sweep ran: every seed after a completed run, then every seed at every before/after edge.
+Crash checks this sweep ran: every seed after a completed run, then every seed at every
+before/after edge.
 
 <div class="ref-item" id="std-sim-CutSweep-edges"><a class="ref-name" href="#std-sim-CutSweep-edges">std.sim.CutSweep.edges</a></div>
 
@@ -562,7 +974,8 @@ Mutating write/sync/rename-style edges the baseline pass counted.
 pub fn std.sim.CutSweep.first_bad(s: std.sim.CutSweep) -> (u64, bool)
 ```
 
-The first edge whose recovery check failed (`0`: none or a post-completion crash), and whether it cut before the edge; `(0, true)` names a failure after `run` completed.
+The first edge whose recovery check failed (`0`: none or a post-completion crash), and
+whether it cut before the edge; `(0, true)` names a failure after `run` completed.
 
 <div class="ref-item" id="std-sim-CutSweep-passed"><a class="ref-name" href="#std-sim-CutSweep-passed">std.sim.CutSweep.passed</a></div>
 
@@ -636,7 +1049,8 @@ Drops every byte-range lock held by open descriptor `slot`.
 pub fn std.sim.mem_tree_exchange(mut fs: std.sim.MemTree, from: str, to: str) fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.exchange` over `fs`: atomically swaps two existing entries (files, symlinks, or directory trees, including mixed kinds) without following trailing symlinks.
+`std.sys.Fs.exchange` over `fs`: atomically swaps two existing entries (files, symlinks, or
+directory trees, including mixed kinds) without following trailing symlinks.
 
 <div class="ref-item" id="std-sim-mem_tree_exchange_with_ino"><a class="ref-name" href="#std-sim-mem_tree_exchange_with_ino">std.sim.mem_tree_exchange_with_ino</a></div>
 
@@ -662,6 +1076,15 @@ pub fn std.sim.mem_tree_get_mtime(mtimes: Map<u64, i64>, id: u64) -> std.time.Ti
 
 Reads inode `id`'s stored modification timestamp, defaulting to Unix epoch (`ns: 0`).
 
+<div class="ref-item" id="std-sim-mem_tree_has_dot_leaf"><a class="ref-name" href="#std-sim-mem_tree_has_dot_leaf">std.sim.mem_tree_has_dot_leaf</a></div>
+
+```blood sig
+pub fn std.sim.mem_tree_has_dot_leaf(path: str) -> bool
+```
+
+Whether `path` has `.` or `..` as its syntactic final component (before any symlink
+resolution, ignoring trailing `/` or `\`).
+
 <div class="ref-item" id="std-sim-mem_tree_has_nul"><a class="ref-name" href="#std-sim-mem_tree_has_nul">std.sim.mem_tree_has_nul</a></div>
 
 ```blood sig
@@ -680,7 +1103,7 @@ pub fn std.sim.mem_tree_has_trailing_slash(path: str) -> bool
 pub fn std.sim.mem_tree_list(fs: std.sim.MemTree, dir: str) -> Vec<std.sys.DirEntry> fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.list` over `fs`: the direct children of `dir`.
+`std.sys.Fs.list` over `fs`: the direct children of `dir` (following symbolic links).
 
 <div class="ref-item" id="std-sim-mem_tree_lock"><a class="ref-name" href="#std-sim-mem_tree_lock">std.sim.mem_tree_lock</a></div>
 
@@ -688,7 +1111,8 @@ pub fn std.sim.mem_tree_list(fs: std.sim.MemTree, dir: str) -> Vec<std.sys.DirEn
 pub fn std.sim.mem_tree_lock(mut fds: Vec<Option<std.sim.SimFd>>, mut ranges: Vec<std.sim.SimRangeLock>, move d: std.sim.SimFd, slot: u64, how: std.os.FlockMode) fails { std.sys.IoError }
 ```
 
-Applies whole-file advisory `flock` or Open File Description byte-range lock `how` on open descriptor `d` at `slot`, rejecting conflicts on the same inode with `IoKind.WouldBlock`.
+Applies whole-file advisory `flock` or Open File Description byte-range lock `how` on open
+descriptor `d` at `slot`, rejecting conflicts on the same inode with `IoKind.WouldBlock`.
 
 <div class="ref-item" id="std-sim-mem_tree_make_dir_all"><a class="ref-name" href="#std-sim-mem_tree_make_dir_all">std.sim.mem_tree_make_dir_all</a></div>
 
@@ -696,7 +1120,10 @@ Applies whole-file advisory `flock` or Open File Description byte-range lock `ho
 pub fn std.sim.mem_tree_make_dir_all(mut fs: std.sim.MemTree, path: str) fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.make_dir_all` over `fs`: each missing directory down to `path`, a directory or symlink already at a step left as it is; a file in the way fails `Exists` naming that step.
+Creates each missing directory before stepping through `..`. A final symlink is
+accepted as-is, but intermediate symlinks must lead to existing directories.
+A blocking file fails `Exists` at that step, or `NotDir` on the original path
+when traversed by `..` or a terminal `.`.
 
 <div class="ref-item" id="std-sim-mem_tree_moved"><a class="ref-name" href="#std-sim-mem_tree_moved">std.sim.mem_tree_moved</a></div>
 
@@ -710,7 +1137,9 @@ pub fn std.sim.mem_tree_moved(k: str, f: str, t: str) -> str
 pub fn std.sim.mem_tree_norm(path: str) -> str fails { std.sys.IoError }
 ```
 
-Normalizes trailing and consecutive slashes (and `'\\'` -> `'/'`) on a non-empty `MemTree` path, failing `NotFound` when `path == ""` and `Invalid` when `path` carries an embedded NUL byte (matching `SystemFs`).
+Normalizes trailing and consecutive slashes (and `'\\'` -> `'/'`) on a non-empty `MemTree` path,
+failing `NotFound` when `path == ""` and `Invalid` when `path` carries an embedded NUL byte
+(matching `SystemFs`).
 
 <div class="ref-item" id="std-sim-mem_tree_open"><a class="ref-name" href="#std-sim-mem_tree_open">std.sim.mem_tree_open</a></div>
 
@@ -718,7 +1147,9 @@ Normalizes trailing and consecutive slashes (and `'\\'` -> `'/'`) on a non-empty
 pub fn std.sim.mem_tree_open(mut tree: std.sim.MemTree, mut ino: Map<str, u64>, mut next_id: u64, mut fds: Vec<Option<std.sim.SimFd>>, path: str, how: std.sys.OpenHow) -> std.sim.MemTreeOpened fails { std.sys.IoError }
 ```
 
-Resolves `path` in `tree` for `how`, checks `OpenHow` existence, symlink, directory and trailing-separator rules, creates a missing regular file when allowed, binds its inode id, and appends an unlocked descriptor to `fds`.
+Resolves `path` in `tree` for `how`, checks `OpenHow` existence, symlink, directory and
+trailing-separator rules, creates a missing regular file when allowed, binds its inode id,
+and appends an unlocked descriptor to `fds`.
 
 <div class="ref-item" id="std-sim-mem_tree_read"><a class="ref-name" href="#std-sim-mem_tree_read">std.sim.mem_tree_read</a></div>
 
@@ -764,7 +1195,9 @@ pub fn std.sim.mem_tree_remove(mut fs: std.sim.MemTree, path: str) fails { std.s
 pub fn std.sim.mem_tree_remove_tree(mut fs: std.sim.MemTree, path: str) fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.remove_tree` over `fs`: a file or symlink, or a directory and everything under it.
+`std.sys.Fs.remove_tree` over `fs`: a file or symlink, or a directory and everything under
+it. A missing `path` is done; terminal `.`/`..` fail `Invalid` before symlink resolution
+(matching `std.os.remove_all`), and a root refuses with `IsDir`, as `remove` does.
 
 <div class="ref-item" id="std-sim-mem_tree_rename"><a class="ref-name" href="#std-sim-mem_tree_rename">std.sim.mem_tree_rename</a></div>
 
@@ -786,7 +1219,9 @@ pub fn std.sim.mem_tree_require_parent(fs: std.sim.MemTree, raw_path: str, norm:
 pub fn std.sim.mem_tree_resolve(fs: std.sim.MemTree, path: str) -> str fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.resolve` over `fs`: walks `.` and `..` and follows symlinks to the final path, failing `NotFound` or `NotDir` before folding `..` across a missing or non-directory component (matching POSIX path resolution while leaving missing trailing components folded).
+`std.sys.Fs.resolve` over `fs`: walks `.` and `..` and follows symlinks to the final path,
+failing `NotFound` or `NotDir` before folding `..` across a missing or non-directory component
+(matching POSIX path resolution while leaving missing trailing components folded).
 
 <div class="ref-item" id="std-sim-mem_tree_resolve_mtime"><a class="ref-name" href="#std-sim-mem_tree_resolve_mtime">std.sim.mem_tree_resolve_mtime</a></div>
 
@@ -794,7 +1229,8 @@ pub fn std.sim.mem_tree_resolve(fs: std.sim.MemTree, path: str) -> str fails { s
 pub fn std.sim.mem_tree_resolve_mtime(mut clock_ns: i64, mtime: std.sys.FileTime) -> Option<i64>
 ```
 
-Resolves `mtime` against a deterministic monotonic nanosecond counter (`1, 2, ...`), returning `None` for `FileTime.Omit`.
+Resolves `mtime` against a deterministic monotonic nanosecond counter (`1, 2, ...`), returning
+`None` for `FileTime.Omit`.
 
 <div class="ref-item" id="std-sim-mem_tree_set_times_key"><a class="ref-name" href="#std-sim-mem_tree_set_times_key">std.sim.mem_tree_set_times_key</a></div>
 
@@ -802,7 +1238,9 @@ Resolves `mtime` against a deterministic monotonic nanosecond counter (`1, 2, ..
 pub fn std.sim.mem_tree_set_times_key(fs: std.sim.MemTree, path: str, follow: bool) -> str fails { std.sys.IoError }
 ```
 
-Resolves the target entry key for `std.sys.Fs.set_times` (`follow == true`) or `std.sys.Fs.set_times_nofollow` (`follow == false`), failing if missing or invalid (reporting `path`).
+Resolves the target entry key for [`std.sys.Fs.set_times`](std-sys.html#std-sys-Fs-set_times) (`follow == true`) or
+[`std.sys.Fs.set_times_nofollow`](std-sys.html#std-sys-Fs-set_times_nofollow) (`follow == false`), failing if missing or invalid (reporting
+`path`). A trailing slash forces symlink resolution and requires a directory target.
 
 <div class="ref-item" id="std-sim-mem_tree_stat"><a class="ref-name" href="#std-sim-mem_tree_stat">std.sim.mem_tree_stat</a></div>
 
@@ -810,7 +1248,8 @@ Resolves the target entry key for `std.sys.Fs.set_times` (`follow == true`) or `
 pub fn std.sim.mem_tree_stat(fs: std.sim.MemTree, path: str) -> std.sys.Stat fails { std.sys.IoError }
 ```
 
-`std.sys.Fs.stat` over `fs`: kind and length, with no time and no inode (a memory file has neither).
+`std.sys.Fs.stat` over `fs`: kind and length, with no time and no inode (a memory file has
+neither).
 
 <div class="ref-item" id="std-sim-mem_tree_stat_key"><a class="ref-name" href="#std-sim-mem_tree_stat_key">std.sim.mem_tree_stat_key</a></div>
 
@@ -818,7 +1257,8 @@ pub fn std.sim.mem_tree_stat(fs: std.sim.MemTree, path: str) -> std.sys.Stat fai
 pub fn std.sim.mem_tree_stat_key(fs: std.sim.MemTree, path: str) -> (std.sys.Stat, str) fails { std.sys.IoError }
 ```
 
-`mem_tree_stat` together with the normalized key `MemTree` binds the inode to, walking and resolving `path` once so the layer's `stat` need not repeat the path walk.
+`mem_tree_stat` together with the normalized key `MemTree` binds the inode to, walking and
+resolving `path` once so the layer's `stat` need not repeat the path walk.
 
 <div class="ref-item" id="std-sim-mem_tree_store_mtime"><a class="ref-name" href="#std-sim-mem_tree_store_mtime">std.sim.mem_tree_store_mtime</a></div>
 
@@ -856,7 +1296,20 @@ Whether `key` lies inside directory `dir`, at any depth.
 pub fn std.sim.mem_tree_walk(fs: std.sim.MemTree, raw_path: str, require_dir_if_slash: bool) -> str fails { std.sys.IoError }
 ```
 
-Validates every traversed parent/dot/dot-dot directory component of `raw_path` and returns its normalized key.
+Validates every traversed parent/dot/dot-dot directory component of `raw_path` (following
+intermediate symbolic links before applying `..`) and returns its normalized key without
+following a final symbolic link. When `require_dir_if_slash` is true and `raw_path` ends
+with `/`, rejects regular files/symlinks with `NotDir`.
+
+<div class="ref-item" id="std-sim-mem_tree_walk_follow"><a class="ref-name" href="#std-sim-mem_tree_walk_follow">std.sim.mem_tree_walk_follow</a></div>
+
+```blood sig
+pub fn std.sim.mem_tree_walk_follow(fs: std.sim.MemTree, raw_path: str) -> str fails { std.sys.IoError }
+```
+
+Walks `raw_path` through `fs` following both intermediate and final symbolic links (before
+applying `..`), rejecting non-directory or missing intermediate components and enforcing
+`std.path.MAX_SYMLINKS` (`ELOOP`).
 
 <div class="ref-item" id="std-sim-mem_tree_write"><a class="ref-name" href="#std-sim-mem_tree_write">std.sim.mem_tree_write</a></div>
 
@@ -880,7 +1333,11 @@ An empty `SimFs` (`"/"` and `"."` in both tiers) that injects `faults`.
 pub fn std.sim.sim_fs_crash(mut fs: std.sim.SimFs, seed: u64)
 ```
 
-A power loss: each directory's unlanded names land or not, wholesale (a rename is atomic), then each durable file whose live bytes never flushed keeps its durable bytes, the live ones, or a torn prefix of the live ones over the durable tail, all drawn from `seed`.
+A power loss: each directory's unlanded names land or not, wholesale (a rename is atomic),
+then each durable file whose live bytes never flushed keeps its durable bytes, the live
+ones, or a torn prefix of the live ones over the durable tail, all drawn from `seed`.
+Flushed bytes under landed names always survive. After it the disk is all there is: every
+descriptor and lock is gone and live equals durable.
 
 <div class="ref-item" id="std-sim-sim_fs_crash_from"><a class="ref-name" href="#std-sim-sim_fs_crash_from">std.sim.sim_fs_crash_from</a></div>
 
@@ -888,7 +1345,9 @@ A power loss: each directory's unlanded names land or not, wholesale (a rename i
 pub fn std.sim.sim_fs_crash_from(mut fs: std.sim.SimFs, mut t: std.Tape)
 ```
 
-Tape-driven power loss: each directory's unlanded names land or drop (`t.pick(2)`, choice `0` drops), and each dirty durable file keeps its durable bytes (`0`), lands whole (`1`), or tears at a tape-drawn cut (`2`), making crash schedules replayable and shrinkable on `std.Tape`.
+Tape-driven power loss: each directory's unlanded names land or drop (`t.pick(2)`, choice `0`
+drops), and each dirty durable file keeps its durable bytes (`0`), lands whole (`1`), or tears
+at a tape-drawn cut (`2`), making crash schedules replayable and shrinkable on `std.Tape`.
 
 <div class="ref-item" id="std-sim-sim_fs_cut_sweep"><a class="ref-name" href="#std-sim-sim_fs_cut_sweep">std.sim.sim_fs_cut_sweep</a></div>
 
@@ -896,7 +1355,26 @@ Tape-driven power loss: each directory's unlanded names land or drop (`t.pick(2)
 pub fn std.sim.sim_fs_cut_sweep() -> std.sim.CutSweep needs { std.sim.Disk, std.sim.CutSweepTarget } fails { std.sys.IoError }
 ```
 
-Replay every mutating write/sync/rename-style edge of `run` through the `std.sim.Disk` and `std.sys.SimFs` in scope, so...
+Replay every mutating write/sync/rename-style edge of `run` through the `std.sim.Disk` and
+`std.sys.SimFs` in scope, so a crash test is one call instead of a hand-rolled `Cuts`/`Process`
+harness:
+
+1. `setup` establishes the pre-operation state on a fresh disk (its edges are not swept).
+2. A baseline `run` records how many mutating edges it makes.
+3. After a completed run, every crash seed in `0..CUT_CRASH_SEEDS` replays a power loss, so
+   unsynced directory entries and dirty bytes are dropped or torn even when `run` returned
+   success.
+4. For every edge `1..=N`, the disk resets, `setup` runs again, the operation is cut *before*
+   then *after* that edge, and each crash seed replays a power loss (names land or drop, dirty
+   bytes stay durable, land whole, or tear).
+5. `verify` checks every recovered tree; a durable writer must accept the old or new bytes,
+   never a torn or missing result.
+
+A cut is signalled as an ordinary `IoError` (`Other { code: 91 }`), so an operation stops at
+the edge without a trap or a `std.sys.Process` dependency. Once a cut fires, every further
+mutating or sync op fails the same way, so an `errdefer` cleanup cannot hide a temp file.
+The sweep records the first failing edge and continues; a failure after a completed run
+reports `first_bad() == (0, true)`.
 
 <div class="ref-item" id="std-sim-sim_fs_faults_from"><a class="ref-name" href="#std-sim-sim_fs_faults_from">std.sim.sim_fs_faults_from</a></div>
 
@@ -904,7 +1382,8 @@ Replay every mutating write/sync/rename-style edge of `run` through the `std.sim
 pub fn std.sim.sim_fs_faults_from(mut t: std.Tape, max_eio_op: u64, max_space: u64) -> std.sim.SimFsFaults
 ```
 
-Draws a `SimFsFaults` configuration from `t`: choice `0` disables each fault so shrinking settles at a clean disk.
+Draws a `SimFsFaults` configuration from `t`: choice `0` disables each fault so shrinking
+settles at a clean disk.
 
 <div class="ref-item" id="std-sim-sim_fs_run"><a class="ref-name" href="#std-sim-sim_fs_run">std.sim.sim_fs_run</a></div>
 
@@ -916,7 +1395,7 @@ Runs `op` against `fs`, as the host would.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sim.SimLock</code> <code>std.Eq for std.sim.SimRangeLock</code></p>
+<p class="ref-impls"><code id="std-sim-Eq_for_SimLock">std.Eq for std.sim.SimLock</code> <code id="std-sim-Eq_for_SimRangeLock">std.Eq for std.sim.SimRangeLock</code></p>
 
 
 ## std/sim/net.blood
@@ -929,7 +1408,9 @@ Runs `op` against `fs`, as the host would.
 pub layer NetEnv
 ```
 
-Focused bundle for network + virtual-clock + poll tests (`Clock`, `Net`, `Poll`).
+Focused bundle for network + virtual-clock + poll tests (`Clock`, `Net`, `Poll`). Provide it
+after `SimTapeStore`, `SimClockStore` and `SimNetStore`. It has no DNS: add `std.sys.Dns.Memory`
+and fill it through `std.sys.DnsTable`.
 
 <p class="ref-kind">Services</p>
 
@@ -965,14 +1446,17 @@ Fresh per-`provide` stateful store backing `NetCtrl`.
 pub layer SimPoll: std.sys.Poll needs { NetCtrl, ClockCtrl }
 ```
 
-Virtual-clock `std.sys.Poll` over `NetCtrl` and `ClockCtrl`.
+Virtual-clock `std.sys.Poll` over `NetCtrl` and `ClockCtrl`. Delegates handle storage and
+cross-thread `Waker` delivery to `std.sys.Poll.Test` while evaluating live `SimNet` readiness and
+advancing virtual time directly to the next in-flight packet arrival or timeout deadline without
+sleeping.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sim-Endpoint"><a class="ref-name" href="#std-sim-Endpoint">std.sim.Endpoint</a></div>
 
 ```blood sig
-pub struct Endpoint
+pub struct Endpoint { addr: u32, port: u16 }
 ```
 
 One IPv4 endpoint (`addr == 0` matches any address; `port == 0` matches any port).
@@ -980,18 +1464,20 @@ One IPv4 endpoint (`addr == 0` matches any address; `port == 0` matches any port
 <div class="ref-item" id="std-sim-NetDecision"><a class="ref-name" href="#std-sim-NetDecision">std.sim.NetDecision</a></div>
 
 ```blood sig
-pub struct NetDecision
+pub struct NetDecision { short_limit: u64, inject_eagain: bool, inject_reset: bool, drop_chunk: bool, delay_ns: u64 }
 ```
 
-Pre-drawn fault choices for one socket operation (drawn via `TapeCtrl` before locking `NetState`, so mutexes are never nested).
+Pre-drawn fault choices for one socket operation (drawn via `TapeCtrl` before locking
+`NetState`, so mutexes are never nested).
 
 <div class="ref-item" id="std-sim-NetFaults"><a class="ref-name" href="#std-sim-NetFaults">std.sim.NetFaults</a></div>
 
 ```blood sig
-pub struct NetFaults
+pub struct NetFaults { short_io: bool, eagain_one_in: u64, reset_one_in: u64, base_delay_ns: u64, max_jitter_ns: u64, drop_one_in: u64, connect_timeout_one_in: u64 }
 ```
 
-Tape-driven fault injection knobs for `SimNet`.
+Tape-driven fault injection knobs for `SimNet`. Choice `0` on `std.Tape` always selects the
+healthy path so shrinking removes unnecessary faults.
 
 <div class="ref-item" id="std-sim-NetState"><a class="ref-name" href="#std-sim-NetState">std.sim.NetState</a></div>
 
@@ -1004,7 +1490,7 @@ Complete in-memory state of one simulated IPv4 network.
 <div class="ref-item" id="std-sim-Partition"><a class="ref-name" href="#std-sim-Partition">std.sim.Partition</a></div>
 
 ```blood sig
-pub struct Partition
+pub struct Partition { from: Endpoint, to: Endpoint }
 ```
 
 One directional partition rule blocking traffic from `from` to `to`.
@@ -1034,6 +1520,275 @@ pub const SIMNET_LOOPBACK_V6: std.sys.Ipv6Addr
 ```
 
 Loopback IPv6 address (`::1`).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sim-NetCtrl-accept"><a class="ref-name" href="#std-sim-NetCtrl-accept">std.sim.NetCtrl.accept</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.accept(listener: i32, nonblocking_client: bool, now_ns: u64, inject_eagain: bool) -> i32 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-alloc_poller_id"><a class="ref-name" href="#std-sim-NetCtrl-alloc_poller_id">std.sim.NetCtrl.alloc_poller_id</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.alloc_poller_id() -> u64
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-bind"><a class="ref-name" href="#std-sim-NetCtrl-bind">std.sim.NetCtrl.bind</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.bind(fd: i32, addr: std.sys.SocketAddr) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-close"><a class="ref-name" href="#std-sim-NetCtrl-close">std.sim.NetCtrl.close</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.close(fd: i32, now_ns: u64) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-close_poller"><a class="ref-name" href="#std-sim-NetCtrl-close_poller">std.sim.NetCtrl.close_poller</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.close_poller(poller_id: u64)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-connect"><a class="ref-name" href="#std-sim-NetCtrl-connect">std.sim.NetCtrl.connect</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.connect(addr: std.sys.SocketAddr, now_ns: u64, force_timeout: bool) -> i32 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-connect_fd"><a class="ref-name" href="#std-sim-NetCtrl-connect_fd">std.sim.NetCtrl.connect_fd</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.connect_fd(_fd: i32, _addr: std.sys.SocketAddr, _now_ns: u64, _force_timeout: bool) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-connect_finish"><a class="ref-name" href="#std-sim-NetCtrl-connect_finish">std.sim.NetCtrl.connect_finish</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.connect_finish(_fd: i32, _now_ns: u64) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-connect_start"><a class="ref-name" href="#std-sim-NetCtrl-connect_start">std.sim.NetCtrl.connect_start</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.connect_start(_addr: std.sys.SocketAddr, _now_ns: u64, _force_timeout: bool, _delay_ns: u64) -> (i32, bool) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-deliver_due"><a class="ref-name" href="#std-sim-NetCtrl-deliver_due">std.sim.NetCtrl.deliver_due</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.deliver_due(now_ns: u64)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-faults"><a class="ref-name" href="#std-sim-NetCtrl-faults">std.sim.NetCtrl.faults</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.faults() -> NetFaults
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-has_poll_reg"><a class="ref-name" href="#std-sim-NetCtrl-has_poll_reg">std.sim.NetCtrl.has_poll_reg</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.has_poll_reg(poller_id: u64, fd: i32) -> bool
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-heal"><a class="ref-name" href="#std-sim-NetCtrl-heal">std.sim.NetCtrl.heal</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.heal(from: Endpoint, to: Endpoint)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-heal_all"><a class="ref-name" href="#std-sim-NetCtrl-heal_all">std.sim.NetCtrl.heal_all</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.heal_all()
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-heal_both"><a class="ref-name" href="#std-sim-NetCtrl-heal_both">std.sim.NetCtrl.heal_both</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.heal_both(a: Endpoint, b: Endpoint)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-in_flight_count"><a class="ref-name" href="#std-sim-NetCtrl-in_flight_count">std.sim.NetCtrl.in_flight_count</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.in_flight_count() -> u64
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-is_connected_dgram"><a class="ref-name" href="#std-sim-NetCtrl-is_connected_dgram">std.sim.NetCtrl.is_connected_dgram</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.is_connected_dgram(_fd: i32) -> bool
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-is_nonblocking"><a class="ref-name" href="#std-sim-NetCtrl-is_nonblocking">std.sim.NetCtrl.is_nonblocking</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.is_nonblocking(fd: i32) -> bool
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-is_partitioned"><a class="ref-name" href="#std-sim-NetCtrl-is_partitioned">std.sim.NetCtrl.is_partitioned</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.is_partitioned(src_addr: u32, src_port: u16, dst_addr: u32, dst_port: u16) -> bool
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-is_unbound_stream"><a class="ref-name" href="#std-sim-NetCtrl-is_unbound_stream">std.sim.NetCtrl.is_unbound_stream</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.is_unbound_stream(_fd: i32, _family: std.sys.IpFamily) -> bool
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-listen"><a class="ref-name" href="#std-sim-NetCtrl-listen">std.sim.NetCtrl.listen</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.listen(addr: std.sys.SocketAddr, options: std.sys.ListenOptions) -> i32 fails { std.sys.IoError }
+```
+
+Implementations own `options` validation and must fail `std.os.ENOTSUP` for options they do
+not model, matching [`std.sys.Net.listen`](std-sys.html#std-sys-Net-listen).
+
+<div class="ref-item" id="std-sim-NetCtrl-live_pollers"><a class="ref-name" href="#std-sim-NetCtrl-live_pollers">std.sim.NetCtrl.live_pollers</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.live_pollers() -> std.Vec<u64>
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-local_port"><a class="ref-name" href="#std-sim-NetCtrl-local_port">std.sim.NetCtrl.local_port</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.local_port(fd: i32) -> u16 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-next_delivery_ns"><a class="ref-name" href="#std-sim-NetCtrl-next_delivery_ns">std.sim.NetCtrl.next_delivery_ns</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.next_delivery_ns() -> std.Option<u64>
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-open_socket_count"><a class="ref-name" href="#std-sim-NetCtrl-open_socket_count">std.sim.NetCtrl.open_socket_count</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.open_socket_count() -> u64
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-partition"><a class="ref-name" href="#std-sim-NetCtrl-partition">std.sim.NetCtrl.partition</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.partition(from: Endpoint, to: Endpoint)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-partition_both"><a class="ref-name" href="#std-sim-NetCtrl-partition_both">std.sim.NetCtrl.partition_both</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.partition_both(a: Endpoint, b: Endpoint)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-partition_count"><a class="ref-name" href="#std-sim-NetCtrl-partition_count">std.sim.NetCtrl.partition_count</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.partition_count() -> u64
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-poll_fds"><a class="ref-name" href="#std-sim-NetCtrl-poll_fds">std.sim.NetCtrl.poll_fds</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.poll_fds(poller_id: u64) -> std.Vec<i32>
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-poll_ready"><a class="ref-name" href="#std-sim-NetCtrl-poll_ready">std.sim.NetCtrl.poll_ready</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.poll_ready(poller_id: u64, fd: i32, interest: std.sys.Interest, consume_edge: bool) -> std.sys.ReadySet
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-readable"><a class="ref-name" href="#std-sim-NetCtrl-readable">std.sim.NetCtrl.readable</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.readable(fd: i32, now_ns: u64) -> u64 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-recv_chunk"><a class="ref-name" href="#std-sim-NetCtrl-recv_chunk">std.sim.NetCtrl.recv_chunk</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.recv_chunk(fd: i32, max_len: u64, now_ns: u64, dec: NetDecision) -> std.Vec<u8> fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-recv_from"><a class="ref-name" href="#std-sim-NetCtrl-recv_from">std.sim.NetCtrl.recv_from</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.recv_from(fd: i32, max_len: u64, now_ns: u64, dec: NetDecision) -> (std.sys.DatagramInfo, std.Vec<u8>) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-reset"><a class="ref-name" href="#std-sim-NetCtrl-reset">std.sim.NetCtrl.reset</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.reset()
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-reset_socket"><a class="ref-name" href="#std-sim-NetCtrl-reset_socket">std.sim.NetCtrl.reset_socket</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.reset_socket(fd: i32) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-send_chunk"><a class="ref-name" href="#std-sim-NetCtrl-send_chunk">std.sim.NetCtrl.send_chunk</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.send_chunk(fd: i32, bytes: std.Vec<u8>, now_ns: u64, dec: NetDecision) -> u64 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-send_to"><a class="ref-name" href="#std-sim-NetCtrl-send_to">std.sim.NetCtrl.send_to</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.send_to(fd: i32, addr: std.sys.SocketAddr, bytes: std.Vec<u8>, now_ns: u64, dec: NetDecision) -> u64 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-set_faults"><a class="ref-name" href="#std-sim-NetCtrl-set_faults">std.sim.NetCtrl.set_faults</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.set_faults(f: NetFaults)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-set_nonblocking"><a class="ref-name" href="#std-sim-NetCtrl-set_nonblocking">std.sim.NetCtrl.set_nonblocking</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.set_nonblocking(fd: i32, on: bool) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-shutdown_write"><a class="ref-name" href="#std-sim-NetCtrl-shutdown_write">std.sim.NetCtrl.shutdown_write</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.shutdown_write(fd: i32, now_ns: u64, delay_ns: u64) fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-socket"><a class="ref-name" href="#std-sim-NetCtrl-socket">std.sim.NetCtrl.socket</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.socket(family: std.sys.IpFamily, kind: std.sys.SockKind) -> i32 fails { std.sys.IoError }
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-track_poll_reg"><a class="ref-name" href="#std-sim-NetCtrl-track_poll_reg">std.sim.NetCtrl.track_poll_reg</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.track_poll_reg(poller_id: u64, fd: i32)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-untrack_edge"><a class="ref-name" href="#std-sim-NetCtrl-untrack_edge">std.sim.NetCtrl.untrack_edge</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.untrack_edge(poller_id: u64, fd: i32)
+```
+
+<div class="ref-item" id="std-sim-NetCtrl-untrack_poll_reg"><a class="ref-name" href="#std-sim-NetCtrl-untrack_poll_reg">std.sim.NetCtrl.untrack_poll_reg</a></div>
+
+```blood sig
+fn std.sim.NetCtrl.untrack_poll_reg(poller_id: u64, fd: i32)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -1113,7 +1868,8 @@ fn std.sim.simnet_untrack_poll_reg_op(mut st: NetState, poller_id: u64, fd: i32)
 pub fn SimNet.pair() -> (std.os.Fd, std.os.Fd) needs { std.sys.Net } fails { std.sys.IoError }
 ```
 
-Opens a connected loopback TCP `(client, server)` socket pair on an ephemeral `127.0.0.1` port using the active `std.sys.Net`, closing the temporary listener before returning.
+Opens a connected loopback TCP `(client, server)` socket pair on an ephemeral `127.0.0.1` port
+using the active `std.sys.Net`, closing the temporary listener before returning.
 
 <div class="ref-item" id="std-sim-simpoll_drop_stale"><a class="ref-name" href="#std-sim-simpoll_drop_stale">std.sim.simpoll_drop_stale</a></div>
 
@@ -1133,9 +1889,11 @@ fn std.sim.simpoll_has_rw(interest: std.sys.Interest) -> bool
 pub fn tape_partition_step(a: Endpoint, b: Endpoint, flip_one_in: u64) -> bool needs { NetCtrl, TapeCtrl }
 ```
 
-Tape-driven partition toggle between `a` and `b`: when `flip_one_in > 0` and the tape rolls a flip, installs a symmetric partition if healed or heals it if partitioned.
+Tape-driven partition toggle between `a` and `b`: when `flip_one_in > 0` and the tape rolls a
+flip, installs a symmetric partition if healed or heals it if partitioned. Returns whether `a`
+and `b` are partitioned afterward.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for Endpoint</code> <code>std.Eq for NetFaults</code> <code>std.Eq for Partition</code> <code>std.Show for Endpoint</code> <code>std.Show for NetFaults</code> <code>std.Show for Partition</code></p>
+<p class="ref-impls"><code id="std-sim-Eq_for_Endpoint">std.Eq for std.sim.Endpoint</code> <code id="std-sim-Eq_for_NetFaults">std.Eq for std.sim.NetFaults</code> <code id="std-sim-Eq_for_Partition">std.Eq for std.sim.Partition</code> <code id="std-sim-Show_for_Endpoint">std.Show for std.sim.Endpoint</code> <code id="std-sim-Show_for_NetFaults">std.Show for std.sim.NetFaults</code> <code id="std-sim-Show_for_Partition">std.Show for std.sim.Partition</code></p>
 

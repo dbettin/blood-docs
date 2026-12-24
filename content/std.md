@@ -1,11 +1,11 @@
 ---
-title: Standard library
-description: What's in std, what's in scope without a path, and the everyday signatures for text, collections, JSON, files and paths.
+title: What's in std
+description: The standard library. What's in scope without a path, the everyday calls, and a list of every module.
 ---
 
 ## Full paths, a small prelude
 
-Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else you write with its full path, such as `std.text.join` or `std.sys.Fs.read_text`. A reader never has to scroll up to learn where a name came from, and neither does an agent.
+Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else you write with its full path, such as `std.text.join` or `std.sys.Fs.read_text`. You can tell where a name comes from without scrolling up, and so can a coding agent.
 
 To see what a module has:
 
@@ -41,7 +41,7 @@ test "everyday text" {
 | `s.chars()` | Code points, for `for c in ...` |
 | `std.text.join(parts, sep)` | `str` |
 | `std.text.from_utf8(bytes)` | `str`; fails with `Malformed` |
-| `std.num.parse_u64(s)`, `parse_i64`, `parse_f64` | Numbers; fail with `Malformed` or `Overflow` |
+| `std.num.parse_u64(s)`, `parse_i64`, `parse_f64` | Numbers; fail with `Malformed`, and the integer ones also with `Overflow` |
 
 `str` holds up to 23 bytes inline without allocating. For building large output, use `std.bytes.Bytes`. See [Text and bytes](text-bytes).
 
@@ -70,9 +70,27 @@ test "vectors and maps" {
 | `std.OrderedMap<K, V>` | Keeps insertion order through removals |
 | `std.SecureMap<K, V>` | Seeded SipHash. Use it for keys from users or the network |
 | `std.VecDeque<T>` | A ring buffer for queues |
-| `std.btree`, `std.heap`, `std.slot_map`, `std.soa` | Ordered trees, priority queues, stable handles, struct-of-arrays |
+| `std.SlotMap<T>` | Values behind keys it hands out. A removed value's key stops matching |
+| `std.BTreeMap`, `std.BinaryHeap`, `std.arena.Arena`, `@derive(std.SoA)` | Ordered maps, priority queues, tables indexed by typed IDs, struct-of-arrays |
 
 `Map` and `Set` hash without a random seed, so they're fast and deterministic but not safe against chosen keys. See [Defaults](defaults#maps).
+
+`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer is input to check, not proof of access. Use `std.arena.Arena` when nothing is ever removed.
+
+```blood
+test "slot map keys go stale" {
+    let conns: std.SlotMap<str> = std.SlotMap.new<str>()
+    let a = conns.insert("ada")
+    let b = conns.insert("bo")
+    assert conns.remove(a) == .Some("ada")
+    let c = conns.insert("cy")
+    assert conns.get_view(a) is .None
+    assert c != a && conns.len() == 2
+    assert std.SlotMap.Key.from_raw<str>(b.raw()) == .Some(b)
+}
+```
+
+A removal moves the last value into the gap, so it changes the order of `values_view()` but never a key.
 
 ## JSON
 
@@ -107,21 +125,18 @@ These are [services](effects). A function lists the ones it uses in `needs`, and
 
 Each has test layers that stay in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`. See [Testing](testing#replace-the-outside-world).
 
-## The rest of std
+## Picking a fast path for the CPU
 
-| Area | Modules |
-|---|---|
-| Text and encodings | `std.text`, `std.unicode`, `std.utf16`, `std.enc` (hex, base32, base64), `std.url`, `std.mime`, `std.uuid`, `std.parse` |
-| Bytes | `std.bytes` (`Bytes`, `Reader`, `Writer`), `std.buf`, `std.bits` |
-| Numbers | `std.num`, `std.math`, `std.bigint`, `std.rand` |
-| Paths and time | `std.path`, `std.time` |
-| Compression | `std.compress.gzip`, `.deflate`, `.zstd` |
-| Hashing and crypto | `std.hash` (fast hashes, CRC-32, BLAKE3), `std.crypto` (SHA-2, AES-GCM, ChaCha20, Ed25519 and more; unaudited) |
-| Concurrency | `std.tasks`, `std.sync` (`Shared`, `Mutex`, `Channel`, atomics), `std.sim` (deterministic simulation) |
-| Memory | `std.mem` (`Arena`, `take`, `replace`, `size_of`) |
-| Performance | `std.perf` (clock, allocation counters, `Bencher`), `std.simd` |
-| Testing | `std.r#test` (`TempDir`, `MemFs`), `std.Tape` (generated input) |
-| Command lines | `std.cli`, with `@derive(cli.Command)` |
-| C and the OS | `std.ffi`, `std.os` |
+`std.cpu`, new in 0.0.21, asks whether the running machine supports AVX-512, so you can pick a faster code path: `has_avx512_v4()` for the x86-64-v4 base, and `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` for the extensions. Each returns `false` where the code can't run safely: on other architectures, on macOS x86-64, in builds that target a baseline CPU or turn the feature off, in the VM and on the direct native backend. Because the answer depends on the machine, a `const` initializer or compile-time code such as a deriver can't call them.
 
-`blood guide std` prints a one-screen card of the everyday signatures, kept in sync with the compiler. The [Std reference](std-reference) lists every public item, 6,241 of them, with signatures and docs.
+```blood
+test "the extensions include the base" {
+    if std.cpu.has_avx512_vnni() { assert std.cpu.has_avx512_v4() }
+}
+```
+
+## Beside std
+
+Two libraries ship with `std` under their own paths. `cli` builds [command-line apps](command-line-apps). `bind.Pack` is a compact positional codec for caches and handoffs inside one build.
+
+`blood guide std` prints a one-screen card of the everyday signatures.

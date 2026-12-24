@@ -1,13 +1,13 @@
 ---
 title: std/core
-description: The Show trait and min, max, clamp. 4 public items, generated from blood's own signatures and doc comments.
+description: The Show trait and min, max, clamp. 5 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/core.blood](#std-core-blood) | 4 |
+| [std/core.blood](#std-core-blood) | 5 |
 
 ## std/core.blood
 
@@ -19,7 +19,20 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub trait std.Show
 ```
 
-Text for people: `show` appends `x` to `s`.
+Text for people: `show` appends `x` to `s`. A format string literal is the short form and
+lowers to these calls: `"tok: $path: $bad\n"` builds one `str` by showing each hole onto
+one buffer, and a literal with no hole is just text (`std.text.show` makes a fresh one).
+`@derive(std.Show)` writes `P { x: 1, y: 2 }` for a struct and `Shape.Circle { r: 1 }`
+for an enum, each field through its own `Show`, or through the function a field names with
+`@std.Show(show: f)` (`fn f(x: <field type>, mut s: str)`).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-Show-show"><a class="ref-name" href="#std-Show-show">std.Show.show</a></div>
+
+```blood sig
+fn std.Show.show(x: Self, mut s: str)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -29,7 +42,9 @@ Text for people: `show` appends `x` to `s`.
 pub fn std.num.clamp<T: std.Ord>(move x: T, move lo: T, move hi: T) -> T
 ```
 
-`lo` when `x` orders before it, else `hi` when `x` orders after that, else `x`: `std.num.clamp<u64>(7, 1, 5)` is `5`.
+`lo` when `x` orders before it, else `hi` when `x` orders after that, else `x`:
+`std.num.clamp<u64>(7, 1, 5)` is `5`. `lo` and `hi` must be ordered and `lo` must not order
+after `hi`; a float NaN `x` stays.
 
 <div class="ref-item" id="std-num-max"><a class="ref-name" href="#std-num-max">std.num.max</a></div>
 
@@ -37,7 +52,10 @@ pub fn std.num.clamp<T: std.Ord>(move x: T, move lo: T, move hi: T) -> T
 pub fn std.num.max<T: std.Ord>(move a: T, move b: T) -> T
 ```
 
-The larger of `a` and `b`; `a` when they are equal.
+The larger of `a` and `b`; `a` when they are equal. A float NaN on either side gives the
+other operand. For signed zeros, `std.Ord.cmp` treats `+0.0` and `-0.0` as equal so `a` is
+returned (`std.num.max<f64>(-0.0, +0.0)` is `-0.0`); use `std.f32.max` / `std.f64.max`
+for IEEE-754 `maximumNumber` (`+0.0`).
 
 <div class="ref-item" id="std-num-min"><a class="ref-name" href="#std-num-min">std.num.min</a></div>
 
@@ -46,8 +64,11 @@ pub fn std.num.min<T: std.Ord>(move a: T, move b: T) -> T
 ```
 
 The smaller of `a` and `b`; `a` when they are equal: `std.num.min<str>("b", "a")` is `"a"`.
+A float NaN on either side gives the other operand. For signed zeros, `std.Ord.cmp` treats
+`+0.0` and `-0.0` as equal so `a` is returned (`std.num.min<f64>(+0.0, -0.0)` is `+0.0`);
+use `std.f32.min` / `std.f64.min` for IEEE-754 `minimumNumber` (`-0.0`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Show for bool</code> <code>std.Show for f32</code> <code>std.Show for f64</code> <code>std.Show for i16</code> <code>std.Show for i32</code> <code>std.Show for i64</code> <code>std.Show for i8</code> <code>std.Show for str</code> <code>std.Show for u16</code> <code>std.Show for u32</code> <code>std.Show for u64</code> <code>std.Show for u8</code> <code>std.Show for ()</code></p>
+<p class="ref-impls"><code id="std-Show_for_bool">std.Show for bool</code> <code id="std-Show_for_f32">std.Show for f32</code> <code id="std-Show_for_f64">std.Show for f64</code> <code id="std-Show_for_i16">std.Show for i16</code> <code id="std-Show_for_i32">std.Show for i32</code> <code id="std-Show_for_i64">std.Show for i64</code> <code id="std-Show_for_i8">std.Show for i8</code> <code id="std-Show_for_str">std.Show for str</code> <code id="std-Show_for_u16">std.Show for u16</code> <code id="std-Show_for_u32">std.Show for u32</code> <code id="std-Show_for_u64">std.Show for u64</code> <code id="std-Show_for_u8">std.Show for u8</code> <code id="std-Show_for_unit">std.Show for ()</code></p>
 

@@ -3,7 +3,7 @@ title: std/uuid
 description: UUIDs. 14 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,16 +16,18 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-Uuid"><a class="ref-name" href="#std-Uuid">std.Uuid</a></div>
 
 ```blood sig
-pub struct std.Uuid
+pub struct std.Uuid { hi: u64, lo: u64 }
 ```
 
 <div class="ref-item" id="std-uuid-Sequence"><a class="ref-name" href="#std-uuid-Sequence">std.uuid.Sequence</a></div>
 
 ```blood sig
-pub struct std.uuid.Sequence
+pub struct std.uuid.Sequence { last: std.Uuid }
 ```
 
-v7 ids that sort in the order they were made, even within one millisecond or when the wall clock steps back: each id is the fresh one when it sorts after the last, else the last plus one.
+v7 ids that sort in the order they were made, even within one millisecond or when the wall
+clock steps back: each id is the fresh one when it sorts after the last, else the last plus one.
+The state is the caller's (one owner, passed `mut`), not the layer's.
 
 <p class="ref-kind">Constants</p>
 
@@ -53,7 +55,8 @@ The variant bits RFC 9562 sets (`10` in the top two bits of the low word).
 pub fn std.Uuid.after(u: std.Uuid) -> std.Uuid
 ```
 
-The next v7 id after `u` in the same millisecond: its 74 random bits plus one, carrying into the milliseconds when they run out (RFC 9562 §6.2, method 2).
+The next v7 id after `u` in the same millisecond: its 74 random bits plus one, carrying into
+the milliseconds when they run out (RFC 9562 §6.2, method 2).
 
 <div class="ref-item" id="std-Uuid-nil"><a class="ref-name" href="#std-Uuid-nil">std.Uuid.nil</a></div>
 
@@ -69,7 +72,8 @@ The all-zero id (RFC 9562 §5.9).
 pub fn std.Uuid.parse(s: str) -> std.Uuid fails { std.Malformed }
 ```
 
-Reads the canonical 8-4-4-4-12 form, either case.
+Reads the canonical 8-4-4-4-12 form, either case. Anything else fails `Malformed` at the
+first byte that is wrong (`at: 36` for text that is too long or too short).
 
 <div class="ref-item" id="std-Uuid-push_text"><a class="ref-name" href="#std-Uuid-push_text">std.Uuid.push_text</a></div>
 
@@ -109,7 +113,9 @@ A new v4 id: 122 random bits with the version and variant set (RFC 9562 §5.4).
 pub fn std.Uuid.v7() -> std.Uuid needs { std.sys.Random, std.sys.Clock } fails { std.os.Errno }
 ```
 
-A new v7 id: the wall clock's Unix milliseconds, then 74 random bits.
+A new v7 id: the wall clock's Unix milliseconds, then 74 random bits. Two ids made in the
+same millisecond are ordered by their random bits, not by which came first; a caller that needs
+that order keeps a `std.uuid.Sequence`.
 
 <div class="ref-item" id="std-Uuid-v7_from"><a class="ref-name" href="#std-Uuid-v7_from">std.Uuid.v7_from</a></div>
 
@@ -117,7 +123,8 @@ A new v7 id: the wall clock's Unix milliseconds, then 74 random bits.
 pub fn std.Uuid.v7_from(ms: u64, rand_a: u64, rand_b: u64) -> std.Uuid requires ms < 0x1000000000000 && rand_a < 0x1000 && rand_b <= std.uuid.LOW_BITS
 ```
 
-A v7 id from its parts: `ms` Unix milliseconds (48 bits), `rand_a` (12 bits) and `rand_b` (62 bits).
+A v7 id from its parts: `ms` Unix milliseconds (48 bits), `rand_a` (12 bits) and `rand_b`
+(62 bits). RFC 9562 Appendix A.6 is the test.
 
 <div class="ref-item" id="std-Uuid-version"><a class="ref-name" href="#std-Uuid-version">std.Uuid.version</a></div>
 
@@ -129,5 +136,5 @@ The version field: 4 or 7 for the ids made here, whatever the text said for a pa
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.Uuid</code> <code>std.Hash for std.Uuid</code> <code>std.Ord for std.Uuid</code> <code>std.Show for std.Uuid</code></p>
+<p class="ref-impls"><code id="std-Eq_for_Uuid">std.Eq for std.Uuid</code> <code id="std-Hash_for_Uuid">std.Hash for std.Uuid</code> <code id="std-Ord_for_Uuid">std.Ord for std.Uuid</code> <code id="std-Show_for_Uuid">std.Show for std.Uuid</code></p>
 

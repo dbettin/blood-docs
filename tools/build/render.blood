@@ -166,7 +166,14 @@ priv fn inline_html(mut w: Writer, site: Site, mut inlines: md.Inlines, text: [u
 
 priv fn heading(mut w: Writer, site: Site, mut inlines: md.Inlines, level: u64, text: [u8]) {
     let html = inline_html(mut w, site, mut inlines, text, false)
-    let id = slugify(html.view_of())
+    // A repeated heading gets -2, -3 and so on, so every link and search result has its own target.
+    let base = slugify(html.view_of())
+    let id = base.clone()
+    let n: u64 = 2
+    while w.toc.any({ t => t.id == id }) {
+        id = "$base-$n"
+        n += 1
+    }
     if level == 2 || level == 3 { w.toc.push(TocEntry { depth: level, id: id.clone(), html: to_text(html) }) }
     if level == 1 { return }
     w.out.push_str("<h$level id=\"$id\"><a class=\"anchor\" href=\"#$id\" aria-hidden=\"true\">#</a>")

@@ -1,9 +1,9 @@
 ---
 title: std/sync
-description: Shared, Mutex, Channel, atomics and other synchronization. 211 public items, generated from blood's own signatures and doc comments.
+description: Shared, Mutex, Channel, atomics and other synchronization. 216 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -12,9 +12,10 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 | [std/sync/cache_padded.blood](#std-sync-cache-padded-blood) | 4 |
 | [std/sync/cell.blood](#std-sync-cell-blood) | 6 |
 | [std/sync/channel.blood](#std-sync-channel-blood) | 40 |
+| [std/sync/flight.blood](#std-sync-flight-blood) | 8 |
 | [std/sync/io_slot.blood](#std-sync-io-slot-blood) | 25 |
 | [std/sync/latch.blood](#std-sync-latch-blood) | 9 |
-| [std/sync/mutex.blood](#std-sync-mutex-blood) | 32 |
+| [std/sync/mutex.blood](#std-sync-mutex-blood) | 29 |
 | [std/sync/pinned.blood](#std-sync-pinned-blood) | 1 |
 | [std/sync/semaphore.blood](#std-sync-semaphore-blood) | 10 |
 | [std/sync/shared.blood](#std-sync-shared-blood) | 32 |
@@ -31,14 +32,19 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub struct Atomic<T>
 ```
 
-Inline, movable atomic cell (`Portable + Shareable` for `T: Portable + Shareable`).
+Inline, movable atomic cell (`Portable + Shareable` for `T: Portable + Shareable`). Supported
+`T`: `u8`, `i8`, `u16`, `i16`, `u32`, `i32`, `u64`, `i64`, `bool`.
+`@interior_mut`: every thread holding a view of one writes its bytes, so a read or `mut`
+parameter of it is emitted as a plain `ptr`, never `readonly` or `noalias`, and `.clone()` is
+refused. Affine, not `linear`: a scalar cell owns nothing, so one (or a
+`Vec<Atomic<T>>`) drops at scope exit with no element walk; `into_inner` still reads it out.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sync-Ordering"><a class="ref-name" href="#std-sync-Ordering">std.sync.Ordering</a></div>
 
 ```blood sig
-pub enum Ordering
+pub enum Ordering { Relaxed, Acquire, Release, AcqRel, SeqCst }
 ```
 
 <p class="ref-kind">Functions</p>
@@ -155,7 +161,8 @@ pub fn std.rt.wake_one_u32_raw(addr: u64) = @intrinsic("wake_one_u32")
 pub fn Atomic.compare_exchange<T: std.Copy>(a: Atomic<T>, expected: T, desired: T, ok: Ordering, fail_order: Ordering) -> (T, bool) = @intrinsic("atomic_compare_exchange")
 ```
 
-Stores `desired` if the value is still `expected`.
+Stores `desired` if the value is still `expected`. Returns the value it found and whether it
+stored.
 
 <div class="ref-item" id="std-sync-Atomic-fetch_add"><a class="ref-name" href="#std-sync-Atomic-fetch_add">std.sync.Atomic.fetch_add</a></div>
 
@@ -223,7 +230,8 @@ pub fn fence(order: Ordering) = @intrinsic("atomic_fence")
 pub fn latch_process_seed(initial: u64) -> u64
 ```
 
-Returns this runtime root's once-latched non-zero 64-bit seed, atomically storing `initial | 1` on the first call and returning the latched value on every subsequent call.
+Returns this runtime root's once-latched non-zero 64-bit seed, atomically storing `initial | 1`
+on the first call and returning the latched value on every subsequent call.
 
 <div class="ref-item" id="std-sync-next_unique_id"><a class="ref-name" href="#std-sync-next_unique_id">std.sync.next_unique_id</a></div>
 
@@ -239,7 +247,11 @@ Monotonic lock-free identifier per runtime root (`RtRoot`), wrapping on 64-bit e
 pub fn std.Vec.zeroed_atomic_u32(n: u64) -> Vec<std.sync.Atomic<u32>>
 ```
 
-A vector of `n` zero-initialized `Atomic<u32>` cells backed by `std.rt.buf_alloc_zeroed_buf` (host `calloc` once the block reaches `std.rt.BUF_ZERO_CALLOC_MIN` with no sanitizer active, or a zeroed cached/guarded/scrubbed block otherwise).
+A vector of `n` zero-initialized `Atomic<u32>` cells backed by `std.rt.buf_alloc_zeroed_buf`
+(host `calloc` once the block reaches `std.rt.BUF_ZERO_CALLOC_MIN` with no sanitizer active,
+or a zeroed cached/guarded/scrubbed block otherwise). Returns an empty vector with zero heap
+allocations when `n == 0`, and traps `arena_out_of_memory` if `n` reaches or overflows the
+buffer capacity limit.
 
 <div class="ref-item" id="std-Vec-zeroed_atomic_u64"><a class="ref-name" href="#std-Vec-zeroed_atomic_u64">std.Vec.zeroed_atomic_u64</a></div>
 
@@ -247,11 +259,15 @@ A vector of `n` zero-initialized `Atomic<u32>` cells backed by `std.rt.buf_alloc
 pub fn std.Vec.zeroed_atomic_u64(n: u64) -> Vec<std.sync.Atomic<u64>>
 ```
 
-A vector of `n` zero-initialized `Atomic<u64>` cells backed by `std.rt.buf_alloc_zeroed_buf` (host `calloc` once the block reaches `std.rt.BUF_ZERO_CALLOC_MIN` with no sanitizer active, or a zeroed cached/guarded/scrubbed block otherwise).
+A vector of `n` zero-initialized `Atomic<u64>` cells backed by `std.rt.buf_alloc_zeroed_buf`
+(host `calloc` once the block reaches `std.rt.BUF_ZERO_CALLOC_MIN` with no sanitizer active,
+or a zeroed cached/guarded/scrubbed block otherwise). Returns an empty vector with zero heap
+allocations when `n == 0`, and traps `arena_out_of_memory` if `n` reaches or overflows the
+buffer capacity limit.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for Ordering</code></p>
+<p class="ref-impls"><code id="std-sync-Eq_for_Ordering">std.Eq for std.sync.Ordering</code></p>
 
 
 ## std/sync/barrier.blood
@@ -274,7 +290,7 @@ Reusable generation-based barrier for `parties` cooperating tasks.
 pub fn Barrier.new(parties: u64) -> Barrier requires parties > 0u64
 ```
 
-Creates a `Barrier` synchronizing `parties` callers per generation.
+Creates a `Barrier` synchronizing `parties` callers per generation. Traps when `parties == 0`.
 
 <div class="ref-item" id="std-sync-Barrier-parties"><a class="ref-name" href="#std-sync-Barrier-parties">std.sync.Barrier.parties</a></div>
 
@@ -292,6 +308,10 @@ pub fn Barrier.wait(b: Barrier) -> bool
 
 Blocks until all `parties` callers in the current generation have called `wait`.
 
+Returns `true` for the single leader caller that completed the generation, and `false` for all
+other callers in that generation. For a 1-party barrier, returns `true` immediately. Traps if
+the barrier was poisoned by a leader trap across an `@export` boundary.
+
 
 ## std/sync/cache_padded.blood
 
@@ -300,10 +320,15 @@ Blocks until all `parties` callers in the current generation have called `wait`.
 <div class="ref-item" id="std-sync-CachePadded"><a class="ref-name" href="#std-sync-CachePadded">std.sync.CachePadded</a></div>
 
 ```blood sig
-pub struct CachePadded<T>
+pub struct CachePadded<T> { value: T }
 ```
 
-`value` alone on its own `CACHE_LINE_BYTES`-aligned line(s): the struct is `@align(128)`, so its size rounds up to a multiple of 128 and a neighbour starts on the next line.
+`value` alone on its own `CACHE_LINE_BYTES`-aligned line(s): the struct is `@align(128)`,
+so its size rounds up to a multiple of 128 and a neighbour starts on the next line. It keeps
+`T`'s markers (`Copy`, `Portable`, `Shareable`, `linear`) and lends `value` like any field, so a
+`CachePadded<Atomic<u64>>` is read with `p.value.load(..)`. On the stack, inline in an aligned
+struct, or in a `Shared<T>` box (`std.rt.shared_off_for` + `std.rt.cell_alloc_aligned`) it
+starts on a line boundary.
 
 <p class="ref-kind">Constants</p>
 
@@ -313,7 +338,8 @@ pub struct CachePadded<T>
 pub const CACHE_LINE_BYTES: u64
 ```
 
-The separation that keeps two hot words off one cache line: Apple Silicon's line is 128 bytes, and the L2 spatial prefetcher on many x86-64 cores pulls 64-byte lines in 128-byte pairs.
+The separation that keeps two hot words off one cache line: Apple Silicon's line is 128
+bytes, and the L2 spatial prefetcher on many x86-64 cores pulls 64-byte lines in 128-byte pairs.
 
 <p class="ref-kind">Functions</p>
 
@@ -410,6 +436,8 @@ pub linear struct Receiver<T>
 ```
 
 Consumer handle owning one block reference (`share` / `release`), for MPMC fan-out across threads.
+It only takes items (`try_recv`, `recv`, `recv_timeout`); draining and teardown stay with the
+owning `Channel<T>`, which keeps the single exact final drain of `linear` payloads.
 
 <div class="ref-item" id="std-sync-Sink"><a class="ref-name" href="#std-sync-Sink">std.sync.Sink</a></div>
 
@@ -426,25 +454,26 @@ pub struct SinkRaw
 ```
 
 Opaque `@repr(C, nopad)` channel-block handle for passing a `Sink<T>` reference across FFI boundaries.
+`priv` (Law S1/S4: `Realm.User` cannot forge a block address).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sync-RecvTimeoutError"><a class="ref-name" href="#std-sync-RecvTimeoutError">std.sync.RecvTimeoutError</a></div>
 
 ```blood sig
-pub enum RecvTimeoutError
+pub enum RecvTimeoutError { Timeout, Closed }
 ```
 
 <div class="ref-item" id="std-sync-SendError"><a class="ref-name" href="#std-sync-SendError">std.sync.SendError</a></div>
 
 ```blood sig
-pub enum SendError<T>
+pub enum SendError<T> { Full { item: T }, Closed { item: T } }
 ```
 
 <div class="ref-item" id="std-sync-TryRecvError"><a class="ref-name" href="#std-sync-TryRecvError">std.sync.TryRecvError</a></div>
 
 ```blood sig
-pub enum TryRecvError
+pub enum TryRecvError { Empty, Closed }
 ```
 
 <p class="ref-kind">Functions</p>
@@ -468,6 +497,8 @@ pub fn std.rt.sink_into_raw<T: ?Discard + std.Portable>(move s: Sink<T>) -> Sink
 ```
 
 Std-realm raw `Sink` conversions (Law S3/S4: blocked from `Realm.User` to prevent type confusion).
+`into_raw` hands the sink's reference to the raw handle and `from_raw` takes it back;
+`clone_at` adds a reference.
 
 <div class="ref-item" id="std-sync-Channel-close"><a class="ref-name" href="#std-sync-Channel-close">std.sync.Channel.close</a></div>
 
@@ -481,7 +512,8 @@ pub fn Channel.close<T: ?Discard + std.Portable>(ch: Channel<T>)
 pub fn Channel.close_drain<T: ?Discard + std.Portable>(move ch: Channel<T>, drop_item: |move T| -> () from { drop_item })
 ```
 
-Closes `ch`, atomically drains every buffered item in FIFO order, and consumes each item with `drop_item` so `linear` resources (`std.os.Fd`, `sqlite.Db`, reply slots) never leak on teardown.
+Closes `ch`, atomically drains every buffered item in FIFO order, and consumes each item with
+`drop_item` so `linear` resources (`std.os.Fd`, `sqlite.Db`, reply slots) never leak on teardown.
 
 <div class="ref-item" id="std-sync-Channel-drain"><a class="ref-name" href="#std-sync-Channel-drain">std.sync.Channel.drain</a></div>
 
@@ -497,7 +529,8 @@ Moves every queued item to the end of `out`, oldest first, and returns how many 
 pub fn Channel.into_vec<T: ?Discard + std.Portable>(move ch: Channel<T>) -> std.Vec<T>
 ```
 
-Consumes the receiver: drains the queue under the lock, closes it (live sinks then get `Closed`) and drops the channel's reference; the block is freed by whichever of the channel and its sinks goes last.
+Consumes the receiver: drains the queue under the lock, closes it (live sinks then get `Closed`) and
+drops the channel's reference; the block is freed by whichever of the channel and its sinks goes last.
 
 <div class="ref-item" id="std-sync-Channel-is_closed"><a class="ref-name" href="#std-sync-Channel-is_closed">std.sync.Channel.is_closed</a></div>
 
@@ -523,13 +556,18 @@ pub fn Channel.new<T: ?Discard + std.Portable>(cap: u64) -> Channel<T>
 pub fn Channel.recv<T: ?Discard + std.Portable>(ch: Channel<T>) -> T fails { ChannelClosed }
 ```
 
+Takes the next item, waiting for one. Fails `ChannelClosed` once `ch` is empty and closed, or empty
+while the calling task's scope is or gets cancelled (`Channel.is_closed` then still answers `false`).
+Inside a `defer` a native `recv` or `send` waits on, whatever the scope says.
+
 <div class="ref-item" id="std-sync-Channel-recv_timeout"><a class="ref-name" href="#std-sync-Channel-recv_timeout">std.sync.Channel.recv_timeout</a></div>
 
 ```blood sig
 pub fn Channel.recv_timeout<T: ?Discard + std.Portable>(ch: Channel<T>, timeout_ns: u64) -> std.Result<T, RecvTimeoutError>
 ```
 
-Waits up to `timeout_ns` nanoseconds for the next item, returning `RecvTimeoutError.Closed` once the queue is empty and closed or `RecvTimeoutError.Timeout` when the deadline passes.
+Waits up to `timeout_ns` nanoseconds for the next item, returning `RecvTimeoutError.Closed`
+where `Channel.recv` fails or `RecvTimeoutError.Timeout` when the deadline passes.
 
 <div class="ref-item" id="std-sync-Channel-release"><a class="ref-name" href="#std-sync-Channel-release">std.sync.Channel.release</a></div>
 
@@ -537,7 +575,9 @@ Waits up to `timeout_ns` nanoseconds for the next item, returning `RecvTimeoutEr
 pub fn Channel.release<T: std.Portable>(move ch: Channel<T>)
 ```
 
-Closes `ch`, atomically drains every buffered item in FIFO order, and drops them without allocating a buffer when the queue is empty; live sinks then receive `SendError.Closed`.
+Closes `ch`, atomically drains every buffered item in FIFO order, and drops them without
+allocating a buffer when the queue is empty; live sinks then receive `SendError.Closed`.
+For linear (`?Discard`) payloads, use `Channel.close_drain` or `Channel.into_vec`.
 
 <div class="ref-item" id="std-sync-Channel-send"><a class="ref-name" href="#std-sync-Channel-send">std.sync.Channel.send</a></div>
 
@@ -545,7 +585,8 @@ Closes `ch`, atomically drains every buffered item in FIFO order, and drops them
 pub fn Channel.send<T: ?Discard + std.Portable>(ch: Channel<T>, move item: T) -> std.Result<(), SendError<T>>
 ```
 
-Waits for room, then queues `item`.
+Waits for room, then queues `item`. Returns the item in `SendError.Closed` if `ch` is closed, or if
+there is no room and the calling task's scope is or gets cancelled.
 
 <div class="ref-item" id="std-sync-Channel-sink"><a class="ref-name" href="#std-sync-Channel-sink">std.sync.Channel.sink</a></div>
 
@@ -553,7 +594,11 @@ Waits for room, then queues `item`.
 pub fn Channel.sink<T: ?Discard + std.Portable>(ch: Channel<T>) -> Sink<T>
 ```
 
-Mints a producer handle owning one block reference.
+Mints a producer handle owning one block reference. A channel starts open with zero `Sink`s
+(`Channel.send` works directly); once one or more `Sink`s are minted while open, dropping
+the last live `Sink` atomically closes the channel and wakes parked receivers and senders.
+On an already-closed channel, returns a handle for draining buffered items without reviving
+`senders` or re-firing close.
 
 <div class="ref-item" id="std-sync-Channel-try_recv"><a class="ref-name" href="#std-sync-Channel-try_recv">std.sync.Channel.try_recv</a></div>
 
@@ -585,7 +630,11 @@ pub fn Channel.wake_count<T: ?Discard + std.Portable>(ch: Channel<T>) -> u32
 pub fn Channel.with_receiver<T: ?Discard + std.Portable, R: ?Discard>(ch: Channel<T>, body: |Receiver<T>| -> R from { body }) -> R
 ```
 
-Runs `body` with a fresh `Receiver` on `ch` and releases it afterwards.
+Runs `body` with a fresh `Receiver` on `ch` and releases it afterwards. `r.share()` inside
+`body` mints more receivers for other threads; each must be released. Once receivers were
+minted while the channel was open, releasing the last one closes it, so senders parked on a full
+bounded channel return `SendError.Closed` instead of waiting for a consumer that is gone.
+Items still queued then stay for the owning `Channel` to drain (`Channel.close_drain`).
 
 <div class="ref-item" id="std-sync-Receiver-is_closed"><a class="ref-name" href="#std-sync-Receiver-is_closed">std.sync.Receiver.is_closed</a></div>
 
@@ -667,7 +716,87 @@ pub fn Sink.try_send<T: ?Discard + std.Portable>(s: Sink<T>, move item: T) -> st
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for ChannelClosed</code> <code>std.Eq for RecvTimeoutError</code> <code>std.Eq for RingSpin</code> <code>std.Eq for SinkRaw</code> <code>std.Eq for TryRecvError</code> <code>std.Show for ChannelClosed</code> <code>std.Show for RecvTimeoutError</code> <code>std.Show for TryRecvError</code></p>
+<p class="ref-impls"><code id="std-sync-Eq_for_ChannelClosed">std.Eq for std.sync.ChannelClosed</code> <code id="std-sync-Eq_for_RecvTimeoutError">std.Eq for std.sync.RecvTimeoutError</code> <code id="std-sync-Eq_for_RingSpin">std.Eq for std.sync.RingSpin</code> <code id="std-sync-Eq_for_SinkRaw">std.Eq for std.sync.SinkRaw</code> <code id="std-sync-Eq_for_TryRecvError">std.Eq for std.sync.TryRecvError</code> <code id="std-sync-Show_for_ChannelClosed">std.Show for std.sync.ChannelClosed</code> <code id="std-sync-Show_for_RecvTimeoutError">std.Show for std.sync.RecvTimeoutError</code> <code id="std-sync-Show_for_TryRecvError">std.Show for std.sync.TryRecvError</code></p>
+
+
+## std/sync/flight.blood
+
+<p class="ref-kind">Structs</p>
+
+<div class="ref-item" id="std-sync-SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight">std.sync.SingleFlight</a></div>
+
+```blood sig
+pub struct SingleFlight<K, V, E>
+```
+
+Coalesces concurrent calls for the same key `K` into one run that produces a `V` or an `E`.
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-sync-SingleFlight-forget"><a class="ref-name" href="#std-sync-SingleFlight-forget">std.sync.SingleFlight.forget</a></div>
+
+```blood sig
+pub fn SingleFlight.forget<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, key: K) -> bool
+```
+
+Lets the next call for `key` start afresh, also while an earlier one is at work: that one goes on for
+whoever waits for it. Returns whether it took one off the table.
+
+<div class="ref-item" id="std-sync-SingleFlight-in_flight"><a class="ref-name" href="#std-sync-SingleFlight-in_flight">std.sync.SingleFlight.in_flight</a></div>
+
+```blood sig
+pub fn SingleFlight.in_flight<K, V, E>(sf: SingleFlight<K, V, E>) -> u64
+```
+
+How many keys are being worked on, without the runs that `SingleFlight.forget` took off. A run that was
+lost to a trap counts until that or the next call for its key.
+
+<div class="ref-item" id="std-sync-SingleFlight-new"><a class="ref-name" href="#std-sync-SingleFlight-new">std.sync.SingleFlight.new</a></div>
+
+```blood sig
+pub fn SingleFlight.new<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>() -> SingleFlight<K, V, E>
+```
+
+An empty table.
+
+<div class="ref-item" id="std-sync-SingleFlight-release"><a class="ref-name" href="#std-sync-SingleFlight-release">std.sync.SingleFlight.release</a></div>
+
+```blood sig
+pub fn SingleFlight.release<K, V, E>(move sf: SingleFlight<K, V, E>)
+```
+
+Gives one handle back. The last one frees the table.
+
+<div class="ref-item" id="std-sync-SingleFlight-run_cloned"><a class="ref-name" href="#std-sync-SingleFlight-run_cloned">std.sync.SingleFlight.run_cloned</a></div>
+
+```blood sig
+pub fn SingleFlight.run_cloned<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Clone + std.Portable + std.Shareable, E: std.Clone + std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, move key: K, work: () -> Result<V, E>) -> Result<V, E> fails { std.tasks.Cancelled }
+```
+
+`SingleFlight.run_shared` for values that clone: everyone gets one of their own.
+
+<div class="ref-item" id="std-sync-SingleFlight-run_shared"><a class="ref-name" href="#std-sync-SingleFlight-run_shared">std.sync.SingleFlight.run_shared</a></div>
+
+```blood sig
+pub fn SingleFlight.run_shared<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, move key: K, work: () -> Result<V, E>) -> Result<Shared<V>, Shared<E>> fails { std.tasks.Cancelled }
+```
+
+Runs `work` for `key`, or waits for the caller that already does. Everyone gets a handle on the same
+value or error, to give back with `Shared.release`: nothing is cloned.
+
+`Result` rather than `fails { E }`, because a `fails` row names only concrete errors.
+
+<div class="ref-item" id="std-sync-SingleFlight-share"><a class="ref-name" href="#std-sync-SingleFlight-share">std.sync.SingleFlight.share</a></div>
+
+```blood sig
+pub fn SingleFlight.share<K, V, E>(sf: SingleFlight<K, V, E>) -> SingleFlight<K, V, E>
+```
+
+One more handle on the same table.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="std-sync-Eq_for_FlightName">std.Eq for std.sync.FlightName</code> <code id="std-sync-Hash_for_FlightName">std.Hash for std.sync.FlightName</code></p>
 
 
 ## std/sync/io_slot.blood
@@ -680,7 +809,9 @@ pub fn Sink.try_send<T: ?Discard + std.Portable>(s: Sink<T>, move item: T) -> st
 pub linear struct ChanSource<T>
 ```
 
-A watched channel: the `WaitSource` to pass to `wait_any` plus this slot's own receiver reference.
+A watched channel: the `WaitSource` to pass to `wait_any` plus this slot's own receiver
+reference. `linear`: spend it with `IoSlot.remove_chan` on the slot that minted it, which
+hands back any item a wait moved into it.
 
 <div class="ref-item" id="std-sync-InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal">std.sync.InboxSignal</a></div>
 
@@ -688,7 +819,10 @@ A watched channel: the `WaitSource` to pass to `wait_any` plus this slot's own r
 pub struct InboxSignal
 ```
 
-A cross-thread handle that fires one inbox source: `Portable` and `Shareable` through its sealed [`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell) (one reference to the inbox's cell), non-copy and non-discard, so every handle is spent with `InboxSignal.release`; `InboxSignal.share` mints another.
+A cross-thread handle that fires one inbox source: `Portable` and `Shareable` through its sealed
+[`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell) (one reference to the inbox's cell), non-copy and non-discard, so every
+handle is spent with `InboxSignal.release`; `InboxSignal.share` mints another. Firing an
+inbox the slot has since removed (or closed) is a no-op.
 
 <div class="ref-item" id="std-sync-IoSlot"><a class="ref-name" href="#std-sync-IoSlot">std.sync.IoSlot</a></div>
 
@@ -696,7 +830,7 @@ A cross-thread handle that fires one inbox source: `Portable` and `Shareable` th
 pub linear struct IoSlot
 ```
 
-A slot's sources, the queue and timers behind them, and its waiter words.
+A slot's sources, the queue and timers behind them, and its waiter words. See the file comment.
 
 <p class="ref-kind">Functions</p>
 
@@ -706,7 +840,8 @@ A slot's sources, the queue and timers behind them, and its waiter words.
 pub fn std.rt.io_slot_bind(mut s: IoSlot, page: u64, slot: u64) -> bool
 ```
 
-Binds `s` to slot `slot` of pool page `page` (`std.rt.pool_ioslot_set_bind_on`), unbinding any earlier binding first.
+Binds `s` to slot `slot` of pool page `page` (`std.rt.pool_ioslot_set_bind_on`), unbinding any
+earlier binding first. `false` (left unbound) when that slot is already bound or out of range.
 
 <div class="ref-item" id="std-sync-ChanSource-source"><a class="ref-name" href="#std-sync-ChanSource-source">std.sync.ChanSource.source</a></div>
 
@@ -746,7 +881,10 @@ Another handle on the same inbox (one more cell reference).
 pub fn InboxSignal.signal(sig: InboxSignal) -> bool
 ```
 
-Fires the inbox: latches its signal and, if a wait has it linked, wins that wait for it and wakes the waiter (claim-before-wake, pinned on the waiter's `firing` word until the wake is done).
+Fires the inbox: latches its signal and, if a wait has it linked, wins that wait for it and
+wakes the waiter (claim-before-wake, pinned on the waiter's `firing` word until the wake is done).
+`true` when this call latched a new signal (`false`: one was already pending, or the inbox is
+gone). Thread-safe and allocation-free.
 
 <div class="ref-item" id="std-sync-IoSlot-chan"><a class="ref-name" href="#std-sync-IoSlot-chan">std.sync.IoSlot.chan</a></div>
 
@@ -755,6 +893,9 @@ pub fn IoSlot.chan<T: ?Discard + std.Portable>(mut s: IoSlot, rx: Receiver<T>) -
 ```
 
 Watches `rx`'s channel: ready while an item is queued or handed off, or once it is closed.
+The source holds its own receiver reference (`rx.share()`), so the channel block outlives every
+registration even if the caller releases `rx`. A wait that wins on it may move the next item
+into the source's slot; take items with `IoSlot.chan_recv`.
 
 <div class="ref-item" id="std-sync-IoSlot-chan_recv"><a class="ref-name" href="#std-sync-IoSlot-chan_recv">std.sync.IoSlot.chan_recv</a></div>
 
@@ -763,6 +904,7 @@ pub fn IoSlot.chan_recv<T: ?Discard + std.Portable>(mut s: IoSlot, c: ChanSource
 ```
 
 Takes the next item: the one a wait moved into the source, else `try_recv` on the channel.
+`c` must come from `s` (traps otherwise).
 
 <div class="ref-item" id="std-sync-IoSlot-close"><a class="ref-name" href="#std-sync-IoSlot-close">std.sync.IoSlot.close</a></div>
 
@@ -770,7 +912,9 @@ Takes the next item: the one a wait moved into the source, else `try_recv` on th
 pub fn IoSlot.close(move s: IoSlot) needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Unbinds the slot, closes every inbox (their signals become no-ops) and the readiness queue, and frees the slot.
+Unbinds the slot, closes every inbox (their signals become no-ops) and the readiness queue, and
+frees the slot. Every `ChanSource` must be spent with `IoSlot.remove_chan` first (traps
+otherwise, since only it can hand back an item a wait moved into the source).
 
 <div class="ref-item" id="std-sync-IoSlot-contains"><a class="ref-name" href="#std-sync-IoSlot-contains">std.sync.IoSlot.contains</a></div>
 
@@ -786,7 +930,8 @@ Whether `src` names a source `s` still holds (minted here and not removed since)
 pub fn IoSlot.inbox(mut s: IoSlot) -> WaitSource
 ```
 
-An inbox: ready once something fires it through an `InboxSignal` (`IoSlot.inbox_signal`), consumed when a wait or turn reports it.
+An inbox: ready once something fires it through an `InboxSignal` (`IoSlot.inbox_signal`),
+consumed when a wait or turn reports it.
 
 <div class="ref-item" id="std-sync-IoSlot-inbox_signal"><a class="ref-name" href="#std-sync-IoSlot-inbox_signal">std.sync.IoSlot.inbox_signal</a></div>
 
@@ -802,7 +947,8 @@ A new `InboxSignal` for inbox `src`, or `None` if `src` is not an inbox `s` hold
 pub fn IoSlot.io(mut s: IoSlot, fd: std.os.BorrowedFd, interest: std.sys.Interest) -> WaitSource needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Watches borrowed descriptor `fd` for `interest`, opening the slot's readiness queue on first use.
+Watches borrowed descriptor `fd` for `interest`, opening the slot's readiness queue on first use. Remove the source
+before closing `fd`.
 
 <div class="ref-item" id="std-sync-IoSlot-is_bound"><a class="ref-name" href="#std-sync-IoSlot-is_bound">std.sync.IoSlot.is_bound</a></div>
 
@@ -834,7 +980,9 @@ An empty slot: no source, no readiness queue, no heap beyond its two waiter word
 pub fn IoSlot.remove(mut s: IoSlot, src: WaitSource) -> bool needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Stops watching `src` and frees its row (bumping its generation): deregisters a descriptor, cancels a timer, and closes an inbox (its `InboxSignal`s become no-ops).
+Stops watching `src` and frees its row (bumping its generation): deregisters a descriptor,
+cancels a timer, and closes an inbox (its `InboxSignal`s become no-ops). `false` for a handle
+`s` does not hold and for a channel source, which `IoSlot.remove_chan` spends instead.
 
 <div class="ref-item" id="std-sync-IoSlot-remove_chan"><a class="ref-name" href="#std-sync-IoSlot-remove_chan">std.sync.IoSlot.remove_chan</a></div>
 
@@ -842,7 +990,8 @@ Stops watching `src` and frees its row (bumping its generation): deregisters a d
 pub fn IoSlot.remove_chan<T: ?Discard + std.Portable>(mut s: IoSlot, move c: ChanSource<T>) -> Option<T>
 ```
 
-Stops watching the channel and spends `c` (and its receiver reference), handing back the item a wait had moved into it, if any.
+Stops watching the channel and spends `c` (and its receiver reference), handing back the item a
+wait had moved into it, if any. `c` must come from `s` (traps otherwise).
 
 <div class="ref-item" id="std-sync-IoSlot-set_timer"><a class="ref-name" href="#std-sync-IoSlot-set_timer">std.sync.IoSlot.set_timer</a></div>
 
@@ -858,7 +1007,8 @@ Moves timer `src` to `at_ns`; `false` (and nothing changed) if `src` is not a ti
 pub fn IoSlot.timer(mut s: IoSlot, at_ns: u64) -> WaitSource
 ```
 
-A deadline at `at_ns` on `wait_clock_ns`: ready from then on (`wait_any` reports it until it is moved or removed; `turn` reports it once).
+A deadline at `at_ns` on `wait_clock_ns`: ready from then on (`wait_any` reports it until it is
+moved or removed; `turn` reports it once).
 
 <div class="ref-item" id="std-sync-IoSlot-turn"><a class="ref-name" href="#std-sync-IoSlot-turn">std.sync.IoSlot.turn</a></div>
 
@@ -866,7 +1016,15 @@ A deadline at `at_ns` on `wait_clock_ns`: ready from then on (`wait_any` reports
 pub fn IoSlot.turn(mut s: IoSlot, mut out: Vec<WaitSource>) -> u64 needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-One bounded, non-blocking event-loop turn: clears the pool `ready` bit, then gathers what is ready in a fixed order (due timers earliest first, one zero-timeout poll of the descriptors, one snapshot of the inboxes, one pass over the channels) behind whatever earlier turns left queued, and moves at most [`std.sys.POLL_BATCH`](std-sys.html#std-sys-POLL_BATCH) sources, oldest first, into `out` (cleared first).
+One bounded, non-blocking event-loop turn: clears the pool `ready` bit, then gathers what is
+ready in a fixed order (due timers earliest first, one zero-timeout poll of the descriptors,
+one snapshot of the inboxes, one pass over the channels) behind whatever earlier turns left
+queued, and moves at most [`std.sys.POLL_BATCH`](std-sys.html#std-sys-POLL_BATCH) sources, oldest first, into `out` (cleared
+first). A source becoming ready after its phase waits for the next turn. If work is left queued
+the `ready` bit is set again, so the bound worker comes back before stealing. Answers how many
+sources `out` holds. A timer is reported once per arming, an inbox once per signal, a descriptor
+and a ready channel on every turn they are ready. A queued source a `wait_any` reports first
+is dropped from the backlog.
 
 <div class="ref-item" id="std-sync-IoSlot-unbind"><a class="ref-name" href="#std-sync-IoSlot-unbind">std.sync.IoSlot.unbind</a></div>
 
@@ -874,7 +1032,7 @@ One bounded, non-blocking event-loop turn: clears the pool `ready` bit, then gat
 pub fn IoSlot.unbind(mut s: IoSlot)
 ```
 
-Clears the pool binding (and with it the slot's `ready` and `parked` bits).
+Clears the pool binding (and with it the slot's `ready` and `parked` bits). A no-op when unbound.
 
 
 ## std/sync/latch.blood
@@ -905,7 +1063,7 @@ Decrements the latch count by `1` (saturating at `0`) and blocks until the count
 pub fn Latch.count(l: Latch) -> u64
 ```
 
-Returns the current remaining count (`Acquire` ordering).
+Returns the current remaining count (`Acquire` ordering). Traps if the latch was poisoned.
 
 <div class="ref-item" id="std-sync-Latch-count_down"><a class="ref-name" href="#std-sync-Latch-count_down">std.sync.Latch.count_down</a></div>
 
@@ -921,7 +1079,8 @@ Decrements the latch count by `1`, saturating at `0`, and wakes all waiters when
 pub fn Latch.count_down_by(l: Latch, n: u64)
 ```
 
-Decrements the latch count by `n`, saturating at `0` (`n == 0` is a no-op), and wakes all waiters on the single transition that reaches `0`.
+Decrements the latch count by `n`, saturating at `0` (`n == 0` is a no-op), and wakes all
+waiters on the single transition that reaches `0`. Traps if the latch was poisoned.
 
 <div class="ref-item" id="std-sync-Latch-new"><a class="ref-name" href="#std-sync-Latch-new">std.sync.Latch.new</a></div>
 
@@ -929,7 +1088,7 @@ Decrements the latch count by `n`, saturating at `0` (`n == 0` is a no-op), and 
 pub fn Latch.new(count: u64) -> Latch
 ```
 
-Creates a `Latch` initialized with `count`.
+Creates a `Latch` initialized with `count`. A latch created with `0` starts already released.
 
 <div class="ref-item" id="std-sync-Latch-try_wait"><a class="ref-name" href="#std-sync-Latch-try_wait">std.sync.Latch.try_wait</a></div>
 
@@ -937,7 +1096,7 @@ Creates a `Latch` initialized with `count`.
 pub fn Latch.try_wait(l: Latch) -> bool
 ```
 
-Returns `true` once the latch's count has reached `0`, without blocking.
+Returns `true` once the latch's count has reached `0`, without blocking. Traps if poisoned.
 
 <div class="ref-item" id="std-sync-Latch-wait"><a class="ref-name" href="#std-sync-Latch-wait">std.sync.Latch.wait</a></div>
 
@@ -945,7 +1104,7 @@ Returns `true` once the latch's count has reached `0`, without blocking.
 pub fn Latch.wait(l: Latch)
 ```
 
-Blocks until the latch count reaches `0`.
+Blocks until the latch count reaches `0`. Returns immediately if already `0`. Traps if poisoned.
 
 <div class="ref-item" id="std-sync-Latch-wait_timeout"><a class="ref-name" href="#std-sync-Latch-wait_timeout">std.sync.Latch.wait_timeout</a></div>
 
@@ -953,7 +1112,9 @@ Blocks until the latch count reaches `0`.
 pub fn Latch.wait_timeout(l: Latch, timeout: std.time.Duration) -> bool
 ```
 
-Blocks up to `timeout` until the latch count reaches `0`, returning `true` if released or `false` on timeout.
+Blocks up to `timeout` until the latch count reaches `0`, returning `true` if released or
+`false` on timeout. Returns `true` immediately when already `0`, even for a zero or negative
+`timeout`. Traps if the latch is or becomes poisoned.
 
 
 ## std/sync/mutex.blood
@@ -1008,7 +1169,11 @@ pub const MUTEX_NODE_OWNER: u64
 pub const MUTEX_NODE_PREV: u64
 ```
 
-The trap-unwind protocol this file and the compiler's emitted walk (`compiler/llvm/llvm_crash_unwind.blood` `write_mutex_unwind`) share, stated once: the two `RtTls` words above, the six words of the `MutexUnwindNode` a held section links (`MutexUnwindNode`), and the poison word `MUTEX_POISONED` the walk exchanges into a skipped section's lock.
+The trap-unwind protocol this file and the compiler's emitted walk
+(`compiler/llvm/llvm_crash_unwind.blood` `write_mutex_unwind`) share, stated once: the two
+`RtTls` words above, the six words of the `MutexUnwindNode` a held section links
+(`MutexUnwindNode`), and the poison word `MUTEX_POISONED` the walk exchanges into a skipped
+section's lock. The emitted LLVM reads these, so the two writers cannot drift apart.
 
 <div class="ref-item" id="std-sync-MUTEX_NODE_STATE"><a class="ref-name" href="#std-sync-MUTEX_NODE_STATE">std.sync.MUTEX_NODE_STATE</a></div>
 
@@ -1022,7 +1187,12 @@ pub const MUTEX_NODE_STATE: u64
 pub const MUTEX_NODE_WAKE_A: u64
 ```
 
-Two optional `u32` futex words (`0` = none) that peers of this section park on outside the lock, such as a channel's not-empty / not-full pair.
+Two optional `u32` futex words (`0` = none) that peers of this section park on outside the
+lock, such as a channel's not-empty / not-full pair. Waking the lock word alone would leave
+those peers parked forever on a cell nobody will signal again, so after poisoning the walk adds
+`1` to each named word and wakes everything parked on it: a woken peer retries, finds the lock
+poisoned and traps instead. The bump comes after the poison exchange, so a peer that reads the
+bumped word also reads the poison, and a peer about to park on the old value sees it changed.
 
 <div class="ref-item" id="std-sync-MUTEX_NODE_WAKE_B"><a class="ref-name" href="#std-sync-MUTEX_NODE_WAKE_B">std.sync.MUTEX_NODE_WAKE_B</a></div>
 
@@ -1036,7 +1206,10 @@ pub const MUTEX_NODE_WAKE_B: u64
 pub const MUTEX_POISONED: u32
 ```
 
-Unrecoverable: the guarded value may already be moved out of its slot (an `@export` trap skips the `defer` write-back).
+Unrecoverable: the guarded value may already be moved out of its slot (an `@export` trap skips
+the `defer` write-back). A poisoned cell is never acquirable and never reopened, so
+`mutex_lock_slow_inner` and every `try_*` path trap deterministically instead of parking on, or
+reading, a dead cell.
 
 <div class="ref-item" id="std-sync-MUTEX_UNLOCKED"><a class="ref-name" href="#std-sync-MUTEX_UNLOCKED">std.sync.MUTEX_UNLOCKED</a></div>
 
@@ -1044,7 +1217,8 @@ Unrecoverable: the guarded value may already be moved out of its slot (an `@expo
 pub const MUTEX_UNLOCKED: u32
 ```
 
-The live lock words.
+The live lock words. `UNLOCKED` is acquirable, `LOCKED` is held by one thread, and
+`LOCKED_CONTENDED` is held with at least one parked contender, so releasing it wakes one.
 
 <div class="ref-item" id="std-sync-TLS_EXPORT_DEPTH"><a class="ref-name" href="#std-sync-TLS_EXPORT_DEPTH">std.sync.TLS_EXPORT_DEPTH</a></div>
 
@@ -1053,6 +1227,9 @@ pub const TLS_EXPORT_DEPTH: u64
 ```
 
 `std.rt.RtTls` word 8: how many `@export` frames this thread is inside.
+`@__blood_export_enter` raises it, `@__blood_export_leave` lowers it, and a section tagged at
+depth `d` is poisoned only by the unwind of a frame at depth `d` — so a nested `@export` whose
+call traps poisons its own sections and leaves an outer frame's live lock alone.
 
 <div class="ref-item" id="std-sync-TLS_HELD_MUTEX"><a class="ref-name" href="#std-sync-TLS_HELD_MUTEX">std.sync.TLS_HELD_MUTEX</a></div>
 
@@ -1060,7 +1237,9 @@ pub const TLS_EXPORT_DEPTH: u64
 pub const TLS_HELD_MUTEX: u64
 ```
 
-`std.rt.RtTls` word 7: this thread's head of the critical sections that currently hold `T` moved out of its slot (`MutexUnwindNode`s, innermost first).
+`std.rt.RtTls` word 7: this thread's head of the critical sections that currently hold `T`
+moved out of its slot (`MutexUnwindNode`s, innermost first). `@__blood_export_unwind` walks it
+before `_longjmp` and poisons every section the skipped `defer` would have unlocked.
 
 <p class="ref-kind">Functions</p>
 
@@ -1076,7 +1255,9 @@ pub fn std.rt.mutex_lock_at(state_a: u64, owner_a: u64)
 pub fn std.rt.mutex_lock_no_hint_at(state_a: u64, owner_a: u64)
 ```
 
-Hint-free, non-allocating runtime mutex acquisition for unwind paths (including VM-reachable cancel-hub recovery in `std.tasks`): never calls `enter_blocking` or `pool_block_hint`, while still trapping deterministically on same-thread re-entry and `MUTEX_POISONED`.
+Hint-free, non-allocating runtime mutex acquisition for unwind paths (including VM-reachable
+cancel-hub recovery in `std.tasks`): never calls `enter_blocking` or `pool_block_hint`, while
+still trapping deterministically on same-thread re-entry and `MUTEX_POISONED`.
 
 <div class="ref-item" id="std-rt-mutex_lock_raw"><a class="ref-name" href="#std-rt-mutex_lock_raw">std.rt.mutex_lock_raw</a></div>
 
@@ -1084,18 +1265,13 @@ Hint-free, non-allocating runtime mutex acquisition for unwind paths (including 
 pub fn std.rt.mutex_lock_raw(state_a: u64)
 ```
 
-Unhooked 3-state futex lock over a `u32` word for runtime internals (lockdep, future deterministic scheduler).
+Unhooked 3-state futex lock over a `u32` word for runtime internals (lockdep, future
+deterministic scheduler). Never touches `owner_tid`, scheduler hints, or lockdep.
 
 <div class="ref-item" id="std-rt-mutex_try_lock_at"><a class="ref-name" href="#std-rt-mutex_try_lock_at">std.rt.mutex_try_lock_at</a></div>
 
 ```blood sig
 pub fn std.rt.mutex_try_lock_at(state_a: u64, owner_a: u64) -> bool
-```
-
-<div class="ref-item" id="std-rt-mutex_try_with_at"><a class="ref-name" href="#std-rt-mutex_try_with_at">std.rt.mutex_try_with_at</a></div>
-
-```blood sig
-pub fn std.rt.mutex_try_with_at<T: ?Discard + std.Portable, R: ?Discard>(state_a: u64, owner_a: u64, slot_a: u64, body: |mut T| -> R from { body }) -> std.Option<R>
 ```
 
 <div class="ref-item" id="std-rt-mutex_unlock_at"><a class="ref-name" href="#std-rt-mutex_unlock_at">std.rt.mutex_unlock_at</a></div>
@@ -1118,7 +1294,10 @@ Releases a lock acquired with [`std.rt.mutex_lock_raw`](std-sync.html#std-rt-mut
 pub fn std.rt.mutex_unwind_enter(node_a: u64) -> u64
 ```
 
-Links `node_a` (a caller-frame `MutexUnwindNode`'s address) at this thread's held-critical-section head and returns the previous head, the token [`std.rt.mutex_unwind_leave`](std-sync.html#std-rt-mutex_unwind_leave) restores.
+Links `node_a` (a caller-frame `MutexUnwindNode`'s address) at this thread's
+held-critical-section head and returns the previous head, the token
+[`std.rt.mutex_unwind_leave`](std-sync.html#std-rt-mutex_unwind_leave) restores. Skips TLS linking when `depth == 0` (no enclosing
+`@export` trap-unwind frame, matching `std.tasks`) or under the VM.
 
 <div class="ref-item" id="std-rt-mutex_unwind_leave"><a class="ref-name" href="#std-rt-mutex_unwind_leave">std.rt.mutex_unwind_leave</a></div>
 
@@ -1126,13 +1305,8 @@ Links `node_a` (a caller-frame `MutexUnwindNode`'s address) at this thread's hel
 pub fn std.rt.mutex_unwind_leave(token: u64)
 ```
 
-Pops back to `token`, the head [`std.rt.mutex_unwind_enter`](std-sync.html#std-rt-mutex_unwind_enter) reported: this section's `T` is written back, so the trap-unwind guard must no longer poison it.
-
-<div class="ref-item" id="std-rt-mutex_with_at"><a class="ref-name" href="#std-rt-mutex_with_at">std.rt.mutex_with_at</a></div>
-
-```blood sig
-pub fn std.rt.mutex_with_at<T: ?Discard + std.Portable, R: ?Discard>(state_a: u64, owner_a: u64, slot_a: u64, body: |mut T| -> R from { body }) -> R
-```
+Pops back to `token`, the head [`std.rt.mutex_unwind_enter`](std-sync.html#std-rt-mutex_unwind_enter) reported: this section's `T` is
+written back, so the trap-unwind guard must no longer poison it.
 
 <div class="ref-item" id="std-sync-Mutex-into_inner"><a class="ref-name" href="#std-sync-Mutex-into_inner">std.sync.Mutex.into_inner</a></div>
 
@@ -1154,7 +1328,8 @@ True when the calling task (currently the calling OS thread; see `mutex_self_tid
 pub fn Mutex.is_locked<T: ?Discard + std.Portable>(m: Mutex<T>) -> bool
 ```
 
-True while a live holder owns the cell (`MUTEX_LOCKED` or `MUTEX_LOCKED_CONTENDED`).
+True while a live holder owns the cell (`MUTEX_LOCKED` or `MUTEX_LOCKED_CONTENDED`). A
+poisoned cell is not held: it is `Mutex.is_poisoned`.
 
 <div class="ref-item" id="std-sync-Mutex-is_poisoned"><a class="ref-name" href="#std-sync-Mutex-is_poisoned">std.sync.Mutex.is_poisoned</a></div>
 
@@ -1171,22 +1346,19 @@ pub fn Mutex.new<T: ?Discard + std.Portable>(move value: T) -> Mutex<T>
 <div class="ref-item" id="std-sync-Mutex-try_with"><a class="ref-name" href="#std-sync-Mutex-try_with">std.sync.Mutex.try_with</a></div>
 
 ```blood sig
-pub fn Mutex.try_with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: |mut T| -> R from { body }) -> std.Option<R>
+pub fn Mutex.try_with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: (mut T) -> R from { body } fails E) -> Option<R> fails E
 ```
+
+`Mutex.with` without the wait: `.None` when somebody holds the lock. Traps when it is poisoned.
 
 <div class="ref-item" id="std-sync-Mutex-with"><a class="ref-name" href="#std-sync-Mutex-with">std.sync.Mutex.with</a></div>
 
 ```blood sig
-pub fn Mutex.with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: |mut T| -> R from { body }) -> R
+pub fn Mutex.with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: (mut T) -> R from { body } fails E) -> R fails E
 ```
 
-<div class="ref-item" id="std-sync-Mutex-with_try"><a class="ref-name" href="#std-sync-Mutex-with_try">std.sync.Mutex.with_try</a></div>
-
-```blood sig
-pub fn Mutex.with_try<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: |mut T| -> R from { body } fails E) -> R fails E
-```
-
-Inline fallible variant of `Mutex.with`: forwards callback `fails` to the enclosing scope while writing `T` back and unlocking on every exit.
+Lends the value to `body` under the lock. When `body` returns or fails, the value is written back and
+the lock let go. A trap that an enclosing `@export` frame catches poisons the lock instead.
 
 
 ## std/sync/pinned.blood
@@ -1201,7 +1373,7 @@ pub struct Pinned
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for Pinned</code> <code>std.Show for Pinned</code></p>
+<p class="ref-impls"><code id="std-Eq_for_Pinned">std.Eq for std.Pinned</code> <code id="std-Show_for_Pinned">std.Show for std.Pinned</code></p>
 
 
 ## std/sync/semaphore.blood
@@ -1224,7 +1396,14 @@ Unfair counting and weighted semaphore tracking available `u64` permits inline.
 pub fn Semaphore.acquire(s: Semaphore, n: u64)
 ```
 
-Blocks until `n` permits are available and acquires them (`n == 0` returns immediately).
+Blocks until `n` permits are available and acquires them (`n == 0` returns immediately). Traps
+if the semaphore is or becomes poisoned.
+
+Parks via `std.rt.park_point` on contention so `PoolTasks` releases its runnable token.
+Under native `Tasks.Deterministic`, `fork` runs inline; use `PoolTasks` or `Tasks.Deterministic`
+on the BIR VM for cooperating callers. Raw acquisitions are not
+guarded across caller traps; use `Semaphore.with_permit` inside trap-recoverable `@export`
+boundaries.
 
 <div class="ref-item" id="std-sync-Semaphore-acquire_timeout"><a class="ref-name" href="#std-sync-Semaphore-acquire_timeout">std.sync.Semaphore.acquire_timeout</a></div>
 
@@ -1232,7 +1411,15 @@ Blocks until `n` permits are available and acquires them (`n == 0` returns immed
 pub fn Semaphore.acquire_timeout(s: Semaphore, n: u64, timeout: std.time.Duration) -> bool
 ```
 
-Blocks up to `timeout` until `n` permits are available and acquires them, returning `true` on acquisition or `false` on timeout.
+Blocks up to `timeout` until `n` permits are available and acquires them, returning `true` on
+acquisition or `false` on timeout. If `n` permits are already available (or `n == 0`),
+returns `true` immediately even for a zero or negative `timeout`. A zero or negative `timeout`
+is purely lock-free and never parks or arms a VM timer. Traps if poisoned.
+
+Because `release` always wakes all waiters, a timed-out caller never consumes another waiter's
+wakeup and does not need to emit a synthetic wake on timeout. Raw acquisitions are not guarded
+across caller traps; use `Semaphore.with_permit` or `Semaphore.try_with_permit` inside
+trap-recoverable `@export` boundaries.
 
 <div class="ref-item" id="std-sync-Semaphore-available_permits"><a class="ref-name" href="#std-sync-Semaphore-available_permits">std.sync.Semaphore.available_permits</a></div>
 
@@ -1240,7 +1427,7 @@ Blocks up to `timeout` until `n` permits are available and acquires them, return
 pub fn Semaphore.available_permits(s: Semaphore) -> u64
 ```
 
-Returns the number of currently available permits (`Acquire` ordering).
+Returns the number of currently available permits (`Acquire` ordering). Traps if poisoned.
 
 <div class="ref-item" id="std-sync-Semaphore-new"><a class="ref-name" href="#std-sync-Semaphore-new">std.sync.Semaphore.new</a></div>
 
@@ -1256,7 +1443,13 @@ Creates a `Semaphore` holding `permits` initially available permits (zero heap a
 pub fn Semaphore.release(s: Semaphore, n: u64)
 ```
 
-Releases `n` permits back to `s` (`n == 0` is a no-op) and wakes all waiting callers when at least one waiter is parked.
+Releases `n` permits back to `s` (`n == 0` is a no-op) and wakes all waiting callers when at
+least one waiter is parked. Traps if the semaphore is poisoned.
+
+Traps if adding `n` would overflow `u64`, leaving the permit count unchanged and without
+poisoning the semaphore on a standalone call. Always wakes all parked waiters on contention
+(skipping the syscall when no waiter is registered) so a concurrently arriving weighted waiter
+(`n > 1`) cannot steal a single-waiter wake and strand smaller waiters with permits available.
 
 <div class="ref-item" id="std-sync-Semaphore-try_acquire"><a class="ref-name" href="#std-sync-Semaphore-try_acquire">std.sync.Semaphore.try_acquire</a></div>
 
@@ -1264,7 +1457,12 @@ Releases `n` permits back to `s` (`n == 0` is a no-op) and wakes all waiting cal
 pub fn Semaphore.try_acquire(s: Semaphore, n: u64) -> bool
 ```
 
-Attempts to acquire `n` permits without blocking.
+Attempts to acquire `n` permits without blocking. Returns `true` if acquired (always `true`
+when `n == 0`), or `false` if fewer than `n` permits are available. Traps if poisoned.
+
+Purely lock-free: never parks even if another thread is descheduled mid-`release` or
+mid-`acquire`. Raw acquisitions are not guarded across caller traps; use
+`Semaphore.try_with_permit` inside trap-recoverable `@export` boundaries.
 
 <div class="ref-item" id="std-sync-Semaphore-try_acquire_one"><a class="ref-name" href="#std-sync-Semaphore-try_acquire_one">std.sync.Semaphore.try_acquire_one</a></div>
 
@@ -1280,7 +1478,10 @@ Attempts to acquire a single permit without blocking.
 pub fn Semaphore.try_with_permit<R: ?Discard>(s: view Semaphore, n: u64, body: || -> R from { body } fails E) -> Option<R> fails E
 ```
 
-Non-blocking variant of `Semaphore.with_permit`: returns `.None` if `n` permits are not immediately available, otherwise runs `body` inline and releases `n` permits on every normal exit (or poisons the semaphore and wakes parked waiters if a trap unwinds past `body` across an `@export` boundary).
+Non-blocking variant of `Semaphore.with_permit`: returns `.None` if `n` permits are not
+immediately available, otherwise runs `body` inline and releases `n` permits on every normal
+exit (or poisons the semaphore and wakes parked waiters if a trap unwinds past `body` across
+an `@export` boundary).
 
 <div class="ref-item" id="std-sync-Semaphore-with_permit"><a class="ref-name" href="#std-sync-Semaphore-with_permit">std.sync.Semaphore.with_permit</a></div>
 
@@ -1288,7 +1489,10 @@ Non-blocking variant of `Semaphore.with_permit`: returns `.None` if `n` permits 
 pub fn Semaphore.with_permit<R: ?Discard>(s: view Semaphore, n: u64, body: || -> R from { body } fails E) -> R fails E
 ```
 
-Acquires `n` permits, runs `body` inline (preserving caller `needs` and forwarding `fails`), and releases `n` permits via `defer` on every normal exit.
+Acquires `n` permits, runs `body` inline (preserving caller `needs` and forwarding `fails`),
+and releases `n` permits via `defer` on every normal exit. Inside a trap-recoverable `@export`
+boundary, a trap unwinding past `body` (or between acquisition and wake completion) poisons the
+semaphore and wakes all parked waiters so no sibling blocks forever on a leaked permit.
 
 
 ## std/sync/shared.blood
@@ -1301,7 +1505,10 @@ Acquires `n` permits, runs `body` inline (preserving caller `needs` and forwardi
 pub struct std.rt.BorrowBacking<T>
 ```
 
-A `Vec`'s items as [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) lends them: where the first one lives and how many there are.
+A `Vec`'s items as [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) lends them: where the first one lives and
+how many there are. Sealed (std realm, Law S3/S4): [`std.rt.vec_backing`](std-sync.html#std-rt-vec_backing) is the only way to
+fill one and [`std.rt.empty_backing`](std-sync.html#std-rt-empty_backing) the only empty one, so no caller mints a backing from
+an integer, and its address never leaves `std.rt`.
 
 <div class="ref-item" id="std-sync-Shared"><a class="ref-name" href="#std-sync-Shared">std.sync.Shared</a></div>
 
@@ -1319,7 +1526,9 @@ Explicit atomic-RC handle (`linear`: `.copy()` refused; raw `ptr` is `priv` per 
 pub fn std.rt.borrow_backing_at<T: ?Discard, O: ?Discard>(owner: O, b: std.rt.BorrowBacking<T>, idx: u64) -> view T from { owner }
 ```
 
-Item `idx` of `b`, lent in place for as long as `owner` lives, never copied.
+Item `idx` of `b`, lent in place for as long as `owner` lives, never copied. Traps on an
+empty backing or an index past its length. The caller guarantees the `Vec` behind `b`
+outlives `owner` and is never moved or written meanwhile.
 
 <div class="ref-item" id="std-rt-BorrowBacking-len"><a class="ref-name" href="#std-rt-BorrowBacking-len">std.rt.BorrowBacking.len</a></div>
 
@@ -1392,6 +1601,9 @@ pub fn std.rt.shared_off_for(align: u64) -> u64
 ```
 
 Where `T` starts in its aligned box: past the count word, rounded up to its alignment.
+This is the one definition of `Shared<T>`'s payload offset: the box allocators here and in
+`std.rt` use it at run time, and `compiler/llvm/llvm_type_glue.blood` calls it at compile time
+for the drop glue's payload `getelementptr`, so a box's payload can never move in one place only.
 
 <div class="ref-item" id="std-rt-shared_raw_ptr"><a class="ref-name" href="#std-rt-shared_raw_ptr">std.rt.shared_raw_ptr</a></div>
 
@@ -1407,7 +1619,8 @@ Std-realm raw address bridge for `par_map` workers (Law S3/S4: sealed from `Real
 pub fn std.rt.shared_with_at<T: ?Discard + std.Portable + std.Shareable, R>(raw: u64, f: |T| -> R from { f }) -> R
 ```
 
-Borrows the payload at `raw` without touching the refcount (std realm).
+Borrows the payload at `raw` without touching the refcount (std realm). The caller must
+hold a live `Shared<T>` for `raw` across the call, e.g. one pinned per worker round.
 
 <div class="ref-item" id="std-rt-vec_backing"><a class="ref-name" href="#std-rt-vec_backing">std.rt.vec_backing</a></div>
 
@@ -1415,7 +1628,9 @@ Borrows the payload at `raw` without touching the refcount (std realm).
 pub fn std.rt.vec_backing<T: ?Discard>(v: Vec<T>) -> std.rt.BorrowBacking<T>
 ```
 
-`v`'s items, for [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) while `v` is neither moved out of its heap block nor written.
+`v`'s items, for [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) while `v` is neither moved out of its heap
+block nor written. Empty for an empty `v`, and under the BIR VM, whose values have no raw
+address: a caller then keeps its owned path.
 
 <div class="ref-item" id="std-sync-Shared-new"><a class="ref-name" href="#std-sync-Shared-new">std.sync.Shared.new</a></div>
 
@@ -1429,7 +1644,8 @@ pub fn Shared.new<T: ?Discard + std.Portable + std.Shareable>(move value: T) -> 
 pub fn Shared.new_atomic<T: std.Copy + std.Portable + std.Shareable>(init: T) -> Shared<Atomic<T>>
 ```
 
-Allocates a refcounted atomic box (`{ count: u64, [pad], Atomic<T> }`) for any supported atomic width (`u8`/`i8`/`u16`/`i16`/`u32`/`i32`/`u64`/`i64`/`bool`).
+Allocates a refcounted atomic box (`{ count: u64, [pad], Atomic<T> }`) for any supported
+atomic width (`u8`/`i8`/`u16`/`i16`/`u32`/`i32`/`u64`/`i64`/`bool`).
 
 <div class="ref-item" id="std-sync-Shared-new_mutex"><a class="ref-name" href="#std-sync-Shared-new_mutex">std.sync.Shared.new_mutex</a></div>
 
@@ -1459,7 +1675,9 @@ Releases one reference to a `Shared<Atomic<T>>`, freeing the box on the last ref
 pub fn Shared.release_mutex<T: std.Portable>(move s: Shared<Mutex<T>>)
 ```
 
-Releases one reference to `s`; on the last reference (`1 -> 0`), reclaims a poisoned box without reading or dropping `T`, traps if a live lock is still held, and otherwise unwraps `T`, drops it, and frees the box.
+Releases one reference to `s`; on the last reference (`1 -> 0`), reclaims a poisoned box
+without reading or dropping `T`, traps if a live lock is still held, and otherwise unwraps `T`,
+drops it, and frees the box. For linear `T` (`?Discard`), use `Shared.release_mutex_with`.
 
 <div class="ref-item" id="std-sync-Shared-release_mutex_with"><a class="ref-name" href="#std-sync-Shared-release_mutex_with">std.sync.Shared.release_mutex_with</a></div>
 
@@ -1467,7 +1685,10 @@ Releases one reference to `s`; on the last reference (`1 -> 0`), reclaims a pois
 pub fn Shared.release_mutex_with<T: ?Discard + std.Portable>(move s: Shared<Mutex<T>>, drop_value: |move T| -> () from { drop_value })
 ```
 
-Releases one reference to `s`; on the last reference (`1 -> 0`), frees the `Shared` box without reading `T` or calling `drop_value` when the mutex is poisoned, traps if a live lock is still held, and otherwise unwraps `T`, frees the box, and passes `move val` to `drop_value` so linear payloads (`?Discard`) are explicitly disposed.
+Releases one reference to `s`; on the last reference (`1 -> 0`), frees the `Shared` box without
+reading `T` or calling `drop_value` when the mutex is poisoned, traps if a live lock is still
+held, and otherwise unwraps `T`, frees the box, and passes `move val` to `drop_value` so linear
+payloads (`?Discard`) are explicitly disposed.
 
 <div class="ref-item" id="std-sync-Shared-release_with"><a class="ref-name" href="#std-sync-Shared-release_with">std.sync.Shared.release_with</a></div>
 
@@ -1475,7 +1696,9 @@ Releases one reference to `s`; on the last reference (`1 -> 0`), frees the `Shar
 pub fn Shared.release_with<T: ?Discard + std.Portable + std.Shareable>(move s: Shared<T>, drop_value: |move T| -> () from { drop_value })
 ```
 
-Releases one reference to `s`; on the last reference (`1 -> 0`), loads the owned `T`, frees the `Shared` box, and passes `move val` to `drop_value` so linear payloads (`?Discard`) are explicitly disposed.
+Releases one reference to `s`; on the last reference (`1 -> 0`), loads the owned `T`, frees
+the `Shared` box, and passes `move val` to `drop_value` so linear payloads (`?Discard`) are
+explicitly disposed.
 
 <div class="ref-item" id="std-sync-Shared-share"><a class="ref-name" href="#std-sync-Shared-share">std.sync.Shared.share</a></div>
 
@@ -1501,7 +1724,8 @@ pub fn Shared.try_unwrap<T: ?Discard + std.Portable + std.Shareable>(move s: Sha
 pub fn Shared.try_unwrap_atomic<T: std.Copy + std.Portable + std.Shareable>(move s: Shared<Atomic<T>>) -> Result<T, Shared<Atomic<T>>>
 ```
 
-Claims the sole reference to a `Shared<Atomic<T>>`, unwrapping the inner `T` on success or returning the handle intact when other references still exist.
+Claims the sole reference to a `Shared<Atomic<T>>`, unwrapping the inner `T` on success or
+returning the handle intact when other references still exist.
 
 <div class="ref-item" id="std-sync-Shared-try_unwrap_mutex"><a class="ref-name" href="#std-sync-Shared-try_unwrap_mutex">std.sync.Shared.try_unwrap_mutex</a></div>
 
@@ -1515,7 +1739,9 @@ pub fn Shared.try_unwrap_mutex<T: ?Discard + std.Portable>(move s: Shared<Mutex<
 pub fn Shared.try_with_mutex<T: ?Discard + std.Portable, R: ?Discard>(s: view Shared<Mutex<T>>, f: |mut T| -> R from { f } fails E) -> Option<R> fails E
 ```
 
-Non-blocking inline variant of `Shared.with_mutex`: returns `None` immediately when held, or runs `f` inline (forwarding `fails`) with guaranteed write-back and unlock on every exit.
+Non-blocking inline variant of `Shared.with_mutex`: returns `None` immediately when held, or
+runs `f` inline (forwarding `fails`) with guaranteed
+write-back and unlock on every exit.
 
 <div class="ref-item" id="std-sync-Shared-with"><a class="ref-name" href="#std-sync-Shared-with">std.sync.Shared.with</a></div>
 
@@ -1524,6 +1750,7 @@ pub fn Shared.with<T: ?Discard + std.Portable + std.Shareable, R: ?Discard>(s: S
 ```
 
 Borrows `T` in place for `f` (zero copies, zero COW, `T` stays at its heap address).
+`from { f }` rejects views borrowed from `T` escaping the closure at check time.
 
 <div class="ref-item" id="std-sync-Shared-with_mutex"><a class="ref-name" href="#std-sync-Shared-with_mutex">std.sync.Shared.with_mutex</a></div>
 
@@ -1531,7 +1758,8 @@ Borrows `T` in place for `f` (zero copies, zero COW, `T` stays at its heap addre
 pub fn Shared.with_mutex<T: ?Discard + std.Portable, R: ?Discard>(s: view Shared<Mutex<T>>, f: |mut T| -> R from { f } fails E) -> R fails E
 ```
 
-Lends `T` under the box's mutex inline, forwarding callback `fails` to the enclosing scope: the value is written back and the mutex unlocked on every exit, so a failing closure cannot leave a stale value or a held lock.
+Lends `T` under the box's mutex inline, forwarding callback `fails` to the enclosing scope: the value is written back and the mutex
+unlocked on every exit, so a failing closure cannot leave a stale value or a held lock.
 
 
 ## std/sync/wait_any.blood
@@ -1544,14 +1772,19 @@ Lends `T` under the box's mutex inline, forwarding callback `fails` to the enclo
 pub struct WaitSource
 ```
 
-A `Copy` handle to one source registered in an `IoSlot`: `kind:2 | slot:30 | gen:32`, with `gen` never `0`, so the all-zero handle (`WaitSource.none`) is never a live source.
+A `Copy` handle to one source registered in an `IoSlot`: `kind:2 | slot:30 | gen:32`, with
+`gen` never `0`, so the all-zero handle (`WaitSource.none`) is never a live source. Removing
+a source bumps its row's generation, so a handle kept past `IoSlot.remove` never names the
+slot's next occupant: `wait_any` skips it and `IoSlot.remove` refuses it. A handle means
+something only to the slot that minted it (each slot seeds its generations differently, and a
+`ChanSource` is checked against its receiver before an item moves).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sync-WaitKind"><a class="ref-name" href="#std-sync-WaitKind">std.sync.WaitKind</a></div>
 
 ```blood sig
-pub enum WaitKind
+pub enum WaitKind { Io, Timer, Inbox, Chan }
 ```
 
 What a `WaitSource` watches.
@@ -1564,7 +1797,48 @@ What a `WaitSource` watches.
 pub fn wait_any(mut s: IoSlot, sources: [WaitSource], deadline_ns: Option<u64>) -> Option<u32> needs { std.sys.Poll } fails { std.sys.IoError, std.tasks.Cancelled }
 ```
 
-Waits until one of `sources` is ready, `deadline_ns` (on `wait_clock_ns`) passes, or the calling thread's task scope is cancelled, and answers the ready source's index in `sources` (`None` at the deadline).
+Waits until one of `sources` is ready, `deadline_ns` (on `wait_clock_ns`) passes, or the
+calling thread's task scope is cancelled, and answers the ready source's index in `sources`
+(`None` at the deadline).
+
+- Ready before any wait: an already-due timer, an already-signalled inbox, a channel holding a
+  handed-off item, with an item queued or closed, a descriptor readiness an earlier wait or poll
+  saw and did not report, a source `IoSlot.turn` has queued but not yet emitted, or an elapsed
+  deadline answer at once with no system call. The lowest index wins. A scope already cancelled
+  fails [`std.tasks.Cancelled`](std-tasks.html#std-tasks-Cancelled) before anything else, and so does one cancelled before the wait
+  takes a readiness or returns (a signal sent after the cancel stays pending; an item a send
+  handed off stays held in its channel source).
+- Deadline against timers: a timer counts only if it falls due no later than the deadline, so
+  a later timer never beats an earlier deadline however late the waiter is scheduled.
+- Readiness is level-triggered except where it is consumed: a won inbox signal is consumed
+  (signals before the next wait coalesce into one); a due timer stays ready until it is moved
+  (`IoSlot.set_timer`) or removed; a channel stays ready while it holds an item or is closed,
+  and its item is taken with `IoSlot.chan_recv` (another receiver may take a queued item
+  first, so `chan_recv` can answer `Empty`).
+- Handles a slot no longer holds (removed) are skipped; a handle minted by another slot is a
+  caller error (memory-safe, but it may name an unrelated row here). An empty list (or one with
+  no live source) answers `None` at once without a deadline, and with one sleeps until the
+  deadline or cancellation.
+- Cancellation is observed for native task scopes (`std.rt.cancel_scope_state`). A list with a
+  descriptor relies on the [`std.sys.Poll`](std-sys.html#std-sys-Poll) provider ending its wait on cancel (`Poll.Live`
+  does); with any other provider the waiter re-checks the scope at least once a second. VM fibers
+  (`Tasks.Deterministic`) never cancel a wait; under them an untimed wait without a descriptor
+  parks on its claim word, and a timed one re-checks it every 1 ms of virtual time (so, like
+  `Channel.recv_timeout` there, it sees a claim only once virtual time advances). On WASM, which cannot block, a wait with nothing
+  ready answers `None` at once.
+- With no descriptor in the list the waiter parks on its claim word, so every inbox signal,
+  channel send or close and native cancel wakes it at once. A list with a descriptor waits in
+  the slot's [`std.sys.Poller`](std-sys.html#std-sys-Poller) instead. Inboxes and channels wake the system queue through
+  its [`std.sys.Waker`](std-sys.html#std-sys-Waker) channel. A non-system queue or one that cannot open a wake channel
+  falls back to checking those sources every `WAIT_IO_SLICE_NS` (1 ms). A provider
+  wrapping a system queue must return from `wait` on its wake events. A mixed wait
+  rechecks at least once a second in case signalling the kernel channel fails.
+  Readiness the queue reports for a descriptor outside the list is latched for later; while
+  only such descriptors are ready the waiter naps a slice between polls instead of spinning.
+- A slot bound to a pool worker (`std.rt.io_slot_bind`) has its `parked` bit set around every
+  block.
+- Timers and deadlines run on `wait_clock_ns`, not on a readiness queue's own clock: a
+  simulated queue that keeps separate time (`std.sim.SimPoll`) does not drive timed waits.
 
 <div class="ref-item" id="std-sync-wait_clock_ns"><a class="ref-name" href="#std-sync-wait_clock_ns">std.sync.wait_clock_ns</a></div>
 
@@ -1572,7 +1846,9 @@ Waits until one of `sources` is ready, `deadline_ns` (on `wait_clock_ns`) passes
 pub fn wait_clock_ns() -> u64
 ```
 
-The clock `wait_any` deadlines and `IoSlot.timer` deadlines are read on: nanoseconds from an arbitrary fixed point (`std.rt.monotonic_ns`; the virtual clock `std.tasks.fiber_now` under VM fibers).
+The clock `wait_any` deadlines and `IoSlot.timer` deadlines are read on: nanoseconds from an
+arbitrary fixed point (`std.rt.monotonic_ns`; the virtual clock `std.tasks.fiber_now` under VM
+fibers).
 
 <div class="ref-item" id="std-sync-WaitSource-is_valid"><a class="ref-name" href="#std-sync-WaitSource-is_valid">std.sync.WaitSource.is_valid</a></div>
 
@@ -1588,7 +1864,7 @@ Whether `src` was minted by an `IoSlot` (it may since have been removed; the slo
 pub fn WaitSource.kind(src: WaitSource) -> WaitKind
 ```
 
-What `src` watches.
+What `src` watches. The handle that names no source reads as `Io`; check `WaitSource.is_valid`.
 
 <div class="ref-item" id="std-sync-WaitSource-none"><a class="ref-name" href="#std-sync-WaitSource-none">std.sync.WaitSource.none</a></div>
 
@@ -1600,7 +1876,7 @@ The handle that names no source.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for WaitKind</code> <code>std.Eq for WaitSource</code> <code>std.Show for WaitKind</code></p>
+<p class="ref-impls"><code id="std-sync-Eq_for_WaitKind">std.Eq for std.sync.WaitKind</code> <code id="std-sync-Eq_for_WaitSource">std.Eq for std.sync.WaitSource</code> <code id="std-sync-Show_for_WaitKind">std.Show for std.sync.WaitKind</code></p>
 
 
 ## std/sync/wait_flag.blood
@@ -1645,7 +1921,8 @@ Creates an unset `WaitFlag` (`is_set() == false`) using zero heap bytes and zero
 pub fn WaitFlag.notify_all(f: WaitFlag)
 ```
 
-Marks `f` set (`Release`/`SeqCst`) and wakes every thread parked in `WaitFlag.wait_timeout` or `WaitFlag.wait_cancel`.
+Marks `f` set (`Release`/`SeqCst`) and wakes every thread parked in `WaitFlag.wait_timeout` or
+`WaitFlag.wait_cancel`.
 
 <div class="ref-item" id="std-sync-WaitFlag-wait_cancel"><a class="ref-name" href="#std-sync-WaitFlag-wait_cancel">std.sync.WaitFlag.wait_cancel</a></div>
 
@@ -1653,7 +1930,14 @@ Marks `f` set (`Release`/`SeqCst`) and wakes every thread parked in `WaitFlag.wa
 pub fn WaitFlag.wait_cancel(f: WaitFlag, timeout_ns: Option<u64>) -> bool
 ```
 
-Waits for `f` to be notified, at most `timeout_ns` nanoseconds when given, and returns `true` once it is set.
+Waits for `f` to be notified, at most `timeout_ns` nanoseconds when given, and returns `true`
+once it is set. Returns `false` at the timeout, or as soon as the calling thread's task scope
+(or an enclosing one) is cancelled; `f` stays unset and its other waiters stay parked.
+
+A set flag wins over a cancelled scope and an elapsed timeout. Outside a scope, or natively
+inside a `defer` (which masks cancellation), only the flag or the timeout ends the wait. Uses
+zero file descriptors and zero heap bytes natively. On WASM, which cannot block, an unset flag
+answers `false` at once.
 
 <div class="ref-item" id="std-sync-WaitFlag-wait_timeout"><a class="ref-name" href="#std-sync-WaitFlag-wait_timeout">std.sync.WaitFlag.wait_timeout</a></div>
 
@@ -1661,5 +1945,9 @@ Waits for `f` to be notified, at most `timeout_ns` nanoseconds when given, and r
 pub fn WaitFlag.wait_timeout(f: WaitFlag, timeout_ns: u64) -> bool
 ```
 
-Waits up to `timeout_ns` nanoseconds for `f` to be notified, returning `true` if set or `false` on timeout.
+Waits up to `timeout_ns` nanoseconds for `f` to be notified, returning `true` if set or
+`false` on timeout. Uses zero file descriptors natively (`SYS_futex` on Linux, chunked
+`__ulock_wait` on Darwin); under VM fibers it parks on the flag word raced against a
+virtual-clock timer fiber so notifications wake promptly instead of sleeping the full timeout.
+Cancelling the caller's scope does not end the wait; see `WaitFlag.wait_cancel`.
 

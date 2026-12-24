@@ -7,7 +7,7 @@ description: Files, namespaces, variables, numbers, strings and visibility.
 
 Every `.blood` file belongs to one package, the folder with the nearest `package.blood`. Inside a file, `namespace a.b` names everything up to the next `namespace` line or the end of the file.
 
-There are no imports. You reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`. A few common standard library names are marked `@prelude` and work bare: `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Ordering`, `NotFound`, `Eq`, `Copy`, `Shared`, `Mutex` and `Atomic`.
+There are no imports. You reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`. A few common standard library names are marked `@prelude` and work bare: the types `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Ordering`, `NotFound`, `Malformed`, `Shared`, `Mutex` and `Atomic`, the traits `Eq`, `Ord`, `Hash`, `Show`, `Default`, `Copy`, `Clone`, `Discard`, `Portable`, `Shareable` and `Storable`, and the `Arena` service.
 
 ```blood
 namespace shop.cart
@@ -26,7 +26,7 @@ test "Line.total multiplies" {
 
 Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, so you can call it as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
-Only `//` and `///` comments exist; `/* */` is a syntax error. Statements end at the end of the line, with no `;`. An empty block is `{}`.
+Only `//` and `///` comments exist. `/* */` is a syntax error. Statements end at the end of the line. A `;` is accepted, but you only need one to put two statements on a line. An empty block is `{}`.
 
 ## Variables
 
@@ -43,7 +43,7 @@ test "let is reassignable" {
 
 Every compound assignment exists: `+= -= *= /= %= |= &= ^= <<= >>=`.
 
-Parameters are different: they're read-only borrows unless the signature says `mut` or `move`. See [Ownership](ownership).
+Parameters are read-only borrows unless the signature says `mut` or `move`. See [Ownership](ownership).
 
 ## Constants
 
@@ -62,7 +62,7 @@ A `const` is computed at compile time, by running Blood code if it has to. See [
 
 | Type | Holds |
 |---|---|
-| `u8 u16 u32 u64` | Unsigned integers. There's no `usize`; lengths and indexes are `u64`. |
+| `u8 u16 u32 u64` | Unsigned integers. There's no `usize`. Lengths and indexes are `u64`. |
 | `i8 i16 i32 i64` | Signed integers |
 | `f16 f32 f64` | Floating point |
 | `bool` | `true` or `false` |
@@ -78,7 +78,21 @@ test "no type for the literal" {
 
 Annotate the binding (`let count: u64 = 3`) or suffix one literal (`3u64`). Usually the context decides and you write neither: `x + 1`, `v.push(4)` and `assert n == 0` all work. Underscores group digits: `16_777_216`.
 
-Character literals such as `'\n'`, `','` and `'a'` are ASCII codes that take their slot's integer type, so you can compare a `u8` with `','` directly. There's no `b'x'`.
+```blood
+test "number literals" {
+    assert 0xFFu8 == 255
+    assert 0o755u32 == 493
+    assert 0b1010_0101u8 == 165
+    let big: f64 = 1.5e3
+    assert big == 1500.0
+    let half = 0.5f32
+    assert half * 4.0 == 2.0
+}
+```
+
+Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Every integer suffix from `u8` to `i64` works, and floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
+
+Character literals such as `'\n'`, `','` and `'a'` are integers that take their slot's type, so you can compare a `u8` with `','` directly. Since 0.0.21 a character literal can be any Unicode scalar, but one outside ASCII needs a `u32` slot: `let c: u32 = 'é'` is 233, and the same literal in a `u8` is refused with `literal_out_of_range`. There's no `b'x'`.
 
 ### Arithmetic is checked
 
@@ -92,7 +106,7 @@ test "checked and wrapping arithmetic" {
 }
 ```
 
-When you want wrapping, say so: `wrapping_add` and friends for one operation, or `@overflow(wrap)` on a whole function. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. `??` binds loosely, so wrap it in parentheses before comparing. `/` truncates toward zero and `%` takes the sign of the left operand.
+For wrapping arithmetic, use `wrapping_add` and the other `wrapping_` methods for one operation, or `@overflow(wrap)` on a whole function. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. `??` binds loosely, so wrap it in parentheses before comparing. `/` truncates toward zero and `%` takes the sign of the left operand.
 
 ### Conversions
 
@@ -109,7 +123,7 @@ test "conversions" {
 }
 ```
 
-Integer conversions keep the low bits and never trap. Float to integer conversions truncate toward zero and saturate: NaN becomes 0. When a value might not fit and that matters, check it first.
+Integer conversions keep the low bits and never trap. Float to integer conversions truncate toward zero and saturate, and NaN becomes 0. If a value might not fit, check it before converting.
 
 Comparing unsigned integers of different widths works without a conversion: `i < x` with `i: u32` and `x: u64` widens `i`. Arithmetic never widens implicitly.
 
@@ -156,10 +170,20 @@ test "interpolation" {
 | Literal | Meaning |
 |---|---|
 | `"hi $name"` | Text with interpolation and escapes such as `\n` |
-| `r"C:\path"` or `r#"say "hi""#` | Raw text: no escapes, no interpolation |
+| `r"C:\path"` or `r#"say "hi""#` | Raw text, without escapes or interpolation |
 | `"""` on its own line | A block string. The closing line's indentation is stripped, and it still interpolates. |
 | `b"AB\x00"` | A fixed byte array, `[u8; 3]` |
 | `c"name"` | A NUL-terminated C string for FFI |
+
+Text and character literals take the escapes `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\xNN` for an ASCII byte and `\u{E9}` for any Unicode scalar. In a `b"..."` literal, `\xNN` can be any byte and `\u{...}` isn't allowed. `\$` isn't an escape: write `$$`.
+
+```blood
+test "escapes" {
+    assert "\x41\u{E9}" == "Aé"
+    let quote: u8 = '\''
+    assert quote == 39
+}
+```
 
 There's no `+` on strings. Append with `push`:
 
@@ -173,7 +197,7 @@ test "building text" {
 }
 ```
 
-A `str` of up to 23 bytes is stored inline and never allocates. More on text and bytes in [Text and bytes](text-bytes).
+A `str` of up to 23 bytes is stored inline and never allocates. See [Text and bytes](text-bytes).
 
 ## Visibility
 
@@ -192,4 +216,8 @@ Bare items are public today, but that will change, so mark new items `pub` or `p
 
 ## Names
 
-Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`. A keyword used as a name is written `r#name`, such as `std.r#test`. The [style page](style) has the naming conventions Blood's own code follows.
+Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`.
+
+These words are reserved, so you can't use them as names: `_`, `break`, `const`, `continue`, `else`, `ensures`, `enum`, `false`, `fn`, `for`, `if`, `let`, `loop`, `match`, `move`, `mut`, `namespace`, `priv`, `provide`, `recur`, `region`, `requires`, `return`, `self`, `Self`, `struct`, `test`, `true`, `try` and `while`. `recur` and `region` belong to old syntax but are still reserved. Other keywords, such as `needs`, `fails`, `catch`, `is`, `in`, `defer`, `scope`, `race` and `view`, only count where the grammar expects them, so they also work as ordinary names.
+
+A reserved word used as a name is written `r#name`, such as `std.r#test` or `let r#region: u64 = 1`. The [style page](style) has the naming conventions Blood's own code follows.

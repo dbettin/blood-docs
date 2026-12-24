@@ -1,0 +1,205 @@
+/// Targets blood-mcp-sdk v0.3.0 (github.com/dbettin/blood-mcp-sdk, tag v0.3.0, pinned in package.lock).
+/// Every SDK name docsmcp uses is in this file, so an upgrade (`mcp.Tool.of<T>`, tasks for `serve_stdio`) starts here.
+namespace docsmcp
+
+pub const SERVER_NAME: str = "blood-docs"
+pub const SERVER_VERSION: str = "0.0.21"
+pub const URI_PREFIX: str = "blood-docs://"
+pub const LLMS_URI: str = "blood-docs://llms.txt"
+
+priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language (blood 0.0.21). Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for the full Markdown of a page. `list_pages` shows the table of contents. Blood changes between releases: prefer these docs over memory, and copy signatures exactly."
+
+priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first, as JSON: title, section, url (path on the docs site, with an #anchor for a heading or std item), page (the slug to pass to read_page) and a short excerpt. Titles count more than excerpt text, and every word of the query must appear. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
+priv const SEARCH_SCHEMA: str = r#"{"type":"object","properties":{"query":{"type":"string","description":"Keywords to look for, e.g. \"effects\" or \"Vec sort_by\"."},"limit":{"type":"integer","minimum":1,"maximum":50,"default":10,"description":"How many results to return (1-50, default 10)."}},"required":["query"],"additionalProperties":false}"#
+
+priv const READ_DESC: str = "Returns the full Markdown of one docs page, with its code examples. `slug` is a page name from list_pages or the `page` field of a search_docs result: \"effects\", \"effects.md\" and \"effects.html\" all work. Std reference pages (std-sys, std-text, ...) are large; for one std item, lookup_std is shorter."
+priv const READ_SCHEMA: str = r#"{"type":"object","properties":{"slug":{"type":"string","description":"The page's slug, e.g. \"effects\", \"first-project\" or \"std-sys\"."}},"required":["slug"],"additionalProperties":false}"#
+
+priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
+priv const LIST_SCHEMA: str = r#"{"type":"object","properties":{},"additionalProperties":false}"#
+
+priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
+priv const STD_SCHEMA: str = r#"{"type":"object","properties":{"name":{"type":"string","description":"An item name such as \"std.text.join\", \"Map.insert\" or \"parse_u64\"."}},"required":["name"],"additionalProperties":false}"#
+
+@derive(std.Json)
+priv struct SearchArgs {
+    query: str
+    limit: Option<u64> = .None
+}
+
+@derive(std.Json)
+priv struct ReadArgs {
+    slug: str
+}
+
+@derive(std.Json)
+priv struct StdArgs {
+    name: str
+}
+
+@derive(std.Json)
+priv struct SearchResult {
+    query: str
+    results: Vec<Hit>
+}
+
+@derive(std.Json)
+priv struct PagesResult {
+    sections: Vec<Section>
+}
+
+priv fn read_only(name: str, description: str, schema: str) -> mcp.Tool {
+    mcp.Tool {
+        name: name.clone(),
+        description: .Some(description.clone()),
+        input_schema: schema.clone(),
+        annotations: .Some(mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), open_world_hint: .Some(false) }),
+    }
+}
+
+/// The docs as an MCP server: four read-only tools, and each page plus llms.txt as a resource.
+pub layer DocsServer(move docs: Docs): mcp.Handler {
+    fn info() -> mcp.ServerInfo {
+        mcp.ServerInfo {
+            implementation: mcp.Implementation { name: SERVER_NAME, version: SERVER_VERSION, title: .Some("Blood docs (unofficial)") },
+            capabilities: mcp.ServerCapabilities {}.with_tools().with_resources(),
+            instructions: .Some(INSTRUCTIONS),
+        }
+    }
+
+    fn list_tools(_cursor: Option<str>) -> mcp.ListToolsResult fails { jsonrpc.RpcError } {
+        mcp.ListToolsResult {
+            tools: [
+                read_only("search_docs", SEARCH_DESC, SEARCH_SCHEMA),
+                read_only("read_page", READ_DESC, READ_SCHEMA),
+                read_only("list_pages", LIST_DESC, LIST_SCHEMA),
+                read_only("lookup_std", STD_DESC, STD_SCHEMA),
+            ],
+        }
+    }
+
+    fn call_tool(params: mcp.CallToolParams, mut _ctx: mcp.Context) -> mcp.CallToolResult fails { jsonrpc.RpcError } {
+        match params.name {
+            "search_docs" => {
+                let args: SearchArgs = params.args<SearchArgs>()?
+                if terms_of(args.query).is_empty() { return mcp.CallToolResult.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
+                let results = search(docs, args.query, args.limit ?? DEFAULT_LIMIT)
+                mcp.CallToolResult.json(SearchResult { query: args.query.clone(), results })
+            },
+            "read_page" => {
+                let args: ReadArgs = params.args<ReadArgs>()?
+                let .Some(slug) = page_slug(docs, args.slug) else {
+                    return mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` field of a search_docs result, e.g. \"effects\".")
+                }
+                let .Some(p) = page(docs, slug) else { return mcp.CallToolResult.error("no page '$slug'") }
+                mcp.CallToolResult.text(p.markdown.clone())
+            },
+            "list_pages" => mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
+            "lookup_std" => {
+                let args: StdArgs = params.args<StdArgs>()?
+                let found = lookup_std(docs, args.name)
+                if found.is_empty() {
+                    return mcp.CallToolResult.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
+                }
+                mcp.CallToolResult.text(found)
+            },
+            _ => fail mcp.unknown_tool(params.name),
+        }
+    }
+
+    fn list_resources(_cursor: Option<str>) -> mcp.ListResourcesResult fails { jsonrpc.RpcError } {
+        let resources: Vec<mcp.Resource> = [mcp.Resource {
+            uri: LLMS_URI,
+            name: "llms.txt",
+            title: .Some("Blood docs index (llms.txt)"),
+            description: .Some("Every page with a one-line summary, by section."),
+            mime_type: .Some("text/markdown"),
+            size: .Some(docs.llms.len()),
+        }]
+        for p in docs.pages {
+            resources.push(mcp.Resource {
+                uri: "$URI_PREFIX${p.slug}",
+                name: p.slug.clone(),
+                title: .Some(p.title.clone()),
+                description: if p.summary.is_empty() { .None } else { .Some(p.summary.clone()) },
+                mime_type: .Some("text/markdown"),
+                size: .Some(p.markdown.len()),
+            })
+        }
+        mcp.ListResourcesResult { resources }
+    }
+
+    fn read_resource(params: mcp.ReadResourceParams, mut _ctx: mcp.Context) -> mcp.ReadResourceResult fails { jsonrpc.RpcError } {
+        if !params.uri.starts_with(URI_PREFIX) { fail mcp.resource_not_found(params.uri) }
+        let text: str = if params.uri == LLMS_URI { docs.llms.clone() } else {
+            let name = params.uri[URI_PREFIX.len()..params.uri.len()].clone()
+            // Only a bare slug: `blood-docs://effects`, not `effects.md` or a path.
+            if !is_slug(name) { fail mcp.resource_not_found(params.uri) }
+            let .Some(p) = page(docs, name) else { fail mcp.resource_not_found(params.uri) }
+            p.markdown.clone()
+        }
+        mcp.ReadResourceResult {
+            contents: [mcp.ResourceContents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
+        }
+    }
+}
+
+/// Serves `docs` over stdio until stdin closes.
+pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { DocsServer(move docs) } { mcp.serve_stdio()? }
+}
+
+/// Serves `docs` over Streamable HTTP at `/mcp` on every interface (`mcp.http.serve` binds
+/// loopback only, so this mounts `mcp.http.Endpoint` on an `http` server itself).
+pub fn serve_http(move docs: Docs, port: u16) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+    provide {
+        DocsServer(move docs),
+        mcp.http.Hooks.None,
+        mcp.http.Tokens.None,
+        mcp.http.Fanout.None,
+        mcp.http.Listeners.Local,
+        http.WorkerLane.None,
+        http.PipeLane.None,
+        http.Ticker.None,
+        mcp.http.Endpoint(mcp.http.Options {}),
+    } {
+        http.serve_exchange(port, http.ServeOptions { addr: http.ANY_ADDR })?
+    }
+}
+
+/// Serves the docs site and its playground builds (site.blood) with MCP at `/mcp`, all on one
+/// port on every interface, until SIGINT or SIGTERM. Returns "" or what went wrong.
+pub fn serve_site(move docs: Docs, port: u16, move dist: str, move play: site.Play) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+    try {
+        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1 }) catch {
+            http.WorkerLimitExceeded { .. } => return "cannot start the playground's worker",
+        }
+        defer http.WorkerPool.release(move pool)
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
+        let (srv, handle) = http.BoundServer.bind(config)?
+        handle.release()
+        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), mcp.http.Hooks.None, mcp.http.Tokens.None, mcp.http.Fanout.None, mcp.http.Listeners.Local } {
+            scope {
+                let workers = fork { pool.run() }
+                defer pool.close()
+                // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site.
+                let ended: str = provide { http.WorkerLane.FromPool(pool), mcp.http.Endpoint(mcp.http.Options {}), site.SiteFiles(move dist, "/mcp"), http.Ticker.None, http.PipeLane.None } {
+                    try {
+                        srv.run_on_signals(signals)?
+                        ""
+                    } catch {
+                        std.sys.IoError { kind, .. } => "$kind",
+                        conflict => "routes conflict: ${std.text.show(conflict)}",
+                    }
+                }
+                pool.close()
+                workers.join_ok()
+                ended
+            }
+        }
+    } catch {
+        std.sys.IoError { kind, path } => "cannot serve on :$port ($kind $path)",
+    }
+}

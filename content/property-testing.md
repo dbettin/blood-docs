@@ -16,7 +16,7 @@ test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-By default it runs seeds 0 to 7. When an assertion fails, Blood shrinks the input. This is what it printed for the buggy version `rows / 25` while these docs were being built:
+By default it runs seeds 0 to 7. When an assertion fails, Blood shrinks the input. This is what blood 0.0.21 printed for the buggy version `rows / 25`:
 
 ```text
 probe.all rows fit on the pages (depth 0, Direct) vm
@@ -24,10 +24,10 @@ probe.all rows fit on the pages (depth 0, Direct) vm
   original: bt1_31_probe.all rows fit on the pages_0_535
   shrink: 14/192 probes
   reduced: bt1_31_probe.all rows fit on the pages_0_1
-  rerun: blood test --replay 'bt1_31_probe.all rows fit on the pages_0_535' --engine vm
+  rerun: blood test --replay 'bt1_31_probe.all rows fit on the pages_0_1' --engine vm
 ```
 
-It found the bug with 535 rows, then shrank it to 1 row: `page_count(1)` is 0. The `bt1_` token replays exactly that case.
+It found the bug with 535 rows, then shrank it to 1 row: `page_count(1)` is 0. The `rerun` line replays exactly that reduced case.
 
 ## Drawing values
 
@@ -41,7 +41,7 @@ It found the bug with 535 rows, then shrank it to 1 row: `page_count(1)` is 0. T
 | `t.vec(max) { mut t => ... }` | A list built from drawn elements |
 | `t.assume(cond)` | Throws the case away if `cond` is false |
 
-`@derive(std.Draw)` teaches a type to draw itself:
+`@derive(std.Draw)` lets `draw` produce values of your own type:
 
 ```blood
 @derive(std.Draw, Show)
@@ -55,7 +55,32 @@ test "halving the quantity never raises the total" (seed: u64, mut t: std.Tape) 
 }
 ```
 
-Shrinking works on the tape, not on the value, so it works for any type you can draw, with no shrinker to write.
+Blood shrinks the tape of recorded draws, so shrinking works for any type you can draw and you don't write a shrinker.
+
+## prop, the short form
+
+`prop` declares the same kind of test without the seed and the tape. List the values you want as parameters, and Blood draws them. It runs 100 cases unless you say otherwise:
+
+```blood
+@derive(std.Draw, Show)
+pub struct Line { qty: u8, price: u16 }
+
+prop "reversing twice changes nothing" (xs: Vec<u8>) {
+    let ys = xs.clone()
+    ys.reverse()
+    ys.reverse()
+    assert ys == xs
+}
+
+@trials(500)
+prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
+    assert l.qty.to_u64() * l.price.to_u64() >= l.price.to_u64()
+}
+```
+
+A parameter can be any type you can draw. `where` skips the cases that don't fit. Keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, `blood test --trials N` overrides it for one run, and `@seed(n)` fixes the seed. Failures shrink and print a `rerun` line, as above. A `prop` runs on the VM and can't use `--engine native`.
+
+Use a `test` with a tape when one draw depends on another, as in the vault below.
 
 ## A bank vault
 
@@ -91,15 +116,16 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape and reported a three-action case instead:
+Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case. Blood 0.0.21 printed:
 
 ```text
-fail cases=1 seed=5: assertion_failed: 0 < 1
-original: bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1
-rerun: blood test --replay 'bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1' --engine vm
+fail cases=6 seed=5: assertion_failed: 81 < 104
+original: bt1_41_showcase.a locked balance never decreases_5_8_1_71_2_197_1_33_0_1_99_0_1_251_2_23
+shrink: 144/192 probes
+reduced: bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1
 ```
 
-That is deposit 1, lock, withdraw 1. Nobody wrote a shrinker for `Action`; the runner shrinks the recorded draws.
+That's deposit 1, lock, withdraw 1.
 
 ## More seeds, fuzzing and replay
 

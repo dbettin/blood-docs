@@ -1,6 +1,7 @@
-namespace docsserve
+// Copied from ../serve/main_tests.blood for the copy in site.blood.
+namespace docsmcp.site
 
-test "site paths resolve like serve.mjs" {
+test "site paths resolve safely" {
     assert site_path("/", "")? == "/index.html"
     assert site_path("/guide", "")? == "/guide.html"
     assert site_path("/docs/x/..", "")? == "/docs/index.html"

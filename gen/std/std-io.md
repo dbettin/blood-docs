@@ -3,7 +3,7 @@ title: std/io
 description: Buffered line readers over file descriptors. 40 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -19,15 +19,21 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub linear struct std.io.FdLineReader
 ```
 
-A linear bounded streaming line reader owning its [`std.os.Fd`](std-os.html#std-os-Fd).
+A linear bounded streaming line reader owning its [`std.os.Fd`](std-os.html#std-os-Fd). Needs only [`std.sys.Fs`](std-sys.html#std-sys-Fs);
+release via [`std.io.FdLineReader.close`](std-io.html#std-io-FdLineReader-close), [`std.io.FdLineReader.close_quiet`](std-io.html#std-io-FdLineReader-close_quiet), or recover
+ownership of the descriptor via [`std.io.FdLineReader.into_fd`](std-io.html#std-io-FdLineReader-into_fd). Because ownership of `fd`
+stays linear inside the reader, use-after-close and recycled-descriptor reads are rejected at
+compile time.
 
 <div class="ref-item" id="std-io-Options"><a class="ref-name" href="#std-io-Options">std.io.Options</a></div>
 
 ```blood sig
-pub struct std.io.Options
+pub struct std.io.Options { max_line_bytes: u64, buffer_bytes: u64 }
 ```
 
-A reader's limits.
+A reader's limits. `max_line_bytes` bounds one line's body, so a body of `max + 1` bytes fails
+[`std.io.TooLong`](std-io.html#std-io-TooLong) while one of exactly `max` bytes reads whole; `buffer_bytes` is the bytes
+pre-allocated, where `0` means [`std.io.DEFAULT_BUFFER_BYTES`](std-io.html#std-io-DEFAULT_BUFFER_BYTES).
 
 <div class="ref-item" id="std-io-StdinLineReader"><a class="ref-name" href="#std-io-StdinLineReader">std.io.StdinLineReader</a></div>
 
@@ -35,49 +41,57 @@ A reader's limits.
 pub struct std.io.StdinLineReader
 ```
 
-A bounded streaming line reader over standard input.
+A bounded streaming line reader over standard input. Needs only [`std.sys.Stdio`](std-sys.html#std-sys-Stdio).
 
 <div class="ref-item" id="std-io-StdoutWriter"><a class="ref-name" href="#std-io-StdoutWriter">std.io.StdoutWriter</a></div>
 
 ```blood sig
-pub struct std.io.StdoutWriter
+pub struct std.io.StdoutWriter { buf: std.bytes.Bytes, .. }
 ```
 
 Reusable 64 KiB buffered standard-output writer over `std.bytes.Bytes` and `std.sys.Stdio`.
+Flushes automatically once buffered bytes reach `cap`; call [`std.io.StdoutWriter.finish`](std-io.html#std-io-StdoutWriter-finish) (or
+[`std.io.StdoutWriter.flush`](std-io.html#std-io-StdoutWriter-flush)) before exit to drain any remaining bytes.
 
 <div class="ref-item" id="std-io-TooLong"><a class="ref-name" href="#std-io-TooLong">std.io.TooLong</a></div>
 
 ```blood sig
-pub struct std.io.TooLong
+pub struct std.io.TooLong { max: u64 }
 ```
 
-A line whose body holds more bytes than `max`.
+A line whose body holds more bytes than `max`. A reader that fails `TooLong` drops its buffer
+and reports `TooLong { max }` on every subsequent call without performing further I/O.
 
 <div class="ref-item" id="std-io-TransformStep"><a class="ref-name" href="#std-io-TransformStep">std.io.TransformStep</a></div>
 
 ```blood sig
-pub struct std.io.TransformStep
+pub struct std.io.TransformStep { status: TransformStatus, read: u64, written: u64 }
 ```
 
-Progress reported by one sans-I/O streaming transform step: `read` input bytes consumed from the source slice and `written` output bytes produced into the destination slice before `status`.
+Progress reported by one sans-I/O streaming transform step: `read` input bytes consumed from
+the source slice and `written` output bytes produced into the destination slice before `status`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-io-LineRead"><a class="ref-name" href="#std-io-LineRead">std.io.LineRead</a></div>
 
 ```blood sig
-pub enum std.io.LineRead
+pub enum std.io.LineRead { Line { bytes: std.Vec<u8> }, NeedMore, Eof }
 ```
 
-Outcome of one non-blocking line read by [`std.io.FdLineReader.try_next_line_bytes`](std-io.html#std-io-FdLineReader-try_next_line_bytes): a complete line body without its terminator (no UTF-8 check), `.NeedMore` when the non-blocking descriptor has nothing ready right now with partial bytes kept for the next call, or `.Eof` at end of input.
+Outcome of one non-blocking line read by [`std.io.FdLineReader.try_next_line_bytes`](std-io.html#std-io-FdLineReader-try_next_line_bytes): a complete
+line body without its terminator (no UTF-8 check), `.NeedMore` when the non-blocking descriptor
+has nothing ready right now with partial bytes kept for the next call, or `.Eof` at end of
+input. Read failures and [`std.io.TooLong`](std-io.html#std-io-TooLong) fail the call instead of returning a variant.
 
 <div class="ref-item" id="std-io-TransformStatus"><a class="ref-name" href="#std-io-TransformStatus">std.io.TransformStatus</a></div>
 
 ```blood sig
-pub enum std.io.TransformStatus
+pub enum std.io.TransformStatus { Done, DestinationTooSmall, NeedMoreInput, InvalidInput }
 ```
 
-Outcome of one sans-I/O streaming slice-to-slice transform step (encode, decode, escape, or transcode) without allocating or performing OS I/O.
+Outcome of one sans-I/O streaming slice-to-slice transform step (encode, decode, escape, or
+transcode) without allocating or performing OS I/O.
 
 <p class="ref-kind">Constants</p>
 
@@ -95,7 +109,8 @@ The bytes a reader pre-allocates for its buffer unless [`std.io.Options`](std-io
 pub const std.io.DEFAULT_MAX_LINE_BYTES: u64
 ```
 
-The largest line body a reader accepts unless [`std.io.Options`](std-io.html#std-io-Options) say otherwise: 1 MiB, not counting `\n` or the `\r` immediately before it.
+The largest line body a reader accepts unless [`std.io.Options`](std-io.html#std-io-Options) say otherwise: 1 MiB, not
+counting `\n` or the `\r` immediately before it.
 
 <div class="ref-item" id="std-io-STDOUT_BUFFER_BYTES"><a class="ref-name" href="#std-io-STDOUT_BUFFER_BYTES">std.io.STDOUT_BUFFER_BYTES</a></div>
 
@@ -113,7 +128,7 @@ Default flush threshold for [`std.io.StdoutWriter`](std-io.html#std-io-StdoutWri
 pub fn std.io.FdLineReader.close(move r: std.io.FdLineReader) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Closes the owned descriptor through `std.sys.Fs.close` and consumes `r`.
+Closes the owned descriptor through [`std.sys.Fs.close`](std-sys.html#std-sys-Fs-close) and consumes `r`.
 
 <div class="ref-item" id="std-io-FdLineReader-close_quiet"><a class="ref-name" href="#std-io-FdLineReader-close_quiet">std.io.FdLineReader.close_quiet</a></div>
 
@@ -145,7 +160,8 @@ The 1-based number of the line [`std.io.FdLineReader.next_line`](std-io.html#std
 pub fn std.io.FdLineReader.new(move fd: std.os.Fd, label: str, opts: std.io.Options) -> std.io.FdLineReader
 ```
 
-Opens a linear reader taking ownership of `fd`.
+Opens a linear reader taking ownership of `fd`. `label` names the stream in an I/O error that
+carries no path.
 
 <div class="ref-item" id="std-io-FdLineReader-next_line"><a class="ref-name" href="#std-io-FdLineReader-next_line">std.io.FdLineReader.next_line</a></div>
 
@@ -153,7 +169,8 @@ Opens a linear reader taking ownership of `fd`.
 pub fn std.io.FdLineReader.next_line(mut r: std.io.FdLineReader) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.io.TooLong }
 ```
 
-The next line as owned UTF-8 text, or `None` at end of input.
+The next line as owned UTF-8 text, or `None` at end of input. Fails `Malformed` on invalid
+UTF-8 (having already consumed that line) and `TooLong` past `opts.max_line_bytes`.
 
 <div class="ref-item" id="std-io-FdLineReader-next_line_bytes"><a class="ref-name" href="#std-io-FdLineReader-next_line_bytes">std.io.FdLineReader.next_line_bytes</a></div>
 
@@ -169,7 +186,20 @@ The next line as raw bytes with no UTF-8 check, or `None` at end of input.
 pub fn std.io.FdLineReader.try_next_line_bytes(mut r: std.io.FdLineReader) -> std.io.LineRead needs { std.sys.Fs } fails { std.sys.IoError, std.io.TooLong }
 ```
 
-Reads the next line body as raw bytes from a descriptor that must already be non-blocking, without polling, waiting, or consulting a clock.
+Reads the next line body as raw bytes from a descriptor that must already be non-blocking,
+without polling, waiting, or consulting a clock. A read reporting `EAGAIN` returns `.NeedMore`
+with every partial byte and the scan position retained for the next call; `EINTR` is retried
+by the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer. `.Eof` is reported once the stream ended and every line,
+including a final unterminated one, was returned; later calls keep returning `.Eof`.
+
+Ending follows [`std.io.FdLineReader.next_line_bytes`](std-io.html#std-io-FdLineReader-next_line_bytes): `\n` ends a line, one `\r` immediately
+before `\n` is dropped, a mid-line `\r` stays, and at EOF a final line without `\n` is still
+returned with one trailing `\r` dropped. Bytes after a returned line stay buffered, so
+successive calls yield every complete line one read delivered before reading again. Scanning
+resumes from the last scanned offset, so a line split across many reads is never rescanned
+from the start. A body longer than `max_line_bytes` fails [`std.io.TooLong`](std-io.html#std-io-TooLong) and fails the
+reader closed: its buffer is dropped and every later call fails `TooLong` without I/O. Other
+read failures fail [`std.sys.IoError`](std-sys.html#std-sys-IoError) labelled with the reader's label.
 
 <div class="ref-item" id="std-io-Options-bounded"><a class="ref-name" href="#std-io-Options-bounded">std.io.Options.bounded</a></div>
 
@@ -233,7 +263,10 @@ Consumes `w` and flushes any remaining buffered bytes to standard output.
 pub fn std.io.StdoutWriter.flush(mut w: std.io.StdoutWriter) needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
-Flushes any buffered bytes to standard output and clears the buffer.
+Flushes buffered bytes to standard output. On failure, [`std.sys.SystemStdio`](std-sys.html#std-sys-SystemStdio)
+keeps the unwritten suffix. If a Windows console stops between UTF-16 surrogates,
+the next flush retries the whole scalar. Custom layers, including forwarding
+layers, report only whole writes, so a failed write leaves the full buffer intact.
 
 <div class="ref-item" id="std-io-StdoutWriter-is_empty"><a class="ref-name" href="#std-io-StdoutWriter-is_empty">std.io.StdoutWriter.is_empty</a></div>
 
@@ -265,7 +298,8 @@ Creates a `StdoutWriter` with the default 64 KiB flush threshold.
 pub fn std.io.StdoutWriter.with_capacity(cap: u64) -> std.io.StdoutWriter
 ```
 
-Creates a `StdoutWriter` that flushes once at least `cap` bytes are buffered (`0` writes each non-empty chunk immediately).
+Creates a `StdoutWriter` that flushes once at least `cap` bytes are buffered (`0` writes each
+non-empty chunk immediately).
 
 <div class="ref-item" id="std-io-StdoutWriter-write_byte"><a class="ref-name" href="#std-io-StdoutWriter-write_byte">std.io.StdoutWriter.write_byte</a></div>
 
@@ -297,7 +331,8 @@ Appends UTF-8 `text`, flushing when the buffer reaches its threshold.
 pub fn std.io.StdoutWriter.write_with(mut w: std.io.StdoutWriter, f: |mut std.bytes.Bytes|) needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
-Formats directly into the staging buffer (avoiding a scratch buffer or extra copy), then flushes when buffered bytes reach `cap` (including `cap == 0`, emitting one whole write).
+Formats directly into the staging buffer (avoiding a scratch buffer or extra copy), then
+flushes when buffered bytes reach `cap` (including `cap == 0`, emitting one whole write).
 
 <div class="ref-item" id="std-io-TransformStep-destination_too_small"><a class="ref-name" href="#std-io-TransformStep-destination_too_small">std.io.TransformStep.destination_too_small</a></div>
 
@@ -341,5 +376,5 @@ A paused transform step whose trailing source bytes form an incomplete input seq
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.io.Options</code> <code>std.Eq for std.io.TooLong</code> <code>std.Eq for std.io.TransformStatus</code> <code>std.Eq for std.io.TransformStep</code> <code>std.Show for std.io.TooLong</code> <code>std.Show for std.io.TransformStatus</code> <code>std.Show for std.io.TransformStep</code></p>
+<p class="ref-impls"><code id="std-io-Eq_for_Options">std.Eq for std.io.Options</code> <code id="std-io-Eq_for_TooLong">std.Eq for std.io.TooLong</code> <code id="std-io-Eq_for_TransformStatus">std.Eq for std.io.TransformStatus</code> <code id="std-io-Eq_for_TransformStep">std.Eq for std.io.TransformStep</code> <code id="std-io-Show_for_TooLong">std.Show for std.io.TooLong</code> <code id="std-io-Show_for_TransformStatus">std.Show for std.io.TransformStatus</code> <code id="std-io-Show_for_TransformStep">std.Show for std.io.TransformStep</code></p>
 

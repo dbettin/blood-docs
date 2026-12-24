@@ -15,33 +15,42 @@ pub struct Shell {
 pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> str {
     let out = std.bytes.Bytes.new()
     for sec in nav {
-        let items = std.bytes.Bytes.new()
-        for slug in sec.pages {
-            let .Some(title) = titles.get_view(slug) else { continue }
-            items.push_str("<li><a href=\"$slug.html\"")
-            if slug == current { items.push_str(" aria-current=\"page\"") }
-            items.push_byte('>')
-            push_esc(mut items, title)
-            items.push_str("</a></li>")
-        }
-        if sec.is_ref {
-            let open = sec.pages.contains(current)
-            out.push_str("<details class=\"nav-group nav-ref\"")
-            if open { out.push_str(" open") }
-            out.push_str("><summary class=\"nav-title\">")
-            push_esc(mut out, sec.title)
-            out.push_str("</summary><ul>")
-            out.push_bytes(items.view_of())
-            out.push_str("</ul></details>")
-        } else {
-            out.push_str("<div class=\"nav-group\"><div class=\"nav-title\">")
-            push_esc(mut out, sec.title)
+        out.push_str(if sec.is_ref { "<div class=\"nav-group nav-ref\">" } else { "<div class=\"nav-group\">" })
+        out.push_str("<div class=\"nav-title\">")
+        out.push_str(section_icon(sec.title))
+        push_esc(mut out, sec.title)
+        if !sec.is_ref {
             out.push_str("</div><ul>")
-            out.push_bytes(items.view_of())
+            nav_items(mut out, sec.pages, titles, current)
             out.push_str("</ul></div>")
+            continue
         }
+        out.push_str("<button type=\"button\" class=\"ref-all\" hidden>Open</button></div><ul>")
+        nav_items(mut out, ["std"], titles, current)
+        out.push_str("</ul>")
+        for topic in docslib.std_tree(sec.pages) {
+            let here = topic.pages.contains(current)
+            out.push_str(if here { "<details class=\"ref-topic\" open><summary>" } else { "<details class=\"ref-topic\"><summary>" })
+            push_esc(mut out, topic.title)
+            out.push_str("<span class=\"ref-count\">${topic.pages.len()}</span></summary><ul>")
+            nav_items(mut out, topic.pages, titles, current)
+            out.push_str("</ul></details>")
+        }
+        out.push_str("</div>")
     }
     to_text(out)
+}
+
+/// The links of one sidebar list.
+priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>, current: str) {
+    for slug in pages {
+        let .Some(title) = titles.get_view(slug) else { continue }
+        out.push_str("<li><a href=\"$slug.html\"")
+        if slug == current { out.push_str(" aria-current=\"page\"") }
+        out.push_byte('>')
+        push_esc(mut out, title)
+        out.push_str("</a></li>")
+    }
 }
 
 /// The whole HTML document for a page.
@@ -85,9 +94,6 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
     out.push_str(r##"</a>
     <a href="playground.html">Playground</a>
     <a href="benchmarks.html">Benchmarks</a>
-    <a href="llms.txt" title="These docs as Markdown for AI agents">llms.txt</a>
-    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
-    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
   </nav>
 </header>
@@ -99,7 +105,16 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
     out.push_str(s.body)
     out.push_str(r##"
 </div>
-<footer class="site-note"><b>Unofficial.</b> These docs are a community project. They are not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
+<footer class="site-note">
+  <nav class="foot-links" aria-label="More">
+    <a href="llms.txt" title="These docs as Markdown for AI agents">llms.txt</a>
+    <a href="with-agents.html#connect-over-mcp" title="These docs as an MCP server">MCP</a>
+    <a href="releases.html">Releases</a>
+    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
+    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood on GitHub</a>
+    <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a>
+  </nav>
+  <b>Unofficial.</b> These docs are a community project. They are not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
 <div class="search" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
     <input type="search" placeholder="Search: effects, race, linear, @derive…" autocomplete="off" spellcheck="false">
@@ -120,13 +135,15 @@ pub fn article(page: Page, r: Rendered, prev: Option<view Page>, next: Option<vi
     let slug = page.slug.clone()
     out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        <div class=\"eyebrow\">")
     push_esc(mut out, page.section)
-    out.push_str("</div>\n        <div class=\"agent-actions\" data-md=\"$slug.md\" data-title=\"")
+    out.push_str("</div>\n        <details class=\"agent-menu\" data-md=\"$slug.md\" data-title=\"")
     push_esc(mut out, page.title)
     out.push_str(r##"">
-          <button type="button" class="act" data-act="copy-md" title="Copy this page as Markdown for an AI agent">Copy for agent</button>
-          <button type="button" class="act" data-act="copy-prompt" title="Copy a prompt that points an agent at this page">Copy prompt</button>
-          <a class="act" href=""##)
-    out.push_str("$slug.md\" title=\"This page as plain Markdown\">.md</a>\n        </div>\n      </div>\n      <h1>")
+          <summary class="act"><span class="am-label">Copy for agent</span></summary>
+          <div class="am-items">
+            <button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button>
+            <button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this page</small></button>
+            <a href=""##)
+    out.push_str("$slug.md\">View Markdown<small>Opens $slug.md</small></a>\n          </div>\n        </details>\n      </div>\n      <h1>")
     push_esc(mut out, page.title)
     out.push_str("</h1>\n      ")
     if page.description != "" {

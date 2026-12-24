@@ -3,9 +3,9 @@ title: Derive
 description: Generate JSON codecs, command-line parsers, HTTP routers and clients, binary formats and C headers from one type definition.
 ---
 
-## One definition, many uses
+## Available derives
 
-`@derive(...)` on a type runs a Blood function at compile time that writes code for it. The generated code is checked like code you wrote, and it can't drift from the type, because it's regenerated whenever the type changes.
+`@derive(...)` on a type runs a Blood function at compile time that writes code for it. The compiler checks the generated code like code you wrote, and regenerates it whenever the type changes, so the two can't drift apart.
 
 | Derive | Generates |
 |---|---|
@@ -23,7 +23,23 @@ description: Generate JSON codecs, command-line parsers, HTTP routers and client
 | `abi.C`, `abi.Metal`, `abi.Wgsl`, `abi.Hlsl` | C, Metal, WGSL and HLSL declarations |
 | `verify.Statechart` | A Mermaid state diagram of an enum |
 
-Derives work on generic types too: `@derive(Eq, Show) struct Pair<T> { ... }` writes one implementation used by every `Pair<T>`.
+Other derives in `std` and Blood's packages:
+
+| Derive | Generates |
+|---|---|
+| `std.BitFlags` | A distinct bit in a `u64` mask for each variant of a fieldless enum, up to 64 |
+| `std.EnumTag` | The zero-based variant number of any enum, including ones with payloads |
+| `std.Variants`, `std.FromName` | Every variant in order; parsing a variant from its name. `std.Enum` bundles these with `std.Name` |
+| `cli.Value` | Reading a fieldless enum from a command-line argument, with its spellings listed in `--help` |
+| `sql.Params`, `sql.Patch` | Binding a struct's fields as query parameters; a partial `UPDATE` that skips unchanged fields |
+| `http.Route`, `http.Query` | A request handler from a function; decoding a query string |
+| `config.Config` | A typed configuration decoder |
+| `ui.Choice` | A fieldless enum as the options of a segmented control, radio group, tabs or select |
+| `abi.Swift` | Swift declarations |
+
+Derives work on generic types too. `@derive(Eq, Show) struct Pair<T> { ... }` writes one implementation used by every `Pair<T>`.
+
+Since 0.0.20, `@derive` and method calls only resolve to traits and implementations you can see. A private trait or an implementation you haven't imported, in another package or in `std`, no longer takes over silently.
 
 ## JSON
 
@@ -71,7 +87,44 @@ test "parse flags" {
 }
 ```
 
-Defaults come from the field defaults. `cli.parse` fails with `cli.Usage`, and `cli.report(u)` prints the usage text and returns an exit code. Positional arguments, repeated flags and subcommands are attributes too.
+Defaults come from the field defaults. `cli.parse` fails with `cli.Usage`, and `cli.report(u)` prints the usage text and returns an exit code.
+
+An enum is a set of subcommands, named in kebab case. A variant that holds only a command type can leave its field unnamed. `@derive(cli.Value)` lets a fieldless enum be an argument's type, and a `Vec` field takes the flag more than once:
+
+```blood
+@derive(Copy, Eq, cli.Value)
+pub enum Format { Text, Json }
+
+/// Add a note.
+@derive(cli.Command)
+pub struct Add {
+    @cli.Command(positional: true, help: "The note") text: str,
+    @cli.Command(short: "t", help: "Tags") tag: Vec<str> = [],
+}
+
+/// List notes.
+@derive(cli.Command)
+pub struct List {
+    @cli.Command(help: "Output format") format: Format = .Text,
+}
+
+/// A notes tool.
+@derive(cli.Command)
+@cli.Command(name: "notes", version: "0.1.0")
+pub enum Notes { Add(Add), List(List) }
+
+test "subcommands" {
+    let n = cli.parse<Notes>(["add", "buy milk", "-t", "home", "-t", "today"])?
+    match n {
+        .Add(a) => assert a.text == "buy milk" && a.tag.len() == 2
+        .List(_) => assert false
+    }
+    let l = cli.parse<Notes>(["list", "--format", "json"])?
+    assert l is .List(List { format: .Json })
+}
+```
+
+In `main`, `cli.run<Notes> { n => ... }` parses the process's arguments, prints help and errors, and calls the closure with the result. [Command-line apps](command-line-apps) covers the rest: every attribute, environment variables, error styles and shell completions.
 
 ## Struct of arrays
 
@@ -145,6 +198,37 @@ let x: std.meta.Expr = std.meta.param(mut b, 0u32)
 quote { match $x { ..$arms } }
 ```
 
-A deriver can only see the definitions its schema reached, so it can't invent names or reach into unrelated code. It can refuse a type with a message, such as "EnumTag expects an enum", which the compiler reports at the `@derive`.
+A deriver can only see the definitions its schema reached, so it can't invent names or reach into unrelated code. It can refuse a type with a message, such as "EnumTag expects an enum", which the compiler reports at the `@derive`. A deriver that refuses declares `fails { std.meta.Refused }` and fails with `std.meta.Refused { field, reason }`.
 
-`@deriver(expand_derives: [...])` bundles several derives under one name; `@derive(std.Enum)` is such a bundle.
+`@deriver(expand_derives: [...])` bundles several derives under one name. `@derive(std.Enum)` is one of these bundles.
+
+### Forwarding a trait through an enum
+
+`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each method matches the variant and calls the payload's own implementation. It's an alternative to trait objects, with no heap allocation and no vtable:
+
+```blood
+@deriver(std.meta.derive_dispatch)
+pub trait Shape {
+    fn area(s: Self) -> u64
+}
+
+@derive(Copy)
+pub struct Square { side: u64 }
+
+@derive(Copy)
+pub struct Rect { w: u64, h: u64 }
+
+impl Shape for Square { fn area(s: Self) -> u64 { s.side * s.side } }
+impl Shape for Rect { fn area(s: Self) -> u64 { s.w * s.h } }
+
+@derive(Copy, Shape)
+pub enum AnyShape { Square(Square), Rect(Rect) }
+
+test "each payload uses its own impl" {
+    let shapes: Vec<AnyShape> = [.Square(Square { side: 3 }), .Rect(Rect { w: 2, h: 5 })]
+    let total = shapes.fold(0) { acc, s => acc + s.area() }
+    assert total == 19
+}
+```
+
+It also works on a struct with one field. It refuses generic types. Since 0.0.21 it declares `fails { std.meta.Refused }`, so a deriver that calls it must declare that too.

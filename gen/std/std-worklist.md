@@ -3,7 +3,7 @@ title: std/worklist
 description: IdSet and dense ID worklists for graph algorithms. 21 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -19,7 +19,11 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub struct std.IdSet
 ```
 
-A set of `u32` IDs stored densely in a [`std.BitSet`](std-bit.html#std-BitSet) for `id < cap` and sparsely in a `std.Set<u32>` for `id >= cap`.
+A set of `u32` IDs stored densely in a [`std.BitSet`](std-bit.html#std-BitSet) for `id < cap` and sparsely in a
+`std.Set<u32>` for `id >= cap`.
+
+Dense IDs pack `64` per `u64` word (`8x` tighter than `buf<bool>`), while sparse or sentinel
+IDs up to `std.u32.MAX` never force a giant bitset allocation.
 
 <div class="ref-item" id="std-Worklist"><a class="ref-name" href="#std-Worklist">std.Worklist</a></div>
 
@@ -29,6 +33,16 @@ pub struct std.Worklist
 
 A deduplicated FIFO worklist of `u64` IDs for BFS and reachability traversals.
 
+Deduplication is **ever-seen** since creation or the last [`std.Worklist.clear`](std-worklist.html#std-Worklist-clear): calling
+[`std.Worklist.push`](std-worklist.html#std-Worklist-push) marks an ID seen and enqueues it at the back only if it has not been
+pushed or passed to [`std.Worklist.mark_seen`](std-worklist.html#std-Worklist-mark_seen) before. Popping an ID does not remove it from
+the seen set, so cyclic graphs terminate without revisiting nodes; call
+[`std.Worklist.clear`](std-worklist.html#std-Worklist-clear) to reset both the queue and the seen set while reusing allocations.
+
+Backed by [`std.VecDeque`](std-vec.html#std-VecDeque) plus the shared dense-or-sparse seen set (bit-packed below the
+dense threshold, spilling to `std.Set<u64>` at or above it), so sparse IDs up to
+`std.u64.MAX` never allocate a giant bitset.
+
 <p class="ref-kind">Constants</p>
 
 <div class="ref-item" id="std-IdSet-DEFAULT_CAP"><a class="ref-name" href="#std-IdSet-DEFAULT_CAP">std.IdSet.DEFAULT_CAP</a></div>
@@ -37,7 +51,8 @@ A deduplicated FIFO worklist of `u64` IDs for BFS and reachability traversals.
 pub const std.IdSet.DEFAULT_CAP: u32
 ```
 
-Default exclusive upper bound for dense bitset storage in [`std.IdSet`](std-worklist.html#std-IdSet) (`4096` IDs = `512` bytes when populated).
+Default exclusive upper bound for dense bitset storage in [`std.IdSet`](std-worklist.html#std-IdSet) (`4096` IDs = `512`
+bytes when populated).
 
 <p class="ref-kind">Functions</p>
 
@@ -63,7 +78,8 @@ Whether `id` is currently in `s` (`O(1)`).
 pub fn std.IdSet.insert(mut s: std.IdSet, id: u32) -> bool
 ```
 
-Inserts `id` into `s`, returning `true` iff `id` was not already present (matching `std.Set.insert`).
+Inserts `id` into `s`, returning `true` iff `id` was not already present (matching
+`std.Set.insert`).
 
 <div class="ref-item" id="std-IdSet-is_empty"><a class="ref-name" href="#std-IdSet-is_empty">std.IdSet.is_empty</a></div>
 
@@ -88,6 +104,7 @@ pub fn std.IdSet.new() -> std.IdSet
 ```
 
 Creates an empty `IdSet` using [`std.IdSet.DEFAULT_CAP`](std-worklist.html#std-IdSet-DEFAULT_CAP) as its dense threshold.
+Allocates nothing until the first insert.
 
 <div class="ref-item" id="std-IdSet-remove"><a class="ref-name" href="#std-IdSet-remove">std.IdSet.remove</a></div>
 
@@ -103,7 +120,13 @@ Removes `id` from `s`, returning `true` iff `id` was present.
 pub fn std.IdSet.with_dense_cap(cap: u32) -> std.IdSet
 ```
 
-Creates an empty `IdSet` that stores `id < cap` in the dense bitset and `id >= cap` in the sparse set.
+Creates an empty `IdSet` that stores `id < cap` in the dense bitset and `id >= cap` in the
+sparse set.
+
+`cap` is clamped to [`std.BitSet.MAX_BITS`](std-bit.html#std-BitSet-MAX_BITS) (`1_073_741_824`) so no dense insert can ever
+exceed the bitset ceiling, and eager bitset pre-reservation is clamped to
+`min(cap, std.IdSet.DEFAULT_CAP)` so large thresholds grow lazily instead of allocating
+`cap / 8` bytes up front. Passing `0` yields a pure sparse set with no allocation.
 
 <div class="ref-item" id="std-Worklist-clear"><a class="ref-name" href="#std-Worklist-clear">std.Worklist.clear</a></div>
 
@@ -111,7 +134,8 @@ Creates an empty `IdSet` that stores `id < cap` in the dense bitset and `id >= c
 pub fn std.Worklist.clear(mut w: std.Worklist)
 ```
 
-Clears both the queue and the seen set while retaining backing capacity for reuse across traversals.
+Clears both the queue and the seen set while retaining backing capacity for reuse across
+traversals. Previously seen IDs can be pushed again after `clear`.
 
 <div class="ref-item" id="std-Worklist-has_seen"><a class="ref-name" href="#std-Worklist-has_seen">std.Worklist.has_seen</a></div>
 
@@ -119,7 +143,8 @@ Clears both the queue and the seen set while retaining backing capacity for reus
 pub fn std.Worklist.has_seen(w: std.Worklist, id: u64) -> bool
 ```
 
-Whether `id` has been pushed or marked seen since creation or the last [`std.Worklist.clear`](std-worklist.html#std-Worklist-clear) (including IDs that have already been popped).
+Whether `id` has been pushed or marked seen since creation or the last [`std.Worklist.clear`](std-worklist.html#std-Worklist-clear)
+(including IDs that have already been popped).
 
 <div class="ref-item" id="std-Worklist-is_empty"><a class="ref-name" href="#std-Worklist-is_empty">std.Worklist.is_empty</a></div>
 
@@ -127,7 +152,8 @@ Whether `id` has been pushed or marked seen since creation or the last [`std.Wor
 pub fn std.Worklist.is_empty(w: std.Worklist) -> bool
 ```
 
-Whether the queue has no remaining items (`O(1)`).
+Whether the queue has no remaining items (`O(1)`). May be `true` while [`std.Worklist.seen_len`](std-worklist.html#std-Worklist-seen_len)
+is non-zero after draining or calling [`std.Worklist.mark_seen`](std-worklist.html#std-Worklist-mark_seen).
 
 <div class="ref-item" id="std-Worklist-len"><a class="ref-name" href="#std-Worklist-len">std.Worklist.len</a></div>
 
@@ -144,6 +170,7 @@ pub fn std.Worklist.mark_seen(mut w: std.Worklist, id: u64) -> bool
 ```
 
 Marks `id` seen without enqueueing it, returning `true` iff `id` was not already seen.
+Useful for pre-excluding nodes before a traversal starts.
 
 <div class="ref-item" id="std-Worklist-new"><a class="ref-name" href="#std-Worklist-new">std.Worklist.new</a></div>
 
@@ -160,6 +187,7 @@ pub fn std.Worklist.pop(mut w: std.Worklist) -> std.Option<u64>
 ```
 
 Removes and returns the oldest queued ID, or `std.Option.None` when the queue is empty.
+Does not clear `id` from the seen set.
 
 <div class="ref-item" id="std-Worklist-push"><a class="ref-name" href="#std-Worklist-push">std.Worklist.push</a></div>
 
@@ -168,6 +196,7 @@ pub fn std.Worklist.push(mut w: std.Worklist, id: u64) -> bool
 ```
 
 Marks `id` seen and appends it to the back of the queue iff it has not been seen yet.
+Returns `true` iff `id` was newly queued.
 
 <div class="ref-item" id="std-Worklist-seen_len"><a class="ref-name" href="#std-Worklist-seen_len">std.Worklist.seen_len</a></div>
 
@@ -185,7 +214,12 @@ pub fn std.Worklist.with_capacity(cap: u64) -> std.Worklist
 
 Creates an empty `Worklist` sized for roughly `cap` IDs.
 
+Eager pre-reservation for both the queue and the dense seen bitset is clamped to
+`min(cap, 4096)` so huge or untrusted capacities never trap or allocate eagerly. IDs below
+`clamp(cap, 4096, std.BitSet.MAX_BITS)` stay in the dense bitset and larger IDs spill to
+`std.Set<u64>`. Passing `0` allocates nothing, matching [`std.Worklist.new`](std-worklist.html#std-Worklist-new).
+
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Default for std.IdSet</code> <code>std.Default for std.Worklist</code></p>
+<p class="ref-impls"><code id="std-Default_for_IdSet">std.Default for std.IdSet</code> <code id="std-Default_for_Worklist">std.Default for std.Worklist</code></p>
 

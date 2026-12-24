@@ -1,0 +1,36 @@
+<main id="main" class="content learn-page">
+  <div class="page-head">
+    <div class="eyebrow">Start · Interactive tour</div>
+    <a class="learn-alt" href="tour.html">Just want to read? The short tour →</a>
+  </div>
+  <div class="learn-track" id="learn-track"></div>
+  <div class="learn-stage" id="learn-stage">
+    <section class="learn-text" id="learn-text">
+      <div class="learn-lesson" id="learn-lesson" aria-live="polite">
+        <noscript><p>This tour needs JavaScript. Read <a href="tour.html">the written tour</a> instead.</p></noscript>
+      </div>
+      <nav class="learn-nav" aria-label="Previous and next lesson">
+        <button class="btn" id="learn-prev" type="button">← <span>Previous</span></button>
+        <span class="learn-keys"><kbd>←</kbd> <kbd>→</kbd></span>
+        <button class="btn primary" id="learn-next" type="button"><span>Next</span> →</button>
+      </nav>
+    </section>
+    <section class="learn-code" id="learn-code">
+      <div class="play-pane learn-ed">
+        <div class="play-cap learn-cap"><span>main.blood</span>
+          <span class="learn-acts">
+            <button class="learn-reset" id="learn-reset" type="button" disabled title="Put back the lesson's code">reset code</button>
+            <button class="btn primary learn-run" id="learn-run" type="button">Run <kbd>⌘↵</kbd></button>
+          </span>
+        </div>
+        <div class="play-editor"><pre class="play-hl" aria-hidden="true"><code id="learn-hl"></code></pre><textarea id="learn-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
+      </div>
+      <div class="play-pane learn-outp">
+        <div class="play-cap">output <span id="learn-status" class="learn-status" role="status"></span></div>
+        <pre class="play-out learn-out" id="learn-out"></pre>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/runner.js" defer></script>
+<script src="assets/track.js" defer></script>

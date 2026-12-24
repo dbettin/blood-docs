@@ -1,13 +1,13 @@
 ---
 title: std/gen
-description: std.Gen: generated values for property tests. 28 public items, generated from blood's own signatures and doc comments.
+description: std.Gen: generated values for property tests. 31 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/gen.blood](#std-gen-blood) | 28 |
+| [std/gen.blood](#std-gen-blood) | 31 |
 
 ## std/gen.blood
 
@@ -27,7 +27,9 @@ pub service std.Gen
 pub layer std.Gen.Memory(handle: std.gen.Handle): std.Gen
 ```
 
-In-memory `std.Gen` layer backed by one [`std.gen.Handle`](std-gen.html#std-gen-Handle)'s shared state.
+In-memory `std.Gen` layer backed by one [`std.gen.Handle`](std-gen.html#std-gen-Handle)'s shared state. Provide it
+lexically, e.g. `provide { std.Gen.Memory(handle) } { ... }`; closures defined inside that
+block resolve `std.Gen` to this layer, while closures defined outside keep their outer binding.
 
 <p class="ref-kind">Structs</p>
 
@@ -37,12 +39,14 @@ In-memory `std.Gen` layer backed by one [`std.gen.Handle`](std-gen.html#std-gen-
 pub linear struct std.gen.Handle
 ```
 
-Linear handle to one `std.Gen.Memory` state: opened with [`std.gen.open`](std-gen.html#std-gen-open) and consumed by [`std.gen.close`](std-gen.html#std-gen-close), which recovers the final tape and `sometimes` events.
+Linear handle to one `std.Gen.Memory` state: opened with [`std.gen.open`](std-gen.html#std-gen-open) and consumed by
+[`std.gen.close`](std-gen.html#std-gen-close), which recovers the final tape and `sometimes` events. Keeping the state
+private stops callers from bypassing `close` or sharing the underlying mutex.
 
 <div class="ref-item" id="std-gen-SometimesEvent"><a class="ref-name" href="#std-gen-SometimesEvent">std.gen.SometimesEvent</a></div>
 
 ```blood sig
-pub struct std.gen.SometimesEvent
+pub struct std.gen.SometimesEvent { label: str, hit: bool }
 ```
 
 One `Gen.sometimes` observation recorded by `std.Gen.Memory`.
@@ -50,10 +54,39 @@ One `Gen.sometimes` observation recorded by `std.Gen.Memory`.
 <div class="ref-item" id="std-gen-State"><a class="ref-name" href="#std-gen-State">std.gen.State</a></div>
 
 ```blood sig
-pub struct std.gen.State
+pub struct std.gen.State { tape: std.Tape, events: std.Vec<SometimesEvent> }
 ```
 
 Mutable state owned by one `std.Gen.Memory` layer: the active tape and recorded `sometimes` events.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-Gen-put_tape"><a class="ref-name" href="#std-Gen-put_tape">std.Gen.put_tape</a></div>
+
+```blood sig
+fn std.Gen.put_tape(move tape: Tape, token: u64)
+```
+
+Returns the trial's tape previously taken with `take_tape` and its matching `token`;
+implementations must trap unless `token` matches the active checkout.
+
+<div class="ref-item" id="std-Gen-sometimes"><a class="ref-name" href="#std-Gen-sometimes">std.Gen.sometimes</a></div>
+
+```blood sig
+fn std.Gen.sometimes(label: str, cond: bool)
+```
+
+Records a `sometimes` coverage observation (`label`, whether `cond` held in this call).
+
+<div class="ref-item" id="std-Gen-take_tape"><a class="ref-name" href="#std-Gen-take_tape">std.Gen.take_tape</a></div>
+
+```blood sig
+fn std.Gen.take_tape() -> (Tape, u64)
+```
+
+Moves the active trial's tape out for one atomic draw step and returns it with a unique
+non-zero checkout token; the caller must pass the same token to `put_tape` on the same
+`std.Gen` instance before calling any other `Gen` operation.
 
 <p class="ref-kind">Functions</p>
 
@@ -103,7 +136,8 @@ Draws a byte vector of length `0..=max` from the active trial's tape.
 pub fn std.gen.bytes_biased(max: u64, palette: [u8], pct: u64) -> Vec<u8> needs { std.Gen } requires pct <= 100u64
 ```
 
-Draws a byte vector of length `0..=max`, choosing from `palette` with probability `pct%` and uniformly from `0..=255` otherwise.
+Draws a byte vector of length `0..=max`, choosing from `palette` with probability `pct%` and
+uniformly from `0..=255` otherwise.
 
 <div class="ref-item" id="std-gen-close"><a class="ref-name" href="#std-gen-close">std.gen.close</a></div>
 
@@ -111,7 +145,8 @@ Draws a byte vector of length `0..=max`, choosing from `palette` with probabilit
 pub fn std.gen.close(move handle: std.gen.Handle) -> std.gen.State
 ```
 
-Consumes `handle`, traps if a tape is still checked out, releases the shared state, and returns the final `State` (updated tape plus recorded `sometimes` events).
+Consumes `handle`, traps if a tape is still checked out, releases the shared state, and
+returns the final `State` (updated tape plus recorded `sometimes` events).
 
 <div class="ref-item" id="std-gen-close_into"><a class="ref-name" href="#std-gen-close_into">std.gen.close_into</a></div>
 
@@ -119,7 +154,8 @@ Consumes `handle`, traps if a tape is still checked out, releases the shared sta
 pub fn std.gen.close_into(move handle: std.gen.Handle, mut tape: std.Tape) -> Vec<std.gen.SometimesEvent>
 ```
 
-Consumes `handle`, writes its final tape back into `tape`, and returns the recorded `sometimes` events.
+Consumes `handle`, writes its final tape back into `tape`, and returns the recorded
+`sometimes` events.
 
 <div class="ref-item" id="std-Gen-cursor"><a class="ref-name" href="#std-Gen-cursor">std.Gen.cursor</a></div>
 
@@ -151,7 +187,8 @@ Whether the active trial has been marked rejected.
 pub fn std.Gen.mark(len_slot: u64, start: u64) needs { std.Gen }
 ```
 
-Marks slots `start..cursor` as one element of the collection whose length was drawn at `len_slot`.
+Marks slots `start..cursor` as one element of the collection whose length was drawn at
+`len_slot`.
 
 <div class="ref-item" id="std-Gen-one_of"><a class="ref-name" href="#std-Gen-one_of">std.Gen.one_of</a></div>
 
@@ -175,7 +212,8 @@ Allocates a linear [`std.gen.Handle`](std-gen.html#std-gen-Handle) owning `state
 pub fn std.gen.open_from(mut tape: std.Tape) -> std.gen.Handle
 ```
 
-Swaps `tape` with a fresh empty tape and opens a linear [`std.gen.Handle`](std-gen.html#std-gen-Handle) owning the previous tape; [`std.gen.close_into`](std-gen.html#std-gen-close_into) writes the final tape back into `tape`.
+Swaps `tape` with a fresh empty tape and opens a linear [`std.gen.Handle`](std-gen.html#std-gen-Handle) owning the
+previous tape; [`std.gen.close_into`](std-gen.html#std-gen-close_into) writes the final tape back into `tape`.
 
 <div class="ref-item" id="std-Gen-range"><a class="ref-name" href="#std-Gen-range">std.Gen.range</a></div>
 
@@ -199,7 +237,8 @@ Draws an inclusive `i64` in `lo..=hi`.
 pub fn std.gen.record_sometimes(mut events: Vec<std.gen.SometimesEvent>, label: str, cond: bool)
 ```
 
-Records one `sometimes` observation into `events`, deduplicating by `label` and upgrading `hit` to true once any call reports `cond`.
+Records one `sometimes` observation into `events`, deduplicating by `label` and upgrading
+`hit` to true once any call reports `cond`.
 
 <div class="ref-item" id="std-Gen-reject"><a class="ref-name" href="#std-Gen-reject">std.Gen.reject</a></div>
 
@@ -215,7 +254,8 @@ Marks the active trial as rejected so the runner treats it as not failing.
 pub fn std.Gen.repeat(max: u64, each: |u64| -> () fails E) needs { std.Gen } fails E
 ```
 
-Calls `each` for each index in `0..n` where `n` is drawn in `0..=max`, releasing the tape across each call and marking each iteration's draws as one span.
+Calls `each` for each index in `0..n` where `n` is drawn in `0..=max`, releasing the tape
+across each call and marking each iteration's draws as one span.
 
 <div class="ref-item" id="std-Gen-show"><a class="ref-name" href="#std-Gen-show">std.Gen.show</a></div>
 
@@ -223,7 +263,8 @@ Calls `each` for each index in `0..n` where `n` is drawn in `0..=max`, releasing
 pub fn std.Gen.show<T: std.Show>(name: str, value: T) needs { std.Gen }
 ```
 
-Records `(name, value)` as a witness note when the active tape's `tracing` is enabled; does zero formatting or allocation when it is off.
+Records `(name, value)` as a witness note when the active tape's `tracing` is enabled; does
+zero formatting or allocation when it is off.
 
 <div class="ref-item" id="std-gen-utf8"><a class="ref-name" href="#std-gen-utf8">std.gen.utf8</a></div>
 
@@ -239,9 +280,10 @@ Draws a valid UTF-8 string of length `0..=max` Unicode scalars.
 pub fn std.Gen.vec<T>(max: u64, elem: || -> T fails E) -> Vec<T> needs { std.Gen } fails E
 ```
 
-Draws a vector of `0..=max` elements using `elem`, releasing the tape across each element call and marking each element's draws as one span.
+Draws a vector of `0..=max` elements using `elem`, releasing the tape across each element call
+and marking each element's draws as one span.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.gen.SometimesEvent</code> <code>std.Show for std.gen.SometimesEvent</code></p>
+<p class="ref-impls"><code id="std-gen-Eq_for_SometimesEvent">std.Eq for std.gen.SometimesEvent</code> <code id="std-gen-Show_for_SometimesEvent">std.Show for std.gen.SometimesEvent</code></p>
 

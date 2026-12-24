@@ -1,13 +1,13 @@
 ---
 title: std/num
-description: Number parsing, conversions and the Eq, Ord, Hash and Default traits. 287 public items, generated from blood's own signatures and doc comments.
+description: Number parsing, conversions and the Eq, Ord, Hash and Default traits. 300 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/num.blood](#std-num-blood) | 287 |
+| [std/num.blood](#std-num-blood) | 300 |
 
 ## std/num.blood
 
@@ -19,7 +19,10 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub trait Default
 ```
 
-The starting value: zero, `false`, `""`, an empty container, `None`, for a derived struct each field's own default, and for a derived enum the single variant marked with `@std.Default(default)`.
+The starting value: zero, `false`, `""`, an empty container, `None`, for a derived struct
+each field's own default, and for a derived enum the single variant marked with
+`@std.Default(default)`. A trait function that returns `Self` takes its impl from where its
+value goes, so `let p: Point = std.Default.default();` names no type.
 
 <div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a></div>
 
@@ -43,17 +46,22 @@ A 64-bit FNV-1a hash of the fields in order (and an enum's variant position firs
 pub trait Ord
 ```
 
-A total order: `cmp` answers `Equal` exactly when two values are the same, and reverses itself when the arguments swap, so a sorted `Vec<T>` searches and sorts the same everywhere.
+A total order: `cmp` answers `Equal` exactly when two values are the same, and reverses
+itself when the arguments swap, so a sorted `Vec<T>` searches and sorts the same everywhere.
+Lexicographic: the first field that differs decides; an enum's variants order by position
+first. A float NaN is the one value that compares with nothing, so `unordered` names it and
+`std.num.min`, `max` and `clamp` return the other operand rather than a NaN.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-DefaultAttrs"><a class="ref-name" href="#std-DefaultAttrs">std.DefaultAttrs</a></div>
 
 ```blood sig
-pub struct std.DefaultAttrs
+pub struct std.DefaultAttrs { default: bool }
 ```
 
-What `@std.Default(..)` may set on an enum variant: `default` (short for `default: true`) chooses the single variant `@derive(std.Default)` returns.
+What `@std.Default(..)` may set on an enum variant: `default` (short for `default: true`)
+chooses the single variant `@derive(std.Default)` returns.
 
 <div class="ref-item" id="std-DivByZero"><a class="ref-name" href="#std-DivByZero">std.DivByZero</a></div>
 
@@ -66,10 +74,11 @@ The error `checked_div` and `checked_rem` fail with when the divisor is zero.
 <div class="ref-item" id="std-Malformed"><a class="ref-name" href="#std-Malformed">std.Malformed</a></div>
 
 ```blood sig
-pub struct Malformed
+pub struct Malformed { at: u64 }
 ```
 
-The error a parser or decoder fails with: `at` is the byte offset of the first input that doesn't fit (the input's length when it ends too soon).
+The error a parser or decoder fails with: `at` is the byte offset of the first input that
+doesn't fit (the input's length when it ends too soon).
 
 <div class="ref-item" id="std-NotFound"><a class="ref-name" href="#std-NotFound">std.NotFound</a></div>
 
@@ -92,7 +101,7 @@ The error a `checked_*` operation fails with when the exact result doesn't fit i
 <div class="ref-item" id="std-Ordering"><a class="ref-name" href="#std-Ordering">std.Ordering</a></div>
 
 ```blood sig
-pub enum Ordering
+pub enum Ordering { Less, Equal, Greater }
 ```
 
 What `std.Ord.cmp` answers.
@@ -175,7 +184,9 @@ pub const std.f32.MANTISSA: u32
 pub const std.f32.SIGN: u32
 ```
 
-`f32`'s layout: the sign bit (`SIGN`), the mantissa field's mask (`MANTISSA`), the exponent field's lowest bit (`EXP`, 2^23, the boundary the denormal test and the 24-bit mantissa extraction agree on), and the bits of infinity (`INF`).
+`f32`'s layout: the sign bit (`SIGN`), the mantissa field's mask (`MANTISSA`), the exponent
+field's lowest bit (`EXP`, 2^23, the boundary the denormal test and the 24-bit mantissa
+extraction agree on), and the bits of infinity (`INF`).
 
 <div class="ref-item" id="std-f64-INF"><a class="ref-name" href="#std-f64-INF">std.f64.INF</a></div>
 
@@ -275,7 +286,8 @@ pub const std.u32.MAX: u32
 pub const std.u32.MAX_U64: u64
 ```
 
-The same bound as a u64, so a `requires` on a u64 value can name it (calls are not writable in a requires clause yet).
+The same bound as a u64, so a `requires` on a u64 value can name it (calls are not
+writable in a requires clause yet).
 
 <div class="ref-item" id="std-u32-MIN"><a class="ref-name" href="#std-u32-MIN">std.u32.MIN</a></div>
 
@@ -306,6 +318,42 @@ pub const std.u8.MAX: u8
 ```blood sig
 pub const std.u8.MIN: u8
 ```
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-Default-default"><a class="ref-name" href="#std-Default-default">std.Default.default</a></div>
+
+```blood sig
+fn std.Default.default() -> Self from {}
+```
+
+<div class="ref-item" id="std-Eq-eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a></div>
+
+```blood sig
+fn std.Eq.eq(a: Self, b: Self) -> bool
+```
+
+<div class="ref-item" id="std-Hash-hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a></div>
+
+```blood sig
+fn std.Hash.hash(v: Self) -> u64
+```
+
+<div class="ref-item" id="std-Ord-cmp"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a></div>
+
+```blood sig
+fn std.Ord.cmp(a: Self, b: Self) -> Ordering
+```
+
+<div class="ref-item" id="std-Ord-unordered"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a></div>
+
+```blood sig
+fn std.Ord.unordered(v: Self) -> bool
+```
+
+Whether `v` is unordered, as a float NaN is: no other value takes its place in `cmp`, so
+`min`, `max` and `clamp` skip it. A type derived with `@derive(std.Ord)` answers whether
+any field of it does.
 
 <p class="ref-kind">Functions</p>
 
@@ -405,7 +453,8 @@ pub fn std.f32.to_i32(x: f32) -> i32 = @intrinsic("cast")
 pub fn std.f32.to_i32_sat(x: f32) -> i32
 ```
 
-Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`; any NaN yields `0`.
+Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`;
+any NaN yields `0`. Matches [`std.f32.to_i32`](std-num.html#std-f32-to_i32), making saturation explicit at the call site.
 
 <div class="ref-item" id="std-f32-to_i64"><a class="ref-name" href="#std-f32-to_i64">std.f32.to_i64</a></div>
 
@@ -437,7 +486,8 @@ pub fn std.f32.to_u32(x: f32) -> u32 = @intrinsic("cast")
 pub fn std.f32.to_u32_sat(x: f32) -> u32
 ```
 
-Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`; negative values and any NaN yield `0`.
+Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`;
+negative values and any NaN yield `0`. Matches [`std.f32.to_u32`](std-num.html#std-f32-to_u32), making saturation explicit.
 
 <div class="ref-item" id="std-f32-to_u64"><a class="ref-name" href="#std-f32-to_u64">std.f32.to_u64</a></div>
 
@@ -511,7 +561,8 @@ pub fn std.f64.to_i32(x: f64) -> i32 = @intrinsic("cast")
 pub fn std.f64.to_i32_sat(x: f64) -> i32
 ```
 
-Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`; any NaN yields `0`.
+Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`;
+any NaN yields `0`. Matches [`std.f64.to_i32`](std-num.html#std-f64-to_i32), making saturation explicit at the call site.
 
 <div class="ref-item" id="std-f64-to_i64"><a class="ref-name" href="#std-f64-to_i64">std.f64.to_i64</a></div>
 
@@ -543,7 +594,8 @@ pub fn std.f64.to_u32(x: f64) -> u32 = @intrinsic("cast")
 pub fn std.f64.to_u32_sat(x: f64) -> u32
 ```
 
-Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`; negative values and any NaN yield `0`.
+Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`;
+negative values and any NaN yield `0`. Matches [`std.f64.to_u32`](std-num.html#std-f64-to_u32), making saturation explicit.
 
 <div class="ref-item" id="std-f64-to_u64"><a class="ref-name" href="#std-f64-to_u64">std.f64.to_u64</a></div>
 
@@ -686,6 +738,14 @@ pub fn std.i16.wrapping_add(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_ad
 ```blood sig
 pub fn std.i16.wrapping_mul(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_mul")
 ```
+
+<div class="ref-item" id="std-i16-wrapping_neg"><a class="ref-name" href="#std-i16-wrapping_neg">std.i16.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.i16.wrapping_neg(x: i16) -> i16
+```
+
+Wrapping negation modulo `2^16` (`0i16.wrapping_sub(x)`): `0` yields `0` and `std.i16.MIN` wraps to `std.i16.MIN`.
 
 <div class="ref-item" id="std-i16-wrapping_sub"><a class="ref-name" href="#std-i16-wrapping_sub">std.i16.wrapping_sub</a></div>
 
@@ -846,6 +906,14 @@ pub fn std.i32.wrapping_add(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_ad
 ```blood sig
 pub fn std.i32.wrapping_mul(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_mul")
 ```
+
+<div class="ref-item" id="std-i32-wrapping_neg"><a class="ref-name" href="#std-i32-wrapping_neg">std.i32.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.i32.wrapping_neg(x: i32) -> i32
+```
+
+Wrapping negation modulo `2^32` (`0i32.wrapping_sub(x)`): `0` yields `0` and `std.i32.MIN` wraps to `std.i32.MIN`.
 
 <div class="ref-item" id="std-i32-wrapping_sub"><a class="ref-name" href="#std-i32-wrapping_sub">std.i32.wrapping_sub</a></div>
 
@@ -1023,6 +1091,14 @@ pub fn std.i64.wrapping_add(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_ad
 pub fn std.i64.wrapping_mul(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_mul")
 ```
 
+<div class="ref-item" id="std-i64-wrapping_neg"><a class="ref-name" href="#std-i64-wrapping_neg">std.i64.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.i64.wrapping_neg(x: i64) -> i64
+```
+
+Wrapping negation modulo `2^64` (`0i64.wrapping_sub(x)`): `0` yields `0` and `std.i64.MIN` wraps to `std.i64.MIN`.
+
 <div class="ref-item" id="std-i64-wrapping_sub"><a class="ref-name" href="#std-i64-wrapping_sub">std.i64.wrapping_sub</a></div>
 
 ```blood sig
@@ -1158,6 +1234,14 @@ pub fn std.i8.wrapping_add(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_add")
 ```blood sig
 pub fn std.i8.wrapping_mul(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_mul")
 ```
+
+<div class="ref-item" id="std-i8-wrapping_neg"><a class="ref-name" href="#std-i8-wrapping_neg">std.i8.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.i8.wrapping_neg(x: i8) -> i8
+```
+
+Wrapping negation modulo `2^8` (`0i8.wrapping_sub(x)`): `0` yields `0` and `std.i8.MIN` wraps to `std.i8.MIN`.
 
 <div class="ref-item" id="std-i8-wrapping_sub"><a class="ref-name" href="#std-i8-wrapping_sub">std.i8.wrapping_sub</a></div>
 
@@ -1359,6 +1443,14 @@ pub fn std.u16.wrapping_add(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_ad
 pub fn std.u16.wrapping_mul(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_mul")
 ```
 
+<div class="ref-item" id="std-u16-wrapping_neg"><a class="ref-name" href="#std-u16-wrapping_neg">std.u16.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.u16.wrapping_neg(x: u16) -> u16
+```
+
+Wrapping negation modulo `2^16` (`0u16.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u16.MAX`.
+
 <div class="ref-item" id="std-u16-wrapping_sub"><a class="ref-name" href="#std-u16-wrapping_sub">std.u16.wrapping_sub</a></div>
 
 ```blood sig
@@ -1523,6 +1615,14 @@ pub fn std.u32.wrapping_add(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_ad
 pub fn std.u32.wrapping_mul(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_mul")
 ```
 
+<div class="ref-item" id="std-u32-wrapping_neg"><a class="ref-name" href="#std-u32-wrapping_neg">std.u32.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.u32.wrapping_neg(x: u32) -> u32
+```
+
+Wrapping negation modulo `2^32` (`0u32.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u32.MAX`.
+
 <div class="ref-item" id="std-u32-wrapping_sub"><a class="ref-name" href="#std-u32-wrapping_sub">std.u32.wrapping_sub</a></div>
 
 ```blood sig
@@ -1597,7 +1697,9 @@ pub fn std.u64.checked_sub(a: u64, b: u64) -> u64 fails { Overflow }
 pub fn std.u64.isqrt(n: u64) -> u64
 ```
 
-Floor integer square root `floor(sqrt(n))`.
+Floor integer square root `floor(sqrt(n))`. Total over `0..=std.u64.MAX` with no overflow:
+starts at `2^ceil(bits(n)/2) <= 2^32` (strictly above `sqrt(n)`) and steps downward via
+Heron's method.
 
 <div class="ref-item" id="std-u64-saturating_add"><a class="ref-name" href="#std-u64-saturating_add">std.u64.saturating_add</a></div>
 
@@ -1688,6 +1790,14 @@ pub fn std.u64.wrapping_add(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_ad
 ```blood sig
 pub fn std.u64.wrapping_mul(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_mul")
 ```
+
+<div class="ref-item" id="std-u64-wrapping_neg"><a class="ref-name" href="#std-u64-wrapping_neg">std.u64.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.u64.wrapping_neg(x: u64) -> u64
+```
+
+Wrapping negation modulo `2^64` (`0u64.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u64.MAX`.
 
 <div class="ref-item" id="std-u64-wrapping_sub"><a class="ref-name" href="#std-u64-wrapping_sub">std.u64.wrapping_sub</a></div>
 
@@ -1837,6 +1947,14 @@ pub fn std.u8.wrapping_add(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_add")
 pub fn std.u8.wrapping_mul(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_mul")
 ```
 
+<div class="ref-item" id="std-u8-wrapping_neg"><a class="ref-name" href="#std-u8-wrapping_neg">std.u8.wrapping_neg</a></div>
+
+```blood sig
+pub fn std.u8.wrapping_neg(x: u8) -> u8
+```
+
+Wrapping negation modulo `2^8` (`0u8.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u8.MAX`.
+
 <div class="ref-item" id="std-u8-wrapping_sub"><a class="ref-name" href="#std-u8-wrapping_sub">std.u8.wrapping_sub</a></div>
 
 ```blood sig
@@ -1845,5 +1963,5 @@ pub fn std.u8.wrapping_sub(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_sub")
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Default for bool</code> <code>Default for f32</code> <code>Default for f64</code> <code>Default for i16</code> <code>Default for i32</code> <code>Default for i64</code> <code>Default for i8</code> <code>Default for str</code> <code>Default for u16</code> <code>Default for u32</code> <code>Default for u64</code> <code>Default for u8</code> <code>Eq for bool</code> <code>Eq for f32</code> <code>Eq for f64</code> <code>Eq for i16</code> <code>Eq for i32</code> <code>Eq for i64</code> <code>Eq for i8</code> <code>std.Eq for Malformed</code> <code>std.Eq for NotFound</code> <code>std.Eq for Overflow</code> <code>impl&lt;T: std.Eq> std.Eq for [T]</code> <code>Eq for str</code> <code>Eq for u16</code> <code>Eq for u32</code> <code>Eq for u64</code> <code>Eq for u8</code> <code>Hash for bool</code> <code>Hash for f32</code> <code>Hash for f64</code> <code>Hash for i16</code> <code>Hash for i32</code> <code>Hash for i64</code> <code>Hash for i8</code> <code>Hash for str</code> <code>Hash for u16</code> <code>Hash for u32</code> <code>Hash for u64</code> <code>Hash for u8</code> <code>Ord for bool</code> <code>Ord for f32</code> <code>Ord for f64</code> <code>Ord for i16</code> <code>Ord for i32</code> <code>Ord for i64</code> <code>Ord for i8</code> <code>Ord for str</code> <code>Ord for u16</code> <code>Ord for u32</code> <code>Ord for u64</code> <code>Ord for u8</code> <code>std.Show for Malformed</code> <code>std.Show for NotFound</code> <code>std.Show for Overflow</code></p>
+<p class="ref-impls"><code id="std-Default_for_bool">Default for bool</code> <code id="std-Default_for_f32">Default for f32</code> <code id="std-Default_for_f64">Default for f64</code> <code id="std-Default_for_i16">Default for i16</code> <code id="std-Default_for_i32">Default for i32</code> <code id="std-Default_for_i64">Default for i64</code> <code id="std-Default_for_i8">Default for i8</code> <code id="std-Default_for_str">Default for str</code> <code id="std-Default_for_u16">Default for u16</code> <code id="std-Default_for_u32">Default for u32</code> <code id="std-Default_for_u64">Default for u64</code> <code id="std-Default_for_u8">Default for u8</code> <code id="std-Eq_for_bool">Eq for bool</code> <code id="std-Eq_for_f32">Eq for f32</code> <code id="std-Eq_for_f64">Eq for f64</code> <code id="std-Eq_for_i16">Eq for i16</code> <code id="std-Eq_for_i32">Eq for i32</code> <code id="std-Eq_for_i64">Eq for i64</code> <code id="std-Eq_for_i8">Eq for i8</code> <code id="std-Eq_for_Malformed">std.Eq for std.Malformed</code> <code id="std-Eq_for_NotFound">std.Eq for std.NotFound</code> <code id="std-Eq_for_Overflow">std.Eq for std.Overflow</code> <code id="std-Eq_for_slice_T">impl&lt;T: std.Eq> std.Eq for [T]</code> <code id="std-Eq_for_str">Eq for str</code> <code id="std-Eq_for_u16">Eq for u16</code> <code id="std-Eq_for_u32">Eq for u32</code> <code id="std-Eq_for_u64">Eq for u64</code> <code id="std-Eq_for_u8">Eq for u8</code> <code id="std-Hash_for_bool">Hash for bool</code> <code id="std-Hash_for_f32">Hash for f32</code> <code id="std-Hash_for_f64">Hash for f64</code> <code id="std-Hash_for_i16">Hash for i16</code> <code id="std-Hash_for_i32">Hash for i32</code> <code id="std-Hash_for_i64">Hash for i64</code> <code id="std-Hash_for_i8">Hash for i8</code> <code id="std-Hash_for_str">Hash for str</code> <code id="std-Hash_for_u16">Hash for u16</code> <code id="std-Hash_for_u32">Hash for u32</code> <code id="std-Hash_for_u64">Hash for u64</code> <code id="std-Hash_for_u8">Hash for u8</code> <code id="std-Ord_for_bool">Ord for bool</code> <code id="std-Ord_for_f32">Ord for f32</code> <code id="std-Ord_for_f64">Ord for f64</code> <code id="std-Ord_for_i16">Ord for i16</code> <code id="std-Ord_for_i32">Ord for i32</code> <code id="std-Ord_for_i64">Ord for i64</code> <code id="std-Ord_for_i8">Ord for i8</code> <code id="std-Ord_for_str">Ord for str</code> <code id="std-Ord_for_u16">Ord for u16</code> <code id="std-Ord_for_u32">Ord for u32</code> <code id="std-Ord_for_u64">Ord for u64</code> <code id="std-Ord_for_u8">Ord for u8</code> <code id="std-Show_for_Malformed">std.Show for std.Malformed</code> <code id="std-Show_for_NotFound">std.Show for std.NotFound</code> <code id="std-Show_for_Overflow">std.Show for std.Overflow</code></p>
 

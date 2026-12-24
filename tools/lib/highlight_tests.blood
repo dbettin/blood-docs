@@ -12,3 +12,8 @@ test "shell and plain highlighting match highlight.mjs" {
     assert highlight("# only\n  'q' b", "sh") == "<span class=\"t-com\"># only</span>\n  <span class=\"t-fn\">'q'</span> b"
     assert highlight("a < b & c", "text") == "a &lt; b &amp; c"
 }
+
+test "Rust and Zig tell lifetimes from characters" {
+    assert highlight("f<'a>(&'a str, 'x')", "rust") == "f&lt;<span class=\"t-attr\">'a</span>&gt;(&amp;<span class=\"t-attr\">'a</span> <span class=\"t-ty\">str</span>, <span class=\"t-str\">'x'</span>)"
+    assert highlight("const x = @min(a, 1); // <b>", "zig") == "<span class=\"t-kw\">const</span> x = <span class=\"t-attr\">@min</span>(a, <span class=\"t-num\">1</span>); <span class=\"t-com\">// &lt;b&gt;</span>"
+}

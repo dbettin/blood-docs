@@ -141,7 +141,7 @@ pub fn test_failures(lines: [str], ns: str, file: str) -> Vec<str> {
 pub fn test_count(code: str) -> u64 {
     let n: u64 = 0
     for line in code.split("\n") {
-        if line.trim().starts_with("test \"") { n += 1 }
+        if line.trim().starts_with("test \"") || line.trim().starts_with("prop \"") { n += 1 }
     }
     n
 }

@@ -1,11 +1,11 @@
 ---
 title: Memory
-description: How values are laid out, why nothing is reference counted behind your back, arenas, sharing between threads and the allocator.
+description: How values are laid out and freed, arenas, sharing between threads and the allocator.
 ---
 
-## No garbage collector, no hidden counts
+## When memory is freed
 
-Blood frees memory when its owner goes away, at a point the compiler chose. There's no garbage collector, no hidden reference counting and no copy-on-write. If a line of code copies heap memory, you can see a `.clone()` in it.
+Blood frees memory when its owner goes away, at a point the compiler picks. There's no garbage collector, and ordinary values aren't reference counted or copied on write. Any heap copy shows up as a `.clone()` in the code.
 
 Only the types built for sharing between threads count references, and they say so in their names: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
 
@@ -18,7 +18,9 @@ On 64-bit targets:
 | `buf<T>` | 24 bytes | `{ ptr, len, cap }`, the storage under `Vec` |
 | `Vec<T>` | 24 bytes | One `buf` |
 | `str` | 24 bytes | Up to 23 bytes stored inline, with no allocation |
-| `Box<T>` | 24 bytes | One value on the heap, with one owner |
+| `Box<T>` | 8 bytes | One value on the heap, with one owner. `Option<Box<T>>` is 8 bytes too. |
+
+`Box<T>` is one pointer, so it's 4 bytes on 32-bit targets. Up to 0.0.20 it was 24 bytes.
 
 Recursive enum cells have no header and one owner each. `.clone()` deep-copies them without recursion, so deep trees can't overflow the stack.
 
@@ -28,7 +30,8 @@ Static text and borrowed text are never freed in place.
 test "sizes" {
     assert std.mem.size_of<Vec<u64>>() == 24
     assert std.mem.size_of<str>() == 24
-    assert std.mem.size_of<Box<u64>>() == 24
+    assert std.mem.size_of<Box<u64>>() == 8
+    assert std.mem.size_of<Option<Box<u64>>>() == 8
 }
 ```
 
@@ -49,11 +52,32 @@ pub fn sum_of_doubles(n: u64) -> u64 {
 test "arena" { assert sum_of_doubles(5) == 10 }
 ```
 
-Any function can provide an arena; it's the one service that needs no permission, because it only hands out memory. Arena memory doesn't count toward `@budget` limits.
+Any function can provide an arena. It's the one service that needs no permission, because it only hands out memory. Arena memory doesn't count toward `@budget` limits.
+
+## Stable keys with SlotMap
+
+`std.SlotMap<T>` (new in 0.0.21) stores values under keys it hands out. Use it when values come and go and other code holds on to them by key, such as connections or timers. Lookups are two array reads, and the values sit next to each other, so walking them costs the same as walking a `Vec`.
+
+```blood
+test "slot map" {
+    let m = std.SlotMap.new<str>()
+    let a = m.insert("a")
+    let b = m.insert("b")
+    assert m.remove(a) is .Some("a")
+    assert !m.contains(a)
+    assert m.get_view(b) is .Some("b")
+    let c = m.insert("c")
+    assert c != a && m.len() == 2
+}
+```
+
+A removed value's key goes stale and never matches the value that later reuses its slot. `get_view` and `remove` return `.None` for a stale key, and `update` fails with `NotFound`. Removing moves the last value into the gap, so the order of `values_view()` changes but no key does. `key.raw()` turns a key into a nonzero `u64`, for a poll token or a timer payload, and `SlotMap.Key.from_raw(n)` turns it back, or gives `.None` for a word no map hands out. A raw word is easy to guess, so treat one that comes from outside as input to check.
+
+`into_values(move m)` ends the map and returns its values, which is how a map of linear values ends. If nothing is ever removed, use an arena. If you already have a key, use `Map`.
 
 ## Reusing buffers
 
-The cheapest allocation is the one you don't make again. `v.clear()` and `b.clear()` keep their capacity, so a loop can reuse one buffer:
+`v.clear()` and `b.clear()` keep their capacity, so a loop can reuse one buffer:
 
 ```blood
 test "reuse a buffer" {
@@ -84,7 +108,7 @@ test "reuse a buffer" {
 
 ## The allocator
 
-Each thread keeps freed small blocks and reuses them. After a burst, a thread keeps part of its peak; a thread gives everything back when it exits. Larger blocks go to the system allocator.
+Each thread keeps freed small blocks and reuses them. After a burst, a thread keeps part of its peak, and it gives everything back when it exits. Larger blocks go to the system allocator.
 
 Three variables help find memory bugs:
 

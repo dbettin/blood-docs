@@ -1,13 +1,13 @@
 ---
 title: std/asserts
-description: assert_eq, expect and the Asserts service blood test provides. 9 public items, generated from blood's own signatures and doc comments.
+description: assert_eq, expect and the Asserts service blood test provides. 12 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/asserts.blood](#std-asserts-blood) | 9 |
+| [std/asserts.blood](#std-asserts-blood) | 12 |
 
 ## std/asserts.blood
 
@@ -27,7 +27,18 @@ pub service std.test.Asserts
 pub layer std.test.RecordAsserts: std.test.Asserts
 ```
 
-What `blood test` provides for `Asserts`: it counts each check and records each failed one's site for the test's report.
+What `blood test` provides for `Asserts`: it counts each check and records each failed one's
+site for the test's report. A failed check ends the test immediately without unwinding,
+running `defer`/`errdefer`, or continuing: in the VM it traps with `AssertionFailed`, and in
+native code it writes the diagnostic to stderr and calls `_exit(1)` (see `BirOp.TestCheck`).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-test-Asserts-check"><a class="ref-name" href="#std-test-Asserts-check">std.test.Asserts.check</a></div>
+
+```blood sig
+fn std.test.Asserts.check(site: u64, ok: bool)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -37,7 +48,7 @@ What `blood test` provides for `Asserts`: it counts each check and records each 
 pub fn std.test.assert_eq<T: std.Eq>(label: str, got: T, want: T) needs { std.test.Asserts }
 ```
 
-Checks that two values are equal, printing `label` on failure.
+Checks that two values are equal, printing `label` on failure. The bound is `Eq` alone.
 
 <div class="ref-item" id="std-test-assert_eq_str"><a class="ref-name" href="#std-test-assert_eq_str">std.test.assert_eq_str</a></div>
 
@@ -53,7 +64,18 @@ Checks that two strings are equal, printing `label`, `got` and `want` on failure
 pub fn std.test.assert_msg(ok: bool, label: str) needs { std.test.Asserts }
 ```
 
-Checks `ok`, printing `label` on failure.
+Checks `ok`, printing `label` in full without `!= ""` on failure. Direct calls are rewritten
+by the resolver to a call-site `assert` so failures report the caller's own source location.
+
+<div class="ref-item" id="std-test-assert_msg_tag"><a class="ref-name" href="#std-test-assert_msg_tag">std.test.assert_msg_tag</a></div>
+
+```blood sig
+pub fn std.test.assert_msg_tag(ok: bool, label: str) -> str needs { std.test.Asserts }
+```
+
+Returns `""` when `ok` holds, or the framed failure message from [`std.test.fail_msg_tag`](std-asserts.html#std-test-fail_msg_tag)
+when `ok` is false. Direct calls to [`std.test.assert_msg`](std-asserts.html#std-test-assert_msg) desugar to
+`assert std.test.assert_msg_tag(ok, label) == ""` at the call site.
 
 <div class="ref-item" id="std-test-expect"><a class="ref-name" href="#std-test-expect">std.test.expect</a></div>
 
@@ -61,7 +83,9 @@ Checks `ok`, printing `label` on failure.
 pub fn std.test.expect(got: str, content: str) needs { std.test.Asserts }
 ```
 
-Checks that `got` equals `content`.
+Checks that `got` equals `content`. Direct calls are rewritten by the resolver to
+[`std.test.expect_at`](std-asserts.html#std-test-expect_at) with the call's own `std.dbg_site`, so `blood test --update` can
+rewrite `content` in place when they differ.
 
 <div class="ref-item" id="std-test-expect_at"><a class="ref-name" href="#std-test-expect_at">std.test.expect_at</a></div>
 
@@ -77,7 +101,18 @@ Like [`std.test.expect`](std-asserts.html#std-test-expect), carrying the call's 
 pub fn std.test.fail_msg(label: str) needs { std.test.Asserts }
 ```
 
-Fails the calling test, printing `label`.
+Fails the calling test, printing `label` in full without `!= ""`. Direct calls are rewritten by
+the resolver to a call-site `assert` so failures report the caller's own source location.
+
+<div class="ref-item" id="std-test-fail_msg_tag"><a class="ref-name" href="#std-test-fail_msg_tag">std.test.fail_msg_tag</a></div>
+
+```blood sig
+pub fn std.test.fail_msg_tag(label: str) -> str needs { std.test.Asserts }
+```
+
+Builds the framed failure message payload for [`std.test.fail_msg`](std-asserts.html#std-test-fail_msg) and
+[`std.test.assert_msg`](std-asserts.html#std-test-assert_msg). Direct calls to those helpers desugar to a call-site `assert`
+against this helper so failures report the caller's own location and print the message cleanly.
 
 <div class="ref-item" id="std-test-fail_tagged"><a class="ref-name" href="#std-test-fail_tagged">std.test.fail_tagged</a></div>
 
@@ -85,5 +120,7 @@ Fails the calling test, printing `label`.
 pub fn std.test.fail_tagged(tag: u64, label: str) needs { std.test.Asserts }
 ```
 
-Fails the calling test with `label` and a machine-readable 64-bit `tag` so a runner or shrinker can match failures by identity even when multiple bugs share one helper site (such as `verify.Spec.walk`).
+Fails the calling test with `label` and a machine-readable 64-bit `tag` so a runner or
+shrinker can match failures by identity even when multiple bugs share one helper site (such as
+`verify.Spec.walk`). Uses its own `assert` site distinct from [`std.test.fail_msg`](std-asserts.html#std-test-fail_msg).
 

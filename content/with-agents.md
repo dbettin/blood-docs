@@ -1,6 +1,6 @@
 ---
 title: Working with agents
-description: Blood was built to be written by coding agents as well as people. Point an agent at these docs, its skill and the compiler's machine-readable output.
+description: How to set a coding agent up with Blood, these docs, the Blood skill and the compiler's JSON output.
 ---
 
 ## Start an agent on Blood
@@ -20,21 +20,44 @@ Every page on this site is also plain Markdown:
 | URL | What it is |
 |---|---|
 | [`/llms.txt`](llms.txt) | An index of every page with a one-line summary, in the [llms.txt](https://llmstxt.org) format |
-| [`/llms-full.txt`](llms-full.txt) | All guide pages in one Markdown file, about 340 KB. The std reference is left out; fetch its pages one at a time |
-| [`/std-reference.md`](std-reference.md) | The [std reference](std-reference): every public std item with its signature and docs, one page per area |
+| [`/llms-full.txt`](llms-full.txt) | All guide pages in one Markdown file, about 400 KB. The standard library's module pages are left out; fetch them one at a time |
+| [`/std.md`](std.md) | The [standard library](std): the everyday calls, then a link to each module's page with every public item |
 | `/<page>.md` | One page as Markdown, such as [`/effects.md`](effects.md) |
 
-Each page also has a **Copy for agent** button that copies the page as Markdown, and a **Copy prompt** button that copies a short prompt pointing an agent at it. A request with `Accept: text/markdown` gets the Markdown instead of HTML.
+Each page also has a **Copy for agent** menu. It copies the page as Markdown, copies a short prompt that points an agent at the page, or opens the Markdown file. A request with `Accept: text/markdown` gets the Markdown instead of HTML.
 
-Every Blood block in the Markdown is code that compiled when the site was built. Agents copy examples, so wrong examples spread; here, they're tested.
+Every Blood block in the Markdown compiled and was tested when the site was built.
+
+## Connect over MCP
+
+These docs are also an [MCP](https://modelcontextprotocol.io) server, at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/blood-mcp-sdk), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
+
+| Tool | What it does |
+|---|---|
+| `search_docs` | Searches every page and section heading, best matches first |
+| `read_page` | Returns one page as Markdown, by slug, such as `effects` |
+| `list_pages` | Lists every page by section, with a one-line summary |
+| `lookup_std` | Finds a std item, such as `std.Vec.push`, and returns its signature and docs |
+
+Each page is also a resource, `blood-docs://<slug>`, and `blood-docs://llms.txt` is the index. Add the server to your client's config, using this site's address:
+
+```json
+{
+  "mcpServers": {
+    "blood-docs": { "type": "http", "url": "https://<this site>/mcp" }
+  }
+}
+```
+
+The server speaks MCP 2026-07-28. Clients that still open with `initialize`, from older versions of the protocol, are refused. To run it locally instead, build `site/tools/mcp` from the [site's repository](https://github.com/dbettin/blood-docs) and run `docsmcp stdio dist` as a stdio server.
 
 ## The loop that works
 
-Agents do best with a tight loop and exact errors. Blood's is:
+For each change, have the agent:
 
-1. Edit.
-2. `blood test`. It rechecks only what changed and runs only the tests that could be affected, usually in well under a second.
-3. Once at the end, `blood check` and `blood lint` over everything, and `blood build` for binaries.
+1. Edit the code.
+2. Run `blood test`. It rechecks only what changed and runs only the tests that could be affected, usually in well under a second.
+3. At the end, run `blood check` and `blood lint` over everything, and `blood build` for binaries.
 
 Piped output is compact. `--json` gives machine-readable results for `check`, `test` and `lint`:
 
@@ -70,7 +93,7 @@ pub fn area(w: u64, h: u64) -> u64 { ?1: u64 }
   borrow h : u64 (probe.hole.area) at hole.blood:2:38
 ```
 
-An agent can fill holes one at a time with the compiler's help, instead of guessing.
+An agent can fill holes one at a time and check each one with the compiler.
 
 ## Look things up instead of guessing
 
@@ -83,7 +106,7 @@ blood map --sig 'std.text.*'             # every public signature in a module
 blood map --sig 'csv.*'                  # a package you've added
 ```
 
-These work offline and match the installed compiler exactly, which matters while the language is changing quickly. The [blood guide](blood-guide) page shows every card as 0.0.19 prints it.
+These work offline and match the installed compiler exactly, so they stay correct while the language changes quickly. The [blood guide](blood-guide) page shows every card as 0.0.21 prints it.
 
 ## Why effects help agents
 
@@ -91,4 +114,4 @@ A signature says what a function can touch. An agent asked to change pure parsin
 
 ## Build agent tools in Blood
 
-[`blood-mcp`](https://github.com/dbettin/blood-mcp) is a [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.
+[`blood-mcp-sdk`](https://github.com/dbettin/blood-mcp-sdk) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.

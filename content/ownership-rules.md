@@ -1,9 +1,9 @@
 ---
 title: The ownership rules
-description: Sixteen rules that say exactly which programs the ownership checker accepts and refuses, each with a program on both sides.
+description: The sixteen rules the ownership checker applies, with programs it accepts and refuses.
 ---
 
-Learn these once and you can predict the checker. Rules 1 to 14 and 16 are built; rule 15 is partly built. Each rule below has a program the checker accepts and, where it helps, one it refuses, both checked when these docs were built.
+These rules say which programs the ownership checker accepts. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule has a program the checker accepts and, where it helps, one it refuses. Both were checked when these docs were built.
 
 ## Words
 
@@ -15,7 +15,7 @@ Learn these once and you can predict the checker. Rules 1 to 14 and 16 are built
 
 ## 1. A signature says what happens to each argument
 
-A function can only write to a parameter declared `mut`, and only move out of one declared `move`.
+A function can only write to a parameter declared `mut`, and only move out of one declared `move`. Writing to a read-only parameter is `cannot_mutate_immutable_borrow`; moving out of one is `moved_read_param`.
 
 ```blood
 @derive(Copy)
@@ -85,7 +85,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 5. A mut call conflicts only with what it can change
 
-`advance` changes only `g.score`, so a view of `g.name` survives the call. Rust refuses this; Blood knows what `advance` touches.
+`advance` changes only `g.score`, so a view of `g.name` survives the call. Rust refuses this. Blood accepts it because it knows what `advance` changes.
 
 ```blood
 pub struct Game { name: str, score: u64 }
@@ -115,7 +115,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 6. An element is a place
 
-`rows[i].n = ...` writes the element. `let r = rows[i]` is a view of it, and assigning `r.n` changes a local copy, not `rows`.
+`rows[i].n = ...` writes the element. `let r = rows[i]` is a view of it. Writing `rows[i].n` while `r` is still used is `live_view`, and assigning `r.n` changes a local copy, not `rows`.
 
 ```blood
 pub struct Row { n: u64, name: str }
@@ -131,7 +131,7 @@ test "write through the element" {
 
 ## 7. Arguments finish before the call takes mut
 
-`v.push(v.len())` works: the arguments run first, then `push` takes `v`.
+`v.push(v.len())` and `v.push(wipe(mut v))` work because the arguments run left to right before `push` takes `v`. This needs the first argument to be a local, a `mut` parameter or a field of one. An element such as `xs[0]`, or a `mut` argument in a later position, is locked from the start, so the other arguments can't change it.
 
 ```blood
 pub fn wipe(mut v: Vec<u64>) -> u64 { v.clear(); 1 }
@@ -145,7 +145,7 @@ test "arguments first" {
 }
 ```
 
-Passing the same place twice, once as `mut`, is refused with `call_aliases`.
+Passing the same place twice, once as `mut`, is refused with `call_aliases` or `aliased_call_arguments`.
 
 ## 8. A mut place can be empty for a while
 
@@ -269,7 +269,7 @@ pub fn leak(n: u64) -> u64 {
 
 ## 13. A field can keep a view
 
-Spell the field's type `view T`. The source stays locked while the struct is used.
+Spell the field's type `view T`. The source stays locked while the struct is used, even after you move or clone the struct.
 
 ```blood
 pub struct Place { root: u32, steps: Vec<u32> }
@@ -283,7 +283,7 @@ pub fn hold(p: Place) -> u64 {
 
 ## 14. A Vec of views says so
 
-`Vec<view str>` holds views. `Vec<str>` holds only owned text.
+`Vec<view str>` holds views. `Vec<str>` holds only owned text. `w.trim()` returns owned text, so it can go in. `w.trim_view()` is `type_mismatch`, and a borrowed parameter is `convention_mismatch`.
 
 ```blood
 pub fn count_words(text: str) -> u64 {
@@ -313,7 +313,7 @@ A `let` ends with its block. A view of it that's still used afterwards, through 
 | In a `Vec` | Yes, as `Vec<view T>` | 14 |
 | In a stored closure | Not yet | 15 |
 
-One pattern that Rust refuses works here: return a view from one branch and change the source in the other.
+Blood also accepts a pattern Rust refuses, where one branch returns a view and the other changes the source:
 
 ```blood
 pub struct Names { vals: Vec<str> }
@@ -333,3 +333,5 @@ test "first_or_add" {
     assert n.first_or_add() == "none"
 }
 ```
+
+If you keep the `Option` in a local and look at it again after the `push`, the `push` is `live_view`.

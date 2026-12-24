@@ -1,9 +1,9 @@
 ---
 title: std/option
-description: Option<T>. 7 public items, generated from blood's own signatures and doc comments.
+description: Option: a value that may be missing. 7 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
@@ -16,10 +16,10 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 <div class="ref-item" id="std-Option"><a class="ref-name" href="#std-Option">std.Option</a></div>
 
 ```blood sig
-pub enum std.Option<T>
+pub enum std.Option<T> { None, Some { value: T } }
 ```
 
-`None` orders before `Some`.
+`None` orders before `Some`. A held NaN makes the option unordered.
 
 <p class="ref-kind">Functions</p>
 
@@ -35,7 +35,8 @@ pub fn std.Option.get<T: ?Discard>(move o: Option<T>) -> T fails { NotFound }
 pub fn std.Option.is_none<T: ?Discard>(o: Option<T>) -> bool
 ```
 
-Whether `o` holds nothing, the other half of `is_some`: `if bad.is_none() { ..
+Whether `o` holds nothing, the other half of `is_some`:
+`if bad.is_none() { .. }` reads better than `if !bad.is_some() { .. }`.
 
 <div class="ref-item" id="std-Option-is_some"><a class="ref-name" href="#std-Option-is_some">std.Option.is_some</a></div>
 
@@ -69,5 +70,5 @@ The value in `o`, or `f()` when it is `None` (`f` runs only when `o` is `None`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T: ?Discard> std.Default for Option&lt;T></code> <code>impl&lt;T: std.Eq> std.Eq for Option&lt;T></code> <code>impl&lt;T> Hash for std.Option&lt;T></code> <code>impl&lt;T> Ord for std.Option&lt;T></code> <code>impl&lt;T: std.Show + ?Discard> std.Show for Option&lt;T></code></p>
+<p class="ref-impls"><code id="std-Default_for_Option">impl&lt;T: ?Discard> std.Default for std.Option&lt;T></code> <code id="std-Eq_for_Option">impl&lt;T: std.Eq> std.Eq for std.Option&lt;T></code> <code id="std-Hash_for_Option">impl&lt;T> Hash for std.Option&lt;T></code> <code id="std-Ord_for_Option">impl&lt;T> Ord for std.Option&lt;T></code> <code id="std-Show_for_Option">impl&lt;T: std.Show + ?Discard> std.Show for std.Option&lt;T></code></p>
 

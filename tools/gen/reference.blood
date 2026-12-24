@@ -1,9 +1,13 @@
 namespace docsgen
 
-// The standard library reference in gen/std/, from `blood --json map --sig --docs 'std.*'`:
+// The standard library reference in gen/std/, from `blood --json map --sig --docs 'std.*'`, plus
+// `blood --json show` for what map leaves out: whole doc
+// comments, service operations, trait methods, fields and variants.
+//
 // one page per top-level area of std/ (std/path.blood, std/sys/...), one section per source file.
 
 /// One public item as `blood map` lists it; `doc` is "" when it has none.
+@derive(Eq, Show)
 pub struct Item {
     pub name: str
     pub file: str
@@ -24,6 +28,7 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("btree", "BTreeMap and BTreeSet, ordered by std.Ord."),
         ("bytes", "std.bytes.Bytes, Reader and Writer: building and parsing binary data and text."),
         ("compress", "gzip, Deflate, zlib and Zstandard."),
+        ("cpu", "AVX-512 feature checks for the CPU a program runs on."),
         ("copy", "The Copy, Clone and related marker traits."),
         ("core", "The Show trait and min, max, clamp."),
         ("crypto", "SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMAC, HKDF, Argon2. Unaudited."),
@@ -46,7 +51,7 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("meta", "Compile-time reflection used by @derive."),
         ("mime", "MIME types from file extensions."),
         ("num", "Number parsing, conversions and the Eq, Ord, Hash and Default traits."),
-        ("option", "Option<T>."),
+        ("option", "Option: a value that may be missing."),
         ("option_ops", "Option.map, and_then, filter, map_or, ok_or."),
         ("ord", "Ordering.reverse, then, then_with and by_key."),
         ("os", "Operating system calls: file descriptors, processes, signals, errno."),
@@ -55,9 +60,10 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("path", "Paths: join, normalize, relative, Windows and POSIX flavors."),
         ("perf", "Clocks, allocation counters, benchmarks and statistics."),
         ("rand", "Rng and the std.sys.Random service."),
-        ("result", "Result<T, E>."),
+        ("result", "Result: a value or the error that replaced it."),
         ("sim", "Deterministic simulation: networks, disks and clocks under test."),
         ("simd", "Fixed-width SIMD vectors such as u8x32 and f32x8."),
+        ("slot_map", "SlotMap: values under stable keys, with O(1) insert, lookup and removal."),
         ("slice", "Operations on slices."),
         ("soa", "Struct-of-arrays storage, with @derive(std.SoA)."),
         ("sort", "Stable sort_by_key for vectors and slices."),
@@ -89,6 +95,8 @@ priv fn kinds() -> Vec<(str, str)> {
         ("enum", "Enums"),
         ("refined", "Refined types"),
         ("const", "Constants"),
+        ("op", "Service operations"),
+        ("method", "Trait methods"),
         ("fn", "Functions"),
         ("impl", "Trait implementations"),
     ]
@@ -108,9 +116,94 @@ pub fn read_items(json: str) -> Vec<Item> fails { std.json.Bad } {
     while sigs.next_elem()? is .Some(x) {
         if x.field("visibility")?.as_str()? != "pub" { continue }
         let file = x.field("file")?.as_str()?
-        if file.ends_with("_tests.blood") { continue }
+        if file.ends_with("_tests.blood") || file.contains("/examples/") { continue }
         let doc = if x.get_field("doc")? is .Some(d) && d.kind()? is .Str { d.as_str()? } else { "" }
         out.push(Item { name: x.field("name")?.as_str()?, file, kind: x.field("kind")?.as_str()?, sig: x.field("sig")?.as_str()?, doc })
+    }
+    out
+}
+
+/// The operations or methods in `blood --json show --sig` text for `owner`, as items with full
+/// names: `  fn read(path: str)` of std.sys.Fs is `fn std.sys.Fs.read(path: str)`. Private ones
+/// are left out.
+pub fn read_members(owner: Item, text: str, docs: Map<str, str>) -> Vec<Item> {
+    let out: Vec<Item> = []
+    for line in text.lines() {
+        if !line.starts_with("  fn ") { continue }
+        let rest = line[5..line.len()].clone()
+        let plain = if rest.starts_with("r#") { rest[2..rest.len()].clone() } else { rest }
+        let n: u64 = 0
+        while n < plain.len() && (is_alnum(plain.byte(n)) || plain.byte(n) == '_') { n += 1 }
+        let name = plain[0..n].clone()
+        let kind = if owner.kind == "service" { "op" } else { "method" }
+        out.push(Item { name: "${owner.name}.$name", file: owner.file.clone(), kind, sig: "fn ${owner.name}.$plain", doc: docs.lookup(name) ?? "" })
+    }
+    out
+}
+
+/// Adds what `blood map` leaves out: whole doc comments where map has a first sentence, each service's operations and each trait's methods as items
+/// of their own, and fields and variants in the signature, with their docs under the type's.
+priv fn add_members(move items: Vec<Item>, project: str) -> Vec<Item> needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.json.Bad, Failed } {
+    let sig_args: Vec<str> = ["--json", "show", "--sig"]
+    let doc_args: Vec<str> = ["--json", "show", "--docs"]
+    for x in items {
+        if x.kind == "service" || x.kind == "trait" { sig_args.push(x.name.clone()) }
+        if x.kind != "impl" { doc_args.push(x.name.clone()) }
+    }
+    let texts: Map<str, str> = Map.new()
+    let sig_json = run_blood(sig_args, project, false)?
+    let shown = std.json.Cursor.new(sig_json).field("items")?
+    while shown.next_elem()? is .Some(x) { texts.insert(x.field("name")?.as_str()?, x.field("text")?.as_str()?) }
+
+    // Per owner: each member's doc, and the fields or variants as written.
+    let full: Map<str, str> = Map.new()
+    let docs: Map<str, Map<str, str>> = Map.new()
+    let variants: Map<str, Vec<(str, str)>> = Map.new()
+    let doc_json = run_blood(doc_args, project, false)?
+    let documented = std.json.Cursor.new(doc_json).field("items")?
+    while documented.next_elem()? is .Some(x) {
+        let by_name: Map<str, str> = Map.new()
+        let written: Vec<(str, str)> = []
+        let ms = x.field("member_docs")?
+        let text = x.field("text")?.as_str()?
+        let is_struct = x.field("sig")?.as_str()?.contains("struct ")
+        while ms.next_elem()? is .Some(m) {
+            let name = m.field("name")?.as_str()?
+            let doc = m.field("doc")?.as_str()?
+            let ty = if m.get_field("ty")? is .Some(t) { t.as_str()? } else { "" }
+            // Only the printed text says which fields are private.
+            let hidden = text.contains("\n  priv $name:")
+            let as_written = if hidden { ".." } else if ty.is_empty() { name.clone() } else if is_struct { "$name: $ty" } else { "$name $ty" }
+            if !hidden || !(written.any({ w => w.0 == ".." })) { written.push((as_written, if hidden { "" } else { doc.clone() })) }
+            by_name.insert(name, doc)
+        }
+        let owner = x.field("name")?.as_str()?
+        full.insert(owner.clone(), x.field("doc")?.as_str()?)
+        docs.insert(owner.clone(), by_name)
+        variants.insert(owner, written)
+    }
+
+    let out: Vec<Item> = []
+    for x in items {
+        let item = x.clone()
+        if full.lookup(x.name) is .Some(doc) { item.doc = doc }
+        if (x.kind == "enum" || x.kind == "struct") && variants.get_view(x.name) is .Some(vs) && vs.view_of().any({ v => v.0 != ".." }) {
+            let private = false
+            let names: Vec<str> = []
+            let notes: Vec<str> = []
+            for v in vs.view_of() {
+                if v.0 != ".." { names.push(v.0.clone()) } else { private = true }
+                if !v.1.is_empty() { notes.push("- `${v.0}`: ${v.1.replace("\n", " ")}") }
+            }
+            // Private fields come last, as `..`.
+            if private { names.push("..") }
+            item.sig = "${x.sig} { ${std.text.join(names, ", ")} }"
+            if !notes.is_empty() { item.doc = "${trim(item.doc)}\n\n${std.text.join(notes, "\n")}" }
+        }
+        out.push(item)
+        if texts.get_view(x.name) is .Some(text) && docs.get_view(x.name) is .Some(by_name) {
+            for m in read_members(x, text, by_name) { out.push(m.clone()) }
+        }
     }
     out
 }
@@ -137,19 +230,44 @@ pub fn link_refs(doc: str, home: Map<str, str>) -> str {
     std.text.from_utf8_lossy(out.view_of())
 }
 
-priv fn count_real(xs: [Item]) -> u64 {
+pub fn count_real(xs: [Item]) -> u64 {
     let n: u64 = 0
     for x in xs { if x.kind != "impl" { n += 1 } }
     n
 }
 
-/// One area's page.
-pub fn area_page(a: str, about: str, xs: Vec<Item>, home: Map<str, str>) -> str {
+/// What the site's search matches and shows for an item besides its name: the signature, `//`, then
+/// the first paragraph of its doc comment as plain text, cut at a word past 240 bytes.
+pub fn search_text(x: Item) -> str {
+    let doc = trim(x.doc)
+    let end = doc.find("\n\n") ?? doc.len()
+    let first = doc[0..end].clone().replace("[[", "").replace("]]", "").replace("`", "")
+    let out = clean_sig(x.sig)
+    let used: u64 = 0
+    for word in first.replace("\n", " ").split(" ") {
+        if word.is_empty() { continue }
+        if used > 240 {
+            out.push("…")
+            break
+        }
+        out.push(if used == 0 { " // " } else { " " })
+        out.push(word)
+        used += word.len() + 1
+    }
+    out
+}
+
+/// The front matter of a generated page.
+pub fn front_matter(title: str, description: str) -> str {
+    "---\ntitle: $title\ndescription: $description\n---\n\n"
+}
+
+/// The items of one page: a table of its files, then a section per file.
+pub fn item_sections(xs: Vec<Item>, home: Map<str, str>) -> str {
     let files: Vec<str> = []
     for x in xs { if !files.contains(x.file) { files.push(x.file.clone()) } }
     files.sort_by { f, g => locale_compare(f, g) }
-    let md = "---\ntitle: std/$a\ndescription: $about ${count_real(xs)} public items, generated from blood's own signatures and doc comments.\n---\n\n"
-    md.push("Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.\n\n")
+    let md = ""
     md.push("| File | Items |\n|---|---|\n")
     let rows: Vec<str> = []
     for f in files {
@@ -169,9 +287,10 @@ pub fn area_page(a: str, about: str, xs: Vec<Item>, home: Map<str, str>) -> str 
             if k.0 == "impl" {
                 let codes: Vec<str> = []
                 for x in ks {
+                    let id = anchor(x.name)
                     let sig = clean_sig(x.sig)
                     let shown = if sig.starts_with("impl ") { sig[5..sig.len()].clone() } else { sig }
-                    codes.push("<code>${shown.replace("<", "&lt;")}</code>")
+                    codes.push("<code id=\"$id\">${shown.replace("<", "&lt;")}</code>")
                 }
                 md.push("<p class=\"ref-impls\">${std.text.join(codes, " ")}</p>\n\n")
                 continue
@@ -187,69 +306,92 @@ pub fn area_page(a: str, about: str, xs: Vec<Item>, home: Map<str, str>) -> str 
     md
 }
 
+/// Items split by area, with where each one's docs live.
+pub struct Grouped {
+    /// Area names, sorted.
+    pub areas: Vec<str>
+    pub items: Map<str, Vec<Item>>
+    /// Item name to URL, to turn `[[std.x.y]]` references into links.
+    pub home: Map<str, str>
+    /// The items of index.json: name, URL and search text, as JSON arrays.
+    pub rows: Vec<str>
+}
+
+/// Splits `items` into areas whose pages are `PREFIX-AREA.html`. `known` holds links from
+/// another reference.
+pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Grouped {
+    let areas: Vec<str> = []
+    let groups: Map<str, Vec<Item>> = Map.new()
+    let home = known
+    let rows: Vec<str> = []
+    for x in items {
+        let a = area(x.file)
+        // std/rt is the runtime the compiler calls into.
+        if a == "rt" { continue }
+        let url = "$prefix-$a.html#${anchor(x.name)}"
+        let row = "["
+        push_json_str(mut row, x.name)
+        row.push(",")
+        push_json_str(mut row, url)
+        row.push(",")
+        push_json_str(mut row, search_text(x))
+        row.push("]")
+        rows.push(row)
+        home.insert(x.name.clone(), url)
+        if !groups.contains(a) { areas.push(a.clone()) }
+        let _ = groups.update_or_insert(a, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
+    }
+    areas.sort_by { x, y => locale_compare(x, y) }
+    Grouped { areas, items: groups, home, rows }
+}
+
+/// Writes index.json: the page slugs in sidebar order and every item.
+pub fn write_index(out: str, slugs: [str], rows: [str]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let pages: Vec<str> = []
+    for s in slugs {
+        let q = ""
+        push_json_str(mut q, s)
+        pages.push(q)
+    }
+    write(std.path.join(out, "index.json"), "{\"pages\":[${std.text.join(pages, ",")}],\"items\":[${std.text.join(rows.to_vec(), ",")}]}")?
+}
+
+/// Empties or creates the folder `out`.
+pub fn fresh_dir(out: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(out)? { std.sys.Fs.remove_tree(out)? }
+    std.sys.Fs.make_dir_all(out)?
+}
+
 /// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
 pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.json.Bad, Failed } {
     let raw = run_blood(["--json", "map", "--sig", "--docs", "std.*", "--limit", "100000"], project, false)?
-    let items = read_items(raw)?
+    let g = group(add_members(read_items(raw)?, project)?, "std", Map.new())
     let out = std.path.join(std.path.join(root, "gen"), "std")
-
-    // Areas in the order they first appear; std/rt is the runtime the compiler calls into.
-    let areas: Vec<str> = []
-    let seen: Set<str> = Set.new()
-    for x in items {
-        let a = area(x.file)
-        if a != "rt" && seen.insert(a.clone()) { areas.push(a) }
-    }
-    let groups: Map<str, Vec<Item>> = Map.new()
-    for a in areas { groups.insert(a.clone(), items.filter { x => area(x.file) == a }) }
-
-    // Where each item's docs live, to turn [[std.x.y]] references into links.
-    let home: Map<str, str> = Map.new()
-    let home_json: Vec<str> = []
-    for a in areas {
-        let .Some(xs) = groups.get_view(a) else { continue }
-        for x in xs.view_of() {
-            let url = "std-$a.html#${anchor(x.name)}"
-            let pair = "["
-            push_json_str(mut pair, x.name)
-            pair.push(",")
-            push_json_str(mut pair, url)
-            pair.push("]")
-            home_json.push(pair)
-            home.insert(x.name.clone(), url)
-        }
-    }
     let abouts: Map<str, str> = Map.new()
     for p in about_pairs() { abouts.insert(p.0.clone(), p.1.clone()) }
-
-    if std.sys.Fs.exists(out)? { std.sys.Fs.remove_tree(out)? }
-    std.sys.Fs.make_dir_all(out)?
-    let sorted = areas.clone()
-    sorted.sort_by { x, y => locale_compare(x, y) }
+    fresh_dir(out)?
     let rows: Vec<str> = []
-    let pages: Vec<str> = []
-    let first = ""
-    push_json_str(mut first, "std-reference")
-    pages.push(first)
+    let slugs: Vec<str> = []
     let total: u64 = 0
-    for a in sorted {
-        let .Some(xs) = groups.get_view(a) else { continue }
+    for a in g.areas {
+        let .Some(xs) = g.items.get_view(a) else { continue }
         let about = abouts.lookup(a) ?? "The $a area of std."
         let count = count_real(xs.view_of())
-        write(std.path.join(out, "std-$a.md"), area_page(a, about, xs.clone(), home))?
+        let md = front_matter("std/$a", "$about $count public items, generated from blood's own signatures and doc comments.")
+        md.push("Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.\n\n")
+        md.push(item_sections(xs.clone(), g.home))
+        write(std.path.join(out, "std-$a.md"), md)?
         rows.push("| [std/$a](std-$a) | $about | $count |")
-        let slug = ""
-        push_json_str(mut slug, "std-$a")
-        pages.push(slug)
+        slugs.push("std-$a")
         total += count
     }
 
-    let overview = "---\ntitle: Std reference\ndescription: Every public item in Blood's standard library, $total in all, with its signature and doc comment, grouped by area.\n---\n\n"
-    overview.push("These pages are generated from the compiler with `blood --json map --sig --docs 'std.*'` for blood 0.0.19, so every signature matches what the compiler accepts. For a guided tour of the everyday parts, read [Standard library](std) first.\n\n")
-    overview.push("Inside a project, the same answers are a command away:\n\n```sh\nblood map --sig 'std.text.*'          # one area's signatures\nblood show --docs std.path.join       # one item\nblood map --sig 'std.*gzip*'          # search by name\n```\n\n")
-    overview.push("| Area | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
-    overview.push("Left out: `std/rt`, the runtime the compiler calls into. Programs don't call it directly.\n")
-    write(std.path.join(out, "std-reference.md"), overview)?
-    write(std.path.join(out, "index.json"), "{\"pages\":[${std.text.join(pages, ",")}],\"items\":[${std.text.join(home_json, ",")}]}")?
-    "wrote ${sorted.len()} area pages and std-reference.md ($total items) to gen/std/"
+    // The build appends this list to content/std.md.
+    let list = "## Every module\n\n"
+    list.push("$total public items, with signatures and doc comments that `blood map` and `blood show` print for blood 0.0.21.\n\n")
+    list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
+    list.push("Left out: `std/rt`, the runtime the compiler calls into. Programs don't call it directly.\n")
+    write(std.path.join(out, "modules.md"), list)?
+    write_index(out, slugs, g.rows)?
+    "wrote ${g.areas.len()} area pages and modules.md ($total items) to gen/std/"
 }

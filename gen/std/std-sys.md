@@ -1,28 +1,28 @@
 ---
 title: std/sys
-description: The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. 1186 public items, generated from blood's own signatures and doc comments.
+description: The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. 1420 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/sys.blood](#std-sys-blood) | 28 |
+| [std/sys.blood](#std-sys-blood) | 39 |
 | [std/sys/advise.blood](#std-sys-advise-blood) | 3 |
-| [std/sys/caps.blood](#std-sys-caps-blood) | 16 |
+| [std/sys/caps.blood](#std-sys-caps-blood) | 17 |
 | [std/sys/clotmon.blood](#std-sys-clotmon-blood) | 45 |
 | [std/sys/color.blood](#std-sys-color-blood) | 3 |
 | [std/sys/darwin_tls_roots.blood](#std-sys-darwin-tls-roots-blood) | 0 |
-| [std/sys/dns.blood](#std-sys-dns-blood) | 35 |
+| [std/sys/dns.blood](#std-sys-dns-blood) | 41 |
 | [std/sys/env.blood](#std-sys-env-blood) | 36 |
-| [std/sys/fs.blood](#std-sys-fs-blood) | 57 |
-| [std/sys/fs/os.blood](#std-sys-fs-os-blood) | 73 |
+| [std/sys/fs.blood](#std-sys-fs-blood) | 107 |
+| [std/sys/fs/os.blood](#std-sys-fs-os-blood) | 89 |
 | [std/sys/fs/stat.blood](#std-sys-fs-stat-blood) | 39 |
-| [std/sys/fs/tree.blood](#std-sys-fs-tree-blood) | 22 |
-| [std/sys/host.blood](#std-sys-host-blood) | 26 |
+| [std/sys/fs/tree.blood](#std-sys-fs-tree-blood) | 23 |
+| [std/sys/host.blood](#std-sys-host-blood) | 45 |
 | [std/sys/host/dirs.blood](#std-sys-host-dirs-blood) | 11 |
 | [std/sys/ip.blood](#std-sys-ip-blood) | 24 |
-| [std/sys/net.blood](#std-sys-net-blood) | 12 |
+| [std/sys/net.blood](#std-sys-net-blood) | 37 |
 | [std/sys/pal/watch.blood](#std-sys-pal-watch-blood) | 24 |
 | [std/sys/pal/watch/darwin.blood](#std-sys-pal-watch-darwin-blood) | 34 |
 | [std/sys/pal/watch/linux_guard.blood](#std-sys-pal-watch-linux-guard-blood) | 12 |
@@ -38,7 +38,7 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 | [std/sys/pal/win/fs/paths.blood](#std-sys-pal-win-fs-paths-blood) | 7 |
 | [std/sys/pal/win/host.blood](#std-sys-pal-win-host-blood) | 26 |
 | [std/sys/pal/win/host/console_read.blood](#std-sys-pal-win-host-console-read-blood) | 2 |
-| [std/sys/pal/win/kernel.blood](#std-sys-pal-win-kernel-blood) | 15 |
+| [std/sys/pal/win/kernel.blood](#std-sys-pal-win-kernel-blood) | 69 |
 | [std/sys/pal/win/net.blood](#std-sys-pal-win-net-blood) | 34 |
 | [std/sys/pal/win/net/connect_dns.blood](#std-sys-pal-win-net-connect-dns-blood) | 6 |
 | [std/sys/pal/win/net/datagram.blood](#std-sys-pal-win-net-datagram-blood) | 6 |
@@ -47,28 +47,29 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 | [std/sys/pal/win/poll.blood](#std-sys-pal-win-poll-blood) | 6 |
 | [std/sys/pal/win/signals.blood](#std-sys-pal-win-signals-blood) | 10 |
 | [std/sys/pal/win/tls_roots.blood](#std-sys-pal-win-tls-roots-blood) | 1 |
-| [std/sys/poll.blood](#std-sys-poll-blood) | 49 |
+| [std/sys/poll.blood](#std-sys-poll-blood) | 56 |
 | [std/sys/poll/backend.blood](#std-sys-poll-backend-blood) | 12 |
 | [std/sys/poll/test_layer.blood](#std-sys-poll-test-layer-blood) | 12 |
-| [std/sys/process.blood](#std-sys-process-blood) | 68 |
+| [std/sys/process.blood](#std-sys-process-blood) | 93 |
 | [std/sys/process/capture.blood](#std-sys-process-capture-blood) | 26 |
 | [std/sys/process/capture/drain.blood](#std-sys-process-capture-drain-blood) | 4 |
 | [std/sys/process/capture/pipe_io.blood](#std-sys-process-capture-pipe-io-blood) | 6 |
 | [std/sys/process/capture/read_pipe.blood](#std-sys-process-capture-read-pipe-blood) | 6 |
+| [std/sys/process/linux_chdir.blood](#std-sys-process-linux-chdir-blood) | 1 |
 | [std/sys/process/spawn.blood](#std-sys-process-spawn-blood) | 4 |
 | [std/sys/read_pipe.blood](#std-sys-read-pipe-blood) | 3 |
-| [std/sys/sh.blood](#std-sys-sh-blood) | 8 |
+| [std/sys/sh.blood](#std-sys-sh-blood) | 9 |
 | [std/sys/shared_map.blood](#std-sys-shared-map-blood) | 10 |
 | [std/sys/shared_rw_map.blood](#std-sys-shared-rw-map-blood) | 24 |
-| [std/sys/signals.blood](#std-sys-signals-blood) | 14 |
+| [std/sys/signals.blood](#std-sys-signals-blood) | 19 |
 | [std/sys/signals/sigpipe.blood](#std-sys-signals-sigpipe-blood) | 3 |
-| [std/sys/signals/test_layer.blood](#std-sys-signals-test-layer-blood) | 5 |
+| [std/sys/signals/test_layer.blood](#std-sys-signals-test-layer-blood) | 8 |
 | [std/sys/socket_addr.blood](#std-sys-socket-addr-blood) | 21 |
 | [std/sys/swep.blood](#std-sys-swep-blood) | 34 |
-| [std/sys/telemetry.blood](#std-sys-telemetry-blood) | 40 |
+| [std/sys/telemetry.blood](#std-sys-telemetry-blood) | 41 |
 | [std/sys/timer_heap.blood](#std-sys-timer-heap-blood) | 16 |
-| [std/sys/tls_roots.blood](#std-sys-tls-roots-blood) | 3 |
-| [std/sys/unix.blood](#std-sys-unix-blood) | 2 |
+| [std/sys/tls_roots.blood](#std-sys-tls-roots-blood) | 4 |
+| [std/sys/unix.blood](#std-sys-unix-blood) | 9 |
 | [std/sys/uring.blood](#std-sys-uring-blood) | 37 |
 | [std/sys/width_ctl.blood](#std-sys-width-ctl-blood) | 44 |
 | [std/sys/win_process/argv_env.blood](#std-sys-win-process-argv-env-blood) | 12 |
@@ -84,6 +85,12 @@ pub shareable service std.sys.Clock default std.sys.Clock.Live
 ```
 
 The program's time: a monotonic clock, wall-clock UTC, the local time zone, and pausing.
+Fake it with `std.sys.Clock.Fixed` (all zero, sleeps return at once), `std.sys.Clock.Test`, or a
+layer of your own.
+
+`wasm32-unknown-unknown` has no clock, so a module that reads `std.sys.Clock.Live` there fails to
+link. Import the host's time as a `shareable extern service` and provide a layer over it:
+`layer HostClock: std.sys.Clock needs { Host } { fn now() -> u64 { Host.now_ns() } .. }`.
 
 <div class="ref-item" id="std-sys-Process"><a class="ref-name" href="#std-sys-Process">std.sys.Process</a></div>
 
@@ -97,7 +104,9 @@ pub shareable service std.sys.Process default std.sys.SystemProcess
 pub shareable extern service std.sys.SleepSys
 ```
 
-The C call `std.sys.Clock.Live.sleep` makes: `usleep` (a `useconds_t`, so std asks for at most half a second at a time), `0` or `-1` with `errno` set.
+The C call `std.sys.Clock.Live.sleep` makes: `usleep` (a `useconds_t`, so std asks for at
+most half a second at a time), `0` or `-1` with `errno` set.
+`shareable`: `usleep` is POSIX MT-Safe.
 
 <p class="ref-kind">Layers</p>
 
@@ -107,33 +116,55 @@ The C call `std.sys.Clock.Live.sleep` makes: `usleep` (a `useconds_t`, so std as
 pub layer std.sys.Clock.Live: std.sys.Clock
 ```
 
-The machine's clocks, on every backend but Metal.
+The machine's clocks, on every backend but Metal. `zone_offset` uses a dynamic timezone
+lookup on Windows and `TZ` / `/etc/localtime` through `localtime_r` on POSIX; an instant it
+can't convert fails `IoError` rather than reading as UTC. `sleep` uses a high-resolution
+waitable timer on Windows (falling back to `Sleep`) and bounded `usleep` calls on POSIX; a
+signal only ends the current call, not the sleep. On non-WASM targets, native sleeps bracket
+the wait with `std.rt.enter_blocking(.Syscall)` / `exit_blocking` (fixing the monotonic
+deadline before handoff and subtracting handoff latency first) and slice long sleeps to
+`std.rt.pool_host_wait_slice_ns()`, calling `std.rt.pool_block_hint()` after each partial slice
+so queued work cannot strand when no rescue thread is running.
+
+On Wasm every operation calls wasi-libc, so using one needs it on the link line. Without it, as
+on `wasm32-unknown-unknown`, the link fails on an undefined symbol (`__wasi_clock_time_get` for
+`now` and `wall`); provide your own layer over the host's time instead ([`std.sys.Clock`](std-sys.html#std-sys-Clock)).
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-Command"><a class="ref-name" href="#std-sys-Command">std.sys.Command</a></div>
 
 ```blood sig
-pub struct std.sys.Command
+pub struct std.sys.Command { program: str, args: std.Vec<str>, cwd: str, env: std.Option<std.Vec<str>>, stdout: Stream, stderr: Stream, timeout_ns: u64, raw_win_args: std.Option<str> }
 ```
 
-A child process to run (`std.sys.Process.run`): `program`, its `args` (not including `program`), its working directory `cwd` (the current directory when empty), where its `stdout` and `stderr` go (`Stream.Capture` from `std.sys.command`), and its run budget `timeout_ns`: a child still running past it is killed and the run fails `IoError` (`TimedOut`, naming `program`), losing the output it wrote so far.
+A child process to run (`std.sys.Process.run`): `program`, which `SystemProcess` looks up on
+`PATH` when it's a bare name; its `args` (not including `program`); its working directory `cwd`
+(the current directory when empty); where its `stdout` and `stderr` go (`Stream.Capture` from
+`std.sys.command`); and its run budget `timeout_ns`: a child still running past it is killed and
+the run fails `IoError` (`TimedOut`, naming `program`), losing the output it wrote so far. `0`,
+the default, means no budget.
+
+- `env: std.Option<std.Vec<str>>`: `.None` inherits this process's environment. POSIX copies it as text and leaves out the variables that carry Blood's profiling channel. `.Some(entries)` replaces all of it with `KEY=VALUE` strings, and fails `IoKind.Invalid` on a missing `=`, an empty key or a NUL.
+- `raw_win_args: std.Option<str>`: Optional raw Windows `CreateProcessW` argument tail appended verbatim after the quoted `program` name without MSVCRT `\"` escaping (used for `cmd.exe /d /s /c "<raw>"`).
 
 <div class="ref-item" id="std-sys-CTm"><a class="ref-name" href="#std-sys-CTm">std.sys.CTm</a></div>
 
 ```blood sig
-pub struct std.sys.CTm
+pub struct std.sys.CTm { words: [i64; 7] }
 ```
 
-`struct tm` as `localtime_r` fills it, kept as words: nine `int`s, then `tm_gmtoff` at byte 40 (word 5) and `tm_zone` at byte 48 on arm64 macOS and x86_64 Linux alike.
+`struct tm` as `localtime_r` fills it, kept as words: nine `int`s, then `tm_gmtoff` at byte
+40 (word 5) and `tm_zone` at byte 48 on arm64 macOS and x86_64 Linux alike.
 
 <div class="ref-item" id="std-sys-IoError"><a class="ref-name" href="#std-sys-IoError">std.sys.IoError</a></div>
 
 ```blood sig
-pub struct std.sys.IoError
+pub struct std.sys.IoError { kind: IoKind, path: str }
 ```
 
-A failed file or process operation: why it failed, and the path or program it named.
+A failed file, process or network operation: why it failed, and the path, program or address
+it named.
 
 <div class="ref-item" id="std-sys-NativeSpawnToken"><a class="ref-name" href="#std-sys-NativeSpawnToken">std.sys.NativeSpawnToken</a></div>
 
@@ -141,73 +172,207 @@ A failed file or process operation: why it failed, and the path or program it na
 pub struct std.sys.NativeSpawnToken
 ```
 
-Sealed, non-copyable, thread-pinned token minted by [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess) to authorize native OS process spawning and signal-disposition changes in standalone `std.sys` helpers.
+Sealed, non-copyable, thread-pinned token minted by [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess) to authorize
+native OS process spawning and signal-disposition changes in standalone `std.sys` helpers.
+Private fields restrict construction to `std.sys` inside `std`, the default layout excludes it
+from `@repr(C, union)` and FFI, and `std.Pinned` keeps it `!Portable` and `!Shareable`.
 
 <div class="ref-item" id="std-sys-Nonzero"><a class="ref-name" href="#std-sys-Nonzero">std.sys.Nonzero</a></div>
 
 ```blood sig
-pub struct std.sys.Nonzero
+pub struct std.sys.Nonzero { output: Output }
 ```
 
-A child that ran and did not exit zero (`std.sys.Process.run`): how it ended and everything it said, so the failure keeps the child's whole answer.
+A child that ran and did not exit zero (`std.sys.Process.run`): how it ended and everything
+it said, so the failure keeps the child's whole answer.
 
 <div class="ref-item" id="std-sys-Output"><a class="ref-name" href="#std-sys-Output">std.sys.Output</a></div>
 
 ```blood sig
-pub struct std.sys.Output
+pub struct std.sys.Output { status: Exit, stdout: str, stderr: str, timed_out: bool, elapsed_ms: u64 }
 ```
 
-What a finished child process produced (`std.sys.Process.run`); a stream not sent to `Stream.Capture` reads `""`.
+What a finished child process produced (`std.sys.Process.run`); a stream not sent to
+`Stream.Capture` reads `""`.
+
+- `timed_out: bool`: The child outlived its `RunBudget`, so this run sent it `SIGKILL`: `status` is that signal, not the program's own exit, and a caller that reports timeouts reads this instead of guessing from the signal.
+- `elapsed_ms: u64`: The wall milliseconds the child ran, from spawn to reap (`0` for an answer that is no run: a blank or unstarted slot).
 
 <div class="ref-item" id="std-sys-RawCommand"><a class="ref-name" href="#std-sys-RawCommand">std.sys.RawCommand</a></div>
 
 ```blood sig
-pub struct std.sys.RawCommand
+pub struct std.sys.RawCommand { argv: std.Vec<std.bytes.Bytes>, cwd: str, env: std.Option<EnvMap>, raw_win_args: std.Option<str> }
 ```
 
-A command whose words are the OS bytes they are: `argv[0]` names the program, the rest are its arguments, and `cwd` is the directory it runs in (empty keeps the caller's own).
+A command whose words are the OS bytes they are: `argv[0]` names the program, the rest are its
+arguments, and `cwd` is the directory it runs in (empty keeps the caller's own). A path the OS
+stores as bytes that are not UTF-8 reaches a child through this shape, so no caller has to make
+a `str` hold a name a decoder cannot carry. Runs via [`std.sys.run_bytes_batch`](std-sys.html#std-sys-run_bytes_batch), [`std.sys.run_raw_inherit`](std-sys.html#std-sys-run_raw_inherit), [`std.sys.spawn_stdin_raw`](std-sys.html#std-sys-spawn_stdin_raw), and [`std.sys.spawn_stdout_raw`](std-sys.html#std-sys-spawn_stdout_raw).
+
+- `env: std.Option<EnvMap>`: Optional explicit child environment (`None` inherits the host environment; `Some(env)` replaces it without mutating the parent process, preserving raw bytes and duplicate order on POSIX, and requiring valid WTF-8 with first-wins ASCII case-insensitive deduplication on Windows).
+- `raw_win_args: std.Option<str>`: Optional raw Windows `CreateProcessW` argument tail appended verbatim after the quoted `program` name without MSVCRT `\\"` escaping (matching `std.sys.Command.raw_win_args`).
 
 <div class="ref-item" id="std-sys-SpawnOptions"><a class="ref-name" href="#std-sys-SpawnOptions">std.sys.SpawnOptions</a></div>
 
 ```blood sig
-pub struct std.sys.SpawnOptions
+pub struct std.sys.SpawnOptions { stdin: StdinMode, stdout: Stream, stderr: Stream, own_group: bool, reset_sigpipe: bool, detached: bool }
 ```
 
-Options for streaming and inherited-stream child launches (`spawn_io`, `spawn_stdin_raw`, `spawn_stdout_raw`, `run_raw_inherit`).
+Options for streaming and inherited-stream child launches (`spawn_io`, `spawn_stdin_raw`,
+`spawn_stdout_raw`, `run_raw_inherit`). `spawn_io` supports `Stream.Capture`,
+`Stream.MergeStdout`, and `detached`; `Stream.Capture` and `detached` are forbidden on raw
+launches (failing `IoKind.Invalid`), and `spawn_stdout_raw` requires `stdout` to be
+`Stream.Inherit` as the placeholder for the owned pipe it creates.
+
+- `detached: bool`: Starts the child in a new session (`POSIX_SPAWN_SETSID` on POSIX; `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP` without creating a kill-on-close Job Object for this handle on Windows) so it has no controlling console and can outlive the caller once released via [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach). Implies process-group leadership on POSIX. On Windows, skipping this handle's own Job Object means `abort()` or timeout terminates only the direct child process (not grandchildren, unlike POSIX `kill(-pid)`), and the child still inherits any enclosing Job Object the launcher itself belongs to. Only supported by [`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-Exit"><a class="ref-name" href="#std-sys-Exit">std.sys.Exit</a></div>
 
 ```blood sig
-pub enum std.sys.Exit
+pub enum std.sys.Exit { Code { code: u8 }, Signal { number: u8 }, Unknown }
 ```
 
-How a child process ended: the code it exited with, the signal that killed it, or `Unknown` for the states `waitpid` reports and neither names.
+How a child process ended: the code it exited with, the signal that killed it, or `Unknown`
+for the states `waitpid` reports and neither names.
 
 <div class="ref-item" id="std-sys-IoKind"><a class="ref-name" href="#std-sys-IoKind">std.sys.IoKind</a></div>
 
 ```blood sig
-pub enum std.sys.IoKind
+pub enum std.sys.IoKind { NotFound, Denied, Exists, NotDir, IsDir, Invalid, Other { code: i32 }, NotEmpty, TimedOut, BrokenPipe, UnexpectedEof, WouldBlock }
 ```
 
-Why a file, pipe, socket, or process operation failed.
+Why a file, pipe, socket, or process operation failed. Removing a directory with children
+reports `NotEmpty`; a child that outlived its run budget reports `TimedOut`; writing to a
+closed pipe or socket (`EPIPE`) reports `BrokenPipe`; a non-blocking descriptor with nothing
+ready, or a non-blocking lock another holder has (`EAGAIN`/`EWOULDBLOCK`, Winsock
+`WSAEWOULDBLOCK`), reports `WouldBlock`.
+
+- `UnexpectedEof`: A positional read asked for more bytes than the file still holds.
+- `WouldBlock`: Nothing was ready and the descriptor or lock asked not to wait; retry once it is.
 
 <div class="ref-item" id="std-sys-StdinMode"><a class="ref-name" href="#std-sys-StdinMode">std.sys.StdinMode</a></div>
 
 ```blood sig
-pub enum std.sys.StdinMode
+pub enum std.sys.StdinMode { Inherit, Null, Pipe }
 ```
 
-Where a child's stdin comes from: inherited from the caller (`Inherit`), connected to the host null device (`Null`), or fed through a pipe the caller owns (`Pipe`).
+Where a child's stdin comes from: inherited from the caller (`Inherit`), connected to the
+host null device (`Null`), or fed through a pipe the caller owns (`Pipe`).
 
 <div class="ref-item" id="std-sys-Stream"><a class="ref-name" href="#std-sys-Stream">std.sys.Stream</a></div>
 
 ```blood sig
-pub enum std.sys.Stream
+pub enum std.sys.Stream { Capture, Null, File { path: str, append: bool }, Inherit, MergeStdout }
 ```
 
-Where a child's stdout or stderr goes: kept in `Output` (`Capture`), dropped (`Null`), written to the file at `path` (`File`), relative to the caller's directory rather than `cwd`, or inherited from the caller (`Inherit`).
+Where a child's stdout or stderr goes: kept in `Output` (`Capture`), dropped (`Null`),
+written to the file at `path` (`File`), relative to the caller's directory rather than `cwd`,
+or inherited from the caller (`Inherit`). `File` creates the file when missing and truncates an
+existing regular file when `append` is `false` (the default), or opens in append mode without
+truncating (`O_APPEND` on POSIX; `FILE_APPEND_DATA | SYNCHRONIZE` with `OPEN_ALWAYS` on Windows)
+when `append` is `true`. Sending both streams to the same `File` path and `append` mode opens
+it once, like `>log 2>&1` (or `>>log 2>&1`).
+
+- `File { path: str, append: bool }`: Without `append`, an existing file can be emptied even if the program then fails to start.
+- `MergeStdout`: Redirects `stderr` to `stdout` (like `2>&1`). Only valid on `stderr`; using it on `stdout` fails `IoKind.Invalid`.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Clock-now"><a class="ref-name" href="#std-sys-Clock-now">std.sys.Clock.now</a></div>
+
+```blood sig
+fn std.sys.Clock.now() -> u64
+```
+
+Nanoseconds from an arbitrary fixed point, for measuring elapsed time.
+
+<div class="ref-item" id="std-sys-Clock-sleep"><a class="ref-name" href="#std-sys-Clock-sleep">std.sys.Clock.sleep</a></div>
+
+```blood sig
+fn std.sys.Clock.sleep(d: std.time.Duration)
+```
+
+Blocks for at least about `d` (microsecond resolution natively); a `d` of zero or less
+returns at once.
+
+<div class="ref-item" id="std-sys-Clock-wall"><a class="ref-name" href="#std-sys-Clock-wall">std.sys.Clock.wall</a></div>
+
+```blood sig
+fn std.sys.Clock.wall() -> std.time.Timestamp
+```
+
+Wall-clock UTC time as a `std.time.Timestamp`.
+
+<div class="ref-item" id="std-sys-Clock-zone_offset"><a class="ref-name" href="#std-sys-Clock-zone_offset">std.sys.Clock.zone_offset</a></div>
+
+```blood sig
+fn std.sys.Clock.zone_offset(t: std.time.Timestamp) -> i64 fails { IoError }
+```
+
+Seconds east of UTC at `t` in the local time zone, daylight saving included (`3600` for
+UTC+1, `-25200` for PDT). Fails `IoError` when the zone can't answer, rather than reading
+as UTC.
+
+<div class="ref-item" id="std-sys-Process-exit"><a class="ref-name" href="#std-sys-Process-exit">std.sys.Process.exit</a></div>
+
+```blood sig
+fn std.sys.Process.exit(code: u8)
+```
+
+Ends the process with exit status `code`. The machine layer never returns; a test's
+layer may.
+
+<div class="ref-item" id="std-sys-Process-ignore_sigpipe"><a class="ref-name" href="#std-sys-Process-ignore_sigpipe">std.sys.Process.ignore_sigpipe</a></div>
+
+```blood sig
+fn std.sys.Process.ignore_sigpipe()
+```
+
+Makes `SIGPIPE` ignored by this process, so writing to a pipe no one reads fails `EPIPE`
+at the write instead of ending the process. A failure leaves the disposition as it was and
+is dropped, which is what every caller can do about it.
+
+<div class="ref-item" id="std-sys-Process-kill"><a class="ref-name" href="#std-sys-Process-kill">std.sys.Process.kill</a></div>
+
+```blood sig
+fn std.sys.Process.kill(pid: u64, sig: i32) fails { std.os.Errno }
+```
+
+Sends `sig` to process `pid`: `0` asks only whether it exists, which is how a caller
+holding a pid it wrote earlier tells a live writer from one that exited (`ESRCH`). A pid
+of `0` or above `INT_MAX` would signal a process group, so it fails `EINVAL` instead.
+
+<div class="ref-item" id="std-sys-Process-pid"><a class="ref-name" href="#std-sys-Process-pid">std.sys.Process.pid</a></div>
+
+```blood sig
+fn std.sys.Process.pid() -> u32
+```
+
+This process's id (`getpid`).
+
+<div class="ref-item" id="std-sys-Process-run_status"><a class="ref-name" href="#std-sys-Process-run_status">std.sys.Process.run_status</a></div>
+
+```blood sig
+fn std.sys.Process.run_status(cmd: Command) -> Output from {} fails { IoError }
+```
+
+Runs `cmd` and returns its status as data. Use [`std.sys.Process.run`](std-sys.html#std-sys-Process-run) to require exit code zero.
+
+<div class="ref-item" id="std-sys-Process-self_path"><a class="ref-name" href="#std-sys-Process-self_path">std.sys.Process.self_path</a></div>
+
+```blood sig
+fn std.sys.Process.self_path() -> str fails { IoError }
+```
+
+The running program's own path as the platform states it (`std.os.self_path`).
+
+<div class="ref-item" id="std-sys-SleepSys-usleep"><a class="ref-name" href="#std-sys-SleepSys-usleep">std.sys.SleepSys.usleep</a></div>
+
+```blood sig
+fn std.sys.SleepSys.usleep(us: i32) -> i32 = "usleep"
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -218,6 +383,8 @@ pub fn std.sys.allows_native_spawn() -> bool needs { std.sys.Process }
 ```
 
 Reports whether the active [`std.sys.Process`](std-sys.html#std-sys-Process) layer authorizes native OS process spawning.
+Backed by the sealed `priv` operation `Process.native_spawn_token()`, so custom or
+`..`-forwarding layers cannot spoof `true`; only [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess) returns `true`.
 
 <div class="ref-item" id="std-sys-arg"><a class="ref-name" href="#std-sys-arg">std.sys.arg</a></div>
 
@@ -239,7 +406,9 @@ A `Command` for `program` with no arguments and the current working directory.
 pub fn std.sys.Command.win_shell(comspec: str, raw: str) -> std.sys.Command
 ```
 
-Builds a Windows `cmd.exe` shell command (`"<comspec>" /d /s /c "<raw>"`) whose command string is passed verbatim inside `/s`'s outer quotes without MSVCRT `\"` escaping, while keeping `args` populated as `["/d", "/s", "/c", raw]` for inspection and test fakes.
+Builds a Windows `cmd.exe` shell command (`"<comspec>" /d /s /c "<raw>"`) whose command
+string is passed verbatim inside `/s`'s outer quotes without MSVCRT `\"` escaping, while
+keeping `args` populated as `["/d", "/s", "/c", raw]` for inspection and test fakes.
 
 <div class="ref-item" id="std-sys-in_dir"><a class="ref-name" href="#std-sys-in_dir">std.sys.in_dir</a></div>
 
@@ -261,7 +430,9 @@ The `IoError` for `kind` at `path`: the one way a caller builds an io failure by
 pub fn std.sys.io_of(code: i32, path: str) -> std.sys.IoError
 ```
 
-The `IoError` for `code`, the `errno` a host call failed with, at `path`: the same builder from the number the host reported.
+The `IoError` for `code`, the `errno` a host call failed with, at `path`: the same builder
+from the number the host reported. (`std.sys.Process`'s file reads it; a priv fn in this
+file cannot cross to it.)
 
 <div class="ref-item" id="std-sys-IoKind-message"><a class="ref-name" href="#std-sys-IoKind-message">std.sys.IoKind.message</a></div>
 
@@ -269,7 +440,9 @@ The `IoError` for `code`, the `errno` a host call failed with, at `path`: the sa
 pub fn std.sys.IoKind.message(kind: std.sys.IoKind) -> str
 ```
 
-The OS text for `kind` (`No such file or directory`), the one human message every formatter reads.
+The OS text for `kind` (`No such file or directory`), the one human message every
+formatter reads. `Other` asks the canonical errno table, so a code std names reads here
+exactly as it does in `strerror` on Linux, macOS, and Windows.
 
 <div class="ref-item" id="std-sys-RawCommand-in_dir"><a class="ref-name" href="#std-sys-RawCommand-in_dir">std.sys.RawCommand.in_dir</a></div>
 
@@ -293,7 +466,8 @@ A `RawCommand` for `argv` with the current working directory.
 pub fn std.sys.sleep_step_us(ns: u64, elapsed: u64) -> i32
 ```
 
-Next bounded usleep request after a wake, using elapsed time rather than assuming the previous request completed.
+Next bounded usleep request after a wake, using elapsed time rather than assuming the
+previous request completed. Cap before rounding so even a u64.MAX budget fits.
 
 <div class="ref-item" id="std-sys-timeout"><a class="ref-name" href="#std-sys-timeout">std.sys.timeout</a></div>
 
@@ -301,11 +475,12 @@ Next bounded usleep request after a wake, using elapsed time rather than assumin
 pub fn std.sys.timeout(mut cmd: std.sys.Command, ns: u64)
 ```
 
-Sets `cmd`'s run budget: a child still running past `ns` nanoseconds is killed and the run fails `IoError` (`TimedOut`).
+Sets `cmd`'s run budget: a child still running past `ns` nanoseconds is killed and the run
+fails `IoError` (`TimedOut`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Show for std.sys.Exit</code> <code>std.Show for std.sys.IoError</code> <code>std.Show for std.sys.IoKind</code> <code>std.Eq for std.sys.Command</code> <code>std.Eq for std.sys.Exit</code> <code>std.Eq for std.sys.IoError</code> <code>std.Eq for std.sys.IoKind</code> <code>std.Eq for std.sys.Nonzero</code> <code>std.Eq for std.sys.Output</code> <code>std.Eq for std.sys.SpawnOptions</code> <code>std.Eq for std.sys.StdinMode</code> <code>std.Eq for std.sys.Stream</code> <code>std.Show for std.sys.Output</code></p>
+<p class="ref-impls"><code id="std-Show_for_sys_Exit">std.Show for std.sys.Exit</code> <code id="std-Show_for_sys_IoError">std.Show for std.sys.IoError</code> <code id="std-Show_for_sys_IoKind">std.Show for std.sys.IoKind</code> <code id="std-sys-Eq_for_Command">std.Eq for std.sys.Command</code> <code id="std-sys-Eq_for_Exit">std.Eq for std.sys.Exit</code> <code id="std-sys-Eq_for_IoError">std.Eq for std.sys.IoError</code> <code id="std-sys-Eq_for_IoKind">std.Eq for std.sys.IoKind</code> <code id="std-sys-Eq_for_Nonzero">std.Eq for std.sys.Nonzero</code> <code id="std-sys-Eq_for_Output">std.Eq for std.sys.Output</code> <code id="std-sys-Eq_for_SpawnOptions">std.Eq for std.sys.SpawnOptions</code> <code id="std-sys-Eq_for_StdinMode">std.Eq for std.sys.StdinMode</code> <code id="std-sys-Eq_for_Stream">std.Eq for std.sys.Stream</code> <code id="std-sys-Show_for_Output">std.Show for std.sys.Output</code></p>
 
 
 ## std/sys/advise.blood
@@ -315,7 +490,7 @@ Sets `cmd`'s run budget: a child still running past `ns` nanoseconds is killed a
 <div class="ref-item" id="std-sys-FileAdvice"><a class="ref-name" href="#std-sys-FileAdvice">std.sys.FileAdvice</a></div>
 
 ```blood sig
-pub enum std.sys.FileAdvice
+pub enum std.sys.FileAdvice { Normal, Random, Sequential, WillNeed, DontNeed }
 ```
 
 Cache-usage hint for a file range.
@@ -328,7 +503,15 @@ Cache-usage hint for a file range.
 pub fn std.sys.advise_file(fd: std.os.BorrowedFd, offset: u64, len: u64, advice: std.sys.FileAdvice) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Hints the kernel about expected access to `[offset, offset + len)` of borrowed descriptor `fd` (`len == 0` means to end of file on Linux).
+Hints the kernel about expected access to `[offset, offset + len)` of borrowed descriptor `fd`
+(`len == 0` means to end of file on Linux). Accepts a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) (for
+example from [`std.os.Fd.borrow`](std-os.html#std-os-Fd-borrow) or [`std.os.borrow_fd_opt`](std-os.html#std-os-borrow_fd_opt)) so callers holding
+`Option<std.os.Fd>` can advise in place without moving it out. Purely advisory; see the module
+docs for per-OS behavior. A descriptor the active `std.sys.Fs` layer does not vouch for with
+`Fs.native_fd` is a no-op.
+
+Fails `Invalid` when `offset` or `len` exceeds `i64::MAX`, `EBADF` for a negative host
+descriptor, or the error the OS reports.
 
 <div class="ref-item" id="std-sys-set_file_nocache"><a class="ref-name" href="#std-sys-set_file_nocache">std.sys.set_file_nocache</a></div>
 
@@ -336,11 +519,15 @@ Hints the kernel about expected access to `[offset, offset + len)` of borrowed d
 pub fn std.sys.set_file_nocache(fd: std.os.BorrowedFd, enabled: bool) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Enables or disables page-cache bypass for borrowed descriptor `fd` (`fcntl(F_NOCACHE)`) on macOS.
+Enables or disables page-cache bypass for borrowed descriptor `fd` (`fcntl(F_NOCACHE)`) on
+macOS. Accepts a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) so callers holding `Option<std.os.Fd>` can
+configure caching in place via [`std.os.borrow_fd_opt`](std-os.html#std-os-borrow_fd_opt). Linux has no per-descriptor equivalent
+without reopening with `O_DIRECT`, so non-macOS hosts and virtual descriptors (no
+`Fs.native_fd`) fail with the `ENOTSUP` kind. A negative host descriptor fails `EBADF`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for std.sys.FileAdvice</code> <code>Show for std.sys.FileAdvice</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_FileAdvice">Eq for std.sys.FileAdvice</code> <code id="std-sys-Show_for_FileAdvice">Show for std.sys.FileAdvice</code></p>
 
 
 ## std/sys/caps.blood
@@ -379,7 +566,10 @@ Test layer returning `No` for every capability (forces unavailable fallback path
 pub layer std.sys.Caps.Live: std.sys.Caps needs { std.os.Libc }
 ```
 
-Live host probe layer.
+Live host probe layer. Requires [`std.os.Libc`](std-os.html#std-os-Libc) (`.Ffi` capability) so pure `caps: []`
+packages cannot wire host `syscall`/`dlsym` probes without explicit authority (`Cap.Caps`
+is a derived bit, widened one-way from `Cap.Ffi` by `widen_derived_caps`). Each `query` runs its
+probe directly; call [`std.sys.caps_snapshot`](std-sys.html#std-sys-caps_snapshot) once at startup rather than in a hot loop.
 
 <p class="ref-kind">Structs</p>
 
@@ -389,14 +579,16 @@ Live host probe layer.
 pub struct std.sys.CapSnapshot
 ```
 
-Compact 8-byte snapshot of all [`std.sys.Cap`](std-sys.html#std-sys-Cap) states (2 bits per capability: `0=no`, `1=yes`, `2=denied`).
+Compact 8-byte snapshot of all [`std.sys.Cap`](std-sys.html#std-sys-Cap) states (2 bits per capability: `0=no`, `1=yes`,
+`2=denied`). Capture once at startup with [`std.sys.caps_snapshot`](std-sys.html#std-sys-caps_snapshot) to avoid repeating probe
+syscalls on hot paths.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-Cap"><a class="ref-name" href="#std-sys-Cap">std.sys.Cap</a></div>
 
 ```blood sig
-pub enum std.sys.Cap
+pub enum std.sys.Cap { IoUring, IoUringDeferTaskrun, IoUringNoSqarray, MembarrierPrivateExpedited, Epoll, Kqueue, Iocp, OsSyncWait, WaitOnAddress }
 ```
 
 Optional platform capabilities with a live runtime probe (or OS-floor presence).
@@ -404,10 +596,20 @@ Optional platform capabilities with a live runtime probe (or OS-floor presence).
 <div class="ref-item" id="std-sys-CapState"><a class="ref-name" href="#std-sys-CapState">std.sys.CapState</a></div>
 
 ```blood sig
-pub enum std.sys.CapState
+pub enum std.sys.CapState { Yes, No, Denied }
 ```
 
 Result of probing one optional OS/kernel capability.
+`No` covers both absent features and transient probe resource exhaustion (`ENOMEM`, `EMFILE`,
+`ENFILE`). `Denied` covers explicit policy refusal (`EPERM`, `EACCES`).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Caps-query"><a class="ref-name" href="#std-sys-Caps-query">std.sys.Caps.query</a></div>
+
+```blood sig
+fn std.sys.Caps.query(cap: Cap) -> CapState
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -485,7 +687,7 @@ Sets `c`'s state in `s`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for std.sys.Cap</code> <code>Eq for std.sys.CapSnapshot</code> <code>Eq for std.sys.CapState</code> <code>Show for std.sys.Cap</code> <code>Show for std.sys.CapState</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_Cap">Eq for std.sys.Cap</code> <code id="std-sys-Eq_for_CapSnapshot">Eq for std.sys.CapSnapshot</code> <code id="std-sys-Eq_for_CapState">Eq for std.sys.CapState</code> <code id="std-sys-Show_for_Cap">Show for std.sys.Cap</code> <code id="std-sys-Show_for_CapState">Show for std.sys.CapState</code></p>
 
 
 ## std/sys/clotmon.blood
@@ -495,7 +697,7 @@ Sets `c`'s state in `s`.
 <div class="ref-item" id="std-rt-ClotmonConfig"><a class="ref-name" href="#std-rt-ClotmonConfig">std.rt.ClotmonConfig</a></div>
 
 ```blood sig
-pub struct ClotmonConfig
+pub struct ClotmonConfig { sleep_base_ns: u64, sleep_max_ns: u64, starvation_ns: u64, keepalive_base_ns: u64, ctl: CtlConfig }
 ```
 
 Tuning for [`std.rt.ClotmonState`](std-sys.html#std-rt-ClotmonState); [`std.rt.ClotmonConfig.default`](std-sys.html#std-rt-ClotmonConfig-default) is the shipped tuning.
@@ -503,15 +705,20 @@ Tuning for [`std.rt.ClotmonState`](std-sys.html#std-rt-ClotmonState); [`std.rt.C
 <div class="ref-item" id="std-rt-ClotmonObs"><a class="ref-name" href="#std-rt-ClotmonObs">std.rt.ClotmonObs</a></div>
 
 ```blood sig
-pub struct ClotmonObs
+pub struct ClotmonObs { runnable_ps: u32, blocked_ps: u32, queued_tasks: u64, tasks_completed: u64, mem_pressure_bp: u32, mem_pressure_high: bool, carrier_release_no_wake: bool, eagain_no_rewake: bool, mutex_contended: bool, codel_min_wake_lag_ns: u64 }
 ```
 
 One scheduler observation fed to [`std.rt.ClotmonState.tick`](std-sys.html#std-rt-ClotmonState-tick).
 
+- `mem_pressure_bp: u32`: Memory pressure in basis points (0..10000), e.g. PSI memory or cgroup high ratio.
+- `mem_pressure_high: bool`: Hard memory reclaim pressure: keep-alive becomes 0 and controller growth stops.
+- `carrier_release_no_wake: bool`: A carrier just released without waking; suppress a same-window starvation wake.
+- `eagain_no_rewake: bool`: Last carrier spawn hit EAGAIN; do not re-wake/spawn again while set.
+
 <div class="ref-item" id="std-rt-ClotmonSnapshot"><a class="ref-name" href="#std-rt-ClotmonSnapshot">std.rt.ClotmonSnapshot</a></div>
 
 ```blood sig
-pub struct ClotmonSnapshot
+pub struct ClotmonSnapshot { armed: bool, backoff_ns: u64, next_sleep_ns: u64, starvation_wakes: u64, handoffs_clotmon: u64, keepalive_ns: u64, ctl_mode: CtlMode, ctl_applied: u32, ctl_recommended: u32, ctl_p_eff: u32, ctl_c_eff_pm: u32, ctl_phase: CtlPhase, ctl_reason: CtlReason, ctl_steps: u64, next_ctl_ns: u64, ticks: u64 }
 ```
 
 Compact Clotmon snapshot for the stats formatter.
@@ -519,23 +726,29 @@ Compact Clotmon snapshot for the stats formatter.
 <div class="ref-item" id="std-rt-ClotmonState"><a class="ref-name" href="#std-rt-ClotmonState">std.rt.ClotmonState</a></div>
 
 ```blood sig
-pub struct ClotmonState
+pub struct ClotmonState { cfg: ClotmonConfig, ctl: WidthController, armed: bool, backoff_ns: u64, next_sleep_ns: u64, next_ctl_ns: u64, ctl_started: bool, ctl_steps: u64, ctl_mode: CtlMode, ctl_reason: CtlReason, ctl_phase: CtlPhase, ctl_applied: u32, ctl_recommended: u32, ctl_p_eff: u32, ctl_c_eff_pm: u32, ctl_resized: bool, ctl_saturated: bool, last_now_ns: u64, have_progress: bool, last_progress_ns: u64, last_completed: u64, queued_prev: bool, starve_started: bool, starve_woke: bool, last_starve_wake_ns: u64, starvation_wakes: u64, handoffs_clotmon: u64, keepalive_ns: u64, ticks: u64 }
 ```
 
-The monitor state; build with [`std.rt.ClotmonState.new`](std-sys.html#std-rt-ClotmonState-new) and advance with [`std.rt.ClotmonState.tick`](std-sys.html#std-rt-ClotmonState-tick) plus [`std.rt.ClotmonState.controller_step`](std-sys.html#std-rt-ClotmonState-controller_step) (or [`std.rt.ClotmonState.tick_with_snapshot`](std-sys.html#std-rt-ClotmonState-tick_with_snapshot)) when the controller epoch is due.
+The monitor state; build with [`std.rt.ClotmonState.new`](std-sys.html#std-rt-ClotmonState-new) and advance with
+[`std.rt.ClotmonState.tick`](std-sys.html#std-rt-ClotmonState-tick) plus [`std.rt.ClotmonState.controller_step`](std-sys.html#std-rt-ClotmonState-controller_step) (or
+[`std.rt.ClotmonState.tick_with_snapshot`](std-sys.html#std-rt-ClotmonState-tick_with_snapshot)) when the controller epoch is due.
 
 <div class="ref-item" id="std-rt-ClotmonTick"><a class="ref-name" href="#std-rt-ClotmonTick">std.rt.ClotmonTick</a></div>
 
 ```blood sig
-pub struct ClotmonTick
+pub struct ClotmonTick { event: ClotmonEvent, starvation_wake: bool, armed: bool, next_sleep_ns: u64, ctl_due: bool, controller_stepped: bool, keepalive_ns: u64, ctl_mode: CtlMode, ctl_applied: u32, ctl_recommended: u32, ctl_phase: CtlPhase, ctl_reason: CtlReason, ctl_resized: bool, next_ctl_ns: u64 }
 ```
 
 One tick's verdict and current settings.
 
+- `event: ClotmonEvent`: Primary event: `StarvationWake` whenever `starvation_wake` is set, else `None`.
+- `starvation_wake: bool`: Whether the starvation hatch fired.
+- `next_sleep_ns: u64`: Delay to the next tick, or 0 when disarmed (sleep until new work wakes the monitor).
+
 <div class="ref-item" id="std-rt-TasksStatsConfig"><a class="ref-name" href="#std-rt-TasksStatsConfig">std.rt.TasksStatsConfig</a></div>
 
 ```blood sig
-pub struct TasksStatsConfig
+pub struct TasksStatsConfig { sink: TasksStatsSink }
 ```
 
 Parsed `BLOOD_TASKS_STATS` / `BLOOD_TASKS_STATS_FD` configuration.
@@ -545,15 +758,17 @@ Parsed `BLOOD_TASKS_STATS` / `BLOOD_TASKS_STATS_FD` configuration.
 <div class="ref-item" id="std-rt-ClotmonEvent"><a class="ref-name" href="#std-rt-ClotmonEvent">std.rt.ClotmonEvent</a></div>
 
 ```blood sig
-pub enum ClotmonEvent
+pub enum ClotmonEvent { None, StarvationWake }
 ```
 
 What one tick asks the runtime to do.
 
+- `StarvationWake`: Check for a wake / elastic carrier; never a trap or guaranteed spawn.
+
 <div class="ref-item" id="std-rt-TasksStatsSink"><a class="ref-name" href="#std-rt-TasksStatsSink">std.rt.TasksStatsSink</a></div>
 
 ```blood sig
-pub enum TasksStatsSink
+pub enum TasksStatsSink { Off, StdErr, Fd { fd: i32 } }
 ```
 
 Where `blood.tasks.stats.v1` should be written.
@@ -660,7 +875,8 @@ fn std.rt.clotmon_json_key_u64(mut out: [u8], at: u64, key: str, value: u64) -> 
 pub fn clotmon_json_put_str(mut out: [u8], at: u64, s: str) -> u64
 ```
 
-Writes `s` as one quoted RFC 8259 JSON string into `out` at `at`, escaping quotes, backslashes and control bytes; returns the new cursor (may exceed `out.len()` when short).
+Writes `s` as one quoted RFC 8259 JSON string into `out` at `at`, escaping quotes,
+backslashes and control bytes; returns the new cursor (may exceed `out.len()` when short).
 
 <div class="ref-item" id="std-rt-clotmon_keepalive_ns"><a class="ref-name" href="#std-rt-clotmon_keepalive_ns">std.rt.clotmon_keepalive_ns</a></div>
 
@@ -668,7 +884,8 @@ Writes `s` as one quoted RFC 8259 JSON string into `out` at `at`, escaping quote
 pub fn clotmon_keepalive_ns(base_ns: u64, mem_pressure_bp: u32, mem_pressure_high: bool) -> u64
 ```
 
-PSI-scaled idle carrier keep-alive: `base_ns * (10000 - pressure_bp) / 10000` in exact integer math, clamped to `[0, base_ns]`; `mem_pressure_high` returns 0 (immediate reap).
+PSI-scaled idle carrier keep-alive: `base_ns * (10000 - pressure_bp) / 10000` in exact
+integer math, clamped to `[0, base_ns]`; `mem_pressure_high` returns 0 (immediate reap).
 
 <div class="ref-item" id="std-rt-clotmon_parse_fd"><a class="ref-name" href="#std-rt-clotmon_parse_fd">std.rt.clotmon_parse_fd</a></div>
 
@@ -676,7 +893,8 @@ PSI-scaled idle carrier keep-alive: `base_ns * (10000 - pressure_bp) / 10000` in
 fn std.rt.clotmon_parse_fd(s: str, start: u64, end: u64) -> (i32, bool)
 ```
 
-Parses a positive decimal fd in `s[start..end]`; `(0, false)` on empty, non-digit, zero or overflow beyond the i32 fd range.
+Parses a positive decimal fd in `s[start..end]`; `(0, false)` on empty, non-digit, zero or
+overflow beyond the i32 fd range.
 
 <div class="ref-item" id="std-rt-clotmon_snap_pressure_high"><a class="ref-name" href="#std-rt-clotmon_snap_pressure_high">std.rt.clotmon_snap_pressure_high</a></div>
 
@@ -726,7 +944,9 @@ True when the next tick should sample host telemetry and step the width controll
 pub fn ClotmonState.controller_step(mut c: ClotmonState, now_ns: u64, snap: std.sys.TelemetrySnapshot, obs: ClotmonObs) -> CtlDecision
 ```
 
-Steps the delegated [`std.rt.WidthController`](std-sys.html#std-rt-WidthController) with a fresh telemetry snapshot.
+Steps the delegated [`std.rt.WidthController`](std-sys.html#std-rt-WidthController) with a fresh telemetry snapshot. `snap.now_ns`
+should be sampled at `now_ns`; the next epoch comes from `decision.next_epoch_ns`. The default
+config stays `ObserveOnly`, so only the recommendation changes until Active is selected.
 
 <div class="ref-item" id="std-rt-ClotmonState-default"><a class="ref-name" href="#std-rt-ClotmonState-default">std.rt.ClotmonState.default</a></div>
 
@@ -748,7 +968,8 @@ pub fn ClotmonState.keepalive_ns(c: ClotmonState) -> u64
 pub fn ClotmonState.new(move cfg: ClotmonConfig, seed: u64) -> ClotmonState
 ```
 
-A monitor with `cfg`; `seed` seeds [`std.rt.WidthController`](std-sys.html#std-rt-WidthController)'s epoch jitter (0 picks its fixed fallback seed).
+A monitor with `cfg`; `seed` seeds [`std.rt.WidthController`](std-sys.html#std-rt-WidthController)'s epoch jitter (0 picks its
+fixed fallback seed).
 
 <div class="ref-item" id="std-rt-ClotmonState-next_sleep_ns"><a class="ref-name" href="#std-rt-ClotmonState-next_sleep_ns">std.rt.ClotmonState.next_sleep_ns</a></div>
 
@@ -770,7 +991,9 @@ A read-only snapshot for telemetry and the stats formatter.
 pub fn ClotmonState.tick(mut c: ClotmonState, now_ns: u64, obs: ClotmonObs) -> ClotmonTick
 ```
 
-Folds one cheap observation at `now_ns` into `c`.
+Folds one cheap observation at `now_ns` into `c`. No telemetry sampling happens here; when
+`t.ctl_due` is true, call [`std.rt.ClotmonState.controller_step`](std-sys.html#std-rt-ClotmonState-controller_step) with a fresh snapshot (or
+call [`std.rt.ClotmonState.tick_with_snapshot`](std-sys.html#std-rt-ClotmonState-tick_with_snapshot)).
 
 <div class="ref-item" id="std-rt-ClotmonState-tick_with_snapshot"><a class="ref-name" href="#std-rt-ClotmonState-tick_with_snapshot">std.rt.ClotmonState.tick_with_snapshot</a></div>
 
@@ -778,7 +1001,8 @@ Folds one cheap observation at `now_ns` into `c`.
 pub fn ClotmonState.tick_with_snapshot(mut c: ClotmonState, now_ns: u64, obs: ClotmonObs, snap: std.sys.TelemetrySnapshot) -> ClotmonTick
 ```
 
-One tick plus the controller step in the same call when its epoch is due.
+One tick plus the controller step in the same call when its epoch is due. `snap` must be
+sampled at `now_ns` on due ticks; other ticks read only its `mem_pressure_high` flag.
 
 <div class="ref-item" id="std-rt-parse_tasks_stats_env"><a class="ref-name" href="#std-rt-parse_tasks_stats_env">std.rt.parse_tasks_stats_env</a></div>
 
@@ -786,7 +1010,10 @@ One tick plus the controller step in the same call when its epoch is due.
 pub fn parse_tasks_stats_env(raw: Option<str>, fd_raw: Option<str>) -> TasksStatsConfig
 ```
 
-Pure parser for `BLOOD_TASKS_STATS` and `BLOOD_TASKS_STATS_FD`: `BLOOD_TASKS_STATS="1"` or `"stderr"` enables to stderr; a decimal fd in `BLOOD_TASKS_STATS_FD` (or in `BLOOD_TASKS_STATS` other than 1) enables to that descriptor; unset, empty, `"0"`, `"off"` and malformed values are disabled.
+Pure parser for `BLOOD_TASKS_STATS` and `BLOOD_TASKS_STATS_FD`: `BLOOD_TASKS_STATS="1"` or
+`"stderr"` enables to stderr; a decimal fd in `BLOOD_TASKS_STATS_FD` (or in
+`BLOOD_TASKS_STATS` other than 1) enables to that descriptor; unset, empty, `"0"`, `"off"`
+and malformed values are disabled. An explicitly set but invalid FD disables.
 
 <div class="ref-item" id="std-rt-tasks_stats_emit"><a class="ref-name" href="#std-rt-tasks_stats_emit">std.rt.tasks_stats_emit</a></div>
 
@@ -794,7 +1021,8 @@ Pure parser for `BLOOD_TASKS_STATS` and `BLOOD_TASKS_STATS_FD`: `BLOOD_TASKS_STA
 pub fn tasks_stats_emit(mut out: [u8], cfg: TasksStatsConfig, stats: TasksStats, snap: std.sys.TelemetrySnapshot, cm: ClotmonSnapshot) -> u64
 ```
 
-Writes one stats line when `cfg` is enabled; the disabled path returns 0 without touching `out` or allocating.
+Writes one stats line when `cfg` is enabled; the disabled path returns 0 without touching
+`out` or allocating.
 
 <div class="ref-item" id="std-rt-tasks_stats_write_json"><a class="ref-name" href="#std-rt-tasks_stats_write_json">std.rt.tasks_stats_write_json</a></div>
 
@@ -802,7 +1030,11 @@ Writes one stats line when `cfg` is enabled; the disabled path returns 0 without
 pub fn tasks_stats_write_json(mut out: [u8], stats: TasksStats, snap: std.sys.TelemetrySnapshot, cm: ClotmonSnapshot) -> u64
 ```
 
-Formats one compact NDJSON line (`blood.tasks.stats.v1`, ending in `\n`) into `out` from a caller buffer with no heap allocation.
+Formats one compact NDJSON line (`blood.tasks.stats.v1`, ending in `\n`) into `out` from a
+caller buffer with no heap allocation. Returns bytes written, or 0 when `out` is too small.
+Fields are TasksStats in declaration order (with `handoffs_clotmon` from `cm` between
+`handoffs_explicit` and `handoffs_aba_retries`), then host telemetry, then Clotmon fields.
+The v1 key `clotmon_retakes` is always 0: Clotmon never takes `P` from a running carrier.
 
 <div class="ref-item" id="std-rt-TasksStatsConfig-enabled"><a class="ref-name" href="#std-rt-TasksStatsConfig-enabled">std.rt.TasksStatsConfig.enabled</a></div>
 
@@ -828,7 +1060,7 @@ The OS file descriptor to write stats to, or -1 when disabled.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for ClotmonConfig</code> <code>Eq for ClotmonEvent</code> <code>Eq for ClotmonObs</code> <code>Eq for ClotmonSnapshot</code> <code>Eq for ClotmonState</code> <code>Eq for ClotmonTick</code> <code>Eq for TasksStatsConfig</code> <code>Eq for TasksStatsSink</code></p>
+<p class="ref-impls"><code id="std-rt-Eq_for_ClotmonConfig">Eq for std.rt.ClotmonConfig</code> <code id="std-rt-Eq_for_ClotmonEvent">Eq for std.rt.ClotmonEvent</code> <code id="std-rt-Eq_for_ClotmonObs">Eq for std.rt.ClotmonObs</code> <code id="std-rt-Eq_for_ClotmonSnapshot">Eq for std.rt.ClotmonSnapshot</code> <code id="std-rt-Eq_for_ClotmonState">Eq for std.rt.ClotmonState</code> <code id="std-rt-Eq_for_ClotmonTick">Eq for std.rt.ClotmonTick</code> <code id="std-rt-Eq_for_TasksStatsConfig">Eq for std.rt.TasksStatsConfig</code> <code id="std-rt-Eq_for_TasksStatsSink">Eq for std.rt.TasksStatsSink</code></p>
 
 
 ## std/sys/color.blood
@@ -838,10 +1070,11 @@ The OS file descriptor to write stats to, or -1 when disabled.
 <div class="ref-item" id="std-sys-ColorMode"><a class="ref-name" href="#std-sys-ColorMode">std.sys.ColorMode</a></div>
 
 ```blood sig
-pub enum std.sys.ColorMode
+pub enum std.sys.ColorMode { Never, Always, Auto }
 ```
 
-When output is painted with ANSI color: never, always, or auto (a terminal, honoring `NO_COLOR`, `FORCE_COLOR`, and `CLICOLOR_FORCE`).
+When output is painted with ANSI color: never, always, or auto (a terminal, honoring
+`NO_COLOR`, `FORCE_COLOR`, and `CLICOLOR_FORCE`).
 
 <p class="ref-kind">Functions</p>
 
@@ -851,7 +1084,18 @@ When output is painted with ANSI color: never, always, or auto (a terminal, hono
 pub fn std.sys.ColorMode.is_enabled(c: std.sys.ColorMode, fd: i32) -> bool needs { std.sys.Env, std.sys.Stdio, std.os.Libc }
 ```
 
-Whether ANSI color output should be emitted on `fd` (`1` for stdout, `2` for stderr): - Explicit `ColorMode.Never` -> `false`.
+Whether ANSI color output should be emitted on `fd` (`1` for stdout, `2` for stderr):
+- Explicit `ColorMode.Never` -> `false`.
+- Explicit `ColorMode.Always` -> `true`, except on a Windows console that refuses
+  `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (pipes and files still return `true`).
+- `ColorMode.Auto`:
+  1. Non-empty `NO_COLOR` disables color (no-color.org).
+  2. Non-empty, non-`"0"` `FORCE_COLOR` or `CLICOLOR_FORCE` enables color, still returning
+     `false` on a Windows console that refuses `ENABLE_VIRTUAL_TERMINAL_PROCESSING` so legacy
+     consoles never receive raw escapes.
+  3. `CLICOLOR=0` or `TERM=dumb` disables color.
+  4. Otherwise requires `Stdio.is_tty(fd)`, and on Windows idempotently enables virtual
+     terminal processing on real consoles.
 
 <div class="ref-item" id="std-sys-ColorMode-parse"><a class="ref-name" href="#std-sys-ColorMode-parse">std.sys.ColorMode.parse</a></div>
 
@@ -859,18 +1103,19 @@ Whether ANSI color output should be emitted on `fd` (`1` for stdout, `2` for std
 pub fn std.sys.ColorMode.parse(text: str) -> std.sys.ColorMode fails { std.Malformed }
 ```
 
-Parses exactly `"never"`, `"always"` or `"auto"`, failing `std.Malformed { at: 0 }` otherwise.
+Parses exactly `"never"`, `"always"` or `"auto"`, failing `std.Malformed { at: 0 }`
+otherwise.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.ColorMode</code> <code>std.Show for std.sys.ColorMode</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_ColorMode">std.Eq for std.sys.ColorMode</code> <code id="std-sys-Show_for_ColorMode">std.Show for std.sys.ColorMode</code></p>
 
 
 ## std/sys/darwin_tls_roots.blood
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for DarwinEntry</code> <code>std.Eq for DarwinResult</code> <code>std.Eq for DarwinScope</code> <code>std.Eq for DarwinVerdict</code> <code>std.Show for DarwinEntry</code> <code>std.Show for DarwinResult</code> <code>std.Show for DarwinScope</code> <code>std.Show for DarwinVerdict</code></p>
+<p class="ref-impls"><code id="std-Eq_for_DarwinEntry">std.Eq for std.DarwinEntry</code> <code id="std-Eq_for_DarwinResult">std.Eq for std.DarwinResult</code> <code id="std-Eq_for_DarwinScope">std.Eq for std.DarwinScope</code> <code id="std-Eq_for_DarwinVerdict">std.Eq for std.DarwinVerdict</code> <code id="std-Show_for_DarwinEntry">std.Show for std.DarwinEntry</code> <code id="std-Show_for_DarwinResult">std.Show for std.DarwinResult</code> <code id="std-Show_for_DarwinScope">std.Show for std.DarwinScope</code> <code id="std-Show_for_DarwinVerdict">std.Show for std.DarwinVerdict</code></p>
 
 
 ## std/sys/dns.blood
@@ -891,7 +1136,10 @@ Hostname and IP-literal resolution to canonical IPv4 / IPv6 text addresses.
 pub shareable service std.sys.DnsTable
 ```
 
-Control surface paired with `std.sys.Dns.Memory`: seeds addresses or simulated failures inside a `provide { std.sys.Dns.Memory } { ..
+Control surface paired with `std.sys.Dns.Memory`: seeds addresses or simulated failures inside a
+`provide { std.sys.Dns.Memory } { .. }` block without any network or OS call. Custom resolver
+tests can shadow `std.sys.Dns` inside `provide { std.sys.Dns.Memory }` and read the outer seeded
+table via `std.sys.DnsTable.lookup`.
 
 <p class="ref-kind">Layers</p>
 
@@ -901,7 +1149,10 @@ Control surface paired with `std.sys.Dns.Memory`: seeds addresses or simulated f
 pub layer std.sys.Dns.Live: std.sys.Dns
 ```
 
-The machine's resolver via `getaddrinfo`.
+The machine's resolver via `getaddrinfo`. Calls `std.sys.wsa_ensure()` first on Windows and
+frees the `addrinfo` list via `freeaddrinfo` on every exit path once `getaddrinfo` succeeds.
+Brackets `getaddrinfo` with `std.rt.enter_blocking` / `std.rt.exit_blocking` on non-Wasm
+targets so blocking DNS calls release their `PoolTasks` runnable slot.
 
 <div class="ref-item" id="std-sys-Dns-Memory"><a class="ref-name" href="#std-sys-Dns-Memory">std.sys.Dns.Memory</a></div>
 
@@ -910,13 +1161,18 @@ pub layer std.sys.Dns.Memory: std.sys.Dns, std.sys.DnsTable
 ```
 
 Pure in-memory `std.sys.Dns` and `std.sys.DnsTable` for offline deterministic unit tests.
+Provide `std.sys.Dns.Memory` alone — each `provide` owns a fresh table shared by `std.sys.Dns`
+and `std.sys.DnsTable`, released automatically when the scope ends. Host names are validated
+with `dns_validate_host` and matched ASCII case-insensitively. For custom resolver tests over a
+separately seeded table, provide `std.sys.Dns.Memory` on the outside and a narrower
+`std.sys.Dns` wrapper inside it (forwarding `std.sys.DnsTable` or outer `std.sys.Dns`).
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-AddrInfoLayout"><a class="ref-name" href="#std-sys-AddrInfoLayout">std.sys.AddrInfoLayout</a></div>
 
 ```blood sig
-pub struct std.sys.AddrInfoLayout
+pub struct std.sys.AddrInfoLayout { size: u64, flags_off: u64, family_off: u64, socktype_off: u64, protocol_off: u64, addrlen_off: u64, addr_off: u64, canonname_off: u64, next_off: u64 }
 ```
 
 Byte offsets of `struct addrinfo` / `ADDRINFOA` fields for a target OS.
@@ -924,15 +1180,23 @@ Byte offsets of `struct addrinfo` / `ADDRINFOA` fields for a target OS.
 <div class="ref-item" id="std-sys-CAddrInfo"><a class="ref-name" href="#std-sys-CAddrInfo">std.sys.CAddrInfo</a></div>
 
 ```blood sig
-pub struct std.sys.CAddrInfo
+pub struct std.sys.CAddrInfo { flags: i32, family: i32, socktype: i32, protocol: i32, addrlen: u32, pad: u32, ptr_24: u64, ptr_32: u64, next: u64 }
 ```
 
-C `struct addrinfo` / Win64 `ADDRINFOA` (48 bytes, 8-aligned on LP64 Linux x86-64/aarch64, Darwin arm64/x86-64, and Win64 x86-64/arm64).
+C `struct addrinfo` / Win64 `ADDRINFOA` (48 bytes, 8-aligned on LP64 Linux x86-64/aarch64,
+Darwin arm64/x86-64, and Win64 x86-64/arm64).
+
+The two 8-byte pointers at offsets 24 and 32 depend on the C library:
+- Linux (glibc or musl): `ptr_24` is `ai_addr`, `ptr_32` is `ai_canonname`.
+- Android (Bionic) and Darwin: `ptr_24` is `ai_canonname`, `ptr_32` is `ai_addr`.
+- Windows (`_WIN64` `ADDRINFOA`): `addrlen`+`pad` is 8-byte `size_t ai_addrlen` at 16,
+  `ptr_24` is `ai_canonname`, `ptr_32` is `ai_addr`.
+`hints` leaves both zero.
 
 <div class="ref-item" id="std-sys-DnsRecords"><a class="ref-name" href="#std-sys-DnsRecords">std.sys.DnsRecords</a></div>
 
 ```blood sig
-pub struct std.sys.DnsRecords
+pub struct std.sys.DnsRecords { entries: std.Map<str, std.Vec<str>>, errors: std.Map<str, DnsError> }
 ```
 
 In-memory DNS records for `std.sys.Dns.Memory`.
@@ -942,10 +1206,17 @@ In-memory DNS records for `std.sys.Dns.Memory`.
 <div class="ref-item" id="std-sys-DnsError"><a class="ref-name" href="#std-sys-DnsError">std.sys.DnsError</a></div>
 
 ```blood sig
-pub enum std.sys.DnsError
+pub enum std.sys.DnsError { InvalidHost { host: str }, NotFound { host: str }, TemporaryFailure { host: str }, ServerFailure { host: str }, OutOfMemory { host: str }, Platform { host: str, code: i32 } }
 ```
 
 Why resolving a host name through `std.sys.Dns` failed.
+
+- `InvalidHost { host: str }`: Host name is empty, over 253 bytes, or contains a NUL, whitespace, or ASCII control byte.
+- `NotFound { host: str }`: Host name does not exist or yielded no usable IPv4/IPv6 address (`EAI_NONAME`, `EAI_NODATA`).
+- `TemporaryFailure { host: str }`: Transient name-resolution failure (`EAI_AGAIN`).
+- `ServerFailure { host: str }`: Non-recoverable name-server failure (`EAI_FAIL`).
+- `OutOfMemory { host: str }`: Resolver failed to allocate memory (`EAI_MEMORY`).
+- `Platform { host: str, code: i32 }`: Any other `getaddrinfo` failure, carrying the host's raw `EAI_*` / Winsock code.
 
 <p class="ref-kind">Constants</p>
 
@@ -969,7 +1240,8 @@ pub const std.sys.EAI_AGAIN: i32
 pub const std.sys.EAI_BADFLAGS: i32
 ```
 
-`getaddrinfo` error codes (`<netdb.h>` / `<ws2tcpip.h>`): negative under Linux glibc, small positive values on Darwin, Winsock error codes on Windows.
+`getaddrinfo` error codes (`<netdb.h>` / `<ws2tcpip.h>`): negative under Linux glibc, small
+positive values on Darwin, Winsock error codes on Windows.
 
 <div class="ref-item" id="std-sys-EAI_FAIL"><a class="ref-name" href="#std-sys-EAI_FAIL">std.sys.EAI_FAIL</a></div>
 
@@ -1045,12 +1317,54 @@ pub const std.sys.SIN6_ADDR_OFF: u64
 pub const std.sys.SOCKADDR_IN_LEN: u32
 ```
 
-Minimum byte length of `struct sockaddr_in` and `struct sockaddr_in6` (same on Linux, Darwin, and Windows).
+Minimum byte length of `struct sockaddr_in` and `struct sockaddr_in6` (same on Linux, Darwin,
+and Windows).
 
 <div class="ref-item" id="std-sys-SOCKADDR_IN6_LEN"><a class="ref-name" href="#std-sys-SOCKADDR_IN6_LEN">std.sys.SOCKADDR_IN6_LEN</a></div>
 
 ```blood sig
 pub const std.sys.SOCKADDR_IN6_LEN: u32
+```
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Dns-resolve"><a class="ref-name" href="#std-sys-Dns-resolve">std.sys.Dns.resolve</a></div>
+
+```blood sig
+fn std.sys.Dns.resolve(host: str) -> std.Vec<str> fails { DnsError }
+```
+
+Resolves `host` to one or more canonical address strings (dotted-quad IPv4 and RFC 5952
+IPv6), preserving resolver order without duplicates.
+
+<div class="ref-item" id="std-sys-DnsTable-clear"><a class="ref-name" href="#std-sys-DnsTable-clear">std.sys.DnsTable.clear</a></div>
+
+```blood sig
+fn std.sys.DnsTable.clear()
+```
+
+<div class="ref-item" id="std-sys-DnsTable-lookup"><a class="ref-name" href="#std-sys-DnsTable-lookup">std.sys.DnsTable.lookup</a></div>
+
+```blood sig
+fn std.sys.DnsTable.lookup(host: str) -> std.Vec<str> fails { DnsError }
+```
+
+<div class="ref-item" id="std-sys-DnsTable-remove"><a class="ref-name" href="#std-sys-DnsTable-remove">std.sys.DnsTable.remove</a></div>
+
+```blood sig
+fn std.sys.DnsTable.remove(host: str)
+```
+
+<div class="ref-item" id="std-sys-DnsTable-set"><a class="ref-name" href="#std-sys-DnsTable-set">std.sys.DnsTable.set</a></div>
+
+```blood sig
+fn std.sys.DnsTable.set(host: str, addrs: std.Vec<str>)
+```
+
+<div class="ref-item" id="std-sys-DnsTable-set_error"><a class="ref-name" href="#std-sys-DnsTable-set_error">std.sys.DnsTable.set_error</a></div>
+
+```blood sig
+fn std.sys.DnsTable.set_error(host: str, err: DnsError)
 ```
 
 <p class="ref-kind">Functions</p>
@@ -1093,7 +1407,11 @@ Reads an 8-byte aligned pointer / word at `base + off` from a C-owned struct.
 pub fn std.sys.addrinfo_layout() -> std.sys.AddrInfoLayout
 ```
 
-`struct addrinfo` byte layout for this target OS.
+Default layout for this OS tag ([`std.sys.addrinfo_layout_for_os`](std-sys.html#std-sys-addrinfo_layout_for_os)). On `.Linux`, this uses
+glibc/musl offsets (`ai_addr` at 24, `ai_canonname` at 32); Android's Bionic swaps those two
+pointers (`ai_canonname` at 24, `ai_addr` at 32), so Linux-tagged callers parsing raw
+`addrinfo` results with `AI_CANONNAME` unset select the swapped layout when the pointer at
+offset 24 is null (musl may populate both slots).
 
 <div class="ref-item" id="std-sys-addrinfo_layout_for_os"><a class="ref-name" href="#std-sys-addrinfo_layout_for_os">std.sys.addrinfo_layout_for_os</a></div>
 
@@ -1101,7 +1419,7 @@ pub fn std.sys.addrinfo_layout() -> std.sys.AddrInfoLayout
 pub fn std.sys.addrinfo_layout_for_os(os: std.os.Os) -> std.sys.AddrInfoLayout
 ```
 
-`struct addrinfo` / `ADDRINFOA` byte layout for target OS `os`.
+Default `struct addrinfo` / `ADDRINFOA` layout for `os` (`.Linux` assumes glibc or musl).
 
 <div class="ref-item" id="std-sys-dns_error_of"><a class="ref-name" href="#std-sys-dns_error_of">std.sys.dns_error_of</a></div>
 
@@ -1125,7 +1443,8 @@ Maps a non-zero `getaddrinfo` return `code` to `DnsError` for target OS `os`.
 pub fn std.sys.dns_validate_host(host: str) fails { std.sys.DnsError }
 ```
 
-Validates `host` before any resolver call: rejects empty, `> 253` bytes, embedded NUL, ASCII whitespace (`<= 0x20`), and DEL (`0x7f`) with `DnsError.InvalidHost`.
+Validates `host` before any resolver call: rejects empty, `> 253` bytes, embedded NUL,
+ASCII whitespace (`<= 0x20`), and DEL (`0x7f`) with `DnsError.InvalidHost`.
 
 <div class="ref-item" id="std-sys-format_ipv4"><a class="ref-name" href="#std-sys-format_ipv4">std.sys.format_ipv4</a></div>
 
@@ -1141,11 +1460,13 @@ Formats four IPv4 address octets in canonical dotted-quad text (`127.0.0.1`).
 pub fn std.sys.format_ipv6(bytes: [u8; 16]) -> str
 ```
 
-Formats sixteen IPv6 address bytes in canonical RFC 5952 text (lowercase hex, no leading zeros, first longest run of two or more zero groups collapsed to `::`, and IPv4-mapped `::ffff:a.b.c.d`).
+Formats sixteen IPv6 address bytes in canonical RFC 5952 text (lowercase hex, no leading
+zeros, first longest run of two or more zero groups collapsed to `::`, and IPv4-mapped
+`::ffff:a.b.c.d`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.AddrInfoLayout</code> <code>std.Eq for std.sys.DnsError</code> <code>std.Show for std.sys.AddrInfoLayout</code> <code>std.Show for std.sys.DnsError</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_AddrInfoLayout">std.Eq for std.sys.AddrInfoLayout</code> <code id="std-sys-Eq_for_DnsError">std.Eq for std.sys.DnsError</code> <code id="std-sys-Show_for_AddrInfoLayout">std.Show for std.sys.AddrInfoLayout</code> <code id="std-sys-Show_for_DnsError">std.Show for std.sys.DnsError</code></p>
 
 
 ## std/sys/env.blood
@@ -1158,7 +1479,8 @@ Formats sixteen IPv6 address bytes in canonical RFC 5952 text (lowercase hex, no
 pub layer std.sys.Env.Empty: std.sys.Env
 ```
 
-An empty, zero-allocation immutable [`std.sys.Env`](std-sys.html#std-sys-Env) with no variables, no arguments, and an empty host name.
+An empty, zero-allocation immutable [`std.sys.Env`](std-sys.html#std-sys-Env) with no variables, no arguments, and an
+empty host name.
 
 <div class="ref-item" id="std-sys-Env-Fixed"><a class="ref-name" href="#std-sys-Env-Fixed">std.sys.Env.Fixed</a></div>
 
@@ -1174,14 +1496,17 @@ An immutable [`std.sys.Env`](std-sys.html#std-sys-Env) served from `map`, with n
 pub layer std.sys.Env.Overlay(move patch: std.sys.EnvPatch): std.sys.Env needs { std.sys.Env }
 ```
 
-Layers `patch` over the enclosing [`std.sys.Env`](std-sys.html#std-sys-Env) using [`std.sys.EnvCase.host`](std-sys.html#std-sys-EnvCase-host) without mutating process state.
+Layers `patch` over the enclosing [`std.sys.Env`](std-sys.html#std-sys-Env) using [`std.sys.EnvCase.host`](std-sys.html#std-sys-EnvCase-host) without
+mutating process state. Single-key lookups scan `patch` in reverse in O(ops) before querying
+the outer layer; `arg`, `arg0_bytes`, `arg_bytes`, and `hostname` delegate directly to the
+outer layer.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-EnvEntryBytes"><a class="ref-name" href="#std-sys-EnvEntryBytes">std.sys.EnvEntryBytes</a></div>
 
 ```blood sig
-pub struct std.sys.EnvEntryBytes
+pub struct std.sys.EnvEntryBytes { key: std.bytes.Bytes, value: std.bytes.Bytes }
 ```
 
 One raw `(key, value)` environment entry split once at `=`.
@@ -1194,31 +1519,42 @@ pub struct std.sys.EnvMap
 
 An immutable, ordered collection of validated environment entries paired with its `EnvCase`.
 
+Read lookups borrow the map; key matching never allocates, and a hit returns an owned copy of
+the value. `set`, `unset`, and `apply` consume the map and return the updated one.
+
 <div class="ref-item" id="std-sys-EnvPatch"><a class="ref-name" href="#std-sys-EnvPatch">std.sys.EnvPatch</a></div>
 
 ```blood sig
 pub struct std.sys.EnvPatch
 ```
 
-An ordered list of validated `Set` and `Unset` updates applied to an `EnvMap` or layered over an enclosing environment via [`std.sys.Env.Overlay`](std-sys.html#std-sys-Env-Overlay).
+An ordered list of validated `Set` and `Unset` updates applied to an `EnvMap` or layered over
+an enclosing environment via [`std.sys.Env.Overlay`](std-sys.html#std-sys-Env-Overlay).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-ChildEnv"><a class="ref-name" href="#std-sys-ChildEnv">std.sys.ChildEnv</a></div>
 
 ```blood sig
-pub enum std.sys.ChildEnv
+pub enum std.sys.ChildEnv { Inherit, InheritWith { patch: EnvPatch }, Exact { env: EnvMap } }
 ```
 
 Declarative environment specification for spawning a child process.
 
+- `Inherit`: Inherit the active environment (subject to the process layer's default filter).
+- `InheritWith { patch: EnvPatch }`: Inherit the active environment and apply `patch` on top.
+- `Exact { env: EnvMap }`: Pass `env` verbatim, without inheriting or filtering anything.
+
 <div class="ref-item" id="std-sys-EnvCase"><a class="ref-name" href="#std-sys-EnvCase">std.sys.EnvCase</a></div>
 
 ```blood sig
-pub enum std.sys.EnvCase
+pub enum std.sys.EnvCase { Exact, AsciiFold }
 ```
 
 How environment variable names compare for equality.
+
+- `Exact`: Exact byte-for-byte comparison (POSIX).
+- `AsciiFold`: ASCII `A..Z` case-insensitive comparison, matching Windows snapshot lookups.
 
 <p class="ref-kind">Functions</p>
 
@@ -1236,7 +1572,9 @@ An explicitly empty child environment (`Exact { env: EnvMap.empty() }`).
 pub fn std.sys.Env.snapshot() -> std.sys.EnvMap needs { std.sys.Env }
 ```
 
-Captures the active environment into an [`std.sys.EnvMap`](std-sys.html#std-sys-EnvMap) using [`std.sys.EnvCase.host`](std-sys.html#std-sys-EnvCase-host), keeping every valid entry in order (first-wins on lookup) and skipping any entry that violates OS key/value invariants (empty key, `=` in key, or embedded NUL).
+Captures the active environment into an [`std.sys.EnvMap`](std-sys.html#std-sys-EnvMap) using [`std.sys.EnvCase.host`](std-sys.html#std-sys-EnvCase-host),
+keeping every valid entry in order (first-wins on lookup) and skipping any entry that violates
+OS key/value invariants (empty key, `=` in key, or embedded NUL).
 
 <div class="ref-item" id="std-sys-Env-var_non_empty"><a class="ref-name" href="#std-sys-Env-var_non_empty">std.sys.Env.var_non_empty</a></div>
 
@@ -1252,7 +1590,8 @@ The value of `name`, mapping both unset and empty (`""`) values to `None`.
 pub fn std.sys.Env.var_strict(name: str) -> std.Option<str> needs { std.sys.Env } fails { std.Malformed }
 ```
 
-Like `std.sys.Env.var`, except a present value whose raw bytes are not valid UTF-8 fails with `std.Malformed { at }` instead of collapsing to `None`.
+Like [`std.sys.Env.var`](std-sys.html#std-sys-Env-var), except a present value whose raw bytes are not valid UTF-8 fails
+with `std.Malformed { at }` instead of collapsing to `None`.
 
 <div class="ref-item" id="std-sys-Env-vars"><a class="ref-name" href="#std-sys-Env-vars">std.sys.Env.vars</a></div>
 
@@ -1260,7 +1599,8 @@ Like `std.sys.Env.var`, except a present value whose raw bytes are not valid UTF
 pub fn std.sys.Env.vars() -> Vec<(str, str)> needs { std.sys.Env }
 ```
 
-All environment entries whose key and value are both valid UTF-8, preserving order and skipping non-UTF-8 entries (never producing `U+FFFD`).
+All environment entries whose key and value are both valid UTF-8, preserving order and
+skipping non-UTF-8 entries (never producing `U+FFFD`).
 
 <div class="ref-item" id="std-sys-EnvCase-host"><a class="ref-name" href="#std-sys-EnvCase-host">std.sys.EnvCase.host</a></div>
 
@@ -1324,7 +1664,8 @@ Builds a map using `EnvCase.host()` from `pairs`, preserving order (first-wins o
 pub fn std.sys.EnvMap.from_entries_in(case_mode: std.sys.EnvCase, move entries: Vec<std.sys.EnvEntryBytes>) -> std.sys.EnvMap fails { std.Malformed }
 ```
 
-Wraps already-split raw entries after validating every key and value, preserving order (first-wins on lookup).
+Wraps already-split raw entries after validating every key and value, preserving order
+(first-wins on lookup).
 
 <div class="ref-item" id="std-sys-EnvMap-from_in"><a class="ref-name" href="#std-sys-EnvMap-from_in">std.sys.EnvMap.from_in</a></div>
 
@@ -1340,7 +1681,8 @@ Builds a map using `case_mode` from `pairs`, preserving order (first-wins on loo
 pub fn std.sys.EnvMap.get(m: std.sys.EnvMap, name: str) -> Option<str>
 ```
 
-Strict UTF-8 lookup (first-wins).
+Strict UTF-8 lookup (first-wins). Returns `None` when `name` is invalid, unset, or the value
+is not valid UTF-8.
 
 <div class="ref-item" id="std-sys-EnvMap-get_bytes"><a class="ref-name" href="#std-sys-EnvMap-get_bytes">std.sys.EnvMap.get_bytes</a></div>
 
@@ -1348,7 +1690,7 @@ Strict UTF-8 lookup (first-wins).
 pub fn std.sys.EnvMap.get_bytes(m: std.sys.EnvMap, name: str) -> Option<std.bytes.Bytes>
 ```
 
-Lossless raw-byte lookup (first-wins).
+Lossless raw-byte lookup (first-wins). Returns `None` only when `name` is invalid or unset.
 
 <div class="ref-item" id="std-sys-EnvMap-is_empty"><a class="ref-name" href="#std-sys-EnvMap-is_empty">std.sys.EnvMap.is_empty</a></div>
 
@@ -1372,7 +1714,8 @@ The number of stored entries.
 pub fn std.sys.EnvMap.set(move m: std.sys.EnvMap, key: str, value: str) -> std.sys.EnvMap fails { std.Malformed }
 ```
 
-Sets `key` to `value`, replacing the first matching entry in place and removing any later case-matching duplicates.
+Sets `key` to `value`, replacing the first matching entry in place and removing any later
+case-matching duplicates.
 
 <div class="ref-item" id="std-sys-EnvMap-set_bytes"><a class="ref-name" href="#std-sys-EnvMap-set_bytes">std.sys.EnvMap.set_bytes</a></div>
 
@@ -1388,7 +1731,7 @@ Raw-byte counterpart to [`std.sys.EnvMap.set`](std-sys.html#std-sys-EnvMap-set).
 pub fn std.sys.EnvMap.unset(move m: std.sys.EnvMap, key: str) -> std.sys.EnvMap
 ```
 
-Removes every entry matching `key` under this map's `case_mode`.
+Removes every entry matching `key` under this map's `case_mode`. Invalid keys are no-ops.
 
 <div class="ref-item" id="std-sys-EnvPatch-is_empty"><a class="ref-name" href="#std-sys-EnvPatch-is_empty">std.sys.EnvPatch.is_empty</a></div>
 
@@ -1436,7 +1779,8 @@ Raw-byte counterpart to [`std.sys.EnvPatch.set`](std-sys.html#std-sys-EnvPatch-s
 pub fn std.sys.EnvPatch.unset(move p: std.sys.EnvPatch, key: str) -> std.sys.EnvPatch
 ```
 
-Appends an `Unset(key)` operation.
+Appends an `Unset(key)` operation. Invalid keys cannot match any valid `EnvMap` entry and are
+skipped so the patch never stores an illegal name.
 
 <div class="ref-item" id="std-sys-EnvPatch-unset_all"><a class="ref-name" href="#std-sys-EnvPatch-unset_all">std.sys.EnvPatch.unset_all</a></div>
 
@@ -1448,7 +1792,7 @@ Appends an `Unset` operation for each valid key in `keys`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for EnvPatchOp</code> <code>std.Eq for std.sys.EnvEntryBytes</code> <code>std.Eq for std.sys.ChildEnv</code> <code>std.Eq for std.sys.EnvCase</code> <code>std.Eq for std.sys.EnvMap</code> <code>std.Eq for std.sys.EnvPatch</code></p>
+<p class="ref-impls"><code id="std-Eq_for_EnvPatchOp">std.Eq for std.EnvPatchOp</code> <code id="std-Eq_for_sys_EnvEntryBytes">std.Eq for std.sys.EnvEntryBytes</code> <code id="std-sys-Eq_for_ChildEnv">std.Eq for std.sys.ChildEnv</code> <code id="std-sys-Eq_for_EnvCase">std.Eq for std.sys.EnvCase</code> <code id="std-sys-Eq_for_EnvMap">std.Eq for std.sys.EnvMap</code> <code id="std-sys-Eq_for_EnvPatch">std.Eq for std.sys.EnvPatch</code></p>
 
 
 ## std/sys/fs.blood
@@ -1461,7 +1805,8 @@ Appends an `Unset` operation for each valid key in `keys`.
 pub shareable service std.sys.Fs default std.sys.SystemFs
 ```
 
-Host filesystem access: whole-file reads, atomic writes, directory listings, metadata and path mutations.
+Host filesystem access: whole-file reads, atomic writes, directory listings, metadata and
+path mutations.
 
 <p class="ref-kind">Layers</p>
 
@@ -1471,7 +1816,12 @@ Host filesystem access: whole-file reads, atomic writes, directory listings, met
 pub layer std.sys.SystemFs: std.sys.Fs
 ```
 
-The machine's filesystem, through `libc` on every backend but Metal.
+The machine's filesystem, through `libc` on every backend but Metal. A failure is an
+`IoError` raised here, naming the path. Blocking file, lock, sync, listing, mapping,
+path-resolve, make_dir_all and remove_tree operations bracket their host calls with
+`std.rt.enter_blocking(.Syscall)` on non-WASM targets, skipping zero-length reads/writes
+and non-blocking flock modes; single-step metadata, path-entry and set-times calls stay
+unbracketed.
 
 <p class="ref-kind">Structs</p>
 
@@ -1481,31 +1831,40 @@ The machine's filesystem, through `libc` on every backend but Metal.
 pub linear struct std.sys.AtomicFile
 ```
 
-Linear handle to an exclusive sibling staging file (`.<leaf>.blood-tmp-<pid>-<n>`) created through [`std.sys.Fs`](std-sys.html#std-sys-Fs).
+Linear handle to an exclusive sibling staging file (`.<leaf>.blood-tmp-<pid>-<n>`) created
+through [`std.sys.Fs`](std-sys.html#std-sys-Fs). Write chunks with `write_all` (or inspect/chmod via `borrow_fd`),
+then publish atomically with `commit`, `commit_durable`, or `commit_durable_staged`, or
+discard with `abort`. Any failure before `rename` succeeds closes the descriptor and removes
+the temp file, leaving any existing target intact. A failed parent-directory flush after
+`rename` leaves the new file in place.
 
 <div class="ref-item" id="std-sys-CopyOptions"><a class="ref-name" href="#std-sys-CopyOptions">std.sys.CopyOptions</a></div>
 
 ```blood sig
-pub struct std.sys.CopyOptions
+pub struct std.sys.CopyOptions { overwrite: CopyOverwrite, mode: CopyMode }
 ```
 
-The knobs `std.sys.Fs.copy_file_with` takes: what to do with a target already there, and which permission bits the copy lands with.
+The knobs [`std.sys.Fs.copy_file_with`](std-sys.html#std-sys-Fs-copy_file_with) takes: what to do with a target already there, and
+which permission bits the copy lands with. `CopyOptions {}` is a replacing copy that keeps the
+source's permission bits.
 
 <div class="ref-item" id="std-sys-DirEntry"><a class="ref-name" href="#std-sys-DirEntry">std.sys.DirEntry</a></div>
 
 ```blood sig
-pub struct std.sys.DirEntry
+pub struct std.sys.DirEntry { name: str, kind: FileKind, hidden: bool }
 ```
 
-One entry in a directory listing (`std.sys.Fs.list`): its leaf `name`, kind, and OS hidden flag (`FILE_ATTRIBUTE_HIDDEN` on Windows; `false` on POSIX/virtual layers).
+One entry in a directory listing (`std.sys.Fs.list`): its leaf `name`, kind, and OS hidden
+flag (`FILE_ATTRIBUTE_HIDDEN` on Windows; `false` on POSIX/virtual layers).
 
 <div class="ref-item" id="std-sys-FileId"><a class="ref-name" href="#std-sys-FileId">std.sys.FileId</a></div>
 
 ```blood sig
-pub struct std.sys.FileId
+pub struct std.sys.FileId { dev: u64, low: u64, high: u64 }
 ```
 
-Identity while the file is open.
+Identity while the file is open. POSIX uses (st_dev, st_ino); Windows uses the
+complete volume serial and all 16 opaque bytes of FILE_ID_128.
 
 <div class="ref-item" id="std-sys-NativeFileFd"><a class="ref-name" href="#std-sys-NativeFileFd">std.sys.NativeFileFd</a></div>
 
@@ -1514,6 +1873,9 @@ pub struct std.sys.NativeFileFd
 ```
 
 Opaque witness that an open file is a real host descriptor handled by [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs).
+Its `priv` field stays sealed to `std.sys`, so callers outside cannot forge a witness for a
+virtual [`std.sys.MemFs`](std-test.html#std-sys-MemFs) or [`std.sys.SimFs`](std-sim.html#std-sys-SimFs) descriptor and bypass [`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd);
+the witness keeps the same borrow lifetime as the open `Fd` it was issued from.
 
 <div class="ref-item" id="std-sys-NativeWatchToken"><a class="ref-name" href="#std-sys-NativeWatchToken">std.sys.NativeWatchToken</a></div>
 
@@ -1526,58 +1888,106 @@ Sealed, non-copyable token minted by [`std.sys.SystemFs`](std-sys.html#std-sys-S
 <div class="ref-item" id="std-sys-Stat"><a class="ref-name" href="#std-sys-Stat">std.sys.Stat</a></div>
 
 ```blood sig
-pub struct std.sys.Stat
+pub struct std.sys.Stat { kind: FileKind, len: u64, modified: std.time.Timestamp, inode: u64, inode_hi: u64, mode: u16, dev: u64, changed: std.time.Timestamp }
 ```
 
-Metadata for a path or descriptor.
+Metadata for a path or descriptor. Use [`std.sys.Stat.file_id`](std-sys.html#std-sys-Stat-file_id) to compare files:
+the low inode word alone can collide, or even be zero, on ReFS.
+
+- `mode: u16`: Raw `st_mode` word on host filesystems (type + permission bits, non-zero for every real POSIX file); `0` on virtual/in-memory layers that do not track POSIX permission bits.
+- `dev: u64`: Device / volume identifier (`st_dev` on POSIX, `FILE_ID_INFO.VolumeSerialNumber` on Win32); `0` on single-volume virtual/in-memory layers.
+- `changed: std.time.Timestamp`: Status-change timestamp (`ctime`: `st_ctim` on Linux, `st_ctimespec` on Darwin, `FILE_BASIC_INFO.ChangeTime` on Win32 falling back to `ftCreationTime` when unavailable or on handle-denied fallbacks), saturated to `i64` nanoseconds like `modified`; Unix epoch (`ns: 0`) on virtual/in-memory layers and devices without a change timestamp.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-AtomicCommitError"><a class="ref-name" href="#std-sys-AtomicCommitError">std.sys.AtomicCommitError</a></div>
 
 ```blood sig
-pub enum std.sys.AtomicCommitError
+pub enum std.sys.AtomicCommitError { Sync { error: IoError }, Close { error: IoError }, Rename { error: IoError }, SyncDir { error: IoError } }
 ```
 
 Failure stage reported by [`std.sys.AtomicFile.commit_durable_staged`](std-sys.html#std-sys-AtomicFile-commit_durable_staged).
 
+Variants split strictly across the `rename` boundary so callers know whether the target path
+was already replaced:
+- `Sync`, `Close`, and `Rename` fail before publication: the staging descriptor is closed, its
+  sibling temp file is removed (ignoring secondary errors), any existing target is untouched,
+  and `error` carries the target's display path.
+- `SyncDir` fails after `rename` already replaced the target: the new file stays in place
+  (never unlinked), and `error` is the exact [`std.sys.IoError`](std-sys.html#std-sys-IoError) returned by
+  [`std.sys.Fs.sync_dir_os`](std-sys.html#std-sys-Fs-sync_dir_os).
+
+- `Sync { error: IoError }`: Flushing the staging descriptor (`Fs.sync`) failed before `rename`.
+- `Close { error: IoError }`: Closing the staging descriptor (`Fs.close`) failed before `rename`.
+- `Rename { error: IoError }`: Renaming the staging file over the target (`Fs.rename_os`) failed.
+- `SyncDir { error: IoError }`: Flushing the parent directory (`Fs.sync_dir_os`) failed after `rename` succeeded.
+
 <div class="ref-item" id="std-sys-CopyMode"><a class="ref-name" href="#std-sys-CopyMode">std.sys.CopyMode</a></div>
 
 ```blood sig
-pub enum std.sys.CopyMode
+pub enum std.sys.CopyMode { Preserve, Default }
 ```
 
-Which permission bits a copy gives the file it lands: the source's own `0o777` bits without setuid, setgid or sticky (`Preserve`), or the `0o644` a newly created file gets (`Default`).
+Which permission bits a copy gives the file it lands: the source's own `0o777` bits without
+setuid, setgid or sticky (`Preserve`), or the `0o644` a newly created file gets (`Default`).
 
 <div class="ref-item" id="std-sys-CopyOverwrite"><a class="ref-name" href="#std-sys-CopyOverwrite">std.sys.CopyOverwrite</a></div>
 
 ```blood sig
-pub enum std.sys.CopyOverwrite
+pub enum std.sys.CopyOverwrite { Replace, FailIfExists }
 ```
 
-What a copy does when something already stands at the target path: replace it in one atomic step, or fail `Exists` and leave it exactly as it was.
+What a copy does when something already stands at the target path: replace it in one atomic
+step, or fail `Exists` and leave it exactly as it was.
 
 <div class="ref-item" id="std-sys-FileKind"><a class="ref-name" href="#std-sys-FileKind">std.sys.FileKind</a></div>
 
 ```blood sig
-pub enum std.sys.FileKind
+pub enum std.sys.FileKind { File, Dir, Symlink, Other }
 ```
 
 <div class="ref-item" id="std-sys-FileTime"><a class="ref-name" href="#std-sys-FileTime">std.sys.FileTime</a></div>
 
 ```blood sig
-pub enum std.sys.FileTime
+pub enum std.sys.FileTime { Omit, Now, At { value: std.time.Timestamp } }
 ```
 
-How `std.sys.Fs.set_times`, `std.sys.Fs.set_times_nofollow`, and `std.sys.Fs.set_times_fd` update an access or modification timestamp.
+How [`std.sys.Fs.set_times`](std-sys.html#std-sys-Fs-set_times), [`std.sys.Fs.set_times_nofollow`](std-sys.html#std-sys-Fs-set_times_nofollow), and [`std.sys.Fs.set_times_fd`](std-sys.html#std-sys-Fs-set_times_fd)
+update an access or modification timestamp.
+
+- `Omit`: Leave the timestamp unchanged (`UTIME_OMIT` on POSIX).
+- `Now`: Set the timestamp to the filesystem's current time (`UTIME_NOW` on POSIX; a deterministic per-instance monotonic nanosecond tick starting at `1` on [`std.sys.MemFs`](std-test.html#std-sys-MemFs) and [`std.sys.SimFs`](std-sim.html#std-sys-SimFs)).
+- `At { value: std.time.Timestamp }`: Set the timestamp to `value` (nanoseconds since 1970-01-01T00:00:00Z).
 
 <div class="ref-item" id="std-sys-OpenHow"><a class="ref-name" href="#std-sys-OpenHow">std.sys.OpenHow</a></div>
 
 ```blood sig
-pub enum std.sys.OpenHow
+pub enum std.sys.OpenHow { Read, ReadNonBlock, ReadNonBlockNoFollow, WriteOnly, WriteOnlyNoFollow, ReadWrite, ReadWriteCreate, ReadWriteCreateNoFollow, ReadCreate, Truncate, Append, CreateNew, ReadWriteNoFollow, ReadWriteCreateNew, ReadWriteCreateTrunc }
 ```
 
-How `std.sys.Fs.open` opens a file: to read it, to read it non-blocking so opening a writerless FIFO never hangs before `Fs.stat_fd` (`ReadNonBlock`), to read and write it in place, to read and write it making it empty when missing without truncating an existing file (`ReadWriteCreate`, as a lock file with holder metadata is), to read it making it empty when missing (`ReadCreate`), or to write it, creating it when it is missing and then truncating it, appending to it, or refusing one already there (`Exists`).
+How `std.sys.Fs.open` opens a file: to read it, to read it non-blocking so opening a writerless
+FIFO never hangs before `Fs.stat_fd` (`ReadNonBlock`), to read and write it in place, to read
+and write it making it empty when missing without truncating an existing file
+(`ReadWriteCreate`, as a lock file with holder metadata is), to read it making it empty when
+missing (`ReadCreate`), or to write it, creating it when it is missing and then truncating it,
+appending to it, or refusing one already there (`Exists`).
+
+`ReadNonBlockNoFollow` is `ReadNonBlock` for a name an attacker may have replaced with a link:
+the kernel refuses a symlink at the final component (`O_NOFOLLOW`; a reparse point is rejected
+under `FILE_FLAG_OPEN_REPARSE_POINT` on Windows) instead of following it.
+
+`ReadWriteCreateNoFollow` is `ReadWriteCreate` for a name an attacker may have replaced with a
+link: the kernel refuses a symlink at the final component (`O_NOFOLLOW`; a reparse point is
+opened itself under `FILE_FLAG_OPEN_REPARSE_POINT` on Windows) instead of creating the file the
+link names. `ReadWriteNoFollow` is the same without `O_CREAT`: a missing path fails
+`NotFound` instead of creating a new file. `WriteOnlyNoFollow` is `WriteOnly` with
+`O_NOFOLLOW`: it opens an existing file write-only without creating or truncating it and
+without following a final-component symlink.
+
+`ReadWriteCreateNew` creates a new file for reading and writing (`O_RDWR | O_CREAT | O_EXCL`),
+failing `Exists` when the path already exists (including a dangling symbolic link).
+`ReadWriteCreateTrunc` opens a file for reading and writing, creating it when missing and
+truncating an existing file to zero length (`O_RDWR | O_CREAT | O_TRUNC`).
 
 <p class="ref-kind">Constants</p>
 
@@ -1587,7 +1997,8 @@ How `std.sys.Fs.open` opens a file: to read it, to read it non-blocking so openi
 pub const std.sys.COPY_CHUNK: u64
 ```
 
-How many bytes `std.sys.Fs.copy_file` moves per read and write when it streams a file: one fixed buffer, so the memory a copy costs never follows the file's size.
+How many bytes `std.sys.Fs.copy_file` moves per read and write when it streams a file: one
+fixed buffer, so the memory a copy costs never follows the file's size.
 
 <div class="ref-item" id="std-sys-MAX_FILE_LEN"><a class="ref-name" href="#std-sys-MAX_FILE_LEN">std.sys.MAX_FILE_LEN</a></div>
 
@@ -1603,7 +2014,480 @@ The longest file `std.sys.Fs.truncate` can ask for: `off_t` is signed 64-bit.
 pub const std.sys.READ_SPARE: u64
 ```
 
-The free bytes a descriptor read (`Fs.read_some`, `Net.recv`, `Stdio.read_in`) makes room for at the end of its `Bytes` before it reads.
+The free bytes a descriptor read (`Fs.read_some`, `Net.recv`, `Stdio.read_in`) makes room for
+at the end of its `Bytes` before it reads.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Fs-allow_native_child_mutations"><a class="ref-name" href="#std-sys-Fs-allow_native_child_mutations">std.sys.Fs.allow_native_child_mutations</a></div>
+
+```blood sig
+fn std.sys.Fs.allow_native_child_mutations(_dir: std.os.Fd) -> bool
+```
+
+Whether the caller may create, write, rename and remove entries directly beneath
+this directory and its pinned subdirectories using native descriptor-relative calls.
+A reopened directory must match the still-open `dir` by file identity. Forwarding
+[`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd) alone leaves these mutations under layer control.
+
+<div class="ref-item" id="std-sys-Fs-close"><a class="ref-name" href="#std-sys-Fs-close">std.sys.Fs.close</a></div>
+
+```blood sig
+fn std.sys.Fs.close(move fd: std.os.Fd) fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Fs-copy_file_with"><a class="ref-name" href="#std-sys-Fs-copy_file_with">std.sys.Fs.copy_file_with</a></div>
+
+```blood sig
+fn std.sys.Fs.copy_file_with(from: str, to: str, opts: CopyOptions) -> u64 fails { IoError }
+```
+
+Copies the regular file at `from` to `to` under `opts`, answering the bytes copied.
+Never follows symlinks at either end, rejects self-copy/hardlinks, and publishes atomically.
+
+<div class="ref-item" id="std-sys-Fs-create_dir_mode"><a class="ref-name" href="#std-sys-Fs-create_dir_mode">std.sys.Fs.create_dir_mode</a></div>
+
+```blood sig
+fn std.sys.Fs.create_dir_mode(path: str, mode: u32) fails { IoError }
+```
+
+Creates `path` atomically with permission bits `mode` (masked by umask; e.g. `0o700` = `448`
+for private scratch directories). In-memory/simulated layers ignore POSIX mode bits.
+
+<div class="ref-item" id="std-sys-Fs-create_dir_mode_os"><a class="ref-name" href="#std-sys-Fs-create_dir_mode_os">std.sys.Fs.create_dir_mode_os</a></div>
+
+```blood sig
+fn std.sys.Fs.create_dir_mode_os(path: std.path.OsPath, mode: u32) fails { IoError }
+```
+
+Creates directory at lossless `OsPath` `path` with permission bits `mode`.
+
+<div class="ref-item" id="std-sys-Fs-exchange"><a class="ref-name" href="#std-sys-Fs-exchange">std.sys.Fs.exchange</a></div>
+
+```blood sig
+fn std.sys.Fs.exchange(_from: str, _to: str) fails { IoError }
+```
+
+Atomically exchanges the directory entries at `from` and `to` without following a trailing
+symbolic link on either path (`renameat2(RENAME_EXCHANGE)` on Linux,
+`renamex_np(RENAME_SWAP)` on macOS). Both paths must already exist on the same filesystem
+and may differ in kind (for example a regular file and a directory, or a file and a
+symbolic link). Exchanging an existing path with itself is a no-op; a missing path leaves
+the other untouched and fails `NotFound`. Never simulates exchange with a non-atomic
+multi-step rename: [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) fails `std.os.ENOTSUP` on Windows, `std.os.ENOSYS`
+on WASM, and propagates unsupported-filesystem errors unchanged. Layers that do not
+override this op fail `std.os.ENOTSUP`.
+
+<div class="ref-item" id="std-sys-Fs-exists"><a class="ref-name" href="#std-sys-Fs-exists">std.sys.Fs.exists</a></div>
+
+```blood sig
+fn std.sys.Fs.exists(path: str) -> bool fails { IoError }
+```
+
+Whether anything stands at `path` (`lstat`, so a dangling symlink counts). A missing
+entry, or a parent that is no directory, answers `false`; any other failure fails.
+
+<div class="ref-item" id="std-sys-Fs-exists_os"><a class="ref-name" href="#std-sys-Fs-exists_os">std.sys.Fs.exists_os</a></div>
+
+```blood sig
+fn std.sys.Fs.exists_os(path: std.path.OsPath) -> bool fails { IoError }
+```
+
+Whether anything stands at lossless `OsPath` `path` (`lstat`, so a dangling symlink counts).
+
+<div class="ref-item" id="std-sys-Fs-link_os"><a class="ref-name" href="#std-sys-Fs-link_os">std.sys.Fs.link_os</a></div>
+
+```blood sig
+fn std.sys.Fs.link_os(from: std.path.OsPath, to: std.path.OsPath) fails { IoError }
+```
+
+Hard-links lossless `OsPath` `from` to `to`, failing `Exists` if `to` already exists.
+
+<div class="ref-item" id="std-sys-Fs-list"><a class="ref-name" href="#std-sys-Fs-list">std.sys.Fs.list</a></div>
+
+```blood sig
+fn std.sys.Fs.list(dir: str) -> std.Vec<DirEntry> fails { IoError }
+```
+
+What `dir` holds, without `.`, `..` or names that aren't UTF-8. [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) sorts it
+by name.
+
+<div class="ref-item" id="std-sys-Fs-list_lossless"><a class="ref-name" href="#std-sys-Fs-list_lossless">std.sys.Fs.list_lossless</a></div>
+
+```blood sig
+fn std.sys.Fs.list_lossless(dir: str) -> std.os.DirListing fails { IoError }
+```
+
+Lists `dir` as [`std.sys.Fs.list`](std-sys.html#std-sys-Fs-list) does, plus the raw bytes of any entry name that is not
+valid UTF-8 (`invalid`). UTF-8-only virtual layers inherit empty `invalid` via `list`.
+
+<div class="ref-item" id="std-sys-Fs-lock"><a class="ref-name" href="#std-sys-Fs-lock">std.sys.Fs.lock</a></div>
+
+```blood sig
+fn std.sys.Fs.lock(fd: std.os.Fd, how: std.os.FlockMode) fails { IoError }
+```
+
+Takes the advisory lock `how` names on `fd`, or releases it (`Unlock`). To test a
+whole-file lock without waiting, open the file again and lock that descriptor with
+`.ExclusiveNonBlocking`: `IoKind.WouldBlock` means someone holds it.
+
+<div class="ref-item" id="std-sys-Fs-make_dir_all"><a class="ref-name" href="#std-sys-Fs-make_dir_all">std.sys.Fs.make_dir_all</a></div>
+
+```blood sig
+fn std.sys.Fs.make_dir_all(path: str) fails { IoError }
+```
+
+Makes the directory `path` and every missing one above it, like `mkdir -p`. A directory
+or symlink already standing at a step is fine; anything else in the way fails `Exists`.
+
+<div class="ref-item" id="std-sys-Fs-mmap_ro_fd"><a class="ref-name" href="#std-sys-Fs-mmap_ro_fd">std.sys.Fs.mmap_ro_fd</a></div>
+
+```blood sig
+fn std.sys.Fs.mmap_ro_fd(fd: std.os.Fd) -> std.ReadMap from {} fails { IoError }
+```
+
+Maps the regular file already open as `fd` read-only over that descriptor, without
+re-resolving any path (no TOCTOU): `SystemFs` maps it directly with one `fstat`, while
+`MemFs`/`SimFs` answer an owned point-in-time snapshot of the open descriptor's bytes.
+
+<div class="ref-item" id="std-sys-Fs-mmap_ro_os"><a class="ref-name" href="#std-sys-Fs-mmap_ro_os">std.sys.Fs.mmap_ro_os</a></div>
+
+```blood sig
+fn std.sys.Fs.mmap_ro_os(path: std.path.OsPath) -> std.ReadMap from {} fails { IoError }
+```
+
+Maps regular file at lossless `OsPath` `path` read-only as a linear `std.ReadMap`.
+
+<div class="ref-item" id="std-sys-Fs-mmap_shm_ro_fd"><a class="ref-name" href="#std-sys-Fs-mmap_shm_ro_fd">std.sys.Fs.mmap_shm_ro_fd</a></div>
+
+```blood sig
+fn std.sys.Fs.mmap_shm_ro_fd(fd: std.os.Fd) -> std.SharedReadMap from {} fails { IoError }
+```
+
+Maps the shared-memory regular file already open as `fd` read-only as an aliasing-safe
+`std.SharedReadMap`: another process may write the pages concurrently, so reads go only
+through bounds-checked atomic loads (`load_u32_le`, `load_u64_le`, `copy_out`).
+
+<div class="ref-item" id="std-sys-Fs-native_fd"><a class="ref-name" href="#std-sys-Fs-native_fd">std.sys.Fs.native_fd</a></div>
+
+```blood sig
+fn std.sys.Fs.native_fd(fd: std.os.Fd) -> std.Option<NativeFileFd> from fd
+```
+
+Opaque [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) witness carrying a non-owning borrow of `fd` when it names
+a real OS descriptor handled by [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) (`Some`), or `None` for virtual,
+in-memory or simulated layers whose descriptors are not kernel file descriptors.
+
+<div class="ref-item" id="std-sys-Fs-open"><a class="ref-name" href="#std-sys-Fs-open">std.sys.Fs.open</a></div>
+
+```blood sig
+fn std.sys.Fs.open(path: str, how: OpenHow) -> std.os.Fd from {} fails { IoError }
+```
+
+Opens `path` as `how` asks (permission bits `0644` when it creates the file). The
+descriptor is close-on-exec, and `close` is the only way to give it back.
+
+<div class="ref-item" id="std-sys-Fs-open_mode_os"><a class="ref-name" href="#std-sys-Fs-open_mode_os">std.sys.Fs.open_mode_os</a></div>
+
+```blood sig
+fn std.sys.Fs.open_mode_os(path: std.path.OsPath, how: OpenHow, mode: u32) -> std.os.Fd from {} fails { IoError }
+```
+
+Opens lossless `OsPath` `path` as `how` asks with explicit POSIX permission bits `mode`
+when creating a new file (ignored on virtual/in-memory layers).
+
+<div class="ref-item" id="std-sys-Fs-read"><a class="ref-name" href="#std-sys-Fs-read">std.sys.Fs.read</a></div>
+
+```blood sig
+fn std.sys.Fs.read(path: str) -> std.Vec<u8> fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Fs-read_at"><a class="ref-name" href="#std-sys-Fs-read_at">std.sys.Fs.read_at</a></div>
+
+```blood sig
+fn std.sys.Fs.read_at(fd: std.os.Fd, at: u64, len: u64, mut into: std.bytes.Bytes) -> u64 fails { IoError }
+```
+
+Appends up to `len` bytes of the file open as `fd`, from file offset `at`, to `into`
+(`pread`, so the descriptor's own offset is neither read nor moved): how many landed,
+fewer than `len` only at end of file. A failure leaves `into` as it was.
+
+<div class="ref-item" id="std-sys-Fs-read_into"><a class="ref-name" href="#std-sys-Fs-read_into">std.sys.Fs.read_into</a></div>
+
+```blood sig
+fn std.sys.Fs.read_into(path: str, mut into: std.bytes.Bytes) fails { IoError }
+```
+
+Appends the whole file at `path` to `into`, so a caller reading many files reuses one
+buffer. A failure leaves the bytes and length of `into` as they were; its capacity may
+have grown.
+
+<div class="ref-item" id="std-sys-Fs-read_into_os"><a class="ref-name" href="#std-sys-Fs-read_into_os">std.sys.Fs.read_into_os</a></div>
+
+```blood sig
+fn std.sys.Fs.read_into_os(path: std.path.OsPath, mut into: std.bytes.Bytes) fails { IoError }
+```
+
+Appends the whole file at lossless `OsPath` `path` to `into`.
+
+<div class="ref-item" id="std-sys-Fs-read_link"><a class="ref-name" href="#std-sys-Fs-read_link">std.sys.Fs.read_link</a></div>
+
+```blood sig
+fn std.sys.Fs.read_link(path: str) -> str fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Fs-read_some"><a class="ref-name" href="#std-sys-Fs-read_some">std.sys.Fs.read_some</a></div>
+
+```blood sig
+fn std.sys.Fs.read_some(fd: std.os.Fd, mut into: std.bytes.Bytes) -> u64 fails { IoError }
+```
+
+Reads once from `fd` onto the end of `into` (`std.bytes.Bytes.read_from_fd`): how many
+bytes landed, `0` at end of file.
+
+<div class="ref-item" id="std-sys-Fs-read_some_max"><a class="ref-name" href="#std-sys-Fs-read_some_max">std.sys.Fs.read_some_max</a></div>
+
+```blood sig
+fn std.sys.Fs.read_some_max(_fd: std.os.Fd, mut _into: std.bytes.Bytes, _max_bytes: u64) -> u64 fails { IoError }
+```
+
+Reads once from `fd` onto the end of `into`, appending at most `max_bytes` bytes even when
+`into` holds more spare capacity. When `max_bytes == 0`, returns `0` immediately without
+reserving capacity or issuing a read (pass `max_bytes > 0` to distinguish a zero cap from
+EOF). On [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs), the single read requests
+`min(max_bytes, max(spare, std.sys.READ_SPARE), std.os.IO_MAX)` bytes (never reserving an
+unbounded `max_bytes` upfront and never consuming more than `max_bytes` from a non-seekable
+stream), reusing existing spare capacity without allocating when it already covers the
+request, retrying `EINTR`, and leaving `into`'s length and existing bytes unchanged on EOF
+or error (capacity may have grown). [`std.sys.SimFs`](std-sim.html#std-sys-SimFs) and [`std.sys.MemFs`](std-test.html#std-sys-MemFs) read at most
+`min(max_bytes, std.sys.READ_SPARE)` bytes and advance the descriptor cursor by the exact
+count returned. Layers that do not override this op fail `std.os.ENOTSUP` (even when
+`max_bytes == 0`) rather than calling [`std.sys.Fs.read_some`](std-sys.html#std-sys-Fs-read_some) and truncating, which would
+discard unread bytes from a non-seekable stream.
+
+<div class="ref-item" id="std-sys-Fs-read_text"><a class="ref-name" href="#std-sys-Fs-read_text">std.sys.Fs.read_text</a></div>
+
+```blood sig
+fn std.sys.Fs.read_text(path: str) -> str fails { IoError, std.Malformed }
+```
+
+<div class="ref-item" id="std-sys-Fs-remove"><a class="ref-name" href="#std-sys-Fs-remove">std.sys.Fs.remove</a></div>
+
+```blood sig
+fn std.sys.Fs.remove(path: str) fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Fs-remove_os"><a class="ref-name" href="#std-sys-Fs-remove_os">std.sys.Fs.remove_os</a></div>
+
+```blood sig
+fn std.sys.Fs.remove_os(path: std.path.OsPath) fails { IoError }
+```
+
+Removes the file, symlink, or empty directory at lossless `OsPath` `path`.
+
+<div class="ref-item" id="std-sys-Fs-remove_tree"><a class="ref-name" href="#std-sys-Fs-remove_tree">std.sys.Fs.remove_tree</a></div>
+
+```blood sig
+fn std.sys.Fs.remove_tree(path: str) fails { IoError }
+```
+
+Removes the file, link or whole directory tree at `path`, like `rm -r`, unlinking a
+symlink and never following it. A `path` that is already gone is done, not a failure.
+
+<div class="ref-item" id="std-sys-Fs-rename"><a class="ref-name" href="#std-sys-Fs-rename">std.sys.Fs.rename</a></div>
+
+```blood sig
+fn std.sys.Fs.rename(from: str, to: str) fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Fs-rename_os"><a class="ref-name" href="#std-sys-Fs-rename_os">std.sys.Fs.rename_os</a></div>
+
+```blood sig
+fn std.sys.Fs.rename_os(from: std.path.OsPath, to: std.path.OsPath) fails { IoError }
+```
+
+Atomically renames lossless `OsPath` `from` over `to`.
+
+<div class="ref-item" id="std-sys-Fs-resolve"><a class="ref-name" href="#std-sys-Fs-resolve">std.sys.Fs.resolve</a></div>
+
+```blood sig
+fn std.sys.Fs.resolve(path: str) -> str fails { IoError }
+```
+
+Resolves `path` against the working directory, expanding symbolic links and folding `.`
+and `..`. Missing trailing components stay folded after their resolved prefix; an empty
+path or a missing component before `..` fails `NotFound`, a non-directory parent
+(including before `..`) fails `NotDir`, and a symlink cycle fails `ELOOP`. If the path
+or a link in its final component ends in a separator or a `.` component, resolving
+an existing non-directory fails `NotDir`.
+
+<div class="ref-item" id="std-sys-Fs-set_times"><a class="ref-name" href="#std-sys-Fs-set_times">std.sys.Fs.set_times</a></div>
+
+```blood sig
+fn std.sys.Fs.set_times(path: str, _atime: FileTime, _mtime: FileTime) fails { IoError }
+```
+
+Sets access and modification timestamps on `path`, following a trailing symbolic link
+(`utimensat(AT_FDCWD, path, times, 0)` on POSIX; `SetFileInformationByHandle(FileBasicInfo)`
+on Windows). Because [`std.sys.Stat`](std-sys.html#std-sys-Stat) exposes only `modified`, [`std.sys.MemFs`](std-test.html#std-sys-MemFs) and
+[`std.sys.SimFs`](std-sim.html#std-sys-SimFs) accept `atime` and store only `mtime`. Both virtual layers use a
+deterministic counter updated only by `set_times*`, not wall-clock writes or truncates.
+Fails `ENOSYS` on WASM and on layers that do not override this op.
+
+<div class="ref-item" id="std-sys-Fs-set_times_fd"><a class="ref-name" href="#std-sys-Fs-set_times_fd">std.sys.Fs.set_times_fd</a></div>
+
+```blood sig
+fn std.sys.Fs.set_times_fd(_fd: std.os.Fd, _atime: FileTime, _mtime: FileTime) fails { IoError }
+```
+
+Sets access and modification timestamps on open descriptor `fd` (`futimens(2)` on POSIX;
+`SetFileInformationByHandle(FileBasicInfo)` with a `ReOpenFile` fallback on Windows). Works
+on read-only and directory descriptors on POSIX, Windows, [`std.sys.MemFs`](std-test.html#std-sys-MemFs), and
+[`std.sys.SimFs`](std-sim.html#std-sys-SimFs). Fails `ENOSYS` on WASM and on layers that do not override this op.
+
+<div class="ref-item" id="std-sys-Fs-set_times_nofollow"><a class="ref-name" href="#std-sys-Fs-set_times_nofollow">std.sys.Fs.set_times_nofollow</a></div>
+
+```blood sig
+fn std.sys.Fs.set_times_nofollow(path: str, _atime: FileTime, _mtime: FileTime) fails { IoError }
+```
+
+Sets access and modification timestamps on `path` without following a trailing symbolic link
+(`utimensat(AT_FDCWD, path, times, AT_SYMLINK_NOFOLLOW)` on POSIX; `FILE_FLAG_OPEN_REPARSE_POINT`
+on Windows), so dangling symbolic links succeed. Fails `ENOSYS` on WASM and on layers that
+do not override this op.
+
+<div class="ref-item" id="std-sys-Fs-size"><a class="ref-name" href="#std-sys-Fs-size">std.sys.Fs.size</a></div>
+
+```blood sig
+fn std.sys.Fs.size(fd: std.os.Fd) -> u64 fails { IoError }
+```
+
+The size in bytes of the file open as `fd` (`fstat`).
+
+<div class="ref-item" id="std-sys-Fs-stat"><a class="ref-name" href="#std-sys-Fs-stat">std.sys.Fs.stat</a></div>
+
+```blood sig
+fn std.sys.Fs.stat(path: str) -> Stat fails { IoError }
+```
+
+Metadata for `path` itself, the entry a symbolic link is rather than its target (`lstat`):
+a link answers `kind = FileKind.Symlink`, so a caller tells the two apart. [`std.sys.Fs.lstat`](std-sys.html#std-sys-Fs-lstat)
+spells the same guarantee for code where the `lstat` answer is the point.
+
+<div class="ref-item" id="std-sys-Fs-stat_fd"><a class="ref-name" href="#std-sys-Fs-stat_fd">std.sys.Fs.stat_fd</a></div>
+
+```blood sig
+fn std.sys.Fs.stat_fd(fd: std.os.Fd) -> Stat fails { IoError }
+```
+
+The metadata of the file open as `fd` (`fstat`), in the shape `stat` answers for a path.
+A caller can compare its file_id with the path's without closing the descriptor.
+
+<div class="ref-item" id="std-sys-Fs-stat_follow_os"><a class="ref-name" href="#std-sys-Fs-stat_follow_os">std.sys.Fs.stat_follow_os</a></div>
+
+```blood sig
+fn std.sys.Fs.stat_follow_os(path: std.path.OsPath) -> Stat fails { IoError }
+```
+
+Metadata for lossless `OsPath` `path` following symbolic links (`stat`).
+
+<div class="ref-item" id="std-sys-Fs-stat_os"><a class="ref-name" href="#std-sys-Fs-stat_os">std.sys.Fs.stat_os</a></div>
+
+```blood sig
+fn std.sys.Fs.stat_os(path: std.path.OsPath) -> Stat fails { IoError }
+```
+
+Metadata for lossless `OsPath` `path` itself without following a final symbolic link (`lstat`).
+
+<div class="ref-item" id="std-sys-Fs-symlink"><a class="ref-name" href="#std-sys-Fs-symlink">std.sys.Fs.symlink</a></div>
+
+```blood sig
+fn std.sys.Fs.symlink(_target: str, link: str) fails { IoError }
+```
+
+Creates a symbolic link at `link` pointing to `target` (`symlinkat(2)` on POSIX). Fails
+`ENOSYS` on Windows, WASM, and virtual layers unless overridden (implemented by
+[`std.sys.MemFs`](std-test.html#std-sys-MemFs) and [`std.sys.SimFs`](std-sim.html#std-sys-SimFs)).
+
+<div class="ref-item" id="std-sys-Fs-sync"><a class="ref-name" href="#std-sys-Fs-sync">std.sys.Fs.sync</a></div>
+
+```blood sig
+fn std.sys.Fs.sync(fd: std.os.Fd, how: std.os.SyncMode) fails { IoError }
+```
+
+Flushes `fd`'s written bytes as `how` asks (`std.os.sync_as`).
+
+<div class="ref-item" id="std-sys-Fs-sync_dir_os"><a class="ref-name" href="#std-sys-Fs-sync_dir_os">std.sys.Fs.sync_dir_os</a></div>
+
+```blood sig
+fn std.sys.Fs.sync_dir_os(dir: std.path.OsPath) fails { IoError }
+```
+
+Flushes directory metadata at lossless `OsPath` `dir` (`""` means working directory `"."`).
+
+<div class="ref-item" id="std-sys-Fs-temp_seed"><a class="ref-name" href="#std-sys-Fs-temp_seed">std.sys.Fs.temp_seed</a></div>
+
+```blood sig
+fn std.sys.Fs.temp_seed(leaf: str) -> (i32, u64)
+```
+
+Returns `(pid, nonce)` to seed exclusive sibling temp filenames beside `leaf` in
+[`std.sys.Fs.write_atomic`](std-sys.html#std-sys-Fs-write_atomic): real `(getpid, temp_nonce)` on host filesystems and
+deterministic `(0, 0)` on virtual or simulated filesystems.
+
+<div class="ref-item" id="std-sys-Fs-truncate"><a class="ref-name" href="#std-sys-Fs-truncate">std.sys.Fs.truncate</a></div>
+
+```blood sig
+fn std.sys.Fs.truncate(fd: std.os.Fd, len: u64) fails { IoError }
+```
+
+Cuts or extends the file open as `fd` to exactly `len` bytes (`ftruncate`); an
+extension reads back as zeros.
+
+<div class="ref-item" id="std-sys-Fs-write"><a class="ref-name" href="#std-sys-Fs-write">std.sys.Fs.write</a></div>
+
+```blood sig
+fn std.sys.Fs.write(path: str, bytes: std.Vec<u8>) fails { IoError }
+```
+
+Replaces `path` with `bytes`. Under [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs), delegates to
+[`std.os.save_atomic`](std-sys.html#std-os-save_atomic): writes a sibling temporary file, flushes file data to stable
+storage (`fsync` or its platform equivalent), atomically renames it over `path`, and syncs
+the parent directory. On POSIX, replacing an existing regular file preserves its `0777`
+mode bits; creating a new file uses mode `0600` masked by `umask`.
+
+[`std.sys.Fs.write_atomic`](std-sys.html#std-sys-Fs-write_atomic) also uses a sibling temporary file and atomic rename, but omits
+`fsync`, so use it for fast atomic replacement when power-loss durability is not required.
+[`std.sys.Fs.open`](std-sys.html#std-sys-Fs-open) (or [`std.sys.Fs.open_mode_os`](std-sys.html#std-sys-Fs-open_mode_os)) with [`std.sys.Fs.write_all`](std-sys.html#std-sys-Fs-write_all) streams
+directly without temporary files or `fsync`. Use [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable) for explicit
+[`std.os.SyncMode`](std-sys.html#std-os-SyncMode) control.
+
+<div class="ref-item" id="std-sys-Fs-write_all"><a class="ref-name" href="#std-sys-Fs-write_all">std.sys.Fs.write_all</a></div>
+
+```blood sig
+fn std.sys.Fs.write_all(fd: std.os.Fd, bytes: [u8]) fails { IoError }
+```
+
+Writes all of `bytes` to `fd`.
+
+<div class="ref-item" id="std-sys-Fs-write_at"><a class="ref-name" href="#std-sys-Fs-write_at">std.sys.Fs.write_at</a></div>
+
+```blood sig
+fn std.sys.Fs.write_at(fd: std.os.Fd, at: u64, bytes: [u8]) -> u64 fails { IoError }
+```
+
+Writes all of `bytes` to the file open as `fd` starting at file offset `at` (`pwrite`, so
+the descriptor's own offset is neither read nor moved), returning `bytes.len` once all bytes
+have landed. Rejects `at > MAX_FILE_LEN`, `at + bytes.len > MAX_FILE_LEN`, `OpenHow.Append`
+(`Invalid` / `EINVAL`), and read-only descriptors (`io_of(EBADF)`).
+
+<div class="ref-item" id="std-sys-Fs-write_os"><a class="ref-name" href="#std-sys-Fs-write_os">std.sys.Fs.write_os</a></div>
+
+```blood sig
+fn std.sys.Fs.write_os(path: std.path.OsPath, bytes: std.Vec<u8>) fails { IoError }
+```
+
+Durably writes `bytes` to lossless `OsPath` `path` (`save_atomic`).
 
 <p class="ref-kind">Functions</p>
 
@@ -1621,7 +2505,8 @@ Whether the next unconsumed component of `w` is `..`.
 pub fn std.sys.allows_native_watch() -> bool needs { std.sys.Fs }
 ```
 
-Reports whether the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer is the machine's own, so the native file-watcher helpers may run.
+Reports whether the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer is the machine's own, so the native file-watcher
+helpers may run. Custom and `..`-forwarding layers cannot forge `true`.
 
 <div class="ref-item" id="std-sys-AtomicCommitError-into_io_error"><a class="ref-name" href="#std-sys-AtomicCommitError-into_io_error">std.sys.AtomicCommitError.into_io_error</a></div>
 
@@ -1653,7 +2538,7 @@ Closes `f`'s descriptor and removes its sibling temp file, ignoring secondary er
 pub fn std.sys.AtomicFile.borrow_fd(f: std.sys.AtomicFile) -> std.os.BorrowedFd
 ```
 
-Borrows the staging descriptor without consuming `f` (e.g.
+Borrows the staging descriptor without consuming `f` (e.g. for `std.os.fchmod`).
 
 <div class="ref-item" id="std-sys-AtomicFile-commit"><a class="ref-name" href="#std-sys-AtomicFile-commit">std.sys.AtomicFile.commit</a></div>
 
@@ -1669,7 +2554,12 @@ Closes and atomically renames `f` over its target without calling `fsync`.
 pub fn std.sys.AtomicFile.commit_durable(move f: std.sys.AtomicFile, mode: std.os.SyncMode) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Flushes `f` with `mode`, closes it, atomically renames it over its target, and flushes the parent directory.
+Flushes `f` with `mode`, closes it, atomically renames it over its target, and flushes the
+parent directory.
+
+Collapses pre-rename (`sync`, `close`, `rename`) and post-rename (`sync_dir`) failures into
+their underlying [`std.sys.IoError`](std-sys.html#std-sys-IoError). Call [`std.sys.AtomicFile.commit_durable_staged`](std-sys.html#std-sys-AtomicFile-commit_durable_staged) when
+you need to distinguish whether `rename` already replaced the target.
 
 <div class="ref-item" id="std-sys-AtomicFile-commit_durable_staged"><a class="ref-name" href="#std-sys-AtomicFile-commit_durable_staged">std.sys.AtomicFile.commit_durable_staged</a></div>
 
@@ -1677,7 +2567,13 @@ Flushes `f` with `mode`, closes it, atomically renames it over its target, and f
 pub fn std.sys.AtomicFile.commit_durable_staged(move f: std.sys.AtomicFile, mode: std.os.SyncMode) needs { std.sys.Fs } fails { std.sys.AtomicCommitError }
 ```
 
-Flushes `f` with `mode`, closes it before rename (required on Windows), atomically renames it over its target, and flushes the parent directory, reporting the failing stage in [`std.sys.AtomicCommitError`](std-sys.html#std-sys-AtomicCommitError).
+Flushes `f` with `mode`, closes it before rename (required on Windows), atomically renames it
+over its target, and flushes the parent directory, reporting the failing stage in
+[`std.sys.AtomicCommitError`](std-sys.html#std-sys-AtomicCommitError).
+
+Prefer this over [`std.sys.AtomicFile.commit_durable`](std-sys.html#std-sys-AtomicFile-commit_durable) when callers must know whether `rename`
+already replaced the target (`SyncDir` means the target is updated and left in place; `Sync`,
+`Close`, and `Rename` mean the staging temp was removed and the target was left untouched).
 
 <div class="ref-item" id="std-sys-AtomicFile-commit_with"><a class="ref-name" href="#std-sys-AtomicFile-commit_with">std.sys.AtomicFile.commit_with</a></div>
 
@@ -1685,7 +2581,12 @@ Flushes `f` with `mode`, closes it before rename (required on Windows), atomical
 pub fn std.sys.AtomicFile.commit_with(move f: std.sys.AtomicFile, sync: std.Option<std.os.SyncMode>) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Optionally flushes `f`'s descriptor, closes it before rename (required on Windows), renames the temp file over the target, and (when `sync` is `Some`) flushes the parent directory.
+Optionally flushes `f`'s descriptor, closes it before rename (required on Windows), renames
+the temp file over the target, and (when `sync` is `Some`) flushes the parent directory.
+
+Collapses every failure stage (including a post-rename parent-directory flush failure) into
+its underlying [`std.sys.IoError`](std-sys.html#std-sys-IoError); call [`std.sys.AtomicFile.commit_durable_staged`](std-sys.html#std-sys-AtomicFile-commit_durable_staged) when you
+need to distinguish pre-rename failures from a post-rename `sync_dir` failure.
 
 <div class="ref-item" id="std-sys-AtomicFile-create"><a class="ref-name" href="#std-sys-AtomicFile-create">std.sys.AtomicFile.create</a></div>
 
@@ -1701,7 +2602,9 @@ UTF-8 `str` form of [`std.sys.AtomicFile.create_os`](std-sys.html#std-sys-Atomic
 pub fn std.sys.AtomicFile.create_os(path: std.path.OsPath, mode: u32) -> std.sys.AtomicFile needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Creates an exclusive sibling staging file beside lossless `OsPath` `path` with `mode` (`OpenHow.CreateNew`, up to 64 seeded attempts via `std.sys.Fs.temp_seed`).
+Creates an exclusive sibling staging file beside lossless `OsPath` `path` with `mode`
+(`OpenHow.CreateNew`, up to 64 seeded attempts via [`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed)). With
+[`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) on POSIX, the umask applies to `mode`.
 
 <div class="ref-item" id="std-sys-AtomicFile-into_parts"><a class="ref-name" href="#std-sys-AtomicFile-into_parts">std.sys.AtomicFile.into_parts</a></div>
 
@@ -1709,7 +2612,8 @@ Creates an exclusive sibling staging file beside lossless `OsPath` `path` with `
 pub fn std.sys.AtomicFile.into_parts(move f: std.sys.AtomicFile) -> (std.path.OsPath, std.os.Fd)
 ```
 
-Transfers ownership of the staging `(temp_path, fd)` to callers that manage a custom publish step (such as exclusive hard-link publication).
+Transfers ownership of the staging `(temp_path, fd)` to callers that manage a custom publish
+step (such as exclusive hard-link publication).
 
 <div class="ref-item" id="std-sys-AtomicFile-temp_path"><a class="ref-name" href="#std-sys-AtomicFile-temp_path">std.sys.AtomicFile.temp_path</a></div>
 
@@ -1726,6 +2630,7 @@ pub fn std.sys.AtomicFile.write_all(f: std.sys.AtomicFile, bytes: [u8]) needs { 
 ```
 
 Writes all of `bytes` to `f`'s staging descriptor, tagging failures with the target path.
+The caller still owns `f` and must call `abort` on failure.
 
 <div class="ref-item" id="std-sys-close_quiet"><a class="ref-name" href="#std-sys-close_quiet">std.sys.close_quiet</a></div>
 
@@ -1733,7 +2638,11 @@ Writes all of `bytes` to `f`'s staging descriptor, tagging failures with the tar
 pub fn std.sys.close_quiet(move fd: std.os.Fd) needs { std.sys.Fs }
 ```
 
-Closes `fd` through `std.sys.Fs.close`, ignoring any `IoError`.
+Closes `fd` through `std.sys.Fs.close`, ignoring any `IoError`. Intended for `defer` and
+error-cleanup paths (`defer std.sys.close_quiet(move fd)`) so a secondary close failure does
+not mask the caller's original failure. It names no `std.os.Libc`, so a package with
+`caps: [.Fs]` and no `ffi` (or a `.Net`/`.Fs` library above one) closes quietly without a
+hand-rolled wrapper.
 
 <div class="ref-item" id="std-sys-file_time_to_timespec"><a class="ref-name" href="#std-sys-file_time_to_timespec">std.sys.file_time_to_timespec</a></div>
 
@@ -1741,7 +2650,9 @@ Closes `fd` through `std.sys.Fs.close`, ignoring any `IoError`.
 pub fn std.sys.file_time_to_timespec(t: std.sys.FileTime) -> std.os.Timespec
 ```
 
-Converts `t` to a POSIX `timespec`, using floor division for pre-1970 timestamps so `0 <= nsec < 1_000_000_000` (never colliding with `UTIME_NOW` / `UTIME_OMIT`) across all `i64` nanosecond values including `i64.MIN`.
+Converts `t` to a POSIX `timespec`, using floor division for pre-1970 timestamps so
+`0 <= nsec < 1_000_000_000` (never colliding with `UTIME_NOW` / `UTIME_OMIT`) across all
+`i64` nanosecond values including `i64.MIN`.
 
 <div class="ref-item" id="std-sys-Fs-close_quiet"><a class="ref-name" href="#std-sys-Fs-close_quiet">std.sys.Fs.close_quiet</a></div>
 
@@ -1757,7 +2668,8 @@ Consume a descriptor in cleanup without masking the original error if close fail
 pub fn std.sys.Fs.copy_file(from: str, to: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Copies the file at `from` to `to` through [`std.sys.Fs`](std-sys.html#std-sys-Fs) with default [`std.sys.CopyOptions`](std-sys.html#std-sys-CopyOptions) (`Replace` + `Preserve`), returning the byte count copied.
+Copies the file at `from` to `to` through [`std.sys.Fs`](std-sys.html#std-sys-Fs) with default [`std.sys.CopyOptions`](std-sys.html#std-sys-CopyOptions)
+(`Replace` + `Preserve`), returning the byte count copied.
 
 <div class="ref-item" id="std-sys-Fs-create_dir"><a class="ref-name" href="#std-sys-Fs-create_dir">std.sys.Fs.create_dir</a></div>
 
@@ -1765,7 +2677,7 @@ Copies the file at `from` to `to` through [`std.sys.Fs`](std-sys.html#std-sys-Fs
 pub fn std.sys.Fs.create_dir(path: str) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Creates one directory through `std.sys.Fs.create_dir_mode` with mode `0777` before umask.
+Creates one directory through [`std.sys.Fs.create_dir_mode`](std-sys.html#std-sys-Fs-create_dir_mode) with mode `0777` before umask.
 
 <div class="ref-item" id="std-sys-Fs-create_dir_os"><a class="ref-name" href="#std-sys-Fs-create_dir_os">std.sys.Fs.create_dir_os</a></div>
 
@@ -1781,7 +2693,10 @@ Creates directory at lossless `OsPath` `path` with default mode `0777` masked by
 pub fn std.sys.Fs.lstat(path: str) -> std.sys.Stat needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-The metadata of the entry at `path` itself, never of what a symbolic link points to: a link answers `kind = FileKind.Symlink`, which is how `needs { std.sys.Fs }` code tells a link from its target.
+The metadata of the entry at `path` itself, never of what a symbolic link points to: a link
+answers `kind = FileKind.Symlink`, which is how `needs { std.sys.Fs }` code tells a link from
+its target. Every layer's [`std.sys.Fs.stat`](std-sys.html#std-sys-Fs-stat) already answers the `lstat` shape, so this is
+the same call under the name that promises it, reachable without `std.os.Libc` or any FFI.
 
 <div class="ref-item" id="std-sys-Fs-open_os"><a class="ref-name" href="#std-sys-Fs-open_os">std.sys.Fs.open_os</a></div>
 
@@ -1789,7 +2704,8 @@ The metadata of the entry at `path` itself, never of what a symbolic link points
 pub fn std.sys.Fs.open_os(path: std.path.OsPath, how: std.sys.OpenHow) -> std.os.Fd needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Opens lossless `OsPath` `path` as `how` asks (permission bits `0644` when creating a file), routing strictly through the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer with zero direct `Libc` bypass.
+Opens lossless `OsPath` `path` as `how` asks (permission bits `0644` when creating a file),
+routing strictly through the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer with zero direct `Libc` bypass.
 
 <div class="ref-item" id="std-sys-Fs-read_exact_at"><a class="ref-name" href="#std-sys-Fs-read_exact_at">std.sys.Fs.read_exact_at</a></div>
 
@@ -1797,7 +2713,12 @@ Opens lossless `OsPath` `path` as `how` asks (permission bits `0644` when creati
 pub fn std.sys.Fs.read_exact_at(fd: std.os.Fd, at: u64, len: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Reads exactly `len` bytes at file offset `at` (`pread`), answering a failure instead of a short buffer: fewer bytes than asked means the file ended, reported as `IoKind.UnexpectedEof`, while a real `EIO` keeps its own kind.
+Reads exactly `len` bytes at file offset `at` (`pread`), answering a failure instead of a
+short buffer: fewer bytes than asked means the file ended, reported as
+`IoKind.UnexpectedEof`, while a real `EIO` keeps its own kind. An out-of-range or
+overflowing `(at, len)` fails `IoKind.Invalid` like [`std.sys.Fs.read_at`](std-sys.html#std-sys-Fs-read_at) and
+[`std.sys.Fs.write_at`](std-sys.html#std-sys-Fs-write_at), so an untrusted offset is an error, not a `requires` trap; the
+descriptor's own offset is not read or moved.
 
 <div class="ref-item" id="std-sys-Fs-read_os"><a class="ref-name" href="#std-sys-Fs-read_os">std.sys.Fs.read_os</a></div>
 
@@ -1805,7 +2726,7 @@ Reads exactly `len` bytes at file offset `at` (`pread`), answering a failure ins
 pub fn std.sys.Fs.read_os(path: std.path.OsPath) -> std.Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Reads the whole file at lossless `OsPath` `path` through `std.sys.Fs.read_into_os`.
+Reads the whole file at lossless `OsPath` `path` through [`std.sys.Fs.read_into_os`](std-sys.html#std-sys-Fs-read_into_os).
 
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded">std.sys.Fs.read_regular_bounded</a></div>
 
@@ -1813,7 +2734,15 @@ Reads the whole file at lossless `OsPath` `path` through `std.sys.Fs.read_into_o
 pub fn std.sys.Fs.read_regular_bounded(path: str, max_bytes: u64) -> std.bytes.Bytes needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Reads the regular file at `path` (following symbolic links) into one `Bytes` when its byte length is at most `max_bytes`, routing strictly through [`std.sys.Fs`](std-sys.html#std-sys-Fs).
+Reads the regular file at `path` (following symbolic links) into one `Bytes` when its byte
+length is at most `max_bytes`, routing strictly through [`std.sys.Fs`](std-sys.html#std-sys-Fs). Opens `path` with
+`std.sys.OpenHow.ReadNonBlock` once (so a writerless FIFO never hangs on `open`), checks
+`Fs.stat_fd` on the open descriptor (failing `IsDir` for a directory and `Invalid` for a FIFO,
+socket, device or other non-regular entry), refuses `st.len > max_bytes` with `Invalid` before
+allocating a read buffer, and reads bounded ranges + a 1-byte EOF probe through `Fs.read_at` so
+small files never pay `READ_SPARE` over-allocation while concurrent growth past `max_bytes` is
+still caught. Use [`std.sys.Fs.read_regular_bounded_nofollow`](std-sys.html#std-sys-Fs-read_regular_bounded_nofollow) to refuse a symbolic link at the
+final path component.
 
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded_nofollow"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded_nofollow">std.sys.Fs.read_regular_bounded_nofollow</a></div>
 
@@ -1821,7 +2750,13 @@ Reads the regular file at `path` (following symbolic links) into one `Bytes` whe
 pub fn std.sys.Fs.read_regular_bounded_nofollow(path: str, max_bytes: u64) -> std.bytes.Bytes needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Like [`std.sys.Fs.read_regular_bounded`](std-sys.html#std-sys-Fs-read_regular_bounded), but opens `path` with `std.sys.OpenHow.ReadNonBlockNoFollow` so a symbolic link at the final path component is refused instead of followed (matching `O_NOFOLLOW`; symlinked parent directories are still traversed by the OS).
+Like [`std.sys.Fs.read_regular_bounded`](std-sys.html#std-sys-Fs-read_regular_bounded), but opens `path` with
+`std.sys.OpenHow.ReadNonBlockNoFollow` so a symbolic link at the final path component is
+refused instead of followed (matching `O_NOFOLLOW`; symlinked parent directories are still
+traversed by the OS). Propagates the open error (for example `IoKind.Other { code: ELOOP }` on
+POSIX and Windows file symlinks, or `IoKind.Invalid` on `SimFs` and `MemFs`) without following
+the link, and rejects any non-regular descriptor returned by `Fs.stat_fd` (`IsDir` for a
+directory, `Invalid` otherwise, including `FileKind.Symlink`).
 
 <div class="ref-item" id="std-sys-Fs-read_text_os"><a class="ref-name" href="#std-sys-Fs-read_text_os">std.sys.Fs.read_text_os</a></div>
 
@@ -1829,7 +2764,8 @@ Like [`std.sys.Fs.read_regular_bounded`](std-sys.html#std-sys-Fs-read_regular_bo
 pub fn std.sys.Fs.read_text_os(path: std.path.OsPath) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }
 ```
 
-Reads and UTF-8 validates the whole file at lossless `OsPath` `path` through `std.sys.Fs.read_into_os`, transferring the read buffer without copying.
+Reads and UTF-8 validates the whole file at lossless `OsPath` `path` through
+[`std.sys.Fs.read_into_os`](std-sys.html#std-sys-Fs-read_into_os), transferring the read buffer without copying.
 
 <div class="ref-item" id="std-sys-Fs-with_lock"><a class="ref-name" href="#std-sys-Fs-with_lock">std.sys.Fs.with_lock</a></div>
 
@@ -1837,7 +2773,11 @@ Reads and UTF-8 validates the whole file at lossless `OsPath` `path` through `st
 pub fn std.sys.Fs.with_lock<R>(path: str, mode: std.os.FlockMode, f: || -> R from { f } fails E) -> R needs { std.sys.Fs } fails { std.sys.IoError, E }
 ```
 
-Holds advisory lock `mode` on `path` (opened `ReadWriteCreateNoFollow`, so a lock file may be new without following a trailing symlink, and verified via `std.sys.Fs.stat_fd` to be a regular file before locking) for exactly the call to `f`: the lock is taken before `f` runs and released by `defer` on every exit, including a failing `f`, before the descriptor is closed.
+Holds advisory lock `mode` on `path` (opened `ReadWriteCreateNoFollow`, so a lock file may be
+new without following a trailing symlink, and verified via [`std.sys.Fs.stat_fd`](std-sys.html#std-sys-Fs-stat_fd) to be a
+regular file before locking) for exactly the call to `f`: the lock is taken before `f` runs
+and released by `defer` on every exit, including a failing `f`, before the descriptor is
+closed. Answers what `f` answers. The lock file stays where it is.
 
 <div class="ref-item" id="std-sys-Fs-write_atomic"><a class="ref-name" href="#std-sys-Fs-write_atomic">std.sys.Fs.write_atomic</a></div>
 
@@ -1845,7 +2785,18 @@ Holds advisory lock `mode` on `path` (opened `ReadWriteCreateNoFollow`, so a loc
 pub fn std.sys.Fs.write_atomic(path: str, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Atomically replaces `path` with `bytes` through [`std.sys.Fs`](std-sys.html#std-sys-Fs): creates a sibling temp file (`OpenHow.CreateNew` / `O_EXCL`, mode `0644` masked by `umask`) seeded via `std.sys.Fs.temp_seed`, writes all of `bytes`, closes it, and renames it over `path` (replacing a symlink without following it).
+Atomically replaces `path` with `bytes` through [`std.sys.Fs`](std-sys.html#std-sys-Fs): creates a sibling temp file
+(`OpenHow.CreateNew` / `O_EXCL`, mode `0644` masked by `umask`) seeded via
+[`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed), writes all of `bytes`, closes it, and renames it over `path`
+(replacing a symlink without following it). `CreateNew` keeps the temp exclusive, never opening
+a planted symlink.
+Any failure before `rename` succeeds unlinks the temp file and leaves any existing file at
+`path` intact.
+
+Provides rename atomicity without calling `fsync`; use [`std.sys.Fs.write`](std-sys.html#std-sys-Fs-write) or
+[`std.os.save_atomic`](std-sys.html#std-os-save_atomic) (`std.os.Durability.Synced`) when power-loss durability or mode `0600`
+with existing permission preservation is required, or [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable) for explicit
+[`std.os.SyncMode`](std-sys.html#std-os-SyncMode) control.
 
 <div class="ref-item" id="std-sys-Fs-write_atomic_os"><a class="ref-name" href="#std-sys-Fs-write_atomic_os">std.sys.Fs.write_atomic_os</a></div>
 
@@ -1853,7 +2804,10 @@ Atomically replaces `path` with `bytes` through [`std.sys.Fs`](std-sys.html#std-
 pub fn std.sys.Fs.write_atomic_os(path: std.path.OsPath, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Atomically replaces lossless `OsPath` `path` with `bytes` purely through [`std.sys.Fs`](std-sys.html#std-sys-Fs): creates an exclusive sibling temp file (`OpenHow.CreateNew`, mode `0644`) seeded via `std.sys.Fs.temp_seed`, writes `bytes`, closes it, and renames it over `path`.
+Atomically replaces lossless `OsPath` `path` with `bytes` purely through [`std.sys.Fs`](std-sys.html#std-sys-Fs):
+creates an exclusive sibling temp file (`OpenHow.CreateNew`, mode `0644`) seeded via
+[`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed), writes `bytes`, closes it, and renames it over `path`.
+Provides rename atomicity without calling `fsync`.
 
 <div class="ref-item" id="std-sys-Fs-write_durable"><a class="ref-name" href="#std-sys-Fs-write_durable">std.sys.Fs.write_durable</a></div>
 
@@ -1861,7 +2815,13 @@ Atomically replaces lossless `OsPath` `path` with `bytes` purely through [`std.s
 pub fn std.sys.Fs.write_durable(path: str, bytes: [u8], mode: std.os.SyncMode) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Durably replaces `path` with `bytes`: an exclusive sibling temp seeded by `std.sys.Fs.temp_seed`, `write_all`, a file flush as `mode` asks (`std.sys.Fs.sync`), **close before rename** so Windows renames a closed handle, the atomic rename, and finally a parent-directory flush (`std.sys.Fs.sync_dir_os`).
+Durably replaces `path` with `bytes`: an exclusive sibling temp seeded by
+[`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed), `write_all`, a file flush as `mode` asks ([`std.sys.Fs.sync`](std-sys.html#std-sys-Fs-sync)),
+**close before rename** so Windows renames a closed handle, the atomic rename, and finally a
+parent-directory flush ([`std.sys.Fs.sync_dir_os`](std-sys.html#std-sys-Fs-sync_dir_os)). Any failure before the rename removes the
+temp; a failed directory flush leaves the new file in place, never unlinks a published name.
+With [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) on POSIX, the new file gets mode `0644`, less the umask, and
+[`std.os.save_atomic`](std-sys.html#std-os-save_atomic) keeps an existing regular file's `0777` bits instead.
 
 <div class="ref-item" id="std-sys-Fs-write_durable_os"><a class="ref-name" href="#std-sys-Fs-write_durable_os">std.sys.Fs.write_durable_os</a></div>
 
@@ -1869,7 +2829,8 @@ Durably replaces `path` with `bytes`: an exclusive sibling temp seeded by `std.s
 pub fn std.sys.Fs.write_durable_os(path: std.path.OsPath, bytes: [u8], mode: std.os.SyncMode) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Lossless `OsPath` form of [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable), preserving non-UTF-8 names while reporting `path.display_safe()` in failures.
+Lossless `OsPath` form of [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable), preserving non-UTF-8 names while
+reporting `path.display_safe()` in failures.
 
 <div class="ref-item" id="std-sys-open_flags"><a class="ref-name" href="#std-sys-open_flags">std.sys.open_flags</a></div>
 
@@ -1885,7 +2846,13 @@ The `open` flags `how` names; `std.os.open` adds close-on-exec.
 pub fn std.sys.os_path_vkey(path: std.path.OsPath) -> str fails { std.sys.IoError }
 ```
 
-Bijective virtual path key for in-memory/simulated `std.sys.Fs` layers: - Rejects embedded NUL bytes with `IoKind.Invalid` (`path.display_safe()`).
+Bijective virtual path key for in-memory/simulated `std.sys.Fs` layers:
+- Rejects embedded NUL bytes with `IoKind.Invalid` (`path.display_safe()`).
+- Rejects non-UTF-8 `OsPath` bytes when `std.os.target() is .Windows` (Windows).
+- Returns valid UTF-8 paths containing no `0x01` byte verbatim so `str` and `OsPath` ops share
+  the exact same virtual tree entry.
+- Escapes `0x01` as `"\x0101"` and each ill-formed UTF-8 byte as `"\x01<hh>"`, keeping POSIX
+  separators (`'/'`, `'.'`) intact while never colliding with literal `U+FFFD` or `"\xhh"`.
 
 <div class="ref-item" id="std-sys-resolve_needs_cwd_in"><a class="ref-name" href="#std-sys-resolve_needs_cwd_in">std.sys.resolve_needs_cwd_in</a></div>
 
@@ -1894,6 +2861,8 @@ pub fn std.sys.resolve_needs_cwd_in(flavor: std.path.PathFlavor, path: str) -> b
 ```
 
 Whether resolving `path` under `flavor` requires the current working directory as `base`.
+On POSIX, only relative paths need `cwd`; on Windows, bare rooted paths (`\foo`, `/foo`) also
+need `cwd` to supply their drive/volume prefix, so only paths carrying a Windows prefix skip it.
 
 <div class="ref-item" id="std-sys-set_file_mode"><a class="ref-name" href="#std-sys-set_file_mode">std.sys.set_file_mode</a></div>
 
@@ -1901,7 +2870,15 @@ Whether resolving `path` under `flavor` requires the current working directory a
 pub fn std.sys.set_file_mode(fd: std.os.Fd, mode: u32) needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Sets the permission bits of the open file `fd` to `mode & 0o7777` without applying the process `umask`, gated on the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer.
+Sets the permission bits of the open file `fd` to `mode & 0o7777` without applying the
+process `umask`, gated on the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer.
+
+Only a descriptor the active layer vouches for with [`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd) reaches the OS
+(`fchmod(2)` on POSIX with `EINTR` retry; `FILE_ATTRIBUTE_READONLY` from the `0o222` write
+bits on Windows regular files, no-op on Windows directories). Bits above `0o7777` (such as
+`S_IFMT` file-type bits) are masked off portably. Virtual descriptors (`MemFs`, `SimFs`, and
+other non-native layers) never touch a host descriptor and fail with the `ENOTSUP` kind; a
+negative host descriptor fails with the `EBADF` kind.
 
 <div class="ref-item" id="std-sys-Stat-file_id"><a class="ref-name" href="#std-sys-Stat-file_id">std.sys.Stat.file_id</a></div>
 
@@ -1909,7 +2886,8 @@ Sets the permission bits of the open file `fd` to `mode & 0o7777` without applyi
 pub fn std.sys.Stat.file_id(st: std.sys.Stat) -> Option<std.sys.FileId>
 ```
 
-An all-zero file number is unavailable, even on a known device.
+An all-zero file number is unavailable, even on a known device. Device zero is
+legitimate (including in-memory filesystems). Two absent identities never prove aliasing.
 
 <div class="ref-item" id="std-sys-write_text"><a class="ref-name" href="#std-sys-write_text">std.sys.write_text</a></div>
 
@@ -1921,7 +2899,7 @@ Atomically writes UTF-8 `text` to `path` through `std.sys.Fs.write`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Show for std.sys.FileKind</code> <code>std.Eq for std.sys.AtomicCommitError</code> <code>std.Eq for std.sys.CopyMode</code> <code>std.Eq for std.sys.CopyOptions</code> <code>std.Eq for std.sys.CopyOverwrite</code> <code>std.Eq for std.sys.DirEntry</code> <code>Eq for std.sys.FileId</code> <code>std.Eq for std.sys.FileKind</code> <code>std.Eq for std.sys.FileTime</code> <code>std.Eq for std.sys.OpenHow</code> <code>std.Eq for std.sys.Stat</code> <code>std.Show for std.sys.AtomicCommitError</code> <code>std.Show for std.sys.DirEntry</code> <code>std.Show for std.sys.FileTime</code> <code>std.Show for std.sys.Stat</code></p>
+<p class="ref-impls"><code id="std-Show_for_sys_FileKind">std.Show for std.sys.FileKind</code> <code id="std-sys-Eq_for_AtomicCommitError">std.Eq for std.sys.AtomicCommitError</code> <code id="std-sys-Eq_for_CopyMode">std.Eq for std.sys.CopyMode</code> <code id="std-sys-Eq_for_CopyOptions">std.Eq for std.sys.CopyOptions</code> <code id="std-sys-Eq_for_CopyOverwrite">std.Eq for std.sys.CopyOverwrite</code> <code id="std-sys-Eq_for_DirEntry">std.Eq for std.sys.DirEntry</code> <code id="std-sys-Eq_for_FileId">Eq for std.sys.FileId</code> <code id="std-sys-Eq_for_FileKind">std.Eq for std.sys.FileKind</code> <code id="std-sys-Eq_for_FileTime">std.Eq for std.sys.FileTime</code> <code id="std-sys-Eq_for_OpenHow">std.Eq for std.sys.OpenHow</code> <code id="std-sys-Eq_for_Stat">std.Eq for std.sys.Stat</code> <code id="std-sys-Show_for_AtomicCommitError">std.Show for std.sys.AtomicCommitError</code> <code id="std-sys-Show_for_DirEntry">std.Show for std.sys.DirEntry</code> <code id="std-sys-Show_for_FileTime">std.Show for std.sys.FileTime</code> <code id="std-sys-Show_for_Stat">std.Show for std.sys.Stat</code></p>
 
 
 ## std/sys/fs/os.blood
@@ -1934,35 +2912,45 @@ Atomically writes UTF-8 `text` to `path` through `std.sys.Fs.write`.
 pub shareable extern service std.sys.FsSys
 ```
 
-The filesystem calls past `std.os.Libc`: the ones `std.sys.SystemFs` makes, and `link`, which a caller reaches directly to give a file's bytes a second name.
+The filesystem calls past `std.os.Libc`: the ones `std.sys.SystemFs` makes, and `link`, which
+a caller reaches directly to give a file's bytes a second name. Apart from `Libc` so its fakes
+needn't grow with them. `getdents64` (Linux) and `getdirentries` (Darwin) pack many directory
+entries into one call, each answering how many bytes of `buf` it filled.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-os-SelfBuf"><a class="ref-name" href="#std-os-SelfBuf">std.os.SelfBuf</a></div>
 
 ```blood sig
-pub struct std.os.SelfBuf
+pub struct std.os.SelfBuf { bytes: [u8; 1024] }
 ```
 
-The record `_NSGetExecutablePath` fills: the path's bytes, NUL-terminated.
+The record `_NSGetExecutablePath` fills: the path's bytes, NUL-terminated. One flat fixed
+array, because the C call wants a single `char *` out-buffer, and a flat record crosses as
+one pointer (`std.sys.CStat` for `lstat` is the shape).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-os-FlockMode"><a class="ref-name" href="#std-os-FlockMode">std.os.FlockMode</a></div>
 
 ```blood sig
-pub enum std.os.FlockMode
+pub enum std.os.FlockMode { Shared, SharedNonBlocking, Exclusive, ExclusiveNonBlocking, RangeShared { start: u64, len: u64 }, RangeExclusive { start: u64, len: u64 }, RangeTestExclusive { start: u64, len: u64 }, RangeUnlock { start: u64, len: u64 }, Unlock }
 ```
 
-An advisory lock ask: whole-file (`flock`) or non-blocking Open File Description byte-range (`fcntl` `F_OFD_SETLK` / `F_OFD_GETLK`) operations.
+An advisory lock ask: whole-file (`flock`) or non-blocking Open File Description byte-range
+(`fcntl` `F_OFD_SETLK` / `F_OFD_GETLK`) operations.
 
 <div class="ref-item" id="std-os-SyncMode"><a class="ref-name" href="#std-os-SyncMode">std.os.SyncMode</a></div>
 
 ```blood sig
-pub enum std.os.SyncMode
+pub enum std.os.SyncMode { Ordered, Stable }
 ```
 
-How hard a flush pushes the file's bytes out: `Ordered` lands the data blocks in a crash-consistent order for a fraction of the stable flush's cost (Linux `fdatasync`, macOS `F_BARRIERFSYNC`); `Stable` also pushes metadata through the drive's own cache (Linux `fsync`, macOS `F_FULLFSYNC` — `std.os.sync`).
+How hard a flush pushes the file's bytes out: `Ordered` lands the data blocks in a
+crash-consistent order for a fraction of the stable flush's cost (Linux `fdatasync`,
+macOS `F_BARRIERFSYNC`); `Stable` also pushes metadata through the drive's own cache
+(Linux `fsync`, macOS `F_FULLFSYNC` — `std.os.sync`). A local edit asks `Ordered`;
+a seal others may build on asks `Stable`.
 
 <p class="ref-kind">Constants</p>
 
@@ -1972,7 +2960,8 @@ How hard a flush pushes the file's bytes out: `Ordered` lands the data blocks in
 pub const std.os.F_BARRIERFSYNC: i32
 ```
 
-Darwin's `fcntl` command that orders a file's data blocks without the drive-cache flush `F_FULLFSYNC` does: the ordered half of `std.os.sync_as` there.
+Darwin's `fcntl` command that orders a file's data blocks without the drive-cache flush
+`F_FULLFSYNC` does: the ordered half of `std.os.sync_as` there.
 
 <div class="ref-item" id="std-os-F_FULLFSYNC"><a class="ref-name" href="#std-os-F_FULLFSYNC">std.os.F_FULLFSYNC</a></div>
 
@@ -1992,7 +2981,11 @@ pub const std.os.F_GETFL: i32
 pub const std.os.F_OFD_GETLK: i32
 ```
 
-Open File Description (`OFD`) advisory byte-range lock `fcntl` commands and lock types (`<fcntl.h>` on Linux 3.15+, `<sys/fcntl.h>` on Darwin 10.12+).
+Open File Description (`OFD`) advisory byte-range lock `fcntl` commands and lock types
+(`<fcntl.h>` on Linux 3.15+, `<sys/fcntl.h>` on Darwin 10.12+). Unlike legacy `F_SETLK`,
+OFD locks belong to the open file description rather than `(pid, inode)`, so closing a
+second descriptor to the same inode in the same process never strips locks held on `fd`,
+while interoperating in the kernel VFS lock table with foreign processes' `F_SETLK`.
 
 <div class="ref-item" id="std-os-F_OFD_SETLK"><a class="ref-name" href="#std-os-F_OFD_SETLK">std.os.F_OFD_SETLK</a></div>
 
@@ -2020,7 +3013,8 @@ pub const std.os.F_RDLCK: i32
 pub const std.os.F_SETFD: i32
 ```
 
-`fcntl` commands for reading and setting a descriptor's flags, the `FD_CLOEXEC` flag `F_SETFD` sets on one, and one that flushes a file through the drive's own write cache.
+`fcntl` commands for reading and setting a descriptor's flags, the `FD_CLOEXEC` flag
+`F_SETFD` sets on one, and one that flushes a file through the drive's own write cache.
 
 <div class="ref-item" id="std-os-F_SETFL"><a class="ref-name" href="#std-os-F_SETFL">std.os.F_SETFL</a></div>
 
@@ -2052,7 +3046,8 @@ pub const std.os.FD_CLOEXEC: i32
 pub const std.os.IO_MAX: u64
 ```
 
-The most bytes one `read` or `write` call asks for: macOS rejects counts over `INT_MAX` and Linux caps one call at `0x7ffff000`, so bigger transfers go in chunks.
+The most bytes one `read` or `write` call asks for: macOS rejects counts over `INT_MAX`
+and Linux caps one call at `0x7ffff000`, so bigger transfers go in chunks.
 
 <div class="ref-item" id="std-os-LOCK_EX"><a class="ref-name" href="#std-os-LOCK_EX">std.os.LOCK_EX</a></div>
 
@@ -2124,7 +3119,10 @@ pub const std.os.O_NONBLOCK: i32
 pub const std.os.O_RDONLY: i32
 ```
 
-Constants for the calls below: one value where Darwin and Linux agree, else chosen by `std.os.linux()`.
+Constants for the calls below: one value where Darwin and Linux agree, else chosen by
+`std.os.linux()`.
+
+`open` flags (`<fcntl.h>`).
 
 <div class="ref-item" id="std-os-O_RDWR"><a class="ref-name" href="#std-os-O_RDWR">std.os.O_RDWR</a></div>
 
@@ -2152,13 +3150,32 @@ pub const std.os.RENAME_EXCHANGE: u32
 
 Linux `renameat2(2)` flag that atomically exchanges two existing entries (`<linux/fs.h>`).
 
+<div class="ref-item" id="std-os-RENAME_EXCL"><a class="ref-name" href="#std-os-RENAME_EXCL">std.os.RENAME_EXCL</a></div>
+
+```blood sig
+pub const std.os.RENAME_EXCL: u32
+```
+
+Darwin `renamex_np(2)` / `renameatx_np(2)` flag that fails `EEXIST` instead of replacing an
+existing target (`<sys/stdio.h>`).
+
+<div class="ref-item" id="std-os-RENAME_NOREPLACE"><a class="ref-name" href="#std-os-RENAME_NOREPLACE">std.os.RENAME_NOREPLACE</a></div>
+
+```blood sig
+pub const std.os.RENAME_NOREPLACE: u32
+```
+
+Linux `renameat2(2)` flag that fails `EEXIST` instead of replacing an existing target
+(`<linux/fs.h>`).
+
 <div class="ref-item" id="std-os-RENAME_SWAP"><a class="ref-name" href="#std-os-RENAME_SWAP">std.os.RENAME_SWAP</a></div>
 
 ```blood sig
 pub const std.os.RENAME_SWAP: u32
 ```
 
-Darwin `renamex_np(2)` / `renameatx_np(2)` flag that atomically exchanges two existing entries (`<sys/stdio.h>`).
+Darwin `renamex_np(2)` / `renameatx_np(2)` flag that atomically exchanges two existing entries
+(`<sys/stdio.h>`).
 
 <div class="ref-item" id="std-os-SELF_BUF_LEN"><a class="ref-name" href="#std-os-SELF_BUF_LEN">std.os.SELF_BUF_LEN</a></div>
 
@@ -2166,7 +3183,107 @@ Darwin `renamex_np(2)` / `renameatx_np(2)` flag that atomically exchanges two ex
 pub const std.os.SELF_BUF_LEN: u32
 ```
 
-The bytes `std.os.SelfBuf` holds — the count `_NSGetExecutablePath` is offered.
+The bytes `std.os.SelfBuf` holds — the count `_NSGetExecutablePath` is offered. The call
+writes no length back on success, so the path ends at the buffer's first NUL.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-FsSys-copy_file_range"><a class="ref-name" href="#std-sys-FsSys-copy_file_range">std.sys.FsSys.copy_file_range</a></div>
+
+```blood sig
+fn std.sys.FsSys.copy_file_range(fd_in: i32, mut off_in: i64, fd_out: i32, mut off_out: i64, len: u64, flags: u32) -> i64 fails { std.os.Errno } = "copy_file_range"
+```
+
+Copies up to `len` bytes from `fd_in` to `fd_out` in the kernel, advancing `off_in` and
+`off_out` rather than either descriptor's own offset: how many bytes it moved, `0` at end
+of file.
+
+<div class="ref-item" id="std-sys-FsSys-fchmod"><a class="ref-name" href="#std-sys-FsSys-fchmod">std.sys.FsSys.fchmod</a></div>
+
+```blood sig
+fn std.sys.FsSys.fchmod(fd: i32, mode: u32) -> i32 fails { std.os.Errno } = "fchmod"
+```
+
+<div class="ref-item" id="std-sys-FsSys-fclonefileat"><a class="ref-name" href="#std-sys-FsSys-fclonefileat">std.sys.FsSys.fclonefileat</a></div>
+
+```blood sig
+fn std.sys.FsSys.fclonefileat(src_fd: i32, dst_dirfd: i32, dst: str, flags: u32) -> i32 fails { std.os.Errno } = "fclonefileat"
+```
+
+Clones the file open as `src_fd` to the new path `dst`, under `dst_dirfd` (`AT_FDCWD` for
+a path): the clone shares the source's bytes copy-on-write and copies its mode. `dst` must
+not exist (`EEXIST`), and `src_fd` is left open. `0` on success.
+
+<div class="ref-item" id="std-sys-FsSys-ftruncate"><a class="ref-name" href="#std-sys-FsSys-ftruncate">std.sys.FsSys.ftruncate</a></div>
+
+```blood sig
+fn std.sys.FsSys.ftruncate(fd: i32, len: i64) -> i32 fails { std.os.Errno } = "ftruncate"
+```
+
+<div class="ref-item" id="std-sys-FsSys-getcwd"><a class="ref-name" href="#std-sys-FsSys-getcwd">std.sys.FsSys.getcwd</a></div>
+
+```blood sig
+fn std.sys.FsSys.getcwd(mut buf: [u8]) -> u64 = "getcwd"
+```
+
+<div class="ref-item" id="std-sys-FsSys-getdirentries"><a class="ref-name" href="#std-sys-FsSys-getdirentries">std.sys.FsSys.getdirentries</a></div>
+
+```blood sig
+fn std.sys.FsSys.getdirentries(fd: i32, mut buf: [u8], mut base: DirSeek) -> i64 fails { std.os.Errno } = "__getdirentries64"
+```
+
+<div class="ref-item" id="std-sys-FsSys-getpid"><a class="ref-name" href="#std-sys-FsSys-getpid">std.sys.FsSys.getpid</a></div>
+
+```blood sig
+fn std.sys.FsSys.getpid() -> i32 = "getpid"
+```
+
+<div class="ref-item" id="std-sys-FsSys-link"><a class="ref-name" href="#std-sys-FsSys-link">std.sys.FsSys.link</a></div>
+
+```blood sig
+fn std.sys.FsSys.link(from: str, to: str) -> i32 fails { std.os.Errno } = "link"
+```
+
+<div class="ref-item" id="std-sys-FsSys-lstat"><a class="ref-name" href="#std-sys-FsSys-lstat">std.sys.FsSys.lstat</a></div>
+
+```blood sig
+fn std.sys.FsSys.lstat(path: str, mut st: CStat) -> i32 fails { std.os.Errno } = "lstat"
+```
+
+<div class="ref-item" id="std-sys-FsSys-mkdir"><a class="ref-name" href="#std-sys-FsSys-mkdir">std.sys.FsSys.mkdir</a></div>
+
+```blood sig
+fn std.sys.FsSys.mkdir(path: str, mode: u32) -> i32 fails { std.os.Errno } = "mkdir"
+```
+
+<div class="ref-item" id="std-sys-FsSys-posix_fallocate"><a class="ref-name" href="#std-sys-FsSys-posix_fallocate">std.sys.FsSys.posix_fallocate</a></div>
+
+```blood sig
+fn std.sys.FsSys.posix_fallocate(fd: i32, offset: i64, len: i64) -> i32 = "posix_fallocate"
+```
+
+Reserves disk space for `[offset, offset + len)` on Linux, returning `0` on success or
+a positive POSIX error code directly (never `-1` + `errno`).
+
+<div class="ref-item" id="std-sys-FsSys-readlink"><a class="ref-name" href="#std-sys-FsSys-readlink">std.sys.FsSys.readlink</a></div>
+
+```blood sig
+fn std.sys.FsSys.readlink(path: str, mut buf: [u8]) -> i64 fails { std.os.Errno } = "readlink"
+```
+
+<div class="ref-item" id="std-sys-FsSys-renamex_np"><a class="ref-name" href="#std-sys-FsSys-renamex_np">std.sys.FsSys.renamex_np</a></div>
+
+```blood sig
+fn std.sys.FsSys.renamex_np(from: str, to: str, flags: u32) -> i32 fails { std.os.Errno } = "renamex_np"
+```
+
+Atomically renames/exchanges `from` and `to` on macOS (`<sys/stdio.h>`).
+
+<div class="ref-item" id="std-sys-FsSys-rmdir"><a class="ref-name" href="#std-sys-FsSys-rmdir">std.sys.FsSys.rmdir</a></div>
+
+```blood sig
+fn std.sys.FsSys.rmdir(path: str) -> i32 fails { std.os.Errno } = "rmdir"
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -2176,7 +3293,12 @@ The bytes `std.os.SelfBuf` holds — the count `_NSGetExecutablePath` is offered
 pub fn std.os.clone_file_fd_to_path(src_fd: std.os.Fd, dst_path: str) -> bool needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Clones the file open as `src_fd` to the new path `dst_path` in one call on macOS (`fclonefileat`, which shares the bytes copy-on-write and copies the source's mode too).
+Clones the file open as `src_fd` to the new path `dst_path` in one call on macOS
+(`fclonefileat`, which shares the bytes copy-on-write and copies the source's mode too).
+Answers `true` when the clone landed, and `false` when this host or file system cannot
+clone ([`std.os.clone_unsupported`](std-sys.html#std-os-clone_unsupported)) so the caller copies the bytes; a real failure
+(`EEXIST`, `ENOSPC`, `EIO`) fails. Non-macOS targets (Linux, Windows, WASM) answer `false`
+at once without reaching the `@target(os = "macos")` symbol.
 
 <div class="ref-item" id="std-os-clone_unsupported"><a class="ref-name" href="#std-os-clone_unsupported">std.os.clone_unsupported</a></div>
 
@@ -2184,7 +3306,11 @@ Clones the file open as `src_fd` to the new path `dst_path` in one call on macOS
 pub fn std.os.clone_unsupported(code: i32) -> bool
 ```
 
-Whether a failed `fclonefileat` means this host or file system cannot clone a file, so the caller copies the bytes instead: a cross-device pair (`EXDEV`), a file system or kernel without cloning (`ENOTSUP`, `EINVAL`, `ENOSYS`), or a permission only the clone needs (`EACCES`, `EPERM`).
+Whether a failed `fclonefileat` means this host or file system cannot clone a file, so the
+caller copies the bytes instead: a cross-device pair (`EXDEV`), a file system or kernel
+without cloning (`ENOTSUP`, `EINVAL`, `ENOSYS`), or a permission only the clone needs
+(`EACCES`, `EPERM`). `EEXIST`, `ENOSPC` and `EIO` are real failures, not fallbacks.
+Public, like `std.os.full_sync_unsupported`, so a test can read the rule the copy path spells.
 
 <div class="ref-item" id="std-os-close_quiet"><a class="ref-name" href="#std-os-close_quiet">std.os.close_quiet</a></div>
 
@@ -2192,7 +3318,8 @@ Whether a failed `fclonefileat` means this host or file system cannot clone a fi
 pub fn std.os.close_quiet(move fd: std.os.Fd) needs { std.os.Libc }
 ```
 
-Closes `fd` on an error cleanup path, ignoring any secondary `close` error so the caller's original `Errno` is preserved.
+Closes `fd` on an error cleanup path, ignoring any secondary `close` error so the caller's
+original `Errno` is preserved.
 
 <div class="ref-item" id="std-os-copy_file_range_all"><a class="ref-name" href="#std-os-copy_file_range_all">std.os.copy_file_range_all</a></div>
 
@@ -2200,7 +3327,10 @@ Closes `fd` on an error cleanup path, ignoring any secondary `close` error so th
 pub fn std.os.copy_file_range_all(src_fd: std.os.Fd, dst_fd: std.os.Fd) -> Option<u64> needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Copies all of `src_fd`'s remaining bytes into `dst_fd` in the kernel (`copy_file_range`), answering the byte count, or `None` when the first call says this pair cannot be copied that way ([`std.os.copy_range_unsupported`](std-sys.html#std-os-copy_range_unsupported)) and the caller must stream the bytes instead.
+Copies all of `src_fd`'s remaining bytes into `dst_fd` in the kernel (`copy_file_range`),
+answering the byte count, or `None` when the first call says this pair cannot be copied that
+way ([`std.os.copy_range_unsupported`](std-sys.html#std-os-copy_range_unsupported)) and the caller must stream the bytes instead. Neither
+descriptor's own offset moves; macOS has no such call and answers `None` at once.
 
 <div class="ref-item" id="std-os-copy_range_unsupported"><a class="ref-name" href="#std-os-copy_range_unsupported">std.os.copy_range_unsupported</a></div>
 
@@ -2208,7 +3338,10 @@ Copies all of `src_fd`'s remaining bytes into `dst_fd` in the kernel (`copy_file
 pub fn std.os.copy_range_unsupported(code: i32) -> bool
 ```
 
-Whether a failed `copy_file_range` means the kernel cannot copy this pair, so the caller streams the bytes instead: a cross-device pair (`EXDEV`), a kernel or file system without the call (`ENOSYS`, `ENOTSUP`, `EINVAL`), or a seccomp/container sandbox blocking it (`EPERM`).
+Whether a failed `copy_file_range` means the kernel cannot copy this pair, so the caller
+streams the bytes instead: a cross-device pair (`EXDEV`), a kernel or file system without
+the call (`ENOSYS`, `ENOTSUP`, `EINVAL`), or a seccomp/container sandbox blocking it
+(`EPERM`). Public for the same reason as `std.os.clone_unsupported`.
 
 <div class="ref-item" id="std-os-current_pid"><a class="ref-name" href="#std-os-current_pid">std.os.current_pid</a></div>
 
@@ -2216,7 +3349,8 @@ Whether a failed `copy_file_range` means the kernel cannot copy this pair, so th
 pub fn std.os.current_pid() -> u32
 ```
 
-Returns the current process identifier across all targets: Win32 `GetCurrentProcessId` on Windows, POSIX `getpid` on Linux/macOS, and `0` on WASM.
+Returns the current process identifier across all targets: Win32 `GetCurrentProcessId` on
+Windows, POSIX `getpid` on Linux/macOS, and `0` on WASM.
 
 <div class="ref-item" id="std-os-exchange"><a class="ref-name" href="#std-os-exchange">std.os.exchange</a></div>
 
@@ -2224,7 +3358,14 @@ Returns the current process identifier across all targets: Win32 `GetCurrentProc
 pub fn std.os.exchange(from: str, to: str) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Atomically exchanges the directory entries at `from` and `to` without following a trailing symbolic link on either path (`syscall(SYS_renameat2, AT_FDCWD, ..., RENAME_EXCHANGE)` on Linux; `renamex_np(..., RENAME_SWAP)` on macOS), retrying `EINTR`.
+Atomically exchanges the directory entries at `from` and `to` without following a trailing
+symbolic link on either path (`syscall(SYS_renameat2, AT_FDCWD, ..., RENAME_EXCHANGE)` on Linux;
+`renamex_np(..., RENAME_SWAP)` on macOS), retrying `EINTR`. Both entries must already exist
+and may differ in kind (for example a regular file and a directory, or a file and a symbolic
+link). Exchanging a path with itself is a no-op when it exists and fails `ENOENT` when missing.
+Never falls back to a non-atomic three-way rename: Windows fails `ENOTSUP`, WASM fails
+`ENOSYS`, and filesystems without swap support propagate the kernel error unchanged. Rejects
+embedded NUL bytes with `EINVAL` and empty paths with `ENOENT`.
 
 <div class="ref-item" id="std-os-fchmod"><a class="ref-name" href="#std-os-fchmod">std.os.fchmod</a></div>
 
@@ -2232,7 +3373,8 @@ Atomically exchanges the directory entries at `from` and `to` without following 
 pub fn std.os.fchmod(raw_fd: i32, mode: u32) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Sets POSIX permission bits `mode` on open descriptor `raw_fd` (or maps write bits to `FILE_ATTRIBUTE_READONLY` on Windows regular files, no-op on directories), retrying `EINTR`.
+Sets POSIX permission bits `mode` on open descriptor `raw_fd` (or maps write bits to
+`FILE_ATTRIBUTE_READONLY` on Windows regular files, no-op on directories), retrying `EINTR`.
 
 <div class="ref-item" id="std-os-flock"><a class="ref-name" href="#std-os-flock">std.os.flock</a></div>
 
@@ -2240,7 +3382,8 @@ Sets POSIX permission bits `mode` on open descriptor `raw_fd` (or maps write bit
 pub fn std.os.flock(fd: std.os.Fd, mode: std.os.FlockMode) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Takes or probes the advisory lock `mode` names on the file open as `fd`.
+Takes or probes the advisory lock `mode` names on the file open as `fd`. Fails `ENOSYS`
+cleanly on targets without OS file locking (`wasm`).
 
 <div class="ref-item" id="std-os-flock_flags"><a class="ref-name" href="#std-os-flock_flags">std.os.flock_flags</a></div>
 
@@ -2248,7 +3391,8 @@ Takes or probes the advisory lock `mode` names on the file open as `fd`.
 pub fn std.os.flock_flags(mode: std.os.FlockMode) -> i32
 ```
 
-The `flock` operation `mode` names — public, like `std.os.full_sync_unsupported`, so a test can read the rule the raw `std.os.Libc.flock` flags spell (`0` for byte-range `fcntl` asks).
+The `flock` operation `mode` names — public, like `std.os.full_sync_unsupported`, so a
+test can read the rule the raw `std.os.Libc.flock` flags spell (`0` for byte-range `fcntl` asks).
 
 <div class="ref-item" id="std-os-full_sync_unsupported"><a class="ref-name" href="#std-os-full_sync_unsupported">std.os.full_sync_unsupported</a></div>
 
@@ -2256,7 +3400,10 @@ The `flock` operation `mode` names — public, like `std.os.full_sync_unsupporte
 pub fn std.os.full_sync_unsupported(code: i32) -> bool
 ```
 
-Whether a full flush that failed with `code` means the file system has none (`EINVAL`, `ENOTSUP`), so a plain `fsync` is the right fallback.
+Whether a full flush that failed with `code` means the file system has none (`EINVAL`,
+`ENOTSUP`), so a plain `fsync` is the right fallback. Any other code (`EIO`) is a disk error.
+It's a public function so other files can share the rule and tests can check it directly, because
+the compiler refuses a test layer over `std.os.Libc`.
 
 <div class="ref-item" id="std-os-io_end"><a class="ref-name" href="#std-os-io_end">std.os.io_end</a></div>
 
@@ -2264,7 +3411,8 @@ Whether a full flush that failed with `code` means the file system has none (`EI
 pub fn std.os.io_end(at: u64, end: u64) -> u64
 ```
 
-The end of the next chunk of `at..end` one `read` or `write` call may take, at most `std.os.IO_MAX` bytes past `at`.
+The end of the next chunk of `at..end` one `read` or `write` call may take, at most
+`std.os.IO_MAX` bytes past `at`.
 
 <div class="ref-item" id="std-os-link"><a class="ref-name" href="#std-os-link">std.os.link</a></div>
 
@@ -2272,7 +3420,9 @@ The end of the next chunk of `at..end` one `read` or `write` call may take, at m
 pub fn std.os.link(from: str, to: str) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Gives `to` a second name for the file at `from`, one directory entry of the same bytes, and fails `EEXIST` when `to` already stands: the atomic publish of `FailIfExists`, where `rename` would replace.
+Gives `to` a second name for the file at `from`, one directory entry of the same bytes, and
+fails `EEXIST` when `to` already stands: the atomic publish of `FailIfExists`, where `rename`
+would replace.
 
 <div class="ref-item" id="std-os-mkdir"><a class="ref-name" href="#std-os-mkdir">std.os.mkdir</a></div>
 
@@ -2288,7 +3438,17 @@ Creates a single directory at `path` with POSIX permission bits `mode` (ignored 
 pub fn std.os.mmap_ro(path: str) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-A read-only memory-mapped view of the whole file at `path`: its bytes without reading them, each `byte` and `read_slice` answered by the host's page cache, handed back with `ReadMap.close`.
+A read-only memory-mapped view of the whole file at `path`: its bytes without reading
+them, each `byte` and `read_slice` answered by the host's page cache, handed back with
+`ReadMap.close`. The file is opened read-only with `O_NONBLOCK` (so a writerless POSIX FIFO
+reaches `fstat` instead of blocking in `open(2)`), sized with `fstat` and mapped
+`PROT_READ | MAP_PRIVATE`, so the view never writes it; only a regular file maps — once
+opened, the `st_mode` check is `S_IFMT` (61440) against `S_IFREG` (32768), so a non-regular
+file fails `EINVAL` (while earlier `open` failures such as `EISDIR` on Windows directories,
+`ENXIO`/`ENODEV`, or `ENOENT` propagate directly). The descriptor is closed before
+the view returns; the mapping outlives it. An empty file is an empty view, not a failure. Map a file
+nothing truncates: a truncation under a mapped view is a fault the host raises, not a failure
+this call can carry.
 
 <div class="ref-item" id="std-os-mmap_ro_bytes"><a class="ref-name" href="#std-os-mmap_ro_bytes">std.os.mmap_ro_bytes</a></div>
 
@@ -2296,7 +3456,9 @@ A read-only memory-mapped view of the whole file at `path`: its bytes without re
 pub fn std.os.mmap_ro_bytes(path: [u8]) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Read-only memory-mapped view of the regular file at raw OS-byte `path`, closing the descriptor before returning.
+Read-only memory-mapped view of the regular file at raw OS-byte `path`, closing the descriptor
+before returning. Opens with `O_NONBLOCK` so a planted FIFO reaches `fstat` (and fails
+`EINVAL` as non-regular) instead of blocking forever for a writer.
 
 <div class="ref-item" id="std-os-mmap_ro_prefix"><a class="ref-name" href="#std-os-mmap_ro_prefix">std.os.mmap_ro_prefix</a></div>
 
@@ -2304,7 +3466,13 @@ Read-only memory-mapped view of the regular file at raw OS-byte `path`, closing 
 pub fn std.os.mmap_ro_prefix(path: str, prefix: u64) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Maps ONLY the first `prefix` bytes of `path` read-only (`PROT_READ | MAP_PRIVATE`), failing `EINVAL` if the file is shorter than `prefix` or not a regular file.
+Maps ONLY the first `prefix` bytes of `path` read-only (`PROT_READ | MAP_PRIVATE`), failing
+`EINVAL` if the file is shorter than `prefix` or not a regular file. Opens with `O_NONBLOCK`
+so a writerless POSIX FIFO reaches `fstat` instead of blocking in `open(2)`, failing `EINVAL`
+if the opened file is not regular or is shorter than `prefix` (earlier `open` failures
+propagate directly). The descriptor is always closed before returning. Use this for
+append-only files whose tail past `prefix` may be truncated by recovery, so no mapped page
+ever lies past EOF.
 
 <div class="ref-item" id="std-os-open"><a class="ref-name" href="#std-os-open">std.os.open</a></div>
 
@@ -2312,7 +3480,8 @@ Maps ONLY the first `prefix` bytes of `path` read-only (`PROT_READ | MAP_PRIVATE
 pub fn std.os.open(path: str, flags: i32, mode: u32) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Opens `path` with `open` `flags` (`O_*`), creating it with permission bits `mode` when `flags` has `O_CREAT`.
+Opens `path` with `open` `flags` (`O_*`), creating it with permission bits `mode` when
+`flags` has `O_CREAT`. The descriptor is close-on-exec.
 
 <div class="ref-item" id="std-os-preallocate"><a class="ref-name" href="#std-os-preallocate">std.os.preallocate</a></div>
 
@@ -2320,7 +3489,16 @@ Opens `path` with `open` `flags` (`O_*`), creating it with permission bits `mode
 pub fn std.os.preallocate(fd: std.os.Fd, len: u64) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reserves backing storage and extends regular file `fd` to `len` bytes when shorter: Linux uses `posix_fallocate(fd, 0, len)` over `[0, len)`, while macOS uses `fcntl(F_PREALLOCATE)` with `F_PEOFPOSMODE` + `ftruncate`, reserving `[cur, len)` past EOF (where `cur` is the current size) without materializing pre-existing sparse holes (so `cur >= len` is a no-op after validation, and a failed `ftruncate` trims best-effort back to `cur`).
+Reserves backing storage and extends regular file `fd` to `len` bytes when shorter: Linux uses
+`posix_fallocate(fd, 0, len)` over `[0, len)`, while macOS uses `fcntl(F_PREALLOCATE)` with
+`F_PEOFPOSMODE` + `ftruncate`, reserving `[cur, len)` past EOF (where `cur` is the current
+size) without materializing pre-existing sparse holes (so `cur >= len` is a no-op after
+validation, and a failed `ftruncate` trims best-effort back to `cur`). Leaves `fd`'s cursor
+unchanged and never shrinks a file already at least `len` bytes long. On Linux and macOS,
+`len == 0` still validates `fd` without extending the file or calling `posix_fallocate` with a
+zero length. Fails `EBADF` on a negative, invalid, or non-writable descriptor, `EINVAL` on a
+non-regular file or when `len` exceeds `std.sys.MAX_FILE_LEN`, and `ENOSYS` on Windows and
+WASM.
 
 <div class="ref-item" id="std-os-read"><a class="ref-name" href="#std-os-read">std.os.read</a></div>
 
@@ -2352,7 +3530,10 @@ Appends the whole of the file at raw OS-byte `path` to `into`.
 pub fn std.os.read_stdin(mut into: std.bytes.Bytes) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Appends all of standard input (descriptor 0) to `into`, reading until end of file, from a pipe, a file or a terminal alike.
+Appends all of standard input (descriptor 0) to `into`, reading until end of file, from a
+pipe, a file or a terminal alike. A redirected regular file is sized from `fstat` and read
+into one allocation, like `read_file`. Leaves descriptor 0 open; on an error `into` keeps
+only what it held before.
 
 <div class="ref-item" id="std-os-regular_file_size"><a class="ref-name" href="#std-os-regular_file_size">std.os.regular_file_size</a></div>
 
@@ -2360,7 +3541,9 @@ Appends all of standard input (descriptor 0) to `into`, reading until end of fil
 pub fn std.os.regular_file_size(fd: std.os.Fd) -> u64 needs { std.os.Libc }
 ```
 
-The size of the regular file open as `fd` (`fstat`), or `0` when it is not a regular file or `fstat` fails, as for a pipe.
+The size of the regular file open as `fd` (`fstat`), or `0` when it is not a regular file
+or `fstat` fails, as for a pipe. Use it only to size a buffer: the file can grow or shrink
+before it is read.
 
 <div class="ref-item" id="std-os-rename"><a class="ref-name" href="#std-os-rename">std.os.rename</a></div>
 
@@ -2384,7 +3567,8 @@ Removes an empty directory at `path`.
 pub fn std.os.self_end(b: std.os.SelfBuf) -> Option<u64>
 ```
 
-The place of the first NUL among `b`'s bytes, or none: `_NSGetExecutablePath` writes no length back on success, so the path is the bytes before that NUL.
+The place of the first NUL among `b`'s bytes, or none: `_NSGetExecutablePath` writes no
+length back on success, so the path is the bytes before that NUL.
 
 <div class="ref-item" id="std-os-self_path"><a class="ref-name" href="#std-os-self_path">std.os.self_path</a></div>
 
@@ -2392,7 +3576,11 @@ The place of the first NUL among `b`'s bytes, or none: `_NSGetExecutablePath` wr
 pub fn std.os.self_path() -> str needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-The running program's own path as the platform states it: `/proc/self/exe` on Linux, read like any link (`read_link_text`; not UTF-8 fails `EINVAL`), `_NSGetExecutablePath` canonicalized through symlink resolution on macOS.
+The running program's own path as the platform states it: `/proc/self/exe` on Linux, read
+like any link (`read_link_text`; not UTF-8 fails `EINVAL`), `_NSGetExecutablePath` canonicalized
+through symlink resolution on macOS. The macOS read fills one
+`std.os.SELF_BUF_LEN`-byte buffer and writes no length back on success, so the path is
+the bytes up to its first NUL: no NUL there fails `EINVAL`.
 
 <div class="ref-item" id="std-os-sync"><a class="ref-name" href="#std-os-sync">std.os.sync</a></div>
 
@@ -2400,7 +3588,8 @@ The running program's own path as the platform states it: `/proc/self/exe` on Li
 pub fn std.os.sync(fd: std.os.Fd) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Flushes `fd`'s written bytes to stable storage: `fsync` on Linux, `fcntl(F_FULLFSYNC)` on macOS, and `FlushFileBuffers` on Windows.
+Flushes `fd`'s written bytes to stable storage: `fsync` on Linux, `fcntl(F_FULLFSYNC)` on
+macOS, and `FlushFileBuffers` on Windows.
 
 <div class="ref-item" id="std-os-sync_as"><a class="ref-name" href="#std-os-sync_as">std.os.sync_as</a></div>
 
@@ -2416,7 +3605,9 @@ Flushes `fd`'s written bytes as `mode` asks: the ordered data flush, or the stab
 pub fn std.os.sync_dir(dir: str) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Flushes directory `dir` (`""` is the working directory), so an entry a `rename` changed in it survives a crash.
+Flushes directory `dir` (`""` is the working directory), so an entry a `rename` changed in it
+survives a crash. A file system that can't sync a directory (`EINVAL`, `ENOTSUP`) counts as
+done; Windows directories need no explicit directory flush (NTFS journals metadata).
 
 <div class="ref-item" id="std-os-sync_dir_bytes"><a class="ref-name" href="#std-os-sync_dir_bytes">std.os.sync_dir_bytes</a></div>
 
@@ -2432,7 +3623,8 @@ Flushes directory at raw OS-byte `dir` (`b""` is the working directory `b"."`).
 pub fn std.os.sync_ordered(fd: std.os.Fd) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-The ordered flush `std.os.sync_as`'s `Ordered` asks for: `fdatasync` on Linux, `fcntl(F_BARRIERFSYNC)` on macOS, `FlushFileBuffers` on Windows.
+The ordered flush `std.os.sync_as`'s `Ordered` asks for: `fdatasync` on Linux,
+`fcntl(F_BARRIERFSYNC)` on macOS, `FlushFileBuffers` on Windows.
 
 <div class="ref-item" id="std-os-unlink"><a class="ref-name" href="#std-os-unlink">std.os.unlink</a></div>
 
@@ -2470,7 +3662,15 @@ Writes all of `bytes` to raw descriptor `raw`, retrying `EINTR` and continuing s
 pub fn std.sys.mmap_shm_rw_fd(fd: std.os.Fd) -> std.SharedReadWriteMap needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Maps the regular file open as `fd` read-write and shared (`PROT_READ | PROT_WRITE`, `MAP_SHARED`) over its current length as a [`std.SharedReadWriteMap`](std-sys.html#std-SharedReadWriteMap), through the active `std.sys.Fs` layer: only a descriptor that layer vouches for with `Fs.native_fd` maps, so [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) stays an opaque witness and code without `Fs` maps nothing.
+Maps the regular file open as `fd` read-write and shared (`PROT_READ | PROT_WRITE`,
+`MAP_SHARED`) over its current length as a [`std.SharedReadWriteMap`](std-sys.html#std-SharedReadWriteMap), through the active
+`std.sys.Fs` layer: only a descriptor that layer vouches for with `Fs.native_fd` maps, so
+[`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) stays an opaque witness and code without `Fs` maps nothing.
+Fails `IoKind.Other { code: ENOSYS }` on Windows, WASM and virtual layers (`MemFs`, `SimFs`),
+which keep descriptor `read_at`/`write_at`; `Denied` for a descriptor opened read-only (an
+empty file included); `Invalid` for a non-regular file; the `ENOMEM` kind when the
+process-wide view table is full (the pages are unmapped first); or the host error. An empty
+writable file maps as the empty map.
 
 <div class="ref-item" id="std-sys-write_at_non_append_fd"><a class="ref-name" href="#std-sys-write_at_non_append_fd">std.sys.write_at_non_append_fd</a></div>
 
@@ -2478,7 +3678,12 @@ Maps the regular file open as `fd` read-write and shared (`PROT_READ | PROT_WRIT
 pub fn std.sys.write_at_non_append_fd(fd: std.os.Fd, at: u64, bytes: [u8]) -> u64 needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Writes all of `bytes` to the file open as `fd` from offset `at`, as `Fs.write_at` does, but without its per-write `fcntl(F_GETFL)` append probe on a host descriptor.
+Writes all of `bytes` to the file open as `fd` from offset `at`, as `Fs.write_at` does, but
+without its per-write `fcntl(F_GETFL)` append probe on a host descriptor. The caller proves
+`fd`'s *current* status flags carry no `O_APPEND`: it was opened with an [`std.sys.OpenHow`](std-sys.html#std-sys-OpenHow)
+other than `Append` and nothing has set the flag since (`fcntl(F_SETFL)`). A descriptor the
+active `std.sys.Fs` layer does not vouch for with `Fs.native_fd` (`MemFs`, `SimFs`, test
+layers) goes through `Fs.write_at`. Fails `Invalid` past `MAX_FILE_LEN`, else the host error.
 
 
 ## std/sys/fs/stat.blood
@@ -2488,39 +3693,46 @@ Writes all of `bytes` to the file open as `fd` from offset `at`, as `Fs.write_at
 <div class="ref-item" id="std-os-DirListing"><a class="ref-name" href="#std-os-DirListing">std.os.DirListing</a></div>
 
 ```blood sig
-pub struct std.os.DirListing
+pub struct std.os.DirListing { entries: std.Vec<std.sys.DirEntry>, invalid: std.Vec<std.Vec<u8>> }
 ```
 
-One directory listing as [`std.os.list_dir_lossless`](std-sys.html#std-os-list_dir_lossless) answers it: the entries whose names a `str` spells, and the raw bytes of every name it cannot.
+One directory listing as [`std.os.list_dir_lossless`](std-sys.html#std-os-list_dir_lossless) answers it: the entries whose names a
+`str` spells, and the raw bytes of every name it cannot.
 
 <div class="ref-item" id="std-sys-CDirent"><a class="ref-name" href="#std-sys-CDirent">std.sys.CDirent</a></div>
 
 ```blood sig
-pub struct std.sys.CDirent
+pub struct std.sys.CDirent { ino: u64, rest: [u8; 1040] }
 ```
 
 A `struct dirent` record: Darwin's 1048-byte layout, which also holds Linux's 280-byte one.
+`rest` starts at byte 8; [`std.sys.entry_type`](std-sys.html#std-sys-entry_type) reads `d_type` at the build target's offset.
 
 <div class="ref-item" id="std-sys-CStat"><a class="ref-name" href="#std-sys-CStat">std.sys.CStat</a></div>
 
 ```blood sig
-pub struct std.sys.CStat
+pub struct std.sys.CStat { words: [i64; 18] }
 ```
 
-`struct stat` as `std.sys.FsSys.lstat` fills it, kept as words because the field layout differs by OS (144 bytes on arm64 macOS, x86_64 Linux, and wasm32-wasi); `std.sys.stat_*` read it at the build target's offsets.
+`struct stat` as `std.sys.FsSys.lstat` fills it, kept as words because the field layout
+differs by OS (144 bytes on arm64 macOS, x86_64 Linux, and wasm32-wasi); `std.sys.stat_*` read
+it at the build target's offsets.
 
 <div class="ref-item" id="std-sys-DirentLayout"><a class="ref-name" href="#std-sys-DirentLayout">std.sys.DirentLayout</a></div>
 
 ```blood sig
-pub struct std.sys.DirentLayout
+pub struct std.sys.DirentLayout { rec_at: u64, namlen_at: std.Option<u64>, type_at: u64, name_at: u64 }
 ```
 
-The `struct dirent` field offsets of the build target's kernel, one place: `entry_type` and the reader in this file index it.
+The `struct dirent` field offsets of the build target's kernel, one place: `entry_type` and
+the reader in this file index it. `d_reclen` sits at byte 16 on both targets; only Darwin
+states the name's length (`d_namlen`), so `namlen_at` is `None` on Linux and
+`packed_namlen` NUL-scans it.
 
 <div class="ref-item" id="std-sys-DirSeek"><a class="ref-name" href="#std-sys-DirSeek">std.sys.DirSeek</a></div>
 
 ```blood sig
-pub struct std.sys.DirSeek
+pub struct std.sys.DirSeek { pos: i64 }
 ```
 
 The directory offset `std.sys.FsSys.getdirentries` keeps between calls (`long *basep`).
@@ -2528,10 +3740,17 @@ The directory offset `std.sys.FsSys.getdirentries` keeps between calls (`long *b
 <div class="ref-item" id="std-sys-StatLayout"><a class="ref-name" href="#std-sys-StatLayout">std.sys.StatLayout</a></div>
 
 ```blood sig
-pub struct std.sys.StatLayout
+pub struct std.sys.StatLayout { dev_mask: u64, rdev_at: u64, rdev_mask: u64, mode_at: u64, mode_shift: i64, nlink_at: u64, nlink_shift: u64, nlink_mask: u64, size_at: u64, blocks_at: u64, atime_at: u64, mtime_at: u64, ctime_at: u64, ino_at: u64, uid_at: u64, uid_shift: u64, gid_at: u64, gid_shift: u64, flags_at: u64, flags_shift: u64, birth_at: std.Option<u64> }
 ```
 
-The `struct stat` field offsets of the build target's kernel, one place: every reader of a `struct stat` indexes it.
+The `struct stat` field offsets of the build target's kernel, one place: every reader of
+a `struct stat` indexes it. `st_dev` starts at byte 0 (`dev_mask` width); `st_rdev` sits at
+8-byte-aligned word `rdev_at` (`rdev_mask` width); `st_mode`, `st_nlink` and Darwin `st_flags`
+use a word and shift; `st_size`, `st_blocks`, `st_ino`, `st_atim`, `st_mtim`, `st_ctim` and
+Darwin's `st_birthtim` are whole words (nanoseconds in the following word), and `birth_at` is
+`None` where the kernel states no birth time.
+
+- `birth_at: std.Option<u64>`: The word index where `st_birthtim` starts, or `None` on a kernel whose `struct stat` states no birth time (Linux, Windows, WASM), where [`std.sys.stat_birth`](std-sys.html#std-sys-stat_birth) answers `None`.
 
 <p class="ref-kind">Functions</p>
 
@@ -2541,7 +3760,8 @@ The `struct stat` field offsets of the build target's kernel, one place: every r
 pub fn std.os.list_dir(path: str) -> Vec<std.sys.DirEntry> needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Lists the entries of `path` without sorting, skipping `.`, `..`, and non-UTF-8 names, for callers that scan large trees and filter or rank entries themselves.
+Lists the entries of `path` without sorting, skipping `.`, `..`, and non-UTF-8 names, for
+callers that scan large trees and filter or rank entries themselves.
 
 <div class="ref-item" id="std-os-list_dir_lossless"><a class="ref-name" href="#std-os-list_dir_lossless">std.os.list_dir_lossless</a></div>
 
@@ -2549,7 +3769,9 @@ Lists the entries of `path` without sorting, skipping `.`, `..`, and non-UTF-8 n
 pub fn std.os.list_dir_lossless(path: str) -> std.os.DirListing needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Lists `path` as [`std.os.list_dir`](std-sys.html#std-os-list_dir) does, and also returns the raw bytes of every name that is not valid UTF-8 (`invalid`), so a caller can report a name no `str` spells instead of losing it.
+Lists `path` as [`std.os.list_dir`](std-sys.html#std-os-list_dir) does, and also returns the raw bytes of every name that is
+not valid UTF-8 (`invalid`), so a caller can report a name no `str` spells instead of losing
+it. One directory pass; unsorted, like `std.os.list_dir`.
 
 <div class="ref-item" id="std-os-lstat"><a class="ref-name" href="#std-os-lstat">std.os.lstat</a></div>
 
@@ -2558,6 +3780,7 @@ pub fn std.os.lstat(path: str) -> std.sys.CStat needs { std.os.Libc } fails { st
 ```
 
 Reads host metadata for `path` itself, including a symbolic link rather than its target.
+Use [`std.sys.Fs.lstat`](std-sys.html#std-sys-Fs-lstat) to query the active filesystem through `std.sys.Fs`.
 
 <div class="ref-item" id="std-os-lstat_code"><a class="ref-name" href="#std-os-lstat_code">std.os.lstat_code</a></div>
 
@@ -2565,7 +3788,8 @@ Reads host metadata for `path` itself, including a symbolic link rather than its
 pub fn std.os.lstat_code(path: str, mut st: std.sys.CStat) -> i32 needs { std.os.Libc }
 ```
 
-`lstat`s `path` into `st`, which describes a symbolic link itself rather than its target: `0`, or the `errno` it failed with.
+`lstat`s `path` into `st`, which describes a symbolic link itself rather than its target:
+`0`, or the `errno` it failed with.
 
 <div class="ref-item" id="std-stat_number"><a class="ref-name" href="#std-stat_number">std.stat_number</a></div>
 
@@ -2585,7 +3809,9 @@ fn std.stat_timespec_at(st: std.sys.CStat, at: u64) -> std.os.Timespec
 pub fn std.sys.cwd() -> str needs { std.sys.FsSys } fails { std.sys.IoError }
 ```
 
-The process's working directory, absolute (`getcwd` / Win32 `GetCurrentDirectoryW`): a first 4096-byte ask, doubled while the host answers `ERANGE` up to `CWD_MAX_CAP` (`ENAMETOOLONG` past it), and any other refusal reported as the `errno` it is, naming `.`.
+The process's working directory, absolute (`getcwd` / Win32 `GetCurrentDirectoryW`): a first
+4096-byte ask, doubled while the host answers `ERANGE` up to `CWD_MAX_CAP` (`ENAMETOOLONG`
+past it), and any other refusal reported as the `errno` it is, naming `.`.
 
 <div class="ref-item" id="std-sys-dirent_layout"><a class="ref-name" href="#std-sys-dirent_layout">std.sys.dirent_layout</a></div>
 
@@ -2609,7 +3835,10 @@ The `d_type` of `e`: byte 20 on Darwin, byte 18 on Linux.
 pub fn std.sys.linux_stat_layout(arch: std.os.CpuArch) -> std.sys.StatLayout
 ```
 
-Linux's `struct stat` in words, per CPU: both share `st_dev` (0), `st_ino` (8), `st_size` (48), `st_blocks` (64), `st_atim` (72), `st_mtim` (88) and `st_ctim` (104); x86_64 puts 8B `st_nlink` at 16, 4B `st_mode` at 24 and 8B `st_rdev` at 40, whereas aarch64 puts 4B `st_mode` at 16, 4B `st_nlink` at 20 and 8B `st_rdev` at 32.
+Linux's `struct stat` in words, per CPU: both share `st_dev` (0), `st_ino` (8), `st_size`
+(48), `st_blocks` (64), `st_atim` (72), `st_mtim` (88) and `st_ctim` (104); x86_64 puts 8B
+`st_nlink` at 16, 4B `st_mode` at 24 and 8B `st_rdev` at 40, whereas aarch64 puts 4B `st_mode`
+at 16, 4B `st_nlink` at 20 and 8B `st_rdev` at 32.
 
 <div class="ref-item" id="std-sys-put_stat"><a class="ref-name" href="#std-sys-put_stat">std.sys.put_stat</a></div>
 
@@ -2633,7 +3862,9 @@ The `st_atim` of `st`: byte 32 on Darwin/Windows, byte 72 on Linux and WASM.
 pub fn std.sys.stat_birth(st: std.sys.CStat) -> Option<std.os.Timespec>
 ```
 
-The `st_birthtim` of `st` (Darwin's `st_birthtimespec`, byte 80): when the entry itself was created, which a later write or a rename leaves alone.
+The `st_birthtim` of `st` (Darwin's `st_birthtimespec`, byte 80): when the entry itself was
+created, which a later write or a rename leaves alone. `None` where the kernel states no birth
+time (Linux, Windows, WASM).
 
 <div class="ref-item" id="std-sys-stat_birth_of"><a class="ref-name" href="#std-sys-stat_birth_of">std.sys.stat_birth_of</a></div>
 
@@ -2641,7 +3872,9 @@ The `st_birthtim` of `st` (Darwin's `st_birthtimespec`, byte 80): when the entry
 pub fn std.sys.stat_birth_of(st: std.sys.CStat, n: std.sys.StatLayout) -> Option<std.os.Timespec>
 ```
 
-The `st_birthtim` of `st` at `n`'s offsets: the one decode of the birth word, for a caller that already holds the layout.
+The `st_birthtim` of `st` at `n`'s offsets: the one decode of the birth word, for a caller that
+already holds the layout. A layout whose `birth_at` is `.None` answers `.None` without touching
+`st` at all.
 
 <div class="ref-item" id="std-sys-stat_blocks"><a class="ref-name" href="#std-sys-stat_blocks">std.sys.stat_blocks</a></div>
 
@@ -2657,7 +3890,8 @@ The `st_blocks` (512-byte blocks) of `st`: byte 104 on Darwin/Windows, byte 64 o
 pub fn std.sys.stat_ctime(st: std.sys.CStat) -> std.os.Timespec
 ```
 
-The `st_ctim` of `st`: byte 64 on Darwin/Windows, byte 104 on both Linux CPUs, and `wasi-libc`'s bytes 104/112 (`i64` sec, low `i32` nsec) on WASM.
+The `st_ctim` of `st`: byte 64 on Darwin/Windows, byte 104 on both Linux CPUs, and
+`wasi-libc`'s bytes 104/112 (`i64` sec, low `i32` nsec) on WASM.
 
 <div class="ref-item" id="std-sys-stat_ctime_wasi"><a class="ref-name" href="#std-sys-stat_ctime_wasi">std.sys.stat_ctime_wasi</a></div>
 
@@ -2665,7 +3899,9 @@ The `st_ctim` of `st`: byte 64 on Darwin/Windows, byte 104 on both Linux CPUs, a
 pub fn std.sys.stat_ctime_wasi(st: std.sys.CStat) -> std.os.Timespec
 ```
 
-Decodes `wasi-libc`'s `struct stat.st_ctim`: `tv_sec` (`i64`) at byte 104 (word 13) and `tv_nsec` (`long`, signed 32-bit) at byte 112 (low 32 bits of word 14, ignoring the 4-byte tail padding in the high half on little-endian `wasm32`).
+Decodes `wasi-libc`'s `struct stat.st_ctim`: `tv_sec` (`i64`) at byte 104 (word 13) and
+`tv_nsec` (`long`, signed 32-bit) at byte 112 (low 32 bits of word 14, ignoring the 4-byte
+tail padding in the high half on little-endian `wasm32`).
 
 <div class="ref-item" id="std-sys-stat_dev"><a class="ref-name" href="#std-sys-stat_dev">std.sys.stat_dev</a></div>
 
@@ -2689,7 +3925,8 @@ The `st_flags` of `st`: `u32` at byte 116 on Darwin, `0` on Linux and WASM.
 pub fn std.sys.stat_gid(st: std.sys.CStat) -> u32
 ```
 
-The `st_gid` of `st`: byte 20 on Darwin/Windows (the high word beside `st_uid`), byte 32 (x86_64, WASM) or 28 (aarch64).
+The `st_gid` of `st`: byte 20 on Darwin/Windows (the high word beside `st_uid`), byte 32
+(x86_64, WASM) or 28 (aarch64).
 
 <div class="ref-item" id="std-sys-stat_ino"><a class="ref-name" href="#std-sys-stat_ino">std.sys.stat_ino</a></div>
 
@@ -2697,7 +3934,8 @@ The `st_gid` of `st`: byte 20 on Darwin/Windows (the high word beside `st_uid`),
 pub fn std.sys.stat_ino(st: std.sys.CStat) -> u64
 ```
 
-POSIX st_ino, or zero if a Windows file number cannot fit.
+POSIX st_ino, or zero if a Windows file number cannot fit. For comparisons use
+[`std.sys.Stat.file_id`](std-sys.html#std-sys-Stat-file_id) on [`std.sys.stat_meta`](std-sys.html#std-sys-stat_meta).
 
 <div class="ref-item" id="std-sys-stat_layout"><a class="ref-name" href="#std-sys-stat_layout">std.sys.stat_layout</a></div>
 
@@ -2705,7 +3943,9 @@ POSIX st_ino, or zero if a Windows file number cannot fit.
 pub fn std.sys.stat_layout() -> std.sys.StatLayout
 ```
 
-Chosen per target, in the shape of std.os's per-target rules (the `O_*` flags, errno): a function, because the checker admits a call in a body where a const's initializer takes literals only.
+Chosen per target, in the shape of std.os's per-target rules (the `O_*` flags, errno): a
+function, because the checker admits a call in a body where a const's initializer takes
+literals only. The target test folds, so this is the same one layout every call reads.
 
 <div class="ref-item" id="std-sys-stat_meta"><a class="ref-name" href="#std-sys-stat_meta">std.sys.stat_meta</a></div>
 
@@ -2713,7 +3953,8 @@ Chosen per target, in the shape of std.os's per-target rules (the `O_*` flags, e
 pub fn std.sys.stat_meta(st: std.sys.CStat) -> std.sys.Stat
 ```
 
-The metadata `st` states, as `stat` and `stat_fd` answer it: one mapping of a `struct stat` onto `std.sys.Stat`, so a path and the descriptor open on it say the same thing.
+The metadata `st` states, as `stat` and `stat_fd` answer it: one mapping of a `struct stat`
+onto `std.sys.Stat`, so a path and the descriptor open on it say the same thing.
 
 <div class="ref-item" id="std-sys-stat_mode"><a class="ref-name" href="#std-sys-stat_mode">std.sys.stat_mode</a></div>
 
@@ -2721,7 +3962,8 @@ The metadata `st` states, as `stat` and `stat_fd` answer it: one mapping of a `s
 pub fn std.sys.stat_mode(st: std.sys.CStat) -> u16
 ```
 
-The `st_mode` of `st`: a `u16` at byte 4 on Darwin/Windows, a `u32` at byte 24 on x86_64 Linux and WASM, and byte 16 on aarch64 Linux.
+The `st_mode` of `st`: a `u16` at byte 4 on Darwin/Windows, a `u32` at byte 24 on x86_64 Linux
+and WASM, and byte 16 on aarch64 Linux.
 
 <div class="ref-item" id="std-sys-stat_mtime"><a class="ref-name" href="#std-sys-stat_mtime">std.sys.stat_mtime</a></div>
 
@@ -2737,7 +3979,8 @@ The `st_mtim` of `st`: byte 48 on Darwin/Windows, byte 88 on Linux and WASM.
 pub fn std.sys.stat_nlink(st: std.sys.CStat) -> u64
 ```
 
-The `st_nlink` of `st`: `u16` at byte 6 on Darwin/Windows, `u64` at 16 (x86_64 Linux, WASM) or `u32` at 20 (aarch64 Linux).
+The `st_nlink` of `st`: `u16` at byte 6 on Darwin/Windows, `u64` at 16 (x86_64 Linux, WASM)
+or `u32` at 20 (aarch64 Linux).
 
 <div class="ref-item" id="std-sys-stat_of"><a class="ref-name" href="#std-sys-stat_of">std.sys.stat_of</a></div>
 
@@ -2745,7 +3988,8 @@ The `st_nlink` of `st`: `u16` at byte 6 on Darwin/Windows, `u64` at 16 (x86_64 L
 pub fn std.sys.stat_of(mode: u16, size: i64) -> std.sys.CStat
 ```
 
-A `CStat` with only `st_mode` and `st_size` set, at the build target's offsets: what a fake `fstat` reports.
+A `CStat` with only `st_mode` and `st_size` set, at the build target's offsets: what a fake
+`fstat` reports.
 
 <div class="ref-item" id="std-sys-stat_rdev"><a class="ref-name" href="#std-sys-stat_rdev">std.sys.stat_rdev</a></div>
 
@@ -2753,7 +3997,8 @@ A `CStat` with only `st_mode` and `st_size` set, at the build target's offsets: 
 pub fn std.sys.stat_rdev(st: std.sys.CStat) -> u64
 ```
 
-POSIX `st_rdev`: `u32` at byte 24 on Darwin, `u64` at byte 40 (x86_64 Linux, WASM) or byte 32 (aarch64 Linux), and `0` on Windows.
+POSIX `st_rdev`: `u32` at byte 24 on Darwin, `u64` at byte 40 (x86_64 Linux, WASM) or byte 32
+(aarch64 Linux), and `0` on Windows.
 
 <div class="ref-item" id="std-sys-stat_size"><a class="ref-name" href="#std-sys-stat_size">std.sys.stat_size</a></div>
 
@@ -2769,7 +4014,9 @@ The `st_size` of `st`: byte 96 on Darwin/Windows, byte 48 on Linux and WASM.
 pub fn std.sys.stat_timespec_wasi(st: std.sys.CStat, at: u64) -> std.os.Timespec
 ```
 
-Decodes a `wasi-libc` `struct timespec` starting at word `at`: `tv_sec` (`i64`) at `at` and `tv_nsec` (`long`, signed 32-bit) in the low 32 bits of `at + 1`, ignoring the 4-byte tail padding in the high half on little-endian `wasm32`.
+Decodes a `wasi-libc` `struct timespec` starting at word `at`: `tv_sec` (`i64`) at `at` and
+`tv_nsec` (`long`, signed 32-bit) in the low 32 bits of `at + 1`, ignoring the 4-byte tail
+padding in the high half on little-endian `wasm32`.
 
 <div class="ref-item" id="std-sys-stat_uid"><a class="ref-name" href="#std-sys-stat_uid">std.sys.stat_uid</a></div>
 
@@ -2785,7 +4032,13 @@ The `st_uid` of `st`: byte 16 on Darwin/Windows, byte 28 (x86_64, WASM) or 24 (a
 pub fn std.sys.wasi_stat_layout() -> std.sys.StatLayout
 ```
 
-`wasi-libc`'s `struct stat` in words (`wasm32-wasip1`, 144 bytes, 8-byte aligned): matches Linux x86_64 field offsets (`st_dev` 0, `st_ino` 8, `st_nlink` 16, `st_mode` 24, `st_uid` 28, `st_gid` 32, `st_rdev` 40, `st_size` 48, `st_blocks` 64, `st_atim` 72, `st_mtim` 88, `st_ctim` 104, trailing `long long __reserved[3]` at 120..143), with no `st_flags` or birth time.
+`wasi-libc`'s `struct stat` in words (`wasm32-wasip1`, 144 bytes, 8-byte aligned): matches
+Linux x86_64 field offsets (`st_dev` 0, `st_ino` 8, `st_nlink` 16, `st_mode` 24, `st_uid` 28,
+`st_gid` 32, `st_rdev` 40, `st_size` 48, `st_blocks` 64, `st_atim` 72, `st_mtim` 88,
+`st_ctim` 104, trailing `long long __reserved[3]` at 120..143), with no `st_flags` or birth
+time. Unlike Linux x86_64, `st_blksize` (56) and each `struct timespec.tv_nsec` are 32-bit
+`long` followed by 4 bytes of padding, so timestamp readers sign-extend only the low 32 bits of
+`words[at + 1]` on `.Wasm`.
 
 <div class="ref-item" id="std-sys-zero_stat"><a class="ref-name" href="#std-sys-zero_stat">std.sys.zero_stat</a></div>
 
@@ -2801,12 +4054,31 @@ pub fn std.sys.zero_stat() -> std.sys.CStat
 <div class="ref-item" id="std-os-Durability"><a class="ref-name" href="#std-os-Durability">std.os.Durability</a></div>
 
 ```blood sig
-pub enum std.os.Durability
+pub enum std.os.Durability { Synced, RenameOnly }
 ```
 
-Replacing a file.
+Replacing a file. One path for every save: a new temp file beside the target, opened
+with `O_EXCL` under a name no other process or call shares, then `rename`d over it, so a
+reader sees the old bytes or the new ones and never a mix.
+
+How much `std.os.replace_file` does to keep a save across a crash or power loss.
+
+- `Synced`: The default: flush the new file (`std.os.sync`) before the `rename` and its directory after it, so a save that returned survives a power loss.
+- `RenameOnly`: Only atomic: a crash can lose a save that returned, or keep an empty or partial file on file systems that reorder the `rename` ahead of the data. For benchmarks.
 
 <p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-os-DirFd-clear_tree"><a class="ref-name" href="#std-os-DirFd-clear_tree">std.os.DirFd.clear_tree</a></div>
+
+```blood sig
+pub fn std.os.DirFd.clear_tree(dir: std.os.DirFd) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Removes every entry inside the already-open directory `dir` via descriptor-relative
+`openat(O_NOFOLLOW)` / `unlinkat` without reopening `dir` by path and without following
+symlinks. Scans through a fresh handle opened relative to `dir` (`"."`) so `dir`'s own
+directory cursor stays untouched and callers can invoke `clear_tree` after `list_dir` or
+repeatedly on the same `DirFd`. Leaves `dir` itself open and empty.
 
 <div class="ref-item" id="std-os-exists"><a class="ref-name" href="#std-os-exists">std.os.exists</a></div>
 
@@ -2814,7 +4086,10 @@ Replacing a file.
 pub fn std.os.exists(path: str) -> bool needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Whether anything stands at `path` — file, directory or symlink, a dangling symlink included, since `lstat` never follows it — without opening or reading it: the presence probe `std.os.open`-and-read once stood in for.
+Whether anything stands at `path` — file, directory or symlink, a dangling symlink included,
+since `lstat` never follows it — without opening or reading it: the presence probe
+`std.os.open`-and-read once stood in for. `ENOENT` (or
+`ENOTDIR`, a parent that is no directory) answers no; any other errno fails.
 
 <div class="ref-item" id="std-os-exists_bytes"><a class="ref-name" href="#std-os-exists_bytes">std.os.exists_bytes</a></div>
 
@@ -2830,7 +4105,13 @@ Presence probe (`lstat`) over raw OS-byte `path`, matching [`std.os.exists`](std
 pub fn std.os.lock_file(path: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-An exclusive lock on the regular file at `path` (created when missing), held until the returned descriptor closes, the process's exit included.
+An exclusive lock on the regular file at `path` (created when missing), held until the returned
+descriptor closes, the process's exit included. Opens with `O_NOFOLLOW` and verifies via
+`fstat` that the descriptor is a regular file before taking the lock, rejecting trailing
+symlinks (`ELOOP`), directories (`EISDIR`), and other non-regular files such as FIFOs
+(`EINVAL`). A second holder, another process or another `lock_file` in this one, fails `EAGAIN`
+at once instead of waiting. Lock a file that nothing renames over: a lock follows the file, not
+the name.
 
 <div class="ref-item" id="std-os-lock_file_blocking"><a class="ref-name" href="#std-os-lock_file_blocking">std.os.lock_file_blocking</a></div>
 
@@ -2838,7 +4119,10 @@ An exclusive lock on the regular file at `path` (created when missing), held unt
 pub fn std.os.lock_file_blocking(path: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Like [`std.os.lock_file`](std-sys.html#std-os-lock_file) but waits for an exclusive lock instead of failing `EAGAIN` when another holder has it: passes `FlockMode.Exclusive`, whose `std.os.flock` retries `EINTR`.
+Like [`std.os.lock_file`](std-sys.html#std-os-lock_file) but waits for an exclusive lock instead of failing `EAGAIN` when
+another holder has it: passes `FlockMode.Exclusive`, whose `std.os.flock` retries `EINTR`.
+Brackets the blocking `flock` wait with `std.rt.enter_blocking(.Syscall)` on non-WASM targets.
+Same regular-file checks (`O_NOFOLLOW`, `fstat`) and descriptor cleanup on failure.
 
 <div class="ref-item" id="std-os-mkdir_all"><a class="ref-name" href="#std-os-mkdir_all">std.os.mkdir_all</a></div>
 
@@ -2846,7 +4130,10 @@ Like [`std.os.lock_file`](std-sys.html#std-os-lock_file) but waits for an exclus
 pub fn std.os.mkdir_all(path: str) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Makes the directory `path` and every missing one above it, like `mkdir -p`.
+Makes the directory `path` and every missing one above it, like `mkdir -p`. Empty paths
+and interior NUL bytes fail `EINVAL`. A directory or a symlink already standing at a step is
+fine; anything else in the way fails that step's `EEXIST`, and deeper steps are not made.
+The drivers' `make_dir` shapes this by hand.
 
 <div class="ref-item" id="std-os-remove_all"><a class="ref-name" href="#std-os-remove_all">std.os.remove_all</a></div>
 
@@ -2854,7 +4141,13 @@ Makes the directory `path` and every missing one above it, like `mkdir -p`.
 pub fn std.os.remove_all(path: str) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Removes the file, link or whole directory tree at `path`, like `rm -r`: directories are opened `O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC` and emptied via descriptor-relative `openat` / `unlinkat`, so symlinks — at `path` or inside it — are unlinked and never followed.
+Removes the file, link or whole directory tree at `path`, like `rm -r`: directories are
+opened `O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC` and emptied via descriptor-relative `openat` /
+`unlinkat`, so symlinks — at `path` or inside it — are unlinked and never followed. Holds at
+most `RM_TREE_MAX_OPEN_DIRS` (64) open descriptors at once, unwinding and re-descending on deep
+trees or `EMFILE`. A `path` that is already gone is the answer, not a failure.
+Roots and final "." or ".." components fail EINVAL. A trailing separator requires a
+directory, except that a final symlink is still unlinked without touching its target.
 
 <div class="ref-item" id="std-os-replace_file"><a class="ref-name" href="#std-os-replace_file">std.os.replace_file</a></div>
 
@@ -2862,7 +4155,13 @@ Removes the file, link or whole directory tree at `path`, like `rm -r`: director
 pub fn std.os.replace_file(path: str, bytes: [u8], durability: std.os.Durability) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Replaces the file at `path` with `bytes` atomically, with `durability`: writes a new `.<leaf>.blood-tmp-<pid>-<n>` beside it (`O_EXCL`, mode `0600`, so two writers never share one and partial writes are never group/world-readable), preserves an existing regular target's `0o777` permission bits via `fchmod` (leaving new files `0600`), then renames it over `path`.
+Replaces the file at `path` with `bytes` atomically, with `durability`: writes a new
+`.<leaf>.blood-tmp-<pid>-<n>` beside it (`O_EXCL`, mode `0600`, so two writers never share
+one and partial writes are never group/world-readable), preserves an existing regular target's
+`0o777` permission bits via `fchmod` (leaving new files `0600`), then renames it over `path`.
+A failure before the `rename` leaves `path` as it was and no temp file behind; a `Synced`
+failure after it (flushing the directory) leaves the new bytes there, not yet safe from a
+crash. Two processes saving one path each land whole; the last `rename` wins.
 
 <div class="ref-item" id="std-os-replace_file_bytes"><a class="ref-name" href="#std-os-replace_file_bytes">std.os.replace_file_bytes</a></div>
 
@@ -2870,7 +4169,8 @@ Replaces the file at `path` with `bytes` atomically, with `durability`: writes a
 pub fn std.os.replace_file_bytes(path: [u8], bytes: [u8], durability: std.os.Durability) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Atomically replaces raw OS-byte `path` with `bytes`, matching [`std.os.replace_file`](std-sys.html#std-os-replace_file) (new files are created with mode `0600`).
+Atomically replaces raw OS-byte `path` with `bytes`, matching [`std.os.replace_file`](std-sys.html#std-os-replace_file)
+(new files are created with mode `0600`).
 
 <div class="ref-item" id="std-os-replace_file_bytes_with_mode"><a class="ref-name" href="#std-os-replace_file_bytes_with_mode">std.os.replace_file_bytes_with_mode</a></div>
 
@@ -2878,7 +4178,9 @@ Atomically replaces raw OS-byte `path` with `bytes`, matching [`std.os.replace_f
 pub fn std.os.replace_file_bytes_with_mode(path: [u8], bytes: [u8], durability: std.os.Durability, create_mode: u32) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Atomically replaces raw OS-byte `path` with `bytes`, using `create_mode` (subject to the process `umask` on POSIX) when creating a new file and preserving an existing regular target's `0o777` permission bits (staging overwrites at `0600` before `fchmod`).
+Atomically replaces raw OS-byte `path` with `bytes`, using `create_mode` (subject to the
+process `umask` on POSIX) when creating a new file and preserving an existing regular target's
+`0o777` permission bits (staging overwrites at `0600` before `fchmod`).
 
 <div class="ref-item" id="std-os-replace_preserves_mode"><a class="ref-name" href="#std-os-replace_preserves_mode">std.os.replace_preserves_mode</a></div>
 
@@ -2887,6 +4189,9 @@ pub fn std.os.replace_preserves_mode(target_os: u8, durability: std.os.Durabilit
 ```
 
 Whether `std.os.replace_file` probes and preserves an existing regular file's POSIX mode bits.
+On Windows (`target_os == 2u8`) with `Durability.RenameOnly`, skip the `win_lstat` pre-probe
+and `win_fchmod` (Windows has no POSIX mode bits to preserve across rename), saving 3-4 NTFS
+minifilter syscalls per temp-file write while preserving POSIX and `Durability.Synced` behavior.
 
 <div class="ref-item" id="std-os-save_atomic"><a class="ref-name" href="#std-os-save_atomic">std.os.save_atomic</a></div>
 
@@ -2894,7 +4199,8 @@ Whether `std.os.replace_file` probes and preserves an existing regular file's PO
 pub fn std.os.save_atomic(path: str, bytes: [u8]) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Replaces the file at `path` with `bytes` so the save survives a crash or power loss once it returns: `std.os.replace_file` with `Durability.Synced`.
+Replaces the file at `path` with `bytes` so the save survives a crash or power loss once it
+returns: `std.os.replace_file` with `Durability.Synced`.
 
 <div class="ref-item" id="std-os-save_atomic_bytes"><a class="ref-name" href="#std-os-save_atomic_bytes">std.os.save_atomic_bytes</a></div>
 
@@ -2910,7 +4216,13 @@ Durable crash-safe atomic replacement of raw OS-byte `path` (`Durability.Synced`
 pub fn std.os.temp_dir(dir: str, what: str) -> str needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-A fresh empty directory for scratch work: `<dir>/.<what>.blood-tmp-<pid>-<n>`, the first of those names nothing holds.
+A fresh empty directory for scratch work: `<dir>/.<what>.blood-tmp-<pid>-<n>`, the first
+of those names nothing holds. The folder is the caller's to take back — `std.os.remove_all` —
+on every path that continues past it; one that fails leaves it, as a failed process leaves
+anything. For scoped cleanup, pair with `defer` or use `std/test/temp_dir.blood`.
+On Windows, `"/tmp"` redirects to `TEMP`, `TMP`, `TMPDIR`, or `%SystemRoot%\Temp` (defaulting
+`SystemRoot` to `C:\Windows`). The parent `dir` must already exist; the 64th name in use fails
+`EEXIST`.
 
 <div class="ref-item" id="std-os-temp_dir_base_in"><a class="ref-name" href="#std-os-temp_dir_base_in">std.os.temp_dir_base_in</a></div>
 
@@ -2918,7 +4230,8 @@ A fresh empty directory for scratch work: `<dir>/.<what>.blood-tmp-<pid>-<n>`, t
 pub fn std.os.temp_dir_base_in(flavor: std.path.PathFlavor, dir: str, win_temp: str, win_tmp: str) -> str
 ```
 
-Resolves the effective parent directory for [`std.os.temp_dir`](std-sys.html#std-os-temp_dir) under `flavor`: on Windows, redirects the POSIX sentinel `"/tmp"` to `TEMP` or `TMP` via [`std.path.temp_base_of_in`](std-path.html#std-path-temp_base_of_in).
+Resolves the effective parent directory for [`std.os.temp_dir`](std-sys.html#std-os-temp_dir) under `flavor`: on Windows,
+redirects the POSIX sentinel `"/tmp"` to `TEMP` or `TMP` via [`std.path.temp_base_of_in`](std-path.html#std-path-temp_base_of_in).
 
 <div class="ref-item" id="std-os-temp_name"><a class="ref-name" href="#std-os-temp_name">std.os.temp_name</a></div>
 
@@ -2926,7 +4239,9 @@ Resolves the effective parent directory for [`std.os.temp_dir`](std-sys.html#std
 pub fn std.os.temp_name(dir: str, leaf: str, pid: i32, n: u64) -> str
 ```
 
-The `n`th name `std.os.replace_file` tries for its temp file beside `leaf` in `dir`: `.<leaf>.blood-tmp-<pid>-<n>`, trimming `leaf` at a UTF-8 boundary when needed so the entry never exceeds `NAME_MAX` (255 bytes).
+The `n`th name `std.os.replace_file` tries for its temp file beside `leaf` in `dir`:
+`.<leaf>.blood-tmp-<pid>-<n>`, trimming `leaf` at a UTF-8 boundary when needed so the entry
+never exceeds `NAME_MAX` (255 bytes).
 
 <div class="ref-item" id="std-os-temp_name_bytes_in"><a class="ref-name" href="#std-os-temp_name_bytes_in">std.os.temp_name_bytes_in</a></div>
 
@@ -2934,7 +4249,8 @@ The `n`th name `std.os.replace_file` tries for its temp file beside `leaf` in `d
 pub fn std.os.temp_name_bytes_in(flavor: std.path.PathFlavor, dir: [u8], leaf: [u8], pid: i32, n: u64) -> std.path.OsPath
 ```
 
-The `n`th sibling temp path beside raw `leaf` in `dir` under `flavor`: `<dir><sep>.<leaf>.blood-tmp-<pid>-<n>`, bounded to `NAME_MAX` (255 bytes).
+The `n`th sibling temp path beside raw `leaf` in `dir` under `flavor`:
+`<dir><sep>.<leaf>.blood-tmp-<pid>-<n>`, bounded to `NAME_MAX` (255 bytes).
 
 <div class="ref-item" id="std-os-temp_name_in"><a class="ref-name" href="#std-os-temp_name_in">std.os.temp_name_in</a></div>
 
@@ -2942,7 +4258,9 @@ The `n`th sibling temp path beside raw `leaf` in `dir` under `flavor`: `<dir><se
 pub fn std.os.temp_name_in(flavor: std.path.PathFlavor, dir: str, leaf: str, pid: i32, n: u64) -> str
 ```
 
-The `n`th sibling temp path beside `leaf` in `dir` under `flavor`: `<dir><sep>.<leaf>.blood-tmp-<pid>-<n>`, trimming `leaf` at a UTF-8 boundary so the entry never exceeds `NAME_MAX` (255 bytes) and joining with flavor-appropriate separators.
+The `n`th sibling temp path beside `leaf` in `dir` under `flavor`:
+`<dir><sep>.<leaf>.blood-tmp-<pid>-<n>`, trimming `leaf` at a UTF-8 boundary so the entry
+never exceeds `NAME_MAX` (255 bytes) and joining with flavor-appropriate separators.
 
 <div class="ref-item" id="std-remove_tree_target"><a class="ref-name" href="#std-remove_tree_target">std.remove_tree_target</a></div>
 
@@ -2956,7 +4274,9 @@ fn std.remove_tree_target(path: str) -> str fails { std.os.Errno }
 fn std.remove_tree_target_in(flavor: std.path.PathFlavor, path: str) -> str fails { std.os.Errno }
 ```
 
-Validate the final component for `flavor` without resolving anything (including a symlink before "..").
+Validate the final component for `flavor` without resolving anything (including a symlink
+before ".."). Never pass trailing separators to O_NOFOLLOW: the kernel would first follow a
+final link.
 
 <div class="ref-item" id="std-rt-temp_nonce"><a class="ref-name" href="#std-rt-temp_nonce">std.rt.temp_nonce</a></div>
 
@@ -2964,7 +4284,9 @@ Validate the final component for `flavor` without resolving anything (including 
 pub fn std.rt.temp_nonce(pid: i32, hint: str) -> u64
 ```
 
-Unpredictable 64-bit starting nonce for temp files/dirs: draws 8 bytes from OS entropy (`BCryptGenRandom` on Windows, `getentropy` on POSIX/WASI), falling back to SplitMix64 over monotonic time, `pid`, and `hint` bytes if unavailable.
+Unpredictable 64-bit starting nonce for temp files/dirs: draws 8 bytes from OS entropy
+(`BCryptGenRandom` on Windows, `getentropy` on POSIX/WASI), falling back to SplitMix64 over
+monotonic time, `pid`, and `hint` bytes if unavailable.
 
 <div class="ref-item" id="std-rt-temp_nonce_bytes"><a class="ref-name" href="#std-rt-temp_nonce_bytes">std.rt.temp_nonce_bytes</a></div>
 
@@ -2985,7 +4307,10 @@ Byte-slice counterpart of [`std.rt.temp_nonce`](std-sys.html#std-rt-temp_nonce).
 pub layer std.sys.Host
 ```
 
-Every machine layer std has, as one provider: what a `main`, a test or a driver entry provides so the code under it may name any of `Fs`, `Clock`, `Process`, `Net`, `Unix`, `Dns`, `Poll`, `Signals`, `Env`, `Stdio`, `Tty`, `Random` and `TlsRoots`.
+Every machine layer std has, as one provider: what a `main`, a test or a driver entry
+provides so the code under it may name any of `Fs`, `Clock`, `Process`, `Net`, `Unix`,
+`Dns`, `Poll`, `Signals`, `Env`, `Stdio`, `Tty`, `Random` and `TlsRoots`. Name a new host
+layer `Service.Live`; the four `System*` names are older.
 
 <p class="ref-kind">Services</p>
 
@@ -2996,6 +4321,7 @@ pub service std.sys.Env default std.sys.SystemEnv
 ```
 
 The process's environment variables and command-line arguments.
+`Env.Snapshot` serves it from one immutable `environ` snapshot, ready for `shareable service`.
 
 <div class="ref-item" id="std-sys-EnvSys"><a class="ref-name" href="#std-sys-EnvSys">std.sys.EnvSys</a></div>
 
@@ -3003,7 +4329,11 @@ The process's environment variables and command-line arguments.
 pub extern service std.sys.EnvSys
 ```
 
-Process-global UTF-8 `getenv` extern service (unused by `std.sys.SystemEnv`; on POSIX, `os_env_raw`, `os_env_bytes_raw`, and `std.sys.SystemEnv` call private `EnvRawSys` in `std/os.blood` so non-UTF-8 values do not trap at the FFI boundary).
+Process-global UTF-8 `getenv` extern service (unused by `std.sys.SystemEnv`; on POSIX,
+`os_env_raw`, `os_env_bytes_raw`, and `std.sys.SystemEnv` call private `EnvRawSys` in
+`std/os.blood` so non-UTF-8 values do not trap at the FFI boundary).
+Not `shareable`: reading the process environment races a foreign `setenv`, so anything that
+reaches this service stays on one thread.
 
 <div class="ref-item" id="std-sys-Stdio"><a class="ref-name" href="#std-sys-Stdio">std.sys.Stdio</a></div>
 
@@ -3011,7 +4341,8 @@ Process-global UTF-8 `getenv` extern service (unused by `std.sys.SystemEnv`; on 
 pub shareable service std.sys.Stdio default std.sys.SystemStdio
 ```
 
-The process's standard streams: input read in chunks, output written whole, and an error line that cannot fail.
+The process's standard streams: input read in chunks, output written whole, and an error line
+that cannot fail. A test provides its own layer to feed input or keep what was written.
 
 <div class="ref-item" id="std-sys-Tty"><a class="ref-name" href="#std-sys-Tty">std.sys.Tty</a></div>
 
@@ -3019,7 +4350,9 @@ The process's standard streams: input read in chunks, output written whole, and 
 pub service std.sys.Tty default std.sys.Tty.Live
 ```
 
-The terminal open as a descriptor: its size, and raw mode in and out.
+The terminal open as a descriptor: its size, and raw mode in and out. A descriptor that is
+no terminal fails `Other` with `ENOTTY` (or `ENODEV` for `/dev/null` on Darwin); negative
+descriptors fail `EBADF`, and WebAssembly fails `ENOSYS`.
 
 <p class="ref-kind">Layers</p>
 
@@ -3029,7 +4362,15 @@ The terminal open as a descriptor: its size, and raw mode in and out.
 pub layer std.sys.Env.Snapshot: std.sys.Env
 ```
 
-The machine's environment read from one immutable snapshot, the way Go's `syscall.Getenv` reads the copy the runtime took at startup: on every host `var`, `var_bytes`, and `vars_bytes` read the snapshot the first lookup published (`std.rt.env_snapshot_var`, `std.rt.env_snapshot_var_bytes`, `std.rt.env_snapshot_entries_bytes`) — `environ` on POSIX, `GetEnvironmentStringsW` decoded as WTF-8 with ASCII case-folding on Windows — so it never calls libc `getenv` or `GetEnvironmentVariableW` after capture, a later `setenv` neither races nor shows in a lookup, and a forked child sees its parent's copy.
+The machine's environment read from one immutable snapshot, the way Go's `syscall.Getenv`
+reads the copy the runtime took at startup: on every host `var`, `var_bytes`, and `vars_bytes`
+read the snapshot the first lookup published (`std.rt.env_snapshot_var`,
+`std.rt.env_snapshot_var_bytes`, `std.rt.env_snapshot_entries_bytes`) — `environ` on
+POSIX, `GetEnvironmentStringsW` decoded as WTF-8 with ASCII case-folding on Windows — so it
+never calls libc `getenv` or `GetEnvironmentVariableW` after capture, a later `setenv` neither
+races nor shows in a lookup, and a forked child sees its parent's copy. Arguments and
+`hostname` are `SystemEnv`'s. `SystemEnv` stays live until in-process `host_setenv` callers are
+removed.
 
 <div class="ref-item" id="std-sys-SystemEnv"><a class="ref-name" href="#std-sys-SystemEnv">std.sys.SystemEnv</a></div>
 
@@ -3037,7 +4378,8 @@ The machine's environment read from one immutable snapshot, the way Go's `syscal
 pub layer std.sys.SystemEnv: std.sys.Env
 ```
 
-The machine's environment: `getenv`, `uname` and the runtime's argument table (`std.os.Argv`).
+The machine's environment: `getenv`, `uname` and the runtime's argument table
+(`std.os.Argv`).
 
 <div class="ref-item" id="std-sys-SystemStdio"><a class="ref-name" href="#std-sys-SystemStdio">std.sys.SystemStdio</a></div>
 
@@ -3045,7 +4387,10 @@ The machine's environment: `getenv`, `uname` and the runtime's argument table (`
 pub layer std.sys.SystemStdio: std.sys.Stdio
 ```
 
-The machine's standard streams: Win32 `ReadFile`/`WriteFile`/`GetConsoleMode` on Windows, and descriptors `0`, `1` and `2` retrying `EINTR` on POSIX.
+The machine's standard streams: Win32 `ReadFile`/`WriteFile`/`GetConsoleMode` on Windows,
+and descriptors `0`, `1` and `2` retrying `EINTR` on POSIX. Blocking reads and writes
+bracket their host call with `std.rt.enter_blocking(.Syscall)` on non-WASM targets, skipping
+`is_tty` and zero-length calls.
 
 <div class="ref-item" id="std-sys-Tty-Live"><a class="ref-name" href="#std-sys-Tty-Live">std.sys.Tty.Live</a></div>
 
@@ -3053,22 +4398,28 @@ The machine's standard streams: Win32 `ReadFile`/`WriteFile`/`GetConsoleMode` on
 pub layer std.sys.Tty.Live: std.sys.Tty
 ```
 
-The machine's terminal: `ioctl` (`TIOCGWINSZ`, plus Linux `TCGETS`/`TCSETSF`) through `std.os.Libc`, Darwin `termios` through `std.sys.TtySys` (each retrying `EINTR`), and Win32 `GetConsoleMode`/`SetConsoleMode` on Windows.
+The machine's terminal: `ioctl` (`TIOCGWINSZ`, plus Linux `TCGETS`/`TCSETSF`) through
+`std.os.Libc`, Darwin `termios` through `std.sys.TtySys` (each retrying `EINTR`), and Win32
+`GetConsoleMode`/`SetConsoleMode` on Windows.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-TtyMode"><a class="ref-name" href="#std-sys-TtyMode">std.sys.TtyMode</a></div>
 
 ```blood sig
-pub struct std.sys.TtyMode
+pub struct std.sys.TtyMode { words: [u64; 9] }
 ```
 
-A terminal's line discipline or console mode saved by `std.sys.Tty.raw_mode` and passed back to `std.sys.Tty.restore`: 72 bytes (`[u64; 9]`), sized for Darwin's 72-byte `struct termios` and large enough for Linux's 60-byte `struct termios` (36-byte kernel `TCGETS` payload) and Windows's 4-byte `GetConsoleMode` mask (stored in `words[0]`).
+A terminal's line discipline or console mode saved by `std.sys.Tty.raw_mode` and passed back
+to `std.sys.Tty.restore`: 72 bytes (`[u64; 9]`), sized for Darwin's 72-byte `struct termios`
+and large enough for Linux's 60-byte `struct termios` (36-byte kernel `TCGETS` payload) and
+Windows's 4-byte `GetConsoleMode` mask (stored in `words[0]`). Only `std.sys.Tty.Live` reads
+the words.
 
 <div class="ref-item" id="std-sys-Winsize"><a class="ref-name" href="#std-sys-Winsize">std.sys.Winsize</a></div>
 
 ```blood sig
-pub struct std.sys.Winsize
+pub struct std.sys.Winsize { rows: u16, cols: u16, x_pixels: u16, y_pixels: u16 }
 ```
 
 A terminal's size in character cells and pixels, as `TIOCGWINSZ` answers it.
@@ -3105,6 +4456,200 @@ pub const std.os.TIOCGWINSZ: u64
 
 `TIOCGWINSZ`: Darwin's `_IOR('t', 104, struct winsize)`, Linux's `0x5413`.
 
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Env-arg"><a class="ref-name" href="#std-sys-Env-arg">std.sys.Env.arg</a></div>
+
+```blood sig
+fn std.sys.Env.arg(i: u64) -> std.Option<str>
+```
+
+The `i`th argument after the program's name (`argv[i + 1]`; under `blood run`, the
+`i`th after the entry), or `None` past the last. The program's own path is
+`std.sys.Process.self_path`. Bytes that aren't UTF-8 become `U+FFFD`; `arg_bytes` returns
+them unchanged.
+
+<div class="ref-item" id="std-sys-Env-arg_bytes"><a class="ref-name" href="#std-sys-Env-arg_bytes">std.sys.Env.arg_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.arg_bytes(i: u64) -> std.Option<std.bytes.Bytes>
+```
+
+Raw OS bytes of the `i`th argument after the program's name (`argv[i + 1]`), or `None`
+past the last, without lossy `U+FFFD` decoding.
+
+<div class="ref-item" id="std-sys-Env-arg0_bytes"><a class="ref-name" href="#std-sys-Env-arg0_bytes">std.sys.Env.arg0_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.arg0_bytes() -> std.Option<std.bytes.Bytes>
+```
+
+Raw OS bytes of the program's own name (`argv[0]`), or `None` when the active layer
+provides no argument table. Layers that omit this method default to `None`.
+
+<div class="ref-item" id="std-sys-Env-hostname"><a class="ref-name" href="#std-sys-Env-hostname">std.sys.Env.hostname</a></div>
+
+```blood sig
+fn std.sys.Env.hostname() -> str fails { IoError }
+```
+
+The machine's network name, `uname`'s `nodename`.
+
+<div class="ref-item" id="std-sys-Env-var"><a class="ref-name" href="#std-sys-Env-var">std.sys.Env.var</a></div>
+
+```blood sig
+fn std.sys.Env.var(name: str) -> std.Option<str>
+```
+
+The strict UTF-8 value of environment variable `name`, or `None` when it is unset, `name`
+is invalid (empty, `=`, or NUL), or the value is not valid UTF-8. Never produces `U+FFFD`.
+
+<div class="ref-item" id="std-sys-Env-var_bytes"><a class="ref-name" href="#std-sys-Env-var_bytes">std.sys.Env.var_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.var_bytes(name: str) -> std.Option<std.bytes.Bytes>
+```
+
+Lossless raw OS bytes of environment variable `name`, or `None` only when it is unset or
+`name` is invalid. On Windows unpaired UTF-16 surrogates use WTF-8 (matching `arg_bytes`).
+
+<div class="ref-item" id="std-sys-Env-vars_bytes"><a class="ref-name" href="#std-sys-Env-vars_bytes">std.sys.Env.vars_bytes</a></div>
+
+```blood sig
+fn std.sys.Env.vars_bytes() -> std.Vec<EnvEntryBytes>
+```
+
+All environment entries as raw `(key, value)` byte pairs split once at the first `=`, in
+layer order. Entries without `=` or with an empty key (such as Windows hidden per-drive
+entries `=C:=...`) are omitted.
+
+<div class="ref-item" id="std-sys-EnvSys-getenv"><a class="ref-name" href="#std-sys-EnvSys-getenv">std.sys.EnvSys.getenv</a></div>
+
+```blood sig
+fn std.sys.EnvSys.getenv(name: str) -> std.Option<str> = "getenv"
+```
+
+<div class="ref-item" id="std-sys-EnvSys-getenv_cstr"><a class="ref-name" href="#std-sys-EnvSys-getenv_cstr">std.sys.EnvSys.getenv_cstr</a></div>
+
+```blood sig
+fn std.sys.EnvSys.getenv_cstr(name: std.ffi.CStr) -> std.Option<str> = "getenv"
+```
+
+<div class="ref-item" id="std-sys-Stdio-eprintln"><a class="ref-name" href="#std-sys-Stdio-eprintln">std.sys.Stdio.eprintln</a></div>
+
+```blood sig
+fn std.sys.Stdio.eprintln(s: str)
+```
+
+Writes `s` and a newline to standard error in one write; a failed write is dropped.
+
+<div class="ref-item" id="std-sys-Stdio-is_tty"><a class="ref-name" href="#std-sys-Stdio-is_tty">std.sys.Stdio.is_tty</a></div>
+
+```blood sig
+fn std.sys.Stdio.is_tty(fd: i32) -> bool
+```
+
+Whether descriptor `fd` (`0` stdin, `1` stdout, `2` stderr) refers to a terminal (`isatty(3)`).
+
+<div class="ref-item" id="std-sys-Stdio-read_in"><a class="ref-name" href="#std-sys-Stdio-read_in">std.sys.Stdio.read_in</a></div>
+
+```blood sig
+fn std.sys.Stdio.read_in(mut into: std.bytes.Bytes) -> u64 fails { IoError }
+```
+
+Reads once from standard input onto the end of `into`: how many bytes landed, `0` at end
+of input. A failure names `"<stdin>"`.
+
+<div class="ref-item" id="std-sys-Stdio-read_in_max"><a class="ref-name" href="#std-sys-Stdio-read_in_max">std.sys.Stdio.read_in_max</a></div>
+
+```blood sig
+fn std.sys.Stdio.read_in_max(mut _into: std.bytes.Bytes, _max_bytes: u64) -> u64 fails { IoError }
+```
+
+Reads once from standard input onto the end of `into`, appending at most `max_bytes` bytes
+even when `into` holds more spare capacity. When `max_bytes == 0`, returns `0` immediately
+without reserving capacity or issuing a read (pass `max_bytes > 0` to distinguish a zero cap
+from end of input). On [`std.sys.SystemStdio`](std-sys.html#std-sys-SystemStdio) for POSIX/WASM, the single read requests
+`min(max_bytes, max(spare, std.sys.READ_SPARE), std.os.IO_MAX)` bytes (never reserving an
+unbounded `max_bytes` upfront and never consuming more than `max_bytes` from a non-seekable
+stream), reuses existing spare capacity without allocating when it already covers the
+request, retries `EINTR`, and leaves `into`'s length and existing bytes unchanged on EOF or
+error (capacity may have grown). On Windows, redirected handles request at most
+`min(max_bytes, std.sys.READ_SPARE)` bytes (delivering partial bytes on `ERROR_MORE_DATA`
+and avoiding zero-filling large spare tails); interactive consoles decode UTF-16 via
+`ReadConsoleW` under a dedicated console lock, fetching at most `(max_bytes - 1) / 3` code
+units (plus 1 trailing low surrogate when needed) for `max_bytes >= 4` and reading at the
+granularity of one Unicode scalar for `1 <= max_bytes <= 3` while buffering the remaining
+`0..=3` UTF-8 bytes in a per-process spill slot keyed by the console handle so subsequent
+`read_in` or `read_in_max` calls never lose bytes or exceed `max_bytes`. A failure names
+`"<stdin>"`. Layers that do not override this op fail `std.os.ENOTSUP` naming `"<stdin>"`
+(even when `max_bytes == 0`) rather than calling [`std.sys.Stdio.read_in`](std-sys.html#std-sys-Stdio-read_in) and truncating,
+which would discard unread bytes from a non-seekable stream.
+
+<div class="ref-item" id="std-sys-Stdio-write_err_bytes"><a class="ref-name" href="#std-sys-Stdio-write_err_bytes">std.sys.Stdio.write_err_bytes</a></div>
+
+```blood sig
+fn std.sys.Stdio.write_err_bytes(bytes: [u8]) fails { IoError }
+```
+
+Writes all of `bytes` to standard error. A failure names `"<stderr>"`.
+
+<div class="ref-item" id="std-sys-Stdio-write_err_bytes_no_sigpipe"><a class="ref-name" href="#std-sys-Stdio-write_err_bytes_no_sigpipe">std.sys.Stdio.write_err_bytes_no_sigpipe</a></div>
+
+```blood sig
+fn std.sys.Stdio.write_err_bytes_no_sigpipe(bytes: [u8]) fails { IoError }
+```
+
+Writes all of `bytes` to standard error without letting a closed stderr pipe kill the
+process via `SIGPIPE` when `SIGPIPE` is at `SIG_DFL` (Blood's startup default).
+
+On [`std.sys.SystemStdio`](std-sys.html#std-sys-SystemStdio), empty `bytes` returns immediately without calling into the OS;
+Linux blocks `SIGPIPE` on only the calling thread via `pthread_sigmask` around the write
+to descriptor `2` and drains any broken-pipe signal via zero-timeout `sigtimedwait` before
+unblocking; macOS acquires a process-wide refcounted `F_SETNOSIGPIPE` guard on stderr's
+open file description (fd `2`) under `SIG_TBL_LOCK` (`RtRoot[ROOT_SIGNALS_TABLE]`),
+releasing the lock before writing and restoring `0` when the last concurrent caller exits
+if the `0 -> 1` caller observed it clear (assuming fd `2` is not concurrently swapped via
+`dup2`), propagating any `fcntl` error before writing; Windows and WebAssembly have no
+`SIGPIPE` and write directly.
+
+Layers that do not override this op delegate to [`std.sys.Stdio.write_err_bytes`](std-sys.html#std-sys-Stdio-write_err_bytes) without
+touching descriptor `2` or the thread's signal mask. A failure names `"<stderr>"`.
+
+<div class="ref-item" id="std-sys-Stdio-write_out"><a class="ref-name" href="#std-sys-Stdio-write_out">std.sys.Stdio.write_out</a></div>
+
+```blood sig
+fn std.sys.Stdio.write_out(bytes: [u8]) fails { IoError }
+```
+
+Writes all of `bytes` to standard output. A failure names `"<stdout>"`.
+
+<div class="ref-item" id="std-sys-Tty-raw_mode"><a class="ref-name" href="#std-sys-Tty-raw_mode">std.sys.Tty.raw_mode</a></div>
+
+```blood sig
+fn std.sys.Tty.raw_mode(fd: std.os.Fd) -> TtyMode fails { IoError }
+```
+
+Puts `fd` in raw mode: bytes arrive one at a time, unechoed and unedited. Uses
+`TCGETS`/`TCSETSF` (`cfmakeraw` bits) on Linux, `cfmakeraw` + `tcsetattr(TCSAFLUSH)` on
+macOS, and Win32 `GetConsoleMode`/`SetConsoleMode` on Windows (input console handles only;
+console output handles fail `ENOTTY`); fails `ENOSYS` on Wasm.
+Returns the mode it replaced, for `restore`.
+
+<div class="ref-item" id="std-sys-Tty-restore"><a class="ref-name" href="#std-sys-Tty-restore">std.sys.Tty.restore</a></div>
+
+```blood sig
+fn std.sys.Tty.restore(fd: std.os.Fd, mode: TtyMode) fails { IoError }
+```
+
+Puts back a mode `raw_mode` returned.
+
+<div class="ref-item" id="std-sys-Tty-winsize"><a class="ref-name" href="#std-sys-Tty-winsize">std.sys.Tty.winsize</a></div>
+
+```blood sig
+fn std.sys.Tty.winsize(fd: std.os.Fd) -> Winsize fails { IoError }
+```
+
 <p class="ref-kind">Functions</p>
 
 <div class="ref-item" id="std-sys-env_knob"><a class="ref-name" href="#std-sys-env_knob">std.sys.env_knob</a></div>
@@ -3113,7 +4658,8 @@ pub const std.os.TIOCGWINSZ: u64
 pub fn std.sys.env_knob(suffix: str) -> std.Option<str> needs { std.sys.Env }
 ```
 
-The value of a tuning knob named `BLOOD_<suffix>` (for example `BLOOD_VERIFY` or `BLOOD_DB`), or `None` when it is unset or empty.
+The value of a tuning knob named `BLOOD_<suffix>` (for example `BLOOD_VERIFY` or
+`BLOOD_DB`), or `None` when it is unset or empty.
 
 <div class="ref-item" id="std-sys-IoError-is_interrupted"><a class="ref-name" href="#std-sys-IoError-is_interrupted">std.sys.IoError.is_interrupted</a></div>
 
@@ -3129,7 +4675,9 @@ True when `e` failed with an interrupted system call (`IoKind.Other { code: std.
 pub fn std.sys.IoError.with_path(e: std.sys.IoError, label: str) -> std.sys.IoError
 ```
 
-`e` labelled with `label` when it names no path yet, so a stream or file the caller asked about is named at the boundary while an error that already says where it failed keeps its path.
+`e` labelled with `label` when it names no path yet, so a stream or file the caller asked
+about is named at the boundary while an error that already says where it failed keeps its
+path.
 
 <div class="ref-item" id="std-sys-IoKind-is_interrupted"><a class="ref-name" href="#std-sys-IoKind-is_interrupted">std.sys.IoKind.is_interrupted</a></div>
 
@@ -3145,7 +4693,8 @@ True when `kind` is an interrupted system call (`IoKind.Other { code: std.os.EIN
 pub fn std.sys.stdin_size() -> u64 needs { std.sys.Fs }
 ```
 
-Byte length of standard input when descriptor `0` refers to a regular file, or `0` for pipes, sockets, terminals, or when `std.sys.stdin_stat` returns `None`.
+Byte length of standard input when descriptor `0` refers to a regular file, or `0` for pipes,
+sockets, terminals, or when `std.sys.stdin_stat` returns `None`.
 
 <div class="ref-item" id="std-sys-stdin_stat"><a class="ref-name" href="#std-sys-stdin_stat">std.sys.stdin_stat</a></div>
 
@@ -3153,7 +4702,9 @@ Byte length of standard input when descriptor `0` refers to a regular file, or `
 pub fn std.sys.stdin_stat() -> std.Option<std.sys.Stat> needs { std.sys.Fs }
 ```
 
-Metadata for standard input (descriptor `0`) via `std.sys.Fs.stat_fd`, without taking ownership of or closing descriptor `0`.
+Metadata for standard input (descriptor `0`) via `std.sys.Fs.stat_fd`, without taking
+ownership of or closing descriptor `0`. Returns `None` when `stat_fd` fails (for example on a
+closed stdin or a fake `Fs` layer without descriptor `0`).
 
 <div class="ref-item" id="std-sys-Stdio-read_all_bytes"><a class="ref-name" href="#std-sys-Stdio-read_all_bytes">std.sys.Stdio.read_all_bytes</a></div>
 
@@ -3161,7 +4712,21 @@ Metadata for standard input (descriptor `0`) via `std.sys.Fs.stat_fd`, without t
 pub fn std.sys.Stdio.read_all_bytes(cap: u64) -> std.bytes.Bytes needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
-Reads standard input to its end into one `Bytes`, failing `Invalid` naming `"<stdin>"` once more than `cap` bytes are available.
+Reads standard input to its end into one `Bytes`, failing `Invalid` naming `"<stdin>"` once
+more than `cap` bytes are available.
+
+Calls [`std.sys.Stdio.read_in_max`](std-sys.html#std-sys-Stdio-read_in_max) so both storage growth and bytes consumed before refusal
+stay bounded: the returned buffer starts at `min(cap, std.sys.READ_SPARE)` bytes and grows
+geometrically without exceeding `cap` in retained capacity (allocating a fresh `cap`-byte
+buffer on the final clamped step when doubling would exceed `cap`, so retained capacity is at
+most `cap` plus the separate 1-byte probe buffer, while the transient peak during that final
+copy briefly holds both the old buffer and the new `cap`-byte buffer — approaching `2 * cap`
+bytes before allocator rounding, as on a copying `realloc`). Once `cap` bytes have been read a
+separate 1-byte probe reads at most 1 additional byte to distinguish exact-cap EOF from
+overflow, leaving every byte past `cap + 1` unread on the stream. `cap == 0` probes 1 byte and
+returns an empty zero-capacity `Bytes` on EOF; `std.u64.MAX` reads to EOF without overflow or
+huge upfront allocation. Layers that do not override `read_in_max` fail `std.os.ENOTSUP`
+naming `"<stdin>"`.
 
 <div class="ref-item" id="std-sys-Stdio-stdin_stat"><a class="ref-name" href="#std-sys-Stdio-stdin_stat">std.sys.Stdio.stdin_stat</a></div>
 
@@ -3177,7 +4742,15 @@ Inspect descriptor 0 through the active Fs layer, leaving stdin open.
 pub fn std.sys.Stdio.write_out_or_broken_pipe(bytes: [u8]) -> bool needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
-Writes `bytes` to standard output, returning `false` only for `std.sys.IoKind.BrokenPipe` (how the system layer reports `EPIPE`); any other `IoError` propagates with its kind and path.
+Writes `bytes` to standard output, returning `false` only for `std.sys.IoKind.BrokenPipe`
+(how the system layer reports `EPIPE`); any other `IoError` propagates with its kind and path.
+
+Unlike [`std.sys.Stdio.write_err_bytes_no_sigpipe`](std-sys.html#std-sys-Stdio-write_err_bytes_no_sigpipe), `write_out` on `SystemStdio` does not
+suppress `SIGPIPE`, and Blood does not alter its inherited disposition at startup (defaulting
+to `SIG_DFL` unless inherited as `SIG_IGN`). On POSIX, when `SIGPIPE` has its default
+disposition, call `std.sys.Process.ignore_sigpipe()` (on the native `std.sys.SystemProcess`
+layer) or hold `std.sys.ignore_sigpipe_scoped()` before writing to a pipe so a closed reader
+yields `EPIPE` (`false`) instead of terminating the process.
 
 <div class="ref-item" id="std-sys-Tty-prompt_no_echo"><a class="ref-name" href="#std-sys-Tty-prompt_no_echo">std.sys.Tty.prompt_no_echo</a></div>
 
@@ -3185,7 +4758,30 @@ Writes `bytes` to standard output, returning `false` only for `std.sys.IoKind.Br
 pub fn std.sys.Tty.prompt_no_echo(prompt: str, max_bytes: u64) -> std.bytes.Bytes needs { std.sys.Stdio, std.sys.Tty } fails { std.sys.IoError }
 ```
 
-Switches standard input (descriptor `0`) into raw mode via `std.sys.Tty`, writes non-empty `prompt` to standard error, and reads one unechoed line of at most `max_bytes` bytes (excluding the terminating `\r`, `\n`, or `\r\n`).
+Switches standard input (descriptor `0`) into raw mode via `std.sys.Tty`, writes non-empty
+`prompt` to standard error, and reads one unechoed line of at most `max_bytes` bytes (excluding
+the terminating `\r`, `\n`, or `\r\n`). Keep `prompt` single-line (or use explicit `\r\n`), as
+raw mode disables `OPOST` on POSIX.
+
+Always restores the previous terminal mode before returning (including on error, EOF, Ctrl-C,
+Ctrl-D, or over-length input) and writes a trailing `\n` to standard error only after cooked
+mode is restored. Stderr writes go through [`std.sys.Stdio.write_err_bytes_no_sigpipe`](std-sys.html#std-sys-Stdio-write_err_bytes_no_sigpipe) so
+[`std.sys.SystemStdio`](std-sys.html#std-sys-SystemStdio) prevents a closed stderr pipe from killing the process while stdin is
+raw (blocking `SIGPIPE` on the calling thread on Linux, and acquiring the process-wide
+refcounted `F_SETNOSIGPIPE` guard on fd `2` on macOS, assuming fd `2` is not concurrently
+swapped via `dup2`), while non-system `Stdio` layers such as `Stdio.Capture` write directly
+via `write_err_bytes` without touching descriptor `2` or the thread's signal mask. Fails with `raw_mode`'s error
+(typically `ENOTTY`, leaving stderr untouched) when
+stdin is not a terminal; `IoKind.Other { code: EINTR }` on Ctrl-C (`0x03`);
+`IoKind.UnexpectedEof` on Ctrl-D (`0x04`) or EOF; and `IoKind.Invalid` if input exceeds
+`max_bytes` (staying in raw mode to discard remaining bytes until `\r` or `\n` before restoring
+so trailing characters are never echoed). Backspace (`0x7f`/`0x08`) deletes one UTF-8 scalar
+value (no-op when empty or after overflow). Any input already buffered in the same read past the
+first `\r` or `\n` is discarded; POSIX `TCSETSF`/`TCSAFLUSH` also flushes queued unread
+type-ahead on `raw_mode` and `restore`, whereas Windows `SetConsoleMode` does not flush unread
+console input (so a `\r\n` split across two reads on Windows may leave a leading `\n` for a
+subsequent prompt). Scratch buffers, replaced growth buffers, erased bytes, and aborted results
+are zeroized; the caller should zeroize the returned `Bytes` after use.
 
 <div class="ref-item" id="std-sys-uts_nodename"><a class="ref-name" href="#std-sys-uts_nodename">std.sys.uts_nodename</a></div>
 
@@ -3193,11 +4789,13 @@ Switches standard input (descriptor `0`) into raw mode via `std.sys.Tty`, writes
 pub fn std.sys.uts_nodename(name: std.os.UtsName) -> str fails { std.Malformed }
 ```
 
-The `nodename` `uname(2)` wrote into `name`: its second field, at byte 65 on Linux (six 65-byte fields) and byte 256 on Darwin (five 256-byte ones), up to its first NUL.
+The `nodename` `uname(2)` wrote into `name`: its second field, at byte 65 on Linux (six
+65-byte fields) and byte 256 on Darwin (five 256-byte ones), up to its first NUL. Not UTF-8
+fails `Malformed`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.Winsize</code> <code>std.Show for std.sys.Winsize</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_Winsize">std.Eq for std.sys.Winsize</code> <code id="std-sys-Show_for_Winsize">std.Show for std.sys.Winsize</code></p>
 
 
 ## std/sys/host/dirs.blood
@@ -3210,7 +4808,8 @@ The `nodename` `uname(2)` wrote into `name`: its second field, at byte 65 on Lin
 pub fn std.sys.cache_dir() -> std.Option<str> needs { std.sys.Env }
 ```
 
-Current user's cache directory (`XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX; `LOCALAPPDATA` -> `$USERPROFILE\.cache` on Windows).
+Current user's cache directory (`XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX;
+`LOCALAPPDATA` -> `$USERPROFILE\.cache` on Windows).
 
 <div class="ref-item" id="std-sys-cache_dir_for"><a class="ref-name" href="#std-sys-cache_dir_for">std.sys.cache_dir_for</a></div>
 
@@ -3218,7 +4817,8 @@ Current user's cache directory (`XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX; `LO
 pub fn std.sys.cache_dir_for(flavor: std.path.PathFlavor) -> std.Option<str> needs { std.sys.Env }
 ```
 
-User cache directory under `flavor`: `XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX; `LOCALAPPDATA` -> `$USERPROFILE\.cache` on Windows.
+User cache directory under `flavor`: `XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX;
+`LOCALAPPDATA` -> `$USERPROFILE\.cache` on Windows.
 
 <div class="ref-item" id="std-sys-config_dir"><a class="ref-name" href="#std-sys-config_dir">std.sys.config_dir</a></div>
 
@@ -3226,7 +4826,8 @@ User cache directory under `flavor`: `XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX
 pub fn std.sys.config_dir() -> std.Option<str> needs { std.sys.Env }
 ```
 
-Current user's configuration directory (`XDG_CONFIG_HOME` -> `$HOME/.config` on POSIX; `APPDATA` -> `LOCALAPPDATA` -> `$USERPROFILE\.config` on Windows).
+Current user's configuration directory (`XDG_CONFIG_HOME` -> `$HOME/.config` on POSIX;
+`APPDATA` -> `LOCALAPPDATA` -> `$USERPROFILE\.config` on Windows).
 
 <div class="ref-item" id="std-sys-config_dir_for"><a class="ref-name" href="#std-sys-config_dir_for">std.sys.config_dir_for</a></div>
 
@@ -3234,7 +4835,8 @@ Current user's configuration directory (`XDG_CONFIG_HOME` -> `$HOME/.config` on 
 pub fn std.sys.config_dir_for(flavor: std.path.PathFlavor) -> std.Option<str> needs { std.sys.Env }
 ```
 
-User configuration directory under `flavor`: `XDG_CONFIG_HOME` -> `$HOME/.config` on POSIX; `APPDATA` -> `LOCALAPPDATA` -> `$USERPROFILE\.config` on Windows.
+User configuration directory under `flavor`: `XDG_CONFIG_HOME` -> `$HOME/.config` on POSIX;
+`APPDATA` -> `LOCALAPPDATA` -> `$USERPROFILE\.config` on Windows.
 
 <div class="ref-item" id="std-sys-home_dir"><a class="ref-name" href="#std-sys-home_dir">std.sys.home_dir</a></div>
 
@@ -3258,7 +4860,9 @@ User home directory under `flavor`: `HOME` on POSIX; `USERPROFILE` then `HOME` o
 pub fn std.sys.host_is_windows() -> bool needs { std.sys.Env }
 ```
 
-Whether this build targets or runs on Windows: native Windows builds fold directly to `true` via `std.os.target() is .Windows`, while POSIX/interpreter hosts also honor `OS=Windows_NT` so fake-`Env` tests can simulate a Windows host without a Windows target.
+Whether this build targets or runs on Windows: native Windows builds fold directly to `true`
+via `std.os.target() is .Windows`, while POSIX/interpreter hosts also honor `OS=Windows_NT` so
+fake-`Env` tests can simulate a Windows host without a Windows target.
 
 <div class="ref-item" id="std-sys-state_dir"><a class="ref-name" href="#std-sys-state_dir">std.sys.state_dir</a></div>
 
@@ -3266,7 +4870,8 @@ Whether this build targets or runs on Windows: native Windows builds fold direct
 pub fn std.sys.state_dir() -> std.Option<str> needs { std.sys.Env }
 ```
 
-Current user's state directory (`XDG_STATE_HOME` -> `$HOME/.local/state` on POSIX; `LOCALAPPDATA` on Windows).
+Current user's state directory (`XDG_STATE_HOME` -> `$HOME/.local/state` on POSIX;
+`LOCALAPPDATA` on Windows). Ignores `XDG_STATE_HOME` unless it's an absolute path.
 
 <div class="ref-item" id="std-sys-state_dir_for"><a class="ref-name" href="#std-sys-state_dir_for">std.sys.state_dir_for</a></div>
 
@@ -3274,7 +4879,8 @@ Current user's state directory (`XDG_STATE_HOME` -> `$HOME/.local/state` on POSI
 pub fn std.sys.state_dir_for(flavor: std.path.PathFlavor) -> std.Option<str> needs { std.sys.Env }
 ```
 
-User state directory under `flavor`: `XDG_STATE_HOME` -> `$HOME/.local/state` on POSIX; `LOCALAPPDATA` on Windows.
+User state directory under `flavor`: `XDG_STATE_HOME` -> `$HOME/.local/state` on POSIX;
+`LOCALAPPDATA` on Windows.
 
 <div class="ref-item" id="std-sys-temp_dir"><a class="ref-name" href="#std-sys-temp_dir">std.sys.temp_dir</a></div>
 
@@ -3282,7 +4888,8 @@ User state directory under `flavor`: `XDG_STATE_HOME` -> `$HOME/.local/state` on
 pub fn std.sys.temp_dir() -> str needs { std.sys.Env }
 ```
 
-Host temporary directory (`TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` -> `%SystemRoot%\Temp` on Windows).
+Host temporary directory (`TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` ->
+`%SystemRoot%\Temp` on Windows).
 
 <div class="ref-item" id="std-sys-temp_dir_for"><a class="ref-name" href="#std-sys-temp_dir_for">std.sys.temp_dir_for</a></div>
 
@@ -3290,7 +4897,9 @@ Host temporary directory (`TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMP
 pub fn std.sys.temp_dir_for(flavor: std.path.PathFlavor) -> str needs { std.sys.Env }
 ```
 
-Temporary directory under `flavor`, with trailing non-root separators trimmed: `TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` -> `%SystemRoot%\Temp` (defaulting `SystemRoot` to `"C:\Windows"`) on Windows.
+Temporary directory under `flavor`, with trailing non-root separators trimmed:
+`TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` -> `%SystemRoot%\Temp`
+(defaulting `SystemRoot` to `"C:\Windows"`) on Windows.
 
 
 ## std/sys/ip.blood
@@ -3300,25 +4909,27 @@ Temporary directory under `flavor`, with trailing non-root separators trimmed: `
 <div class="ref-item" id="std-sys-Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr">std.sys.Ipv4Addr</a></div>
 
 ```blood sig
-pub struct std.sys.Ipv4Addr
+pub struct std.sys.Ipv4Addr { addr: u32 }
 ```
 
-An IPv4 address stored with its first octet in the most significant byte (`0x7f00_0001` is `127.0.0.1`, matching [`std.sys.Net`](std-sys.html#std-sys-Net)).
+An IPv4 address stored with its first octet in the most significant byte
+(`0x7f00_0001` is `127.0.0.1`, matching [`std.sys.Net`](std-sys.html#std-sys-Net)).
 
 <div class="ref-item" id="std-sys-Ipv6Addr"><a class="ref-name" href="#std-sys-Ipv6Addr">std.sys.Ipv6Addr</a></div>
 
 ```blood sig
-pub struct std.sys.Ipv6Addr
+pub struct std.sys.Ipv6Addr { hi: u64, lo: u64 }
 ```
 
-An IPv6 address stored as two 64-bit words, high word first, so derived `Ord` matches the lexicographic order of its 16 network-order bytes.
+An IPv6 address stored as two 64-bit words, high word first, so derived `Ord` matches
+the lexicographic order of its 16 network-order bytes.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-IpAddr"><a class="ref-name" href="#std-sys-IpAddr">std.sys.IpAddr</a></div>
 
 ```blood sig
-pub enum std.sys.IpAddr
+pub enum std.sys.IpAddr { V4 (Ipv4Addr), V6 (Ipv6Addr) }
 ```
 
 A bare IPv4 or IPv6 address literal.
@@ -3326,7 +4937,7 @@ A bare IPv4 or IPv6 address literal.
 <div class="ref-item" id="std-sys-IpFamily"><a class="ref-name" href="#std-sys-IpFamily">std.sys.IpFamily</a></div>
 
 ```blood sig
-pub enum std.sys.IpFamily
+pub enum std.sys.IpFamily { V4, V6 }
 ```
 
 An IP address family (IPv4 or IPv6).
@@ -3437,7 +5048,8 @@ Returns the four network-order octets of `ip`.
 pub fn std.sys.Ipv4Addr.parse(s: str) -> std.sys.Ipv4Addr fails { std.Malformed }
 ```
 
-Parses a strict bare dotted-quad IPv4 literal (`0..=255`, four octets, no leading zeros, signs, whitespace, brackets, port, or CIDR suffix).
+Parses a strict bare dotted-quad IPv4 literal (`0..=255`, four octets, no leading
+zeros, signs, whitespace, brackets, port, or CIDR suffix).
 
 <div class="ref-item" id="std-sys-Ipv4Addr-parse_bytes"><a class="ref-name" href="#std-sys-Ipv4Addr-parse_bytes">std.sys.Ipv4Addr.parse_bytes</a></div>
 
@@ -3445,7 +5057,8 @@ Parses a strict bare dotted-quad IPv4 literal (`0..=255`, four octets, no leadin
 pub fn std.sys.Ipv4Addr.parse_bytes(bs: [u8]) -> std.sys.Ipv4Addr fails { std.Malformed }
 ```
 
-Parses a strict bare dotted-quad IPv4 literal from raw bytes (`0..=255`, four octets, no leading zeros, signs, whitespace, brackets, port, or CIDR suffix).
+Parses a strict bare dotted-quad IPv4 literal from raw bytes (`0..=255`, four octets,
+no leading zeros, signs, whitespace, brackets, port, or CIDR suffix).
 
 <div class="ref-item" id="std-sys-Ipv4Addr-text"><a class="ref-name" href="#std-sys-Ipv4Addr-text">std.sys.Ipv4Addr.text</a></div>
 
@@ -3477,7 +5090,9 @@ Returns the sixteen network-order bytes of `ip`.
 pub fn std.sys.Ipv6Addr.parse(s: str) -> std.sys.Ipv6Addr fails { std.Malformed }
 ```
 
-Parses a strict bare RFC 4291 IPv6 literal (1–8 hex groups of 1–4 digits in either case, at most one `::` eliding at least one group, optional embedded dotted-quad IPv4 suffix).
+Parses a strict bare RFC 4291 IPv6 literal (1–8 hex groups of 1–4 digits in either
+case, at most one `::` eliding at least one group, optional embedded dotted-quad IPv4
+suffix). Rejects brackets, zone IDs, ports, CIDR suffixes, whitespace, and non-ASCII.
 
 <div class="ref-item" id="std-sys-Ipv6Addr-parse_bytes"><a class="ref-name" href="#std-sys-Ipv6Addr-parse_bytes">std.sys.Ipv6Addr.parse_bytes</a></div>
 
@@ -3485,7 +5100,10 @@ Parses a strict bare RFC 4291 IPv6 literal (1–8 hex groups of 1–4 digits in 
 pub fn std.sys.Ipv6Addr.parse_bytes(bs: [u8]) -> std.sys.Ipv6Addr fails { std.Malformed }
 ```
 
-Parses a strict bare RFC 4291 IPv6 literal from raw bytes (1–8 hex groups of 1–4 digits in either case, at most one `::` eliding at least one group, optional embedded dotted-quad IPv4 suffix).
+Parses a strict bare RFC 4291 IPv6 literal from raw bytes (1–8 hex groups of 1–4
+digits in either case, at most one `::` eliding at least one group, optional embedded
+dotted-quad IPv4 suffix). Rejects brackets, zone IDs, ports, CIDR suffixes, whitespace,
+and non-ASCII bytes.
 
 <div class="ref-item" id="std-sys-Ipv6Addr-text"><a class="ref-name" href="#std-sys-Ipv6Addr-text">std.sys.Ipv6Addr.text</a></div>
 
@@ -3497,7 +5115,7 @@ Formats `ip` in canonical RFC 5952 text (matching [`std.sys.format_ipv6`](std-sy
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Show for std.sys.IpAddr</code> <code>std.Show for std.sys.Ipv4Addr</code> <code>std.Show for std.sys.Ipv6Addr</code> <code>std.Eq for std.sys.IpAddr</code> <code>std.Eq for std.sys.IpFamily</code> <code>std.Eq for std.sys.Ipv4Addr</code> <code>std.Eq for std.sys.Ipv6Addr</code> <code>std.Hash for std.sys.IpAddr</code> <code>std.Hash for std.sys.IpFamily</code> <code>std.Hash for std.sys.Ipv4Addr</code> <code>std.Hash for std.sys.Ipv6Addr</code> <code>std.Ord for std.sys.IpAddr</code> <code>std.Ord for std.sys.IpFamily</code> <code>std.Ord for std.sys.Ipv4Addr</code> <code>std.Ord for std.sys.Ipv6Addr</code> <code>std.Show for std.sys.IpFamily</code></p>
+<p class="ref-impls"><code id="std-Show_for_sys_IpAddr">std.Show for std.sys.IpAddr</code> <code id="std-Show_for_sys_Ipv4Addr">std.Show for std.sys.Ipv4Addr</code> <code id="std-Show_for_sys_Ipv6Addr">std.Show for std.sys.Ipv6Addr</code> <code id="std-sys-Eq_for_IpAddr">std.Eq for std.sys.IpAddr</code> <code id="std-sys-Eq_for_IpFamily">std.Eq for std.sys.IpFamily</code> <code id="std-sys-Eq_for_Ipv4Addr">std.Eq for std.sys.Ipv4Addr</code> <code id="std-sys-Eq_for_Ipv6Addr">std.Eq for std.sys.Ipv6Addr</code> <code id="std-sys-Hash_for_IpAddr">std.Hash for std.sys.IpAddr</code> <code id="std-sys-Hash_for_IpFamily">std.Hash for std.sys.IpFamily</code> <code id="std-sys-Hash_for_Ipv4Addr">std.Hash for std.sys.Ipv4Addr</code> <code id="std-sys-Hash_for_Ipv6Addr">std.Hash for std.sys.Ipv6Addr</code> <code id="std-sys-Ord_for_IpAddr">std.Ord for std.sys.IpAddr</code> <code id="std-sys-Ord_for_IpFamily">std.Ord for std.sys.IpFamily</code> <code id="std-sys-Ord_for_Ipv4Addr">std.Ord for std.sys.Ipv4Addr</code> <code id="std-sys-Ord_for_Ipv6Addr">std.Ord for std.sys.Ipv6Addr</code> <code id="std-sys-Show_for_IpFamily">std.Show for std.sys.IpFamily</code></p>
 
 
 ## std/sys/net.blood
@@ -3510,7 +5128,13 @@ Formats `ip` in canonical RFC 5952 text (matching [`std.sys.format_ipv6`](std-sy
 pub shareable service std.sys.Net default std.sys.Net.Live
 ```
 
-IPv4 and IPv6 networking.
+IPv4 and IPv6 networking. Socket creation, TCP listen/connect, binding, datagram I/O,
+`connect_fd`, `local_addrs`, and `join_multicast_v4` take typed `IpFamily`, `SocketAddr`, and
+`Ipv4Addr` values. A TCP socket `accept` or `connect` returns has `TCP_NODELAY` set; `send`
+and `send_from` suppress `SIGPIPE` (`MSG_NOSIGNAL` on Linux, `SO_NOSIGPIPE` on Darwin), so a
+write to a closed peer fails `EPIPE` without altering process-wide `SIGPIPE`. When `listen`,
+`connect`, `connect_start` or `bind` fails, `IoError.path` names the address, unless a lower
+layer already gave another path.
 
 <p class="ref-kind">Layers</p>
 
@@ -3520,25 +5144,27 @@ IPv4 and IPv6 networking.
 pub layer std.sys.Net.Live: std.sys.Net
 ```
 
-The machine's sockets, through `std.os.Libc` on POSIX and Winsock2 on Windows; every call retries `EINTR`.
+The machine's sockets, through `std.os.Libc` on POSIX and Winsock2 on Windows; every call
+retries `EINTR`.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-DatagramInfo"><a class="ref-name" href="#std-sys-DatagramInfo">std.sys.DatagramInfo</a></div>
 
 ```blood sig
-pub struct std.sys.DatagramInfo
+pub struct std.sys.DatagramInfo { addr: SocketAddr, len: u64 }
 ```
 
-Source endpoint and payload length of one received IPv4 or IPv6 datagram (`std.sys.Net.recv_from`).
+Source endpoint and payload length of one received IPv4 or IPv6 datagram
+(`std.sys.Net.recv_from`). `len == 0` is a valid empty datagram, not EOF.
 
 <div class="ref-item" id="std-sys-ListenOptions"><a class="ref-name" href="#std-sys-ListenOptions">std.sys.ListenOptions</a></div>
 
 ```blood sig
-pub struct std.sys.ListenOptions
+pub struct std.sys.ListenOptions { reuse_addr: bool, reuse_port: bool, backlog: i32 }
 ```
 
-Listener bind options for `std.sys.Net.listen`.
+Listener bind options for [`std.sys.Net.listen`](std-sys.html#std-sys-Net-listen).
 
 <div class="ref-item" id="std-sys-NativeSocketFd"><a class="ref-name" href="#std-sys-NativeSocketFd">std.sys.NativeSocketFd</a></div>
 
@@ -3546,17 +5172,278 @@ Listener bind options for `std.sys.Net.listen`.
 pub struct std.sys.NativeSocketFd
 ```
 
-Opaque witness that an open socket is a real host descriptor handled by [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live), mirroring [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) (`std.sys.Fs.native_fd`).
+Opaque witness that an open socket is a real host descriptor handled by [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live),
+mirroring [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) (`std.sys.Fs.native_fd`). Its `priv` field stays sealed to
+`std`, so callers outside cannot forge a witness for a virtual `std.sys.SimNet` or mock
+descriptor; as with `SystemFs.native_fd` and `Net.Live` I/O ops, callers must not mix
+raw `std.os.Fd` handles across distinct `Net` layers. The witness keeps the borrow lifetime of
+the open `Fd` it was issued from.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-SockKind"><a class="ref-name" href="#std-sys-SockKind">std.sys.SockKind</a></div>
 
 ```blood sig
-pub enum std.sys.SockKind
+pub enum std.sys.SockKind { Stream, Datagram }
 ```
 
 What a socket carries: a byte stream (TCP) or datagrams (UDP).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Net-accept"><a class="ref-name" href="#std-sys-Net-accept">std.sys.Net.accept</a></div>
+
+```blood sig
+fn std.sys.Net.accept(listener: std.os.Fd) -> std.os.Fd from {} fails { IoError }
+```
+
+The next connection on `listener`, waiting unless it is non-blocking. On Linux and macOS,
+`Net.Live` accepts both TCP and Unix-domain listeners.
+
+<div class="ref-item" id="std-sys-Net-accept_nonblocking"><a class="ref-name" href="#std-sys-Net-accept_nonblocking">std.sys.Net.accept_nonblocking</a></div>
+
+```blood sig
+fn std.sys.Net.accept_nonblocking(listener: std.os.Fd) -> std.os.Fd from {} fails { IoError }
+```
+
+The next connection on `listener`, switched to non-blocking (`O_NONBLOCK` / `FIONBIO`),
+so a read or write with nothing ready fails `WouldBlock` (`EAGAIN`) instead of waiting.
+Supports the same listeners as `accept`. `listener` itself keeps its mode.
+
+<div class="ref-item" id="std-sys-Net-bind"><a class="ref-name" href="#std-sys-Net-bind">std.sys.Net.bind</a></div>
+
+```blood sig
+fn std.sys.Net.bind(fd: std.os.Fd, addr: SocketAddr) fails { IoError }
+```
+
+Binds `fd` to `addr` (port `0` lets the kernel pick an ephemeral port, read via
+`local_port`). Does not enable `SO_REUSEADDR` (sets `SO_EXCLUSIVEADDRUSE` on Windows).
+
+<div class="ref-item" id="std-sys-Net-close"><a class="ref-name" href="#std-sys-Net-close">std.sys.Net.close</a></div>
+
+```blood sig
+fn std.sys.Net.close(move fd: std.os.Fd) fails { IoError }
+```
+
+<div class="ref-item" id="std-sys-Net-connect"><a class="ref-name" href="#std-sys-Net-connect">std.sys.Net.connect</a></div>
+
+```blood sig
+fn std.sys.Net.connect(addr: SocketAddr, timeout: std.Option<std.os.Timespec>) -> std.os.Fd from {} fails { IoError }
+```
+
+Dials IPv4 or IPv6 `addr`, waiting at most `timeout` when one is given, and returns a
+blocking stream socket with `TCP_NODELAY` (and `SO_NOSIGPIPE` on Darwin) set. WASM fails
+`std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-connect_fd"><a class="ref-name" href="#std-sys-Net-connect_fd">std.sys.Net.connect_fd</a></div>
+
+```blood sig
+fn std.sys.Net.connect_fd(_fd: std.os.Fd, _addr: SocketAddr) fails { IoError }
+```
+
+Connects an existing IPv4 (`AF_INET`) or IPv6 (`AF_INET6`) socket `fd` (stream or datagram)
+to `addr`, leaving `fd` open on failure (`std.os.connect_fd`). Completes `EINTR` via `poll`
+/ `WSAPoll` and `SO_ERROR`; on a non-blocking socket, an in-progress handshake fails
+`EINPROGRESS` (POSIX) or `EAGAIN` (Windows `WSAEWOULDBLOCK`). Layers that do not override
+this op fail `std.os.ENOTSUP`; WASM fails `std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-connect_finish"><a class="ref-name" href="#std-sys-Net-connect_finish">std.sys.Net.connect_finish</a></div>
+
+```blood sig
+fn std.sys.Net.connect_finish(fd: std.os.Fd) fails { IoError }
+```
+
+Completes an `InProgress` socket returned by `connect_start` once writable: checks
+`SO_ERROR` and applies `TCP_NODELAY` (and `SO_NOSIGPIPE` on Darwin), preserving
+non-blocking mode. Leaves `fd` open on failure for the caller to deregister and close.
+
+<div class="ref-item" id="std-sys-Net-connect_start"><a class="ref-name" href="#std-sys-Net-connect_start">std.sys.Net.connect_start</a></div>
+
+```blood sig
+fn std.sys.Net.connect_start(addr: SocketAddr) -> std.os.TcpConnectStart from {} fails { IoError }
+```
+
+Starts a non-blocking TCP dial to IPv4 or IPv6 `addr`, returning an owned non-blocking
+socket (`O_NONBLOCK` / `FIONBIO`). `Connected` already has `TCP_NODELAY` (and `SO_NOSIGPIPE`
+on Darwin) applied; `InProgress` completes once writable via `connect_finish`. Closes the
+socket before returning on any error. WASM fails `std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-join_multicast_v4"><a class="ref-name" href="#std-sys-Net-join_multicast_v4">std.sys.Net.join_multicast_v4</a></div>
+
+```blood sig
+fn std.sys.Net.join_multicast_v4(_fd: std.os.Fd, _multiaddr: Ipv4Addr, _interface: Ipv4Addr) fails { IoError }
+```
+
+Joins IPv4 socket `fd` to multicast group `multiaddr` (`224.0.0.0/4`) on local interface
+`interface` (`Ipv4Addr.UNSPECIFIED` selects the OS default interface). Rejects
+non-multicast `multiaddr` with `IoKind.Invalid` and negative descriptors with
+`std.os.EBADF`. Layers that do not override this op fail `std.os.ENOTSUP`; WASM fails
+`std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-listen"><a class="ref-name" href="#std-sys-Net-listen">std.sys.Net.listen</a></div>
+
+```blood sig
+fn std.sys.Net.listen(addr: SocketAddr, options: ListenOptions) -> std.os.Fd from {} fails { IoError }
+```
+
+A TCP listener on IPv4 or IPv6 `addr` (port `0` lets the layer pick; `local_port` reads it)
+under `options` (`SO_REUSEADDR`, `SO_REUSEPORT` on POSIX; `SO_EXCLUSIVEADDRUSE` on Windows;
+leaves the host kernel's default `IPV6_V6ONLY` policy unchanged on IPv6).
+A layer that cannot honour a requested option must fail `std.os.ENOTSUP` and never ignore
+it silently. [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live) fails `std.os.ENOPROTOOPT` on Windows when `reuse_port`
+is `true` without opening a socket (and binds with `SO_EXCLUSIVEADDRUSE` rather than Winsock
+`SO_REUSEADDR`), and `std.os.ENOSYS` on WASM.
+
+<div class="ref-item" id="std-sys-Net-local_addrs"><a class="ref-name" href="#std-sys-Net-local_addrs">std.sys.Net.local_addrs</a></div>
+
+```blood sig
+fn std.sys.Net.local_addrs() -> std.Vec<Ipv4Addr> fails { IoError }
+```
+
+Local IPv4 addresses of network interfaces that are currently up (`IFF_UP`), deduplicated in
+OS-reported order (including loopback such as `127.0.0.1`, excluding unspecified
+`0.0.0.0`). Layers that do not override this op fail `std.os.ENOTSUP`; WASM fails
+`std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-local_port"><a class="ref-name" href="#std-sys-Net-local_port">std.sys.Net.local_port</a></div>
+
+```blood sig
+fn std.sys.Net.local_port(fd: std.os.Fd) -> u16 fails { IoError }
+```
+
+The port `fd` is bound to.
+
+<div class="ref-item" id="std-sys-Net-native_fd"><a class="ref-name" href="#std-sys-Net-native_fd">std.sys.Net.native_fd</a></div>
+
+```blood sig
+fn std.sys.Net.native_fd(fd: std.os.Fd) -> std.Option<NativeSocketFd> from fd
+```
+
+Opaque [`std.sys.NativeSocketFd`](std-sys.html#std-sys-NativeSocketFd) witness carrying a non-owning borrow of `fd` when it
+names a real host socket owned by [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live), or `None` for virtual, simulated,
+or intercepting layers so kernel-bypass paths (such as `io_uring`) never touch foreign FDs.
+
+<div class="ref-item" id="std-sys-Net-readable"><a class="ref-name" href="#std-sys-Net-readable">std.sys.Net.readable</a></div>
+
+```blood sig
+fn std.sys.Net.readable(fd: std.os.Fd) -> u64 fails { IoError }
+```
+
+How many bytes `fd` holds that a `recv` would return without waiting.
+
+<div class="ref-item" id="std-sys-Net-recv_from"><a class="ref-name" href="#std-sys-Net-recv_from">std.sys.Net.recv_from</a></div>
+
+```blood sig
+fn std.sys.Net.recv_from(fd: std.os.Fd, mut into: std.bytes.Bytes, max: u64) -> DatagramInfo fails { IoError }
+```
+
+Receives one IPv4 or IPv6 datagram from `fd` onto the end of `into`, accepting at most
+`max` bytes. Oversized datagrams fail `EMSGSIZE` without modifying `into`; `len == 0` is a
+valid empty datagram, not EOF.
+
+<div class="ref-item" id="std-sys-Net-recv_upto"><a class="ref-name" href="#std-sys-Net-recv_upto">std.sys.Net.recv_upto</a></div>
+
+```blood sig
+fn std.sys.Net.recv_upto(fd: std.os.Fd, mut into: std.bytes.Bytes, max_bytes: u64) -> u64 fails { IoError }
+```
+
+Reads once from `fd` onto the end of `into`, appending at most `max_bytes` bytes (clamped
+to the platform per-call limit: `std.os.IO_MAX` on POSIX, `std.sys.WIN_NET_IO_MAX` on
+Windows) even when `into` holds more spare capacity. When `max_bytes == 0`, returns `0`
+immediately without reserving or reading (pass `max_bytes > 0` to distinguish a zero cap
+from EOF). Otherwise returns how many bytes landed, or `0` once the peer closed.
+
+<div class="ref-item" id="std-sys-Net-send"><a class="ref-name" href="#std-sys-Net-send">std.sys.Net.send</a></div>
+
+```blood sig
+fn std.sys.Net.send(fd: std.os.Fd, bytes: [u8]) fails { IoError }
+```
+
+Writes all of `bytes` to `fd`. On a non-blocking socket it can send part of `bytes` and then
+fail `WouldBlock` without saying how much went out, so use `send_from` there. Empty `bytes`
+returns successfully without a syscall or validating `fd`.
+
+<div class="ref-item" id="std-sys-Net-send_from"><a class="ref-name" href="#std-sys-Net-send_from">std.sys.Net.send_from</a></div>
+
+```blood sig
+fn std.sys.Net.send_from(fd: std.os.Fd, tx: std.bytes.Bytes, from: u64) -> u64 fails { IoError }
+```
+
+One write of `tx[from..]`: how many bytes the socket took, fewer when its send buffer
+filled (`send` writes all of `bytes`). Both `from > tx.len()` and `from == tx.len()`
+skip the syscall and `fd` validation: the former fails `.Invalid`, and the latter returns `0`.
+
+<div class="ref-item" id="std-sys-Net-send_to"><a class="ref-name" href="#std-sys-Net-send_to">std.sys.Net.send_to</a></div>
+
+```blood sig
+fn std.sys.Net.send_to(fd: std.os.Fd, addr: SocketAddr, bytes: [u8]) -> u64 fails { IoError }
+```
+
+Sends `bytes` as one whole datagram to `addr`, returning the packet byte count. Zero-byte
+datagrams are valid; payloads are never split across packets.
+
+<div class="ref-item" id="std-sys-Net-send_vectored2"><a class="ref-name" href="#std-sys-Net-send_vectored2">std.sys.Net.send_vectored2</a></div>
+
+```blood sig
+fn std.sys.Net.send_vectored2(fd: std.os.Fd, a: [u8], b: [u8]) -> u64 fails { IoError }
+```
+
+One scatter-gather write of `a` then `b` in a single syscall (`writev`/`sendmsg`), returning
+how many bytes the socket took, fewer when its send buffer filled. Empty slices are skipped;
+both empty returns `0` without a syscall or validating `fd`. Suppresses `SIGPIPE` like `send`.
+
+<div class="ref-item" id="std-sys-Net-set_mark"><a class="ref-name" href="#std-sys-Net-set_mark">std.sys.Net.set_mark</a></div>
+
+```blood sig
+fn std.sys.Net.set_mark(_fd: std.os.Fd, _mark: u32) fails { IoError }
+```
+
+Sets Linux's `SO_MARK` packet-routing mark on socket `fd` (`0` clears the mark; works on
+both stream and datagram sockets). Layers that do not override this op fail
+`std.os.ENOTSUP` without touching host `Libc`. [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live) passes the 32-bit mark
+bit-for-bit to `setsockopt(SOL_SOCKET, SO_MARK)` on Linux (failing `IoKind.Denied` when
+`setsockopt` returns `EPERM` without `CAP_NET_RAW`/`CAP_NET_ADMIN`, and `std.os.EBADF` on a
+negative descriptor), `std.os.ENOPROTOOPT` on macOS and Windows without calling
+`setsockopt`, and `std.os.ENOSYS` on WASM.
+
+<div class="ref-item" id="std-sys-Net-set_nonblocking"><a class="ref-name" href="#std-sys-Net-set_nonblocking">std.sys.Net.set_nonblocking</a></div>
+
+```blood sig
+fn std.sys.Net.set_nonblocking(fd: std.os.Fd, on: bool) fails { IoError }
+```
+
+Switches `fd` between non-blocking (`on` is `true`, so reads and writes with nothing ready
+fail `EAGAIN` instead of waiting) and blocking (`on` is `false`).
+
+<div class="ref-item" id="std-sys-Net-shutdown_write"><a class="ref-name" href="#std-sys-Net-shutdown_write">std.sys.Net.shutdown_write</a></div>
+
+```blood sig
+fn std.sys.Net.shutdown_write(fd: std.os.Fd) fails { IoError }
+```
+
+Ends our side of `fd`: the peer reads every queued byte, then a clean EOF.
+
+<div class="ref-item" id="std-sys-Net-socket"><a class="ref-name" href="#std-sys-Net-socket">std.sys.Net.socket</a></div>
+
+```blood sig
+fn std.sys.Net.socket(family: IpFamily, kind: SockKind) -> std.os.Fd from {} fails { IoError }
+```
+
+A fresh socket of `family` and `kind`, unbound and unconnected. Leaves the host kernel's
+default `IPV6_V6ONLY` policy unchanged on `IpFamily.V6`. WASM fails `std.os.ENOSYS`.
+
+<div class="ref-item" id="std-sys-Net-try_sendfile_os"><a class="ref-name" href="#std-sys-Net-try_sendfile_os">std.sys.Net.try_sendfile_os</a></div>
+
+```blood sig
+fn std.sys.Net.try_sendfile_os(fd: std.os.Fd, file: NativeFileFd, offset: u64, len: u64) -> std.Option<u64> fails { IoError }
+```
+
+Kernel zero-copy `sendfile` of up to `len` bytes from the opaque native-file witness
+`file` (issued only by [`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd) for host descriptors) at `offset` to
+socket `fd`: `Some` with bytes moved when this layer has native OS descriptors
+(`Net.Live`), `None` for virtual/simulated/mocked layers, or on a blocking socket when
+the pool requires sliced waits (`pool_host_wait_slice_ns() != 0`), so
+[`std.sys.Net.sendfile`](std-sys.html#std-sys-Net-sendfile) falls back through [`std.sys.Fs`](std-sys.html#std-sys-Fs) and `send_from`.
 
 <p class="ref-kind">Functions</p>
 
@@ -3566,7 +5453,9 @@ What a socket carries: a byte stream (TCP) or datagrams (UDP).
 pub fn std.sys.bind_udp(addr: std.sys.SocketAddr) -> std.os.Fd from {} needs { std.sys.Net } fails { std.sys.IoError }
 ```
 
-Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and binds it to `addr` (port `0` lets the layer pick an ephemeral port, read via `Net.local_port`).
+Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and binds it to `addr`
+(port `0` lets the layer pick an ephemeral port, read via `Net.local_port`). Closes the socket
+through `std.sys.Net.close_quiet` if `bind` fails.
 
 <div class="ref-item" id="std-sys-dial_udp"><a class="ref-name" href="#std-sys-dial_udp">std.sys.dial_udp</a></div>
 
@@ -3574,7 +5463,9 @@ Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and binds it t
 pub fn std.sys.dial_udp(addr: std.sys.SocketAddr) -> std.os.Fd from {} needs { std.sys.Net } fails { std.sys.IoError }
 ```
 
-Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and connects it to `addr` so `Net.send`, `Net.send_from`, `Net.recv`, and `Net.recv_upto` communicate with that peer.
+Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and connects it to `addr` so
+`Net.send`, `Net.send_from`, `Net.recv`, and `Net.recv_upto` communicate with that peer.
+Closes the socket through `std.sys.Net.close_quiet` if `connect_fd` fails.
 
 <div class="ref-item" id="std-sys-Net-close_quiet"><a class="ref-name" href="#std-sys-Net-close_quiet">std.sys.Net.close_quiet</a></div>
 
@@ -3582,7 +5473,9 @@ Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and connects i
 pub fn std.sys.Net.close_quiet(move fd: std.os.Fd) needs { std.sys.Net }
 ```
 
-Closes `fd` through `std.sys.Net.close`, ignoring any `IoError`.
+Closes `fd` through `std.sys.Net.close`, ignoring any `IoError`. Intended for `defer` and
+error-cleanup paths (`defer std.sys.Net.close_quiet(move fd)`) so pure-`.Net` packages close
+sockets without pulling `.Fs` via `std.sys.close_quiet`.
 
 <div class="ref-item" id="std-sys-Net-recv"><a class="ref-name" href="#std-sys-Net-recv">std.sys.Net.recv</a></div>
 
@@ -3590,7 +5483,8 @@ Closes `fd` through `std.sys.Net.close`, ignoring any `IoError`.
 pub fn std.sys.Net.recv(fd: std.os.Fd, mut into: std.bytes.Bytes) -> u64 needs { std.sys.Net } fails { std.sys.IoError }
 ```
 
-Reads once from `fd` through `std.sys.Net.recv_upto` with a cap of `std.sys.READ_SPARE` bytes.
+Reads once from `fd` through [`std.sys.Net.recv_upto`](std-sys.html#std-sys-Net-recv_upto) with a cap of `std.sys.READ_SPARE` bytes.
+Appends to `into` and returns the number of bytes read, or zero at EOF.
 
 <div class="ref-item" id="std-sys-Net-sendfile"><a class="ref-name" href="#std-sys-Net-sendfile">std.sys.Net.sendfile</a></div>
 
@@ -3598,7 +5492,15 @@ Reads once from `fd` through `std.sys.Net.recv_upto` with a cap of `std.sys.READ
 pub fn std.sys.Net.sendfile(fd: std.os.Fd, file: std.os.Fd, offset: u64, len: u64) -> u64 needs { std.sys.Net, std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Sends up to `len` bytes of open file `file` starting at `offset` to stream socket `fd` through the active [`std.sys.Net`](std-sys.html#std-sys-Net) and [`std.sys.Fs`](std-sys.html#std-sys-Fs) layers, returning how many bytes this call moved (`0` at end of file).
+Sends up to `len` bytes of open file `file` starting at `offset` to stream socket `fd`
+through the active [`std.sys.Net`](std-sys.html#std-sys-Net) and [`std.sys.Fs`](std-sys.html#std-sys-Fs) layers, returning how many bytes this call
+moved (`0` at end of file). Rejects `offset > std.sys.MAX_FILE_LEN` with `IoKind.Invalid`,
+treats `len == 0` as a no-op, and uses kernel `sendfile(2)` when `Fs.native_fd(file)` answers
+`Some` and `Net.try_sendfile_os` returns `Some`. Otherwise (virtual, in-memory or mocked
+descriptors, or blocking sockets when `try_sendfile_os` returns `None`; native file reads
+remain bracketed with `std.rt.enter_blocking`) it reads one bounded chunk of at most 32 KiB
+through `std.sys.Fs.read_at` and sends it with `std.sys.Net.send_from`, preserving layer
+faults and hooks.
 
 <div class="ref-item" id="std-sys-sock_type"><a class="ref-name" href="#std-sys-sock_type">std.sys.sock_type</a></div>
 
@@ -3610,7 +5512,7 @@ The `SOCK_*` type `kind` names.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for NetIpMreq</code> <code>std.Show for NetIpMreq</code> <code>std.Eq for std.sys.DatagramInfo</code> <code>std.Eq for std.sys.ListenOptions</code> <code>std.Eq for std.sys.SockKind</code> <code>std.Show for std.sys.DatagramInfo</code> <code>std.Show for std.sys.ListenOptions</code></p>
+<p class="ref-impls"><code id="std-Eq_for_NetIpMreq">std.Eq for std.NetIpMreq</code> <code id="std-Show_for_NetIpMreq">std.Show for std.NetIpMreq</code> <code id="std-sys-Eq_for_DatagramInfo">std.Eq for std.sys.DatagramInfo</code> <code id="std-sys-Eq_for_ListenOptions">std.Eq for std.sys.ListenOptions</code> <code id="std-sys-Eq_for_SockKind">std.Eq for std.sys.SockKind</code> <code id="std-sys-Show_for_DatagramInfo">std.Show for std.sys.DatagramInfo</code> <code id="std-sys-Show_for_ListenOptions">std.Show for std.sys.ListenOptions</code></p>
 
 
 ## std/sys/pal/watch.blood
@@ -3620,23 +5522,26 @@ The `SOCK_*` type `kind` names.
 <div class="ref-item" id="std-sys-LinuxWatchAdd"><a class="ref-name" href="#std-sys-LinuxWatchAdd">std.sys.LinuxWatchAdd</a></div>
 
 ```blood sig
-pub struct std.sys.LinuxWatchAdd
+pub struct std.sys.LinuxWatchAdd { wd: i32, kind: LinuxWatchAddKind }
 ```
 
-Result of one checked Linux `inotify_add_watch` call.
+Result of one checked Linux `inotify_add_watch` call. `wd` is non-negative only when `kind` is
+`Created`, `Existing`, or `ExistingUnpinned`.
 
 <div class="ref-item" id="std-sys-LinuxWatchGuard"><a class="ref-name" href="#std-sys-LinuxWatchGuard">std.sys.LinuxWatchGuard</a></div>
 
 ```blood sig
-pub struct std.sys.LinuxWatchGuard
+pub struct std.sys.LinuxWatchGuard { fd: i32, token: u64 }
 ```
 
-Private `epoll` sentinel watching one Linux watcher's `ifd` (tagged `token`) and `ep` (tagged `token ^ 1`), verifying exact open file description ownership instead of shared `anon_inodefs` `(st_ino, st_mode)` metadata.
+Private `epoll` sentinel watching one Linux watcher's `ifd` (tagged `token`) and `ep`
+(tagged `token ^ 1`), verifying exact open file description ownership instead of shared
+`anon_inodefs` `(st_ino, st_mode)` metadata.
 
 <div class="ref-item" id="std-sys-LinuxWatchHandles"><a class="ref-name" href="#std-sys-LinuxWatchHandles">std.sys.LinuxWatchHandles</a></div>
 
 ```blood sig
-pub struct std.sys.LinuxWatchHandles
+pub struct std.sys.LinuxWatchHandles { ifd: i32, ep: i32 }
 ```
 
 Opened Linux watcher descriptors (`inotify` fd and `epoll` fd).
@@ -3644,15 +5549,16 @@ Opened Linux watcher descriptors (`inotify` fd and `epoll` fd).
 <div class="ref-item" id="std-sys-LinuxWatchHandoff"><a class="ref-name" href="#std-sys-LinuxWatchHandoff">std.sys.LinuxWatchHandoff</a></div>
 
 ```blood sig
-pub struct std.sys.LinuxWatchHandoff
+pub struct std.sys.LinuxWatchHandoff { wd: i32, pin_fd: i32, kind: LinuxWatchHandoffKind }
 ```
 
-Result of [`std.sys.pal_watch_linux_handoff_watch`](std-sys.html#std-sys-pal_watch_linux_handoff_watch).
+Result of [`std.sys.pal_watch_linux_handoff_watch`](std-sys.html#std-sys-pal_watch_linux_handoff_watch). `wd` is non-negative only for
+`Transferred`; `pin_fd` is non-negative only for `Pinned` and must be closed by the caller.
 
 <div class="ref-item" id="std-sys-WinWatchArmResult"><a class="ref-name" href="#std-sys-WinWatchArmResult">std.sys.WinWatchArmResult</a></div>
 
 ```blood sig
-pub struct std.sys.WinWatchArmResult
+pub struct std.sys.WinWatchArmResult { armed: bool, gle: u32 }
 ```
 
 Outcome of arming `ReadDirectoryChangesExW` or `ReadDirectoryChangesW`.
@@ -3660,7 +5566,7 @@ Outcome of arming `ReadDirectoryChangesExW` or `ReadDirectoryChangesW`.
 <div class="ref-item" id="std-sys-WinWatchCancelResult"><a class="ref-name" href="#std-sys-WinWatchCancelResult">std.sys.WinWatchCancelResult</a></div>
 
 ```blood sig
-pub struct std.sys.WinWatchCancelResult
+pub struct std.sys.WinWatchCancelResult { cancelled: bool, gle: u32 }
 ```
 
 Outcome of `CancelIoEx(h_dir, cell)`.
@@ -3671,12 +5577,14 @@ Outcome of `CancelIoEx(h_dir, cell)`.
 pub struct std.sys.WinWatchCell
 ```
 
-One pinned `OVERLAPPED` + notify-buffer cell from [`std.sys.pal_watch_win_cell_alloc`](std-sys.html#std-sys-pal_watch_win_cell_alloc).
+One pinned `OVERLAPPED` + notify-buffer cell from [`std.sys.pal_watch_win_cell_alloc`](std-sys.html#std-sys-pal_watch_win_cell_alloc). Opaque
+and move-only: the kernel writes into it while a request is armed, so only an address the PAL
+allocated may reach `ReadDirectoryChangesExW`, `CancelIoEx` or `cell_free`.
 
 <div class="ref-item" id="std-sys-WinWatchCompletion"><a class="ref-name" href="#std-sys-WinWatchCompletion">std.sys.WinWatchCompletion</a></div>
 
 ```blood sig
-pub struct std.sys.WinWatchCompletion
+pub struct std.sys.WinWatchCompletion { key: u64, ov_ptr: u64, internal: u64, transferred: u32 }
 ```
 
 One unpacked Win64 `OVERLAPPED_ENTRY` returned by `GetQueuedCompletionStatusEx`.
@@ -3687,12 +5595,13 @@ One unpacked Win64 `OVERLAPPED_ENTRY` returned by `GetQueuedCompletionStatusEx`.
 pub struct std.sys.WinWatchDir
 ```
 
-An overlapped directory `HANDLE` from [`std.sys.pal_watch_win_open_dir`](std-sys.html#std-sys-pal_watch_win_open_dir), checked to be a directory.
+An overlapped directory `HANDLE` from [`std.sys.pal_watch_win_open_dir`](std-sys.html#std-sys-pal_watch_win_open_dir), checked to be a
+directory. Opaque and move-only, like [`std.sys.WinWatchPort`](std-sys.html#std-sys-WinWatchPort).
 
 <div class="ref-item" id="std-sys-WinWatchOverlapped"><a class="ref-name" href="#std-sys-WinWatchOverlapped">std.sys.WinWatchOverlapped</a></div>
 
 ```blood sig
-pub struct std.sys.WinWatchOverlapped
+pub struct std.sys.WinWatchOverlapped { ok: bool, transferred: u32, gle: u32 }
 ```
 
 Outcome of `GetOverlappedResult(h_dir, cell, &transferred, FALSE)`.
@@ -3700,7 +5609,7 @@ Outcome of `GetOverlappedResult(h_dir, cell, &transferred, FALSE)`.
 <div class="ref-item" id="std-sys-WinWatchPollResult"><a class="ref-name" href="#std-sys-WinWatchPollResult">std.sys.WinWatchPollResult</a></div>
 
 ```blood sig
-pub struct std.sys.WinWatchPollResult
+pub struct std.sys.WinWatchPollResult { ok: bool, timed_out: bool, count: u32, gle: u32 }
 ```
 
 Outcome of one `GetQueuedCompletionStatusEx` poll.
@@ -3711,46 +5620,73 @@ Outcome of one `GetQueuedCompletionStatusEx` poll.
 pub struct std.sys.WinWatchPort
 ```
 
-A private Win32 I/O completion port from [`std.sys.pal_watch_win_iocp_create`](std-sys.html#std-sys-pal_watch_win_iocp_create).
+A private Win32 I/O completion port from [`std.sys.pal_watch_win_iocp_create`](std-sys.html#std-sys-pal_watch_win_iocp_create). Opaque and
+move-only (non-`Copy`, non-`Shareable`): only the PAL makes one, so no caller can hand it a
+forged `HANDLE`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-LinuxPinResult"><a class="ref-name" href="#std-sys-LinuxPinResult">std.sys.LinuxPinResult</a></div>
 
 ```blood sig
-pub enum std.sys.LinuxPinResult
+pub enum std.sys.LinuxPinResult { Pinned { fd: i32 }, Displaced, Unavailable }
 ```
 
-Outcome of [`std.sys.pal_watch_linux_pin_if_id`](std-sys.html#std-sys-pal_watch_linux_pin_if_id) when opening an `O_PATH` directory descriptor to keep a watched root's inode alive (preventing `(st_dev, st_ino)` recycling) while unbound.
+Outcome of [`std.sys.pal_watch_linux_pin_if_id`](std-sys.html#std-sys-pal_watch_linux_pin_if_id) when opening an `O_PATH` directory descriptor
+to keep a watched root's inode alive (preventing `(st_dev, st_ino)` recycling) while unbound.
+
+- `Pinned { fd: i32 }`: `fd` is an open `O_PATH | O_DIRECTORY | O_CLOEXEC` descriptor verified via `fstat` to be a live (`st_nlink > 0`) directory matching `expected`. The caller owns `fd` and must close it.
+- `Displaced`: Proved `path` is absent or a non-directory/symlink (`ENOENT`/`ENOTDIR`/`ELOOP`), names a different `(st_dev, st_ino)`, is not a directory, or is already unlinked (`st_nlink == 0`).
+- `Unavailable`: Could not pin `path` (e.g. `EACCES` on an ancestor, `EMFILE`, `ENFILE`, embedded NUL, invalid `expected`, `fstat` failure, or non-Linux host).
 
 <div class="ref-item" id="std-sys-LinuxWatchAddKind"><a class="ref-name" href="#std-sys-LinuxWatchAddKind">std.sys.LinuxWatchAddKind</a></div>
 
 ```blood sig
-pub enum std.sys.LinuxWatchAddKind
+pub enum std.sys.LinuxWatchAddKind { Created, Existing, ExistingUnpinned, PinFailed, Ambiguous, Displaced, Failed }
 ```
 
-Outcome of [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_checked) and [`std.sys.pal_watch_linux_add_watch_batch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_batch_checked).
+Outcome of [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_checked) and
+[`std.sys.pal_watch_linux_add_watch_batch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_batch_checked).
+
+- `Created`: `IN_MASK_CREATE` succeeded: `wd` is a freshly allocated kernel watch (any prior slab record bound to `wd` belongs to a predecessor the kernel already retired).
+- `Existing`: Verified through a pinned directory descriptor that `wd` is an already-existing watch on that exact inode.
+- `ExistingUnpinned`: `IN_MASK_CREATE` returned `EEXIST`, `/proc/self/fd` was unavailable, and a lookup while pinning the directory descriptor returned `wd` with matching `(st_dev, st_ino)` before and after the lookup. Callers must still confirm `wd` matches an already-tracked watch before treating it as `Existing`.
+- `PinFailed`: Pre-mutation pinning failed before any watch-modifying syscall (`inotify_add_watch` without `IN_MASK_CREATE` or `inotify_rm_watch`) ran: either `IN_MASK_CREATE` returned `EEXIST` and opening the pinned directory descriptor, reading its `fstat` identity, or running a pre-mutation `IN_MASK_CREATE` recheck failed with a non-displacement errno, or [`std.sys.pal_watch_linux_add_watch_if_id`](std-sys.html#std-sys-pal_watch_linux_add_watch_if_id) could not pin through `/proc/self/fd`.
+- `Ambiguous`: `IN_MASK_CREATE` returned `EEXIST`, and verification after a potentially watch-modifying lookup (`inotify_add_watch` without `IN_MASK_CREATE`) could not complete, the directory changed during the no-`/proc` fallback lookup, or `/proc` was unavailable for [`std.sys.pal_watch_linux_add_watch_fd`](std-sys.html#std-sys-pal_watch_linux_add_watch_fd).
+- `Displaced`: Adding or opening the target directory proved displacement (`ENOENT`, `ENOTDIR`, or `ELOOP`).
+- `Failed`: Initial `IN_MASK_CREATE` failed with a non-displacement errno (e.g. `EACCES`, `EPERM`, `EIO`, `EAGAIN`, `ENOSPC`, `ENOMEM`, `EBADF`, `EINTR`, `ENAMETOOLONG`), embedded NUL, invalid descriptor, or non-Linux host.
 
 <div class="ref-item" id="std-sys-LinuxWatchHandoffKind"><a class="ref-name" href="#std-sys-LinuxWatchHandoffKind">std.sys.LinuxWatchHandoffKind</a></div>
 
 ```blood sig
-pub enum std.sys.LinuxWatchHandoffKind
+pub enum std.sys.LinuxWatchHandoffKind { Transferred, Pinned, Displaced, Ambiguous }
 ```
 
-Outcome of [`std.sys.pal_watch_linux_handoff_watch`](std-sys.html#std-sys-pal_watch_linux_handoff_watch) when transferring one watched root from an overflowing `inotify` instance to its replacement while pinning the directory inode.
+Outcome of [`std.sys.pal_watch_linux_handoff_watch`](std-sys.html#std-sys-pal_watch_linux_handoff_watch) when transferring one watched root from an
+overflowing `inotify` instance to its replacement while pinning the directory inode.
+
+- `Transferred`: Confirmed on a pinned directory descriptor that `old_ifd` watched that exact inode under `expected_wd`, and installed or looked up `wd` on `new_ifd` for the same pinned inode.
+- `Pinned`: Confirmed on a pinned directory descriptor that `old_ifd` watched that exact inode under `expected_wd`, but installing the watch on `new_ifd` failed (e.g. `ENOSPC` while `old_ifd` still holds watches). `pin_fd` stays open so the caller can install via [`std.sys.pal_watch_linux_add_watch_fd`](std-sys.html#std-sys-pal_watch_linux_add_watch_fd) after closing `old_ifd`, then close `pin_fd`.
+- `Displaced`: Proved that `path` no longer names `expected_wd`'s inode on `old_ifd` (fresh `IN_MASK_CREATE`, `wd` mismatch, or `ENOENT`/`ENOTDIR`/`ELOOP`).
+- `Ambiguous`: Could not verify `expected_wd` (any errno other than `ENOENT`/`ENOTDIR`/`ELOOP`, or no `/proc`).
 
 <div class="ref-item" id="std-sys-LinuxWatchLive"><a class="ref-name" href="#std-sys-LinuxWatchLive">std.sys.LinuxWatchLive</a></div>
 
 ```blood sig
-pub enum std.sys.LinuxWatchLive
+pub enum std.sys.LinuxWatchLive { Live, Missing, Unavailable }
 ```
 
-Outcome of [`std.sys.pal_watch_linux_ifd_has_watch`](std-sys.html#std-sys-pal_watch_linux_ifd_has_watch) when verifying in `/proc/self/fdinfo/<ifd>` that `wd` is still armed on `pin_fd`'s `(s_dev, st_ino)`.
+Outcome of [`std.sys.pal_watch_linux_ifd_has_watch`](std-sys.html#std-sys-pal_watch_linux_ifd_has_watch) when verifying in
+`/proc/self/fdinfo/<ifd>` that `wd` is still armed on `pin_fd`'s `(s_dev, st_ino)`.
+
+- `Live`: `/proc/self/fdinfo/<ifd>` lists `inotify wd:<wd>` with matching `ino` and `sdev`.
+- `Missing`: `/proc/self/fdinfo/<ifd>` was scanned completely and has no matching `inotify wd:<wd>` entry for `pin_fd`'s `(s_dev, st_ino)`.
+- `Unavailable`: Verification could not be completed (invalid descriptor, `allow_proc` is `false`, `fstat(pin_fd)` failure, non-directory `pin_fd`, `/proc/self/fdinfo/<ifd>` open/read error, line longer than 4 KiB, or non-Linux host).
 
 <div class="ref-item" id="std-sys-WinWatchInfoClass"><a class="ref-name" href="#std-sys-WinWatchInfoClass">std.sys.WinWatchInfoClass</a></div>
 
 ```blood sig
-pub enum std.sys.WinWatchInfoClass
+pub enum std.sys.WinWatchInfoClass { Extended, Basic }
 ```
 
 Which Win32 directory-change information class to arm on a root handle.
@@ -3769,7 +5705,9 @@ pub const std.sys.PAL_WATCH_WIN_BUF_CAP: u32
 pub const std.sys.PAL_WATCH_WIN_BUF_OFF: u64
 ```
 
-Pinned cell layout on Windows: `OVERLAPPED` occupies `+0..32`; the 64-byte-aligned notify buffer (`64512` B = 63 KiB, staying below SMB1/2/3's 64 KiB cap and satisfying 8-byte `FILE_NOTIFY_EXTENDED_INFORMATION` alignment) starts at `+64`.
+Pinned cell layout on Windows: `OVERLAPPED` occupies `+0..32`; the 64-byte-aligned notify
+buffer (`64512` B = 63 KiB, staying below SMB1/2/3's 64 KiB cap and satisfying 8-byte
+`FILE_NOTIFY_EXTENDED_INFORMATION` alignment) starts at `+64`.
 
 <div class="ref-item" id="std-sys-PAL_WATCH_WIN_CELL_ALIGN"><a class="ref-name" href="#std-sys-PAL_WATCH_WIN_CELL_ALIGN">std.sys.PAL_WATCH_WIN_CELL_ALIGN</a></div>
 
@@ -3805,11 +5743,12 @@ pub const std.sys.PAL_WATCH_WIN_NOTIFY_FILTER: u32
 pub fn std.sys.WinWatchCell.owns(cell: std.sys.WinWatchCell, ov_ptr: u64) -> bool
 ```
 
-Whether a completion's `OVERLAPPED` address (`WinWatchCompletion.ov_ptr`) is `cell`'s, which is how a completion is matched to the root whose request it retires.
+Whether a completion's `OVERLAPPED` address (`WinWatchCompletion.ov_ptr`) is `cell`'s, which
+is how a completion is matched to the root whose request it retires.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.LinuxPinResult</code> <code>std.Eq for std.sys.LinuxWatchAdd</code> <code>std.Eq for std.sys.LinuxWatchAddKind</code> <code>std.Eq for std.sys.LinuxWatchGuard</code> <code>std.Eq for std.sys.LinuxWatchHandles</code> <code>std.Eq for std.sys.LinuxWatchHandoff</code> <code>std.Eq for std.sys.LinuxWatchHandoffKind</code> <code>std.Eq for std.sys.LinuxWatchLive</code> <code>std.Eq for std.sys.WinWatchArmResult</code> <code>std.Eq for std.sys.WinWatchCancelResult</code> <code>std.Eq for std.sys.WinWatchCompletion</code> <code>std.Eq for std.sys.WinWatchInfoClass</code> <code>std.Eq for std.sys.WinWatchOverlapped</code> <code>std.Eq for std.sys.WinWatchPollResult</code> <code>std.Show for std.sys.LinuxPinResult</code> <code>std.Show for std.sys.LinuxWatchAdd</code> <code>std.Show for std.sys.LinuxWatchAddKind</code> <code>std.Show for std.sys.LinuxWatchGuard</code> <code>std.Show for std.sys.LinuxWatchHandles</code> <code>std.Show for std.sys.LinuxWatchHandoff</code> <code>std.Show for std.sys.LinuxWatchHandoffKind</code> <code>std.Show for std.sys.LinuxWatchLive</code> <code>std.Show for std.sys.WinWatchArmResult</code> <code>std.Show for std.sys.WinWatchCancelResult</code> <code>std.Show for std.sys.WinWatchCompletion</code> <code>std.Show for std.sys.WinWatchInfoClass</code> <code>std.Show for std.sys.WinWatchOverlapped</code> <code>std.Show for std.sys.WinWatchPollResult</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_LinuxPinResult">std.Eq for std.sys.LinuxPinResult</code> <code id="std-sys-Eq_for_LinuxWatchAdd">std.Eq for std.sys.LinuxWatchAdd</code> <code id="std-sys-Eq_for_LinuxWatchAddKind">std.Eq for std.sys.LinuxWatchAddKind</code> <code id="std-sys-Eq_for_LinuxWatchGuard">std.Eq for std.sys.LinuxWatchGuard</code> <code id="std-sys-Eq_for_LinuxWatchHandles">std.Eq for std.sys.LinuxWatchHandles</code> <code id="std-sys-Eq_for_LinuxWatchHandoff">std.Eq for std.sys.LinuxWatchHandoff</code> <code id="std-sys-Eq_for_LinuxWatchHandoffKind">std.Eq for std.sys.LinuxWatchHandoffKind</code> <code id="std-sys-Eq_for_LinuxWatchLive">std.Eq for std.sys.LinuxWatchLive</code> <code id="std-sys-Eq_for_WinWatchArmResult">std.Eq for std.sys.WinWatchArmResult</code> <code id="std-sys-Eq_for_WinWatchCancelResult">std.Eq for std.sys.WinWatchCancelResult</code> <code id="std-sys-Eq_for_WinWatchCompletion">std.Eq for std.sys.WinWatchCompletion</code> <code id="std-sys-Eq_for_WinWatchInfoClass">std.Eq for std.sys.WinWatchInfoClass</code> <code id="std-sys-Eq_for_WinWatchOverlapped">std.Eq for std.sys.WinWatchOverlapped</code> <code id="std-sys-Eq_for_WinWatchPollResult">std.Eq for std.sys.WinWatchPollResult</code> <code id="std-sys-Show_for_LinuxPinResult">std.Show for std.sys.LinuxPinResult</code> <code id="std-sys-Show_for_LinuxWatchAdd">std.Show for std.sys.LinuxWatchAdd</code> <code id="std-sys-Show_for_LinuxWatchAddKind">std.Show for std.sys.LinuxWatchAddKind</code> <code id="std-sys-Show_for_LinuxWatchGuard">std.Show for std.sys.LinuxWatchGuard</code> <code id="std-sys-Show_for_LinuxWatchHandles">std.Show for std.sys.LinuxWatchHandles</code> <code id="std-sys-Show_for_LinuxWatchHandoff">std.Show for std.sys.LinuxWatchHandoff</code> <code id="std-sys-Show_for_LinuxWatchHandoffKind">std.Show for std.sys.LinuxWatchHandoffKind</code> <code id="std-sys-Show_for_LinuxWatchLive">std.Show for std.sys.LinuxWatchLive</code> <code id="std-sys-Show_for_WinWatchArmResult">std.Show for std.sys.WinWatchArmResult</code> <code id="std-sys-Show_for_WinWatchCancelResult">std.Show for std.sys.WinWatchCancelResult</code> <code id="std-sys-Show_for_WinWatchCompletion">std.Show for std.sys.WinWatchCompletion</code> <code id="std-sys-Show_for_WinWatchInfoClass">std.Show for std.sys.WinWatchInfoClass</code> <code id="std-sys-Show_for_WinWatchOverlapped">std.Show for std.sys.WinWatchOverlapped</code> <code id="std-sys-Show_for_WinWatchPollResult">std.Show for std.sys.WinWatchPollResult</code></p>
 
 
 ## std/sys/pal/watch/darwin.blood
@@ -3822,7 +5761,10 @@ Whether a completion's `OVERLAPPED` address (`WinWatchCompletion.ov_ptr`) is `ce
 pub struct std.sys.DarwinWatchCtx
 ```
 
-One stream's pinned context and record ring, as [`std.sys.pal_watch_darwin_stream_open`](std-sys.html#std-sys-pal_watch_darwin_stream_open) answers it.
+One stream's pinned context and record ring, as [`std.sys.pal_watch_darwin_stream_open`](std-sys.html#std-sys-pal_watch_darwin_stream_open) answers
+it. Opaque and move-only (non-`Copy`, non-`Shareable`): the framework's callback writes into
+it, so only an address the PAL allocated may reach the ring readers, `stream_stop` or
+`ctx_free`.
 
 <div class="ref-item" id="std-sys-DarwinWatchHandles"><a class="ref-name" href="#std-sys-DarwinWatchHandles">std.sys.DarwinWatchHandles</a></div>
 
@@ -3830,15 +5772,20 @@ One stream's pinned context and record ring, as [`std.sys.pal_watch_darwin_strea
 pub struct std.sys.DarwinWatchHandles
 ```
 
-Everything one watcher resolved once: the wakeup pipe, the serial `dispatch_queue` every stream delivers on, the two framework handles, the entry points every call goes through, and the shared state that guards stream close.
+Everything one watcher resolved once: the wakeup pipe, the serial `dispatch_queue` every stream
+delivers on, the two framework handles, the entry points every call goes through, and the shared
+state that guards stream close. Opaque and move-only (non-`Copy`, non-`Shareable`): only
+[`std.sys.pal_watch_darwin_open`](std-sys.html#std-sys-pal_watch_darwin_open) makes one, so no caller can forge an `@indirect` entry point
+or a queue.
 
 <div class="ref-item" id="std-sys-DarwinWatchRecord"><a class="ref-name" href="#std-sys-DarwinWatchRecord">std.sys.DarwinWatchRecord</a></div>
 
 ```blood sig
-pub struct std.sys.DarwinWatchRecord
+pub struct std.sys.DarwinWatchRecord { flags: u32, event_id: u64 }
 ```
 
-One record the FSEvents callback carried: the raw `kFSEventStreamEventFlag` bits and the service's event id.
+One record the FSEvents callback carried: the raw `kFSEventStreamEventFlag` bits and the
+service's event id. The path went to the caller's buffer.
 
 <p class="ref-kind">Constants</p>
 
@@ -3848,7 +5795,8 @@ One record the FSEvents callback carried: the raw `kFSEventStreamEventFlag` bits
 pub const std.sys.PAL_WATCH_DARWIN_CTX_ALIGN: u64
 ```
 
-One stream's pinned context: the 128-byte header above, then `PAL_WATCH_DARWIN_RING_SLOTS` slots of 1056 bytes.
+One stream's pinned context: the 128-byte header above, then `PAL_WATCH_DARWIN_RING_SLOTS`
+slots of 1056 bytes.
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_CTX_BYTES"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_CTX_BYTES">std.sys.PAL_WATCH_DARWIN_CTX_BYTES</a></div>
 
@@ -3944,7 +5892,9 @@ pub const std.sys.PAL_WATCH_DARWIN_MOUNT: u32
 pub const std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS: u32
 ```
 
-`kFSEventStreamEventFlag*` (`<CoreServices/FSEvents.h>`) that says events were dropped, or that the watched root itself moved: the consumer has to rescan the root, because no path can be replayed.
+`kFSEventStreamEventFlag*` (`<CoreServices/FSEvents.h>`) that says events were dropped, or that
+the watched root itself moved: the consumer has to rescan the root, because no path can be
+replayed.
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_RING_SLOTS"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_RING_SLOTS">std.sys.PAL_WATCH_DARWIN_RING_SLOTS</a></div>
 
@@ -3952,7 +5902,12 @@ pub const std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS: u32
 pub const std.sys.PAL_WATCH_DARWIN_RING_SLOTS: u64
 ```
 
-One FSEvents callback slot: a 16-byte header (the `kFSEventStreamEventFlag` bits packed with the path's byte length, then the service's event id) and a `PATH_MAX` path.
+One FSEvents callback slot: a 16-byte header (the `kFSEventStreamEventFlag` bits packed with
+the path's byte length, then the service's event id) and a `PATH_MAX` path.
+
+4096 slots (~4.1 MiB per root) hold an ordinary burst — a package manager writing 400 files, a
+build tree touching 2000 — without the ring itself dropping a record; the kernel's own
+`KernelDropped` flag stays the only place a drop is reported.
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ROOT_CHANGED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ROOT_CHANGED">std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED</a></div>
 
@@ -3980,7 +5935,12 @@ pub const std.sys.PAL_WATCH_DARWIN_USER_DROPPED: u32
 pub fn std.sys.pal_watch_darwin_canonical(path: str) -> Option<str> needs { std.sys.Fs }
 ```
 
-The kernel's own path for `path`: `F_GETPATH` on the directory's descriptor states the case and Unicode form the file system stores, which is the only spelling `FSEvents` ever reports.
+The kernel's own path for `path`: `F_GETPATH` on the directory's descriptor states the case
+and Unicode form the file system stores, which is the only spelling `FSEvents` ever reports. A
+root attached as `mydir` while `MyDir` stands (APFS folds case) or in NFD while APFS stores
+NFC would otherwise compare every record against a prefix that never appears and stay silent
+forever. `None` when the host is not macOS, `path` does not open as a directory, or the kernel
+refuses the query.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_close"><a class="ref-name" href="#std-sys-pal_watch_darwin_close">std.sys.pal_watch_darwin_close</a></div>
 
@@ -3988,7 +5948,10 @@ The kernel's own path for `path`: `F_GETPATH` on the directory's descriptor stat
 pub fn std.sys.pal_watch_darwin_close(move h: std.sys.DarwinWatchHandles) needs { std.sys.Fs }
 ```
 
-Closes the queue and the pipe and drops the frameworks when no stream is live.
+Closes the queue and the pipe and drops the frameworks when no stream is live. When a stream
+is still live, the queue, frameworks and pipe descriptors stay open so a callback that was never
+stopped cannot write into a reused descriptor; the shared state stays alive until every stream
+reference drops.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_ctx_free"><a class="ref-name" href="#std-sys-pal_watch_darwin_ctx_free">std.sys.pal_watch_darwin_ctx_free</a></div>
 
@@ -3996,7 +5959,8 @@ Closes the queue and the pipe and drops the frameworks when no stream is live.
 pub fn std.sys.pal_watch_darwin_ctx_free(move ctx: std.sys.DarwinWatchCtx) needs { std.sys.Fs }
 ```
 
-Frees one stream's pinned ring.
+Frees one stream's pinned ring. Frees only after the stream is stopped and the queue barrier has
+reached its stop epoch; otherwise leaves the context and its state reference allocated.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_next"><a class="ref-name" href="#std-sys-pal_watch_darwin_next">std.sys.pal_watch_darwin_next</a></div>
 
@@ -4004,7 +5968,9 @@ Frees one stream's pinned ring.
 pub fn std.sys.pal_watch_darwin_next(c: std.sys.DarwinWatchCtx, mut path: std.bytes.Bytes) -> Option<std.sys.DarwinWatchRecord> needs { std.sys.Fs }
 ```
 
-Takes the next record a stream's callback left, copying its path into `path`; `None` when the ring is empty.
+Takes the next record a stream's callback left, copying its path into `path`; `None` when the
+ring is empty. Records keep their arrival order, and records dropped for want of room show up
+once, through [`std.sys.pal_watch_darwin_take_overrun`](std-sys.html#std-sys-pal_watch_darwin_take_overrun).
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_open"><a class="ref-name" href="#std-sys-pal_watch_darwin_open">std.sys.pal_watch_darwin_open</a></div>
 
@@ -4012,7 +5978,9 @@ Takes the next record a stream's callback left, copying its path into `path`; `N
 pub fn std.sys.pal_watch_darwin_open() -> std.sys.DarwinWatchHandles needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Opens one watcher's wakeup pipe, serial `dispatch_queue` and framework handles.
+Opens one watcher's wakeup pipe, serial `dispatch_queue` and framework handles. Fails `ENOSYS`
+on a host that is not macOS, on layers without the native watcher token, and when a framework
+or an entry point the watcher needs is absent.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_queue_barrier"><a class="ref-name" href="#std-sys-pal_watch_darwin_queue_barrier">std.sys.pal_watch_darwin_queue_barrier</a></div>
 
@@ -4020,7 +5988,8 @@ Opens one watcher's wakeup pipe, serial `dispatch_queue` and framework handles.
 pub fn std.sys.pal_watch_darwin_queue_barrier(h: std.sys.DarwinWatchHandles) needs { std.sys.Fs }
 ```
 
-Meets the serial queue after every stream is stopped: the no-op runs only once each callback the framework already dispatched has returned, which is what makes freeing a stream's ring safe.
+Meets the serial queue after every stream is stopped: the no-op runs only once each callback the
+framework already dispatched has returned, which is what makes freeing a stream's ring safe.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_started_ns"><a class="ref-name" href="#std-sys-pal_watch_darwin_started_ns">std.sys.pal_watch_darwin_started_ns</a></div>
 
@@ -4028,7 +5997,8 @@ Meets the serial queue after every stream is stopped: the no-op runs only once e
 pub fn std.sys.pal_watch_darwin_started_ns(ctx: std.sys.DarwinWatchCtx) -> i64 needs { std.sys.Fs }
 ```
 
-Wall-clock nanoseconds since the Unix epoch when stream `ctx` started: the line a path's birth time is compared against to tell a create from the first change to a file already there.
+Wall-clock nanoseconds since the Unix epoch when stream `ctx` started: the line a path's birth
+time is compared against to tell a create from the first change to a file already there.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_stream_open"><a class="ref-name" href="#std-sys-pal_watch_darwin_stream_open">std.sys.pal_watch_darwin_stream_open</a></div>
 
@@ -4036,7 +6006,9 @@ Wall-clock nanoseconds since the Unix epoch when stream `ctx` started: the line 
 pub fn std.sys.pal_watch_darwin_stream_open(h: std.sys.DarwinWatchHandles, root: str) -> Option<std.sys.DarwinWatchCtx> needs { std.sys.Fs }
 ```
 
-Opens one stream over the canonical path `root`, answering its pinned context.
+Opens one stream over the canonical path `root`, answering its pinned context. The stream is
+live and flushed before this returns, so a change made right after `attach` is reported rather
+than held while the service establishes its start-up watermark.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_stream_stop"><a class="ref-name" href="#std-sys-pal_watch_darwin_stream_stop">std.sys.pal_watch_darwin_stream_stop</a></div>
 
@@ -4044,7 +6016,8 @@ Opens one stream over the canonical path `root`, answering its pinned context.
 pub fn std.sys.pal_watch_darwin_stream_stop(h: std.sys.DarwinWatchHandles, c: std.sys.DarwinWatchCtx) needs { std.sys.Fs }
 ```
 
-Stops one stream and lets the framework retire it.
+Stops one stream and lets the framework retire it. Its context stays pinned: the barrier that
+proves no callback can still run comes later, for the watcher as a whole.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_take_overrun"><a class="ref-name" href="#std-sys-pal_watch_darwin_take_overrun">std.sys.pal_watch_darwin_take_overrun</a></div>
 
@@ -4052,7 +6025,8 @@ Stops one stream and lets the framework retire it.
 pub fn std.sys.pal_watch_darwin_take_overrun(ctx: std.sys.DarwinWatchCtx) -> u64 needs { std.sys.Fs }
 ```
 
-How many records a stream dropped for want of ring room since the last call.
+How many records a stream dropped for want of ring room since the last call. A dropped record is
+news the consumer cannot get back, so it rescans that root.
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_wait"><a class="ref-name" href="#std-sys-pal_watch_darwin_wait">std.sys.pal_watch_darwin_wait</a></div>
 
@@ -4060,11 +6034,13 @@ How many records a stream dropped for want of ring room since the last call.
 pub fn std.sys.pal_watch_darwin_wait(h: std.sys.DarwinWatchHandles, timeout_ms: i32) -> bool needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Waits up to `timeout_ms` for any stream to wake the watcher (`0` is one non-blocking look), then empties the pipe and answers whether a wakeup was there.
+Waits up to `timeout_ms` for any stream to wake the watcher (`0` is one non-blocking look), then
+empties the pipe and answers whether a wakeup was there. Every record the callback wrote is
+already in its stream's ring; the pipe only says "look".
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.DarwinWatchRecord</code> <code>std.Show for std.sys.DarwinWatchRecord</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_DarwinWatchRecord">std.Eq for std.sys.DarwinWatchRecord</code> <code id="std-sys-Show_for_DarwinWatchRecord">std.Show for std.sys.DarwinWatchRecord</code></p>
 
 
 ## std/sys/pal/watch/linux_guard.blood
@@ -4078,6 +6054,8 @@ pub fn std.sys.pal_watch_linux_add_watch_batch_checked(ifd: i32, paths: Vec<std.
 ```
 
 Batch variant of [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_checked) inside a single `Arena` frame.
+Runs `IN_MASK_CREATE` and any `EEXIST` pinned-fd verification strictly in index order per entry
+so causal ordering of `Created` and `Existing` outcomes is preserved.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_add_watch_checked"><a class="ref-name" href="#std-sys-pal_watch_linux_add_watch_checked">std.sys.pal_watch_linux_add_watch_checked</a></div>
 
@@ -4085,7 +6063,11 @@ Batch variant of [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-
 pub fn std.sys.pal_watch_linux_add_watch_checked(ifd: i32, path: [u8], mask: u32) -> std.sys.LinuxWatchAdd needs { std.sys.Fs }
 ```
 
-Adds or looks up one Linux `inotify` directory watch for raw OS `path` bytes, distinguishing a newly created watch (`Created`) from a verified existing watch on the same pinned inode (`Existing`), a pre-mutation post-`EEXIST` pin failure (`PinFailed`), an unverifiable post-lookup probe (`Ambiguous`), proven displacement (`Displaced`), or another failure (`Failed`).
+Adds or looks up one Linux `inotify` directory watch for raw OS `path` bytes, distinguishing a
+newly created watch (`Created`) from a verified existing watch on the same pinned inode
+(`Existing`), a pre-mutation post-`EEXIST` pin failure (`PinFailed`), an unverifiable
+post-lookup probe (`Ambiguous`), proven displacement (`Displaced`), or another failure
+(`Failed`). Requires Linux 4.18+ for `IN_MASK_CREATE`.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_add_watch_checked_unproc"><a class="ref-name" href="#std-sys-pal_watch_linux_add_watch_checked_unproc">std.sys.pal_watch_linux_add_watch_checked_unproc</a></div>
 
@@ -4093,7 +6075,8 @@ Adds or looks up one Linux `inotify` directory watch for raw OS `path` bytes, di
 pub fn std.sys.pal_watch_linux_add_watch_checked_unproc(ifd: i32, path: [u8], mask: u32) -> std.sys.LinuxWatchAdd needs { std.sys.Fs }
 ```
 
-Like [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_checked), bypassing `/proc/self/fd` to exercise the pinned-descriptor `(st_dev, st_ino)` fallback directly.
+Like [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watch_linux_add_watch_checked), bypassing `/proc/self/fd` to exercise the
+pinned-descriptor `(st_dev, st_ino)` fallback directly.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_add_watch_fd"><a class="ref-name" href="#std-sys-pal_watch_linux_add_watch_fd">std.sys.pal_watch_linux_add_watch_fd</a></div>
 
@@ -4101,7 +6084,8 @@ Like [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pal_watc
 pub fn std.sys.pal_watch_linux_add_watch_fd(ifd: i32, dir_fd: i32, mask: u32) -> std.sys.LinuxWatchAdd needs { std.sys.Fs }
 ```
 
-Adds or looks up one Linux `inotify` directory watch on an already-open directory descriptor `dir_fd` via `/proc/self/fd/<dir_fd>`.
+Adds or looks up one Linux `inotify` directory watch on an already-open directory descriptor
+`dir_fd` via `/proc/self/fd/<dir_fd>`.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_add_watch_if_id"><a class="ref-name" href="#std-sys-pal_watch_linux_add_watch_if_id">std.sys.pal_watch_linux_add_watch_if_id</a></div>
 
@@ -4109,7 +6093,12 @@ Adds or looks up one Linux `inotify` directory watch on an already-open director
 pub fn std.sys.pal_watch_linux_add_watch_if_id(ifd: i32, path: [u8], mask: u32, expected: std.sys.FileId, allow_proc: bool) -> std.sys.LinuxWatchAdd needs { std.sys.Fs }
 ```
 
-Opens `path` as a directory descriptor, confirms its `fstat` identity matches `expected`, and installs or looks up a Linux `inotify` watch on that pinned inode via `/proc/self/fd/<fd>`.
+Opens `path` as a directory descriptor, confirms its `fstat` identity matches `expected`, and
+installs or looks up a Linux `inotify` watch on that pinned inode via `/proc/self/fd/<fd>`.
+Returns `Displaced` on `ENOENT`/`ENOTDIR`/`ELOOP` or an identity mismatch, `Failed` on other
+`open` errors, and `PinFailed` without calling pathname-based `inotify_add_watch` when
+`allow_proc` is `false` or `/proc/self/fd` is unavailable (preventing an `A -> B -> A` ancestor
+swap from binding a different inode under `expected`'s identity).
 
 <div class="ref-item" id="std-sys-pal_watch_linux_guard_open"><a class="ref-name" href="#std-sys-pal_watch_linux_guard_open">std.sys.pal_watch_linux_guard_open</a></div>
 
@@ -4117,7 +6106,8 @@ Opens `path` as a directory descriptor, confirms its `fstat` identity matches `e
 pub fn std.sys.pal_watch_linux_guard_open(ifd: i32, ep: i32) -> std.sys.LinuxWatchGuard needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Opens a private `epoll` sentinel registering `ifd` (under `token`) and `ep` (under `token ^ 1`) so later ownership checks verify the exact open file descriptions.
+Opens a private `epoll` sentinel registering `ifd` (under `token`) and `ep` (under
+`token ^ 1`) so later ownership checks verify the exact open file descriptions.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_guard_owns"><a class="ref-name" href="#std-sys-pal_watch_linux_guard_owns">std.sys.pal_watch_linux_guard_owns</a></div>
 
@@ -4125,7 +6115,11 @@ Opens a private `epoll` sentinel registering `ifd` (under `token`) and `ep` (und
 pub fn std.sys.pal_watch_linux_guard_owns(guard_ep: i32, fd: i32, tag: u64) -> bool needs { std.sys.Fs }
 ```
 
-Whether `fd` still refers to the exact open file description registered in `guard_ep` under `tag`.
+Whether `fd` still refers to the exact open file description registered in `guard_ep` under
+`tag`. Reads `/proc/self/fdinfo/<guard_ep>` first when available so a replaced `guard_ep` is
+never mutated, then confirms with `epoll_ctl(EPOLL_CTL_MOD)` against the kernel's
+`(struct file *, fd)` entry (which also catches `dup` + `close` + reuse and works without
+`/proc`).
 
 <div class="ref-item" id="std-sys-pal_watch_linux_handoff_watch"><a class="ref-name" href="#std-sys-pal_watch_linux_handoff_watch">std.sys.pal_watch_linux_handoff_watch</a></div>
 
@@ -4133,7 +6127,9 @@ Whether `fd` still refers to the exact open file description registered in `guar
 pub fn std.sys.pal_watch_linux_handoff_watch(old_ifd: i32, new_ifd: i32, path: [u8], mask: u32, expected_wd: i32) -> std.sys.LinuxWatchHandoff needs { std.sys.Fs }
 ```
 
-Verifies on a pinned directory descriptor that `old_ifd` still watches `path`'s inode under `expected_wd` and installs (or looks up) the matching watch on `new_ifd` while holding that same descriptor open so a concurrent rename cannot bind a replacement directory.
+Verifies on a pinned directory descriptor that `old_ifd` still watches `path`'s inode under
+`expected_wd` and installs (or looks up) the matching watch on `new_ifd` while holding that
+same descriptor open so a concurrent rename cannot bind a replacement directory.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_ifd_has_watch"><a class="ref-name" href="#std-sys-pal_watch_linux_ifd_has_watch">std.sys.pal_watch_linux_ifd_has_watch</a></div>
 
@@ -4141,7 +6137,12 @@ Verifies on a pinned directory descriptor that `old_ifd` still watches `path`'s 
 pub fn std.sys.pal_watch_linux_ifd_has_watch(ifd: i32, wd: i32, pin_fd: i32, allow_proc: bool) -> std.sys.LinuxWatchLive needs { std.sys.Fs }
 ```
 
-Checks read-only via `/proc/self/fdinfo/<ifd>` whether `ifd` still holds watch descriptor `wd` for `pin_fd`'s directory inode (`(s_dev, st_ino)`), streaming in a fixed 8 KiB buffer without truncating large watch tables.
+Checks read-only via `/proc/self/fdinfo/<ifd>` whether `ifd` still holds watch descriptor
+`wd` for `pin_fd`'s directory inode (`(s_dev, st_ino)`), streaming in a fixed 8 KiB buffer
+without truncating large watch tables. Stats `pin_fd` before opening `fdinfo` so a caller
+holding `pin_fd` open proves `wd`'s original inode remained live past `pin_fd`'s open.
+Filesystems whose `stat.st_dev` differs from `inode->i_sb->s_dev` (such as separate btrfs
+subvolumes) fail closed with `Missing` rather than matching by `st_ino` alone.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_pin_close"><a class="ref-name" href="#std-sys-pal_watch_linux_pin_close">std.sys.pal_watch_linux_pin_close</a></div>
 
@@ -4149,7 +6150,11 @@ Checks read-only via `/proc/self/fdinfo/<ifd>` whether `ifd` still holds watch d
 pub fn std.sys.pal_watch_linux_pin_close(pin_fd: i32) needs { std.sys.Fs }
 ```
 
-Unconditionally closes an exclusively owned directory pin descriptor `pin_fd` (no-op when negative), matching owned `pin_fds` cleanup so `fstat` failures such as `ESTALE` or `EIO` can never leak the descriptor.
+Unconditionally closes an exclusively owned directory pin descriptor `pin_fd` (no-op when
+negative), matching owned `pin_fds` cleanup so `fstat` failures such as `ESTALE` or `EIO`
+can never leak the descriptor. Callers must clear their stored slot so `pin_fd` is never
+closed twice. On Linux `close(2)` releases the descriptor even on `EINTR`, and
+[`std.sys.pal_watch_linux_close`](std-sys.html#std-sys-pal_watch_linux_close) invokes `close` once without retrying.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_pin_if_id"><a class="ref-name" href="#std-sys-pal_watch_linux_pin_if_id">std.sys.pal_watch_linux_pin_if_id</a></div>
 
@@ -4157,7 +6162,11 @@ Unconditionally closes an exclusively owned directory pin descriptor `pin_fd` (n
 pub fn std.sys.pal_watch_linux_pin_if_id(path: [u8], expected: std.sys.FileId, follow: bool) -> std.sys.LinuxPinResult needs { std.sys.Fs }
 ```
 
-Opens `path` with `O_PATH | O_DIRECTORY | O_CLOEXEC` (plus `O_NOFOLLOW` when `follow` is `false`) and verifies via `fstat` that it is a live (`st_nlink > 0`) directory matching `expected`.
+Opens `path` with `O_PATH | O_DIRECTORY | O_CLOEXEC` (plus `O_NOFOLLOW` when `follow` is
+`false`) and verifies via `fstat` that it is a live (`st_nlink > 0`) directory matching
+`expected`. On Linux, `O_PATH` succeeds on `chmod 000` directories when ancestors are
+searchable, keeping the kernel `struct inode` alive so `(st_dev, st_ino)` cannot be recycled
+while a root watch is unbound.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_pin_is_live"><a class="ref-name" href="#std-sys-pal_watch_linux_pin_is_live">std.sys.pal_watch_linux_pin_is_live</a></div>
 
@@ -4166,6 +6175,8 @@ pub fn std.sys.pal_watch_linux_pin_is_live(pin_fd: i32, expected: std.sys.FileId
 ```
 
 Whether `pin_fd` still refers to a live (`st_nlink > 0`) directory matching `expected`.
+Retries `EINTR` on `fstat`; returns `false` on any other `fstat` error (including `ESTALE`
+or `EIO`), non-directory, identity mismatch, or `st_nlink == 0`.
 
 
 ## std/sys/pal/watch/linux.blood
@@ -4179,6 +6190,7 @@ pub fn std.sys.pal_watch_linux_add_watch(ifd: i32, path: [u8], mask: u32) -> i32
 ```
 
 Adds one `inotify` watch for raw OS `path` bytes (preserving valid non-UTF-8 Linux paths).
+Returns `-1` on failure or on non-Linux hosts.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_add_watch_batch"><a class="ref-name" href="#std-sys-pal_watch_linux_add_watch_batch">std.sys.pal_watch_linux_add_watch_batch</a></div>
 
@@ -4186,7 +6198,8 @@ Adds one `inotify` watch for raw OS `path` bytes (preserving valid non-UTF-8 Lin
 pub fn std.sys.pal_watch_linux_add_watch_batch(ifd: i32, paths: Vec<std.bytes.Bytes>, mask: u32, mut out_wds: Vec<i32>) needs { std.sys.Fs }
 ```
 
-Adds a batch of `inotify` watches (raw OS byte paths) inside a single `Arena` frame so 50k-directory attaches recycle page-guarded `CStr` slots instead of allocating one frame per dir.
+Adds a batch of `inotify` watches (raw OS byte paths) inside a single `Arena` frame so
+50k-directory attaches recycle page-guarded `CStr` slots instead of allocating one frame per dir.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_close"><a class="ref-name" href="#std-sys-pal_watch_linux_close">std.sys.pal_watch_linux_close</a></div>
 
@@ -4194,7 +6207,7 @@ Adds a batch of `inotify` watches (raw OS byte paths) inside a single `Arena` fr
 pub fn std.sys.pal_watch_linux_close(ifd: i32, ep: i32) needs { std.sys.Fs }
 ```
 
-Closes both Linux watcher descriptors (`ep` and `ifd`).
+Closes both Linux watcher descriptors (`ep` and `ifd`). Safe on negative descriptors.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_list_subdirs"><a class="ref-name" href="#std-sys-pal_watch_linux_list_subdirs">std.sys.pal_watch_linux_list_subdirs</a></div>
 
@@ -4202,7 +6215,9 @@ Closes both Linux watcher descriptors (`ep` and `ifd`).
 pub fn std.sys.pal_watch_linux_list_subdirs(dir: [u8], follow_dir: bool, mut out_names: Vec<std.bytes.Bytes>) -> bool needs { std.sys.Fs }
 ```
 
-Lists immediate subdirectory names (raw OS bytes, including valid non-UTF-8 Linux names) inside `dir`.
+Lists immediate subdirectory names (raw OS bytes, including valid non-UTF-8 Linux names)
+inside `dir`. Follows symlinks only when `follow_dir` is true (for a symlinked watch root);
+subdirectories are always checked without following symlinks (`DT_DIR` or `AT_SYMLINK_NOFOLLOW`).
 
 <div class="ref-item" id="std-sys-pal_watch_linux_open"><a class="ref-name" href="#std-sys-pal_watch_linux_open">std.sys.pal_watch_linux_open</a></div>
 
@@ -4210,7 +6225,9 @@ Lists immediate subdirectory names (raw OS bytes, including valid non-UTF-8 Linu
 pub fn std.sys.pal_watch_linux_open() -> std.sys.LinuxWatchHandles needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Opens one Linux `inotify` descriptor (`IN_NONBLOCK | IN_CLOEXEC`) and one `epoll` descriptor (`EPOLL_CLOEXEC`) with `ifd` registered for `EPOLLIN`.
+Opens one Linux `inotify` descriptor (`IN_NONBLOCK | IN_CLOEXEC`) and one `epoll` descriptor
+(`EPOLL_CLOEXEC`) with `ifd` registered for `EPOLLIN`. Fails `ENOSYS` on non-Linux hosts or
+layers without the native watcher token.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_read"><a class="ref-name" href="#std-sys-pal_watch_linux_read">std.sys.pal_watch_linux_read</a></div>
 
@@ -4218,7 +6235,7 @@ Opens one Linux `inotify` descriptor (`IN_NONBLOCK | IN_CLOEXEC`) and one `epoll
 pub fn std.sys.pal_watch_linux_read(ifd: i32, mut buf: [u8]) -> i64 needs { std.sys.Fs }
 ```
 
-Non-blocking read from the Linux `inotify` fd.
+Non-blocking read from the Linux `inotify` fd. Returns bytes read, or `-1` on `EAGAIN`/error.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_rm_watch"><a class="ref-name" href="#std-sys-pal_watch_linux_rm_watch">std.sys.pal_watch_linux_rm_watch</a></div>
 
@@ -4226,7 +6243,8 @@ Non-blocking read from the Linux `inotify` fd.
 pub fn std.sys.pal_watch_linux_rm_watch(ifd: i32, wd: i32) needs { std.sys.Fs }
 ```
 
-Removes one Linux `inotify` watch descriptor; errors are ignored because the kernel may have already retired `wd`.
+Removes one Linux `inotify` watch descriptor; errors are ignored because the kernel may have
+already retired `wd`.
 
 <div class="ref-item" id="std-sys-pal_watch_linux_wait"><a class="ref-name" href="#std-sys-pal_watch_linux_wait">std.sys.pal_watch_linux_wait</a></div>
 
@@ -4234,7 +6252,8 @@ Removes one Linux `inotify` watch descriptor; errors are ignored because the ker
 pub fn std.sys.pal_watch_linux_wait(ep: i32, timeout_ms: i32) -> bool needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Waits up to `timeout_ms` on the Linux watcher's `epoll` fd.
+Waits up to `timeout_ms` on the Linux watcher's `epoll` fd. Returns `true` when readable,
+`false` on timeout or `EINTR`.
 
 
 ## std/sys/pal/watch/windows.blood
@@ -4247,7 +6266,8 @@ Waits up to `timeout_ms` on the Linux watcher's `epoll` fd.
 pub fn std.sys.pal_watch_win_arm(dir: std.sys.WinWatchDir, c: std.sys.WinWatchCell, buf_len: u32, mode: std.sys.WinWatchInfoClass) -> std.sys.WinWatchArmResult needs { std.sys.Fs }
 ```
 
-Zeroes `OVERLAPPED` at `cell + 0..32` and arms one recursive overlapped `ReadDirectoryChangesExW` (`Extended`) or `ReadDirectoryChangesW` (`Basic`).
+Zeroes `OVERLAPPED` at `cell + 0..32` and arms one recursive overlapped
+`ReadDirectoryChangesExW` (`Extended`) or `ReadDirectoryChangesW` (`Basic`).
 
 <div class="ref-item" id="std-sys-pal_watch_win_cancel"><a class="ref-name" href="#std-sys-pal_watch_win_cancel">std.sys.pal_watch_win_cancel</a></div>
 
@@ -4255,7 +6275,8 @@ Zeroes `OVERLAPPED` at `cell + 0..32` and arms one recursive overlapped `ReadDir
 pub fn std.sys.pal_watch_win_cancel(dir: std.sys.WinWatchDir, cell: std.sys.WinWatchCell) -> std.sys.WinWatchCancelResult needs { std.sys.Fs }
 ```
 
-Cancels the pending overlapped request on `(h_dir, cell)` via `CancelIoEx`.
+Cancels the pending overlapped request on `(h_dir, cell)` via `CancelIoEx`. Callers MUST still
+drain the IOCP until the completion packet arrives even if `gle == 1168` (`ERROR_NOT_FOUND`).
 
 <div class="ref-item" id="std-sys-pal_watch_win_cell_alloc"><a class="ref-name" href="#std-sys-pal_watch_win_cell_alloc">std.sys.pal_watch_win_cell_alloc</a></div>
 
@@ -4263,7 +6284,9 @@ Cancels the pending overlapped request on `(h_dir, cell)` via `CancelIoEx`.
 pub fn std.sys.pal_watch_win_cell_alloc() -> Option<std.sys.WinWatchCell> needs { std.sys.Fs }
 ```
 
-Allocates one pinned 64-byte-aligned cell (`OVERLAPPED` at `+0..32`, in-flight word at `+32`, 63 KiB notify buffer at `+64`) and zeroes all of it.
+Allocates one pinned 64-byte-aligned cell (`OVERLAPPED` at `+0..32`, in-flight word at `+32`,
+63 KiB notify buffer at `+64`) and zeroes all of it. `None` on allocation failure, non-Windows
+hosts, or layers without the native watcher token.
 
 <div class="ref-item" id="std-sys-pal_watch_win_cell_copy"><a class="ref-name" href="#std-sys-pal_watch_win_cell_copy">std.sys.pal_watch_win_cell_copy</a></div>
 
@@ -4271,7 +6294,8 @@ Allocates one pinned 64-byte-aligned cell (`OVERLAPPED` at `+0..32`, in-flight w
 pub fn std.sys.pal_watch_win_cell_copy(cell: std.sys.WinWatchCell, bytes: u64, mut out: std.bytes.Bytes) needs { std.sys.Fs }
 ```
 
-Copies `bytes` (clamped to `PAL_WATCH_WIN_BUF_CAP`) out of `cell + 64` into `out` so the caller can immediately re-arm the pinned buffer before parsing.
+Copies `bytes` (clamped to `PAL_WATCH_WIN_BUF_CAP`) out of `cell + 64` into `out` so the
+caller can immediately re-arm the pinned buffer before parsing.
 
 <div class="ref-item" id="std-sys-pal_watch_win_cell_free"><a class="ref-name" href="#std-sys-pal_watch_win_cell_free">std.sys.pal_watch_win_cell_free</a></div>
 
@@ -4279,7 +6303,9 @@ Copies `bytes` (clamped to `PAL_WATCH_WIN_BUF_CAP`) out of `cell + 64` into `out
 pub fn std.sys.pal_watch_win_cell_free(move cell: std.sys.WinWatchCell) needs { std.sys.Fs }
 ```
 
-Frees a pinned cell allocated by [`std.sys.pal_watch_win_cell_alloc`](std-sys.html#std-sys-pal_watch_win_cell_alloc).
+Frees a pinned cell allocated by [`std.sys.pal_watch_win_cell_alloc`](std-sys.html#std-sys-pal_watch_win_cell_alloc). Only call after
+proving the kernel has retired the cell's `OVERLAPPED` operation; a cell with an overlapped
+request still in flight stays allocated.
 
 <div class="ref-item" id="std-sys-pal_watch_win_close_dir"><a class="ref-name" href="#std-sys-pal_watch_win_close_dir">std.sys.pal_watch_win_close_dir</a></div>
 
@@ -4303,7 +6329,8 @@ Closes a completion port from [`std.sys.pal_watch_win_iocp_create`](std-sys.html
 pub fn std.sys.pal_watch_win_final_path(dir: std.sys.WinWatchDir) -> Option<Vec<u16>> needs { std.sys.Fs }
 ```
 
-Queries the current normalized final path (`GetFinalPathNameByHandleW(..., 0)`) of `h_dir` as exact UTF-16 code units (excluding NUL) for silent root-rename detection.
+Queries the current normalized final path (`GetFinalPathNameByHandleW(..., 0)`) of `h_dir` as
+exact UTF-16 code units (excluding NUL) for silent root-rename detection.
 
 <div class="ref-item" id="std-sys-pal_watch_win_handle_count"><a class="ref-name" href="#std-sys-pal_watch_win_handle_count">std.sys.pal_watch_win_handle_count</a></div>
 
@@ -4311,7 +6338,8 @@ Queries the current normalized final path (`GetFinalPathNameByHandleW(..., 0)`) 
 pub fn std.sys.pal_watch_win_handle_count() -> u32 needs { std.sys.Fs }
 ```
 
-Current open Win32 kernel handle count for this process (`GetProcessHandleCount`), or `0` on non-Windows hosts or layers without the native watcher token.
+Current open Win32 kernel handle count for this process (`GetProcessHandleCount`), or `0`
+on non-Windows hosts or layers without the native watcher token. Used by teardown leak tests.
 
 <div class="ref-item" id="std-sys-pal_watch_win_iocp_associate"><a class="ref-name" href="#std-sys-pal_watch_win_iocp_associate">std.sys.pal_watch_win_iocp_associate</a></div>
 
@@ -4335,7 +6363,10 @@ Creates a private Win32 I/O Completion Port (`NumberOfConcurrentThreads = 1`).
 pub fn std.sys.pal_watch_win_open_dir(path: str) -> Option<std.sys.WinWatchDir> needs { std.sys.Fs }
 ```
 
-Opens an existing directory for overlapped `ReadDirectoryChangesExW` / `ReadDirectoryChangesW` (`FILE_LIST_DIRECTORY`, full share `R|W|D`, `OPEN_EXISTING`, `FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED`), validating via `GetFileInformationByHandle` that the target is a directory (never a regular file).
+Opens an existing directory for overlapped `ReadDirectoryChangesExW` / `ReadDirectoryChangesW`
+(`FILE_LIST_DIRECTORY`, full share `R|W|D`, `OPEN_EXISTING`,
+`FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED`), validating via
+`GetFileInformationByHandle` that the target is a directory (never a regular file).
 
 <div class="ref-item" id="std-sys-pal_watch_win_overlapped_result"><a class="ref-name" href="#std-sys-pal_watch_win_overlapped_result">std.sys.pal_watch_win_overlapped_result</a></div>
 
@@ -4343,7 +6374,8 @@ Opens an existing directory for overlapped `ReadDirectoryChangesExW` / `ReadDire
 pub fn std.sys.pal_watch_win_overlapped_result(dir: std.sys.WinWatchDir, cell: std.sys.WinWatchCell) -> std.sys.WinWatchOverlapped needs { std.sys.Fs }
 ```
 
-Calls `GetOverlappedResult(h_dir, cell, &transferred, FALSE)` after an IOCP completion arrives so Win32 translates `OVERLAPPED.Internal` (`NTSTATUS`) into `GetLastError()`.
+Calls `GetOverlappedResult(h_dir, cell, &transferred, FALSE)` after an IOCP completion arrives
+so Win32 translates `OVERLAPPED.Internal` (`NTSTATUS`) into `GetLastError()`.
 
 <div class="ref-item" id="std-sys-pal_watch_win_poll"><a class="ref-name" href="#std-sys-pal_watch_win_poll">std.sys.pal_watch_win_poll</a></div>
 
@@ -4351,7 +6383,8 @@ Calls `GetOverlappedResult(h_dir, cell, &transferred, FALSE)` after an IOCP comp
 pub fn std.sys.pal_watch_win_poll(port: std.sys.WinWatchPort, timeout_ms: u32, mut out: Vec<std.sys.WinWatchCompletion>) -> std.sys.WinWatchPollResult needs { std.sys.Fs }
 ```
 
-Polls up to 32 IOCP completions from `port` into `out` with `timeout_ms` (`PAL_WATCH_WIN_INFINITE` waits indefinitely).
+Polls up to 32 IOCP completions from `port` into `out` with `timeout_ms` (`PAL_WATCH_WIN_INFINITE`
+waits indefinitely).
 
 
 ## std/sys/pal/win/fs.blood
@@ -4361,7 +6394,7 @@ Polls up to 32 IOCP completions from `port` into `out` with `timeout_ms` (`PAL_W
 <div class="ref-item" id="std-sys-WinByHandleFileInfo"><a class="ref-name" href="#std-sys-WinByHandleFileInfo">std.sys.WinByHandleFileInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WinByHandleFileInfo
+pub struct std.sys.WinByHandleFileInfo { attrs: u32, creation_lo: u32, creation_hi: u32, access_lo: u32, access_hi: u32, write_lo: u32, write_hi: u32, volume_serial: u32, size_hi: u32, size_lo: u32, nlink: u32, index_hi: u32, index_lo: u32 }
 ```
 
 Win32 `BY_HANDLE_FILE_INFORMATION` (52 bytes).
@@ -4369,7 +6402,7 @@ Win32 `BY_HANDLE_FILE_INFORMATION` (52 bytes).
 <div class="ref-item" id="std-sys-WinFileAttrData"><a class="ref-name" href="#std-sys-WinFileAttrData">std.sys.WinFileAttrData</a></div>
 
 ```blood sig
-pub struct std.sys.WinFileAttrData
+pub struct std.sys.WinFileAttrData { attrs: u32, creation_lo: u32, creation_hi: u32, access_lo: u32, access_hi: u32, write_lo: u32, write_hi: u32, size_hi: u32, size_lo: u32 }
 ```
 
 Win32 `WIN32_FILE_ATTRIBUTE_DATA` (36 bytes).
@@ -4377,7 +6410,7 @@ Win32 `WIN32_FILE_ATTRIBUTE_DATA` (36 bytes).
 <div class="ref-item" id="std-sys-WinFileAttrTagInfo"><a class="ref-name" href="#std-sys-WinFileAttrTagInfo">std.sys.WinFileAttrTagInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WinFileAttrTagInfo
+pub struct std.sys.WinFileAttrTagInfo { attrs: u32, reparse_tag: u32 }
 ```
 
 Win32 `FILE_ATTRIBUTE_TAG_INFO` (8 bytes, align 4).
@@ -4385,7 +6418,7 @@ Win32 `FILE_ATTRIBUTE_TAG_INFO` (8 bytes, align 4).
 <div class="ref-item" id="std-sys-WinFileBasicInfo"><a class="ref-name" href="#std-sys-WinFileBasicInfo">std.sys.WinFileBasicInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WinFileBasicInfo
+pub struct std.sys.WinFileBasicInfo { creation_time: i64, last_access_time: i64, last_write_time: i64, change_time: i64, file_attributes: u32, _pad: u32 }
 ```
 
 Win32 `FILE_BASIC_INFO` (40 bytes, align 8).
@@ -4393,7 +6426,7 @@ Win32 `FILE_BASIC_INFO` (40 bytes, align 8).
 <div class="ref-item" id="std-sys-WinFileStandardInfo"><a class="ref-name" href="#std-sys-WinFileStandardInfo">std.sys.WinFileStandardInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WinFileStandardInfo
+pub struct std.sys.WinFileStandardInfo { alloc_size: i64, eof_size: i64, num_links: u32, delete_pending: u8, dir: u8, _pad: u16 }
 ```
 
 Win32 `FILE_STANDARD_INFO` (24 bytes, align 8).
@@ -4401,15 +6434,16 @@ Win32 `FILE_STANDARD_INFO` (24 bytes, align 8).
 <div class="ref-item" id="std-sys-WinFindDataW"><a class="ref-name" href="#std-sys-WinFindDataW">std.sys.WinFindDataW</a></div>
 
 ```blood sig
-pub struct std.sys.WinFindDataW
+pub struct std.sys.WinFindDataW { attrs: u32, creation_lo: u32, creation_hi: u32, access_lo: u32, access_hi: u32, write_lo: u32, write_hi: u32, size_hi: u32, size_lo: u32, reserved0: u32, reserved1: u32, file_name: [u16; 260], alt_file_name: [u16; 14] }
 ```
 
-Win32 `WIN32_FIND_DATAW` (592 bytes, align 4; `FILETIME` split into `{u32, u32}` so `reserved0` sits at exact offset `36` and `file_name` at offset `44`).
+Win32 `WIN32_FIND_DATAW` (592 bytes, align 4; `FILETIME` split into `{u32, u32}` so
+`reserved0` sits at exact offset `36` and `file_name` at offset `44`).
 
 <div class="ref-item" id="std-sys-WinOverlapped"><a class="ref-name" href="#std-sys-WinOverlapped">std.sys.WinOverlapped</a></div>
 
 ```blood sig
-pub struct std.sys.WinOverlapped
+pub struct std.sys.WinOverlapped { internal: u64, internal_high: u64, offset_low: u32, offset_high: u32, h_event: u64 }
 ```
 
 Win64 `OVERLAPPED` (32 bytes, zero `Ptr<T>` fields).
@@ -4428,7 +6462,9 @@ pub const std.sys.WIN_LOCK_OFFSET_HI: u32
 pub const std.sys.WIN_LOCK_OFFSET_LO: u32
 ```
 
-High sentinel byte offset (`0x7FFF_FFFF_0000_0000`, past EOF) locked by `LockFileEx` so mandatory Windows byte-range locks behave like POSIX advisory `flock` and never block `ReadFile` on bytes `0..256` (e.g.
+High sentinel byte offset (`0x7FFF_FFFF_0000_0000`, past EOF) locked by `LockFileEx` so
+mandatory Windows byte-range locks behave like POSIX advisory `flock` and never block
+`ReadFile` on bytes `0..256` (e.g. `compiler/drive_core/disk.blood:lock_read_raw_meta`).
 
 <div class="ref-item" id="std-sys-WIN_REPARSE_NAME_SURROGATE_BIT"><a class="ref-name" href="#std-sys-WIN_REPARSE_NAME_SURROGATE_BIT">std.sys.WIN_REPARSE_NAME_SURROGATE_BIT</a></div>
 
@@ -4436,7 +6472,9 @@ High sentinel byte offset (`0x7FFF_FFFF_0000_0000`, past EOF) locked by `LockFil
 pub const std.sys.WIN_REPARSE_NAME_SURROGATE_BIT: u32
 ```
 
-Windows reparse-tag name-surrogate bit (`IsReparseTagNameSurrogate(tag)`): set on symlinks, mount-point junctions, WSL symlinks, etc.; clear on `IO_REPARSE_TAG_APPEXECLINK` and cloud placeholders.
+Windows reparse-tag name-surrogate bit (`IsReparseTagNameSurrogate(tag)`): set on symlinks,
+mount-point junctions, WSL symlinks, etc.; clear on `IO_REPARSE_TAG_APPEXECLINK` and cloud
+placeholders.
 
 <div class="ref-item" id="std-sys-WIN_REPARSE_TAG_APPEXECLINK"><a class="ref-name" href="#std-sys-WIN_REPARSE_TAG_APPEXECLINK">std.sys.WIN_REPARSE_TAG_APPEXECLINK</a></div>
 
@@ -4462,7 +6500,9 @@ pub const std.sys.WIN_REPARSE_TAG_SYMLINK: u32
 pub const std.sys.WIN_SHARE_ALL: u32
 ```
 
-`FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE`: passed to every `CreateFileW` and `NtCreateFile` call so concurrent readers, atomic renames, and POSIX-semantics unlinks never spuriously conflict.
+`FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE`: passed to every `CreateFileW` and
+`NtCreateFile` call so concurrent readers, atomic renames, and POSIX-semantics unlinks never
+spuriously conflict.
 
 <p class="ref-kind">Functions</p>
 
@@ -4498,10 +6538,11 @@ pub fn std.sys.win_stat(path: str, mut st: std.sys.CStat) needs { std.os.Libc } 
 <div class="ref-item" id="std-sys-WinDirPackStep"><a class="ref-name" href="#std-sys-WinDirPackStep">std.sys.WinDirPackStep</a></div>
 
 ```blood sig
-pub struct std.sys.WinDirPackStep
+pub struct std.sys.WinDirPackStep { written: u64, next_off: u64, no_space: bool }
 ```
 
-Result of one incremental step of `win_pack_dir_info_step` over a native `FILE_ID_BOTH_DIR_INFO` batch buffer.
+Result of one incremental step of `win_pack_dir_info_step` over a native
+`FILE_ID_BOTH_DIR_INFO` batch buffer.
 
 <p class="ref-kind">Constants</p>
 
@@ -4525,7 +6566,12 @@ const std.WIN_STAT_VOLUME: u64
 pub fn std.sys.win_attrs_to_mode(attrs: u32, reparse_tag: u32) -> u16
 ```
 
-Maps Win32 `dwFileAttributes` and optional `reparse_tag` into POSIX `st_mode`: - Name-surrogate reparse point -> `0xA000` (`S_IFLNK`) - `IO_REPARSE_TAG_APPEXECLINK` -> `0x8000` (`S_IFREG`, handled safely without crashing) - `FILE_ATTRIBUTE_DIRECTORY` -> `0x4000` (`S_IFDIR`) - Regular -> `0x8000` (`S_IFREG`) - `FILE_ATTRIBUTE_READONLY` clears `0o222` (`146`) write permission bits.
+Maps Win32 `dwFileAttributes` and optional `reparse_tag` into POSIX `st_mode`:
+- Name-surrogate reparse point -> `0xA000` (`S_IFLNK`)
+- `IO_REPARSE_TAG_APPEXECLINK` -> `0x8000` (`S_IFREG`, handled safely without crashing)
+- `FILE_ATTRIBUTE_DIRECTORY` -> `0x4000` (`S_IFDIR`)
+- Regular -> `0x8000` (`S_IFREG`)
+- `FILE_ATTRIBUTE_READONLY` clears `0o222` (`146`) write permission bits.
 
 <div class="ref-item" id="std-sys-win_decode_reparse_target"><a class="ref-name" href="#std-sys-win_decode_reparse_target">std.sys.win_decode_reparse_target</a></div>
 
@@ -4533,7 +6579,13 @@ Maps Win32 `dwFileAttributes` and optional `reparse_tag` into POSIX `st_mode`: -
 pub fn std.sys.win_decode_reparse_target(buf: [u8], len: u64) -> Option<str>
 ```
 
-Decodes a Win32 `REPARSE_DATA_BUFFER` from `FSCTL_GET_REPARSE_POINT` into its UTF-8 link target for `IO_REPARSE_TAG_SYMLINK` and `IO_REPARSE_TAG_MOUNT_POINT`.
+Decodes a Win32 `REPARSE_DATA_BUFFER` from `FSCTL_GET_REPARSE_POINT` into its UTF-8 link
+target for `IO_REPARSE_TAG_SYMLINK` and `IO_REPARSE_TAG_MOUNT_POINT`. Normalizes the NT
+object prefix `\??\`: drive-absolute `\??\X:\...` becomes `X:\...`, `\??\UNC\...` (with a
+non-empty, non-separator-leading tail) becomes `\\...`, and all other `\??\...` targets (such
+as `\??\Volume{guid}\...` or `\??\C:`) become Win32 verbatim `\\?\...` paths instead of
+relative ones. Returns `None` for non-symlink reparse points (such as
+`IO_REPARSE_TAG_APPEXECLINK`) or malformed buffers.
 
 <div class="ref-item" id="std-sys-win_filetime_to_timespec"><a class="ref-name" href="#std-sys-win_filetime_to_timespec">std.sys.win_filetime_to_timespec</a></div>
 
@@ -4541,7 +6593,8 @@ Decodes a Win32 `REPARSE_DATA_BUFFER` from `FSCTL_GET_REPARSE_POINT` into its UT
 pub fn std.sys.win_filetime_to_timespec(lo: u32, hi: u32) -> (i64, i64)
 ```
 
-Converts a Win32 `FILETIME` (`lo`, `hi`, 100 ns intervals since 1601-01-01 UTC) to a Unix `(tv_sec, tv_nsec)` pair (`0 <= tv_nsec < 1_000_000_000`).
+Converts a Win32 `FILETIME` (`lo`, `hi`, 100 ns intervals since 1601-01-01 UTC) to a Unix
+`(tv_sec, tv_nsec)` pair (`0 <= tv_nsec < 1_000_000_000`).
 
 <div class="ref-item" id="std-sys-win_fill_cstat_from_attrs"><a class="ref-name" href="#std-sys-win_fill_cstat_from_attrs">std.sys.win_fill_cstat_from_attrs</a></div>
 
@@ -4549,7 +6602,8 @@ Converts a Win32 `FILETIME` (`lo`, `hi`, 100 ns intervals since 1601-01-01 UTC) 
 pub fn std.sys.win_fill_cstat_from_attrs(mut st: std.sys.CStat, data: std.sys.WinFileAttrData, reparse_tag: u32)
 ```
 
-Fills `st` from `WIN32_FILE_ATTRIBUTE_DATA` + verified `reparse_tag` (handle-denied root fallback where `identity` is `.None` and Win32 exposes only `ftCreationTime`, no `ChangeTime`).
+Fills `st` from `WIN32_FILE_ATTRIBUTE_DATA` + verified `reparse_tag` (handle-denied root
+fallback where `identity` is `.None` and Win32 exposes only `ftCreationTime`, no `ChangeTime`).
 
 <div class="ref-item" id="std-sys-win_fill_cstat_from_find"><a class="ref-name" href="#std-sys-win_fill_cstat_from_find">std.sys.win_fill_cstat_from_find</a></div>
 
@@ -4557,7 +6611,8 @@ Fills `st` from `WIN32_FILE_ATTRIBUTE_DATA` + verified `reparse_tag` (handle-den
 pub fn std.sys.win_fill_cstat_from_find(mut st: std.sys.CStat, data: std.sys.WinFindDataW, reparse_tag: u32)
 ```
 
-Fills `st` from `WIN32_FIND_DATAW` + verified `reparse_tag` (handle-denied locked-path fallback where `identity` is `.None` and Win32 exposes only `ftCreationTime`, no `ChangeTime`).
+Fills `st` from `WIN32_FIND_DATAW` + verified `reparse_tag` (handle-denied locked-path
+fallback where `identity` is `.None` and Win32 exposes only `ftCreationTime`, no `ChangeTime`).
 
 <div class="ref-item" id="std-sys-win_fill_cstat_from_info"><a class="ref-name" href="#std-sys-win_fill_cstat_from_info">std.sys.win_fill_cstat_from_info</a></div>
 
@@ -4565,7 +6620,13 @@ Fills `st` from `WIN32_FIND_DATAW` + verified `reparse_tag` (handle-denied locke
 pub fn std.sys.win_fill_cstat_from_info(mut st: std.sys.CStat, info: std.sys.WinByHandleFileInfo, identity: Option<std.sys.FileId>, reparse_tag: u32, alloc_bytes: u64, change_time: Option<i64>)
 ```
 
-Fills `st` from `BY_HANDLE_FILE_INFORMATION` + verified `reparse_tag` + NTFS `alloc_bytes` + optional NTFS/ReFS `FILE_BASIC_INFO.ChangeTime` (`change_time`).
+Fills `st` from `BY_HANDLE_FILE_INFORMATION` + verified `reparse_tag` + NTFS `alloc_bytes` +
+optional NTFS/ReFS `FILE_BASIC_INFO.ChangeTime` (`change_time`).
+
+When `change_time` is `.Some(ct)` (`ct > 0`, 100 ns intervals since 1601-01-01 UTC), `ctime`
+reflects `FILE_BASIC_INFO.ChangeTime` — advancing on every data write, rename, attribute
+update, and `SetFileTime` mtime restoration (POSIX `st_ctime` semantics). When `.None` (e.g.
+FAT32/exFAT where `ChangeTime` is `0` or unsupported), falls back to `ftCreationTime`.
 
 <div class="ref-item" id="std-sys-win_is_symlink_or_junction"><a class="ref-name" href="#std-sys-win_is_symlink_or_junction">std.sys.win_is_symlink_or_junction</a></div>
 
@@ -4573,7 +6634,9 @@ Fills `st` from `BY_HANDLE_FILE_INFORMATION` + verified `reparse_tag` + NTFS `al
 pub fn std.sys.win_is_symlink_or_junction(attrs: u32, reparse_tag: u32) -> bool
 ```
 
-Whether `(attrs, reparse_tag)` denotes a Windows name-surrogate reparse point (symlinks, directory mount-point junctions, WSL symlinks, etc.) via the standard name-surrogate bit `0x2000_0000`.
+Whether `(attrs, reparse_tag)` denotes a Windows name-surrogate reparse point (symlinks,
+directory mount-point junctions, WSL symlinks, etc.) via the standard name-surrogate bit
+`0x2000_0000`. Excludes `IO_REPARSE_TAG_APPEXECLINK` (`0x8000_001B`) and cloud placeholders.
 
 <div class="ref-item" id="std-sys-win_ntstatus_to_errno"><a class="ref-name" href="#std-sys-win_ntstatus_to_errno">std.sys.win_ntstatus_to_errno</a></div>
 
@@ -4590,6 +6653,7 @@ pub fn std.sys.win_pack_cstat(mut st: std.sys.CStat, identity: Option<std.sys.Fi
 ```
 
 Populates `st` (`CStat`) at the target's `StatLayout` offsets from Win32 metadata fields.
+Computes `st_blocks` as ceiling 512-byte blocks from `alloc_bytes`.
 
 <div class="ref-item" id="std-sys-win_pack_dir_info"><a class="ref-name" href="#std-sys-win_pack_dir_info">std.sys.win_pack_dir_info</a></div>
 
@@ -4597,7 +6661,8 @@ Populates `st` (`CStat`) at the target's `StatLayout` offsets from Win32 metadat
 pub fn std.sys.win_pack_dir_info(src: [u8], filled: u64, mut dst: [u8]) -> u64
 ```
 
-Repacks a kernel `FILE_ID_BOTH_DIR_INFO` buffer `src[0..filled]` into `dst` using the target's `DirentLayout` with zero heap allocations.
+Repacks a kernel `FILE_ID_BOTH_DIR_INFO` buffer `src[0..filled]` into `dst` using the target's
+`DirentLayout` with zero heap allocations. Delegates to `win_pack_dir_info_step` at offset `0`.
 
 <div class="ref-item" id="std-sys-win_pack_dir_info_step"><a class="ref-name" href="#std-sys-win_pack_dir_info_step">std.sys.win_pack_dir_info_step</a></div>
 
@@ -4605,7 +6670,13 @@ Repacks a kernel `FILE_ID_BOTH_DIR_INFO` buffer `src[0..filled]` into `dst` usin
 pub fn std.sys.win_pack_dir_info_step(src: [u8], src_off: u64, filled: u64, mut dst: [u8]) -> std.sys.WinDirPackStep
 ```
 
-Incrementally repacks kernel `FILE_ID_BOTH_DIR_INFO` entries from `src[src_off..limit]` into `dst` using the target's `DirentLayout` with zero heap allocations: - Stores `FILE_ATTRIBUTE_HIDDEN` (`0x2`) as `1u8`/`0u8` in the unused reserved header byte `dst[out_at + 8]` without altering `dtype` (`layout.type_at`).
+Incrementally repacks kernel `FILE_ID_BOTH_DIR_INFO` entries from `src[src_off..limit]` into
+`dst` using the target's `DirentLayout` with zero heap allocations:
+- Stores `FILE_ATTRIBUTE_HIDDEN` (`0x2`) as `1u8`/`0u8` in the unused reserved header byte
+  `dst[out_at + 8]` without altering `dtype` (`layout.type_at`).
+- Skips and advances past `Malformed` entries (odd `name_bytes`, lone surrogates, empty names).
+- Halts **without** advancing `next_off` on `NoSpace` so callers never drop entries when `dst`
+  is smaller than a kernel batch.
 
 <div class="ref-item" id="std-sys-win_resolve_alloc_bytes"><a class="ref-name" href="#std-sys-win_resolve_alloc_bytes">std.sys.win_resolve_alloc_bytes</a></div>
 
@@ -4613,7 +6684,10 @@ Incrementally repacks kernel `FILE_ID_BOTH_DIR_INFO` entries from `src[src_off..
 pub fn std.sys.win_resolve_alloc_bytes(size: u64, alloc_bytes: u64, attrs: u32, reparse_tag: u32) -> u64
 ```
 
-Resolves effective allocated bytes for `st_blocks`: preserves true NTFS `AllocationSize` (including `0` for sparse holes, fully compressed 0-cluster files, and dehydrated cloud placeholders) and substitutes `size` only for uncompressed, non-sparse, hydrated resident files where NTFS reports `AllocationSize == 0`.
+Resolves effective allocated bytes for `st_blocks`: preserves true NTFS `AllocationSize`
+(including `0` for sparse holes, fully compressed 0-cluster files, and dehydrated cloud
+placeholders) and substitutes `size` only for uncompressed, non-sparse, hydrated resident
+files where NTFS reports `AllocationSize == 0`.
 
 <div class="ref-item" id="std-sys-win_stat_number"><a class="ref-name" href="#std-sys-win_stat_number">std.sys.win_stat_number</a></div>
 
@@ -4627,7 +6701,10 @@ pub fn std.sys.win_stat_number(st: std.sys.CStat) -> std.sys.FileId
 pub fn std.sys.win_timestamp_to_filetime_ticks(ns: i64) -> i64
 ```
 
-Converts a Unix timestamp in signed nanoseconds (matching [`std.time.Timestamp`](std-time.html#std-time-Timestamp), 1677..2262) to a Win32 `FILETIME` tick count (100 ns intervals since 1601-01-01 UTC), flooring negative sub-100-ns remainders to match [`std.sys.win_filetime_to_timespec`](std-sys.html#std-sys-win_filetime_to_timespec).
+Converts a Unix timestamp in signed nanoseconds (matching [`std.time.Timestamp`](std-time.html#std-time-Timestamp), 1677..2262)
+to a Win32 `FILETIME` tick count (100 ns intervals since 1601-01-01 UTC), flooring negative
+sub-100-ns remainders to match [`std.sys.win_filetime_to_timespec`](std-sys.html#std-sys-win_filetime_to_timespec). Every `i64` nanosecond
+value lies strictly after 1601-01-01 and fits in a positive `i64`.
 
 
 ## std/sys/pal/win/fs/dir.blood
@@ -4648,7 +6725,8 @@ Reads the current working directory via `GetCurrentDirectoryW`.
 pub fn std.rt.win_mkdir(path: str) fails { std.os.Errno }
 ```
 
-Creates directory `path` via `CreateDirectoryW` using caller-owned `WinWideScratch` (zero heap allocs for paths `<= 271` final UTF-16 units).
+Creates directory `path` via `CreateDirectoryW` using caller-owned `WinWideScratch`
+(zero heap allocs for paths `<= 271` final UTF-16 units).
 
 <div class="ref-item" id="std-rt-win_mkdir_at"><a class="ref-name" href="#std-rt-win_mkdir_at">std.rt.win_mkdir_at</a></div>
 
@@ -4664,7 +6742,11 @@ Handle-relative `mkdirat` via `NtCreateFile(RootDirectory, FILE_CREATE | FILE_DI
 pub fn std.rt.win_read_dents(raw_dir: i32, mut buf: [u8]) -> i64 fails { std.os.Errno }
 ```
 
-Reads the next batch of directory entries from open directory descriptor `raw_dir` using `GetFileInformationByHandleEx(FileIdBothDirectoryInfo)` backed by a lazy two-tier `WinDirState` (32 B header + 32 KiB native batch slab freed immediately on `ERROR_NO_MORE_FILES`), repacking incrementally via `win_pack_dir_info_step` so small caller buffers never drop entries and `EINVAL` preserves the cursor position.
+Reads the next batch of directory entries from open directory descriptor `raw_dir` using
+`GetFileInformationByHandleEx(FileIdBothDirectoryInfo)` backed by a lazy two-tier
+`WinDirState` (32 B header + 32 KiB native batch slab freed immediately on
+`ERROR_NO_MORE_FILES`), repacking incrementally via `win_pack_dir_info_step` so small caller
+buffers never drop entries and `EINVAL` preserves the cursor position.
 
 <div class="ref-item" id="std-rt-win_rmdir"><a class="ref-name" href="#std-rt-win_rmdir">std.rt.win_rmdir</a></div>
 
@@ -4672,7 +6754,8 @@ Reads the next batch of directory entries from open directory descriptor `raw_di
 pub fn std.rt.win_rmdir(path: str) fails { std.os.Errno }
 ```
 
-Removes empty directory `path` on Windows using caller-owned `WinWideScratch` (zero heap allocs for paths `<= 271` final UTF-16 units).
+Removes empty directory `path` on Windows using caller-owned `WinWideScratch`
+(zero heap allocs for paths `<= 271` final UTF-16 units).
 
 <div class="ref-item" id="std-rt-win_self_path"><a class="ref-name" href="#std-rt-win_self_path">std.rt.win_self_path</a></div>
 
@@ -4680,7 +6763,8 @@ Removes empty directory `path` on Windows using caller-owned `WinWideScratch` (z
 pub fn std.rt.win_self_path() -> str fails { std.os.Errno }
 ```
 
-Reads the running executable's path via `GetModuleFileNameW(NULL, ...)`, growing the buffer strictly when `got >= cap` (never inspecting stale `GetLastError()` after a successful call).
+Reads the running executable's path via `GetModuleFileNameW(NULL, ...)`, growing the buffer
+strictly when `got >= cap` (never inspecting stale `GetLastError()` after a successful call).
 
 
 ## std/sys/pal/win/fs/io.blood
@@ -4693,7 +6777,10 @@ Reads the running executable's path via `GetModuleFileNameW(NULL, ...)`, growing
 pub fn std.rt.win_flock(raw: i32, mode: std.os.FlockMode) fails { std.os.Errno }
 ```
 
-Takes or releases a whole-file sentinel lock (`0x7FFF_FFFF_0000_0000`, `1`B) or exact byte-range lock on `raw` via `LockFileEx` / `UnlockFileEx`.
+Takes or releases a whole-file sentinel lock (`0x7FFF_FFFF_0000_0000`, `1`B) or exact
+byte-range lock on `raw` via `LockFileEx` / `UnlockFileEx`. Win32 exposes no read-only
+`F_GETLK` query, so `RangeTestExclusive` fails `ENOSYS` without mutating lock state;
+`RangeUnlock` requires an exact prior lock match and propagates `ERROR_NOT_LOCKED` (`EINVAL`).
 
 <div class="ref-item" id="std-rt-win_ftruncate"><a class="ref-name" href="#std-rt-win_ftruncate">std.rt.win_ftruncate</a></div>
 
@@ -4701,7 +6788,8 @@ Takes or releases a whole-file sentinel lock (`0x7FFF_FFFF_0000_0000`, `1`B) or 
 pub fn std.rt.win_ftruncate(raw: i32, len: u64) fails { std.os.Errno }
 ```
 
-Atomically truncates or extends `raw` to exactly `len` bytes via `SetFileInformationByHandle(FileEndOfFileInfo)` — never mutates or races the file cursor.
+Atomically truncates or extends `raw` to exactly `len` bytes via
+`SetFileInformationByHandle(FileEndOfFileInfo)` — never mutates or races the file cursor.
 
 <div class="ref-item" id="std-rt-win_lseek"><a class="ref-name" href="#std-rt-win_lseek">std.rt.win_lseek</a></div>
 
@@ -4719,6 +6807,16 @@ pub fn std.rt.win_pread(raw: i32, mut buf: [u8], offset: u64) -> u64 fails { std
 
 Lock-free random-access `pread` on Windows.
 
+Keeps `WinFdSlot.raw_handle` synchronous for sequential `read`/`write`/`seek` and lazily opens
+an independent `FILE_FLAG_OVERLAPPED` read handle via `ReOpenFile` cached in
+`WinFdSlot.aux_reserved`. Validates target, descriptor pin, `WIN_FD_FLAG_WRONLY -> EBADF`,
+and descriptor kind (`Dir -> EISDIR`, `Null -> 0`, `!File -> ESPIPE`) before the 0-byte
+short-circuit. Every overlapped `ReadFile` passes a stack `WinOverlapped` (zero `Arena`/`RtTls`),
+`NULL` `lpNumberOfBytesRead`, and the calling thread's FLS manual-reset `io_event_handle`
+(never `hEvent == 0`), completing via `win_overlapped_complete` so stack `ov` and `buf` never
+dangle under DMA. Falls back safely to save/restore `SetFilePointerEx` (capturing
+`GetLastError()` before restoring the cursor) if `ReOpenFile` or FLS event creation fails.
+
 <div class="ref-item" id="std-rt-win_pwrite"><a class="ref-name" href="#std-rt-win_pwrite">std.rt.win_pwrite</a></div>
 
 ```blood sig
@@ -4726,6 +6824,15 @@ pub fn std.rt.win_pwrite(raw: i32, bytes: [u8], offset: u64) -> u64 fails { std.
 ```
 
 Lock-free random-access `pwrite` on Windows.
+
+Shares the lazily reopened `FILE_FLAG_OVERLAPPED` handle in `WinFdSlot.aux_reserved`
+(`win_overlapped_aux_handle`) so `pin.handle`'s synchronous cursor is never read or mutated.
+Validates descriptor kind and flags (`Dir -> EISDIR`, `Pipe/Socket -> ESPIPE`,
+`WIN_FD_FLAG_RDONLY -> EBADF`, `WIN_FD_FLAG_APPEND -> EINVAL`) BEFORE the 0-byte
+short-circuit. Never falls back to synchronous cursor save/restore: fails cleanly if the
+overlapped aux handle or FLS I/O event cannot be obtained. Uses 64-bit `offset_low`/`offset_high`,
+`WIN_IO_CHUNK_MAX`, `GetOverlappedResult`, and `CancelIoEx` + blocking drain on abnormal wait
+failure so stack `ov` and `bytes` never dangle under DMA.
 
 <div class="ref-item" id="std-rt-win_read"><a class="ref-name" href="#std-rt-win_read">std.rt.win_read</a></div>
 
@@ -4741,7 +6848,8 @@ Reads once from descriptor `raw` into `buf` via `ReadFile`, pinning `raw` around
 pub fn std.rt.win_sync(raw: i32) fails { std.os.Errno }
 ```
 
-Flushes `raw` via `FlushFileBuffers`.
+Flushes `raw` via `FlushFileBuffers`. Treats directories, `Null` slots, and `ERROR_ACCESS_DENIED`
+on read-only handles as clean no-ops.
 
 <div class="ref-item" id="std-rt-win_write_all"><a class="ref-name" href="#std-rt-win_write_all">std.rt.win_write_all</a></div>
 
@@ -4749,7 +6857,9 @@ Flushes `raw` via `FlushFileBuffers`.
 pub fn std.rt.win_write_all(raw: i32, bytes: [u8]) fails { std.os.Errno }
 ```
 
-Writes all of `bytes` to `raw` on Windows.
+Writes all of `bytes` to `raw` on Windows. Standard output (`1`) and standard error (`2`)
+delegate to `std/sys/pal/win/host.blood`'s `win_write_std` when still bound to stdio so interactive
+Windows consoles receive UTF-16 `WriteConsoleW`.
 
 <div class="ref-item" id="std-sys-win_read_fail_bytes"><a class="ref-name" href="#std-sys-win_read_fail_bytes">std.sys.win_read_fail_bytes</a></div>
 
@@ -4757,7 +6867,11 @@ Writes all of `bytes` to `raw` on Windows.
 pub fn std.sys.win_read_fail_bytes(gle: u32, got: u32) -> Option<u64>
 ```
 
-Classifies a Win32 `ReadFile` failure (`ok == 0`) from `(gle, got)`: - `ERROR_MORE_DATA (234)` with `got > 0` on a message-mode named pipe delivers those `got` bytes.
+Classifies a Win32 `ReadFile` failure (`ok == 0`) from `(gle, got)`:
+- `ERROR_MORE_DATA (234)` with `got > 0` on a message-mode named pipe delivers those `got` bytes.
+- `ERROR_BROKEN_PIPE (109)`, `ERROR_HANDLE_EOF (38)`, `ERROR_NO_DATA (232)`, and
+  `ERROR_PIPE_NOT_CONNECTED (233)` report clean EOF (`0`).
+- Every other error returns `None` so the caller maps `gle` via `win32_error_to_errno`.
 
 
 ## std/sys/pal/win/fs/meta.blood
@@ -4771,6 +6885,7 @@ pub fn std.rt.win_exists(path: str) -> bool fails { std.os.Errno }
 ```
 
 Fast single-syscall `exists` probe via `GetFileAttributesExW` (handling `APPEXECLINK` safely).
+Uses `WinWideScratch` for zero heap allocations on paths `<= 271` final UTF-16 units.
 
 <div class="ref-item" id="std-rt-win_fchmod"><a class="ref-name" href="#std-rt-win_fchmod">std.rt.win_fchmod</a></div>
 
@@ -4778,7 +6893,12 @@ Fast single-syscall `exists` probe via `GetFileAttributesExW` (handling `APPEXEC
 pub fn std.rt.win_fchmod(raw: i32, mode: u32) fails { std.os.Errno }
 ```
 
-Applies POSIX write-bit clearance (`mode & 0o222 == 0`) to `FILE_ATTRIBUTE_READONLY` on `raw` via `SetFileInformationByHandle(FileBasicInfo)`, clearing `FILE_ATTRIBUTE_NORMAL` when setting `READONLY` (never emitting invalid `0x81`).
+Applies POSIX write-bit clearance (`mode & 0o222 == 0`) to `FILE_ATTRIBUTE_READONLY` on `raw`
+via `SetFileInformationByHandle(FileBasicInfo)`, clearing `FILE_ATTRIBUTE_NORMAL` when setting
+`READONLY` (never emitting invalid `0x81`). When `raw` was opened `O_RDONLY` without
+`FILE_WRITE_ATTRIBUTES` (`ERROR_ACCESS_DENIED`), reopens the handle via `ReOpenFile` with
+`FILE_WRITE_ATTRIBUTES` + `WIN_SHARE_ALL`, applies `FileBasicInfo`, and closes the temporary
+handle.
 
 <div class="ref-item" id="std-rt-win_fstatat"><a class="ref-name" href="#std-rt-win_fstatat">std.rt.win_fstatat</a></div>
 
@@ -4795,6 +6915,7 @@ pub fn std.rt.win_read_link(path: str) -> str fails { std.os.Errno }
 ```
 
 Reads the target of a Windows symlink or directory junction via `FSCTL_GET_REPARSE_POINT`.
+Fails `EINVAL` for non-symlinks (including `IO_REPARSE_TAG_APPEXECLINK`), matching `readlink`.
 
 <div class="ref-item" id="std-rt-win_set_times_fd"><a class="ref-name" href="#std-rt-win_set_times_fd">std.rt.win_set_times_fd</a></div>
 
@@ -4802,7 +6923,9 @@ Reads the target of a Windows symlink or directory junction via `FSCTL_GET_REPAR
 pub fn std.rt.win_set_times_fd(raw: i32, atime: std.sys.FileTime, mtime: std.sys.FileTime) fails { std.os.Errno }
 ```
 
-Updates access and modification timestamps on open descriptor `raw` on Windows (supporting files and directories, with a `ReOpenFile` fallback when opened read-only without `FILE_WRITE_ATTRIBUTES`).
+Updates access and modification timestamps on open descriptor `raw` on Windows (supporting files
+and directories, with a `ReOpenFile` fallback when opened read-only without
+`FILE_WRITE_ATTRIBUTES`).
 
 <div class="ref-item" id="std-rt-win_set_times_path"><a class="ref-name" href="#std-rt-win_set_times_path">std.rt.win_set_times_path</a></div>
 
@@ -4810,7 +6933,9 @@ Updates access and modification timestamps on open descriptor `raw` on Windows (
 pub fn std.rt.win_set_times_path(path: str, atime: std.sys.FileTime, mtime: std.sys.FileTime, follow: bool) fails { std.os.Errno }
 ```
 
-Updates access and modification timestamps on `path` on Windows, toggling `FILE_FLAG_OPEN_REPARSE_POINT` via `follow` and using `FILE_FLAG_BACKUP_SEMANTICS` so directories are supported.
+Updates access and modification timestamps on `path` on Windows, toggling
+`FILE_FLAG_OPEN_REPARSE_POINT` via `follow` and using `FILE_FLAG_BACKUP_SEMANTICS` so
+directories are supported.
 
 <div class="ref-item" id="std-sys-win_file_id_info"><a class="ref-name" href="#std-sys-win_file_id_info">std.sys.win_file_id_info</a></div>
 
@@ -4832,6 +6957,7 @@ pub fn std.rt.win_link(from: str, to: str) fails { std.os.Errno }
 ```
 
 Hard-links existing `from` to new path `to` via `CreateHardLinkW(to, from, NULL)`.
+Uses dual caller-owned `WinWideScratch` buffers (zero heap allocs for paths `<= 271` units).
 
 <div class="ref-item" id="std-rt-win_link_at"><a class="ref-name" href="#std-rt-win_link_at">std.rt.win_link_at</a></div>
 
@@ -4847,7 +6973,11 @@ Hard-links `(old_dir, old_rel)` to `(new_dir, new_rel)` via `CreateHardLinkW`.
 pub fn std.rt.win_rename(from: str, to: str) fails { std.os.Errno }
 ```
 
-Atomically renames `from` over `to` on Windows: tries `FileRenameInfoEx` with `FILE_RENAME_POSIX_SEMANTICS`, then falls back to `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` with bounded high-res backoff (`1, 2, 4, 8, 16, 32 ms`) on transient `ERROR_SHARING_VIOLATION` / `ERROR_ACCESS_DENIED` (stripping `FILE_ATTRIBUTE_READONLY` on `to` when denied).
+Atomically renames `from` over `to` on Windows: tries `FileRenameInfoEx` with
+`FILE_RENAME_POSIX_SEMANTICS`, then falls back to `MoveFileExW(MOVEFILE_REPLACE_EXISTING)`
+with bounded high-res backoff (`1, 2, 4, 8, 16, 32 ms`) on transient `ERROR_SHARING_VIOLATION`
+/ `ERROR_ACCESS_DENIED` (stripping `FILE_ATTRIBUTE_READONLY` on `to` when denied).
+Uses dual caller-owned `WinWideScratch` buffers (zero heap allocs for paths `<= 271` units).
 
 <div class="ref-item" id="std-rt-win_rename_at_noreplace"><a class="ref-name" href="#std-rt-win_rename_at_noreplace">std.rt.win_rename_at_noreplace</a></div>
 
@@ -4856,6 +6986,13 @@ pub fn std.rt.win_rename_at_noreplace(raw_dir: i32, old_rel: [u8], new_rel: [u8]
 ```
 
 Handle-relative, non-replacing same-directory rename on Windows.
+Opens `old_rel` strictly relative to `raw_dir`'s pinned kernel directory handle via
+`NtCreateFile(RootDirectory, FILE_OPEN_REPARSE_POINT)` (never following symlinks or junctions)
+and renames it to `new_rel` via `NtSetInformationFile(FileRenameInformation)` with
+`ReplaceIfExists = FALSE` and `RootDirectory = pin.handle`. Concurrent `FILE_SHARE_DELETE`
+renames of `raw_dir` or any ancestor cannot redirect the rename, and an existing sibling fails
+with `EEXIST`. Both names must be strict single path components (no `/`, `\`, `:`, NUL,
+`.`, or `..`). Fails `ENOSYS` on non-Windows targets or if `NtSetInformationFile` is absent.
 
 <div class="ref-item" id="std-rt-win_unlink"><a class="ref-name" href="#std-rt-win_unlink">std.rt.win_unlink</a></div>
 
@@ -4871,7 +7008,9 @@ Unlinks `path` on Windows using caller-owned `WinWideScratch` (zero heap allocs 
 pub fn std.rt.win_unlink_at(raw_dir: i32, rel_bytes: [u8], flags: i32) fails { std.os.Errno }
 ```
 
-Handle-relative `unlinkat` on Windows: opens the child strictly relative to `raw_dir`'s kernel handle via `NtCreateFile(RootDirectory, FILE_OPEN_REPARSE_POINT)` and deletes THAT opened handle via `FileDispositionInfoEx` (never re-resolving pathnames, immune to CVE-2022-21658).
+Handle-relative `unlinkat` on Windows: opens the child strictly relative to `raw_dir`'s kernel
+handle via `NtCreateFile(RootDirectory, FILE_OPEN_REPARSE_POINT)` and deletes THAT opened
+handle via `FileDispositionInfoEx` (never re-resolving pathnames, immune to CVE-2022-21658).
 
 
 ## std/sys/pal/win/fs/open.blood
@@ -4885,6 +7024,7 @@ pub fn std.rt.win_open(path: str, flags: i32, _mode: u32) -> i32 fails { std.os.
 ```
 
 Opens `path` on Windows with POSIX-equivalent `flags` and returns a descriptor table index.
+Uses caller-owned `WinWideScratch` for zero heap allocations on paths `<= 271` final units.
 
 <div class="ref-item" id="std-rt-win_open_at"><a class="ref-name" href="#std-rt-win_open_at">std.rt.win_open_at</a></div>
 
@@ -4893,6 +7033,8 @@ pub fn std.rt.win_open_at(raw_dir: i32, rel_bytes: [u8], flags: i32, mode: u32) 
 ```
 
 Opens `rel_bytes` relative to directory descriptor `raw_dir` (or `AT_FDCWD`) on Windows.
+Uses kernel handle-relative `NtCreateFile(RootDirectory = pinned_dir_handle)` for relative
+names so concurrent ancestor renames or junction swaps cannot redirect the open.
 
 
 ## std/sys/pal/win/fs/paths.blood
@@ -4902,7 +7044,7 @@ Opens `rel_bytes` relative to directory descriptor `raw_dir` (or `AT_FDCWD`) on 
 <div class="ref-item" id="std-sys-WinFindFallbackOutcome"><a class="ref-name" href="#std-sys-WinFindFallbackOutcome">std.sys.WinFindFallbackOutcome</a></div>
 
 ```blood sig
-pub enum std.sys.WinFindFallbackOutcome
+pub enum std.sys.WinFindFallbackOutcome { Accept { tag: u32 }, Fail { code: i32 } }
 ```
 
 Outcome of validating a `FindFirstFileW` fallback entry in `win_stat_ptr`.
@@ -4910,15 +7052,19 @@ Outcome of validating a `FindFirstFileW` fallback entry in `win_stat_ptr`.
 <div class="ref-item" id="std-sys-WinFindPathCheck"><a class="ref-name" href="#std-sys-WinFindPathCheck">std.sys.WinFindPathCheck</a></div>
 
 ```blood sig
-pub enum std.sys.WinFindPathCheck
+pub enum std.sys.WinFindPathCheck { Ok { trimmed_len: u64 }, Wildcard, RootOrDot }
 ```
 
 Classification of a wide path for the `FindFirstFileW` locked-file fallback in `win_stat_ptr`.
 
+- `Ok { trimmed_len: u64 }`: Safe to pass `units[0..trimmed_len]` (NUL-terminated) to `FindFirstFileW`.
+- `Wildcard`: Contains a wildcard (`*` or `?` past the `\\?\` prefix); must never call `FindFirstFileW`.
+- `RootOrDot`: Volume/UNC root, empty path, or `.`/`..` leaf; skip `FindFirstFileW`.
+
 <div class="ref-item" id="std-sys-WinStatFollow"><a class="ref-name" href="#std-sys-WinStatFollow">std.sys.WinStatFollow</a></div>
 
 ```blood sig
-pub enum std.sys.WinStatFollow
+pub enum std.sys.WinStatFollow { Follow, NoFollow }
 ```
 
 Whether a Win32 stat operation follows a trailing symlink/junction.
@@ -4931,7 +7077,10 @@ Whether a Win32 stat operation follows a trailing symlink/junction.
 pub fn std.sys.win_check_find_fallback_path(units: [u16], len: u64) -> std.sys.WinFindPathCheck
 ```
 
-Validates `units[0..len]` before calling `FindFirstFileW`: - Rejects any Win32/DOS wildcard (`*`, `?`, `<`, `>`, `"`) past the `\\?\` verbatim prefix (index 2).
+Validates `units[0..len]` before calling `FindFirstFileW`:
+- Rejects any Win32/DOS wildcard (`*`, `?`, `<`, `>`, `"`) past the `\\?\` verbatim prefix (index 2).
+- Trims non-root trailing `\` / `/` separators.
+- Rejects root paths and `.` / `..` leaves that `FindFirstFileW` cannot query cleanly.
 
 <div class="ref-item" id="std-sys-win_find_fallback_decision"><a class="ref-name" href="#std-sys-win_find_fallback_decision">std.sys.win_find_fallback_decision</a></div>
 
@@ -4939,7 +7088,14 @@ Validates `units[0..len]` before calling `FindFirstFileW`: - Rejects any Win32/D
 pub fn std.sys.win_find_fallback_decision(attrs: u32, reserved0: u32, follow: std.sys.WinStatFollow, trimmed_len: u64, path_len: u64, gle: u32) -> std.sys.WinFindFallbackOutcome
 ```
 
-Validates a `FindFirstFileW` fallback result `(attrs, reserved0)` against `follow`, trailing-separator trimming (`trimmed_len < path_len`), and unknown-tag reparse points: - Unknown reparse tag (`FILE_ATTRIBUTE_REPARSE_POINT` with `reserved0 == 0`): fail closed.
+Validates a `FindFirstFileW` fallback result `(attrs, reserved0)` against `follow`,
+trailing-separator trimming (`trimmed_len < path_len`), and unknown-tag reparse points:
+- Unknown reparse tag (`FILE_ATTRIBUTE_REPARSE_POINT` with `reserved0 == 0`): fail closed.
+- Trailing separator trimmed (`trimmed_len < path_len`):
+  - Non-directory (`(attrs & FILE_ATTRIBUTE_DIRECTORY) == 0`): fail `ENOTDIR` immediately.
+  - Symlink or junction (even for `lstat` / `NoFollow`): fail closed with `gle` (never return
+    `S_IFLNK` for `lstat("sym/")`).
+- `Follow` on a symlink or junction: fail closed with `gle`.
 
 <div class="ref-item" id="std-sys-win_join_wide_path"><a class="ref-name" href="#std-sys-win_join_wide_path">std.sys.win_join_wide_path</a></div>
 
@@ -4947,7 +7103,10 @@ Validates a `FindFirstFileW` fallback result `(attrs, reserved0)` against `follo
 pub fn std.sys.win_join_wide_path(base_units: [u16], rel: str) -> Vec<u16>
 ```
 
-Joins relative UTF-8 path `rel` onto a `DirFd`'s wide `base_units`, collapsing `.` and `..` segments cleanly so `\\?\` verbatim paths remain valid, and returning a NUL-terminated `Vec<u16>`.
+Joins relative UTF-8 path `rel` onto a `DirFd`'s wide `base_units`, collapsing `.` and `..`
+segments cleanly so `\\?\` verbatim paths remain valid, and returning a NUL-terminated
+`Vec<u16>`. If `rel` is already drive-absolute or UNC, ignores `base_units`. If `rel` is
+root-relative (a single leading `/` or `\`), resolves it against `base_units`'s root.
 
 <div class="ref-item" id="std-sys-win_nt_rel_wide"><a class="ref-name" href="#std-sys-win_nt_rel_wide">std.sys.win_nt_rel_wide</a></div>
 
@@ -4955,11 +7114,14 @@ Joins relative UTF-8 path `rel` onto a `DirFd`'s wide `base_units`, collapsing `
 pub fn std.sys.win_nt_rel_wide(rel: str) -> Option<Vec<u16>>
 ```
 
-Converts a clean relative UTF-8 path `rel` into a backslash-separated UTF-16 buffer (NO trailing NUL, NO leading backslash) suitable for `NtCreateFile`'s `OBJECT_ATTRIBUTES` with `RootDirectory = dir_handle`.
+Converts a clean relative UTF-8 path `rel` into a backslash-separated UTF-16 buffer (NO
+trailing NUL, NO leading backslash) suitable for `NtCreateFile`'s `OBJECT_ATTRIBUTES` with
+`RootDirectory = dir_handle`. Returns `None` if `rel` is drive-absolute, UNC, starts with a
+separator, or contains a `..` segment (those fall back to path join). `"."` yields empty `[]`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WinFindFallbackOutcome</code> <code>std.Eq for std.sys.WinStatFollow</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WinFindFallbackOutcome">std.Eq for std.sys.WinFindFallbackOutcome</code> <code id="std-sys-Eq_for_WinStatFollow">std.Eq for std.sys.WinStatFollow</code></p>
 
 
 ## std/sys/pal/win/host.blood
@@ -4969,18 +7131,24 @@ Converts a clean relative UTF-8 path `rel` into a backslash-separated UTF-16 buf
 <div class="ref-item" id="std-sys-WinConsoleScreenBufferInfo"><a class="ref-name" href="#std-sys-WinConsoleScreenBufferInfo">std.sys.WinConsoleScreenBufferInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WinConsoleScreenBufferInfo
+pub struct std.sys.WinConsoleScreenBufferInfo { size_x: i16, size_y: i16, cur_x: i16, cur_y: i16, attrs: u16, win_left: i16, win_top: i16, win_right: i16, win_bottom: i16, max_x: i16, max_y: i16 }
 ```
 
 Win32 `CONSOLE_SCREEN_BUFFER_INFO` (`<wincon.h>`, 22 bytes, 2-aligned), shared with `pkg/terminal`.
+Visible viewport dimensions live in `srWindow` (`win_left..=win_right`, `win_top..=win_bottom`);
+`size_x`/`size_y` (`dwSize`) is the scrollback buffer size and must NEVER be used as viewport rows.
 
 <div class="ref-item" id="std-sys-WinInputRecord"><a class="ref-name" href="#std-sys-WinInputRecord">std.sys.WinInputRecord</a></div>
 
 ```blood sig
-pub struct std.sys.WinInputRecord
+pub struct std.sys.WinInputRecord { event_type: u16, pad: u16, d0: u32, d1: u32, d2: u32, d3: u32 }
 ```
 
 Win32 `INPUT_RECORD` (`<wincontypes.h>`, 20 bytes, 4-aligned), shared with `pkg/terminal`.
+`d0..d3` hold the 16-byte `Event` union starting at byte offset 4:
+- `KEY_EVENT (0x0001)`: `d0` = `bKeyDown`, `d1` low 16 = `wRepeatCount`, `d1` high 16 = `wVirtualKeyCode`,
+  `d2` low 16 = `wVirtualScanCode`, `d2` high 16 = `uChar.UnicodeChar`, `d3` = `dwControlKeyState`.
+- `WINDOW_BUFFER_SIZE_EVENT (0x0004)`: `d0` low 16 = `dwSize.X`, `d0` high 16 = `dwSize.Y`.
 
 <p class="ref-kind">Constants</p>
 
@@ -5094,7 +7262,10 @@ pub const std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT: u16
 pub fn std.sys.enable_vt_fd(fd: i32) -> bool needs { std.os.Libc }
 ```
 
-Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows standard output (`fd == 1`) or standard error (`fd == 2`) when that handle is an interactive console.
+Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows standard output (`fd == 1`)
+or standard error (`fd == 2`) when that handle is an interactive console. Returns `true` if VT
+ANSI escapes are supported (always `true` on non-Windows targets), or `false` on pipes/files
+and legacy `conhost` consoles where VT cannot be enabled.
 
 <div class="ref-item" id="std-sys-enable_vt_if_console"><a class="ref-name" href="#std-sys-enable_vt_if_console">std.sys.enable_vt_if_console</a></div>
 
@@ -5102,7 +7273,9 @@ Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows standard outp
 pub fn std.sys.enable_vt_if_console(fd: i32) -> bool needs { std.os.Libc }
 ```
 
-Idempotently enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on Windows when `fd` is a real Win32 console handle; returns `false` only when `fd` is a real legacy console that refuses VT mode, so fake-`Stdio` tests running under a piped harness stay deterministic on Windows.
+Idempotently enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on Windows when `fd` is a real
+Win32 console handle; returns `false` only when `fd` is a real legacy console that refuses VT
+mode, so fake-`Stdio` tests running under a piped harness stay deterministic on Windows.
 
 <div class="ref-item" id="std-sys-enable_vt_out"><a class="ref-name" href="#std-sys-enable_vt_out">std.sys.enable_vt_out</a></div>
 
@@ -5110,7 +7283,10 @@ Idempotently enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on Windows when `fd` i
 pub fn std.sys.enable_vt_out() -> bool needs { std.os.Libc }
 ```
 
-Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows `STD_OUTPUT_HANDLE` when stdout is an interactive console.
+Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows `STD_OUTPUT_HANDLE` when
+stdout is an interactive console. Returns `true` if VT ANSI escapes are supported (always
+`true` on non-Windows targets), or `false` on legacy `conhost` consoles where VT cannot be
+enabled so callers avoid emitting raw escape sequences.
 
 <div class="ref-item" id="std-sys-win_sleep_ns"><a class="ref-name" href="#std-sys-win_sleep_ns">std.sys.win_sleep_ns</a></div>
 
@@ -5118,7 +7294,10 @@ Enables `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (`0x0004`) on Windows `STD_OUTPUT_H
 pub fn std.sys.win_sleep_ns(ns: u64) needs { std.os.Libc }
 ```
 
-Blocks for at least `ns` nanoseconds using the calling thread's FLS-cached high-resolution Win32 waitable timer (`std.rt.win_fls_waitable_timer`, cleaned up automatically on thread/fiber exit by `blood_win_fls_dtor`), beating the 15.6 ms system timer floor with zero per-sleep handle churn.
+Blocks for at least `ns` nanoseconds using the calling thread's FLS-cached high-resolution
+Win32 waitable timer (`std.rt.win_fls_waitable_timer`, cleaned up automatically on thread/fiber
+exit by `blood_win_fls_dtor`), beating the 15.6 ms system timer floor with zero per-sleep
+handle churn. Discards the cached timer on `WAIT_FAILED` and falls back to chunked `Sleep(ms)`.
 
 <div class="ref-item" id="std-sys-win_tty_raw_input_mode"><a class="ref-name" href="#std-sys-win_tty_raw_input_mode">std.sys.win_tty_raw_input_mode</a></div>
 
@@ -5126,7 +7305,9 @@ Blocks for at least `ns` nanoseconds using the calling thread's FLS-cached high-
 pub fn std.sys.win_tty_raw_input_mode(orig: u32) -> u32
 ```
 
-Computes the Win32 raw console input mode from `orig` by clearing processed input, canonical line buffering, and echo (`ENABLE_PROCESSED_INPUT | ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT`), keeping all other mode bits intact for clean restoration.
+Computes the Win32 raw console input mode from `orig` by clearing processed input, canonical
+line buffering, and echo (`ENABLE_PROCESSED_INPUT | ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT`),
+keeping all other mode bits intact for clean restoration.
 
 <div class="ref-item" id="std-sys-win_write_handle"><a class="ref-name" href="#std-sys-win_write_handle">std.sys.win_write_handle</a></div>
 
@@ -5135,6 +7316,9 @@ pub fn std.sys.win_write_handle(h: u64, bytes: [u8]) needs { std.os.Libc } fails
 ```
 
 Writes all of `bytes` directly to raw Win32 handle `h`.
+Interactive consoles use surrogate-safe UTF-16 `WriteConsoleW` for valid UTF-8 so non-ASCII
+text is never garbled by legacy console code pages; redirected pipes/files (and raw binary
+bytes) fall back to chunked `WriteFile`.
 
 <div class="ref-item" id="std-sys-win_zone_offset"><a class="ref-name" href="#std-sys-win_zone_offset">std.sys.win_zone_offset</a></div>
 
@@ -5142,7 +7326,8 @@ Writes all of `bytes` directly to raw Win32 handle `h`.
 pub fn std.sys.win_zone_offset(t: std.time.Timestamp) -> i64 fails { std.sys.IoError }
 ```
 
-Seconds east of UTC at `t` using Windows dynamic timezone rules (`FileTimeToSystemTime` + `SystemTimeToTzSpecificLocalTimeEx` + `SystemTimeToFileTime`).
+Seconds east of UTC at `t` using Windows dynamic timezone rules
+(`FileTimeToSystemTime` + `SystemTimeToTzSpecificLocalTimeEx` + `SystemTimeToFileTime`).
 
 <div class="ref-item" id="std-sys-win32_error_to_errno"><a class="ref-name" href="#std-sys-win32_error_to_errno">std.sys.win32_error_to_errno</a></div>
 
@@ -5150,11 +7335,13 @@ Seconds east of UTC at `t` using Windows dynamic timezone rules (`FileTimeToSyst
 pub fn std.sys.win32_error_to_errno(err: u32) -> i32
 ```
 
-Translates a Win32 `GetLastError()` (or Winsock `WSAGetLastError()`) code to the build target's matching `std.os.E*` constant so Win32 PAL adapters feed the same `Errno` / `std.sys.io_of` error pipeline as POSIX.
+Translates a Win32 `GetLastError()` (or Winsock `WSAGetLastError()`) code to the build
+target's matching `std.os.E*` constant so Win32 PAL adapters feed the same `Errno` /
+`std.sys.io_of` error pipeline as POSIX. Unmapped codes fall back to `std.os.EIO`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WinConsoleScreenBufferInfo</code> <code>std.Eq for std.sys.WinInputRecord</code> <code>std.Show for std.sys.WinConsoleScreenBufferInfo</code> <code>std.Show for std.sys.WinInputRecord</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WinConsoleScreenBufferInfo">std.Eq for std.sys.WinConsoleScreenBufferInfo</code> <code id="std-sys-Eq_for_WinInputRecord">std.Eq for std.sys.WinInputRecord</code> <code id="std-sys-Show_for_WinConsoleScreenBufferInfo">std.Show for std.sys.WinConsoleScreenBufferInfo</code> <code id="std-sys-Show_for_WinInputRecord">std.Show for std.sys.WinInputRecord</code></p>
 
 
 ## std/sys/pal/win/host/console_read.blood
@@ -5164,10 +7351,13 @@ Translates a Win32 `GetLastError()` (or Winsock `WSAGetLastError()`) code to the
 <div class="ref-item" id="std-sys-WinConsoleRead"><a class="ref-name" href="#std-sys-WinConsoleRead">std.sys.WinConsoleRead</a></div>
 
 ```blood sig
-pub enum std.sys.WinConsoleRead
+pub enum std.sys.WinConsoleRead { Eof, Data { bytes: u64 } }
 ```
 
 Outcome of decoding one length-delimited UTF-16 chunk from `ReadConsoleW`.
+
+- `Eof`: Clean end of console input (`n == 0` or leading Ctrl+Z `0x1A` with no pending surrogate).
+- `Data { bytes: u64 }`: Decoded `n` code units into `out`, appending `bytes` UTF-8 bytes; a trailing high surrogate at `n - 1` is held in `pending_hi` for the next chunk.
 
 <p class="ref-kind">Functions</p>
 
@@ -5179,9 +7369,14 @@ pub fn std.sys.win_decode_console_units(units: [u16], n: u64, mut pending_hi: u1
 
 Decodes `units[0..n]` from Windows `ReadConsoleW` into UTF-8 bytes appended to `out`.
 
+Preserves leading and embedded `U+0000` (`0u16` -> `0x00u8`), pairs a carried `pending_hi`
+surrogate across chunk boundaries, and treats `n == 0` or leading Ctrl+Z (`0x1A` at index 0
+when `pending_hi == 0`) as clean `WinConsoleRead.Eof`. Fails `Utf16Invalid` if EOF or a
+non-low surrogate arrives while `pending_hi != 0`, or on any lone surrogate.
+
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WinConsoleRead</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WinConsoleRead">std.Eq for std.sys.WinConsoleRead</code></p>
 
 
 ## std/sys/pal/win/kernel.blood
@@ -5196,15 +7391,23 @@ pub shareable extern service WinKernelSys
 
 Single canonical declaration for every shared Win32 `kernel32.dll` symbol across `std/`.
 
+Parameter and return shapes match `compiler/llvm/llvm_rt_sigs.blood` (`C_RT_SIGS`) and
+cross-package callers byte-for-byte so single-shard (`k = 1`) Release builds never hit
+`conflicting shard record` on `@WriteFile`, `@ReadFile`, `@TerminateProcess`, `@GetStdHandle`,
+`@SetStdHandle`, `@GetCurrentProcess`, `@CloseHandle`, `@CreateFileW`, `@CreateProcessW`, or
+`@LoadLibraryExW`. `get_current_process` (used by `std/perf.blood`) and `set_std_handle`
+explicitly pin `C_RT_SIGS`'s `ptr`-based handle signatures here as the single source of truth.
+
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-rt-WinProcessInformation"><a class="ref-name" href="#std-rt-WinProcessInformation">std.rt.WinProcessInformation</a></div>
 
 ```blood sig
-pub struct WinProcessInformation
+pub struct WinProcessInformation { h_process: u64, h_thread: u64, process_id: u32, thread_id: u32 }
 ```
 
-Win64 `PROCESS_INFORMATION` (24 bytes): all scalar/`u64` fields (`Ptr<T>` is forbidden in `mut @repr(C)` out-structs).
+Win64 `PROCESS_INFORMATION` (24 bytes): all scalar/`u64` fields (`Ptr<T>` is forbidden in
+`mut @repr(C)` out-structs).
 
 <div class="ref-item" id="std-rt-WinPtr"><a class="ref-name" href="#std-rt-WinPtr">std.rt.WinPtr</a></div>
 
@@ -5213,14 +7416,20 @@ pub struct WinPtr
 ```
 
 Canonical non-null Win32 pointer/handle crossing `extern service` boundaries as LLVM `ptr`.
+Shared by `WinKernelSys`, `WinRtSys` (`WaitOnAddress`), `WinSigSys` (`WakeByAddressAll`), and
+`WinNetSys` (`send`/`recv`/`WSAPoll`/`getaddrinfo`/`freeaddrinfo`). Wrap in
+`std.Option<WinPtr>` for nullable Win32 pointer/handle arguments and returns (`0` -> `None` /
+`NULL`; `INVALID_HANDLE_VALUE` `-1` is non-zero and preserved in `Some`).
 
 <div class="ref-item" id="std-rt-WinU32Out"><a class="ref-name" href="#std-rt-WinU32Out">std.rt.WinU32Out</a></div>
 
 ```blood sig
-pub struct WinU32Out
+pub struct WinU32Out { value: u32 }
 ```
 
 32-bit unsigned out-parameter cell (`LPDWORD`) for nullable Win32 count outputs.
+Passing `mut out: std.Option<WinU32Out>` crosses as LLVM `ptr`, accepting `Some` for sync I/O
+and `None` (`NULL`) for async overlapped I/O under one canonical LLVM declaration.
 
 <p class="ref-kind">Constants</p>
 
@@ -5230,7 +7439,334 @@ pub struct WinU32Out
 pub const WIN_LOAD_LIBRARY_SEARCH_SYSTEM32: u32
 ```
 
-`LoadLibraryExW` flag restricting lookup strictly to `%SystemRoot%\System32` (prevents DLL search-order hijacking / planting for system DLLs).
+`LoadLibraryExW` flag restricting lookup strictly to `%SystemRoot%\System32` (prevents DLL
+search-order hijacking / planting for system DLLs).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-rt-WinKernelSys-cancel_io_ex"><a class="ref-name" href="#std-rt-WinKernelSys-cancel_io_ex">std.rt.WinKernelSys.cancel_io_ex</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.cancel_io_ex(h_file: u64, ov_ptr: std.Option<WinPtr>) -> i32 = "CancelIoEx"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-cancel_synchronous_io"><a class="ref-name" href="#std-rt-WinKernelSys-cancel_synchronous_io">std.rt.WinKernelSys.cancel_synchronous_io</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.cancel_synchronous_io(h_thread: u64) -> i32 = "CancelSynchronousIo"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-close_handle"><a class="ref-name" href="#std-rt-WinKernelSys-close_handle">std.rt.WinKernelSys.close_handle</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.close_handle(handle: u64) -> i32 = "CloseHandle"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-connect_named_pipe"><a class="ref-name" href="#std-rt-WinKernelSys-connect_named_pipe">std.rt.WinKernelSys.connect_named_pipe</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.connect_named_pipe(h_pipe: u64, overlapped: std.Option<WinPtr>) -> i32 = "ConnectNamedPipe"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_event_w"><a class="ref-name" href="#std-rt-WinKernelSys-create_event_w">std.rt.WinKernelSys.create_event_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_event_w(sec: std.Option<WinPtr>, manual_reset: i32, initial_state: i32, name: std.Option<WinPtr>) -> u64 = "CreateEventW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_file_mapping_w"><a class="ref-name" href="#std-rt-WinKernelSys-create_file_mapping_w">std.rt.WinKernelSys.create_file_mapping_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_file_mapping_w(h: u64, sec: std.Option<WinPtr>, protect: u32, max_hi: u32, max_lo: u32, name: std.Option<WinPtr>) -> u64 = "CreateFileMappingW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_file_w"><a class="ref-name" href="#std-rt-WinKernelSys-create_file_w">std.rt.WinKernelSys.create_file_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_file_w(path_ptr: std.Option<WinPtr>, desired_access: u32, share_mode: u32, sec_attrs: std.Option<WinPtr>, creation_disp: u32, flags_and_attrs: u32, template_file: u64) -> u64 = "CreateFileW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_iocp"><a class="ref-name" href="#std-rt-WinKernelSys-create_iocp">std.rt.WinKernelSys.create_iocp</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_iocp(file_handle: u64, existing_port: u64, completion_key: u64, num_threads: u32) -> u64 = "CreateIoCompletionPort"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_process_w"><a class="ref-name" href="#std-rt-WinKernelSys-create_process_w">std.rt.WinKernelSys.create_process_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_process_w(app_name: std.Option<WinPtr>, cmd_line: std.Option<WinPtr>, proc_attrs: std.Option<WinPtr>, thread_attrs: std.Option<WinPtr>, inherit_handles: i32, creation_flags: u32, env_block: std.Option<WinPtr>, cur_dir: std.Option<WinPtr>, startup_info: std.Option<WinPtr>, mut proc_info: WinProcessInformation) -> i32 = "CreateProcessW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-create_waitable_timer_ex_w"><a class="ref-name" href="#std-rt-WinKernelSys-create_waitable_timer_ex_w">std.rt.WinKernelSys.create_waitable_timer_ex_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.create_waitable_timer_ex_w(sec_attrs: std.Option<WinPtr>, name: std.Option<WinPtr>, flags: u32, access: u32) -> u64 = "CreateWaitableTimerExW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-disconnect_named_pipe"><a class="ref-name" href="#std-rt-WinKernelSys-disconnect_named_pipe">std.rt.WinKernelSys.disconnect_named_pipe</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.disconnect_named_pipe(h_pipe: u64) -> i32 = "DisconnectNamedPipe"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-duplicate_handle"><a class="ref-name" href="#std-rt-WinKernelSys-duplicate_handle">std.rt.WinKernelSys.duplicate_handle</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.duplicate_handle(src_proc: std.Option<WinPtr>, src_handle: u64, dst_proc: std.Option<WinPtr>, mut dst_handle: u64, desired_access: u32, inherit_handle: i32, options: u32) -> i32 = "DuplicateHandle"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-fls_alloc"><a class="ref-name" href="#std-rt-WinKernelSys-fls_alloc">std.rt.WinKernelSys.fls_alloc</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.fls_alloc(callback: std.Option<WinPtr>) -> u32 = "FlsAlloc"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-fls_get_value"><a class="ref-name" href="#std-rt-WinKernelSys-fls_get_value">std.rt.WinKernelSys.fls_get_value</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.fls_get_value(index: u32) -> std.Option<WinPtr> = "FlsGetValue"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-fls_set_value"><a class="ref-name" href="#std-rt-WinKernelSys-fls_set_value">std.rt.WinKernelSys.fls_set_value</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.fls_set_value(index: u32, data: std.Option<WinPtr>) -> i32 = "FlsSetValue"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-flush_console_input_buffer"><a class="ref-name" href="#std-rt-WinKernelSys-flush_console_input_buffer">std.rt.WinKernelSys.flush_console_input_buffer</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.flush_console_input_buffer(handle: u64) -> i32 = "FlushConsoleInputBuffer"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-free_environment_strings_w"><a class="ref-name" href="#std-rt-WinKernelSys-free_environment_strings_w">std.rt.WinKernelSys.free_environment_strings_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.free_environment_strings_w(block: std.Option<WinPtr>) -> i32 = "FreeEnvironmentStringsW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-free_library"><a class="ref-name" href="#std-rt-WinKernelSys-free_library">std.rt.WinKernelSys.free_library</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.free_library(module: u64) -> i32 = "FreeLibrary"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_command_line_w"><a class="ref-name" href="#std-rt-WinKernelSys-get_command_line_w">std.rt.WinKernelSys.get_command_line_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_command_line_w() -> std.Option<WinPtr> = "GetCommandLineW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_current_process"><a class="ref-name" href="#std-rt-WinKernelSys-get_current_process">std.rt.WinKernelSys.get_current_process</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_current_process() -> std.Option<WinPtr> = "GetCurrentProcess"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_current_process_id"><a class="ref-name" href="#std-rt-WinKernelSys-get_current_process_id">std.rt.WinKernelSys.get_current_process_id</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_current_process_id() -> u32 = "GetCurrentProcessId"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_current_thread"><a class="ref-name" href="#std-rt-WinKernelSys-get_current_thread">std.rt.WinKernelSys.get_current_thread</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_current_thread() -> u64 = "GetCurrentThread"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_current_thread_id"><a class="ref-name" href="#std-rt-WinKernelSys-get_current_thread_id">std.rt.WinKernelSys.get_current_thread_id</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_current_thread_id() -> u32 = "GetCurrentThreadId"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_environment_strings_w"><a class="ref-name" href="#std-rt-WinKernelSys-get_environment_strings_w">std.rt.WinKernelSys.get_environment_strings_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_environment_strings_w() -> std.Option<WinPtr> = "GetEnvironmentStringsW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_file_information_by_handle"><a class="ref-name" href="#std-rt-WinKernelSys-get_file_information_by_handle">std.rt.WinKernelSys.get_file_information_by_handle</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_file_information_by_handle(h: u64, mut info: std.sys.WinByHandleFileInfo) -> i32 = "GetFileInformationByHandle"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_file_type"><a class="ref-name" href="#std-rt-WinKernelSys-get_file_type">std.rt.WinKernelSys.get_file_type</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_file_type(handle: u64) -> u32 = "GetFileType"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_final_path_name_by_handle_w"><a class="ref-name" href="#std-rt-WinKernelSys-get_final_path_name_by_handle_w">std.rt.WinKernelSys.get_final_path_name_by_handle_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_final_path_name_by_handle_w(h: u64, buf: std.Option<WinPtr>, cch: u32, flags: u32) -> u32 = "GetFinalPathNameByHandleW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_handle_information"><a class="ref-name" href="#std-rt-WinKernelSys-get_handle_information">std.rt.WinKernelSys.get_handle_information</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_handle_information(handle: u64, mut flags: u32) -> i32 = "GetHandleInformation"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_last_error"><a class="ref-name" href="#std-rt-WinKernelSys-get_last_error">std.rt.WinKernelSys.get_last_error</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_last_error() -> u32 = "GetLastError"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_module_handle_a"><a class="ref-name" href="#std-rt-WinKernelSys-get_module_handle_a">std.rt.WinKernelSys.get_module_handle_a</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_module_handle_a(name: str) -> std.Option<WinPtr> = "GetModuleHandleA"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_named_pipe_server_process_id"><a class="ref-name" href="#std-rt-WinKernelSys-get_named_pipe_server_process_id">std.rt.WinKernelSys.get_named_pipe_server_process_id</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_named_pipe_server_process_id(h_pipe: u64, mut pid: u32) -> i32 = "GetNamedPipeServerProcessId"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_overlapped_result"><a class="ref-name" href="#std-rt-WinKernelSys-get_overlapped_result">std.rt.WinKernelSys.get_overlapped_result</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_overlapped_result(h_file: u64, ov_ptr: std.Option<WinPtr>, mut transferred: u32, wait: i32) -> i32 = "GetOverlappedResult"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_proc_address"><a class="ref-name" href="#std-rt-WinKernelSys-get_proc_address">std.rt.WinKernelSys.get_proc_address</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_proc_address(module: u64, name: str) -> std.Option<WinPtr> = "GetProcAddress"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_process_handle_count"><a class="ref-name" href="#std-rt-WinKernelSys-get_process_handle_count">std.rt.WinKernelSys.get_process_handle_count</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_process_handle_count(h: std.Option<WinPtr>, mut count: u32) -> i32 = "GetProcessHandleCount"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_queued_completions_ex"><a class="ref-name" href="#std-rt-WinKernelSys-get_queued_completions_ex">std.rt.WinKernelSys.get_queued_completions_ex</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_queued_completions_ex(port: u64, entries_ptr: std.Option<WinPtr>, count: u32, mut removed: u32, timeout_ms: u32, alertable: i32) -> i32 = "GetQueuedCompletionStatusEx"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_std_handle"><a class="ref-name" href="#std-rt-WinKernelSys-get_std_handle">std.rt.WinKernelSys.get_std_handle</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_std_handle(std_handle: i32) -> std.Option<WinPtr> = "GetStdHandle"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-get_tick_count64"><a class="ref-name" href="#std-rt-WinKernelSys-get_tick_count64">std.rt.WinKernelSys.get_tick_count64</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.get_tick_count64() -> u64 = "GetTickCount64"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-load_library_ex_w"><a class="ref-name" href="#std-rt-WinKernelSys-load_library_ex_w">std.rt.WinKernelSys.load_library_ex_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.load_library_ex_w(path: std.Option<WinPtr>, reserved: u64, flags: u32) -> u64 = "LoadLibraryExW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-map_view_of_file"><a class="ref-name" href="#std-rt-WinKernelSys-map_view_of_file">std.rt.WinKernelSys.map_view_of_file</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.map_view_of_file(hmap: u64, access: u32, off_hi: u32, off_lo: u32, bytes: u64) -> std.Option<WinPtr> = "MapViewOfFile"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-re_open_file"><a class="ref-name" href="#std-rt-WinKernelSys-re_open_file">std.rt.WinKernelSys.re_open_file</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.re_open_file(h_original: u64, desired_access: u32, share_mode: u32, flags_and_attrs: u32) -> u64 = "ReOpenFile"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-read_file"><a class="ref-name" href="#std-rt-WinKernelSys-read_file">std.rt.WinKernelSys.read_file</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.read_file(handle: std.Option<WinPtr>, buf: std.Option<WinPtr>, to_read: u32, mut bytes_read: std.Option<WinU32Out>, overlapped: std.Option<WinPtr>) -> i32 = "ReadFile"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_console_cp"><a class="ref-name" href="#std-rt-WinKernelSys-set_console_cp">std.rt.WinKernelSys.set_console_cp</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_console_cp(cp: u32) -> i32 = "SetConsoleCP"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_console_ctrl_handler"><a class="ref-name" href="#std-rt-WinKernelSys-set_console_ctrl_handler">std.rt.WinKernelSys.set_console_ctrl_handler</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_console_ctrl_handler(handler: std.Option<std.ffi.CFn<fn(u32) -> i32>>, add: i32) -> i32 = "SetConsoleCtrlHandler"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_console_mode"><a class="ref-name" href="#std-rt-WinKernelSys-set_console_mode">std.rt.WinKernelSys.set_console_mode</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_console_mode(handle: u64, mode: u32) -> i32 = "SetConsoleMode"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_console_output_cp"><a class="ref-name" href="#std-rt-WinKernelSys-set_console_output_cp">std.rt.WinKernelSys.set_console_output_cp</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_console_output_cp(cp: u32) -> i32 = "SetConsoleOutputCP"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_handle_information"><a class="ref-name" href="#std-rt-WinKernelSys-set_handle_information">std.rt.WinKernelSys.set_handle_information</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_handle_information(handle: u64, mask: u32, flags: u32) -> i32 = "SetHandleInformation"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_last_error"><a class="ref-name" href="#std-rt-WinKernelSys-set_last_error">std.rt.WinKernelSys.set_last_error</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_last_error(code: u32) = "SetLastError"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-set_std_handle"><a class="ref-name" href="#std-rt-WinKernelSys-set_std_handle">std.rt.WinKernelSys.set_std_handle</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.set_std_handle(std_handle: i32, handle: std.Option<WinPtr>) -> i32 = "SetStdHandle"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-sleep_ms"><a class="ref-name" href="#std-rt-WinKernelSys-sleep_ms">std.rt.WinKernelSys.sleep_ms</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.sleep_ms(ms: u32) = "Sleep"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-terminate_process"><a class="ref-name" href="#std-rt-WinKernelSys-terminate_process">std.rt.WinKernelSys.terminate_process</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.terminate_process(h_process: std.Option<WinPtr>, exit_code: u32) -> i32 = "TerminateProcess"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-unmap_view_of_file"><a class="ref-name" href="#std-rt-WinKernelSys-unmap_view_of_file">std.rt.WinKernelSys.unmap_view_of_file</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.unmap_view_of_file(addr: std.Option<WinPtr>) -> i32 = "UnmapViewOfFile"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-wait_for_single_object"><a class="ref-name" href="#std-rt-WinKernelSys-wait_for_single_object">std.rt.WinKernelSys.wait_for_single_object</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.wait_for_single_object(handle: u64, timeout_ms: u32) -> u32 = "WaitForSingleObject"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-wait_named_pipe_w"><a class="ref-name" href="#std-rt-WinKernelSys-wait_named_pipe_w">std.rt.WinKernelSys.wait_named_pipe_w</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.wait_named_pipe_w(name: std.Option<WinPtr>, timeout_ms: u32) -> i32 = "WaitNamedPipeW"
+```
+
+<div class="ref-item" id="std-rt-WinKernelSys-write_file"><a class="ref-name" href="#std-rt-WinKernelSys-write_file">std.rt.WinKernelSys.write_file</a></div>
+
+```blood sig
+fn std.rt.WinKernelSys.write_file(handle: std.Option<WinPtr>, buf: std.Option<WinPtr>, to_write: u32, mut bytes_written: std.Option<WinU32Out>, overlapped: std.Option<WinPtr>) -> i32 = "WriteFile"
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -5240,7 +7776,13 @@ pub const WIN_LOAD_LIBRARY_SEARCH_SYSTEM32: u32
 pub fn win_load_system_dll(dll_name: str) -> Result<u64, u32>
 ```
 
-Loads a Windows system DLL strictly from `%SystemRoot%\System32` (`LOAD_LIBRARY_SEARCH_SYSTEM32`) via `LoadLibraryExW`, preventing DLL search-order hijacking.
+Loads a Windows system DLL strictly from `%SystemRoot%\System32`
+(`LOAD_LIBRARY_SEARCH_SYSTEM32`) via `LoadLibraryExW`, preventing DLL search-order hijacking.
+Rejects empty names, `.`, `..`, `/`, `\`, `:`, and embedded NUL bytes with
+`Err { error: 87u32 }` (`ERROR_INVALID_PARAMETER`) on all targets. Otherwise returns
+`Ok { value: hmod }` on success, `Err { error: win32_error }` on failure, or
+`Err { error: 0u32 }` on non-Windows targets. Callers release the module handle with
+`std.rt.WinKernelSys.free_library(hmod)`.
 
 <div class="ref-item" id="std-rt-win_opt_ptr"><a class="ref-name" href="#std-rt-win_opt_ptr">std.rt.win_opt_ptr</a></div>
 
@@ -5264,7 +7806,9 @@ Extracts the raw `u64` address/handle from a nullable `WinPtr` (`None` -> `0`).
 pub fn win_opt_ptr_raw_uncounted(opt: Option<WinPtr>) -> u64
 ```
 
-`@cold` and `pub` for `compiler.unit_name_is_step_uncounted` registration (internal to `std.rt`), so step-uncounted arena boundaries do not call `StepCount.Shared` helpers under tight `@budget(max_steps)` cones on Windows.
+`@cold` and `pub` for `compiler.unit_name_is_step_uncounted` registration (internal to
+`std.rt`), so step-uncounted arena boundaries do not call `StepCount.Shared` helpers under
+tight `@budget(max_steps)` cones on Windows.
 
 <div class="ref-item" id="std-rt-win_opt_ptr_uncounted"><a class="ref-name" href="#std-rt-win_opt_ptr_uncounted">std.rt.win_opt_ptr_uncounted</a></div>
 
@@ -5272,7 +7816,9 @@ pub fn win_opt_ptr_raw_uncounted(opt: Option<WinPtr>) -> u64
 pub fn win_opt_ptr_uncounted(addr: u64) -> Option<WinPtr>
 ```
 
-`@cold` and `pub` for `compiler.unit_name_is_step_uncounted` registration (internal to `std.rt`), so step-uncounted arena boundaries do not call `StepCount.Shared` helpers under tight `@budget(max_steps)` cones on Windows.
+`@cold` and `pub` for `compiler.unit_name_is_step_uncounted` registration (internal to
+`std.rt`), so step-uncounted arena boundaries do not call `StepCount.Shared` helpers under
+tight `@budget(max_steps)` cones on Windows.
 
 <div class="ref-item" id="std-rt-win_process_handle_count"><a class="ref-name" href="#std-rt-win_process_handle_count">std.rt.win_process_handle_count</a></div>
 
@@ -5280,7 +7826,9 @@ pub fn win_opt_ptr_uncounted(addr: u64) -> Option<WinPtr>
 pub fn std.rt.win_process_handle_count() -> u32
 ```
 
-Current open Win32 kernel handle count for this process (`GetProcessHandleCount`), or `0` on non-Windows hosts.
+Current open Win32 kernel handle count for this process (`GetProcessHandleCount`), or `0`
+on non-Windows hosts. Lives in `namespace std.rt` so every `std` module shares one canonical
+`GetProcessHandleCount` declaration without leaking into `std.sig`.
 
 <div class="ref-item" id="std-rt-win_ptr"><a class="ref-name" href="#std-rt-win_ptr">std.rt.win_ptr</a></div>
 
@@ -5322,18 +7870,21 @@ Extracts the `u32` written by Win32 into a `Some` `WinU32Out` (`0` when `None`).
 <div class="ref-item" id="std-sys-WsaData"><a class="ref-name" href="#std-sys-WsaData">std.sys.WsaData</a></div>
 
 ```blood sig
-pub struct std.sys.WsaData
+pub struct std.sys.WsaData { version: u16, high_version: u16, max_sockets: u16, max_udp_dg: u16, vendor_info: u64, description: [u8; 257], system_status: [u8; 129] }
 ```
 
 Win64 (`_WIN64`) `WSADATA` (408 bytes, 8-byte aligned) for `WSAStartup(0x0202, ...)`.
+Uses `u64` for `vendor_info` (`char *lpVendorInfo`) because `mut @repr(C)` out-structs forbid
+`Ptr<T>` fields.
 
 <div class="ref-item" id="std-sys-WsaPollFd"><a class="ref-name" href="#std-sys-WsaPollFd">std.sys.WsaPollFd</a></div>
 
 ```blood sig
-pub struct std.sys.WsaPollFd
+pub struct std.sys.WsaPollFd { sock: u64, events: i16, revents: i16, pad: u32 }
 ```
 
-Win64 `WSAPOLLFD` (16 bytes, 8-byte aligned): 64-bit `SOCKET`, `SHORT events`, `SHORT revents`, and explicit 4-byte trailing padding.
+Win64 `WSAPOLLFD` (16 bytes, 8-byte aligned): 64-bit `SOCKET`, `SHORT events`, `SHORT revents`,
+and explicit 4-byte trailing padding.
 
 <p class="ref-kind">Constants</p>
 
@@ -5359,7 +7910,8 @@ Maximum byte count accepted by Winsock `send`/`recv` (`INT_MAX = 0x7FFF_FFFF`).
 pub const std.sys.WIN_SIO_UDP_CONNRESET: u32
 ```
 
-Winsock `SIO_UDP_CONNRESET` (`_WSAIOW(IOC_VENDOR, 12)`): disables ICMP Port Unreachable turning subsequent `recvfrom` calls on an unconnected UDP socket into `WSAECONNRESET`.
+Winsock `SIO_UDP_CONNRESET` (`_WSAIOW(IOC_VENDOR, 12)`): disables ICMP Port Unreachable
+turning subsequent `recvfrom` calls on an unconnected UDP socket into `WSAECONNRESET`.
 
 <div class="ref-item" id="std-sys-WIN_SOCKET_ERROR"><a class="ref-name" href="#std-sys-WIN_SOCKET_ERROR">std.sys.WIN_SOCKET_ERROR</a></div>
 
@@ -5384,6 +7936,8 @@ pub const std.sys.WSA_POLLERR: i16
 ```
 
 Winsock `WSAPoll` event and revent bit flags (`<winsock2.h>`).
+Note that `WSA_POLLNVAL` is `0x0004` — the same numeric value as POSIX `POLLOUT` — so Windows
+code must never pass `std.os.POLLOUT` to `WSAPoll`.
 
 <div class="ref-item" id="std-sys-WSA_POLLHUP"><a class="ref-name" href="#std-sys-WSA_POLLHUP">std.sys.WSA_POLLHUP</a></div>
 
@@ -5437,7 +7991,8 @@ Accepts a blocking TCP connection on Windows listener `lraw`, non-inheritable wi
 pub fn std.rt.win_net_accept_nonblocking(lraw: i32) -> std.os.Fd fails { std.os.Errno }
 ```
 
-Accepts a non-blocking TCP connection on Windows listener `lraw`, non-inheritable with `TCP_NODELAY`.
+Accepts a non-blocking TCP connection on Windows listener `lraw`, non-inheritable with
+`TCP_NODELAY`.
 
 <div class="ref-item" id="std-rt-win_net_bind_listen"><a class="ref-name" href="#std-rt-win_net_bind_listen">std.rt.win_net_bind_listen</a></div>
 
@@ -5445,7 +8000,12 @@ Accepts a non-blocking TCP connection on Windows listener `lraw`, non-inheritabl
 pub fn std.rt.win_net_bind_listen(raw: i32, addr: std.sys.SocketAddr, options: std.sys.ListenOptions) fails { std.os.Errno }
 ```
 
-Configures listener options, binds `raw` to IPv4 or IPv6 `addr`, and listens with `options.backlog`.
+Configures listener options, binds `raw` to IPv4 or IPv6 `addr`, and listens with
+`options.backlog`.
+
+On Windows, `reuse_port: true` fails cleanly with `ENOPROTOOPT` (Winsock has no `SO_REUSEPORT`).
+Ordinary listeners set `SO_EXCLUSIVEADDRUSE` (`-5`) and never set Winsock `SO_REUSEADDR` (which
+allows active port hijacking).
 
 <div class="ref-item" id="std-rt-win_net_get_option_raw"><a class="ref-name" href="#std-rt-win_net_get_option_raw">std.rt.win_net_get_option_raw</a></div>
 
@@ -5462,6 +8022,7 @@ pub fn std.rt.win_net_join_multicast_v4(raw: i32, multiaddr_be: u32, interface_b
 ```
 
 Joins Windows socket `raw` to an IPv4 multicast group via `setsockopt(IP_ADD_MEMBERSHIP)`.
+Both `multiaddr_be` and `interface_be` are in network byte order.
 
 <div class="ref-item" id="std-rt-win_net_local_addrs"><a class="ref-name" href="#std-rt-win_net_local_addrs">std.rt.win_net_local_addrs</a></div>
 
@@ -5469,7 +8030,8 @@ Joins Windows socket `raw` to an IPv4 multicast group via `setsockopt(IP_ADD_MEM
 pub fn std.rt.win_net_local_addrs() -> Vec<u32> fails { std.os.Errno }
 ```
 
-Enumerates local IPv4 addresses of `IFF_UP` interfaces on Windows via `ws2_32` `WSAIoctl(SIO_GET_INTERFACE_LIST)` without linking `iphlpapi`.
+Enumerates local IPv4 addresses of `IFF_UP` interfaces on Windows via `ws2_32`
+`WSAIoctl(SIO_GET_INTERFACE_LIST)` without linking `iphlpapi`.
 
 <div class="ref-item" id="std-rt-win_net_recv"><a class="ref-name" href="#std-rt-win_net_recv">std.rt.win_net_recv</a></div>
 
@@ -5477,7 +8039,8 @@ Enumerates local IPv4 addresses of `IFF_UP` interfaces on Windows via `ws2_32` `
 pub fn std.rt.win_net_recv(raw: i32, mut buf: [u8]) -> u64 fails { std.os.Errno }
 ```
 
-Receives up to `min(buf.len, 0x7FFF_FFFF)` bytes from Windows socket `raw` via Winsock `recv`, retrying `EINTR` and returning `0` on clean EOF.
+Receives up to `min(buf.len, 0x7FFF_FFFF)` bytes from Windows socket `raw` via Winsock `recv`,
+retrying `EINTR` and returning `0` on clean EOF.
 
 <div class="ref-item" id="std-rt-win_net_recv_into"><a class="ref-name" href="#std-rt-win_net_recv_into">std.rt.win_net_recv_into</a></div>
 
@@ -5485,7 +8048,10 @@ Receives up to `min(buf.len, 0x7FFF_FFFF)` bytes from Windows socket `raw` via W
 pub fn std.rt.win_net_recv_into(fd: std.os.Fd, mut into: std.bytes.Bytes, max_bytes: u64) -> u64 fails { std.os.Errno }
 ```
 
-Receives once from Windows socket `fd` directly into `into`'s spare tail, capped at `min(max_bytes, std.sys.WIN_NET_IO_MAX)` even when `into` holds more spare capacity.
+Receives once from Windows socket `fd` directly into `into`'s spare tail, capped at
+`min(max_bytes, std.sys.WIN_NET_IO_MAX)` even when `into` holds more spare capacity. Returns
+`0` immediately without reserving or reading when `max_bytes == 0`, fails `ENOMEM` if
+`into.len()` plus the clamped cap overflows `u64`, and restores `into`'s length on error.
 
 <div class="ref-item" id="std-rt-win_net_send"><a class="ref-name" href="#std-rt-win_net_send">std.rt.win_net_send</a></div>
 
@@ -5493,7 +8059,8 @@ Receives once from Windows socket `fd` directly into `into`'s spare tail, capped
 pub fn std.rt.win_net_send(raw: i32, bytes: [u8]) -> u64 fails { std.os.Errno }
 ```
 
-Sends up to `min(bytes.len, 0x7FFF_FFFF)` bytes on Windows socket `raw` via Winsock `send`, retrying `EINTR` and preserving partial progress.
+Sends up to `min(bytes.len, 0x7FFF_FFFF)` bytes on Windows socket `raw` via Winsock `send`,
+retrying `EINTR` and preserving partial progress.
 
 <div class="ref-item" id="std-rt-win_net_set_nonblocking"><a class="ref-name" href="#std-rt-win_net_set_nonblocking">std.rt.win_net_set_nonblocking</a></div>
 
@@ -5501,7 +8068,8 @@ Sends up to `min(bytes.len, 0x7FFF_FFFF)` bytes on Windows socket `raw` via Wins
 pub fn std.rt.win_net_set_nonblocking(raw: i32, mode: u32) fails { std.os.Errno }
 ```
 
-Sets (`mode != 0`) or clears (`mode == 0`) non-blocking mode on Windows socket `raw` via `ioctlsocket(sock, FIONBIO, &arg)` and mirrors `WIN_FD_FLAG_NONBLOCK` in `win_fd_table`.
+Sets (`mode != 0`) or clears (`mode == 0`) non-blocking mode on Windows socket `raw` via
+`ioctlsocket(sock, FIONBIO, &arg)` and mirrors `WIN_FD_FLAG_NONBLOCK` in `win_fd_table`.
 
 <div class="ref-item" id="std-rt-win_net_set_option_raw"><a class="ref-name" href="#std-rt-win_net_set_option_raw">std.rt.win_net_set_option_raw</a></div>
 
@@ -5531,7 +8099,9 @@ pub fn std.rt.win_net_socket_of(ty: i32) -> i32 fails { std.os.Errno }
 pub fn std.rt.win_net_socket_of_v6(ty: i32) -> i32 fails { std.os.Errno }
 ```
 
-Opens a non-inheritable overlapped IPv6 (`AF_INET6`) Winsock2 socket (`WSASocketW` + `WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT`), disabling `SIO_UDP_CONNRESET` on datagram sockets.
+Opens a non-inheritable overlapped IPv6 (`AF_INET6`) Winsock2 socket (`WSASocketW` +
+`WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT`), disabling `SIO_UDP_CONNRESET` on datagram
+sockets. Leaves Windows' default `IPV6_V6ONLY` (`1`) unchanged.
 
 <div class="ref-item" id="std-sys-wsa_chunk_len"><a class="ref-name" href="#std-sys-wsa_chunk_len">std.sys.wsa_chunk_len</a></div>
 
@@ -5555,7 +8125,13 @@ Whether `WSAPoll` reported connect completion (writable, error, or hangup) in `r
 pub fn std.sys.wsa_ensure() fails { std.os.Errno }
 ```
 
-Ensures Winsock 2.2 has been initialized once for this process via `WSAStartup(0x0202, ...)`, using the atomic latch at `RtRoot[std.rt.ROOT_WSA_INIT]`.
+Ensures Winsock 2.2 has been initialized once for this process via `WSAStartup(0x0202, ...)`,
+using the atomic latch at `RtRoot[std.rt.ROOT_WSA_INIT]`.
+
+Publishes `WSA_STATE_READY` only after `WSAStartup` returns `0` and negotiates version `2.2`.
+If `WSAStartup` succeeds with a mismatched version, rolls back that reference via `WSACleanup()`
+before resetting the latch; once version `2.2` is published, `WSACleanup()` is never called
+before process exit.
 
 <div class="ref-item" id="std-sys-wsa_err_to_errno"><a class="ref-name" href="#std-sys-wsa_err_to_errno">std.sys.wsa_err_to_errno</a></div>
 
@@ -5563,7 +8139,9 @@ Ensures Winsock 2.2 has been initialized once for this process via `WSAStartup(0
 pub fn std.sys.wsa_err_to_errno(wsa: i32) -> i32
 ```
 
-Canonical Winsock `WSAGetLastError()` (and `SO_ERROR` / `WSAStartup`) error translation table (also delegated to by `std.sys.win32_error_to_errno` for `10000..=11999`).
+Canonical Winsock `WSAGetLastError()` (and `SO_ERROR` / `WSAStartup`) error translation table
+(also delegated to by `std.sys.win32_error_to_errno` for `10000..=11999`). Unmapped codes fall
+back to `std.os.EIO`.
 
 <div class="ref-item" id="std-sys-WsaData-zero"><a class="ref-name" href="#std-sys-WsaData-zero">std.sys.WsaData.zero</a></div>
 
@@ -5583,7 +8161,7 @@ Constructs a single-socket `WsaPollFd` waiting for `events` (`WSA_POLL*`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WsaPollFd</code> <code>std.Show for std.sys.WsaPollFd</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WsaPollFd">std.Eq for std.sys.WsaPollFd</code> <code id="std-sys-Show_for_WsaPollFd">std.Show for std.sys.WsaPollFd</code></p>
 
 
 ## std/sys/pal/win/net/connect_dns.blood
@@ -5596,7 +8174,9 @@ Constructs a single-socket `WsaPollFd` waiting for `events` (`WSA_POLL*`).
 pub fn std.rt.win_net_connect_blocking(raw: i32, sin: std.os.SockAddrIn, namelen: i32) fails { std.os.Errno }
 ```
 
-Blocking IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or `28`), completing via `WSAPoll` + `SO_ERROR` on `WSAEINTR`.
+Blocking IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or `28`), completing via
+`WSAPoll` + `SO_ERROR` on `WSAEINTR`. Public direct caller, so the wait never slices or calls
+`std.rt.pool_block_hint()`.
 
 <div class="ref-item" id="std-rt-win_net_connect_deadline"><a class="ref-name" href="#std-rt-win_net_connect_deadline">std.rt.win_net_connect_deadline</a></div>
 
@@ -5604,7 +8184,9 @@ Blocking IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or `28`), 
 pub fn std.rt.win_net_connect_deadline(raw: i32, sin: std.os.SockAddrIn, namelen: i32, deadline: std.os.Timespec) fails { std.os.Errno }
 ```
 
-Deadline-bounded IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or `28`): computes the monotonic instant from `deadline` and delegates to `std.os.win_net_connect_deadline_at`.
+Deadline-bounded IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or `28`):
+computes the monotonic instant from `deadline` and delegates to
+`std.os.win_net_connect_deadline_at`.
 
 <div class="ref-item" id="std-rt-win_net_connect_finish"><a class="ref-name" href="#std-rt-win_net_connect_finish">std.rt.win_net_connect_finish</a></div>
 
@@ -5612,7 +8194,9 @@ Deadline-bounded IPv4 or IPv6 Winsock `connect` on `raw` with `namelen` (`16` or
 pub fn std.rt.win_net_connect_finish(raw: i32) fails { std.os.Errno }
 ```
 
-Completes a non-blocking Winsock `connect` on `raw`: checks `SO_ERROR` (translating non-zero Winsock errors via `wsa_err_to_errno`) and applies `TCP_NODELAY` (Windows `stream_options`), preserving `FIONBIO`.
+Completes a non-blocking Winsock `connect` on `raw`: checks `SO_ERROR` (translating non-zero
+Winsock errors via `wsa_err_to_errno`) and applies `TCP_NODELAY` (Windows `stream_options`),
+preserving `FIONBIO`. Leaves `raw` open on failure so the caller closes it.
 
 <div class="ref-item" id="std-rt-win_net_connect_start"><a class="ref-name" href="#std-rt-win_net_connect_start">std.rt.win_net_connect_start</a></div>
 
@@ -5620,7 +8204,10 @@ Completes a non-blocking Winsock `connect` on `raw`: checks `SO_ERROR` (translat
 pub fn std.rt.win_net_connect_start(addr: std.sys.SocketAddr) -> std.os.TcpConnectStart fails { std.os.Errno }
 ```
 
-Opens a non-blocking, non-inheritable IPv4 or IPv6 Winsock TCP socket and begins connecting to `addr`.
+Opens a non-blocking, non-inheritable IPv4 or IPv6 Winsock TCP socket and begins connecting to
+`addr`. Returns `Connected` (with `TCP_NODELAY` applied) on immediate completion, or `InProgress`
+on `WSAEWOULDBLOCK` (`EAGAIN`), `WSAEINPROGRESS`, or `WSAEINTR`. Closes the socket before
+returning on any error.
 
 <div class="ref-item" id="std-rt-win_net_freeaddrinfo"><a class="ref-name" href="#std-rt-win_net_freeaddrinfo">std.rt.win_net_freeaddrinfo</a></div>
 
@@ -5636,7 +8223,9 @@ Frees an `ADDRINFOA` list returned by `std.rt.win_net_getaddrinfo` via Winsock2 
 pub fn std.rt.win_net_getaddrinfo(node: std.ffi.CStr, hints: std.sys.CAddrInfo, mut res_addr: u64) -> i32
 ```
 
-Calls Winsock2 `getaddrinfo` with a `std.ffi.CStr` hostname (`service == NULL`) and writes the resulting `ADDRINFOA *` address into `res_addr`.
+Calls Winsock2 `getaddrinfo` with a `std.ffi.CStr` hostname (`service == NULL`) and writes the
+resulting `ADDRINFOA *` address into `res_addr`. Caller must call `std.sys.wsa_ensure()` first
+and free non-zero `res_addr` with `std.rt.win_net_freeaddrinfo`.
 
 
 ## std/sys/pal/win/net/datagram.blood
@@ -5649,7 +8238,8 @@ Calls Winsock2 `getaddrinfo` with a `std.ffi.CStr` hostname (`service == NULL`) 
 pub fn std.rt.win_net_bind(raw: i32, addr: std.sys.SocketAddr) fails { std.os.Errno }
 ```
 
-Binds Windows socket `raw` to IPv4 or IPv6 `addr` with `SO_EXCLUSIVEADDRUSE` (never `SO_REUSEADDR`), encoded via [`std.os.sockaddr_encode`](std-os.html#std-os-sockaddr_encode).
+Binds Windows socket `raw` to IPv4 or IPv6 `addr` with `SO_EXCLUSIVEADDRUSE` (never
+`SO_REUSEADDR`), encoded via [`std.os.sockaddr_encode`](std-os.html#std-os-sockaddr_encode).
 
 <div class="ref-item" id="std-rt-win_net_bytes_readable"><a class="ref-name" href="#std-rt-win_net_bytes_readable">std.rt.win_net_bytes_readable</a></div>
 
@@ -5666,6 +8256,7 @@ pub fn std.rt.win_net_port_of(raw: i32) -> u16 fails { std.os.Errno }
 ```
 
 Reads the host-byte-order local port bound to Windows socket `raw` via `getsockname`.
+Returns `0u16` when Winsock reports `WSAEINVAL` (unbound socket, matching POSIX `getsockname`).
 
 <div class="ref-item" id="std-rt-win_net_recv_from_into"><a class="ref-name" href="#std-rt-win_net_recv_from_into">std.rt.win_net_recv_from_into</a></div>
 
@@ -5673,7 +8264,11 @@ Reads the host-byte-order local port bound to Windows socket `raw` via `getsockn
 pub fn std.rt.win_net_recv_from_into(fd: std.os.Fd, mut into: std.bytes.Bytes, max: u64) -> std.sys.DatagramInfo fails { std.os.Errno }
 ```
 
-Receives one IPv4 or IPv6 datagram from Windows socket `fd` onto the end of `into`, accepting at most `max` bytes.
+Receives one IPv4 or IPv6 datagram from Windows socket `fd` onto the end of `into`, accepting
+at most `max` bytes. Uses a non-NULL stack dummy (`WinWakerByte`) when `max == 0`, resets
+`SockLen` to `128` on every retry, decodes `AF_INET` (`>= 16`) and `AF_INET6` (`>= 28`)
+via [`std.os.sockaddr_decode`](std-os.html#std-os-sockaddr_decode), maps `WSAEMSGSIZE` to `EMSGSIZE` while restoring `into`,
+and treats `len == 0` as a valid empty datagram (never EOF).
 
 <div class="ref-item" id="std-rt-win_net_send_to"><a class="ref-name" href="#std-rt-win_net_send_to">std.rt.win_net_send_to</a></div>
 
@@ -5681,7 +8276,9 @@ Receives one IPv4 or IPv6 datagram from Windows socket `fd` onto the end of `int
 pub fn std.rt.win_net_send_to(raw: i32, addr: std.sys.SocketAddr, bytes: [u8]) -> u64 fails { std.os.Errno }
 ```
 
-Sends `bytes` as one whole IPv4 or IPv6 datagram on Windows socket `raw` to `addr`, encoded via [`std.os.sockaddr_encode`](std-os.html#std-os-sockaddr_encode).
+Sends `bytes` as one whole IPv4 or IPv6 datagram on Windows socket `raw` to `addr`, encoded via
+[`std.os.sockaddr_encode`](std-os.html#std-os-sockaddr_encode). Uses a non-NULL stack dummy (`WinWakerByte`) for 0-byte datagrams,
+never `win_ptr(0)`, and fails `EMSGSIZE` rather than splitting payloads past `WIN_NET_IO_MAX`.
 
 <div class="ref-item" id="std-sys-win_net_peer_addr"><a class="ref-name" href="#std-sys-win_net_peer_addr">std.sys.win_net_peer_addr</a></div>
 
@@ -5702,7 +8299,9 @@ Reads the host-byte-order IPv4 peer address of connected Windows socket `raw` vi
 pub fn std.rt.win_closesocket(sock: u64) -> i32
 ```
 
-Closes a raw Winsock `SOCKET`, returning the raw `closesocket` status (`0` on success, `SOCKET_ERROR` on failure).
+Closes a raw Winsock `SOCKET`, returning the raw `closesocket` status (`0` on success,
+`SOCKET_ERROR` on failure). Shared with `std/os/win_fd_table.blood` so `closesocket` is
+declared once across `std/`.
 
 <div class="ref-item" id="std-rt-win_fd_resolve_socket"><a class="ref-name" href="#std-rt-win_fd_resolve_socket">std.rt.win_fd_resolve_socket</a></div>
 
@@ -5710,7 +8309,10 @@ Closes a raw Winsock `SOCKET`, returning the raw `closesocket` status (`0` on su
 pub fn std.rt.win_fd_resolve_socket(raw: i32) -> (u64, u32) fails { std.os.Errno }
 ```
 
-Pins `win_fd_table` descriptor `raw`, verifies it holds a live `WinFdKind.Socket`, and returns its Win64 Winsock `SOCKET` handle paired with its current slot generation `gen32` (captured atomically while pinned so `Poll.Live` can detect close+reuse ABA).
+Pins `win_fd_table` descriptor `raw`, verifies it holds a live `WinFdKind.Socket`, and returns
+its Win64 Winsock `SOCKET` handle paired with its current slot generation `gen32` (captured
+atomically while pinned so `Poll.Live` can detect close+reuse ABA). Fails `EBADF` for
+invalid/closed descriptors and `ENOTSOCK` for non-socket handles (`File`, `Pipe`, `Dir`, `Null`).
 
 <div class="ref-item" id="std-rt-win_wsa_close_socket"><a class="ref-name" href="#std-rt-win_wsa_close_socket">std.rt.win_wsa_close_socket</a></div>
 
@@ -5742,7 +8344,8 @@ Calls `WSAPoll` over a contiguous `WsaPollFd` array at `fds_ptr` (`nfds >= 1`).
 pub fn std.rt.win_wsa_waker_drain(read_sock: u64)
 ```
 
-Drains all buffered bytes from the Windows loopback waker's read socket using a stack-allocated 64-byte `@repr(C)` buffer — zero `Arena`, zero `RtTls`, zero heap allocations.
+Drains all buffered bytes from the Windows loopback waker's read socket using a stack-allocated
+64-byte `@repr(C)` buffer — zero `Arena`, zero `RtTls`, zero heap allocations.
 
 <div class="ref-item" id="std-rt-win_wsa_waker_open_pair"><a class="ref-name" href="#std-rt-win_wsa_waker_open_pair">std.rt.win_wsa_waker_open_pair</a></div>
 
@@ -5750,7 +8353,11 @@ Drains all buffered bytes from the Windows loopback waker's read socket using a 
 pub fn std.rt.win_wsa_waker_open_pair() -> (u64, u64) fails { std.os.Errno }
 ```
 
-Creates a private connected loopback TCP socket pair `(read_sock, write_sock)` on `127.0.0.1:0` using an exclusive temporary listener (`SO_EXCLUSIVEADDRUSE`), verifying that the accepted peer matches the connecting client's exact local endpoint, closing the listener, and marking both endpoints non-blocking, `TCP_NODELAY`, and non-inheritable (`WSA_FLAG_NO_HANDLE_INHERIT` + `SetHandleInformation(..., HANDLE_FLAG_INHERIT, 0)`).
+Creates a private connected loopback TCP socket pair `(read_sock, write_sock)` on `127.0.0.1:0`
+using an exclusive temporary listener (`SO_EXCLUSIVEADDRUSE`), verifying that the accepted peer
+matches the connecting client's exact local endpoint, closing the listener, and marking both
+endpoints non-blocking, `TCP_NODELAY`, and non-inheritable (`WSA_FLAG_NO_HANDLE_INHERIT` +
+`SetHandleInformation(..., HANDLE_FLAG_INHERIT, 0)`).
 
 <div class="ref-item" id="std-rt-win_wsa_waker_send_byte"><a class="ref-name" href="#std-rt-win_wsa_waker_send_byte">std.rt.win_wsa_waker_send_byte</a></div>
 
@@ -5758,7 +8365,8 @@ Creates a private connected loopback TCP socket pair `(read_sock, write_sock)` o
 pub fn std.rt.win_wsa_waker_send_byte(write_sock: u64)
 ```
 
-Sends one byte to the Windows loopback waker's write socket using a stack-allocated 1-byte `@repr(C)` struct — zero `Arena`, zero `RtTls`, zero heap allocations.
+Sends one byte to the Windows loopback waker's write socket using a stack-allocated 1-byte
+`@repr(C)` struct — zero `Arena`, zero `RtTls`, zero heap allocations.
 
 
 ## std/sys/pal/win/paths.blood
@@ -5771,12 +8379,13 @@ Sends one byte to the Windows loopback waker's write socket using a stack-alloca
 pub struct std.sys.PathEscape
 ```
 
-Why `canon_rel_path` failed: the path was absolute, drive-qualified, colon-bearing, or its `..` segments climbed above the root, so it names something outside the store.
+Why `canon_rel_path` failed: the path was absolute, drive-qualified, colon-bearing, or its
+`..` segments climbed above the root, so it names something outside the store.
 
 <div class="ref-item" id="std-sys-Utf16Invalid"><a class="ref-name" href="#std-sys-Utf16Invalid">std.sys.Utf16Invalid</a></div>
 
 ```blood sig
-pub struct std.sys.Utf16Invalid
+pub struct std.sys.Utf16Invalid { at: u64 }
 ```
 
 Why `utf16_to_utf8` failed: the surrogate code unit at `at` is not half of a valid pair.
@@ -5784,25 +8393,28 @@ Why `utf16_to_utf8` failed: the surrogate code unit at `at` is not half of a val
 <div class="ref-item" id="std-sys-WinWideEncoded"><a class="ref-name" href="#std-sys-WinWideEncoded">std.sys.WinWideEncoded</a></div>
 
 ```blood sig
-pub struct std.sys.WinWideEncoded
+pub struct std.sys.WinWideEncoded { storage: WinWideStorage, len: u64 }
 ```
 
 Result of encoding a UTF-8 string into a caller-owned `(WinWideScratch, Vec<u16>)` pair.
+`len` counts UTF-16 code units excluding the trailing `0u16` NUL (`buf[len] == 0u16`).
 
 <div class="ref-item" id="std-sys-WinWideScratch"><a class="ref-name" href="#std-sys-WinWideScratch">std.sys.WinWideScratch</a></div>
 
 ```blood sig
-pub struct std.sys.WinWideScratch
+pub struct std.sys.WinWideScratch { units: [u16; 272] }
 ```
 
-Caller-owned `544`-byte stack buffer for NUL-terminated Win32 UTF-16 wide paths and host strings (`GetEnvironmentVariableW`, `CreateFileW`, etc.), eliminating heap allocations on the common path without closure nesting.
+Caller-owned `544`-byte stack buffer for NUL-terminated Win32 UTF-16 wide paths and host
+strings (`GetEnvironmentVariableW`, `CreateFileW`, etc.), eliminating heap allocations on the
+common path without closure nesting.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-WinPathError"><a class="ref-name" href="#std-sys-WinPathError">std.sys.WinPathError</a></div>
 
 ```blood sig
-pub enum std.sys.WinPathError
+pub enum std.sys.WinPathError { Empty, EmbeddedNul { at: u64 } }
 ```
 
 Why `win_encode_wide_path_into` rejected a path: empty input or an embedded NUL byte.
@@ -5810,10 +8422,11 @@ Why `win_encode_wide_path_into` rejected a path: empty input or an embedded NUL 
 <div class="ref-item" id="std-sys-WinWideStorage"><a class="ref-name" href="#std-sys-WinWideStorage">std.sys.WinWideStorage</a></div>
 
 ```blood sig
-pub enum std.sys.WinWideStorage
+pub enum std.sys.WinWideStorage { Stack, Heap }
 ```
 
-Which backing buffer holds the NUL-terminated UTF-16 output written by `win_encode_wide_path_into` or `win_encode_wide_nul_into`.
+Which backing buffer holds the NUL-terminated UTF-16 output written by
+`win_encode_wide_path_into` or `win_encode_wide_nul_into`.
 
 <p class="ref-kind">Constants</p>
 
@@ -5823,7 +8436,9 @@ Which backing buffer holds the NUL-terminated UTF-16 output written by `win_enco
 pub const std.sys.WIN_WIDE_SCRATCH_CAP: u64
 ```
 
-Capacity in UTF-16 code units of `WinWideScratch` (`544` bytes): fits up to `271` final code units plus one trailing `0u16` NUL, including a 259-unit UNC path expanded with `\\?\UNC\` (`265` units + NUL = `266 <= 272`).
+Capacity in UTF-16 code units of `WinWideScratch` (`544` bytes): fits up to `271` final code
+units plus one trailing `0u16` NUL, including a 259-unit UNC path expanded with `\\?\UNC\`
+(`265` units + NUL = `266 <= 272`).
 
 <p class="ref-kind">Functions</p>
 
@@ -5833,7 +8448,10 @@ Capacity in UTF-16 code units of `WinWideScratch` (`544` bytes): fits up to `271
 pub fn std.sys.canon_rel_path(path: str) -> str fails { std.sys.PathEscape }
 ```
 
-The store's canonical relative path: `\\` and `/` both become `/`, `.` and empty segments vanish, an internal `..` pops the segment before it, and an absolute path, a drive or any colon, or a `..` that would climb above the root fails `PathEscape`.
+The store's canonical relative path: `\\` and `/` both become `/`, `.` and empty segments
+vanish, an internal `..` pops the segment before it, and an absolute path, a drive or any
+colon, or a `..` that would climb above the root fails `PathEscape`. Two spellings of one
+file therefore hash identically in every OS's store view.
 
 <div class="ref-item" id="std-sys-to_win32_wide_path"><a class="ref-name" href="#std-sys-to_win32_wide_path">std.sys.to_win32_wide_path</a></div>
 
@@ -5842,6 +8460,11 @@ pub fn std.sys.to_win32_wide_path(path: str) -> Vec<u16>
 ```
 
 `path` as the NUL-terminated UTF-16 a Win32 `*W` call takes, with every `/` written as `\\`.
+When a normalized absolute path is 248 UTF-16 units or more (and has no `.`/`..` segments),
+adds the Win32 verbatim prefix: `\\?\` for drive-absolute paths (`C:\...`) and `\\?\UNC\`
+for UNC paths (`\\server\share\...`). Already-prefixed (`\\?\`, `\\.\`) and relative paths
+are never double-prefixed or corrupted. The returned list always ends in one `0u16` and is
+built in a single `Vec<u16>` allocation.
 
 <div class="ref-item" id="std-sys-utf16_decode_chunk_into"><a class="ref-name" href="#std-sys-utf16_decode_chunk_into">std.sys.utf16_decode_chunk_into</a></div>
 
@@ -5849,7 +8472,17 @@ pub fn std.sys.to_win32_wide_path(path: str) -> Vec<u16>
 pub fn std.sys.utf16_decode_chunk_into(units: [u16], mut pending_hi: u16, mut out: std.bytes.Bytes) fails { std.sys.Utf16Invalid }
 ```
 
-Appends the UTF-8 encoding of every code unit in `units` to `out`, preserving leading and embedded `U+0000` (`0u16` -> `0x00u8`) instead of stopping at NUL.
+Appends the UTF-8 encoding of every code unit in `units` to `out`, preserving leading and
+embedded `U+0000` (`0u16` -> `0x00u8`) instead of stopping at NUL.
+
+Carries a surrogate pair across chunk boundaries via `pending_hi` (`0u16` when no high
+surrogate is pending, or `0xD800..=0xDBFF` from the previous chunk's final unit):
+- If `pending_hi != 0u16` and `units.len > 0`, `units[0]` must be a low surrogate
+  (`0xDC00..=0xDFFF`); pairs them into the 4-byte UTF-8 scalar and clears `pending_hi`.
+- If `units` ends on a high surrogate at `units.len - 1`, stores it in `pending_hi` for the
+  next chunk rather than failing.
+- Fails `Utf16Invalid { at }` on any lone low surrogate, unpaired high surrogate, or invalid
+  non-zero `pending_hi`, restoring `out` and `pending_hi` to their entry values.
 
 <div class="ref-item" id="std-sys-utf16_decode_finish"><a class="ref-name" href="#std-sys-utf16_decode_finish">std.sys.utf16_decode_finish</a></div>
 
@@ -5857,7 +8490,8 @@ Appends the UTF-8 encoding of every code unit in `units` to `out`, preserving le
 pub fn std.sys.utf16_decode_finish(pending_hi: u16) fails { std.sys.Utf16Invalid }
 ```
 
-Finalizes a chunked UTF-16 decode at end-of-stream, failing `Utf16Invalid { at: 0 }` if a trailing high surrogate is still pending in `pending_hi`.
+Finalizes a chunked UTF-16 decode at end-of-stream, failing `Utf16Invalid { at: 0 }` if a
+trailing high surrogate is still pending in `pending_hi`.
 
 <div class="ref-item" id="std-sys-utf16_slice_to_utf8"><a class="ref-name" href="#std-sys-utf16_slice_to_utf8">std.sys.utf16_slice_to_utf8</a></div>
 
@@ -5865,7 +8499,8 @@ Finalizes a chunked UTF-16 decode at end-of-stream, failing `Utf16Invalid { at: 
 pub fn std.sys.utf16_slice_to_utf8(units: [u16]) -> str fails { std.sys.Utf16Invalid }
 ```
 
-The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { at }` at a lone surrogate.
+The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { at }` at a
+lone surrogate. A high surrogate must be followed by a low one; a low one alone is refused.
 
 <div class="ref-item" id="std-sys-utf16_to_utf8"><a class="ref-name" href="#std-sys-utf16_to_utf8">std.sys.utf16_to_utf8</a></div>
 
@@ -5873,7 +8508,8 @@ The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { a
 pub fn std.sys.utf16_to_utf8(units: Vec<u16>) -> str fails { std.sys.Utf16Invalid }
 ```
 
-The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { at }` at a lone surrogate.
+The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { at }` at a
+lone surrogate. A high surrogate must be followed by a low one; a low one alone is refused.
 
 <div class="ref-item" id="std-sys-utf8_to_utf16_nul"><a class="ref-name" href="#std-sys-utf8_to_utf16_nul">std.sys.utf8_to_utf16_nul</a></div>
 
@@ -5881,7 +8517,8 @@ The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { a
 pub fn std.sys.utf8_to_utf16_nul(s: str) -> Vec<u16>
 ```
 
-The UTF-16 code units of `s` as Win32 `*W` APIs take them: every scalar encoded (a supplementary scalar as its surrogate pair) and one trailing `0u16` NUL.
+The UTF-16 code units of `s` as Win32 `*W` APIs take them: every scalar encoded (a
+supplementary scalar as its surrogate pair) and one trailing `0u16` NUL.
 
 <div class="ref-item" id="std-sys-win_encode_wide_nul_into"><a class="ref-name" href="#std-sys-win_encode_wide_nul_into">std.sys.win_encode_wide_nul_into</a></div>
 
@@ -5889,7 +8526,9 @@ The UTF-16 code units of `s` as Win32 `*W` APIs take them: every scalar encoded 
 pub fn std.sys.win_encode_wide_nul_into(s: str, mut stk: std.sys.WinWideScratch, mut heap: Vec<u16>) -> std.sys.WinWideEncoded
 ```
 
-Encodes `s` as NUL-terminated UTF-16 into caller-owned `stk` when it fits (`<= 271` UTF-16 code units + NUL, zero heap allocations), or spills into `heap` for longer strings.
+Encodes `s` as NUL-terminated UTF-16 into caller-owned `stk` when it fits (`<= 271` UTF-16
+code units + NUL, zero heap allocations), or spills into `heap` for longer strings. Preserves
+slashes verbatim (intended for environment keys and general Win32 `*W` strings).
 
 <div class="ref-item" id="std-sys-win_encode_wide_path_into"><a class="ref-name" href="#std-sys-win_encode_wide_path_into">std.sys.win_encode_wide_path_into</a></div>
 
@@ -5897,11 +8536,17 @@ Encodes `s` as NUL-terminated UTF-16 into caller-owned `stk` when it fits (`<= 2
 pub fn std.sys.win_encode_wide_path_into(path: str, mut stk: std.sys.WinWideScratch, mut heap: Vec<u16>) -> std.sys.WinWideEncoded fails { std.sys.WinPathError }
 ```
 
-Encodes `path` as a NUL-terminated Win32 UTF-16 path into caller-owned `stk` (zero heap allocations whenever the final wide path is `<= 271` code units, including 259-unit UNC paths expanded with `\\?\UNC\`) or falls back to `heap` for longer paths.
+Encodes `path` as a NUL-terminated Win32 UTF-16 path into caller-owned `stk` (zero heap
+allocations whenever the final wide path is `<= 271` code units, including 259-unit UNC paths
+expanded with `\\?\UNC\`) or falls back to `heap` for longer paths.
+
+Rewrites `'/'` to `'\\'` outside already-prefixed verbatim/device paths (`\\?\`, `\\.\`), adds
+`\\?\` / `\\?\UNC\` at the unified `>= 248`-unit threshold for normalized absolute paths
+without `.`/`..` segments, and fails `WinPathError.Empty` or `WinPathError.EmbeddedNul`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.PathEscape</code> <code>std.Eq for std.sys.Utf16Invalid</code> <code>std.Eq for std.sys.WinPathError</code> <code>std.Eq for std.sys.WinWideEncoded</code> <code>std.Eq for std.sys.WinWideStorage</code> <code>std.Show for std.sys.WinPathError</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_PathEscape">std.Eq for std.sys.PathEscape</code> <code id="std-sys-Eq_for_Utf16Invalid">std.Eq for std.sys.Utf16Invalid</code> <code id="std-sys-Eq_for_WinPathError">std.Eq for std.sys.WinPathError</code> <code id="std-sys-Eq_for_WinWideEncoded">std.Eq for std.sys.WinWideEncoded</code> <code id="std-sys-Eq_for_WinWideStorage">std.Eq for std.sys.WinWideStorage</code> <code id="std-sys-Show_for_WinPathError">std.Show for std.sys.WinPathError</code></p>
 
 
 ## std/sys/pal/win/poll.blood
@@ -5911,10 +8556,13 @@ Encodes `path` as a NUL-terminated Win32 UTF-16 path into caller-owned `stk` (ze
 <div class="ref-item" id="std-sys-WinPollMeta"><a class="ref-name" href="#std-sys-WinPollMeta">std.sys.WinPollMeta</a></div>
 
 ```blood sig
-pub struct std.sys.WinPollMeta
+pub struct std.sys.WinPollMeta { fd: i32, slot_gen: u32, token: Token, interest: Interest, is_wake: bool }
 ```
 
-Parallel registration metadata stored beside `Poller.win_fds` on Windows (`win_fds[i]` <-> `win_meta[i]`).
+Parallel registration metadata stored beside `Poller.win_fds` on Windows (`win_fds[i]` <->
+`win_meta[i]`). `is_wake` distinguishes the poller's private loopback wake socket by slot
+identity rather than by `Token` value, so a user socket sharing the same `Token` is never
+drained or misclassified as the waker.
 
 <p class="ref-kind">Constants</p>
 
@@ -5924,7 +8572,8 @@ Parallel registration metadata stored beside `Poller.win_fds` on Windows (`win_f
 pub const std.sys.WIN_POLL_QUEUE: i32
 ```
 
-`Poller.fd` sentinel for a live Windows `WSAPoll` queue (non-negative so shared system-queue guards match POSIX without holding a POSIX kernel descriptor).
+`Poller.fd` sentinel for a live Windows `WSAPoll` queue (non-negative so shared system-queue
+guards match POSIX without holding a POSIX kernel descriptor).
 
 <p class="ref-kind">Functions</p>
 
@@ -5934,7 +8583,12 @@ pub const std.sys.WIN_POLL_QUEUE: i32
 pub fn std.sys.win_poll_collect(fds: [std.sys.WsaPollFd], meta: [std.sys.WinPollMeta], cursor: u64, batch_max: u64, mut out: Vec<std.sys.PollEvent>) -> (u64, bool)
 ```
 
-Scans `fds`/`meta` starting at `cursor` (round-robin), appending up to `batch_max` ready events into `out` with zero heap allocations.
+Scans `fds`/`meta` starting at `cursor` (round-robin), appending up to `batch_max` ready
+events into `out` with zero heap allocations. Returns `(next_cursor, wake_ready)`:
+- `next_cursor` advances past the last visited ready entry when capped by `batch_max`,
+  guaranteeing no socket starves when more than [`std.sys.POLL_BATCH`](std-sys.html#std-sys-POLL_BATCH) sockets stay ready.
+- `wake_ready` is `true` iff the poller's private wake slot (`meta[i].is_wake`) was emitted in
+  this batch (distinguished by slot identity, never by `Token` value).
 
 <div class="ref-item" id="std-sys-win_poll_timeout_ms"><a class="ref-name" href="#std-sys-win_poll_timeout_ms">std.sys.win_poll_timeout_ms</a></div>
 
@@ -5942,7 +8596,11 @@ Scans `fds`/`meta` starting at `cursor` (round-robin), appending up to `batch_ma
 pub fn std.sys.win_poll_timeout_ms(timeout_ns: Option<u64>) -> i32
 ```
 
-Converts `timeout_ns` into the signed millisecond `INT` timeout `WSAPoll` expects: - `None` -> `-1` (wait indefinitely) - `Some(0)` -> `0` (non-blocking probe) - `Some(ns > 0)` -> ceiling-rounded milliseconds clamped to `i32::MAX` (`2_147_483_647`), never overflowing into negative / `INFINITE` (`-1`).
+Converts `timeout_ns` into the signed millisecond `INT` timeout `WSAPoll` expects:
+- `None` -> `-1` (wait indefinitely)
+- `Some(0)` -> `0` (non-blocking probe)
+- `Some(ns > 0)` -> ceiling-rounded milliseconds clamped to `i32::MAX` (`2_147_483_647`),
+  never overflowing into negative / `INFINITE` (`-1`).
 
 <div class="ref-item" id="std-sys-win_wsa_event_of"><a class="ref-name" href="#std-sys-win_wsa_event_of">std.sys.win_wsa_event_of</a></div>
 
@@ -5951,6 +8609,9 @@ pub fn std.sys.win_wsa_event_of(token: std.sys.Token, revents: i16) -> std.sys.P
 ```
 
 Translates one `WSAPoll` `revents` mask for `token` into a [`std.sys.PollEvent`](std-sys.html#std-sys-PollEvent).
+`WSA_POLLHUP` reads as `readable` too (matching POSIX `epoll`/`kqueue`), and `WSA_POLLERR` /
+`WSA_POLLNVAL` set `error` (and wake both read and write waiters so failed non-blocking
+connects never stall).
 
 <div class="ref-item" id="std-sys-win_wsa_events"><a class="ref-name" href="#std-sys-win_wsa_events">std.sys.win_wsa_events</a></div>
 
@@ -5958,11 +8619,12 @@ Translates one `WSAPoll` `revents` mask for `token` into a [`std.sys.PollEvent`]
 pub fn std.sys.win_wsa_events(interest: std.sys.Interest) -> i16
 ```
 
-Translates a [`std.sys.Interest`](std-sys.html#std-sys-Interest) to Winsock2 `WSAPoll` event flags (`WSA_POLLRDNORM` and/or `WSA_POLLWRNORM`).
+Translates a [`std.sys.Interest`](std-sys.html#std-sys-Interest) to Winsock2 `WSAPoll` event flags (`WSA_POLLRDNORM` and/or
+`WSA_POLLWRNORM`). Rejecting `InterestFlag.Edge` happens at registration/modification before calling this.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WinPollMeta</code> <code>std.Show for std.sys.WinPollMeta</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WinPollMeta">std.Eq for std.sys.WinPollMeta</code> <code id="std-sys-Show_for_WinPollMeta">std.Show for std.sys.WinPollMeta</code></p>
 
 
 ## std/sys/pal/win/signals.blood
@@ -6009,7 +8671,8 @@ pub const std.sys.WIN_CTRL_SHUTDOWN_EVENT: u32
 pub fn std.sys.win_ctrl_to_signal(ctrl_type: u32) -> std.Option<std.sys.Signal>
 ```
 
-Maps a Win32 `dwCtrlType` (`CTRL_*_EVENT`) to its [`std.sys.Signal`](std-sys.html#std-sys-Signal), or `None` for unknown control codes.
+Maps a Win32 `dwCtrlType` (`CTRL_*_EVENT`) to its [`std.sys.Signal`](std-sys.html#std-sys-Signal), or `None` for unknown
+control codes.
 
 <div class="ref-item" id="std-sys-win_mask_watches_int"><a class="ref-name" href="#std-sys-win_mask_watches_int">std.sys.win_mask_watches_int</a></div>
 
@@ -6017,7 +8680,8 @@ Maps a Win32 `dwCtrlType` (`CTRL_*_EVENT`) to its [`std.sys.Signal`](std-sys.htm
 pub fn std.sys.win_mask_watches_int(mask: u8) -> bool
 ```
 
-Whether `mask` watches `Int` (requires clearing any inherited `CTRL_C` ignore attribute via `SetConsoleCtrlHandler(NULL, FALSE)` before installing our handler).
+Whether `mask` watches `Int` (requires clearing any inherited `CTRL_C` ignore attribute via
+`SetConsoleCtrlHandler(NULL, FALSE)` before installing our handler).
 
 <div class="ref-item" id="std-sys-win_sig_timeout_ms"><a class="ref-name" href="#std-sys-win_sig_timeout_ms">std.sys.win_sig_timeout_ms</a></div>
 
@@ -6025,7 +8689,8 @@ Whether `mask` watches `Int` (requires clearing any inherited `CTRL_C` ignore at
 pub fn std.sys.win_sig_timeout_ms(timeout_ns: std.Option<u64>) -> u32
 ```
 
-Converts a nanosecond wait budget to ceiling-rounded finite milliseconds clamped below `INFINITE` (`0xFFFF_FFFF`), or `0` for `Some(0)`.
+Converts a nanosecond wait budget to ceiling-rounded finite milliseconds clamped below
+`INFINITE` (`0xFFFF_FFFF`), or `0` for `Some(0)`.
 
 <div class="ref-item" id="std-sys-win_signal_supported"><a class="ref-name" href="#std-sys-win_signal_supported">std.sys.win_signal_supported</a></div>
 
@@ -6034,6 +8699,7 @@ pub fn std.sys.win_signal_supported(sig: std.sys.Signal) -> bool
 ```
 
 Whether `sig` is supported by Windows `SetConsoleCtrlHandler` (`Int`, `Term`, `Hup`, `Quit`).
+`Usr1` and `Usr2` have no Windows console equivalent and are rejected explicitly with `ENOTSUP`.
 
 <div class="ref-item" id="std-sys-win_validate_signals"><a class="ref-name" href="#std-sys-win_validate_signals">std.sys.win_validate_signals</a></div>
 
@@ -6041,7 +8707,8 @@ Whether `sig` is supported by Windows `SetConsoleCtrlHandler` (`Int`, `Term`, `H
 pub fn std.sys.win_validate_signals(signals: std.Vec<std.sys.Signal>) -> u8 fails { std.sys.IoError }
 ```
 
-Validates every signal in `signals` for Windows and returns its deduplicated mask, failing `ENOTSUP` if any unsupported signal (`Usr1` or `Usr2`) is requested.
+Validates every signal in `signals` for Windows and returns its deduplicated mask, failing
+`ENOTSUP` if any unsupported signal (`Usr1` or `Usr2`) is requested.
 
 
 ## std/sys/pal/win/tls_roots.blood
@@ -6054,11 +8721,18 @@ Validates every signal in `signals` for Windows and returns its deduplicated mas
 pub fn std.sys.win_system_trust_roots() -> std.sys.RootSource needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-Loads filtered, canonically ordered DER-encoded X.509 trust roots from the Windows `"ROOT"` CryptoAPI certificate store (capped at `WIN_MAX_ROOT_CERTS = 4096` certificates), excluding any certificate whose DER bytes appear in the `"Disallowed"` system store (`CURRENT_USER` or `LOCAL_MACHINE`), as `RootSource.Der { ca_only: true }`.
+Loads filtered, canonically ordered DER-encoded X.509 trust roots from the Windows `"ROOT"`
+CryptoAPI certificate store (capped at `WIN_MAX_ROOT_CERTS = 4096` certificates), excluding any
+certificate whose DER bytes appear in the `"Disallowed"` system store (`CURRENT_USER` or
+`LOCAL_MACHINE`), as `RootSource.Der { ca_only: true }`. Every `"Disallowed"` certificate is
+also returned, canonically ordered, in `denied`, so a distrusted intermediate or leaf is refused
+on any path and not only as a root. Requires `std.sys.Fs` capability; fails `std.sys.IoError` on non-Windows
+targets or if `crypt32.dll`, `"ROOT"`, or an existing `"Disallowed"` store cannot be opened or
+enumerated.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for WinCertHeader</code> <code>std.Eq for WinDisallowedHeaderState</code> <code>std.Eq for WinEkuHeader</code> <code>std.Eq for WinEkuProp</code> <code>std.Eq for WinEkuQuery</code> <code>std.Eq for WinPropState</code> <code>std.Eq for WinRootTrustState</code> <code>std.Show for WinCertHeader</code> <code>std.Show for WinDisallowedHeaderState</code> <code>std.Show for WinEkuHeader</code> <code>std.Show for WinEkuProp</code> <code>std.Show for WinEkuQuery</code> <code>std.Show for WinPropState</code> <code>std.Show for WinRootTrustState</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WinCertHeader">std.Eq for std.sys.WinCertHeader</code> <code id="std-sys-Eq_for_WinDisallowedHeaderState">std.Eq for std.sys.WinDisallowedHeaderState</code> <code id="std-sys-Eq_for_WinEkuHeader">std.Eq for std.sys.WinEkuHeader</code> <code id="std-sys-Eq_for_WinEkuProp">std.Eq for std.sys.WinEkuProp</code> <code id="std-sys-Eq_for_WinEkuQuery">std.Eq for std.sys.WinEkuQuery</code> <code id="std-sys-Eq_for_WinPropState">std.Eq for std.sys.WinPropState</code> <code id="std-sys-Eq_for_WinRootTrustState">std.Eq for std.sys.WinRootTrustState</code> <code id="std-sys-Show_for_WinCertHeader">std.Show for std.sys.WinCertHeader</code> <code id="std-sys-Show_for_WinDisallowedHeaderState">std.Show for std.sys.WinDisallowedHeaderState</code> <code id="std-sys-Show_for_WinEkuHeader">std.Show for std.sys.WinEkuHeader</code> <code id="std-sys-Show_for_WinEkuProp">std.Show for std.sys.WinEkuProp</code> <code id="std-sys-Show_for_WinEkuQuery">std.Show for std.sys.WinEkuQuery</code> <code id="std-sys-Show_for_WinPropState">std.Show for std.sys.WinPropState</code> <code id="std-sys-Show_for_WinRootTrustState">std.Show for std.sys.WinRootTrustState</code></p>
 
 
 ## std/sys/poll.blood
@@ -6071,7 +8745,10 @@ Loads filtered, canonically ordered DER-encoded X.509 trust roots from the Windo
 pub shareable service std.sys.Poll default std.sys.Poll.Live
 ```
 
-Readiness polling: register descriptors under a token, then wait for any of them.
+Readiness polling: register descriptors under a token, then wait for any of them. Events go
+into the caller's own list, which `wait` clears and refills in place, so a loop that reserves
+its list once never allocates again. Every layer is stateless: the queue is the caller's
+[`std.sys.Poller`](std-sys.html#std-sys-Poller).
 
 <p class="ref-kind">Layers</p>
 
@@ -6081,7 +8758,7 @@ Readiness polling: register descriptors under a token, then wait for any of them
 pub layer std.sys.Poll.Live: std.sys.Poll
 ```
 
-The machine's readiness queue.
+The machine's readiness queue. See [`std.sys.Poll`](std-sys.html#std-sys-Poll).
 
 <p class="ref-kind">Structs</p>
 
@@ -6091,7 +8768,10 @@ The machine's readiness queue.
 pub linear struct std.rt.AtomicCell
 ```
 
-The address of a heap-pinned, refcounted atomic cell, held as one reference to it.
+The address of a heap-pinned, refcounted atomic cell, held as one reference to it. The
+compiler's crossing rules make `std.rt.AtomicCell` always `Portable + Shareable` (every thread
+only touches the cell's bytes through atomics), and `linear` keeps a holder from dropping its
+reference silently: it must be spent with an explicit release.
 
 <div class="ref-item" id="std-sys-EpollShape"><a class="ref-name" href="#std-sys-EpollShape">std.sys.EpollShape</a></div>
 
@@ -6099,7 +8779,11 @@ The address of a heap-pinned, refcounted atomic cell, held as one reference to i
 pub struct std.sys.EpollShape
 ```
 
-Where one kernel event sits in the queue's event buffer, in 32-bit words: `stride` from one event to the next and `data_word` the word holding `data`'s low half.
+Where one kernel event sits in the queue's event buffer, in 32-bit words: `stride` from one
+event to the next and `data_word` the word holding `data`'s low half. `epoll` packs an entry
+into 3 words on x86_64 and 4 (with a pad word before `data`) on arm64, so the queue records its
+kernel's shape once at `open` and every wait reads sizes rather than asking `uname(2)` again.
+`kqueue`'s `Kevent64` has one shape everywhere, so its queue leaves both zero.
 
 <div class="ref-item" id="std-sys-Interest"><a class="ref-name" href="#std-sys-Interest">std.sys.Interest</a></div>
 
@@ -6109,21 +8793,35 @@ pub struct std.sys.Interest
 
 Which readiness a registration asks for: `std.sys.Interest.of(.Readable).with(.Edge)`.
 
+Stored as a 1-byte [`std.Flags8`](std-bit.html#std-Flags8) over [`std.sys.InterestFlag`](std-sys.html#std-sys-InterestFlag) so report-only flags
+(`Hangup`, `Failed`) and unknown bits are unrepresentable. `Interest.empty()` is a valid value
+for `EPOLL_CTL_DEL` and unwatched-slot sentinels, though backends reject empty or `Edge`-only
+registrations with `EINVAL`.
+
 <div class="ref-item" id="std-sys-Poller"><a class="ref-name" href="#std-sys-Poller">std.sys.Poller</a></div>
 
 ```blood sig
 pub struct std.sys.Poller
 ```
 
-An owned readiness queue: the kernel's queue descriptor in `fd`, or [`std.sys.MOCK_QUEUE`](std-sys.html#std-sys-MOCK_QUEUE) for [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test), which keeps its registrations in `regs`.
+An owned readiness queue: the kernel's queue descriptor in `fd`, or [`std.sys.MOCK_QUEUE`](std-sys.html#std-sys-MOCK_QUEUE) for
+[`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test), which keeps its registrations in `regs`. Every op
+takes it `mut` and `close` spends it, so one queue has one owner and a handle used after its
+close fails. `wake_cell` is allocated lazily on the first [`std.sys.Poller.waker`](std-sys.html#std-sys-Poller-waker) call or the
+first blocking wait in a live task scope (`0` otherwise, so a queue that needs neither pays
+nothing for it).
 
 <div class="ref-item" id="std-sys-PollEvent"><a class="ref-name" href="#std-sys-PollEvent">std.sys.PollEvent</a></div>
 
 ```blood sig
-pub struct std.sys.PollEvent
+pub struct std.sys.PollEvent { token: Token, readable: bool, writable: bool, hangup: bool, error: bool }
 ```
 
-One ready descriptor, as `wait` reports it: its token, and which of the four readinesses it came back with.
+One ready descriptor, as `wait` reports it: its token, and which of the four readinesses it
+came back with. A hangup usually reads as `readable` too, because a read of a closed peer
+returns `0` at once rather than blocking. With [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live), `error` sets `readable` and
+`writable` too, and on macOS one `wait` can return two events for a token, one for reading and
+one for writing.
 
 <div class="ref-item" id="std-sys-PollReg"><a class="ref-name" href="#std-sys-PollReg">std.sys.PollReg</a></div>
 
@@ -6131,7 +8829,7 @@ One ready descriptor, as `wait` reports it: its token, and which of the four rea
 pub struct std.sys.PollReg
 ```
 
-A registration in a mock or Darwin poller.
+A registration in a mock or Darwin poller. Only the mock supplies its own readiness bits.
 
 <div class="ref-item" id="std-sys-ReadySet"><a class="ref-name" href="#std-sys-ReadySet">std.sys.ReadySet</a></div>
 
@@ -6139,15 +8837,18 @@ A registration in a mock or Darwin poller.
 pub struct std.sys.ReadySet
 ```
 
-Which readiness conditions a [`std.sys.PollReg`](std-sys.html#std-sys-PollReg) reports: `std.sys.ReadySet.of(.Readable).with(.Hangup)`.
+Which readiness conditions a [`std.sys.PollReg`](std-sys.html#std-sys-PollReg) reports:
+`std.sys.ReadySet.of(.Readable).with(.Hangup)`.
 
 <div class="ref-item" id="std-sys-Token"><a class="ref-name" href="#std-sys-Token">std.sys.Token</a></div>
 
 ```blood sig
-pub struct std.sys.Token
+pub struct std.sys.Token { raw: u64 }
 ```
 
-What a ready event names back: the tag the caller registered its descriptor under, unchanged through the kernel, so a program tells a listener, a timer and a client apart without a map beside the queue.
+What a ready event names back: the tag the caller registered its descriptor under, unchanged
+through the kernel, so a program tells a listener, a timer and a client apart without a map
+beside the queue.
 
 <div class="ref-item" id="std-sys-Waker"><a class="ref-name" href="#std-sys-Waker">std.sys.Waker</a></div>
 
@@ -6155,33 +8856,52 @@ What a ready event names back: the tag the caller registered its descriptor unde
 pub struct std.sys.Waker
 ```
 
-`Shareable` + `Portable` cross-thread wake handle for a [`std.sys.Poller`](std-sys.html#std-sys-Poller) (non-copy, non-discard via its sealed [`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell), so `.clone()` is refused and every handle is explicitly `.release()`d; call `.share()` to hand a second owned reference to another thread, or borrow across a scoped `fork`).
+`Shareable` + `Portable` cross-thread wake handle for a [`std.sys.Poller`](std-sys.html#std-sys-Poller) (non-copy, non-discard via its sealed
+[`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell), so `.clone()` is refused and every handle is explicitly `.release()`d; call `.share()` to
+hand a second owned reference to another thread, or borrow across a scoped `fork`).
+
+Multiple concurrent [`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake) calls before the next `Poll.wait` drains coalesce
+into at most one kernel signal (`eventfd` write on Linux, `EVFILT_USER` `NOTE_TRIGGER` on
+Darwin, atomic bit on [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test)). After `Poll.close`, `wake`
+is a lock-free no-op and never touches a reused descriptor.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-InterestFlag"><a class="ref-name" href="#std-sys-InterestFlag">std.sys.InterestFlag</a></div>
 
 ```blood sig
-pub enum std.sys.InterestFlag
+pub enum std.sys.InterestFlag { Readable, Writable, Edge }
 ```
 
 One flag a [`std.sys.Poll`](std-sys.html#std-sys-Poll) registration can request.
 
+- `Readable`: Wake when the descriptor can be read without blocking.
+- `Writable`: Wake when the descriptor can be written without blocking.
+- `Edge`: Request edge-triggered readiness (`EPOLLET`, `EV_CLEAR`): one event when the descriptor changes state, rather than one every turn while it stays ready.
+
 <div class="ref-item" id="std-sys-LinuxWaitMode"><a class="ref-name" href="#std-sys-LinuxWaitMode">std.sys.LinuxWaitMode</a></div>
 
 ```blood sig
-pub enum std.sys.LinuxWaitMode
+pub enum std.sys.LinuxWaitMode { Pwait2, WaitMs }
 ```
 
-How a Linux [`std.sys.Poller`](std-sys.html#std-sys-Poller) waits on non-zero finite timeouts: nanosecond `epoll_pwait2` (Linux >= 5.11), latching to `epoll_wait` (whole-millisecond ceiling) once if the kernel or seccomp reports `ENOSYS` or `EPERM`.
+How a Linux [`std.sys.Poller`](std-sys.html#std-sys-Poller) waits on non-zero finite timeouts: nanosecond `epoll_pwait2`
+(Linux >= 5.11), latching to `epoll_wait` (whole-millisecond ceiling) once if the kernel or
+seccomp reports `ENOSYS` or `EPERM`. Android before API 35 starts at `WaitMs`, because its app
+filter kills the process instead of reporting an error.
 
 <div class="ref-item" id="std-sys-Ready"><a class="ref-name" href="#std-sys-Ready">std.sys.Ready</a></div>
 
 ```blood sig
-pub enum std.sys.Ready
+pub enum std.sys.Ready { Readable, Writable, Hangup, Failed }
 ```
 
 One readiness condition reported back by a mock or simulated poller.
+
+- `Readable`: The descriptor can be read without blocking.
+- `Writable`: The descriptor can be written without blocking.
+- `Hangup`: The peer closed its side (`EPOLLRDHUP`/`EPOLLHUP`, `EV_EOF`).
+- `Failed`: The queue could not watch the descriptor (`EPOLLERR`, `EV_ERROR`).
 
 <p class="ref-kind">Constants</p>
 
@@ -6191,7 +8911,9 @@ One readiness condition reported back by a mock or simulated poller.
 pub const std.sys.CLOSED_QUEUE: i32
 ```
 
-`Poller.fd` once `close` has taken the queue back.
+`Poller.fd` once `close` has taken the queue back. Every op refuses it, so a handle used
+twice over after its close fails instead of writing to a descriptor the process has since
+reused.
 
 <div class="ref-item" id="std-sys-MOCK_QUEUE"><a class="ref-name" href="#std-sys-MOCK_QUEUE">std.sys.MOCK_QUEUE</a></div>
 
@@ -6207,7 +8929,9 @@ pub const std.sys.MOCK_QUEUE: i32
 pub const std.sys.POLL_BATCH: u64
 ```
 
-Shared default event-batch size (used by Darwin `KeventBatch64`, 64 × 48 = 3072 bytes, Windows `WSAPoll`, and `epoll_wait_kevents`).
+Shared default event-batch size (used by Darwin `KeventBatch64`, 64 × 48 = 3072 bytes,
+Windows `WSAPoll`, and `epoll_wait_kevents`). See [`std.sys.Poll.batch_capacity`](std-sys.html#std-sys-Poll-batch_capacity) for the
+active provider's batch threshold (512 for Linux `Poll.Live`).
 
 <div class="ref-item" id="std-sys-WAKE_CHANNEL_TOKEN"><a class="ref-name" href="#std-sys-WAKE_CHANNEL_TOKEN">std.sys.WAKE_CHANNEL_TOKEN</a></div>
 
@@ -6215,7 +8939,11 @@ Shared default event-batch size (used by Darwin `KeventBatch64`, 64 × 48 = 3072
 pub const std.sys.WAKE_CHANNEL_TOKEN: std.sys.Token
 ```
 
-The kernel tag of a queue's own wake channel (`u64.MAX - 255`): Linux registers the channel's `eventfd` under it whichever [`std.sys.Token`](std-sys.html#std-sys-Token) its [`std.sys.Waker`](std-sys.html#std-sys-Waker) reports, so the channel's event is told from a descriptor's by tag alone, never by draining the `eventfd` to see.
+The kernel tag of a queue's own wake channel (`u64.MAX - 255`): Linux registers the channel's
+`eventfd` under it whichever [`std.sys.Token`](std-sys.html#std-sys-Token) its [`std.sys.Waker`](std-sys.html#std-sys-Waker) reports, so the channel's
+event is told from a descriptor's by tag alone, never by draining the `eventfd` to see. A
+channel also ends a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait whose task scope is cancelled, before any
+`Poller.waker` call. `Poll.Live` and `Poll.Test` `register` and `modify` refuse it for a descriptor.
 
 <div class="ref-item" id="std-sys-WAKE_TOKEN"><a class="ref-name" href="#std-sys-WAKE_TOKEN">std.sys.WAKE_TOKEN</a></div>
 
@@ -6224,6 +8952,83 @@ pub const std.sys.WAKE_TOKEN: std.sys.Token
 ```
 
 Conventional sentinel token for a [`std.sys.Poller`](std-sys.html#std-sys-Poller)'s cross-thread [`std.sys.Waker`](std-sys.html#std-sys-Waker).
+Callers may pass any [`std.sys.Token`](std-sys.html#std-sys-Token) to [`std.sys.Poller.waker`](std-sys.html#std-sys-Poller-waker).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Poll-batch_capacity"><a class="ref-name" href="#std-sys-Poll-batch_capacity">std.sys.Poll.batch_capacity</a></div>
+
+```blood sig
+fn std.sys.Poll.batch_capacity() -> u64
+```
+
+Single-wait event-count threshold the active provider uses to judge whether `wait` may have
+left more ready descriptors behind. Defaults to [`std.sys.POLL_BATCH`](std-sys.html#std-sys-POLL_BATCH) (64);
+[`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) overrides this to `LINUX_POLL_BATCH` (512) on Linux.
+[`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) drains every ready registration without a cap and inherits the 64
+default. Wrapper layers that forward `..` to an inner `Poll` and cap `wait` below the inner
+provider's batch size must also override `batch_capacity`.
+
+<div class="ref-item" id="std-sys-Poll-close"><a class="ref-name" href="#std-sys-Poll-close">std.sys.Poll.close</a></div>
+
+```blood sig
+fn std.sys.Poll.close(mut p: Poller) fails { IoError }
+```
+
+Closes the queue, releasing the kernel's descriptor, and leaves `p` spent: every later op
+on it fails `Invalid` rather than reaching a descriptor the process has since reused. A
+second close is a no-op, so a caller that unwinds twice does not fail on the way out.
+Registered descriptors are not closed.
+
+<div class="ref-item" id="std-sys-Poll-deregister"><a class="ref-name" href="#std-sys-Poll-deregister">std.sys.Poll.deregister</a></div>
+
+```blood sig
+fn std.sys.Poll.deregister(mut p: Poller, fd: i32) fails { IoError }
+```
+
+Stops watching `fd`. A descriptor that is not registered is not an error: the answer is the
+same either way, and a caller closing an fd it may or may not have registered says it once.
+Events a `wait` has already returned stay in its buffer, so skip a closed descriptor's.
+
+<div class="ref-item" id="std-sys-Poll-modify"><a class="ref-name" href="#std-sys-Poll-modify">std.sys.Poll.modify</a></div>
+
+```blood sig
+fn std.sys.Poll.modify(mut p: Poller, fd: i32, token: Token, interest: Interest) fails { IoError }
+```
+
+Replaces what `fd`'s events report and ask for. Fails `NotFound` when `fd` is not registered.
+When `std.sys.InterestFlag.Edge` is set, modifying an existing registration rearms kept filters on Linux
+and macOS even if the token is unchanged (matching `epoll_ctl(EPOLL_CTL_MOD)`).
+
+<div class="ref-item" id="std-sys-Poll-open"><a class="ref-name" href="#std-sys-Poll-open">std.sys.Poll.open</a></div>
+
+```blood sig
+fn std.sys.Poll.open() -> Poller fails { IoError }
+```
+
+A new, empty queue.
+
+<div class="ref-item" id="std-sys-Poll-register"><a class="ref-name" href="#std-sys-Poll-register">std.sys.Poll.register</a></div>
+
+```blood sig
+fn std.sys.Poll.register(mut p: Poller, fd: i32, token: Token, interest: Interest) fails { IoError }
+```
+
+Asks for `interest` on descriptor `fd` (`some_fd.raw`), its events tagged `token`.
+Registering a descriptor the queue already holds fails `Exists`. Callers holding a linear
+`std.os.Fd`, `std.os.DirFd`, or `std.os.BorrowedFd` should prefer [`std.sys.Poll.register_fd`](std-sys.html#std-sys-Poll-register_fd).
+
+<div class="ref-item" id="std-sys-Poll-wait"><a class="ref-name" href="#std-sys-Poll-wait">std.sys.Poll.wait</a></div>
+
+```blood sig
+fn std.sys.Poll.wait(mut p: Poller, mut out: std.Vec<PollEvent>, timeout_ns: std.Option<u64>) -> u64 fails { IoError }
+```
+
+Clears `out` at entry before validation (keeping its room), so `out` remains empty on error
+or timeout. Waits until at least one registered descriptor is ready or `timeout_ns` passes
+(`None` waits until one is), appends the ready events and answers how many. A signal that
+ends the wait early reports none (under [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live), setting
+[`std.sys.Poller.was_interrupted`](std-sys.html#std-sys-Poller-was_interrupted) until the next `wait` or `close`); call again.
 
 <p class="ref-kind">Functions</p>
 
@@ -6253,7 +9058,11 @@ pub fn std.rt.AtomicCell.new(addr: u64) -> std.rt.AtomicCell
 pub fn std.rt.poll_cancel_wake(cell: u64)
 ```
 
-Ends a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait whose task scope was cancelled: `std.tasks` calls it from a native cancel for the wait node armed on that scope, while the waiting thread still holds the queue (its wait has not returned, so the cell is alive).
+Ends a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait whose task scope was cancelled: `std.tasks` calls it from a
+native cancel for the wait node armed on that scope, while the waiting thread still holds the
+queue (its wait has not returned, so the cell is alive). Sets `WAKE_FLAG_CANCEL` and signals the
+kernel channel through the same in-flight barrier as [`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake), but never sets
+`WAKE_STATE_PENDING`, so the wait returns early and reports no event for it (`wake_consume`).
 
 <div class="ref-item" id="std-sys-Interest-contains"><a class="ref-name" href="#std-sys-Interest-contains">std.sys.Interest.contains</a></div>
 
@@ -6317,7 +9126,9 @@ Returns `i` with `flag` added.
 pub fn std.sys.Poll.deregister_fd(mut p: std.sys.Poller, fd: std.os.BorrowedFd) needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Stops watching borrowed descriptor `fd` on `p` (no-op if not registered).
+Stops watching borrowed descriptor `fd` on `p` (no-op if not registered). Delegates to
+[`std.sys.Poll.deregister`](std-sys.html#std-sys-Poll-deregister) with the same validation (`EBADF` on negative descriptors under
+`Poll.Live`).
 
 <div class="ref-item" id="std-sys-Poll-modify_fd"><a class="ref-name" href="#std-sys-Poll-modify_fd">std.sys.Poll.modify_fd</a></div>
 
@@ -6325,7 +9136,9 @@ Stops watching borrowed descriptor `fd` on `p` (no-op if not registered).
 pub fn std.sys.Poll.modify_fd(mut p: std.sys.Poller, fd: std.os.BorrowedFd, token: std.sys.Token, interest: std.sys.Interest) needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Replaces `token` and `interest` for borrowed descriptor `fd` on `p`.
+Replaces `token` and `interest` for borrowed descriptor `fd` on `p`. Delegates to
+[`std.sys.Poll.modify`](std-sys.html#std-sys-Poll-modify) with the same validation (`EBADF` on negative descriptors under
+`Poll.Live` and `Poll.Test`).
 
 <div class="ref-item" id="std-sys-Poll-register_fd"><a class="ref-name" href="#std-sys-Poll-register_fd">std.sys.Poll.register_fd</a></div>
 
@@ -6333,7 +9146,11 @@ Replaces `token` and `interest` for borrowed descriptor `fd` on `p`.
 pub fn std.sys.Poll.register_fd(mut p: std.sys.Poller, fd: std.os.BorrowedFd, token: std.sys.Token, interest: std.sys.Interest) needs { std.sys.Poll } fails { std.sys.IoError }
 ```
 
-Registers borrowed descriptor `fd` on `p` for `interest` tagged with `token`, without dismantling the caller's linear [`std.os.Fd`](std-os.html#std-os-Fd) via `into_raw` / `from_raw`.
+Registers borrowed descriptor `fd` on `p` for `interest` tagged with `token`, without
+dismantling the caller's linear [`std.os.Fd`](std-os.html#std-os-Fd) via `into_raw` / `from_raw`. Delegates to
+[`std.sys.Poll.register`](std-sys.html#std-sys-Poll-register) (so [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live), [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test),
+and custom `Poll` layers inherit it unchanged, and `Poll.Live` and `Poll.Test` reject
+negative descriptors with `EBADF`).
 
 <div class="ref-item" id="std-sys-Poller-is_system"><a class="ref-name" href="#std-sys-Poller-is_system">std.sys.Poller.is_system</a></div>
 
@@ -6341,7 +9158,10 @@ Registers borrowed descriptor `fd` on `p` for `interest` tagged with `token`, wi
 pub fn std.sys.Poller.is_system(p: std.sys.Poller) -> bool
 ```
 
-Whether `p` is an open, host-backed readiness queue (an `epoll` or `kqueue` descriptor, or a live Windows `WSAPoll` queue) opened by [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live).
+Whether `p` is an open, host-backed readiness queue (an `epoll` or `kqueue` descriptor, or a
+live Windows `WSAPoll` queue) opened by [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live). Returns `false` for
+[`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) / [`std.sys.test_poller`](std-sys.html#std-sys-test_poller) handles and for any queue after
+[`std.sys.Poll.close`](std-sys.html#std-sys-Poll-close).
 
 <div class="ref-item" id="std-sys-Poller-waker"><a class="ref-name" href="#std-sys-Poller-waker">std.sys.Poller.waker</a></div>
 
@@ -6349,7 +9169,13 @@ Whether `p` is an open, host-backed readiness queue (an `epoll` or `kqueue` desc
 pub fn std.sys.Poller.waker(mut p: std.sys.Poller, token: std.sys.Token) -> std.sys.Waker fails { std.sys.IoError }
 ```
 
-Lazily attaches a cross-thread wake channel to `p` (`eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)` on Linux, `EVFILT_USER` on Darwin, atomic bit on [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test)) delivering `token` from `Poll.wait`, and returns an owned [`std.sys.Waker`](std-sys.html#std-sys-Waker).
+Lazily attaches a cross-thread wake channel to `p` (`eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)`
+on Linux, `EVFILT_USER` on Darwin, atomic bit on [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test))
+delivering `token` from `Poll.wait`, and returns an owned [`std.sys.Waker`](std-sys.html#std-sys-Waker).
+
+Calling again with the same `token` shares the existing wake channel without allocating another
+descriptor; calling with a different `token` fails `Exists`; calling on a closed queue fails
+`Invalid`.
 
 <div class="ref-item" id="std-sys-Poller-was_interrupted"><a class="ref-name" href="#std-sys-Poller-was_interrupted">std.sys.Poller.was_interrupted</a></div>
 
@@ -6357,7 +9183,9 @@ Lazily attaches a cross-thread wake channel to `p` (`eventfd(0, EFD_NONBLOCK | E
 pub fn std.sys.Poller.was_interrupted(p: std.sys.Poller) -> bool
 ```
 
-Whether the last `std.sys.Poll.wait` on `p` returned early because a signal interrupted the kernel wait (`EINTR` / `WSAEINTR`).
+Whether the last [`std.sys.Poll.wait`](std-sys.html#std-sys-Poll-wait) on `p` returned early because a signal interrupted the
+kernel wait (`EINTR` / `WSAEINTR`). Starts `false` and is cleared to `false` at the start of
+every `wait` and on `close` under [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) and [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test).
 
 <div class="ref-item" id="std-sys-ReadySet-contains"><a class="ref-name" href="#std-sys-ReadySet-contains">std.sys.ReadySet.contains</a></div>
 
@@ -6429,7 +9257,9 @@ Whether the [`std.sys.Poller`](std-sys.html#std-sys-Poller) behind `w` has been 
 pub fn std.sys.Waker.release(move w: std.sys.Waker)
 ```
 
-Drops this [`std.sys.Waker`](std-sys.html#std-sys-Waker) handle; frees the shared wake cell when the last handle (and the owning [`std.sys.Poller`](std-sys.html#std-sys-Poller)) have been released.
+Drops this [`std.sys.Waker`](std-sys.html#std-sys-Waker) handle; frees the shared wake cell when the last handle (and the
+owning [`std.sys.Poller`](std-sys.html#std-sys-Poller)) have been released. Under `BLOOD_RT_LOCKDEP=1` or `strict`, traps
+with `TRAP_DEADLOCK` if called while holding any tracked mutex.
 
 <div class="ref-item" id="std-sys-Waker-share"><a class="ref-name" href="#std-sys-Waker-share">std.sys.Waker.share</a></div>
 
@@ -6437,7 +9267,8 @@ Drops this [`std.sys.Waker`](std-sys.html#std-sys-Waker) handle; frees the share
 pub fn std.sys.Waker.share(w: std.sys.Waker) -> std.sys.Waker
 ```
 
-Clones `w` by bumping its atomic reference count (release each clone with [`std.sys.Waker.release`](std-sys.html#std-sys-Waker-release)).
+Clones `w` by bumping its atomic reference count (release each clone with
+[`std.sys.Waker.release`](std-sys.html#std-sys-Waker-release)).
 
 <div class="ref-item" id="std-sys-Waker-signal_count"><a class="ref-name" href="#std-sys-Waker-signal_count">std.sys.Waker.signal_count</a></div>
 
@@ -6445,7 +9276,8 @@ Clones `w` by bumping its atomic reference count (release each clone with [`std.
 pub fn std.sys.Waker.signal_count(w: std.sys.Waker) -> u64
 ```
 
-How many uncoalesced `0 -> 1` wake transitions `w`'s wake channel has issued (equal to the number of kernel wake syscalls on a system queue).
+How many uncoalesced wake attempts `w`'s channel has issued, including retries
+after a failed kernel signal.
 
 <div class="ref-item" id="std-sys-Waker-token"><a class="ref-name" href="#std-sys-Waker-token">std.sys.Waker.token</a></div>
 
@@ -6461,11 +9293,14 @@ The [`std.sys.Token`](std-sys.html#std-sys-Token) delivered by `Poll.wait` when 
 pub fn std.sys.Waker.wake(w: std.sys.Waker)
 ```
 
-Wakes a thread blocked in `Poll.wait` on `w`'s queue.
+Wakes a thread blocked in `Poll.wait` on `w`'s queue. Thread-safe (`Shareable`), zero-alloc,
+1-bit coalesced (repeated calls before `wait` drains emit at most one kernel signal), and a
+lock-free no-op after `Poll.close`. Under `BLOOD_RT_LOCKDEP=1` or `strict`, traps with
+`TRAP_DEADLOCK` if called while holding any tracked mutex.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.BitFlags for std.sys.InterestFlag</code> <code>std.BitFlags for std.sys.Ready</code> <code>std.Eq for std.sys.Interest</code> <code>std.Eq for std.sys.InterestFlag</code> <code>std.Eq for std.sys.LinuxWaitMode</code> <code>std.Eq for std.sys.PollEvent</code> <code>std.Eq for std.sys.Ready</code> <code>std.Eq for std.sys.ReadySet</code> <code>std.Eq for std.sys.Token</code> <code>std.Show for std.sys.Interest</code> <code>std.Show for std.sys.InterestFlag</code> <code>std.Show for std.sys.PollEvent</code> <code>std.Show for std.sys.Ready</code> <code>std.Show for std.sys.ReadySet</code> <code>std.Show for std.sys.Token</code></p>
+<p class="ref-impls"><code id="std-sys-BitFlags_for_InterestFlag">std.BitFlags for std.sys.InterestFlag</code> <code id="std-sys-BitFlags_for_Ready">std.BitFlags for std.sys.Ready</code> <code id="std-sys-Eq_for_Interest">std.Eq for std.sys.Interest</code> <code id="std-sys-Eq_for_InterestFlag">std.Eq for std.sys.InterestFlag</code> <code id="std-sys-Eq_for_LinuxWaitMode">std.Eq for std.sys.LinuxWaitMode</code> <code id="std-sys-Eq_for_PollEvent">std.Eq for std.sys.PollEvent</code> <code id="std-sys-Eq_for_Ready">std.Eq for std.sys.Ready</code> <code id="std-sys-Eq_for_ReadySet">std.Eq for std.sys.ReadySet</code> <code id="std-sys-Eq_for_Token">std.Eq for std.sys.Token</code> <code id="std-sys-Show_for_Interest">std.Show for std.sys.Interest</code> <code id="std-sys-Show_for_InterestFlag">std.Show for std.sys.InterestFlag</code> <code id="std-sys-Show_for_PollEvent">std.Show for std.sys.PollEvent</code> <code id="std-sys-Show_for_Ready">std.Show for std.sys.Ready</code> <code id="std-sys-Show_for_ReadySet">std.Show for std.sys.ReadySet</code> <code id="std-sys-Show_for_Token">std.Show for std.sys.Token</code></p>
 
 
 ## std/sys/poll/backend.blood
@@ -6478,7 +9313,7 @@ Wakes a thread blocked in `Poll.wait` on `w`'s queue.
 fn std.sys.darwin_add(mut p: std.sys.Poller, fd: i32, token: std.sys.Token, interest: std.sys.Interest) -> i32 needs { std.os.KqueueSys }
 ```
 
-A successful add records the original tag and filters.
+A successful add records the original tag and filters. Roll back partial two-filter adds.
 
 <div class="ref-item" id="std-sys-darwin_modify"><a class="ref-name" href="#std-sys-darwin_modify">std.sys.darwin_modify</a></div>
 
@@ -6486,7 +9321,14 @@ A successful add records the original tag and filters.
 fn std.sys.darwin_modify(mut p: std.sys.Poller, fd: i32, token: std.sys.Token, interest: std.sys.Interest) -> i32 needs { std.os.KqueueSys }
 ```
 
-Single-syscall macOS `modify` when `fd` is tracked in `darwin_regs`: emits `EV_DELETE` for dropped filters, `EV_ENABLE` for every kept filter when `InterestFlag.Edge` stays enabled with the same token (rearming already-delivered edges to match Linux `epoll_ctl(EPOLL_CTL_MOD)` while preserving `EV_CLEAR`, or for one kept filter when level-triggered and no filter is dropped to verify the registration still exists), followed by `EV_ADD` for added filters or changed token/edge, all in one `kevent64_8` batch.
+Single-syscall macOS `modify` when `fd` is tracked in `darwin_regs`: emits `EV_DELETE` for
+dropped filters, `EV_ENABLE` for every kept filter when `InterestFlag.Edge` stays enabled with the same token
+(rearming already-delivered edges to match Linux `epoll_ctl(EPOLL_CTL_MOD)` while preserving
+`EV_CLEAR`, or for one kept filter when level-triggered and no filter is dropped to verify the
+registration still exists), followed by `EV_ADD` for added filters or changed token/edge, all
+in one `kevent64_8` batch. On any error (including `ENOENT` from a closed-and-reused fd), rolls
+back with `darwin_forget` and drops the `darwin_regs` entry. Falls back to the untracked
+delete-then-add path when `darwin_regs` misses.
 
 <div class="ref-item" id="std-sys-darwin_modify_delete_code"><a class="ref-name" href="#std-sys-darwin_modify_delete_code">std.sys.darwin_modify_delete_code</a></div>
 
@@ -6494,7 +9336,9 @@ Single-syscall macOS `modify` when `fd` is tracked in `darwin_regs`: emits `EV_D
 pub fn std.sys.darwin_modify_delete_code(del_r: i32, del_w: i32) -> i32
 ```
 
-Combines the two `EV_DELETE` results (read and write filters) for `modify`: any non-`ENOENT` failure wins; `ENOENT` on both means `fd` was unregistered; deleting at least one filter succeeds with `0`.
+Combines the two `EV_DELETE` results (read and write filters) for `modify`:
+any non-`ENOENT` failure wins; `ENOENT` on both means `fd` was unregistered; deleting at
+least one filter succeeds with `0`.
 
 <div class="ref-item" id="std-sys-darwin_register"><a class="ref-name" href="#std-sys-darwin_register">std.sys.darwin_register</a></div>
 
@@ -6502,7 +9346,9 @@ Combines the two `EV_DELETE` results (read and write filters) for `modify`: any 
 fn std.sys.darwin_register(mut p: std.sys.Poller, fd: i32, token: std.sys.Token, interest: std.sys.Interest) -> i32 needs { std.os.KqueueSys }
 ```
 
-Closing an fd removes its filters automatically (e.g.
+Closing an fd removes its filters automatically (e.g. batch child pipes). On a cache hit,
+check a previously installed filter without EV_ADD, retaining its original token. ENOENT
+means the descriptor number was reused and the old registration is gone.
 
 <div class="ref-item" id="std-sys-darwin_wake_register_change"><a class="ref-name" href="#std-sys-darwin_wake_register_change">std.sys.darwin_wake_register_change</a></div>
 
@@ -6526,7 +9372,10 @@ Darwin `Kevent64` change triggering the registered `EVFILT_USER` wake knote cros
 pub fn std.sys.epoll_event_of(data: u64, flags: u32) -> std.sys.PollEvent
 ```
 
-The event one `epoll` entry reports, tagged `data`: `EPOLLIN`, `EPOLLRDHUP`, `EPOLLHUP` and `EPOLLERR` all read as readiness to read, because a read after a hangup returns `0` at once and one on an errored descriptor returns its error at once; `EPOLLOUT` and `EPOLLERR` read as readiness to write, the same both-directions answer `kevent_event_of` gives `EV_ERROR`.
+The event one `epoll` entry reports, tagged `data`: `EPOLLIN`, `EPOLLRDHUP`, `EPOLLHUP` and
+`EPOLLERR` all read as readiness to read, because a read after a hangup returns `0` at once and
+one on an errored descriptor returns its error at once; `EPOLLOUT` and `EPOLLERR` read as
+readiness to write, the same both-directions answer `kevent_event_of` gives `EV_ERROR`.
 
 <div class="ref-item" id="std-sys-epoll_flags"><a class="ref-name" href="#std-sys-epoll_flags">std.sys.epoll_flags</a></div>
 
@@ -6534,7 +9383,8 @@ The event one `epoll` entry reports, tagged `data`: `EPOLLIN`, `EPOLLRDHUP`, `EP
 pub fn std.sys.epoll_flags(interest: std.sys.Interest) -> u32
 ```
 
-The `epoll` events an `Interest` asks for: `EPOLLIN` with `EPOLLRDHUP` (so a closed peer is reported as readiness to read), `EPOLLOUT`, and `EPOLLET` for an edge-triggered register.
+The `epoll` events an `Interest` asks for: `EPOLLIN` with `EPOLLRDHUP` (so a closed peer is
+reported as readiness to read), `EPOLLOUT`, and `EPOLLET` for an edge-triggered register.
 
 <div class="ref-item" id="std-sys-is_pwait2_unsupported"><a class="ref-name" href="#std-sys-is_pwait2_unsupported">std.sys.is_pwait2_unsupported</a></div>
 
@@ -6542,7 +9392,9 @@ The `epoll` events an `Interest` asks for: `EPOLLIN` with `EPOLLRDHUP` (so a clo
 pub fn std.sys.is_pwait2_unsupported(errno: i32) -> bool
 ```
 
-Whether `errno` from `SYS_epoll_pwait2` means the kernel or seccomp filter does not allow it (`ENOSYS` on Linux < 5.11, `EPERM` under legacy seccomp allowlists) and `wait` should fall back to `epoll_wait`.
+Whether `errno` from `SYS_epoll_pwait2` means the kernel or seccomp filter does not allow it
+(`ENOSYS` on Linux < 5.11, `EPERM` under legacy seccomp allowlists) and `wait` should fall
+back to `epoll_wait`.
 
 <div class="ref-item" id="std-sys-kevent_event_of"><a class="ref-name" href="#std-sys-kevent_event_of">std.sys.kevent_event_of</a></div>
 
@@ -6550,7 +9402,9 @@ Whether `errno` from `SYS_epoll_pwait2` means the kernel or seccomp filter does 
 pub fn std.sys.kevent_event_of(ev: std.os.Kevent64) -> std.sys.PollEvent
 ```
 
-The event one `kqueue` `Kevent64` reports: its filter says which readiness (`EVFILT_USER` reports as `readable`), `EV_EOF` that the peer closed, and `EV_ERROR` that the queue refused the descriptor (`data` is the errno).
+The event one `kqueue` `Kevent64` reports: its filter says which readiness (`EVFILT_USER`
+reports as `readable`), `EV_EOF` that the peer closed, and `EV_ERROR` that the queue refused
+the descriptor (`data` is the errno).
 
 <div class="ref-item" id="std-sys-poll_timeout_ms"><a class="ref-name" href="#std-sys-poll_timeout_ms">std.sys.poll_timeout_ms</a></div>
 
@@ -6558,7 +9412,9 @@ The event one `kqueue` `Kevent64` reports: its filter says which readiness (`EVF
 pub fn std.sys.poll_timeout_ms(timeout_ns: std.Option<u64>) -> i32
 ```
 
-The 32-bit words a timeout of `timeout_ns` is worth to `epoll_wait`, which counts whole milliseconds: `-1` waits for ever, and a non-zero ask rounds up so a sub-millisecond timeout never spin-loops at `0` ms when `epoll_pwait2` is unavailable.
+The 32-bit words a timeout of `timeout_ns` is worth to `epoll_wait`, which counts whole
+milliseconds: `-1` waits for ever, and a non-zero ask rounds up so a sub-millisecond timeout
+never spin-loops at `0` ms when `epoll_pwait2` is unavailable.
 
 <div class="ref-item" id="std-sys-poll_timespec"><a class="ref-name" href="#std-sys-poll_timespec">std.sys.poll_timespec</a></div>
 
@@ -6566,7 +9422,9 @@ The 32-bit words a timeout of `timeout_ns` is worth to `epoll_wait`, which count
 pub fn std.sys.poll_timespec(timeout_ns: std.Option<u64>) -> std.Option<std.os.Timespec>
 ```
 
-`timeout_ns` as the `timespec` `kevent64` and `epoll_pwait2` count: whole seconds and the nanoseconds after, capped at `2^31 - 1` seconds (about 68 years) because Darwin's `kevent64` fails `EINVAL` on a longer one, as `poll_timeout_ms` caps its milliseconds.
+`timeout_ns` as the `timespec` `kevent64` and `epoll_pwait2` count: whole seconds and the
+nanoseconds after, capped at `2^31 - 1` seconds (about 68 years) because Darwin's `kevent64`
+fails `EINVAL` on a longer one, as `poll_timeout_ms` caps its milliseconds.
 
 
 ## std/sys/poll/test_layer.blood
@@ -6579,7 +9437,9 @@ pub fn std.sys.poll_timespec(timeout_ns: std.Option<u64>) -> std.Option<std.os.T
 pub layer std.sys.Poll.Test: std.sys.Poll
 ```
 
-A queue a test drives: the handle holds the registrations, the test says what is ready, [`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake) sets an atomic coalesced pending bit, and no system call runs, so a wait is deterministic on every machine and in every run.
+A queue a test drives: the handle holds the registrations, the test says what is ready,
+[`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake) sets an atomic coalesced pending bit, and no system call runs, so a wait
+is deterministic on every machine and in every run.
 
 <p class="ref-kind">Functions</p>
 
@@ -6613,7 +9473,9 @@ The timeout the last wait on `p` was asked for.
 pub fn std.sys.test_poll_ready(mut p: std.sys.Poller, fd: i32, ready: std.sys.ReadySet) fails { std.sys.IoError }
 ```
 
-Says what a [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) reports for `fd` on the next `wait` as a [`std.sys.ReadySet`](std-sys.html#std-sys-ReadySet); [`std.sys.ReadySet.empty`](std-sys.html#std-sys-ReadySet-empty) makes it quiet again.
+Says what a [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) reports for `fd` on the next `wait` as a
+[`std.sys.ReadySet`](std-sys.html#std-sys-ReadySet); [`std.sys.ReadySet.empty`](std-sys.html#std-sys-ReadySet-empty) makes it quiet again. Each readiness is
+reported once, so the next wait must be told again.
 
 <div class="ref-item" id="std-sys-test_poll_registered"><a class="ref-name" href="#std-sys-test_poll_registered">std.sys.test_poll_registered</a></div>
 
@@ -6629,7 +9491,10 @@ Whether `fd` is registered in `p`.
 pub fn std.sys.test_poll_set_interrupted(mut p: std.sys.Poller, interrupted: bool) fails { std.sys.IoError }
 ```
 
-Sets the interrupted flag reported by [`std.sys.Poller.was_interrupted`](std-sys.html#std-sys-Poller-was_interrupted) on mock queue `p` so custom test `Poll` layers wrapping [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) can exercise the `EINTR` -> `0` contract; fails `Invalid` on a system or closed queue.
+Sets the interrupted flag reported by [`std.sys.Poller.was_interrupted`](std-sys.html#std-sys-Poller-was_interrupted) on mock queue `p` so
+custom test `Poll` layers wrapping [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) can exercise the `EINTR` -> `0`
+contract; fails `Invalid` on a system or closed queue. [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) clears this flag
+to `false` on `wait` and `close`.
 
 <div class="ref-item" id="std-sys-test_poll_set_tag"><a class="ref-name" href="#std-sys-test_poll_set_tag">std.sys.test_poll_set_tag</a></div>
 
@@ -6637,7 +9502,8 @@ Sets the interrupted flag reported by [`std.sys.Poller.was_interrupted`](std-sys
 pub fn std.sys.test_poll_set_tag(mut p: std.sys.Poller, tag: u64) fails { std.sys.IoError }
 ```
 
-Stores an opaque `tag` on mock queue `p` without adding a descriptor registration; fails `Invalid` on a system or closed queue.
+Stores an opaque `tag` on mock queue `p` without adding a descriptor registration; fails
+`Invalid` on a system or closed queue.
 
 <div class="ref-item" id="std-sys-test_poll_tag"><a class="ref-name" href="#std-sys-test_poll_tag">std.sys.test_poll_tag</a></div>
 
@@ -6645,7 +9511,8 @@ Stores an opaque `tag` on mock queue `p` without adding a descriptor registratio
 pub fn std.sys.test_poll_tag(p: std.sys.Poller) -> std.Option<u64>
 ```
 
-The opaque tag stored on mock queue `p` via [`std.sys.test_poll_set_tag`](std-sys.html#std-sys-test_poll_set_tag), or `None` when untagged, closed, or not a mock queue.
+The opaque tag stored on mock queue `p` via [`std.sys.test_poll_set_tag`](std-sys.html#std-sys-test_poll_set_tag), or `None` when
+untagged, closed, or not a mock queue.
 
 <div class="ref-item" id="std-sys-test_poll_waits"><a class="ref-name" href="#std-sys-test_poll_waits">std.sys.test_poll_waits</a></div>
 
@@ -6669,7 +9536,8 @@ How many uncoalesced `0 -> 1` wake transitions `p`'s waker has issued (`0` if no
 pub fn std.sys.test_poller() -> std.sys.Poller
 ```
 
-A fresh mock [`std.sys.Poller`](std-sys.html#std-sys-Poller) with no kernel descriptor behind it, for [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) and custom test `Poll` layers.
+A fresh mock [`std.sys.Poller`](std-sys.html#std-sys-Poller) with no kernel descriptor behind it, for [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test)
+and custom test `Poll` layers.
 
 
 ## std/sys/process.blood
@@ -6683,6 +9551,10 @@ pub shareable extern service std.sys.ProcSys
 ```
 
 The POSIX C calls behind `SystemProcess.run_status`: spawning with one action set, polling and waiting.
+Every call is POSIX MT-Safe (`posix_spawnp`, `waitpid`, `waitid`, `pipe`, `sigmask`), and a run touches
+only pipes and children it made itself, so a scoped worker may reach this service: `bgrep -z`
+forks a decompression tool from inside a directory-walk worker. The process-wide calls here
+(`signal`, `sigaction`, `_exit`, `execve`, and `kill` of a pid outside the run) stay the caller's business.
 
 <p class="ref-kind">Layers</p>
 
@@ -6692,7 +9564,8 @@ The POSIX C calls behind `SystemProcess.run_status`: spawning with one action se
 pub layer std.sys.Process.Test: std.sys.Process
 ```
 
-A deterministic `Process` for tests: an empty `program` fails `NotFound`; every other command returns exit code `0` with empty `stdout` and `stderr`, so `run` never fails `Nonzero`.
+A deterministic `Process` for tests: an empty `program` fails `NotFound`; every other command
+returns exit code `0` with empty `stdout` and `stderr`, so `run` never fails `Nonzero`.
 
 <div class="ref-item" id="std-sys-SystemProcess"><a class="ref-name" href="#std-sys-SystemProcess">std.sys.SystemProcess</a></div>
 
@@ -6700,38 +9573,51 @@ A deterministic `Process` for tests: an empty `program` fails `NotFound`; every 
 pub layer std.sys.SystemProcess: std.sys.Process
 ```
 
-The machine's process layer.
+The machine's process layer. A failure is an `IoError` naming the program or the
+`Stream.File` that can't be opened.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-BatchProgress"><a class="ref-name" href="#std-sys-BatchProgress">std.sys.BatchProgress</a></div>
 
 ```blood sig
-pub struct std.sys.BatchProgress
+pub struct std.sys.BatchProgress { total: u64, completed: u64, failed: u64, last_index: u64, stopped_early: bool, order: std.Vec<u64> }
 ```
 
 Live completion progress updated as each child in `std.sys.run_batch_each` finishes.
+`stopped_early` becomes `true` if the completion callback returns `false` to stop launching
+further queued commands (already-running children still finish and are reaped cleanly).
 
 <div class="ref-item" id="std-sys-BatchSlot"><a class="ref-name" href="#std-sys-BatchSlot">std.sys.BatchSlot</a></div>
 
 ```blood sig
-pub struct std.sys.BatchSlot
+pub struct std.sys.BatchSlot { index: u64, child: Child, out: std.Vec<u8>, err: std.Vec<u8> }
 ```
 
-One child in a `run_batch` window: its place in the batch's answer, the child, and what it has written to its captured streams so far.
+One child in a `run_batch` window: its place in the batch's answer, the child, and what it
+has written to its captured streams so far.
 
 <div class="ref-item" id="std-sys-Child"><a class="ref-name" href="#std-sys-Child">std.sys.Child</a></div>
 
 ```blood sig
-pub struct std.sys.Child
+pub struct std.sys.Child { actions: SpawnActions, actions_live: bool, out: PipeEnds, err: PipeEnds, phase: ChildPhase, budget: RunBudget, spent: bool, grouped: bool }
 ```
 
-One child in the making: its `phase`, the spawn actions and the pipes it owns, so every stage that fails leaves only what `abandon` closes and reaps, and its run `budget`.
+One child in the making: its `phase`, the spawn actions and the pipes it owns, so every stage
+that fails leaves only what `abandon` closes and reaps, and its run `budget`. Each pipe end is
+`Open` while this run holds its descriptor and `Closed` once it doesn't.
+
+`actions_live` says this run's `posix_spawn_file_actions_init` succeeded, so a set is destroyed
+only after a host call really made one: on Darwin the set is one pointer, and the destroy a
+never-initialized set would get dereferences null.
+
+- `spent: bool`: This run killed the child (`SIGKILL`) because its `budget` ran out, so the signal it is reaped with is this run's doing and not the kernel's (an OOM kill leaves it `false`).
+- `grouped: bool`: The child leads a process group of its own (a batch child), so a kill reaches every process it started through `kill(-pid)`.
 
 <div class="ref-item" id="std-sys-PipeEnds"><a class="ref-name" href="#std-sys-PipeEnds">std.sys.PipeEnds</a></div>
 
 ```blood sig
-pub struct std.sys.PipeEnds
+pub struct std.sys.PipeEnds { read: PipeEnd, write: PipeEnd }
 ```
 
 Both ends of one captured pipe as this run owns them, each `Open` until it is closed.
@@ -6739,7 +9625,7 @@ Both ends of one captured pipe as this run owns them, each `Open` until it is cl
 <div class="ref-item" id="std-sys-PipePair"><a class="ref-name" href="#std-sys-PipePair">std.sys.PipePair</a></div>
 
 ```blood sig
-pub struct std.sys.PipePair
+pub struct std.sys.PipePair { read: i32, write: i32 }
 ```
 
 Both ends of one pipe as `pipe` writes them.
@@ -6747,39 +9633,46 @@ Both ends of one pipe as `pipe` writes them.
 <div class="ref-item" id="std-sys-RunBudget"><a class="ref-name" href="#std-sys-RunBudget">std.sys.RunBudget</a></div>
 
 ```blood sig
-pub struct std.sys.RunBudget
+pub struct std.sys.RunBudget { started: u64, limit_ns: u64 }
 ```
 
-A run's budget: the monotonic clock when the child spawned (`started`), and the nanoseconds it may run for (`limit_ns`, `0` for no limit).
+A run's budget: the monotonic clock when the child spawned (`started`), and the nanoseconds
+it may run for (`limit_ns`, `0` for no limit).
 
 <div class="ref-item" id="std-sys-SigSet"><a class="ref-name" href="#std-sys-SigSet">std.sys.SigSet</a></div>
 
 ```blood sig
-pub struct std.sys.SigSet
+pub struct std.sys.SigSet { words: [u64; 16] }
 ```
 
-A `sigset_t`: 4 bytes on Darwin and 128 on glibc Linux.
+A `sigset_t`: 4 bytes on Darwin and 128 on glibc Linux. Signal `n` is bit `n - 1` of the
+first word on both, so a set of the low signals is that one word.
 
 <div class="ref-item" id="std-sys-SpawnActions"><a class="ref-name" href="#std-sys-SpawnActions">std.sys.SpawnActions</a></div>
 
 ```blood sig
-pub struct std.sys.SpawnActions
+pub struct std.sys.SpawnActions { words: [u64; 12] }
 ```
 
-A `posix_spawn_file_actions_t` as `posix_spawn_file_actions_init` fills it, kept as words because the layout differs by host: one opaque pointer on Darwin, and 80 bytes on glibc Linux — two ints, a heap `__actions` pointer and 64 of pad — so 96 bytes hold every host's object.
+A `posix_spawn_file_actions_t` as `posix_spawn_file_actions_init` fills it, kept as words
+because the layout differs by host: one opaque pointer on Darwin, and 80 bytes on glibc
+Linux — two ints, a heap `__actions` pointer and 64 of pad — so 96 bytes hold every host's
+object. Zeroed words are a live empty set the host's calls accept, and copies share the
+words, so the host's heap pointer inside them stays the one set.
 
 <div class="ref-item" id="std-sys-SpawnAttrs"><a class="ref-name" href="#std-sys-SpawnAttrs">std.sys.SpawnAttrs</a></div>
 
 ```blood sig
-pub struct std.sys.SpawnAttrs
+pub struct std.sys.SpawnAttrs { words: [u64; 48] }
 ```
 
-A `posix_spawnattr_t` as `posix_spawnattr_init` fills it, kept as words like `SpawnActions`: one opaque pointer on Darwin and 336 bytes on glibc Linux, so 384 bytes hold every host's.
+A `posix_spawnattr_t` as `posix_spawnattr_init` fills it, kept as words like `SpawnActions`:
+one opaque pointer on Darwin and 336 bytes on glibc Linux, so 384 bytes hold every host's.
 
 <div class="ref-item" id="std-sys-SpawnPid"><a class="ref-name" href="#std-sys-SpawnPid">std.sys.SpawnPid</a></div>
 
 ```blood sig
-pub struct std.sys.SpawnPid
+pub struct std.sys.SpawnPid { value: i32 }
 ```
 
 The `pid_t` `posix_spawn` writes its child into.
@@ -6787,7 +9680,7 @@ The `pid_t` `posix_spawn` writes its child into.
 <div class="ref-item" id="std-sys-SpawnStatus"><a class="ref-name" href="#std-sys-SpawnStatus">std.sys.SpawnStatus</a></div>
 
 ```blood sig
-pub struct std.sys.SpawnStatus
+pub struct std.sys.SpawnStatus { value: i32 }
 ```
 
 The `int` `waitpid` writes a child's wait status into.
@@ -6795,44 +9688,58 @@ The `int` `waitpid` writes a child's wait status into.
 <div class="ref-item" id="std-sys-WaitIdInfo"><a class="ref-name" href="#std-sys-WaitIdInfo">std.sys.WaitIdInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WaitIdInfo
+pub struct std.sys.WaitIdInfo { pid: i32, exit: Exit }
 ```
 
-Decoded child identity and termination status from `std.sys.ProcSys.waitid`.
+Decoded child identity and termination status from [`std.sys.ProcSys.waitid`](std-sys.html#std-sys-ProcSys-waitid).
 
 <div class="ref-item" id="std-sys-WaitSigInfo"><a class="ref-name" href="#std-sys-WaitSigInfo">std.sys.WaitSigInfo</a></div>
 
 ```blood sig
-pub struct std.sys.WaitSigInfo
+pub struct std.sys.WaitSigInfo { signo: i32, errno_val: i32, code: i32, word3: i32, word4: i32, word5: i32, word6: i32, word7: i32, tail: [u64; 12] }
 ```
 
-POSIX `siginfo_t` buffer passed to `std.sys.ProcSys.waitid`, 128 bytes and 8-byte aligned (`sizeof(siginfo_t) == 128` on LP64 Linux, `104` on Darwin; `alignof == 8` on both).
+POSIX `siginfo_t` buffer passed to [`std.sys.ProcSys.waitid`](std-sys.html#std-sys-ProcSys-waitid), 128 bytes and 8-byte aligned
+(`sizeof(siginfo_t) == 128` on LP64 Linux, `104` on Darwin; `alignof == 8` on both).
+`signo`, `errno_val`, and `code` sit at byte offsets `0`, `4`, and `8` on both targets.
+LP64 Linux inserts a 4-byte pad at offset `12`, so `si_pid` and `si_status` sit at `word4`
+(`16`) and `word6` (`24`) on Linux, versus `word3` (`12`) and `word5` (`20`) on Darwin.
+Always zero-initialize with [`std.sys.WaitSigInfo.zero`](std-sys.html#std-sys-WaitSigInfo-zero) before calling `waitid`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-ChildPhase"><a class="ref-name" href="#std-sys-ChildPhase">std.sys.ChildPhase</a></div>
 
 ```blood sig
-pub enum std.sys.ChildPhase
+pub enum std.sys.ChildPhase { Built, Spawned { pid: SpawnPid }, Reaped { exit: Exit, pgid: std.Option<i32> } }
 ```
 
-How far one child got: `Built` before `posix_spawn` starts it, `Spawned` while it runs, and `Reaped` once `waitpid` reported how it ended.
+How far one child got: `Built` before `posix_spawn` starts it, `Spawned` while it runs, and
+`Reaped` once `waitpid` reported how it ended. `pgid` stays `Some(pid)` on `Reaped` only when
+the child led its own process group (`grouped`) and `kill(-pid, 0)` did not report `ESRCH`
+right after reaping (meaning a descendant still held the group alive); it is cleared once
+signalled.
 
 <div class="ref-item" id="std-sys-PipeEnd"><a class="ref-name" href="#std-sys-PipeEnd">std.sys.PipeEnd</a></div>
 
 ```blood sig
-pub enum std.sys.PipeEnd
+pub enum std.sys.PipeEnd { Open { raw: i32 }, Closed }
 ```
 
-One end of a pipe this run owns: `Open` with its raw descriptor while it is live, `Closed` once nothing can read or write it, so a closed end is a state, not a `-1` sentinel.
+One end of a pipe this run owns: `Open` with its raw descriptor while it is live, `Closed`
+once nothing can read or write it, so a closed end is a state, not a `-1` sentinel.
 
 <div class="ref-item" id="std-sys-WhichMode"><a class="ref-name" href="#std-sys-WhichMode">std.sys.WhichMode</a></div>
 
 ```blood sig
-pub enum std.sys.WhichMode
+pub enum std.sys.WhichMode { BinaryOnly, AllowScripts }
 ```
 
-Whether executable lookup ([`std.sys.which`](std-sys.html#std-sys-which)) accepts only native binary executables or also Windows scripts.
+Whether executable lookup ([`std.sys.which`](std-sys.html#std-sys-which)) accepts only native binary executables or also
+Windows scripts.
+
+- `BinaryOnly`: Native executables only: strict Windows allowlist permitting ONLY `.exe` and `.com` (case-insensitive, after stripping trailing dots/spaces), rejecting `.bat`, `.cmd`, `.vbs`, `.js`, `.wsf`, `.msc`, `.txt`, and NTFS Alternate Data Streams (`:` after prefix).
+- `AllowScripts`: Also permits script extensions on Windows (while still rejecting NTFS Alternate Data Streams and CWD/relative `PATH` entries).
 
 <p class="ref-kind">Refined types</p>
 
@@ -6860,7 +9767,8 @@ How long a batch step with no stream left sleeps: the same beat a held-back guar
 pub const std.sys.BATCH_GUARD_BITS: u64
 ```
 
-The signals a batch holds back while its children run, as `SigSet` bits: `SIGHUP` (1), `SIGINT` (2) and `SIGTERM` (15), the same numbers on Darwin and Linux.
+The signals a batch holds back while its children run, as `SigSet` bits: `SIGHUP` (1),
+`SIGINT` (2) and `SIGTERM` (15), the same numbers on Darwin and Linux.
 
 <div class="ref-item" id="std-sys-CLD_DUMPED"><a class="ref-name" href="#std-sys-CLD_DUMPED">std.sys.CLD_DUMPED</a></div>
 
@@ -6888,7 +9796,9 @@ pub const std.sys.CLD_KILLED: i32
 pub const std.sys.MAX_CAPTURE_BYTES: u64
 ```
 
-Default maximum bytes captured per child stream (`stdout` and `stderr` independently: 128 MiB each), large enough for legitimate compiler/benchmark outputs while stopping runaway children (e.g.
+Default maximum bytes captured per child stream (`stdout` and `stderr` independently: 128 MiB
+each), large enough for legitimate compiler/benchmark outputs while stopping runaway children
+(e.g. `yes`) from exhausting host RAM. Exceeding this fails `IoError` with `EFBIG` (27).
 
 <div class="ref-item" id="std-sys-MAX_WIDTH"><a class="ref-name" href="#std-sys-MAX_WIDTH">std.sys.MAX_WIDTH</a></div>
 
@@ -6896,7 +9806,8 @@ Default maximum bytes captured per child stream (`stdout` and `stderr` independe
 pub const std.sys.MAX_WIDTH: u64
 ```
 
-Upper bound on the concurrency `default_width` hands a batch: more children than this gain a build nothing and only crowd the machine.
+Upper bound on the concurrency `default_width` hands a batch: more children than this gain a
+build nothing and only crowd the machine.
 
 <div class="ref-item" id="std-sys-MODE_FILE"><a class="ref-name" href="#std-sys-MODE_FILE">std.sys.MODE_FILE</a></div>
 
@@ -6904,7 +9815,8 @@ Upper bound on the concurrency `default_width` hands a batch: more children than
 pub const std.sys.MODE_FILE: u16
 ```
 
-The mode an ordinary file is created with — read and write for its owner, read for everyone else (`0o644`) — so `Stream.File` and the `check_stream` probe create one the same way.
+The mode an ordinary file is created with — read and write for its owner, read for everyone
+else (`0o644`) — so `Stream.File` and the `check_stream` probe create one the same way.
 
 <div class="ref-item" id="std-sys-P_ALL"><a class="ref-name" href="#std-sys-P_ALL">std.sys.P_ALL</a></div>
 
@@ -6932,7 +9844,8 @@ pub const std.sys.P_PID: i32
 pub const std.sys.PID_MAX: u64
 ```
 
-The largest pid `std.sys.Process.kill` accepts: `pid_t` is a signed int, and a negative one names a process group.
+The largest pid `std.sys.Process.kill` accepts: `pid_t` is a signed int, and a negative one
+names a process group.
 
 <div class="ref-item" id="std-sys-READ_CHUNK"><a class="ref-name" href="#std-sys-READ_CHUNK">std.sys.READ_CHUNK</a></div>
 
@@ -6994,7 +9907,8 @@ The signal a write to a pipe no one reads raises, which ends a process that does
 pub const std.sys.SPAWN_SETPGROUP: i16
 ```
 
-`POSIX_SPAWN_SETPGROUP` (`2` on Darwin and Linux): places a child in its own process group, so a batch budget or `PipeChild.abort` kills its entire process tree.
+`POSIX_SPAWN_SETPGROUP` (`2` on Darwin and Linux): places a child in its own process group, so
+a batch budget or `PipeChild.abort` kills its entire process tree.
 
 <div class="ref-item" id="std-sys-SPAWN_SETSID"><a class="ref-name" href="#std-sys-SPAWN_SETSID">std.sys.SPAWN_SETSID</a></div>
 
@@ -7002,7 +9916,9 @@ pub const std.sys.SPAWN_SETPGROUP: i16
 pub const std.sys.SPAWN_SETSID: i16
 ```
 
-`POSIX_SPAWN_SETSID` (`0x80` on Linux, `0x0400` on Darwin): starts the child in a new session and process group (`sid == pgid == pid`) with no controlling terminal.
+`POSIX_SPAWN_SETSID` (`0x80` on Linux, `0x0400` on Darwin): starts the child in a new session
+and process group (`sid == pgid == pid`) with no controlling terminal. Do not combine with
+`SPAWN_SETPGROUP`, as `setsid` already makes the child a process-group leader.
 
 <div class="ref-item" id="std-sys-SPAWN_SETSIGDEF"><a class="ref-name" href="#std-sys-SPAWN_SETSIGDEF">std.sys.SPAWN_SETSIGDEF</a></div>
 
@@ -7010,7 +9926,8 @@ pub const std.sys.SPAWN_SETSID: i16
 pub const std.sys.SPAWN_SETSIGDEF: i16
 ```
 
-`POSIX_SPAWN_SETSIGDEF` (`4` on Darwin and Linux): resets the attribute's signals to `SIG_DFL` in the child, so a `SIG_IGN` an open `SignalWatcher` installed is not inherited across `exec`.
+`POSIX_SPAWN_SETSIGDEF` (`4` on Darwin and Linux): resets the attribute's signals to `SIG_DFL`
+in the child, so a `SIG_IGN` an open `SignalWatcher` installed is not inherited across `exec`.
 
 <div class="ref-item" id="std-sys-SPAWN_SETSIGMASK"><a class="ref-name" href="#std-sys-SPAWN_SETSIGMASK">std.sys.SPAWN_SETSIGMASK</a></div>
 
@@ -7018,7 +9935,8 @@ pub const std.sys.SPAWN_SETSIGDEF: i16
 pub const std.sys.SPAWN_SETSIGMASK: i16
 ```
 
-`POSIX_SPAWN_SETSIGMASK` (`8` on Darwin and Linux): starts the child with the attribute's signal mask: the mask a batch hands it, less what an open `SignalWatcher` blocked.
+`POSIX_SPAWN_SETSIGMASK` (`8` on Darwin and Linux): starts the child with the attribute's
+signal mask: the mask a batch hands it, less what an open `SignalWatcher` blocked.
 
 <div class="ref-item" id="std-sys-WEXITED"><a class="ref-name" href="#std-sys-WEXITED">std.sys.WEXITED</a></div>
 
@@ -7042,7 +9960,203 @@ pub const std.sys.WNOHANG: i32
 pub const std.sys.WNOWAIT: i32
 ```
 
-`waitid`'s flag keeping a reported child waitable (unreaped) so its PID/PGID stays pinned until a subsequent `waitpid` (`0x0100_0000` on Linux, `0x0000_0020` on Darwin).
+`waitid`'s flag keeping a reported child waitable (unreaped) so its PID/PGID stays pinned
+until a subsequent `waitpid` (`0x0100_0000` on Linux, `0x0000_0020` on Darwin).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-ProcSys-_exit"><a class="ref-name" href="#std-sys-ProcSys-_exit">std.sys.ProcSys._exit</a></div>
+
+```blood sig
+fn std.sys.ProcSys._exit(status: i32) = "_exit"
+```
+
+Ends the process at once with `status`, running no exit handlers.
+
+<div class="ref-item" id="std-sys-ProcSys-actions_destroy"><a class="ref-name" href="#std-sys-ProcSys-actions_destroy">std.sys.ProcSys.actions_destroy</a></div>
+
+```blood sig
+fn std.sys.ProcSys.actions_destroy(mut actions: SpawnActions) -> i32 = "posix_spawn_file_actions_destroy"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-actions_dir"><a class="ref-name" href="#std-sys-ProcSys-actions_dir">std.sys.ProcSys.actions_dir</a></div>
+
+```blood sig
+fn std.sys.ProcSys.actions_dir(mut actions: SpawnActions, path: str) -> i32 fails { std.os.Errno } = "posix_spawn_file_actions_addchdir_np"
+```
+
+Makes `path` the child's working directory, leaving this process where it is (Darwin only;
+call [`std.sys.actions_dir`](std-sys.html#std-sys-actions_dir) for portable Linux/macOS handling).
+
+<div class="ref-item" id="std-sys-ProcSys-actions_dup"><a class="ref-name" href="#std-sys-ProcSys-actions_dup">std.sys.ProcSys.actions_dup</a></div>
+
+```blood sig
+fn std.sys.ProcSys.actions_dup(mut actions: SpawnActions, from: i32, to: i32) -> i32 = "posix_spawn_file_actions_adddup2"
+```
+
+Duplicates this run's pipe `from` to `to` in the child.
+
+<div class="ref-item" id="std-sys-ProcSys-actions_init"><a class="ref-name" href="#std-sys-ProcSys-actions_init">std.sys.ProcSys.actions_init</a></div>
+
+```blood sig
+fn std.sys.ProcSys.actions_init(mut actions: SpawnActions) -> i32 = "posix_spawn_file_actions_init"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-actions_open"><a class="ref-name" href="#std-sys-ProcSys-actions_open">std.sys.ProcSys.actions_open</a></div>
+
+```blood sig
+fn std.sys.ProcSys.actions_open(mut actions: SpawnActions, fd: i32, path: str, flags: i32, mode: u16) -> i32 = "posix_spawn_file_actions_addopen"
+```
+
+Opens `path` in the child as `fd` with `open` `flags`, creating it with `mode`.
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_destroy"><a class="ref-name" href="#std-sys-ProcSys-attrs_destroy">std.sys.ProcSys.attrs_destroy</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_destroy(mut attrs: SpawnAttrs) -> i32 = "posix_spawnattr_destroy"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_flags"><a class="ref-name" href="#std-sys-ProcSys-attrs_flags">std.sys.ProcSys.attrs_flags</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_flags(mut attrs: SpawnAttrs, flags: i16) -> i32 = "posix_spawnattr_setflags"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_init"><a class="ref-name" href="#std-sys-ProcSys-attrs_init">std.sys.ProcSys.attrs_init</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_init(mut attrs: SpawnAttrs) -> i32 = "posix_spawnattr_init"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_pgroup"><a class="ref-name" href="#std-sys-ProcSys-attrs_pgroup">std.sys.ProcSys.attrs_pgroup</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_pgroup(mut attrs: SpawnAttrs, pgroup: i32) -> i32 = "posix_spawnattr_setpgroup"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_sigdefault"><a class="ref-name" href="#std-sys-ProcSys-attrs_sigdefault">std.sys.ProcSys.attrs_sigdefault</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_sigdefault(mut attrs: SpawnAttrs, mut set: SigSet) -> i32 = "posix_spawnattr_setsigdefault"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-attrs_sigmask"><a class="ref-name" href="#std-sys-ProcSys-attrs_sigmask">std.sys.ProcSys.attrs_sigmask</a></div>
+
+```blood sig
+fn std.sys.ProcSys.attrs_sigmask(mut attrs: SpawnAttrs, mut mask: SigSet) -> i32 = "posix_spawnattr_setsigmask"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-darwin_sigaction"><a class="ref-name" href="#std-sys-ProcSys-darwin_sigaction">std.sys.ProcSys.darwin_sigaction</a></div>
+
+```blood sig
+fn std.sys.ProcSys.darwin_sigaction(sig: i32, act: std.Option<std.os.DarwinSigaction>, mut old: std.os.DarwinSigaction) -> i32 fails { std.os.Errno } = "sigaction"
+```
+
+Darwin `sigaction(2)`: when `act` is `Some`, installs it for `sig`; when `None`
+(`NULL`), queries the current disposition without modifying it. Writes the prior/current
+disposition (`sa_handler`, `sa_mask`, `sa_flags`) into `old`.
+
+<div class="ref-item" id="std-sys-ProcSys-execve"><a class="ref-name" href="#std-sys-ProcSys-execve">std.sys.ProcSys.execve</a></div>
+
+```blood sig
+fn std.sys.ProcSys.execve(path: str, argv: std.Vec<str>, envp: std.Vec<str>) -> i32 fails { std.os.Errno } = "execve"
+```
+
+Replaces the current process image with `path`, passing `argv` and `envp` directly (no `PATH` search).
+
+<div class="ref-item" id="std-sys-ProcSys-kill"><a class="ref-name" href="#std-sys-ProcSys-kill">std.sys.ProcSys.kill</a></div>
+
+```blood sig
+fn std.sys.ProcSys.kill(pid: i32, sig: i32) -> i32 = "kill"
+```
+
+Sends `sig` to `pid`, a child this run spawned: `0`, or `-1` with `errno` set.
+
+<div class="ref-item" id="std-sys-ProcSys-linux_sigaction"><a class="ref-name" href="#std-sys-ProcSys-linux_sigaction">std.sys.ProcSys.linux_sigaction</a></div>
+
+```blood sig
+fn std.sys.ProcSys.linux_sigaction(sig: i32, act: std.Option<std.os.LinuxSigaction>, mut old: std.os.LinuxSigaction) -> i32 fails { std.os.Errno } = "sigaction"
+```
+
+Linux `sigaction(2)`: installs `act` for `sig` (or queries when `None`) and saves the
+full prior disposition (`sa_handler`, `sa_mask`, `sa_flags`, `sa_restorer`) into `old`.
+Passes the glibc and musl layout as is, which Android's Bionic misreads.
+
+<div class="ref-item" id="std-sys-ProcSys-pipe"><a class="ref-name" href="#std-sys-ProcSys-pipe">std.sys.ProcSys.pipe</a></div>
+
+```blood sig
+fn std.sys.ProcSys.pipe(mut fds: PipePair) -> i32 fails { std.os.Errno } = "pipe"
+```
+
+<div class="ref-item" id="std-sys-ProcSys-pipe2"><a class="ref-name" href="#std-sys-ProcSys-pipe2">std.sys.ProcSys.pipe2</a></div>
+
+```blood sig
+fn std.sys.ProcSys.pipe2(mut fds: PipePair, flags: i32) -> i32 fails { std.os.Errno } = "pipe2"
+```
+
+`pipe` with `flags` set on both ends as it makes them. Called on Linux only: Darwin's headers
+declare none, though its library exports one.
+
+<div class="ref-item" id="std-sys-ProcSys-send_signal"><a class="ref-name" href="#std-sys-ProcSys-send_signal">std.sys.ProcSys.send_signal</a></div>
+
+```blood sig
+fn std.sys.ProcSys.send_signal(pid: i32, sig: i32) -> i32 fails { std.os.Errno } = "kill"
+```
+
+Sends `sig` to any process `pid` (`SIGTERM` 15, `SIGKILL` 9, `0` to probe it), failing
+with its `errno`.
+
+<div class="ref-item" id="std-sys-ProcSys-sigmask"><a class="ref-name" href="#std-sys-ProcSys-sigmask">std.sys.ProcSys.sigmask</a></div>
+
+```blood sig
+fn std.sys.ProcSys.sigmask(how: i32, mut set: SigSet, mut old: SigSet) -> i32 = "sigprocmask"
+```
+
+Changes this thread's signal mask by `how` with `set`, writing the mask it had into `old`.
+
+<div class="ref-item" id="std-sys-ProcSys-signal"><a class="ref-name" href="#std-sys-ProcSys-signal">std.sys.ProcSys.signal</a></div>
+
+```blood sig
+fn std.sys.ProcSys.signal(sig: i32, handler: u64) -> u64 = "signal"
+```
+
+Sets the process-wide disposition of `sig` to `handler`, answering the one it had.
+
+<div class="ref-item" id="std-sys-ProcSys-sigpending"><a class="ref-name" href="#std-sys-ProcSys-sigpending">std.sys.ProcSys.sigpending</a></div>
+
+```blood sig
+fn std.sys.ProcSys.sigpending(mut set: SigSet) -> i32 = "sigpending"
+```
+
+The signals raised while this thread holds them back.
+
+<div class="ref-item" id="std-sys-ProcSys-spawn_attrs"><a class="ref-name" href="#std-sys-ProcSys-spawn_attrs">std.sys.ProcSys.spawn_attrs</a></div>
+
+```blood sig
+fn std.sys.ProcSys.spawn_attrs(mut pid: SpawnPid, path: str, actions: std.Option<SpawnActions>, attrs: std.Option<SpawnAttrs>, argv: std.Vec<str>, envp: std.Vec<str>) -> i32 fails { std.os.Errno } = "posix_spawnp"
+```
+
+Starts `path` with `argv`, `envp`, optional `actions`, and optional `attrs` (`PATH` search when no `/`).
+
+<div class="ref-item" id="std-sys-ProcSys-wait"><a class="ref-name" href="#std-sys-ProcSys-wait">std.sys.ProcSys.wait</a></div>
+
+```blood sig
+fn std.sys.ProcSys.wait(pid: i32, mut status: SpawnStatus, options: i32) -> i32 fails { std.os.Errno } = "waitpid"
+```
+
+Waits for `pid`, a child this run spawned, and writes its wait status into `status`.
+
+<div class="ref-item" id="std-sys-ProcSys-waitid"><a class="ref-name" href="#std-sys-ProcSys-waitid">std.sys.ProcSys.waitid</a></div>
+
+```blood sig
+fn std.sys.ProcSys.waitid(idtype: i32, id: u32, mut info: WaitSigInfo, options: i32) -> i32 fails { std.os.Errno } = "waitid"
+```
+
+Waits for a child selected by `idtype` (`P_ALL`, `P_PID`, `P_PGID`) and `id` with `options`
+(combining e.g. `WEXITED`, `WNOHANG`, and `WNOWAIT`), writing its `siginfo_t` into `info`.
+Callers must zero-initialize `info` via [`std.sys.WaitSigInfo.zero`](std-sys.html#std-sys-WaitSigInfo-zero) before calling with
+`WNOHANG`, because POSIX returns `0` without guaranteeing `info` is cleared when no child
+changed state.
 
 <p class="ref-kind">Functions</p>
 
@@ -7052,7 +10166,9 @@ pub const std.sys.WNOWAIT: i32
 pub fn std.sys.argv_command(argv: Vec<str>) -> std.sys.Command
 ```
 
-`argv` as a `Command`: `argv[0]` is the program and the rest its args, its stdout is dropped and its stderr captured, the shape a compiler, linker or remote shell is read in.
+`argv` as a `Command`: `argv[0]` is the program and the rest its args, its stdout is dropped
+and its stderr captured, the shape a compiler, linker or remote shell is read in. An empty
+`argv` names no program and fails to start.
 
 <div class="ref-item" id="std-sys-batch_progress"><a class="ref-name" href="#std-sys-batch_progress">std.sys.batch_progress</a></div>
 
@@ -7068,7 +10184,13 @@ Fresh `BatchProgress` ready for `std.sys.run_batch_each`.
 pub fn std.sys.decode_waitid_siginfo(linux: bool, info: std.sys.WaitSigInfo) -> Option<std.sys.WaitIdInfo>
 ```
 
-Decodes `info` filled by `std.sys.ProcSys.waitid` for `WEXITED` using the Linux (`linux == true`) or Darwin (`linux == false`) `siginfo_t` layout.
+Decodes `info` filled by [`std.sys.ProcSys.waitid`](std-sys.html#std-sys-ProcSys-waitid) for `WEXITED` using the Linux
+(`linux == true`) or Darwin (`linux == false`) `siginfo_t` layout. Returns `None` when
+`si_pid <= 0` (no waitable child changed state under `WNOHANG` on a zero-initialized buffer).
+Unlike `waitpid`, `waitid` places the raw exit status or signal number directly in `si_status`:
+`CLD_EXITED` maps to `Exit.Code` (low 8 bits), `CLD_KILLED` and `CLD_DUMPED` map to
+`Exit.Signal` when `1..=255`, and any other `si_code` or out-of-range signal maps to
+`Exit.Unknown` (matching [`std.sys.wait_exit`](std-sys.html#std-sys-wait_exit)).
 
 <div class="ref-item" id="std-sys-default_width"><a class="ref-name" href="#std-sys-default_width">std.sys.default_width</a></div>
 
@@ -7076,7 +10198,8 @@ Decodes `info` filled by `std.sys.ProcSys.waitid` for `WEXITED` using the Linux 
 pub fn std.sys.default_width() -> std.sys.Width needs { std.os.Libc }
 ```
 
-The concurrency a batch takes when its caller names none: the machine's online cores, clamped to `1..=MAX_WIDTH`.
+The concurrency a batch takes when its caller names none: the machine's online cores,
+clamped to `1..=MAX_WIDTH`.
 
 <div class="ref-item" id="std-sys-exec_replace"><a class="ref-name" href="#std-sys-exec_replace">std.sys.exec_replace</a></div>
 
@@ -7084,7 +10207,9 @@ The concurrency a batch takes when its caller names none: the machine's online c
 pub fn std.sys.exec_replace(path: str, argv: Vec<str>, env: std.sys.EnvMap) needs { std.sys.ProcSys } fails { std.os.Errno }
 ```
 
-Replaces the current POSIX process image with `path`, passing `argv` and `env` verbatim via `execve(2)` (no `PATH` search, no parent-environment mutation, preserving raw POSIX bytes).
+Replaces the current POSIX process image with `path`, passing `argv` and `env` verbatim via
+`execve(2)` (no `PATH` search, no parent-environment mutation, preserving raw POSIX bytes).
+Never returns on success; fails `ENOSYS` on Windows/Wasm or `execve`'s `Errno` on error.
 
 <div class="ref-item" id="std-sys-peek_child_exit"><a class="ref-name" href="#std-sys-peek_child_exit">std.sys.peek_child_exit</a></div>
 
@@ -7092,7 +10217,11 @@ Replaces the current POSIX process image with `path`, passing `argv` and `env` v
 pub fn std.sys.peek_child_exit(pid: i32) -> Option<std.sys.Exit> needs { std.sys.ProcSys } fails { std.sys.IoError }
 ```
 
-Non-blocking `waitid(P_PID, pid, ..., WEXITED | WNOHANG | WNOWAIT)` probe: returns `None` while `pid` is still running, or `Some(exit)` once `pid` has terminated, keeping the zombie unreaped so its PID and PGID cannot be recycled while the caller kills its process group or drains pipes before reaping it.
+Non-blocking `waitid(P_PID, pid, ..., WEXITED | WNOHANG | WNOWAIT)` probe: returns `None`
+while `pid` is still running, or `Some(exit)` once `pid` has terminated, keeping the zombie
+unreaped so its PID and PGID cannot be recycled while the caller kills its process group or
+drains pipes before reaping it. Rejects `pid <= 0` with `IoKind.Invalid` (`EINVAL`); fails
+with `ENOSYS` on Windows and WASM.
 
 <div class="ref-item" id="std-sys-Process-run"><a class="ref-name" href="#std-sys-Process-run">std.sys.Process.run</a></div>
 
@@ -7100,7 +10229,8 @@ Non-blocking `waitid(P_PID, pid, ..., WEXITED | WNOHANG | WNOWAIT)` probe: retur
 pub fn std.sys.Process.run(cmd: std.sys.Command) -> std.sys.Output from {} needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero }
 ```
 
-Runs `cmd` once through the selected `std.sys.Process.run_status` layer.
+Runs `cmd` once through the selected [`std.sys.Process.run_status`](std-sys.html#std-sys-Process-run_status) layer. Only exit code zero
+succeeds. Any other status fails `Nonzero` with the complete output; I/O failures pass through.
 
 <div class="ref-item" id="std-sys-raw_shell_command_for"><a class="ref-name" href="#std-sys-raw_shell_command_for">std.sys.raw_shell_command_for</a></div>
 
@@ -7108,7 +10238,12 @@ Runs `cmd` once through the selected `std.sys.Process.run_status` layer.
 pub fn std.sys.raw_shell_command_for(flavor: std.path.PathFlavor, script: [u8]) -> std.sys.RawCommand needs { std.sys.Env } fails { std.sys.IoError }
 ```
 
-Builds a raw-byte shell command for `script` under `flavor`, rejecting embedded NUL bytes with `IoKind.Invalid`: - POSIX: `["/bin/sh", "-c", "--", script]`, preserving non-UTF-8 bytes verbatim.
+Builds a raw-byte shell command for `script` under `flavor`, rejecting embedded NUL bytes with
+`IoKind.Invalid`:
+- POSIX: `["/bin/sh", "-c", "--", script]`, preserving non-UTF-8 bytes verbatim.
+- Windows: decodes `script` as UTF-8 (failing `IoKind.Invalid` on ill-formed UTF-8) and mirrors
+  [`std.sys.shell_command_for`](std-sys.html#std-sys-shell_command_for), carrying the verbatim `/d /s /c "<script>"` tail in
+  `raw_win_args`.
 
 <div class="ref-item" id="std-sys-run_argvs"><a class="ref-name" href="#std-sys-run_argvs">std.sys.run_argvs</a></div>
 
@@ -7116,7 +10251,10 @@ Builds a raw-byte shell command for `script` under `flavor`, rejecting embedded 
 pub fn std.sys.run_argvs(argvs: Vec<Vec<str>>, width: u64) -> Vec<std.sys.Output> needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Runs each of `argvs` like `run_batch` runs a `Command`, with one difference that is the point of it: stdout is dropped and stderr captured, so a compiler or linker batch reads each child's complaint and exit code and nothing else, and pays for no stdout pipe.
+Runs each of `argvs` like `run_batch` runs a `Command`, with one difference that is the
+point of it: stdout is dropped and stderr captured, so a compiler or linker batch reads each
+child's complaint and exit code and nothing else, and pays for no stdout pipe. `argv[0]` is
+the program, the rest its args; an empty `argv` names no program and fails to start.
 
 <div class="ref-item" id="std-sys-run_batch"><a class="ref-name" href="#std-sys-run_batch">std.sys.run_batch</a></div>
 
@@ -7124,7 +10262,15 @@ Runs each of `argvs` like `run_batch` runs a `Command`, with one difference that
 pub fn std.sys.run_batch(cmds: Vec<std.sys.Command>, width: u64) -> Vec<std.sys.Output> needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Runs `cmds` on this machine with at most `width` children alive at once (at least one), and answers each `Output` in input order.
+Runs `cmds` on this machine with at most `width` children alive at once (at least one), and
+answers each `Output` in input order. A status is data, as in `Process.run_status`: a child a
+signal killed is `Exit.Signal`, never a clean exit, and a child that outlives its budget is
+killed and reads `Exit.Signal` too. A grandchild that outlives its child cannot hold the batch
+open: the pipes it still holds are read out and closed as soon as the child itself is gone. A
+command that fails to start causes `run_batch` to fail with the first spawn error once the
+batch finishes, discarding all outputs; use `run_bytes_batch` or `run_batch_each` to inspect
+per-slot `spawn` errors alongside sibling results.
+Kept as a free function so custom `std.sys.Process` layers do not have to implement a `run_batch` op.
 
 <div class="ref-item" id="std-sys-run_batch_each"><a class="ref-name" href="#std-sys-run_batch_each">std.sys.run_batch_each</a></div>
 
@@ -7132,7 +10278,23 @@ Runs `cmds` on this machine with at most `width` children alive at once (at leas
 pub fn std.sys.run_batch_each(cmds: Vec<std.sys.Command>, width: u64, mut out: Vec<std.sys.Output>, mut progress: std.sys.BatchProgress, on_done: |std.sys.BatchProgress, std.sys.Output| -> bool) -> Option<std.sys.IoError> needs { std.sys.Process }
 ```
 
-Runs `cmds` on this machine with at most `width` children alive at once (at least one), updates `progress` and invokes `on_done(progress, output)` as each child finishes in completion order, writing every `Output` into `out` in input order — the slot that could not start included, as an `Exit.Unknown` the callback saw like any other.
+Runs `cmds` on this machine with at most `width` children alive at once (at least one),
+updates `progress` and invokes `on_done(progress, output)` as each child finishes in
+completion order, writing every `Output` into `out` in input order — the slot that could not
+start included, as an `Exit.Unknown` the callback saw like any other. On POSIX that slot's
+`on_done` runs before the next queued command launches, so a fail-fast callback never pays for
+a command it asked not to start. (Windows' `win_batch_run` records such a slot only in `out`
+and never through `progress`; matching this ordering there is deferred while
+`std/sys/win_process.blood` is fenced.) Returning `false` from `on_done` stops launching
+remaining queued commands while draining and reaping all in-flight children (unlaunched entries
+keep `Exit.Unknown`). Returns `None` on success or `Some(err)` when a command could not start,
+answered after the rest of the batch has run and after `out` holds every slot, so the error
+never takes its neighbours' output with it. The batch's one
+[`std.sys.Poll`](std-sys.html#std-sys-Poll) queue is opened before the first child and closed after the last, so no step
+builds a queue of its own. Each child leads a process group of its own, so a kill takes what it
+started too, and `SIGHUP`, `SIGINT` and `SIGTERM` are held back while the batch runs: one that
+arrives kills and reaps every child's group, then lands, so a stopped caller leaves no orphans.
+An error that stops the whole batch, such as a denied spawn, leaves `out` as it was.
 
 <div class="ref-item" id="std-sys-run_bytes_batch"><a class="ref-name" href="#std-sys-run_bytes_batch">std.sys.run_bytes_batch</a></div>
 
@@ -7140,7 +10302,15 @@ Runs `cmds` on this machine with at most `width` children alive at once (at leas
 pub fn std.sys.run_bytes_batch(cmds: Vec<std.sys.RawCommand>, width: u64) -> Vec<std.sys.BytesOutput> needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Runs `cmds` on this machine with at most `width` children alive at once (at least one) and answers each child's own stdout and stderr bytes in input order: `run_batch`'s window over commands whose words are OS bytes, without the UTF-8 decode its `Output` applies, for a caller that hands a child a name the OS stores as bytes and forwards the bytes it writes back.
+Runs `cmds` on this machine with at most `width` children alive at once (at least one) and
+answers each child's own stdout and stderr bytes in input order: `run_batch`'s window over
+commands whose words are OS bytes, without the UTF-8 decode its `Output` applies, for a caller
+that hands a child a name the OS stores as bytes and forwards the bytes it writes back. A
+command that cannot start is that slot's own answer (`std.sys.BytesOutput.spawn`) while its
+wave's other children finish; a window fault still fails the batch. On Windows, an empty
+program fails its own slot with `IoKind.NotFound`, and a nonempty program with ill-formed
+UTF-8 in `argv` fails its own slot with `IoKind.Invalid` and a lossy UTF-8 `path` before
+lowering through `command_of_raw`, matching the sibling raw runners.
 
 <div class="ref-item" id="std-sys-run_capture_batch"><a class="ref-name" href="#std-sys-run_capture_batch">std.sys.run_capture_batch</a></div>
 
@@ -7157,6 +10327,8 @@ pub fn std.sys.run_prepared_batch(cmds: Vec<std.sys.Command>, width: u64, launch
 ```
 
 POSIX capture for a process supervisor which already knows how to launch each child.
+A successful launch transfers its two read ends and process group to this window. The
+launcher must restore `mask` in the child; the supervisor keeps its signal guard.
 
 <div class="ref-item" id="std-sys-shell_command"><a class="ref-name" href="#std-sys-shell_command">std.sys.shell_command</a></div>
 
@@ -7172,7 +10344,12 @@ Builds a host shell command for `script` using [`std.path.host_flavor`](std-path
 pub fn std.sys.shell_command_for(flavor: std.path.PathFlavor, script: str) -> std.sys.Command needs { std.sys.Env }
 ```
 
-Builds a shell command for `script` under `flavor`: - POSIX: `/bin/sh -c <script>`.
+Builds a shell command for `script` under `flavor`:
+- POSIX: `/bin/sh -c <script>`.
+- Windows: fully-qualified `%ComSpec%` (falling back to fully-qualified
+  `%SystemRoot%\System32\cmd.exe`, else `C:\Windows\System32\cmd.exe`) invoked via
+  [`std.sys.Command.win_shell`](std-sys.html#std-sys-Command-win_shell) (`/d /s /c "<script>"`). Relative `ComSpec`/`SystemRoot`
+  values are ignored so shell dispatch never resolves from CWD.
 
 <div class="ref-item" id="std-sys-slot_spawn_error"><a class="ref-name" href="#std-sys-slot_spawn_error">std.sys.slot_spawn_error</a></div>
 
@@ -7180,7 +10357,10 @@ Builds a shell command for `script` under `flavor`: - POSIX: `/bin/sh -c <script
 pub fn std.sys.slot_spawn_error(err: std.sys.IoError) -> std.sys.IoError
 ```
 
-The `IoError` a window records for a command that could not start, with `path` decoded lossily.
+The `IoError` a window records for a command that could not start, with `path` decoded
+lossily. A [`std.sys.RawCommand`](std-sys.html#std-sys-RawCommand)'s program word is OS bytes carried by an unchecked `str`
+(`os_word`), so the error's path — public, printed, and handed to every caller — is always
+valid UTF-8: a name that is not UTF-8 reaches a child, never a `str` the error exposes.
 
 <div class="ref-item" id="std-sys-wait_no_reap"><a class="ref-name" href="#std-sys-wait_no_reap">std.sys.wait_no_reap</a></div>
 
@@ -7188,7 +10368,12 @@ The `IoError` a window records for a command that could not start, with `path` d
 pub fn std.sys.wait_no_reap(idtype: i32, id: i32, nohang: bool) -> Option<std.sys.WaitIdInfo> needs { std.sys.ProcSys } fails { std.sys.IoError }
 ```
 
-Waits for an exited child selected by `idtype` and `id` with `WEXITED | WNOWAIT` (plus `WNOHANG` when `nohang` is `true`), leaving any matched child unreaped so its PID/PGID stays pinned until a later `waitpid` (`ProcSys.wait`).
+Waits for an exited child selected by `idtype` and `id` with `WEXITED | WNOWAIT` (plus
+`WNOHANG` when `nohang` is `true`), leaving any matched child unreaped so its PID/PGID stays
+pinned until a later `waitpid` (`ProcSys.wait`). Retries `EINTR`, re-zeroing the `siginfo_t`
+buffer before every call, and returns `None` when `nohang` is `true` and no matching child has
+exited. Rejects `id <= 0` for `P_PID`/`P_PGID`, `id != 0` for `P_ALL`, and unknown `idtype`
+values with `IoKind.Invalid` (`EINVAL`); fails with `ENOSYS` on Windows and WASM.
 
 <div class="ref-item" id="std-sys-WaitSigInfo-zero"><a class="ref-name" href="#std-sys-WaitSigInfo-zero">std.sys.WaitSigInfo.zero</a></div>
 
@@ -7196,7 +10381,9 @@ Waits for an exited child selected by `idtype` and `id` with `WEXITED | WNOWAIT`
 pub fn std.sys.WaitSigInfo.zero() -> std.sys.WaitSigInfo
 ```
 
-Returns a zero-initialized [`std.sys.WaitSigInfo`](std-sys.html#std-sys-WaitSigInfo) ready for `std.sys.ProcSys.waitid`.
+Returns a zero-initialized [`std.sys.WaitSigInfo`](std-sys.html#std-sys-WaitSigInfo) ready for [`std.sys.ProcSys.waitid`](std-sys.html#std-sys-ProcSys-waitid).
+POSIX requires zeroing `si_pid` before a `WNOHANG` call because kernels may return `0`
+without clearing the buffer when no waitable child changed state.
 
 <div class="ref-item" id="std-sys-which"><a class="ref-name" href="#std-sys-which">std.sys.which</a></div>
 
@@ -7212,7 +10399,12 @@ Locates executable `prog` for the host target's [`std.path.host_flavor`](std-pat
 pub fn std.sys.which_for(flavor: std.path.PathFlavor, prog: str, mode: std.sys.WhichMode) -> Option<str> needs { std.sys.Env, std.sys.Fs }
 ```
 
-Locates executable `prog` under `flavor` using `std.sys.Env` and `std.sys.Fs`: - On Windows, delegates to the single shared `win_resolve_in_fs` resolver (same rules as `SystemProcess.run_status`: strict `.exe`/`.com` allowlist under `WhichMode.BinaryOnly`, zero CWD hijacking, zero NTFS ADS bypasses).
+Locates executable `prog` under `flavor` using `std.sys.Env` and `std.sys.Fs`:
+- On Windows, delegates to the single shared `win_resolve_in_fs` resolver (same rules as
+  `SystemProcess.run_status`: strict `.exe`/`.com` allowlist under `WhichMode.BinaryOnly`, zero CWD
+  hijacking, zero NTFS ADS bypasses).
+- On POSIX, searches absolute `PATH` directories (or checks `prog` directly when it contains
+  `'/'`), follows symlinks, and enforces execute permission bits (`0o111`).
 
 <div class="ref-item" id="std-sys-width"><a class="ref-name" href="#std-sys-width">std.sys.width</a></div>
 
@@ -7224,7 +10416,7 @@ pub fn std.sys.width(n: u64) -> std.sys.Width
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.WaitIdInfo</code> <code>std.Eq for std.sys.WhichMode</code> <code>std.Show for std.sys.WaitIdInfo</code> <code>std.Show for std.sys.WhichMode</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_WaitIdInfo">std.Eq for std.sys.WaitIdInfo</code> <code id="std-sys-Eq_for_WhichMode">std.Eq for std.sys.WhichMode</code> <code id="std-sys-Show_for_WaitIdInfo">std.Show for std.sys.WaitIdInfo</code> <code id="std-sys-Show_for_WhichMode">std.Show for std.sys.WhichMode</code></p>
 
 
 ## std/sys/process/capture.blood
@@ -7237,15 +10429,25 @@ pub fn std.sys.width(n: u64) -> std.sys.Width
 pub struct std.sys.IoChild
 ```
 
-A running child process with independent, full-duplex `stdin`, `stdout`, and `stderr` pipes ([`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io)).
+A running child process with independent, full-duplex `stdin`, `stdout`, and `stderr` pipes
+([`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io)).
+
+Structurally linear via `guard` (`PipeChildGuard`) and `sigpipe` (which holds a scoped,
+reference-counted `SIG_IGN` while a POSIX `stdin` pipe is open): every handle must be consumed
+by [`std.sys.IoChild.close`](std-sys.html#std-sys-IoChild-close), [`std.sys.IoChild.close_exit`](std-sys.html#std-sys-IoChild-close_exit), [`std.sys.IoChild.wait`](std-sys.html#std-sys-IoChild-wait),
+[`std.sys.IoChild.abort`](std-sys.html#std-sys-IoChild-abort), [`std.sys.IoChild.abort_if_cancelled`](std-sys.html#std-sys-IoChild-abort_if_cancelled), or [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach),
+leaving zero leaked parent descriptors or lingering `SIGPIPE` overrides (and zero zombies
+except when intentionally disowned via `detach` while the parent stays alive).
 
 <div class="ref-item" id="std-sys-IoDetachError"><a class="ref-name" href="#std-sys-IoDetachError">std.sys.IoDetachError</a></div>
 
 ```blood sig
-pub struct std.sys.IoDetachError
+pub struct std.sys.IoDetachError { child: IoChild, error: IoError }
 ```
 
-Returned by [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach) when clearing `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` on a Windows grouped handle fails, returning the untouched linear `child` alongside the `error` so the caller can call `abort`, `wait`, or retry without leaking the handle.
+Returned by [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach) when clearing `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` on a
+Windows grouped handle fails, returning the untouched linear `child` alongside the `error` so
+the caller can call `abort`, `wait`, or retry without leaking the handle.
 
 <div class="ref-item" id="std-sys-PipeChild"><a class="ref-name" href="#std-sys-PipeChild">std.sys.PipeChild</a></div>
 
@@ -7254,6 +10456,9 @@ pub struct std.sys.PipeChild
 ```
 
 A running child process with a writable `stdin` pipe (`std.sys.spawn_stdin`).
+Structurally linear via `guard`: every handle must be consumed by `PipeChild.close(move c)`,
+`PipeChild.close_exit(move c)`, or `PipeChild.abort(move c)`, leaving zero leaked descriptors
+or zombie processes.
 
 <p class="ref-kind">Functions</p>
 
@@ -7263,7 +10468,15 @@ A running child process with a writable `stdin` pipe (`std.sys.spawn_stdin`).
 pub fn std.sys.IoChild.abort(move c: std.sys.IoChild) needs { std.sys.Process }
 ```
 
-Immediately closes all open pipes of `c`, kills its process group (when `own_group` was set) or process tree, reaps it cleanly, and restores the scoped `SIGPIPE` guard.
+Immediately closes all open pipes of `c`, kills its process group (when `own_group` was set) or
+process tree, reaps it cleanly, and restores the scoped `SIGPIPE` guard. If the leader was
+already reaped (for example via [`std.sys.IoChild.try_wait`](std-sys.html#std-sys-IoChild-try_wait) or [`std.sys.IoChild.wait_within`](std-sys.html#std-sys-IoChild-wait_within))
+while `own_group` was set and at least one descendant remained in the group at reap time,
+`abort` still signals `-pgid` (never the positive reaped leader pid) and clears `pgid` to
+terminate remaining group members still holding it (subject to the standard POSIX caveat if
+the last descendant exits before `abort` and the OS wraps PIDs). On Windows, a child launched
+with `SpawnOptions.detached = true` has no Job Object created for this handle, so `abort`
+terminates only the direct child process (not grandchildren, unlike POSIX `kill(-pid)`).
 
 <div class="ref-item" id="std-sys-IoChild-abort_if_cancelled"><a class="ref-name" href="#std-sys-IoChild-abort_if_cancelled">std.sys.IoChild.abort_if_cancelled</a></div>
 
@@ -7271,7 +10484,8 @@ Immediately closes all open pipes of `c`, kills its process group (when `own_gro
 pub fn std.sys.IoChild.abort_if_cancelled(move c: std.sys.IoChild) -> std.Option<std.sys.IoChild> needs { std.sys.Process }
 ```
 
-Kill-on-cancel helper: if the calling task scope is cancelled, aborts and reaps `c` and returns `None`; otherwise returns `Some(c)` untouched.
+Kill-on-cancel helper: if the calling task scope is cancelled, aborts and reaps `c` and returns
+`None`; otherwise returns `Some(c)` untouched.
 
 <div class="ref-item" id="std-sys-IoChild-close"><a class="ref-name" href="#std-sys-IoChild-close">std.sys.IoChild.close</a></div>
 
@@ -7279,7 +10493,8 @@ Kill-on-cancel helper: if the calling task scope is cancelled, aborts and reaps 
 pub fn std.sys.IoChild.close(move c: std.sys.IoChild) -> std.sys.Output needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c`, restores the scoped `SIGPIPE` guard, and returns [`std.sys.Output`](std-sys.html#std-sys-Output).
+Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c`, restores the
+scoped `SIGPIPE` guard, and returns [`std.sys.Output`](std-sys.html#std-sys-Output).
 
 <div class="ref-item" id="std-sys-IoChild-close_exit"><a class="ref-name" href="#std-sys-IoChild-close_exit">std.sys.IoChild.close_exit</a></div>
 
@@ -7287,7 +10502,8 @@ Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c
 pub fn std.sys.IoChild.close_exit(move c: std.sys.IoChild) -> std.sys.Exit needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c`, restores the scoped `SIGPIPE` guard, and returns its raw [`std.sys.Exit`](std-sys.html#std-sys-Exit) without UTF-8 decoding.
+Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c`, restores the
+scoped `SIGPIPE` guard, and returns its raw [`std.sys.Exit`](std-sys.html#std-sys-Exit) without UTF-8 decoding.
 
 <div class="ref-item" id="std-sys-IoChild-close_stdin"><a class="ref-name" href="#std-sys-IoChild-close_stdin">std.sys.IoChild.close_stdin</a></div>
 
@@ -7295,7 +10511,9 @@ Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, reaps `c
 pub fn std.sys.IoChild.close_stdin(mut c: std.sys.IoChild) needs { std.sys.Process }
 ```
 
-Closes `c`'s `stdin` write end to send EOF without waiting or closing `stdout`/`stderr`, and releases `c`'s scoped `SIGPIPE` guard.
+Closes `c`'s `stdin` write end to send EOF without waiting or closing `stdout`/`stderr`, and
+releases `c`'s scoped `SIGPIPE` guard. Safe to call more than once; subsequent non-empty writes
+fail with `IoKind.BrokenPipe`.
 
 <div class="ref-item" id="std-sys-IoChild-detach"><a class="ref-name" href="#std-sys-IoChild-detach">std.sys.IoChild.detach</a></div>
 
@@ -7303,7 +10521,19 @@ Closes `c`'s `stdin` write end to send EOF without waiting or closing `stdout`/`
 pub fn std.sys.IoChild.detach(move c: std.sys.IoChild) -> std.Result<u32, std.sys.IoDetachError> needs { std.sys.Process }
 ```
 
-Disowns the running child without killing or waiting on it, returning `Ok(pid)` with its OS process ID (or `0` if already reaped or on WASM).
+Disowns the running child without killing or waiting on it, returning `Ok(pid)` with its OS
+process ID (or `0` if already reaped or on WASM).
+
+Closes every parent-side pipe descriptor and poller, releases the scoped `SIGPIPE` guard, and
+stops enforcing `cmd.timeout_ns`. On POSIX, `detach` always returns `Ok` and does not call
+`waitpid`: once the caller process exits, PID 1 (or the nearest subreaper) adopts and reaps the
+child; while the caller remains alive, an exited direct child stays a zombie unless reaped
+separately. On Windows, launch with `SpawnOptions.detached = true` so no kill-on-close Job Object
+is created for this handle (note the child still inherits any enclosing Job Object the launcher
+itself belongs to). For Windows handles spawned with `own_group = true` and `detached = false`,
+`detach` clears `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` using a stack-allocated buffer before
+touching any pipe or handle; if that call fails, `detach` returns `Err(IoDetachError)` with the
+untouched `IoChild` so nothing is leaked or closed.
 
 <div class="ref-item" id="std-sys-IoChild-pid"><a class="ref-name" href="#std-sys-IoChild-pid">std.sys.IoChild.pid</a></div>
 
@@ -7319,7 +10549,9 @@ The OS process ID of `c` while running, or `0` once reaped.
 pub fn std.sys.IoChild.read_stderr_some(mut c: std.sys.IoChild, mut into: std.bytes.Bytes) -> u64 fails { std.sys.IoError }
 ```
 
-Reads once from `c`'s `stderr` pipe, appending raw bytes onto `into` (flushing any bytes already buffered first).
+Reads once from `c`'s `stderr` pipe, appending raw bytes onto `into` (flushing any bytes
+already buffered first). Returns `0` at EOF or when `stderr` was not separately captured (for
+example when merged with `Stream.MergeStdout`). Drains any open `stdout` pipe while waiting.
 
 <div class="ref-item" id="std-sys-IoChild-read_stderr_within"><a class="ref-name" href="#std-sys-IoChild-read_stderr_within">std.sys.IoChild.read_stderr_within</a></div>
 
@@ -7327,7 +10559,10 @@ Reads once from `c`'s `stderr` pipe, appending raw bytes onto `into` (flushing a
 pub fn std.sys.IoChild.read_stderr_within(mut c: std.sys.IoChild, mut into: std.bytes.Bytes, timeout_ns: u64) -> u64 fails { std.sys.IoError }
 ```
 
-Like [`std.sys.IoChild.read_stderr_some`](std-sys.html#std-sys-IoChild-read_stderr_some), waiting at most `timeout_ns` (also bounded by `cmd.timeout_ns`).
+Like [`std.sys.IoChild.read_stderr_some`](std-sys.html#std-sys-IoChild-read_stderr_some), waiting at most `timeout_ns` (also bounded by
+`cmd.timeout_ns`). Zero polls once. Fails `IoKind.TimedOut` on timeout (leaving `into`
+unchanged and all pipes open), fails `EINTR` early if the calling task scope is cancelled, and
+returns `0` at EOF. When `stdout` is not open, delegates directly to [`std.sys.read_fd_within`](std-sys.html#std-sys-read_fd_within).
 
 <div class="ref-item" id="std-sys-IoChild-read_stdout_some"><a class="ref-name" href="#std-sys-IoChild-read_stdout_some">std.sys.IoChild.read_stdout_some</a></div>
 
@@ -7335,7 +10570,9 @@ Like [`std.sys.IoChild.read_stderr_some`](std-sys.html#std-sys-IoChild-read_stde
 pub fn std.sys.IoChild.read_stdout_some(mut c: std.sys.IoChild, mut into: std.bytes.Bytes) -> u64 fails { std.sys.IoError }
 ```
 
-Reads once from `c`'s `stdout` pipe, appending raw bytes onto `into` (flushing any bytes already buffered during an earlier write or sibling read first).
+Reads once from `c`'s `stdout` pipe, appending raw bytes onto `into` (flushing any bytes
+already buffered during an earlier write or sibling read first). Returns `0` at EOF or when
+`stdout` was not captured. Drains any open `stderr` pipe while waiting to prevent deadlock.
 
 <div class="ref-item" id="std-sys-IoChild-read_stdout_within"><a class="ref-name" href="#std-sys-IoChild-read_stdout_within">std.sys.IoChild.read_stdout_within</a></div>
 
@@ -7343,7 +10580,10 @@ Reads once from `c`'s `stdout` pipe, appending raw bytes onto `into` (flushing a
 pub fn std.sys.IoChild.read_stdout_within(mut c: std.sys.IoChild, mut into: std.bytes.Bytes, timeout_ns: u64) -> u64 fails { std.sys.IoError }
 ```
 
-Like [`std.sys.IoChild.read_stdout_some`](std-sys.html#std-sys-IoChild-read_stdout_some), waiting at most `timeout_ns` (also bounded by `cmd.timeout_ns`).
+Like [`std.sys.IoChild.read_stdout_some`](std-sys.html#std-sys-IoChild-read_stdout_some), waiting at most `timeout_ns` (also bounded by
+`cmd.timeout_ns`). Zero polls once. Fails `IoKind.TimedOut` on timeout (leaving `into`
+unchanged and all pipes open), fails `EINTR` early if the calling task scope is cancelled, and
+returns `0` at EOF. When `stderr` is not open, delegates directly to [`std.sys.read_fd_within`](std-sys.html#std-sys-read_fd_within).
 
 <div class="ref-item" id="std-sys-IoChild-try_wait"><a class="ref-name" href="#std-sys-IoChild-try_wait">std.sys.IoChild.try_wait</a></div>
 
@@ -7351,7 +10591,9 @@ Like [`std.sys.IoChild.read_stdout_some`](std-sys.html#std-sys-IoChild-read_stdo
 pub fn std.sys.IoChild.try_wait(mut c: std.sys.IoChild) -> std.Option<std.sys.Exit> fails { std.sys.IoError }
 ```
 
-Polls whether `c` has exited without blocking and without closing `stdin`, `stdout`, or `stderr`.
+Polls whether `c` has exited without blocking and without closing `stdin`, `stdout`, or
+`stderr`. Returns `Some(exit)` once the child has exited (caching the exit status so repeated
+calls and the eventual consuming close return the same status), or `None` while still running.
 
 <div class="ref-item" id="std-sys-IoChild-wait"><a class="ref-name" href="#std-sys-IoChild-wait">std.sys.IoChild.wait</a></div>
 
@@ -7359,7 +10601,10 @@ Polls whether `c` has exited without blocking and without closing `stdin`, `stdo
 pub fn std.sys.IoChild.wait(move c: std.sys.IoChild) -> std.sys.Exit needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Waits for `c` to exit while keeping `stdin` open (discarding unread captured `stdout`/`stderr` so the child cannot stall on a full pipe), then closes all pipes, restores the scoped `SIGPIPE` guard, and returns its [`std.sys.Exit`](std-sys.html#std-sys-Exit).
+Waits for `c` to exit while keeping `stdin` open (discarding unread captured `stdout`/`stderr`
+so the child cannot stall on a full pipe), then closes all pipes, restores the scoped `SIGPIPE`
+guard, and returns its [`std.sys.Exit`](std-sys.html#std-sys-Exit). If `cmd.timeout_ns` expires or the calling task scope
+is cancelled, kills and reaps `c` before failing (`IoKind.TimedOut` or `EINTR`).
 
 <div class="ref-item" id="std-sys-IoChild-wait_within"><a class="ref-name" href="#std-sys-IoChild-wait_within">std.sys.IoChild.wait_within</a></div>
 
@@ -7368,6 +10613,10 @@ pub fn std.sys.IoChild.wait_within(mut c: std.sys.IoChild, timeout_ns: u64) -> s
 ```
 
 Waits up to `timeout_ns` for `c` to exit while keeping `stdin` open and without consuming `c`.
+Drains any ready bytes from captured `stdout`/`stderr` pipes into `c`'s internal buffers so a
+child writing before exit cannot deadlock (subsequent reads and `close` return those bytes).
+Returns `Some(exit)` once exited, or `None` if still running after `timeout_ns` (or if the
+calling task scope is cancelled). Fails `IoKind.TimedOut` if `cmd.timeout_ns` expires.
 
 <div class="ref-item" id="std-sys-IoChild-write_all"><a class="ref-name" href="#std-sys-IoChild-write_all">std.sys.IoChild.write_all</a></div>
 
@@ -7375,7 +10624,11 @@ Waits up to `timeout_ns` for `c` to exit while keeping `stdin` open and without 
 pub fn std.sys.IoChild.write_all(mut c: std.sys.IoChild, bytes: [u8]) fails { std.sys.IoError }
 ```
 
-Streams all of `bytes` into `c`'s `stdin` pipe, interleaving non-blocking drains of any captured `stdout`/`stderr` pipes whenever `stdin` fills so bidirectional children never deadlock.
+Streams all of `bytes` into `c`'s `stdin` pipe, interleaving non-blocking drains of any
+captured `stdout`/`stderr` pipes whenever `stdin` fills so bidirectional children never
+deadlock. Retries `EINTR`, fails `IoKind.BrokenPipe` when `stdin` is unpiped, closed, or the
+child closed its read end (without raising `SIGPIPE` on POSIX), fails `IoKind.TimedOut` when
+`cmd.timeout_ns` expires, and fails `EINTR` early if the calling task scope is cancelled.
 
 <div class="ref-item" id="std-sys-IoChild-write_some"><a class="ref-name" href="#std-sys-IoChild-write_some">std.sys.IoChild.write_some</a></div>
 
@@ -7383,7 +10636,10 @@ Streams all of `bytes` into `c`'s `stdin` pipe, interleaving non-blocking drains
 pub fn std.sys.IoChild.write_some(mut c: std.sys.IoChild, bytes: [u8]) -> u64 fails { std.sys.IoError }
 ```
 
-Performs a single non-blocking write attempt to `c`'s `stdin` pipe on POSIX, returning the number of bytes accepted (`0` when `bytes` is empty).
+Performs a single non-blocking write attempt to `c`'s `stdin` pipe on POSIX, returning the
+number of bytes accepted (`0` when `bytes` is empty). Retries `EINTR`, fails
+`IoKind.WouldBlock` when the pipe buffer is full, and fails `IoKind.BrokenPipe` when `stdin` is
+unpiped, closed, or its reader exited. On Windows, writes up to one overlapped pipe chunk.
 
 <div class="ref-item" id="std-sys-PipeChild-abort"><a class="ref-name" href="#std-sys-PipeChild-abort">std.sys.PipeChild.abort</a></div>
 
@@ -7407,7 +10663,8 @@ Closes `c`'s `stdin` pipe, drains remaining captured `stdout`/`stderr`, and reap
 pub fn std.sys.PipeChild.close_exit(move c: std.sys.PipeChild) -> std.sys.Exit needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Closes `c`'s `stdin` pipe, drains any captured streams, reaps the child, and returns its raw [`std.sys.Exit`](std-sys.html#std-sys-Exit) without decoding output to UTF-8.
+Closes `c`'s `stdin` pipe, drains any captured streams, reaps the child, and returns its raw
+[`std.sys.Exit`](std-sys.html#std-sys-Exit) without decoding output to UTF-8.
 
 <div class="ref-item" id="std-sys-spawn_io"><a class="ref-name" href="#std-sys-spawn_io">std.sys.spawn_io</a></div>
 
@@ -7415,7 +10672,22 @@ Closes `c`'s `stdin` pipe, drains any captured streams, reaps the child, and ret
 pub fn std.sys.spawn_io(cmd: std.sys.Command, options: std.sys.SpawnOptions) -> std.sys.IoChild needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Spawns `cmd` for full-duplex streaming I/O according to `options` (honoring `cmd.cwd`, `cmd.env`, `cmd.timeout_ns`, and `cmd.raw_win_args`; `options.stdout` and `options.stderr` override `cmd`'s streams, supporting separate `Stream.Capture` pipes or `Stream.MergeStdout`).
+Spawns `cmd` for full-duplex streaming I/O according to `options` (honoring `cmd.cwd`,
+`cmd.env`, `cmd.timeout_ns`, and `cmd.raw_win_args`; `options.stdout` and `options.stderr`
+override `cmd`'s streams, supporting separate `Stream.Capture` pipes or `Stream.MergeStdout`).
+Set `options.detached = true` and consume the handle with [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach) to start a
+child in its own session/process group that can outlive the launcher.
+
+Every parent pipe end is created close-on-exec (`FD_CLOEXEC`) and non-blocking on POSIX, and
+child pipe ends are closed in the parent immediately after spawn. If any pipe creation, setup,
+or spawn step fails, all already-opened descriptors are closed (and a started child is killed
+and reaped) before failing. When `options.stdin` is `StdinMode.Pipe` on POSIX, `IoChild` holds
+a scoped [`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard) acquired after spawn so broken writes fail with
+`IoKind.BrokenPipe` instead of killing the caller with `SIGPIPE`; [`std.sys.WatchedSpawn`](std-sys.html#std-sys-WatchedSpawn)
+resets `SIGPIPE` to `SIG_DFL` in children while an owning guard is live so unrelated spawns
+never inherit the temporary `SIG_IGN` (preserving an already-ignored parent `SIGPIPE` unless
+`options.reset_sigpipe` is `true`). Fails `IoKind.Denied` when the active
+[`std.sys.Process`](std-sys.html#std-sys-Process) layer does not authorize native spawning.
 
 <div class="ref-item" id="std-sys-spawn_stdin"><a class="ref-name" href="#std-sys-spawn_stdin">std.sys.spawn_stdin</a></div>
 
@@ -7423,7 +10695,9 @@ Spawns `cmd` for full-duplex streaming I/O according to `options` (honoring `cmd
 pub fn std.sys.spawn_stdin(cmd: std.sys.Command) -> std.sys.PipeChild needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Spawns `cmd` in its own process group with a writable `stdin` pipe (`fd 0`) and returns a structurally linear `PipeChild`.
+Spawns `cmd` in its own process group with a writable `stdin` pipe (`fd 0`) and returns a
+structurally linear `PipeChild`. Callers stream input via `PipeChild.write_all` and consume
+the handle via `PipeChild.close(move c)` or `PipeChild.abort(move c)`.
 
 <div class="ref-item" id="std-sys-spawn_stdin_raw"><a class="ref-name" href="#std-sys-spawn_stdin_raw">std.sys.spawn_stdin_raw</a></div>
 
@@ -7432,6 +10706,9 @@ pub fn std.sys.spawn_stdin_raw(cmd: std.sys.RawCommand, opts: std.sys.SpawnOptio
 ```
 
 Spawns raw-byte command `cmd` with a writable `stdin` pipe according to `opts`.
+Requires `opts.stdin is StdinMode.Pipe` and forbids `Stream.Capture` on `stdout` and `stderr`
+as well as `opts.detached` (failing `IoKind.Invalid`). Fails `IoKind.Denied` when the active `Process` layer disallows
+native spawning.
 
 <div class="ref-item" id="std-sys-SpawnOptions-piped"><a class="ref-name" href="#std-sys-SpawnOptions-piped">std.sys.SpawnOptions.piped</a></div>
 
@@ -7439,7 +10716,9 @@ Spawns raw-byte command `cmd` with a writable `stdin` pipe according to `opts`.
 pub fn std.sys.SpawnOptions.piped() -> std.sys.SpawnOptions
 ```
 
-Default full-duplex options for [`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io): piped `stdin`, separately captured `stdout` and `stderr`, the child placed in its own process group (`own_group = true`), and `SIGPIPE` reset to default in the child (`reset_sigpipe = true`).
+Default full-duplex options for [`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io): piped `stdin`, separately captured
+`stdout` and `stderr`, the child placed in its own process group (`own_group = true`), and
+`SIGPIPE` reset to default in the child (`reset_sigpipe = true`).
 
 
 ## std/sys/process/capture/drain.blood
@@ -7468,7 +10747,8 @@ Decodes `bytes` as UTF-8, replacing each maximal ill-formed subsequence with U+F
 pub fn std.sys.read_raw(raw: i32, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Reads once from `raw` into `buf`, retrying `EINTR` on POSIX and dispatching to `win_read` on Windows (so pipe and stdin reads work over `win_fd_table` slots); `0` is end of file.
+Reads once from `raw` into `buf`, retrying `EINTR` on POSIX and dispatching to `win_read`
+on Windows (so pipe and stdin reads work over `win_fd_table` slots); `0` is end of file.
 
 <div class="ref-item" id="std-sys-wait_exit"><a class="ref-name" href="#std-sys-wait_exit">std.sys.wait_exit</a></div>
 
@@ -7476,7 +10756,8 @@ Reads once from `raw` into `buf`, retrying `EINTR` on POSIX and dispatching to `
 pub fn std.sys.wait_exit(bits: i32) -> std.sys.Exit
 ```
 
-`waitpid`'s encoding of how a child ended: its exit code, the signal that killed it, or `Unknown` for a stop or an encoding this host does not use.
+`waitpid`'s encoding of how a child ended: its exit code, the signal that killed it, or
+`Unknown` for a stop or an encoding this host does not use.
 
 
 ## std/sys/process/capture/pipe_io.blood
@@ -7489,7 +10770,9 @@ pub fn std.sys.wait_exit(bits: i32) -> std.sys.Exit
 pub fn std.sys.PipeChild.close_stdin(mut c: std.sys.PipeChild) needs { std.sys.Process }
 ```
 
-Closes `c`'s `stdin` write end to signal EOF to the child while keeping any captured `stdout`/`stderr` pipes open for streaming reads.
+Closes `c`'s `stdin` write end to signal EOF to the child while keeping any captured
+`stdout`/`stderr` pipes open for streaming reads. Safe to call more than once; subsequent
+non-empty [`std.sys.PipeChild.write_all`](std-sys.html#std-sys-PipeChild-write_all) calls fail with `IoKind.BrokenPipe`.
 
 <div class="ref-item" id="std-sys-PipeChild-pid"><a class="ref-name" href="#std-sys-PipeChild-pid">std.sys.PipeChild.pid</a></div>
 
@@ -7505,7 +10788,13 @@ The OS process ID of `c` while running (`0` otherwise).
 pub fn std.sys.PipeChild.read_some(mut c: std.sys.PipeChild, mut into: std.bytes.Bytes) -> u64 needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Reads once from `c`'s captured `stdout` pipe, appending raw bytes onto `into` (flushing any bytes already buffered during an earlier [`std.sys.PipeChild.write_all`](std-sys.html#std-sys-PipeChild-write_all) or stderr wait first).
+Reads once from `c`'s captured `stdout` pipe, appending raw bytes onto `into` (flushing any
+bytes already buffered during an earlier [`std.sys.PipeChild.write_all`](std-sys.html#std-sys-PipeChild-write_all) or stderr wait first).
+Returns the number of bytes appended, or `0` at end of file (or when `stdout` was not opened
+with `Stream.Capture`). While waiting, any captured `stderr` pipe is drained into `c`'s buffer
+so a child writing `stderr` before `stdout` cannot deadlock; bytes read here are not repeated
+by [`std.sys.PipeChild.close`](std-sys.html#std-sys-PipeChild-close). Retries `EINTR` on POSIX and honors any `Command` timeout with
+`IoKind.TimedOut`. Does not decode UTF-8.
 
 <div class="ref-item" id="std-sys-PipeChild-read_stderr_some"><a class="ref-name" href="#std-sys-PipeChild-read_stderr_some">std.sys.PipeChild.read_stderr_some</a></div>
 
@@ -7513,7 +10802,13 @@ Reads once from `c`'s captured `stdout` pipe, appending raw bytes onto `into` (f
 pub fn std.sys.PipeChild.read_stderr_some(mut c: std.sys.PipeChild, mut into: std.bytes.Bytes) -> u64 needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Reads once from `c`'s captured `stderr` pipe, appending raw bytes onto `into` (flushing any bytes already buffered during an earlier [`std.sys.PipeChild.write_all`](std-sys.html#std-sys-PipeChild-write_all) or stdout wait first).
+Reads once from `c`'s captured `stderr` pipe, appending raw bytes onto `into` (flushing any
+bytes already buffered during an earlier [`std.sys.PipeChild.write_all`](std-sys.html#std-sys-PipeChild-write_all) or stdout wait first).
+Returns the number of bytes appended, or `0` at end of file (or when `stderr` was not opened
+with `Stream.Capture`). While waiting, any captured `stdout` pipe is drained into `c`'s buffer
+so a child writing `stdout` before `stderr` cannot deadlock; bytes read here are not repeated
+by [`std.sys.PipeChild.close`](std-sys.html#std-sys-PipeChild-close). Retries `EINTR` on POSIX and honors any `Command` timeout with
+`IoKind.TimedOut`. Does not decode UTF-8.
 
 <div class="ref-item" id="std-sys-PipeChild-read_within"><a class="ref-name" href="#std-sys-PipeChild-read_within">std.sys.PipeChild.read_within</a></div>
 
@@ -7521,7 +10816,10 @@ Reads once from `c`'s captured `stderr` pipe, appending raw bytes onto `into` (f
 pub fn std.sys.PipeChild.read_within(mut c: std.sys.PipeChild, mut into: std.bytes.Bytes, timeout_ns: u64) -> u64 needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Like [`std.sys.PipeChild.read_some`](std-sys.html#std-sys-PipeChild-read_some), but waits at most `timeout_ns` for `stdout` (also bounded by any `Command` timeout).
+Like [`std.sys.PipeChild.read_some`](std-sys.html#std-sys-PipeChild-read_some), but waits at most `timeout_ns` for `stdout` (also bounded
+by any `Command` timeout). Zero polls once. A timeout fails with `IoKind.TimedOut`, leaving
+`into` unchanged and the child and its pipes open for subsequent reads or writes. A successful
+zero-byte read means end of file.
 
 <div class="ref-item" id="std-sys-PipeChild-write_all"><a class="ref-name" href="#std-sys-PipeChild-write_all">std.sys.PipeChild.write_all</a></div>
 
@@ -7529,7 +10827,11 @@ Like [`std.sys.PipeChild.read_some`](std-sys.html#std-sys-PipeChild-read_some), 
 pub fn std.sys.PipeChild.write_all(mut c: std.sys.PipeChild, bytes: [u8]) needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Streams all of `bytes` into `c`'s `stdin` pipe, interleaving non-blocking drains of any captured `stdout`/`stderr` pipes whenever `stdin` fills so bidirectional filters never deadlock.
+Streams all of `bytes` into `c`'s `stdin` pipe, interleaving non-blocking drains of any
+captured `stdout`/`stderr` pipes whenever `stdin` fills so bidirectional filters never deadlock.
+A write to a pipe whose reader has gone raises `SIGPIPE`, which ends a process that has not
+ignored it: call `std.sys.Process.ignore_sigpipe` before spawning a filter that may close
+`stdin` first, and the broken write fails `IoError` instead.
 
 
 ## std/sys/process/capture/read_pipe.blood
@@ -7543,6 +10845,8 @@ pub linear struct std.sys.ReadPipeChild
 ```
 
 A running child process with an owned readable `stdout` byte pipe ([`std.sys.spawn_stdout_raw`](std-sys.html#std-sys-spawn_stdout_raw)).
+Linear: consume every handle with [`std.sys.ReadPipeChild.close`](std-sys.html#std-sys-ReadPipeChild-close) or
+[`std.sys.ReadPipeChild.abort`](std-sys.html#std-sys-ReadPipeChild-abort).
 
 <p class="ref-kind">Functions</p>
 
@@ -7552,7 +10856,8 @@ A running child process with an owned readable `stdout` byte pipe ([`std.sys.spa
 pub fn std.sys.ReadPipeChild.abort(move c: std.sys.ReadPipeChild) needs { std.sys.Process }
 ```
 
-Immediately closes `c`'s `stdout` pipe, terminates the child (or its process group when `own_group` was set), and reaps it without hanging.
+Immediately closes `c`'s `stdout` pipe, terminates the child (or its process group when
+`own_group` was set), and reaps it without hanging.
 
 <div class="ref-item" id="std-sys-ReadPipeChild-close"><a class="ref-name" href="#std-sys-ReadPipeChild-close">std.sys.ReadPipeChild.close</a></div>
 
@@ -7560,7 +10865,8 @@ Immediately closes `c`'s `stdout` pipe, terminates the child (or its process gro
 pub fn std.sys.ReadPipeChild.close(move c: std.sys.ReadPipeChild) -> std.sys.Exit needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Closes `c`'s `stdout` read pipe (cancelling and draining any in-flight overlapped read on Windows), waits for the child to exit, and returns its [`std.sys.Exit`](std-sys.html#std-sys-Exit).
+Closes `c`'s `stdout` read pipe (cancelling and draining any in-flight overlapped read on
+Windows), waits for the child to exit, and returns its [`std.sys.Exit`](std-sys.html#std-sys-Exit).
 
 <div class="ref-item" id="std-sys-ReadPipeChild-read_some"><a class="ref-name" href="#std-sys-ReadPipeChild-read_some">std.sys.ReadPipeChild.read_some</a></div>
 
@@ -7568,7 +10874,8 @@ Closes `c`'s `stdout` read pipe (cancelling and draining any in-flight overlappe
 pub fn std.sys.ReadPipeChild.read_some(mut c: std.sys.ReadPipeChild, mut into: std.bytes.Bytes) -> u64 needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Reads once from `c`'s `stdout` pipe, appending raw bytes onto `into`.
+Reads once from `c`'s `stdout` pipe, appending raw bytes onto `into`. Returns the number of
+bytes appended, or `0` at end of file. Retries `EINTR` on POSIX; does not decode UTF-8.
 
 <div class="ref-item" id="std-sys-run_raw_inherit"><a class="ref-name" href="#std-sys-run_raw_inherit">std.sys.run_raw_inherit</a></div>
 
@@ -7577,6 +10884,9 @@ pub fn std.sys.run_raw_inherit(cmd: std.sys.RawCommand, opts: std.sys.SpawnOptio
 ```
 
 Runs raw-byte command `cmd` synchronously with no captured pipes and returns its [`std.sys.Exit`](std-sys.html#std-sys-Exit).
+Forbids `opts.stdin is StdinMode.Pipe`, `Stream.Capture` on `stdout`/`stderr`, and
+`opts.detached` (failing `IoKind.Invalid`). Fails `IoKind.Denied` when the active `Process` layer disallows native
+spawning.
 
 <div class="ref-item" id="std-sys-spawn_stdout_raw"><a class="ref-name" href="#std-sys-spawn_stdout_raw">std.sys.spawn_stdout_raw</a></div>
 
@@ -7585,6 +10895,26 @@ pub fn std.sys.spawn_stdout_raw(cmd: std.sys.RawCommand, opts: std.sys.SpawnOpti
 ```
 
 Spawns raw-byte command `cmd` owning the child's `stdout` pipe.
+Requires `opts.stdout is Stream.Inherit` (the placeholder for the owned pipe), forbids
+`opts.stdin is StdinMode.Pipe`, and forbids `opts.stderr is Stream.Capture` and
+`opts.detached` (failing `IoKind.Invalid`). Fails `IoKind.Denied` when the active `Process` layer disallows native
+spawning.
+
+
+## std/sys/process/linux_chdir.blood
+
+<p class="ref-kind">Functions</p>
+
+<div class="ref-item" id="std-sys-actions_dir"><a class="ref-name" href="#std-sys-actions_dir">std.sys.actions_dir</a></div>
+
+```blood sig
+pub fn std.sys.actions_dir(mut actions: std.sys.SpawnActions, path: str) -> i32 needs { std.sys.ProcSys }
+```
+
+Adds a child working-directory change (`posix_spawn_file_actions_addchdir_np`) to `actions`.
+On Linux the symbol is resolved via `dlsym` so binaries remain linkable against glibc 2.27–2.28
+(which lack it), returning `ENOSYS` when absent. Returns `EINVAL` when `path` contains an
+embedded NUL byte on Linux (before symbol lookup) or macOS.
 
 
 ## std/sys/process/spawn.blood
@@ -7594,10 +10924,15 @@ Spawns raw-byte command `cmd` owning the child's `stdout` pipe.
 <div class="ref-item" id="std-sys-BytesOutput"><a class="ref-name" href="#std-sys-BytesOutput">std.sys.BytesOutput</a></div>
 
 ```blood sig
-pub struct std.sys.BytesOutput
+pub struct std.sys.BytesOutput { status: Exit, stdout: std.Vec<u8>, stderr: std.Vec<u8>, truncated: bool, timed_out: bool, elapsed_ms: u64, spawn: std.Option<IoError> }
 ```
 
-A finished run whose captured stdout is exactly the bytes the child wrote: no UTF-8 decoding stands between a tool's binary output and its caller, which `Output`'s `str` fields cannot promise.
+A finished run whose captured stdout is exactly the bytes the child wrote: no UTF-8 decoding
+stands between a tool's binary output and its caller, which `Output`'s `str` fields cannot promise.
+
+- `stderr: std.Vec<u8>`: The child's stderr, byte for byte: a caller that forwards output (a finder's `-x`) hands the child's own bytes on, never a UTF-8 decode of them.
+- `truncated: bool`: The child wrote more than the capture limit, so this run stopped reading, killed it, and kept only the bytes inside the limit.
+- `spawn: std.Option<IoError>`: The command could not start at all, so this slot never ran: another child in the same wave still finishes and answers its own bytes, and a caller forwarding output reports this one.
 
 <p class="ref-kind">Functions</p>
 
@@ -7607,7 +10942,8 @@ A finished run whose captured stdout is exactly the bytes the child wrote: no UT
 pub fn std.sys.close_on_exec(raw: i32) needs { std.os.Libc } fails { std.os.Errno }
 ```
 
-Marks descriptor `raw` close-on-exec, so no child keeps it past its own actions, retrying `EINTR`.
+Marks descriptor `raw` close-on-exec, so no child keeps it past its own actions, retrying
+`EINTR`. No-op on Windows (where `win_fd_table` handles are created non-inheritable) and WASM.
 
 <div class="ref-item" id="std-sys-inherited_env"><a class="ref-name" href="#std-sys-inherited_env">std.sys.inherited_env</a></div>
 
@@ -7615,7 +10951,9 @@ Marks descriptor `raw` close-on-exec, so no child keeps it past its own actions,
 pub fn std.sys.inherited_env() -> Vec<str> needs { std.sys.ProcSys }
 ```
 
-The host's environment, one `KEY=VALUE` entry each, for a child's explicit `envp`, read in one pass via [`std.rt.env_at`], which returns an owned copy of each entry and `None` past the last one.
+The host's environment, one `KEY=VALUE` entry each, for a child's explicit `envp`, read in
+one pass via [`std.rt.env_at`], which returns an owned copy of each entry and `None` past the
+last one.
 
 <div class="ref-item" id="std-sys-run_bytes"><a class="ref-name" href="#std-sys-run_bytes">std.sys.run_bytes</a></div>
 
@@ -7623,7 +10961,10 @@ The host's environment, one `KEY=VALUE` entry each, for a child's explicit `envp
 pub fn std.sys.run_bytes(cmd: std.sys.Command, limit: u64) -> std.sys.BytesOutput needs { std.sys.Process } fails { std.sys.IoError }
 ```
 
-Runs `cmd` and captures its stdout as raw bytes, keeping at most `limit` bytes (`0` means `std.sys.MAX_CAPTURE_BYTES`).
+Runs `cmd` and captures its stdout as raw bytes, keeping at most `limit` bytes (`0` means
+`std.sys.MAX_CAPTURE_BYTES`). A program that writes past the limit is killed and answered with
+`truncated = true` instead of buffering the rest. `stderr` is captured the same way and
+returned in `BytesOutput.stderr` on POSIX and Windows.
 
 
 ## std/sys/read_pipe.blood
@@ -7636,7 +10977,10 @@ Runs `cmd` and captures its stdout as raw bytes, keeping at most `limit` bytes (
 pub fn std.sys.read_fd_within(fd: i32, program: str, mut into: std.bytes.Bytes, timeout_ns: u64, eio_is_eof: bool) -> u64 needs { std.os.Libc } fails { std.sys.IoError }
 ```
 
-Waits up to `timeout_ns` for POSIX descriptor `fd` to become readable and reads up to `std.sys.READ_SPARE` bytes into `into` inside a single `std.rt` blocking bracket, using the runtime monotonic clock and slicing waits by `pool_host_wait_slice_ns`.
+Waits up to `timeout_ns` for POSIX descriptor `fd` to become readable and reads up to
+`std.sys.READ_SPARE` bytes into `into` inside a single `std.rt` blocking bracket, using the
+runtime monotonic clock and slicing waits by `pool_host_wait_slice_ns`. Zero polls once.
+When `eio_is_eof` is true (such as a Linux PTY master whose slave closed), `EIO` yields `0`.
 
 <div class="ref-item" id="std-sys-ReadPipeChild-pid"><a class="ref-name" href="#std-sys-ReadPipeChild-pid">std.sys.ReadPipeChild.pid</a></div>
 
@@ -7653,6 +10997,8 @@ pub fn std.sys.ReadPipeChild.read_within(mut c: std.sys.ReadPipeChild, mut into:
 ```
 
 Like [`std.sys.ReadPipeChild.read_some`](std-sys.html#std-sys-ReadPipeChild-read_some), but waits at most `timeout_ns` for stdout.
+Zero polls once. A timeout fails with `IoKind.TimedOut`, leaving the buffer unchanged
+and the pipe open for the next read. A successful zero-byte read means EOF.
 
 
 ## std/sys/sh.blood
@@ -7677,15 +11023,32 @@ pub struct std.sys.ShBuilder
 
 Incremental argv-safe builder producing a [`std.sys.Command`](std-sys.html#std-sys-Command) without invoking a shell.
 
+Empty interpolated values keep their argument slot as `""` so argument arity never shifts.
+Consume with [`std.sys.ShBuilder.finish`](std-sys.html#std-sys-ShBuilder-finish) to move `program` and `args` without cloning.
+
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-ShError"><a class="ref-name" href="#std-sys-ShError">std.sys.ShError</a></div>
 
 ```blood sig
-pub enum std.sys.ShError
+pub enum std.sys.ShError { EmptyCommand, UnclosedQuote { at: u64 }, UnsupportedEscape { at: u64 }, ShellMetachar { at: u64, byte: u8 }, EmbeddedNul { arg: u64 } }
 ```
 
 Validation failure surfaced by [`std.sys.ShBuilder.finish`](std-sys.html#std-sys-ShBuilder-finish).
+
+- `EmptyCommand`: No non-empty program token was produced (e.g. empty input, whitespace, or `""`).
+- `UnclosedQuote { at: u64 }`: A single- or double-quoted span opened at byte offset `at` (in concatenated `lit` bytes) was never closed before `finish`.
+- `UnsupportedEscape { at: u64 }`: An unquoted `\`, an escape other than `\"` or `\\` inside `"..."`, or a trailing `\` immediately before a hole or `finish`, at byte offset `at` in concatenated `lit` bytes.
+- `ShellMetachar { at: u64, byte: u8 }`: An unquoted shell metacharacter (`|`, `&`, `;`, `<`, `>`, `` ` ``, `(`, `)`) appeared in a `lit` chunk at byte offset `at`. Quote the character to pass it literally.
+- `EmbeddedNul { arg: u64 }`: A NUL byte (`'\0'`) appeared in `lit` or `val` while building argv slot `arg` (`0` is `program`, `1 + i` is `args[i]`).
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-sys-ToShArg-write_sh_arg"><a class="ref-name" href="#std-sys-ToShArg-write_sh_arg">std.sys.ToShArg.write_sh_arg</a></div>
+
+```blood sig
+fn std.sys.ToShArg.write_sh_arg(v: Self, mut b: ShBuilder)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -7695,7 +11058,11 @@ Validation failure surfaced by [`std.sys.ShBuilder.finish`](std-sys.html#std-sys
 pub fn std.sys.ShBuilder.begin(holes: u64, static_bytes: u64) -> std.sys.ShBuilder
 ```
 
-Starts building a [`std.sys.Command`](std-sys.html#std-sys-Command) for `holes` interpolated values and `static_bytes` bytes of static literal text.
+Starts building a [`std.sys.Command`](std-sys.html#std-sys-Command) for `holes` interpolated values and `static_bytes`
+bytes of static literal text. Upfront `args` capacity is clamped to 4,096 slots and skipped
+when both hints are zero.
+Marked `@interpolator` so callers can write tagged strings directly (for example
+`std.sys.ShBuilder"git status"?` or `try std.sys.ShBuilder"echo $arg"`).
 
 <div class="ref-item" id="std-sys-ShBuilder-finish"><a class="ref-name" href="#std-sys-ShBuilder-finish">std.sys.ShBuilder.finish</a></div>
 
@@ -7703,7 +11070,9 @@ Starts building a [`std.sys.Command`](std-sys.html#std-sys-Command) for `holes` 
 pub fn std.sys.ShBuilder.finish(move b: std.sys.ShBuilder) -> std.sys.Command fails { std.sys.ShError }
 ```
 
-Consumes `b` and returns a [`std.sys.Command`](std-sys.html#std-sys-Command) with `stdout` and `stderr` set to `std.sys.Stream.Capture` and `raw_win_args` set to `.None`, moving `program` and `args` without cloning.
+Consumes `b` and returns a [`std.sys.Command`](std-sys.html#std-sys-Command) with `stdout` and `stderr` set to
+`std.sys.Stream.Capture` and `raw_win_args` set to `.None`, moving `program` and `args`
+without cloning.
 
 <div class="ref-item" id="std-sys-ShBuilder-lit"><a class="ref-name" href="#std-sys-ShBuilder-lit">std.sys.ShBuilder.lit</a></div>
 
@@ -7711,7 +11080,9 @@ Consumes `b` and returns a [`std.sys.Command`](std-sys.html#std-sys-Command) wit
 pub fn std.sys.ShBuilder.lit(mut b: std.sys.ShBuilder, s: str)
 ```
 
-Scans and appends one static literal chunk `s` (including empty chunks emitted between adjacent holes).
+Scans and appends one static literal chunk `s` (including empty chunks emitted between
+adjacent holes). Splits on unquoted ASCII whitespace, honors `'...'` and `"..."` quoting,
+and latches the first error on NUL bytes, unquoted metacharacters, or unsupported escapes.
 
 <div class="ref-item" id="std-sys-ShBuilder-push_str_arg"><a class="ref-name" href="#std-sys-ShBuilder-push_str_arg">std.sys.ShBuilder.push_str_arg</a></div>
 
@@ -7720,6 +11091,9 @@ pub fn std.sys.ShBuilder.push_str_arg(mut b: std.sys.ShBuilder, s: str)
 ```
 
 Appends `s` verbatim into the active argument without splitting or escape processing.
+Latches `std.sys.ShError.EmbeddedNul` if `s` contains `'\0'`, or
+`std.sys.ShError.UnsupportedEscape` if the preceding `lit` ended with an open `\` inside
+double quotes.
 
 <div class="ref-item" id="std-sys-ShBuilder-val"><a class="ref-name" href="#std-sys-ShBuilder-val">std.sys.ShBuilder.val</a></div>
 
@@ -7731,7 +11105,7 @@ Appends one interpolated value `v` verbatim into the active argument via [`std.s
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for ShMode</code> <code>std.sys.ToShArg for bool</code> <code>std.sys.ToShArg for i16</code> <code>std.sys.ToShArg for i32</code> <code>std.sys.ToShArg for i64</code> <code>std.sys.ToShArg for i8</code> <code>std.sys.ToShArg for str</code> <code>std.sys.ToShArg for u16</code> <code>std.sys.ToShArg for u32</code> <code>std.sys.ToShArg for u64</code> <code>std.sys.ToShArg for u8</code> <code>Eq for std.sys.ShError</code> <code>Show for std.sys.ShError</code></p>
+<p class="ref-impls"><code id="std-Eq_for_ShMode">Eq for std.ShMode</code> <code id="std-sys_ToShArg_for_bool">std.sys.ToShArg for bool</code> <code id="std-sys_ToShArg_for_i16">std.sys.ToShArg for i16</code> <code id="std-sys_ToShArg_for_i32">std.sys.ToShArg for i32</code> <code id="std-sys_ToShArg_for_i64">std.sys.ToShArg for i64</code> <code id="std-sys_ToShArg_for_i8">std.sys.ToShArg for i8</code> <code id="std-sys_ToShArg_for_str">std.sys.ToShArg for str</code> <code id="std-sys_ToShArg_for_u16">std.sys.ToShArg for u16</code> <code id="std-sys_ToShArg_for_u32">std.sys.ToShArg for u32</code> <code id="std-sys_ToShArg_for_u64">std.sys.ToShArg for u64</code> <code id="std-sys_ToShArg_for_u8">std.sys.ToShArg for u8</code> <code id="std-sys-Eq_for_ShError">Eq for std.sys.ShError</code> <code id="std-sys-Show_for_ShError">Show for std.sys.ShError</code></p>
 
 
 ## std/sys/shared_map.blood
@@ -7744,7 +11118,8 @@ Appends one interpolated value `v` verbatim into the active argument via [`std.s
 pub linear struct std.SharedReadMap
 ```
 
-Linear aliasing-safe read-only mapping returned by `std.sys.Fs.mmap_shm_ro_fd`: a shared host mapping on `SystemFs`, or an owned in-memory snapshot on virtual `Fs` layers.
+Linear aliasing-safe read-only mapping returned by `std.sys.Fs.mmap_shm_ro_fd`: a shared
+host mapping on `SystemFs`, or an owned in-memory snapshot on virtual `Fs` layers.
 
 <p class="ref-kind">Functions</p>
 
@@ -7754,7 +11129,8 @@ Linear aliasing-safe read-only mapping returned by `std.sys.Fs.mmap_shm_ro_fd`: 
 pub fn std.SharedReadMap.close(move m: std.SharedReadMap) fails { std.os.Errno }
 ```
 
-Hands the mapping (or in-memory snapshot) back and gives the handle up: the last op, taking the handle by move so nothing can unmap it twice.
+Hands the mapping (or in-memory snapshot) back and gives the handle up: the last op, taking the
+handle by move so nothing can unmap it twice. An empty map needs no unmap.
 
 <div class="ref-item" id="std-SharedReadMap-copy_out"><a class="ref-name" href="#std-SharedReadMap-copy_out">std.SharedReadMap.copy_out</a></div>
 
@@ -7763,6 +11139,11 @@ pub fn std.SharedReadMap.copy_out(m: std.SharedReadMap, offset: u64, mut dst: [u
 ```
 
 Copies `dst.len` bytes at `offset` into caller-owned mutable `dst`, answering `dst.len`.
+Returns `0` and leaves `dst` untouched when the range falls outside the map (a zero-length
+`dst` always answers `0`). Mapped memory copies the unaligned head and tail bytewise and
+aligned interior spans as acquire atomic `u64` (then `u32`) loads, storing little-endian bytes
+matching the mapped memory; a multi-word copy can observe a torn mixture under concurrent
+modification.
 
 <div class="ref-item" id="std-SharedReadMap-empty"><a class="ref-name" href="#std-SharedReadMap-empty">std.SharedReadMap.empty</a></div>
 
@@ -7784,7 +11165,8 @@ Wraps an owned `Bytes` snapshot as an in-memory `SharedReadMap` (used by virtual
 pub fn std.SharedReadMap.from_vec(bytes: Vec<u8>) -> std.SharedReadMap
 ```
 
-Copies `bytes` into an owned point-in-time in-memory `SharedReadMap` snapshot (used by virtual `Fs` layers; later writes to the virtual file do not change it).
+Copies `bytes` into an owned point-in-time in-memory `SharedReadMap` snapshot (used by
+virtual `Fs` layers; later writes to the virtual file do not change it).
 
 <div class="ref-item" id="std-SharedReadMap-is_live"><a class="ref-name" href="#std-SharedReadMap-is_live">std.SharedReadMap.is_live</a></div>
 
@@ -7792,7 +11174,8 @@ Copies `bytes` into an owned point-in-time in-memory `SharedReadMap` snapshot (u
 pub fn std.SharedReadMap.is_live(m: std.SharedReadMap) -> bool
 ```
 
-Whether reads observe the shared file live (a `SystemFs` `MAP_SHARED` mapping) rather than a point-in-time snapshot taken by a virtual `Fs` layer.
+Whether reads observe the shared file live (a `SystemFs` `MAP_SHARED` mapping) rather than a
+point-in-time snapshot taken by a virtual `Fs` layer.
 
 <div class="ref-item" id="std-SharedReadMap-len"><a class="ref-name" href="#std-SharedReadMap-len">std.SharedReadMap.len</a></div>
 
@@ -7808,7 +11191,10 @@ The mapped byte length: what every read is bounds-checked against.
 pub fn std.SharedReadMap.load_u32_le(m: std.SharedReadMap, offset: u64) -> u32
 ```
 
-Reads the little-endian `u32` at byte `offset`, returning `0` when the four bytes fall outside the map.
+Reads the little-endian `u32` at byte `offset`, returning `0` when the four bytes fall
+outside the map. An aligned effective address uses one acquire atomic word load; an unaligned
+read assembles four acquire atomic byte loads and may tear under concurrent modification, so no
+read assumes immutability or alignment.
 
 <div class="ref-item" id="std-SharedReadMap-load_u64_le"><a class="ref-name" href="#std-SharedReadMap-load_u64_le">std.SharedReadMap.load_u64_le</a></div>
 
@@ -7816,7 +11202,10 @@ Reads the little-endian `u32` at byte `offset`, returning `0` when the four byte
 pub fn std.SharedReadMap.load_u64_le(m: std.SharedReadMap, offset: u64) -> u64
 ```
 
-Reads the little-endian `u64` at byte `offset`, returning `0` when the eight bytes fall outside the map.
+Reads the little-endian `u64` at byte `offset`, returning `0` when the eight bytes fall
+outside the map. An aligned effective address uses one acquire atomic word load; an unaligned
+read assembles eight acquire atomic byte loads and may tear under concurrent modification, so no
+read assumes immutability or alignment.
 
 
 ## std/sys/shared_rw_map.blood
@@ -7845,7 +11234,8 @@ pub struct std.SharedRwHandle
 pub linear struct std.SharedRwPin
 ```
 
-A pinned [`std.SharedRwHandle`](std-sys.html#std-SharedRwHandle): the mapping cannot be unmapped until [`std.SharedRwPin.release`](std-sys.html#std-SharedRwPin-release).
+A pinned [`std.SharedRwHandle`](std-sys.html#std-SharedRwHandle): the mapping cannot be unmapped until
+[`std.SharedRwPin.release`](std-sys.html#std-SharedRwPin-release).
 
 <p class="ref-kind">Functions</p>
 
@@ -7855,7 +11245,9 @@ A pinned [`std.SharedRwHandle`](std-sys.html#std-SharedRwHandle): the mapping ca
 pub fn std.SharedReadWriteMap.close(move m: std.SharedReadWriteMap) fails { std.os.Errno }
 ```
 
-Unmaps the pages and gives the map up: the last op, by move, so nothing unmaps twice.
+Unmaps the pages and gives the map up: the last op, by move, so nothing unmaps twice. Waits
+for live [`std.SharedRwPin`](std-sys.html#std-SharedRwPin)s first; every [`std.SharedRwHandle`](std-sys.html#std-SharedRwHandle) stops pinning. An empty map
+needs no unmap. Closing on a thread that still holds a pin of this map deadlocks.
 
 <div class="ref-item" id="std-SharedReadWriteMap-empty"><a class="ref-name" href="#std-SharedReadWriteMap-empty">std.SharedReadWriteMap.empty</a></div>
 
@@ -7895,7 +11287,8 @@ The mapped byte length: what every access is bounds-checked against.
 pub fn std.SharedReadWriteMap.load_u32_le(m: std.SharedReadWriteMap, offset: u64) -> u32
 ```
 
-The little-endian `u32` at `offset`, or `0` outside the map, read by the owner without a pin; see [`std.SharedRwPin.load_u32_le`](std-sys.html#std-SharedRwPin-load_u32_le).
+The little-endian `u32` at `offset`, or `0` outside the map, read by the owner without a
+pin; see [`std.SharedRwPin.load_u32_le`](std-sys.html#std-SharedRwPin-load_u32_le). Every other access goes through a pin.
 
 <div class="ref-item" id="std-SharedRwHandle-empty"><a class="ref-name" href="#std-SharedRwHandle-empty">std.SharedRwHandle.empty</a></div>
 
@@ -7911,7 +11304,8 @@ A handle that never pins.
 pub fn std.SharedRwHandle.is_open(h: std.SharedRwHandle) -> bool
 ```
 
-Whether the map this handle names is still open: a wait-free acquire load of the slot's generation and closing flag, so it stays `true` even when all 32,767 pins are held.
+Whether the map this handle names is still open: a wait-free acquire load of the slot's
+generation and closing flag, so it stays `true` even when all 32,767 pins are held.
 
 <div class="ref-item" id="std-SharedRwHandle-try_pin"><a class="ref-name" href="#std-SharedRwHandle-try_pin">std.SharedRwHandle.try_pin</a></div>
 
@@ -7919,7 +11313,11 @@ Whether the map this handle names is still open: a wait-free acquire load of the
 pub fn std.SharedRwHandle.try_pin(h: std.SharedRwHandle) -> Option<std.SharedRwPin>
 ```
 
-Pins the map this handle names while it is still open (`Some`), or `None` once it was closed, the handle is empty, or the pin count is saturated (at once, without waiting).
+Pins the map this handle names while it is still open (`Some`), or `None` once it was
+closed, the handle is empty, or the pin count is saturated (at once, without waiting). The
+pin retries its compare-exchange while other pins of the same map change the count, so it is
+lock-free, not wait-free. Release the pin promptly: [`std.SharedReadWriteMap.close`](std-sys.html#std-SharedReadWriteMap-close) waits
+for it, and on the same thread a close under a live pin deadlocks.
 
 <div class="ref-item" id="std-SharedRwPin-copy_out"><a class="ref-name" href="#std-SharedRwPin-copy_out">std.SharedRwPin.copy_out</a></div>
 
@@ -7927,7 +11325,8 @@ Pins the map this handle names while it is still open (`Some`), or `None` once i
 pub fn std.SharedRwPin.copy_out(p: std.SharedRwPin, offset: u64, mut dst: [u8]) -> u64
 ```
 
-Copies `dst.len` bytes at `offset` into `dst`, answering `dst.len`, or `0` with `dst` untouched when the range is outside the map.
+Copies `dst.len` bytes at `offset` into `dst`, answering `dst.len`, or `0` with `dst`
+untouched when the range is outside the map. A multi-word copy may observe a torn mixture.
 
 <div class="ref-item" id="std-SharedRwPin-fence_release"><a class="ref-name" href="#std-SharedRwPin-fence_release">std.SharedRwPin.fence_release</a></div>
 
@@ -7959,7 +11358,8 @@ The pinned byte length: what every access is bounds-checked against.
 pub fn std.SharedRwPin.load_u16_le(p: std.SharedRwPin, offset: u64) -> u16
 ```
 
-The little-endian `u16` at `offset`, or `0` outside the map; an unaligned address assembles acquire byte loads and may tear under concurrent stores.
+The little-endian `u16` at `offset`, or `0` outside the map; an unaligned address assembles
+acquire byte loads and may tear under concurrent stores.
 
 <div class="ref-item" id="std-SharedRwPin-load_u32_le"><a class="ref-name" href="#std-SharedRwPin-load_u32_le">std.SharedRwPin.load_u32_le</a></div>
 
@@ -7991,7 +11391,8 @@ Hands the pin back, letting a waiting [`std.SharedReadWriteMap.close`](std-sys.h
 pub fn std.SharedRwPin.store_u16_le(p: std.SharedRwPin, offset: u64, value: u16) -> bool
 ```
 
-Stores little-endian `value` at `offset` with one release atomic store, answering `false` (and storing nothing) when the range is outside the map or the address is not 2-aligned.
+Stores little-endian `value` at `offset` with one release atomic store, answering `false`
+(and storing nothing) when the range is outside the map or the address is not 2-aligned.
 
 <div class="ref-item" id="std-SharedRwPin-store_u32_le"><a class="ref-name" href="#std-SharedRwPin-store_u32_le">std.SharedRwPin.store_u32_le</a></div>
 
@@ -8015,11 +11416,13 @@ pub fn std.SharedRwPin.store_u64_le(p: std.SharedRwPin, offset: u64, value: u64)
 pub fn std.SharedRwPin.zero(p: std.SharedRwPin, offset: u64, n: u64) -> bool
 ```
 
-Zeroes `n` bytes at `offset` with relaxed byte stores for the unaligned head and tail and relaxed `u64` stores between (fence before publishing), answering `false` and storing nothing when the range is outside the map.
+Zeroes `n` bytes at `offset` with relaxed byte stores for the unaligned head and tail and
+relaxed `u64` stores between (fence before publishing), answering `false` and storing nothing
+when the range is outside the map.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for std.SharedRwHandle</code></p>
+<p class="ref-impls"><code id="std-Eq_for_SharedRwHandle">Eq for std.SharedRwHandle</code></p>
 
 
 ## std/sys/signals.blood
@@ -8032,7 +11435,26 @@ Zeroes `n` bytes at `offset` with relaxed byte stores for the unaligned head and
 pub service std.sys.Signals default std.sys.Signals.Live
 ```
 
-Process signals: `open` holds the signals a caller names and answers the one handle that reads them, `try_recv` takes one that already arrived, `wait` suspends until one does, and `close` spends the handle and restores what the process changed once the last watcher for each signal closes (on Linux, an earlier closing thread defers unblocking its own mask until the last watcher closes and pays it back the next time that thread enters `Signals.open`, `Signals.close`, or [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold)).
+Process signals: `open` holds the signals a caller names and answers the one handle that
+reads them, `try_recv` takes one that already arrived, `wait` suspends until one does, and
+`close` spends the handle and restores what the process changed once the last watcher for each
+signal closes (on Linux, an earlier closing thread defers unblocking its own mask until the
+last watcher closes and pays it back the next time that thread enters `Signals.open`,
+`Signals.close`, or [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold)).
+
+Platform notes:
+- Darwin registers `EVFILT_SIGNAL` before setting `SIG_IGN` via `sigaction(2)`, preserving
+  `sa_mask` and `sa_flags` on restore; `SIG_IGN` discards signals already pending before
+  `open`, and `kqueue()` has a brief non-atomic window before `fcntl(FD_CLOEXEC)` (matching
+  `std.sys.Poll`).
+- Linux blocks the watched signals via `sigprocmask(SIG_BLOCK)` and reads them from a
+  non-blocking `signalfd`; open watchers before spawning worker threads so the threads
+  inherit the blocked mask. If an early-closing thread never re-enters `Signals` or spawns a
+  child after the last watcher closes, POSIX/Linux per-thread `sigprocmask` cannot clear its
+  mask asynchronously from another thread.
+- A child process `std.sys` spawns while a watcher is open (or while the spawning thread still
+  holds a deferred Linux unblock) inherits neither the Darwin `SIG_IGN` nor the Linux block
+  ([`std.sys.WatchedSpawn`](std-sys.html#std-sys-WatchedSpawn)).
 
 <p class="ref-kind">Layers</p>
 
@@ -8042,7 +11464,10 @@ Process signals: `open` holds the signals a caller names and answers the one han
 pub layer std.sys.Signals.Live: std.sys.Signals needs { std.sys.Process }
 ```
 
-The machine's signal watcher: `kqueue`'s `EVFILT_SIGNAL` on Darwin, `signalfd` on Linux, and `ENOSYS` on any other host.
+The machine's signal watcher: `kqueue`'s `EVFILT_SIGNAL` on Darwin, `signalfd` on Linux,
+and `ENOSYS` on any other host. `needs { std.sys.Process }` is the capability its
+process-global signal calls carry while the granular `Cap` set has no `Signals` variant.
+See [`std.sys.Signals`](std-sys.html#std-sys-Signals).
 
 <p class="ref-kind">Structs</p>
 
@@ -8052,7 +11477,13 @@ The machine's signal watcher: `kqueue`'s `EVFILT_SIGNAL` on Darwin, `signalfd` o
 pub linear struct std.sys.SignalWatcher
 ```
 
-One owned signal watcher.
+One owned signal watcher. `fd` owns the kernel descriptor (`Some(Fd)` for a Darwin `kqueue`
+or Linux `signalfd`, `None` for a tape watcher), `mask` holds the watched signals as
+[`std.sys.Signal.mask_bit`](std-sys.html#std-sys-Signal-mask_bit) bits, `mock_id` is `0` for an OS watcher and `1` or more for
+one [`std.sys.Signals.Test`](std-sys.html#std-sys-Signals-Test) made, and `owner_tid` is the Linux thread that opened it, the
+only thread whose `sigprocmask` state its close may put back. Every op borrows it and `close`
+spends it, so one watcher has one owner and a handle used after its close is refused by the
+checker.
 
 <div class="ref-item" id="std-sys-SigpipeGuard"><a class="ref-name" href="#std-sys-SigpipeGuard">std.sys.SigpipeGuard</a></div>
 
@@ -8060,25 +11491,46 @@ One owned signal watcher.
 pub linear struct std.sys.SigpipeGuard
 ```
 
-Linear guard that keeps `SIGPIPE` ignored while live, serialized and reference-counted under the process-wide signal table lock (which holds the full platform `sigaction` saved on `0 -> 1`).
+Linear guard that keeps `SIGPIPE` ignored while live, serialized and reference-counted under the
+process-wide signal table lock (which holds the full platform `sigaction` saved on `0 -> 1`).
+Only when the `0 -> 1` guard replaced a non-`SIG_IGN` disposition (`owned == true`) does the
+final `1 -> 0` [`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeGuard-restore) (or [`std.sys.SigpipeGuard.reraise`](std-sys.html#std-sys-SigpipeGuard-reraise), which also
+sends `SIGPIPE` to this process) put the full saved `sigaction` back (preserving an inherited
+`SIG_IGN` such as `trap '' PIPE`).
 
 <div class="ref-item" id="std-sys-WatchedSpawn"><a class="ref-name" href="#std-sys-WatchedSpawn">std.sys.WatchedSpawn</a></div>
 
 ```blood sig
-pub linear struct std.sys.WatchedSpawn
+pub linear struct std.sys.WatchedSpawn { sigdef: u64, unblock: u64, .. }
 ```
 
-What a child spawned now must not inherit from the open watchers, read under the process-wide signal table lock [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold) takes and [`std.sys.WatchedSpawn.release`](std-sys.html#std-sys-WatchedSpawn-release) gives back around one `posix_spawn`, so no watcher opens or closes in between; a pipe that sets its own `FD_CLOEXEC` after `pipe()` (Darwin) holds that same lock across the pipe and the flag, so no child starts inside the window where the end would still be inheritable.
+What a child spawned now must not inherit from the open watchers, read under the process-wide
+signal table lock [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold) takes and [`std.sys.WatchedSpawn.release`](std-sys.html#std-sys-WatchedSpawn-release)
+gives back around one `posix_spawn`, so no watcher opens or closes in between; a pipe that sets
+its own `FD_CLOEXEC` after `pipe()` (Darwin) holds that same lock across the pipe and the flag,
+so no child starts inside the window where the end would still be inheritable. Both sets are
+`sigset_t` first words: `sigdef` holds the signals a Darwin watcher or an owning
+[`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard) (on Linux and Darwin) set to `SIG_IGN` over a disposition that was not
+`SIG_IGN` (`exec` keeps `SIG_IGN` but resets a caught handler, so the child gets `SIG_DFL`
+either way), and `unblock` the signals a Linux watcher blocked over a mask its thread had left
+clear, one a worker thread created after the opener inherits through `pthread_create` included.
+A signal the process already ignored (`nohup`, inherited `SIG_IGN`, or permanent
+[`std.sys.Process.ignore_sigpipe`](std-sys.html#std-sys-Process-ignore_sigpipe)), or that the spawning thread blocked before its own watcher
+for it opened, stays so in the child. Linear, so the lock is always given back; open or close
+no watcher or `SigpipeGuard` while holding one.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-Signal"><a class="ref-name" href="#std-sys-Signal">std.sys.Signal</a></div>
 
 ```blood sig
-pub enum std.sys.Signal
+pub enum std.sys.Signal { Int, Term, Hup, Quit, Usr1, Usr2 }
 ```
 
-A process signal a program may watch: the interactive three (`SIGINT`, `SIGTERM`, `SIGHUP`), the quit key a shell keeps for a core dump (`SIGQUIT`), and the two application signals (`SIGUSR1`, `SIGUSR2`).
+A process signal a program may watch: the interactive three (`SIGINT`, `SIGTERM`,
+`SIGHUP`), the quit key a shell keeps for a core dump (`SIGQUIT`), and the two application
+signals (`SIGUSR1`, `SIGUSR2`). `SIGKILL` and `SIGSTOP` can be neither caught nor
+ignored, so no watcher names them.
 
 <p class="ref-kind">Constants</p>
 
@@ -8088,7 +11540,59 @@ A process signal a program may watch: the interactive three (`SIGINT`, `SIGTERM`
 pub const std.sys.WATCHED_SIGNALS: [std.sys.Signal; 6]
 ```
 
-Every watched signal, in mask-bit order: bit `i` of a watcher mask is `WATCHED_SIGNALS[i]`, so `mask_bit`, the number lookup and the `open`/`close` walks all read this one table.
+Every watched signal, in mask-bit order: bit `i` of a watcher mask is `WATCHED_SIGNALS[i]`,
+so `mask_bit`, the number lookup and the `open`/`close` walks all read this one table.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Signals-close"><a class="ref-name" href="#std-sys-Signals-close">std.sys.Signals.close</a></div>
+
+```blood sig
+fn std.sys.Signals.close(move w: SignalWatcher) fails { IoError }
+```
+
+Spends the handle: closes the kernel descriptor and restores dispositions/masks on the
+process-wide `1 -> 0` watcher refcount transition (on Linux, earlier closes defer their
+per-thread unblock until the next `Signals.open`, `Signals.close`, or
+[`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold) on that thread once the count reaches zero). A watcher from
+another layer fails `Invalid`.
+
+<div class="ref-item" id="std-sys-Signals-open"><a class="ref-name" href="#std-sys-Signals-open">std.sys.Signals.open</a></div>
+
+```blood sig
+fn std.sys.Signals.open(signals: std.Vec<Signal>) -> SignalWatcher fails { IoError }
+```
+
+Watches `signals` and answers the handle that reads them. The named signals no longer run
+their default action (the process no longer dies on a watched `SIGINT`), and `close`
+restores dispositions and the closing thread's mask once the last watcher for each signal
+closes (deferring earlier closing Linux threads until they next enter `Signals` or spawn).
+
+<div class="ref-item" id="std-sys-Signals-poll_fd"><a class="ref-name" href="#std-sys-Signals-poll_fd">std.sys.Signals.poll_fd</a></div>
+
+```blood sig
+fn std.sys.Signals.poll_fd(w: view SignalWatcher) -> std.Option<std.os.BorrowedFd> from w
+```
+
+Non-owning tracked borrow of the watcher's pollable descriptor (tied to `w` via
+`from { w }`), or `None` when the watcher owns no kernel descriptor (a tape's watcher).
+
+<div class="ref-item" id="std-sys-Signals-try_recv"><a class="ref-name" href="#std-sys-Signals-try_recv">std.sys.Signals.try_recv</a></div>
+
+```blood sig
+fn std.sys.Signals.try_recv(w: SignalWatcher) -> std.Option<Signal> fails { IoError }
+```
+
+One signal that already arrived, or `None` when none is pending. Never blocks.
+
+<div class="ref-item" id="std-sys-Signals-wait"><a class="ref-name" href="#std-sys-Signals-wait">std.sys.Signals.wait</a></div>
+
+```blood sig
+fn std.sys.Signals.wait(w: SignalWatcher, timeout_ns: std.Option<u64>) -> std.Option<Signal> fails { IoError }
+```
+
+Suspends until one watched signal arrives or `timeout_ns` passes (`None` waits until one
+does), and answers it, or `None` when the timeout passed or a signal ended the wait early.
 
 <p class="ref-kind">Functions</p>
 
@@ -8098,7 +11602,8 @@ Every watched signal, in mask-bit order: bit `i` of a watcher mask is `WATCHED_S
 pub fn std.sys.Signal.from_number(n: i32) -> std.Option<std.sys.Signal>
 ```
 
-The watched signal the host number `n` names, or `None` for a signal this service does not watch (the same table answers the reverse lookup, so a new signal is one row).
+The watched signal the host number `n` names, or `None` for a signal this service does not
+watch (the same table answers the reverse lookup, so a new signal is one row).
 
 <div class="ref-item" id="std-sys-Signal-mask_bit"><a class="ref-name" href="#std-sys-Signal-mask_bit">std.sys.Signal.mask_bit</a></div>
 
@@ -8114,7 +11619,8 @@ pub fn std.sys.Signal.mask_bit(s: std.sys.Signal) -> u8
 pub fn std.sys.Signal.number(s: std.sys.Signal) -> i32
 ```
 
-The number the host gives `s`: `SIGINT` 2, `SIGTERM` 15, `SIGHUP` 1, `SIGQUIT` 3, and `SIGUSR1`/`SIGUSR2`, whose numbers differ between Linux and Darwin.
+The number the host gives `s`: `SIGINT` 2, `SIGTERM` 15, `SIGHUP` 1, `SIGQUIT` 3, and
+`SIGUSR1`/`SIGUSR2`, whose numbers differ between Linux and Darwin.
 
 <div class="ref-item" id="std-sys-SignalWatcher-close"><a class="ref-name" href="#std-sys-SignalWatcher-close">std.sys.SignalWatcher.close</a></div>
 
@@ -8130,7 +11636,10 @@ pub fn std.sys.SignalWatcher.close(move w: std.sys.SignalWatcher) needs { std.sy
 pub fn std.sys.SigpipeGuard.owned(g: std.sys.SigpipeGuard) -> bool
 ```
 
-Whether this guard belongs to a `SIG_IGN` installed by `ignore_sigpipe_scoped` (rather than an inherited `SIG_IGN`, a non-native `Process` layer, or a Windows/WASM no-op).
+Whether this guard belongs to a `SIG_IGN` installed by `ignore_sigpipe_scoped` (rather than an
+inherited `SIG_IGN`, a non-native `Process` layer, or a Windows/WASM no-op). [`std.sys.WatchedSpawn`](std-sys.html#std-sys-WatchedSpawn)
+resets `SIGPIPE` to `SIG_DFL` in children while an owning guard is live; callers may also pass
+this to `SpawnOptions.reset_sigpipe`.
 
 <div class="ref-item" id="std-sys-WatchedSpawn-hold"><a class="ref-name" href="#std-sys-WatchedSpawn-hold">std.sys.WatchedSpawn.hold</a></div>
 
@@ -8138,7 +11647,13 @@ Whether this guard belongs to a `SIG_IGN` installed by `ignore_sigpipe_scoped` (
 pub fn std.sys.WatchedSpawn.hold() -> std.sys.WatchedSpawn
 ```
 
-Locks the signal table and answers what a child spawned before [`std.sys.WatchedSpawn.release`](std-sys.html#std-sys-WatchedSpawn-release) must not inherit from the watchers and [`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard) guards open now: the Darwin watcher dispositions, any owning scoped `SIGPIPE` ignore (Linux and Darwin), and the Linux masks the open watchers installed.
+Locks the signal table and answers what a child spawned before [`std.sys.WatchedSpawn.release`](std-sys.html#std-sys-WatchedSpawn-release)
+must not inherit from the watchers and [`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard) guards open now: the Darwin
+watcher dispositions, any owning scoped `SIGPIPE` ignore (Linux and Darwin), and the Linux
+masks the open watchers installed. Each host answers from one pass under `SIG_TBL_LOCK`: the
+Darwin walk reads the per-signal counts and saved handlers, while the Linux one reads the
+live-watcher and deferred-slot counts, flushing any eligible deferred unblocks for the calling
+thread and reporting both still-deferred and flushed bits in `unblock`.
 
 <div class="ref-item" id="std-sys-WatchedSpawn-release"><a class="ref-name" href="#std-sys-WatchedSpawn-release">std.sys.WatchedSpawn.release</a></div>
 
@@ -8150,7 +11665,7 @@ Spends `held` and unlocks the signal table [`std.sys.WatchedSpawn.hold`](std-sys
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.Signal</code> <code>std.Show for std.sys.Signal</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_Signal">std.Eq for std.sys.Signal</code> <code id="std-sys-Show_for_Signal">std.Show for std.sys.Signal</code></p>
 
 
 ## std/sys/signals/sigpipe.blood
@@ -8164,6 +11679,11 @@ pub fn std.sys.ignore_sigpipe_scoped() -> std.sys.SigpipeGuard needs { std.sys.P
 ```
 
 Ignores `SIGPIPE` for the lifetime of the returned linear [`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard).
+Nested calls increment a shared refcount without clobbering the `0 -> 1` saved disposition;
+[`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeGuard-restore) restores the full saved `sigaction` only when the final guard
+drops and only if our `SIG_IGN` is still installed ([`std.sys.SigpipeGuard.reraise`](std-sys.html#std-sys-SigpipeGuard-reraise) does the
+same and then re-raises `SIGPIPE`). Returns an inactive no-op (`owned == false`) when the
+active `Process` layer disallows native spawning or on Windows/WASM.
 
 <div class="ref-item" id="std-sys-SigpipeGuard-reraise"><a class="ref-name" href="#std-sys-SigpipeGuard-reraise">std.sys.SigpipeGuard.reraise</a></div>
 
@@ -8171,7 +11691,10 @@ Ignores `SIGPIPE` for the lifetime of the returned linear [`std.sys.SigpipeGuard
 pub fn std.sys.SigpipeGuard.reraise(move g: std.sys.SigpipeGuard) needs { std.sys.Process }
 ```
 
-Restores `g` like [`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeGuard-restore), then sends `SIGPIPE` to this process through `std.sys.Process`, ignoring delivery errors; dies only if the restored disposition is the default and the signal is unblocked.
+Restores `g` like [`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeGuard-restore), then sends `SIGPIPE` to this process through `std.sys.Process`,
+ignoring delivery errors; dies only if the restored disposition is the default and the signal is unblocked.
+Returns when SIGPIPE stays ignored (inherited ignore, another live guard, permanent `Process.ignore_sigpipe()`),
+when a handler catches it, it is blocked, delivery fails, or `g` is inactive (Windows, Wasm, non-native layer).
 
 <div class="ref-item" id="std-sys-SigpipeGuard-restore"><a class="ref-name" href="#std-sys-SigpipeGuard-restore">std.sys.SigpipeGuard.restore</a></div>
 
@@ -8179,11 +11702,12 @@ Restores `g` like [`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeG
 pub fn std.sys.SigpipeGuard.restore(move g: std.sys.SigpipeGuard) needs { std.sys.Process }
 ```
 
-Consumes `g`, decrementing the `SIGPIPE` refcount and restoring the full saved `sigaction` on the `1 -> 0` transition when `owned` is true and our `SIG_IGN` is still installed.
+Consumes `g`, decrementing the `SIGPIPE` refcount and restoring the full saved `sigaction` on
+the `1 -> 0` transition when `owned` is true and our `SIG_IGN` is still installed.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.WinConsoleSpill</code></p>
+<p class="ref-impls"><code id="std-Eq_for_WinConsoleSpill">std.Eq for std.WinConsoleSpill</code></p>
 
 
 ## std/sys/signals/test_layer.blood
@@ -8197,6 +11721,8 @@ pub service std.sys.Signals.TestControl
 ```
 
 Internal control service for `std.sys.Signals.Test` (no duplicate `std.sys.Signals` ops).
+Call `std.sys.Signals.Test.{inject, open_count, is_watching}` rather than its ops directly;
+list `std.sys.Signals.TestControl` in `needs { ... }` on helpers that drive test signals.
 
 <p class="ref-kind">Layers</p>
 
@@ -8206,7 +11732,43 @@ Internal control service for `std.sys.Signals.Test` (no duplicate `std.sys.Signa
 pub layer std.sys.Signals.Test: std.sys.Signals, std.sys.Signals.TestControl
 ```
 
-A `std.sys.Signals` answered from memory: a test raises signals with `std.sys.Signals.Test.inject` while code under test sees only `std.sys.Signals`.
+A `std.sys.Signals` answered from memory: a test raises signals with `std.sys.Signals.Test.inject`
+while code under test sees only `std.sys.Signals`. `poll_fd` answers `None` because a test
+watcher owns no kernel descriptor (so `serve_on_signals` works cleanly over `Poll.Live` +
+`Signals.Test` without `EBADF`). Nothing blocks, so `wait` answers the oldest pending signal or
+`None` at once, with first-raised-first-read delivery and one pending delivery per signal (a
+second raise before reading coalesces). Provide `std.sys.Signals.Test` alone — each `provide`
+creates fresh state shared by `std.sys.Signals` and `std.sys.Signals.TestControl`. Close OS
+watchers with `std.sys.Signals.Live` (`Signals.Test` holds no `Process` capability and fails `Invalid`
+on a mislayered OS watcher).
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Signals-TestControl-inject"><a class="ref-name" href="#std-sys-Signals-TestControl-inject">std.sys.Signals.TestControl.inject</a></div>
+
+```blood sig
+fn std.sys.Signals.TestControl.inject(sig: std.sys.Signal)
+```
+
+Raises `sig` for every open watcher that watches it. A raise while the signal is already
+pending is coalesced, as a blocked signal is: the mask bit stays set and the queue keeps
+one delivery.
+
+<div class="ref-item" id="std-sys-Signals-TestControl-is_watching"><a class="ref-name" href="#std-sys-Signals-TestControl-is_watching">std.sys.Signals.TestControl.is_watching</a></div>
+
+```blood sig
+fn std.sys.Signals.TestControl.is_watching(sig: std.sys.Signal) -> bool
+```
+
+Whether any open watcher watches `sig`.
+
+<div class="ref-item" id="std-sys-Signals-TestControl-open_count"><a class="ref-name" href="#std-sys-Signals-TestControl-open_count">std.sys.Signals.TestControl.open_count</a></div>
+
+```blood sig
+fn std.sys.Signals.TestControl.open_count() -> u64
+```
+
+How many watchers are still open.
 
 <p class="ref-kind">Functions</p>
 
@@ -8242,10 +11804,13 @@ Returns how many watchers are still open on the active `std.sys.Signals.Test`.
 <div class="ref-item" id="std-sys-SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr">std.sys.SocketAddr</a></div>
 
 ```blood sig
-pub enum std.sys.SocketAddr
+pub enum std.sys.SocketAddr { V4 { ip: Ipv4Addr, port: u16 }, V6 { ip: Ipv6Addr, port: u16, scope_id: u32 } }
 ```
 
 An IPv4 or IPv6 socket address pairing an IP address with a host-byte-order port.
+
+IPv6 variants carry a numeric `scope_id` defaulting to `0` (unscoped); IPv4 variants
+cannot hold a scope identifier.
 
 <p class="ref-kind">Functions</p>
 
@@ -8263,7 +11828,9 @@ Returns the IP address family of `a`.
 pub fn std.sys.SocketAddr.from_dns(hosts: Vec<str>, port: u16) -> Vec<std.sys.SocketAddr> fails { std.Malformed }
 ```
 
-Converts a borrowed list of bare IP literals (as returned by `std.sys.Dns.resolve`) into socket addresses sharing `port`, failing with [`std.Malformed`](std-num.html#std-Malformed) on the first invalid entry.
+Converts a borrowed list of bare IP literals (as returned by [`std.sys.Dns.resolve`](std-sys.html#std-sys-Dns-resolve))
+into socket addresses sharing `port`, failing with [`std.Malformed`](std-num.html#std-Malformed) on the first
+invalid entry.
 
 <div class="ref-item" id="std-sys-SocketAddr-from_ip"><a class="ref-name" href="#std-sys-SocketAddr-from_ip">std.sys.SocketAddr.from_ip</a></div>
 
@@ -8319,7 +11886,9 @@ Builds the IPv6 loopback socket address `[::1]:<port>`.
 pub fn std.sys.SocketAddr.parse(s: str) -> std.sys.SocketAddr fails { std.Malformed }
 ```
 
-Parses a strict raw socket address literal (`1.2.3.4:80`, `[::1]:80`, or `[fe80::1%1]:80`).
+Parses a strict raw socket address literal (`1.2.3.4:80`, `[::1]:80`, or
+`[fe80::1%1]:80`). This accepts the raw socket text form, not the RFC 6874 URL host
+form, so `%25` is not decoded (`"[fe80::1%251]:80"` parses as `scope_id` `251`).
 
 <div class="ref-item" id="std-sys-SocketAddr-parse_bytes"><a class="ref-name" href="#std-sys-SocketAddr-parse_bytes">std.sys.SocketAddr.parse_bytes</a></div>
 
@@ -8327,7 +11896,15 @@ Parses a strict raw socket address literal (`1.2.3.4:80`, `[::1]:80`, or `[fe80:
 pub fn std.sys.SocketAddr.parse_bytes(bs: [u8]) -> std.sys.SocketAddr fails { std.Malformed }
 ```
 
-Parses a strict raw socket address literal from bytes (`1.2.3.4:80`, `[::1]:80`, or `[fe80::1%1]:80`).
+Parses a strict raw socket address literal from bytes (`1.2.3.4:80`, `[::1]:80`, or
+`[fe80::1%1]:80`). Rejects leading zeros, non-numeric zones, unbracketed IPv6, missing
+or overflowing ports, whitespace, and trailing bytes. This accepts the raw socket text
+form, not the RFC 6874 URL host form, so `%25` is not decoded (`"[fe80::1%251]:80"`
+parses as `scope_id` `251`). When a leading `[` has no closing `]`, the remaining bytes
+are checked left to right by character class only (ASCII hex digits, `:`, and `.`
+before at most one `%`, then ASCII decimal digits `0-9`) without running the IPv6 or
+zone parsers, failing at the first disallowed byte or at `bs.len()`. This does not
+judge group counts, leading zeros, or numeric ranges on truncated inputs.
 
 <div class="ref-item" id="std-sys-SocketAddr-parse_ip"><a class="ref-name" href="#std-sys-SocketAddr-parse_ip">std.sys.SocketAddr.parse_ip</a></div>
 
@@ -8335,7 +11912,8 @@ Parses a strict raw socket address literal from bytes (`1.2.3.4:80`, `[::1]:80`,
 pub fn std.sys.SocketAddr.parse_ip(ip: str, port: u16) -> std.sys.SocketAddr fails { std.Malformed }
 ```
 
-Parses one bare IPv4 or IPv6 literal (such as an entry from `std.sys.Dns.resolve`) and pairs it with `port` without performing host I/O.
+Parses one bare IPv4 or IPv6 literal (such as an entry from [`std.sys.Dns.resolve`](std-sys.html#std-sys-Dns-resolve))
+and pairs it with `port` without performing host I/O.
 
 <div class="ref-item" id="std-sys-SocketAddr-port"><a class="ref-name" href="#std-sys-SocketAddr-port">std.sys.SocketAddr.port</a></div>
 
@@ -8411,7 +11989,7 @@ Returns a copy of `a` with its port replaced by `port`, preserving `scope_id` on
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Show for std.sys.SocketAddr</code> <code>std.Eq for std.sys.SocketAddr</code> <code>std.Hash for std.sys.SocketAddr</code> <code>std.Ord for std.sys.SocketAddr</code></p>
+<p class="ref-impls"><code id="std-Show_for_sys_SocketAddr">std.Show for std.sys.SocketAddr</code> <code id="std-sys-Eq_for_SocketAddr">std.Eq for std.sys.SocketAddr</code> <code id="std-sys-Hash_for_SocketAddr">std.Hash for std.sys.SocketAddr</code> <code id="std-sys-Ord_for_SocketAddr">std.Ord for std.sys.SocketAddr</code></p>
 
 
 ## std/sys/swep.blood
@@ -8421,18 +11999,39 @@ Returns a copy of `a` with its port replaced by `port`, preserving `scope_id` on
 <div class="ref-item" id="std-rt-SwepConfig"><a class="ref-name" href="#std-rt-SwepConfig">std.rt.SwepConfig</a></div>
 
 ```blood sig
-pub struct SwepConfig
+pub struct SwepConfig { base_eps_ppm: u64, beta_ppm: u64, quantum_ns: u64, max_eps_ppm: u64 }
 ```
 
 Static tuning parameters for `SwepState`.
 
+- `base_eps_ppm: u64`: Baseline reserve in ppm (before `Clotmon` outer trim or quantum-overrun floor).
+- `beta_ppm: u64`: Burst capacity fraction in ppm (may be narrowed to keep `eps + beta <= SWEP_MAX_OVERHEAD_PPM`).
+- `quantum_ns: u64`: Requested scheduling quantum in nanoseconds (may be narrowed so `R >= (w_run + 1) * q`).
+- `max_eps_ppm: u64`: Maximum dynamic reserve in ppm (`Clotmon` trim ceiling).
+
 <div class="ref-item" id="std-rt-SwepState"><a class="ref-name" href="#std-rt-SwepState">std.rt.SwepState</a></div>
 
 ```blood sig
-pub struct SwepState
+pub struct SwepState { cfg: SwepConfig, quota_ns: u64, period_ns: u64, w_run: u64, quantum_ns: u64, beta_ppm: u64, hard_eps_ppm: u64, floor_eps_ppm: u64, eps_ppm: u64, burst_ns: u64, eff_quota_ns: u64, tokens_ns: i64, rem: u64, last_wall_ns: u64, clean_epochs: u32, disabled: bool }
 ```
 
 Pure sliding-window envelope pacer state (not `Copy`; mutate via `mut` borrow).
+
+- `quota_ns: u64`: Cgroup quota `Q` in nanoseconds (`0` when disabled / unconstrained).
+- `period_ns: u64`: Cgroup period `P` in nanoseconds (`0` when disabled).
+- `w_run: u64`: Effective active runnable carrier cap `max(1, min(affinity, ceil(Q / P)))`.
+- `quantum_ns: u64`: Effective fixed quantum in nanoseconds (satisfies `R >= (w_run + 1) * quantum_ns`).
+- `beta_ppm: u64`: Clamped burst fraction in ppm.
+- `hard_eps_ppm: u64`: Clamped maximum reserve in ppm (`floor_eps_ppm <= hard_eps_ppm`).
+- `floor_eps_ppm: u64`: Minimum reserve ppm (`max(cfg.base_eps_ppm, ceil((w_run + 1) * quantum_ns / Q))`).
+- `eps_ppm: u64`: Current dynamic reserve ppm (adjusted by `Clotmon` outer trim).
+- `burst_ns: u64`: Current burst ceiling `floor(Q * beta_ppm / SWEP_PPM)` in nanoseconds.
+- `eff_quota_ns: u64`: Current effective refill quota per period `floor(Q * alpha_ppm / SWEP_PPM)` in nanoseconds.
+- `tokens_ns: i64`: Signed token balance in nanoseconds (`<= burst_ns`; negative means pacing deficit).
+- `rem: u64`: Exact numerator remainder in `[0, period_ns)` for drift-free fractional refills.
+- `last_wall_ns: u64`: High-water-mark monotonic wall-clock timestamp in nanoseconds (never moves backward).
+- `clean_epochs: u32`: Consecutive throttle-free epochs with `ext_req < eps_ppm`.
+- `disabled: bool`: `true` when unconstrained (`cpu.max == "max"`, non-quota host, or affinity <= quota).
 
 <p class="ref-kind">Constants</p>
 
@@ -8490,7 +12089,8 @@ Maximum dynamic reserve (`25.0%` of quota, leaving headroom for co-tenant thread
 const std.rt.SWEP_MAX_I64: u64
 ```
 
-Safe ceiling for converting `u64` nanosecond budgets into signed `i64` token balances (`2 * SWEP_MAX_I64 < i64.MAX`, so `room` and `deficit` never overflow or underflow).
+Safe ceiling for converting `u64` nanosecond budgets into signed `i64` token balances
+(`2 * SWEP_MAX_I64 < i64.MAX`, so `room` and `deficit` never overflow or underflow).
 
 <div class="ref-item" id="std-rt-SWEP_MAX_OVERHEAD_PPM"><a class="ref-name" href="#std-rt-SWEP_MAX_OVERHEAD_PPM">std.rt.SWEP_MAX_OVERHEAD_PPM</a></div>
 
@@ -8532,7 +12132,9 @@ Immediate reserve step-up on any observed throttle event (`+1.0%`).
 pub fn divmod_u128(hi: u64, lo: u64, d: u64) -> (u64, u64)
 ```
 
-Saturating, zero-on-zero `std.rt` wrapper around [`std.u64.div_rem_wide`](std-bits.html#std-u64-div_rem_wide) shared with `std.sys.telemetry_mul_div`: returns `(0, 0)` when `d == 0` and `(std.u64.MAX, 0)` when `hi >= d`.
+Saturating, zero-on-zero `std.rt` wrapper around [`std.u64.div_rem_wide`](std-bits.html#std-u64-div_rem_wide) shared with
+`std.sys.telemetry_mul_div`: returns `(0, 0)` when `d == 0` and `(std.u64.MAX, 0)` when
+`hi >= d`.
 
 <div class="ref-item" id="std-rt-swep_ceil_div"><a class="ref-name" href="#std-rt-swep_ceil_div">std.rt.swep_ceil_div</a></div>
 
@@ -8565,6 +12167,7 @@ fn std.rt.swep_mul_add_divmod(a: u64, b: u64, add: u64, d: u64) -> (u64, u64)
 ```
 
 Exact `(floor((a * b + add) / d), (a * b + add) % d)` for `d > 0` and `add < d`.
+Reuses `std.u64.mul_wide` and `divmod_u128` (shared with `std.sys.telemetry_mul_div`).
 
 <div class="ref-item" id="std-rt-swep_mul_div_ceil"><a class="ref-name" href="#std-rt-swep_mul_div_ceil">std.rt.swep_mul_div_ceil</a></div>
 
@@ -8607,6 +12210,8 @@ pub fn SwepState.allow_spin(mut s: SwepState, now_ns: u64, spin_quantum_ns: u64)
 ```
 
 Whether a carrier may execute a bounded spin of `spin_quantum_ns` at `now_ns`.
+Immediately returns `false` when `w_run <= 1`, `spin_quantum_ns > s.quantum_ns`, or slack is
+below `2 * spin_quantum_ns`. Each carrier must run either one quantum or one spin, never both.
 
 <div class="ref-item" id="std-rt-SwepState-debit_spin"><a class="ref-name" href="#std-rt-SwepState-debit_spin">std.rt.SwepState.debit_spin</a></div>
 
@@ -8631,6 +12236,11 @@ pub fn SwepState.from_cgroup_us(quota_us: u64, period_us: u64, affinity_cpus: u6
 ```
 
 Constructs a pacer for cgroup v2 `cpu.max = "$quota_us $period_us"` (microseconds).
+Returns a disabled pacer when `quota_us == 0`, `period_us == 0`, values exceed the safe `i64`
+nanosecond range, or `affinity_cpus` cannot exceed the quota (`aff * period_ns <= quota_ns`).
+Narrows `beta_ppm` and `quantum_ns` as needed so `R >= (w_run + 1) * quantum_ns` always holds;
+if `quota_ns` is too tiny to hold even `(w_run + 1)` 1-ns quanta inside `SWEP_MAX_OVERHEAD_PPM`,
+returns a disabled pacer rather than silently violating the envelope.
 
 <div class="ref-item" id="std-rt-SwepState-is_fractional"><a class="ref-name" href="#std-rt-SwepState-is_fractional">std.rt.SwepState.is_fractional</a></div>
 
@@ -8655,6 +12265,8 @@ pub fn SwepState.refill(mut s: SwepState, now_ns: u64)
 ```
 
 Advances the token bucket to `now_ns` with exact modulo-`period_ns` remainder retention.
+Stale or rolled-back timestamps (`now_ns <= last_wall_ns`) are ignored so `last_wall_ns`
+stays monotonic and out-of-order clock reads across carriers can never fabricate quota.
 
 <div class="ref-item" id="std-rt-SwepState-refill_ppm"><a class="ref-name" href="#std-rt-SwepState-refill_ppm">std.rt.SwepState.refill_ppm</a></div>
 
@@ -8671,6 +12283,9 @@ pub fn SwepState.trim_reserve(mut s: SwepState, delta_throttled: u64, ext_cpu_ns
 ```
 
 Slow outer-loop reserve trim called once per `Clotmon` epoch (`230 +- 23 ms`).
+Widens `eps_ppm` immediately on throttling or external co-tenant CPU consumption in the same
+cgroup (`cpu.stat:usage_usec - pool_cpu_usec`), and decays gradually toward `ext_req`
+(not solely when external CPU reaches zero) after `SWEP_CLEAN_EPOCHS_DECAY` clean epochs.
 
 <div class="ref-item" id="std-rt-SwepState-try_debit"><a class="ref-name" href="#std-rt-SwepState-try_debit">std.rt.SwepState.try_debit</a></div>
 
@@ -8679,10 +12294,14 @@ pub fn SwepState.try_debit(mut s: SwepState, now_ns: u64) -> u64
 ```
 
 Attempts to debit one effective quantum (`s.quantum_ns`) at `now_ns` (serialized caller).
+Returns `0` when admitted immediately; otherwise returns the minimum wall-clock wait in
+nanoseconds until `tokens_ns >= 0` (caller must park, never spin). When the exact wait would
+exceed `u64.MAX` (impossible under valid quotas, guarded defensively), returns `s.period_ns`
+so the caller re-checks after one period.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for SwepConfig</code></p>
+<p class="ref-impls"><code id="std-rt-Eq_for_SwepConfig">Eq for std.rt.SwepConfig</code></p>
 
 
 ## std/sys/telemetry.blood
@@ -8695,7 +12314,7 @@ Attempts to debit one effective quantum (`s.quantum_ns`) at `now_ns` (serialized
 pub service std.sys.HostTelemetry default std.sys.HostTelemetry.Live
 ```
 
-Samples the host.
+Samples the host. [`std.sys.HostTelemetry.Live`](std-sys.html#std-sys-HostTelemetry-Live) reads the machine; tests provide scripted layers.
 
 <p class="ref-kind">Layers</p>
 
@@ -8705,17 +12324,37 @@ Samples the host.
 pub layer std.sys.HostTelemetry.Live: std.sys.HostTelemetry needs { std.os.Libc }
 ```
 
-The machine's telemetry.
+The machine's telemetry. Requires [`std.os.Libc`](std-os.html#std-os-Libc) (`.Ffi`), so a `caps: []` package cannot
+wire host procfs, cgroupfs or `sysctl` reads without explicit authority.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-sys-TelemetrySnapshot"><a class="ref-name" href="#std-sys-TelemetrySnapshot">std.sys.TelemetrySnapshot</a></div>
 
 ```blood sig
-pub struct std.sys.TelemetrySnapshot
+pub struct std.sys.TelemetrySnapshot { now_ns: u64, logical_cpus: u32, perf_cpus: u32, quota_us: u64, period_us: u64, nr_periods: u64, nr_throttled: u64, throttled_us: u64, psi_some_avg10_bp: u32, pids_max: u64, pids_current: u64, proc_cpu_ns: u64, cpu_total_ticks: u64, cpu_steal_ticks: u64, cpu_steal_pm: u32, mem_pressure_high: bool, jobserver_ceiling: u32 }
 ```
 
 One reading of the host: CPU entitlement, quota throttling, pressure, steal and process CPU.
+Every field defaults to "unlimited" or "no signal", so a scripted snapshot names only what it
+sets. Not `Copy` (it is wider than a cache line): callers borrow it.
+
+- `now_ns: u64`: Monotonic time of the reading.
+- `logical_cpus: u32`: CPUs this process may run on.
+- `perf_cpus: u32`: Performance-core CPUs (`hw.perflevel0.logicalcpu` on macOS). The live sampler sets it equal to `logical_cpus` on uniform hosts; `0` means unknown and counts every CPU.
+- `quota_us: u64`: cgroup v2 `cpu.max` quota; `0` is unlimited (`max`).
+- `period_us: u64`: cgroup v2 `cpu.max` period.
+- `nr_periods: u64`: `cpu.stat` `nr_periods`: CFS periods in which the group was runnable.
+- `nr_throttled: u64`: `cpu.stat` `nr_throttled`.
+- `throttled_us: u64`: `cpu.stat` `throttled_usec`, summed over the group's CPUs.
+- `psi_some_avg10_bp: u32`: PSI `cpu.pressure` `some avg10` in basis points (`12.34%` is `1234`).
+- `pids_max: u64`: cgroup v2 `pids.max`; `0` is unlimited (`max`).
+- `pids_current: u64`: cgroup v2 `pids.current` at the level whose `pids.max` binds (the leaf when none does).
+- `proc_cpu_ns: u64`: Cumulative user + system CPU of this process.
+- `cpu_total_ticks: u64`: `/proc/stat` aggregate `cpu` ticks (user through steal) and its steal column; derive `cpu_steal_pm` from two readings with [`std.sys.TelemetrySnapshot.set_steal_since`](std-sys.html#std-sys-TelemetrySnapshot-set_steal_since).
+- `cpu_steal_pm: u32`: Hypervisor steal over the last sampling interval, per mille (`0..=1000`).
+- `mem_pressure_high: bool`: `memory.pressure` `some avg10` is at or above 10%.
+- `jobserver_ceiling: u32`: Job-server lease ceiling on runnable width; `0` is unset.
 
 <p class="ref-kind">Constants</p>
 
@@ -8765,6 +12404,14 @@ const std.sys.TELEMETRY_READ_MAX: u64
 
 The largest procfs, cgroupfs or PSI file the sampler reads.
 
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-HostTelemetry-sample"><a class="ref-name" href="#std-sys-HostTelemetry-sample">std.sys.HostTelemetry.sample</a></div>
+
+```blood sig
+fn std.sys.HostTelemetry.sample() -> TelemetrySnapshot
+```
+
 <p class="ref-kind">Functions</p>
 
 <div class="ref-item" id="std-sys-effective_entitlement"><a class="ref-name" href="#std-sys-effective_entitlement">std.sys.effective_entitlement</a></div>
@@ -8773,7 +12420,10 @@ The largest procfs, cgroupfs or PSI file the sampler reads.
 pub fn std.sys.effective_entitlement(snap: std.sys.TelemetrySnapshot) -> (u32, u32)
 ```
 
-The CPU entitlement in `snap` as `(p_eff_int, c_eff_pm)`: `c_eff_pm` is the fractional entitlement in milli-CPUs (`min(perf or logical CPUs, quota / period)`, so `1.5` CPUs is `1500`), and `p_eff_int = ceil(c_eff)` clamped to `1..=256` and capped by a nonzero `jobserver_ceiling`.
+The CPU entitlement in `snap` as `(p_eff_int, c_eff_pm)`: `c_eff_pm` is the fractional
+entitlement in milli-CPUs (`min(perf or logical CPUs, quota / period)`, so `1.5` CPUs is
+`1500`), and `p_eff_int = ceil(c_eff)` clamped to `1..=256` and capped by a nonzero
+`jobserver_ceiling`.
 
 <div class="ref-item" id="std-sys-hard_carrier_cap"><a class="ref-name" href="#std-sys-hard_carrier_cap">std.sys.hard_carrier_cap</a></div>
 
@@ -8781,7 +12431,9 @@ The CPU entitlement in `snap` as `(p_eff_int, c_eff_pm)`: `c_eff_pm` is the frac
 pub fn std.sys.hard_carrier_cap(logical_cpus: u32, rlimit_nproc: u64, pids_max: u64, pids_current: u64) -> u32
 ```
 
-The hard ceiling on OS carrier threads: `min(max(256, 16 * cpus), rlimit_nproc / 4, (pids_max - pids_current) / 2, pids_max / 4)`, where `0` limits are unlimited, at least `1` and at most `u32::MAX`.
+The hard ceiling on OS carrier threads: `min(max(256, 16 * cpus), rlimit_nproc / 4,
+(pids_max - pids_current) / 2, pids_max / 4)`, where `0` limits are unlimited, at least `1`
+and at most `u32::MAX`.
 
 <div class="ref-item" id="std-sys-parse_cgroup_cpu_max"><a class="ref-name" href="#std-sys-parse_cgroup_cpu_max">std.sys.parse_cgroup_cpu_max</a></div>
 
@@ -8789,7 +12441,9 @@ The hard ceiling on OS carrier threads: `min(max(256, 16 * cpus), rlimit_nproc /
 pub fn std.sys.parse_cgroup_cpu_max(s: str) -> (u64, u64)
 ```
 
-Linux cgroup v2 `cpu.max` (`"<quota|max> [period]"`) as `(quota_us, period_us)`, with quota `0` for unlimited.
+Linux cgroup v2 `cpu.max` (`"<quota|max> [period]"`) as `(quota_us, period_us)`, with quota
+`0` for unlimited. A missing period reads as 100 ms; malformed, zero-period or overflowing
+input reads as unlimited.
 
 <div class="ref-item" id="std-sys-parse_cgroup_cpu_stat"><a class="ref-name" href="#std-sys-parse_cgroup_cpu_stat">std.sys.parse_cgroup_cpu_stat</a></div>
 
@@ -8797,7 +12451,8 @@ Linux cgroup v2 `cpu.max` (`"<quota|max> [period]"`) as `(quota_us, period_us)`,
 pub fn std.sys.parse_cgroup_cpu_stat(s: str) -> (u64, u64)
 ```
 
-cgroup v2 `cpu.stat` as `(nr_throttled, throttled_usec)`; absent or malformed fields read as `0`.
+cgroup v2 `cpu.stat` as `(nr_throttled, throttled_usec)`; absent or malformed fields read
+as `0`.
 
 <div class="ref-item" id="std-sys-parse_cgroup_pids_max"><a class="ref-name" href="#std-sys-parse_cgroup_pids_max">std.sys.parse_cgroup_pids_max</a></div>
 
@@ -8805,7 +12460,9 @@ cgroup v2 `cpu.stat` as `(nr_throttled, throttled_usec)`; absent or malformed fi
 pub fn std.sys.parse_cgroup_pids_max(s: str) -> u64
 ```
 
-cgroup v2 `pids.max` (`"max"` or a count); `0` is unlimited, and malformed input reads as unlimited.
+cgroup v2 `pids.max` (`"max"` or a count); `0` is unlimited, and malformed input reads as
+unlimited. A numeric `0` (no new tasks at all) reads as `1`, the tightest limit this
+encoding carries.
 
 <div class="ref-item" id="std-sys-parse_cgroup_stat_field"><a class="ref-name" href="#std-sys-parse_cgroup_stat_field">std.sys.parse_cgroup_stat_field</a></div>
 
@@ -8813,7 +12470,9 @@ cgroup v2 `pids.max` (`"max"` or a count); `0` is unlimited, and malformed input
 pub fn std.sys.parse_cgroup_stat_field(s: str, key: str) -> u64
 ```
 
-The value of `key` in a flat `"<key> <u64>\n"` file such as cgroup v2 `cpu.stat`: the line must hold exactly the key, blanks, and one decimal integer.
+The value of `key` in a flat `"<key> <u64>\n"` file such as cgroup v2 `cpu.stat`: the line
+must hold exactly the key, blanks, and one decimal integer. Absent, malformed or overflowing
+values read as `0`.
 
 <div class="ref-item" id="std-sys-parse_cgroup_u64"><a class="ref-name" href="#std-sys-parse_cgroup_u64">std.sys.parse_cgroup_u64</a></div>
 
@@ -8821,7 +12480,8 @@ The value of `key` in a flat `"<key> <u64>\n"` file such as cgroup v2 `cpu.stat`
 pub fn std.sys.parse_cgroup_u64(s: str) -> u64
 ```
 
-A single-number cgroup v2 file such as `pids.current`; `max`, malformed and overflowing input read as `0`.
+A single-number cgroup v2 file such as `pids.current`; `max`, malformed and overflowing
+input read as `0`.
 
 <div class="ref-item" id="std-sys-parse_proc_stat_cpu_totals"><a class="ref-name" href="#std-sys-parse_proc_stat_cpu_totals">std.sys.parse_proc_stat_cpu_totals</a></div>
 
@@ -8829,7 +12489,10 @@ A single-number cgroup v2 file such as `pids.current`; `max`, malformed and over
 pub fn std.sys.parse_proc_stat_cpu_totals(s: str) -> (u64, u64)
 ```
 
-`/proc/stat`'s aggregate `cpu` line as `(total_ticks, steal_ticks)`, where total sums user, nice, system, idle, iowait, irq, softirq and steal (guest time is already inside user and nice).
+`/proc/stat`'s aggregate `cpu` line as `(total_ticks, steal_ticks)`, where total sums user,
+nice, system, idle, iowait, irq, softirq and steal (guest time is already inside user and
+nice). Kernels without a steal column report `0` steal; a missing, malformed or overflowing
+line reads as `(0, 0)`.
 
 <div class="ref-item" id="std-sys-parse_psi_some_avg10_bp"><a class="ref-name" href="#std-sys-parse_psi_some_avg10_bp">std.sys.parse_psi_some_avg10_bp</a></div>
 
@@ -8837,7 +12500,9 @@ pub fn std.sys.parse_proc_stat_cpu_totals(s: str) -> (u64, u64)
 pub fn std.sys.parse_psi_some_avg10_bp(s: str) -> u32
 ```
 
-PSI `some avg10=<pct>` (`cpu.pressure`, `memory.pressure`, `/proc/pressure/*`) in basis points, clamped to `10000`.
+PSI `some avg10=<pct>` (`cpu.pressure`, `memory.pressure`, `/proc/pressure/*`) in basis
+points, clamped to `10000`. Reads the integer part and up to two decimals; an absent `some`
+line, a malformed value or an overflowing one reads as `0`.
 
 <div class="ref-item" id="std-sys-pids_carrier_bound"><a class="ref-name" href="#std-sys-pids_carrier_bound">std.sys.pids_carrier_bound</a></div>
 
@@ -8845,7 +12510,9 @@ PSI `some avg10=<pct>` (`cpu.pressure`, `memory.pressure`, `/proc/pressure/*`) i
 pub fn std.sys.pids_carrier_bound(pids_max: u64, pids_current: u64) -> u64
 ```
 
-The carriers a cgroup PID budget leaves: `min((pids_max - pids_current) / 2, pids_max / 4)`, at least `1` when `pids_max` is small or the budget is spent, and `u64::MAX` when `pids_max` is `0` (unlimited).
+The carriers a cgroup PID budget leaves: `min((pids_max - pids_current) / 2, pids_max / 4)`,
+at least `1` when `pids_max` is small or the budget is spent, and `u64::MAX` when `pids_max`
+is `0` (unlimited).
 
 <div class="ref-item" id="std-sys-pool_carrier_limit"><a class="ref-name" href="#std-sys-pool_carrier_limit">std.sys.pool_carrier_limit</a></div>
 
@@ -8853,7 +12520,9 @@ The carriers a cgroup PID budget leaves: `min((pids_max - pids_current) / 2, pid
 pub fn std.sys.pool_carrier_limit() -> u64 needs { std.os.Libc }
 ```
 
-Actual live carrier-slot ceiling (including slot 0) of the initialized `std.tasks.PoolTasks` root pool, starting it on first use.
+Actual live carrier-slot ceiling (including slot 0) of the initialized `std.tasks.PoolTasks`
+root pool, starting it on first use. Returns `1` when pool initialization failed or no detached
+carrier can run, and never recomputes an independent host probe that could exceed a frozen cap.
 
 <div class="ref-item" id="std-sys-steal_permille"><a class="ref-name" href="#std-sys-steal_permille">std.sys.steal_permille</a></div>
 
@@ -8861,7 +12530,8 @@ Actual live carrier-slot ceiling (including slot 0) of the initialized `std.task
 pub fn std.sys.steal_permille(prev_total: u64, prev_steal: u64, total: u64, steal: u64) -> u32
 ```
 
-Steal over the interval between two `/proc/stat` readings, per mille (`0..=1000`).
+Steal over the interval between two `/proc/stat` readings, per mille (`0..=1000`). A counter
+that did not advance or went backwards reads as `0`.
 
 <div class="ref-item" id="std-sys-telemetry_cgroup_dir"><a class="ref-name" href="#std-sys-telemetry_cgroup_dir">std.sys.telemetry_cgroup_dir</a></div>
 
@@ -8869,7 +12539,8 @@ Steal over the interval between two `/proc/stat` readings, per mille (`0..=1000`
 fn std.sys.telemetry_cgroup_dir() -> str needs { std.os.Libc }
 ```
 
-This process's cgroup v2 directory under `/sys/fs/cgroup` (from `/proc/self/cgroup`'s `0::` line), or the root when it is absent or names `..` or NUL.
+This process's cgroup v2 directory under `/sys/fs/cgroup` (from `/proc/self/cgroup`'s `0::`
+line), or the root when it is absent or names `..` or NUL.
 
 <div class="ref-item" id="std-sys-telemetry_is_blank"><a class="ref-name" href="#std-sys-telemetry_is_blank">std.sys.telemetry_is_blank</a></div>
 
@@ -8899,7 +12570,8 @@ The index of the `\n` ending the line holding `at`, or `s.len()`.
 pub fn std.sys.telemetry_mul_div(a: u64, b: u64, c: u64) -> u64
 ```
 
-`floor(a * b / c)` exactly, through a 128-bit product: saturates at `std.u64.MAX` when the quotient does not fit, and `c == 0` reads as `0`.
+`floor(a * b / c)` exactly, through a 128-bit product: saturates at `std.u64.MAX` when the
+quotient does not fit, and `c == 0` reads as `0`.
 
 <div class="ref-item" id="std-sys-telemetry_next_line"><a class="ref-name" href="#std-sys-telemetry_next_line">std.sys.telemetry_next_line</a></div>
 
@@ -8939,7 +12611,8 @@ Whether `a / b < c / d` exactly (by 128-bit cross products), for nonzero `b` and
 fn std.sys.telemetry_read_small(path: str) -> str needs { std.os.Libc }
 ```
 
-A small procfs, cgroupfs or PSI file as text (at most `TELEMETRY_READ_MAX` bytes), or `""` when it cannot be opened or read.
+A small procfs, cgroupfs or PSI file as text (at most `TELEMETRY_READ_MAX` bytes), or `""`
+when it cannot be opened or read.
 
 <div class="ref-item" id="std-sys-telemetry_rest_blank"><a class="ref-name" href="#std-sys-telemetry_rest_blank">std.sys.telemetry_rest_blank</a></div>
 
@@ -8963,7 +12636,9 @@ One live reading of this host.
 fn std.sys.telemetry_sample_linux(mut snap: std.sys.TelemetrySnapshot) needs { std.os.Libc }
 ```
 
-Linux: the tightest `cpu.max` along the cgroup ancestry (by quota / period) and that level's `cpu.stat`, the tightest `pids.max` level with its own `pids.current`, the leaf's PSI, and `/proc/stat` ticks.
+Linux: the tightest `cpu.max` along the cgroup ancestry (by quota / period) and that level's
+`cpu.stat`, the tightest `pids.max` level with its own `pids.current`, the leaf's PSI, and
+`/proc/stat` ticks.
 
 <div class="ref-item" id="std-sys-telemetry_scan_u64"><a class="ref-name" href="#std-sys-telemetry_scan_u64">std.sys.telemetry_scan_u64</a></div>
 
@@ -8971,7 +12646,8 @@ Linux: the tightest `cpu.max` along the cgroup ancestry (by quota / period) and 
 pub fn std.sys.telemetry_scan_u64(s: str, at: u64) -> (u64, u64, bool)
 ```
 
-The decimal digits at `at`: `(value, end, ok)`.
+The decimal digits at `at`: `(value, end, ok)`. `ok` is false when no digit starts at `at` or
+the value overflows `u64`; `end` is past every digit either way.
 
 <div class="ref-item" id="std-sys-telemetry_skip_blank"><a class="ref-name" href="#std-sys-telemetry_skip_blank">std.sys.telemetry_skip_blank</a></div>
 
@@ -9015,7 +12691,7 @@ Sets `cur.cpu_steal_pm` from the `/proc/stat` ticks of `prev` and `cur`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for std.sys.TelemetrySnapshot</code></p>
+<p class="ref-impls"><code id="std-sys-Eq_for_TelemetrySnapshot">Eq for std.sys.TelemetrySnapshot</code></p>
 
 
 ## std/sys/timer_heap.blood
@@ -9029,6 +12705,14 @@ pub struct std.sys.TimerHeap
 ```
 
 One optional deadline per slot as an indexed 4-ary min-heap ordered by `(due, slot)`.
+[`std.sys.TimerHeap.set`](std-sys.html#std-sys-TimerHeap-set) arms, moves or cancels a slot's deadline; [`std.sys.TimerHeap.next`](std-sys.html#std-sys-TimerHeap-next)
+reads the earliest; [`std.sys.TimerHeap.pop_due`](std-sys.html#std-sys-TimerHeap-pop_due) takes the earliest once it is due.
+
+Slots are the caller's dense indices (a connection's slab index, say): the position table
+grows to the highest slot armed, so pick small numbers and reuse freed ones. A slot is
+cancelled by setting `None`; cancelling a slot with no deadline, or one never armed, allocates
+nothing and only clears an untaken [`std.sys.TimerHeap.take_fired`](std-sys.html#std-sys-TimerHeap-take_fired) mark. Free a slot for reuse
+by setting `None` even when it has no deadline, so a firing reported for its old owner is dropped.
 
 <p class="ref-kind">Constants</p>
 
@@ -9038,7 +12722,8 @@ One optional deadline per slot as an indexed 4-ary min-heap ordered by `(due, sl
 pub const std.sys.TIMER_SLOTS: u64
 ```
 
-How many slots a [`std.sys.TimerHeap`](std-sys.html#std-sys-TimerHeap) can index: slots `0` through `TIMER_SLOTS - 1`.
+How many slots a [`std.sys.TimerHeap`](std-sys.html#std-sys-TimerHeap) can index: slots `0` through `TIMER_SLOTS - 1`. The
+last two `u32` values mark a slot with no deadline and one whose reported firing is untaken.
 
 <div class="ref-item" id="std-sys-TIMER_TOKEN_TAG"><a class="ref-name" href="#std-sys-TIMER_TOKEN_TAG">std.sys.TIMER_TOKEN_TAG</a></div>
 
@@ -9047,6 +12732,9 @@ pub const std.sys.TIMER_TOKEN_TAG: u64
 ```
 
 The high word reserved for timer events: [`std.sys.timer_token`](std-sys.html#std-sys-timer_token) is `TIMER_TOKEN_TAG | slot`.
+A loop that uses [`std.sys.Poll.wait_timers`](std-sys.html#std-sys-Poll-wait_timers) must give every descriptor and every
+[`std.sys.Poller.waker`](std-sys.html#std-sys-Poller-waker) a token whose high word differs, or its events decode as timers too.
+[`std.sys.WAKE_TOKEN`](std-sys.html#std-sys-WAKE_TOKEN)'s high word is `0xffff_ffff`, so it never collides.
 
 <p class="ref-kind">Functions</p>
 
@@ -9056,7 +12744,25 @@ The high word reserved for timer events: [`std.sys.timer_token`](std-sys.html#st
 pub fn std.sys.Poll.wait_timers(mut p: std.sys.Poller, mut timers: std.sys.TimerHeap, mut out: Vec<std.sys.PollEvent>, timeout_ns: Option<u64>) -> u64 needs { std.sys.Poll, std.sys.Clock } fails { std.sys.IoError }
 ```
 
-[`std.sys.Poll`](std-sys.html#std-sys-Poll)'s `wait` bounded by `timers`.
+[`std.sys.Poll`](std-sys.html#std-sys-Poll)'s `wait` bounded by `timers`. With no timer armed it is exactly
+`Poll.wait(p, out, timeout_ns)` and reads no clock. Otherwise it reads [`std.sys.Clock`](std-sys.html#std-sys-Clock)
+(nanoseconds) once, asks the queue to wait at most `min(timeout_ns, earliest - now)` (`None`
+means no caller bound; a past deadline asks for `0`), reads the clock again after the wait,
+and appends one event per timer due by that second reading, after the descriptor events, in
+firing order: tagged [`std.sys.timer_token`](std-sys.html#std-sys-timer_token), every readiness bit clear, the deadline removed
+and the slot marked fired. Answers how many events `out` holds.
+
+Handling the descriptor events first can cancel, re-arm or free a slot whose timer event is
+already queued later in the same `out`, so dispatch a timer event only when
+[`std.sys.TimerHeap.take_fired`](std-sys.html#std-sys-TimerHeap-take_fired) answers true for its slot; any `set` on the slot clears the mark.
+The mark names the slot, not one firing, so finish a batch before the next `wait_timers`.
+
+The bound is a request, not a guarantee: `epoll_wait` (the `epoll_pwait2` fallback) and
+`WSAPoll` round up to whole milliseconds and the scheduler can run late, so a timer fires on
+the first wait that ends at or after its deadline. A wait that ends just short of one reports
+what it saw; call again. Under [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) with a stepped clock, or `std.sim.NetEnv`
+(whose `SimPoll` advances the virtual clock through the wait), a run fires the same timers in
+the same order every time.
 
 <div class="ref-item" id="std-sys-timer_before"><a class="ref-name" href="#std-sys-timer_before">std.sys.timer_before</a></div>
 
@@ -9112,7 +12818,7 @@ How many slots have a deadline.
 pub fn std.sys.TimerHeap.new() -> std.sys.TimerHeap
 ```
 
-An empty heap.
+An empty heap. Nothing is allocated until a slot is armed.
 
 <div class="ref-item" id="std-sys-TimerHeap-next"><a class="ref-name" href="#std-sys-TimerHeap-next">std.sys.TimerHeap.next</a></div>
 
@@ -9128,7 +12834,8 @@ The earliest deadline, when any slot has one.
 pub fn std.sys.TimerHeap.pop_due(mut h: std.sys.TimerHeap, now: u64) -> Option<u64>
 ```
 
-Takes the slot with the earliest deadline when that deadline is at or before `now`, cancelling it; `None` when nothing is due.
+Takes the slot with the earliest deadline when that deadline is at or before `now`, cancelling
+it; `None` when nothing is due. Equal deadlines come out lowest slot first.
 
 <div class="ref-item" id="std-sys-TimerHeap-set"><a class="ref-name" href="#std-sys-TimerHeap-set">std.sys.TimerHeap.set</a></div>
 
@@ -9144,7 +12851,10 @@ Gives `slot` the deadline `due`, moves the one it has, or (`None`) cancels it.
 pub fn std.sys.TimerHeap.take_fired(mut h: std.sys.TimerHeap, slot: u64) -> bool
 ```
 
-Whether `slot`'s timer event from [`std.sys.Poll.wait_timers`](std-sys.html#std-sys-Poll-wait_timers) is live, consuming it: true once per reported firing, false when nothing fired or the slot was set (cancelled, re-armed, or cancelled to be freed and reused) after the wait reported it.
+Whether `slot`'s timer event from [`std.sys.Poll.wait_timers`](std-sys.html#std-sys-Poll-wait_timers) is live, consuming it: true once
+per reported firing, false when nothing fired or the slot was set (cancelled, re-armed, or
+cancelled to be freed and reused) after the wait reported it. A loop answers a timer event only
+when this says true, since an earlier event in the same batch may have changed the slot.
 
 <div class="ref-item" id="std-sys-Token-timer_slot"><a class="ref-name" href="#std-sys-Token-timer_slot">std.sys.Token.timer_slot</a></div>
 
@@ -9152,7 +12862,9 @@ Whether `slot`'s timer event from [`std.sys.Poll.wait_timers`](std-sys.html#std-
 pub fn std.sys.Token.timer_slot(t: std.sys.Token) -> Option<u64>
 ```
 
-Decodes `t`'s bit pattern: the slot when its high word is [`std.sys.TIMER_TOKEN_TAG`](std-sys.html#std-sys-TIMER_TOKEN_TAG)'s, `None` otherwise.
+Decodes `t`'s bit pattern: the slot when its high word is [`std.sys.TIMER_TOKEN_TAG`](std-sys.html#std-sys-TIMER_TOKEN_TAG)'s,
+`None` otherwise. It reads only the token, so it names a timer only when the loop keeps every
+other token out of that high word (see [`std.sys.TIMER_TOKEN_TAG`](std-sys.html#std-sys-TIMER_TOKEN_TAG)).
 
 
 ## std/sys/tls_roots.blood
@@ -9165,7 +12877,8 @@ Decodes `t`'s bit pattern: the slot when its high word is [`std.sys.TIMER_TOKEN_
 pub shareable service std.sys.TlsRoots default std.sys.TlsRoots.Live
 ```
 
-Host TLS trust anchor lookup.
+Host TLS trust anchor lookup. Production code wires `std.sys.TlsRoots.Live` (included in
+`std.sys.Host`); tests wire `std.sys.TlsRoots.Empty` or `std.sys.TlsRoots.Test`.
 
 <p class="ref-kind">Layers</p>
 
@@ -9175,21 +12888,47 @@ Host TLS trust anchor lookup.
 pub layer std.sys.TlsRoots.Live: std.sys.TlsRoots
 ```
 
-Machine TLS trust roots: Keychain trust settings via the `std`-private `darwin_system_trust_roots` on macOS, CryptoAPI `"ROOT"` store via `std.sys.win_system_trust_roots` on Windows, and on other POSIX hosts the first readable file in `POSIX_TLS_ROOT_PATHS`, falling back to `POSIX_TLS_ROOT_DIRS` (Android system CA directories).
+Machine TLS trust roots: Keychain trust settings via the `std`-private `darwin_system_trust_roots`
+on macOS, CryptoAPI `"ROOT"` store via `std.sys.win_system_trust_roots` on Windows, and on other
+POSIX hosts the first readable file in `POSIX_TLS_ROOT_PATHS`, falling back to
+`POSIX_TLS_ROOT_DIRS` (Android system CA directories).
+
+`SSL_CERT_FILE` / `SSL_CERT_DIR` are intentionally not read here because `std.sys.EnvSys` is
+non-`shareable` and `std.sys.TlsRoots.Live` runs inside `fork` workers. Callers needing an
+override read those variables before `fork` (or through `std.sys.Env.Snapshot`, which serves
+the immutable startup environment snapshot) and pass `std.sys.RootSource.Pem` or layer
+`std.sys.TlsRoots`.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-RootSource"><a class="ref-name" href="#std-sys-RootSource">std.sys.RootSource</a></div>
 
 ```blood sig
-pub enum std.sys.RootSource
+pub enum std.sys.RootSource { Pem { bytes: std.bytes.Bytes }, Der { certs: std.Vec<std.Vec<u8>>, ca_only: bool, denied: std.Vec<std.Vec<u8>> } }
 ```
 
-Raw trust roots returned by `std.sys.TlsRoots.system_roots`: either a PEM bundle read from a POSIX system CA file or directory, or canonically ordered DER-encoded X.509 certificates from a native OS trust store (Windows CryptoAPI `"ROOT"` or the macOS Keychain).
+Raw trust roots returned by [`std.sys.TlsRoots.system_roots`](std-sys.html#std-sys-TlsRoots-system_roots): either a PEM bundle read from a
+POSIX system CA file or directory, or canonically ordered DER-encoded X.509 certificates from a
+native OS trust store (Windows CryptoAPI `"ROOT"` or the macOS Keychain). `ca_only` asks
+`pkg/tls` to keep only
+self-signed CA certificates, since a Keychain or Windows `"ROOT"` entry can sit on a self-signed leaf.
+`denied` holds the DER of every certificate the OS explicitly distrusts (the Windows
+`"Disallowed"` stores, or a macOS trust-settings `Deny`), canonically ordered: `pkg/tls`
+refuses each one wherever it appears on a path, leaf and intermediates included, not only as a root.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-TlsRoots-system_roots"><a class="ref-name" href="#std-sys-TlsRoots-system_roots">std.sys.TlsRoots.system_roots</a></div>
+
+```blood sig
+fn std.sys.TlsRoots.system_roots() -> RootSource fails { IoError }
+```
+
+Loads the machine's trusted root certificates as PEM bytes or DER blobs.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.sys.RootSource</code></p>
+<p class="ref-impls"><code id="std-Eq_for_sys_RootSource">std.Eq for std.sys.RootSource</code></p>
 
 
 ## std/sys/unix.blood
@@ -9202,7 +12941,12 @@ Raw trust roots returned by `std.sys.TlsRoots.system_roots`: either a PEM bundle
 pub service std.sys.Unix default std.sys.Unix.Live
 ```
 
-Unix-domain stream sockets named by a filesystem path.
+Unix-domain stream sockets named by a filesystem path. Every returned socket is non-inheritable
+(and carries `SO_NOSIGPIPE` on Darwin; `std.sys.Net` sends pass `MSG_NOSIGNAL` on Linux), so a
+write to a closed peer fails `BrokenPipe` instead of raising `SIGPIPE`. Failures carry the path
+they named (`NotFound` for a missing endpoint, `Invalid` for an empty or NUL-containing path,
+`Other { ENAMETOOLONG }` past `std.os.UNIX_PATH_MAX`), and a non-blocking socket with nothing
+ready fails `WouldBlock`.
 
 <p class="ref-kind">Layers</p>
 
@@ -9212,7 +12956,73 @@ Unix-domain stream sockets named by a filesystem path.
 pub layer std.sys.Unix.Live: std.sys.Unix
 ```
 
-The machine's Unix-domain sockets, through `std.os.Libc`; every call retries `EINTR`.
+The machine's Unix-domain sockets, through `std.os.Libc`; every call retries `EINTR`. A
+`connect` or `accept` that may wait gives its pool slot to another task meanwhile.
+
+<p class="ref-kind">Service operations</p>
+
+<div class="ref-item" id="std-sys-Unix-accept"><a class="ref-name" href="#std-sys-Unix-accept">std.sys.Unix.accept</a></div>
+
+```blood sig
+fn std.sys.Unix.accept(listener: std.os.Fd) -> std.os.Fd from {} fails { IoError }
+```
+
+The next connection on `listener`, waiting for one unless `listener` is non-blocking.
+
+<div class="ref-item" id="std-sys-Unix-connect"><a class="ref-name" href="#std-sys-Unix-connect">std.sys.Unix.connect</a></div>
+
+```blood sig
+fn std.sys.Unix.connect(path: str) -> std.os.Fd from {} fails { IoError }
+```
+
+Connects to the listener at `path`. Fails `NotFound` when there's no file, `Denied` without
+permission, and `Other { code: ECONNREFUSED }` when nothing listens on it.
+
+<div class="ref-item" id="std-sys-Unix-listen"><a class="ref-name" href="#std-sys-Unix-listen">std.sys.Unix.listen</a></div>
+
+```blood sig
+fn std.sys.Unix.listen(path: str, backlog: i32) -> std.os.Fd from {} fails { IoError }
+```
+
+A listener bound to `path` with `backlog`. Never unlinks: an existing entry fails
+`EADDRINUSE`, and the caller removes `path` once the listener is closed.
+
+<div class="ref-item" id="std-sys-Unix-listen_with_mode"><a class="ref-name" href="#std-sys-Unix-listen_with_mode">std.sys.Unix.listen_with_mode</a></div>
+
+```blood sig
+fn std.sys.Unix.listen_with_mode(path: str, backlog: i32, mode: u32) -> std.os.Fd from {} fails { IoError }
+```
+
+Like `listen`, but publishes the listening socket at `path` atomically with exact POSIX
+permission bits `mode & 0o777`, independent of the process `umask` and without a
+pre-chmod or symlink-swap window. Never unlinks or overwrites an existing entry
+(`EADDRINUSE`), and the caller removes `path` once the listener is closed.
+
+<div class="ref-item" id="std-sys-Unix-pair"><a class="ref-name" href="#std-sys-Unix-pair">std.sys.Unix.pair</a></div>
+
+```blood sig
+fn std.sys.Unix.pair() -> (std.os.Fd, std.os.Fd) from {} fails { IoError }
+```
+
+An unnamed pair of connected Unix-domain stream sockets (`socketpair(2)`).
+
+<div class="ref-item" id="std-sys-Unix-pair_nonblocking"><a class="ref-name" href="#std-sys-Unix-pair_nonblocking">std.sys.Unix.pair_nonblocking</a></div>
+
+```blood sig
+fn std.sys.Unix.pair_nonblocking() -> (std.os.Fd, std.os.Fd) from {} fails { IoError }
+```
+
+Non-blocking variant of `pair`: both ends start with `O_NONBLOCK` set (`SOCK_NONBLOCK` on
+Linux, `O_NONBLOCK` on Darwin), so reads or writes with nothing ready fail `WouldBlock`.
+
+<div class="ref-item" id="std-sys-Unix-peer"><a class="ref-name" href="#std-sys-Unix-peer">std.sys.Unix.peer</a></div>
+
+```blood sig
+fn std.sys.Unix.peer(fd: std.os.Fd) -> std.os.UnixPeer fails { IoError }
+```
+
+The effective uid and gid (and, on Linux, the PID) of the process at the other end of
+connected `fd`, as the kernel reports them. An unconnected socket fails `ENOTCONN`.
 
 
 ## std/sys/uring.blood
@@ -9226,14 +13036,20 @@ pub linear struct std.sys.Uring
 ```
 
 Owned single-thread Linux `io_uring` instance with a registered provided-buffer ring.
+Linear: must be consumed with [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close).
 
 <div class="ref-item" id="std-sys-UringCqe"><a class="ref-name" href="#std-sys-UringCqe">std.sys.UringCqe</a></div>
 
 ```blood sig
-pub struct std.sys.UringCqe
+pub struct std.sys.UringCqe { ok: bool, user_data: u64, res: i32, flags: u32, has_send_buf: bool }
 ```
 
-One completion-queue entry returned by [`std.sys.Uring.pop_cqe`](std-sys.html#std-sys-Uring-pop_cqe).
+One completion-queue entry returned by [`std.sys.Uring.pop_cqe`](std-sys.html#std-sys-Uring-pop_cqe). A failed operation has a
+negative errno in `res`, so test `res < 0` before reading it as a length or as poll bits:
+`-ECANCELED` has the `POLLIN` bit set.
+When `has_send_buf` is true, call [`std.sys.Uring.take_send_buf`](std-sys.html#std-sys-Uring-take_send_buf) before the next `pop_cqe`
+to reclaim the owned `Bytes` buffer moved into [`std.sys.Uring.push_send`](std-sys.html#std-sys-Uring-push_send) (otherwise the next
+`pop_cqe` or [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close) safely drops it).
 
 <div class="ref-item" id="std-sys-UringWake"><a class="ref-name" href="#std-sys-UringWake">std.sys.UringWake</a></div>
 
@@ -9241,17 +13057,22 @@ One completion-queue entry returned by [`std.sys.Uring.pop_cqe`](std-sys.html#st
 pub struct std.sys.UringWake
 ```
 
-Sealed cross-thread Linux `eventfd` wake handle for stopping a sibling `io_uring` worker blocked in [`std.sys.Uring.submit_and_wait`](std-sys.html#std-sys-Uring-submit_and_wait).
+Sealed cross-thread Linux `eventfd` wake handle for stopping a sibling `io_uring` worker
+blocked in [`std.sys.Uring.submit_and_wait`](std-sys.html#std-sys-Uring-submit_and_wait). Structurally linear (`Portable + Shareable`) via
+its private `Atomic<i32>` field (matching [`std.sync.WaitFlag`](std-sync.html#std-sync-WaitFlag) and [`std.sys.Waker`](std-sys.html#std-sys-Waker)): consume
+with [`std.sys.UringWake.close`](std-sys.html#std-sys-UringWake-close) strictly after every thread polling it has exited.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-sys-UringSendPush"><a class="ref-name" href="#std-sys-UringSendPush">std.sys.UringSendPush</a></div>
 
 ```blood sig
-pub enum std.sys.UringSendPush
+pub enum std.sys.UringSendPush { Queued, Empty { buf: std.bytes.Bytes }, Full { buf: std.bytes.Bytes } }
 ```
 
-Outcome of [`std.sys.Uring.push_send`](std-sys.html#std-sys-Uring-push_send).
+Outcome of [`std.sys.Uring.push_send`](std-sys.html#std-sys-Uring-push_send). On `Queued`, the ring owns the moved buffer and keeps
+its backing allocation alive and unmutated until the matching `SEND` CQE completes (or
+[`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close) drains it). On `Empty` or `Full`, the caller immediately regains `buf`.
 
 <p class="ref-kind">Constants</p>
 
@@ -9279,7 +13100,9 @@ pub const std.sys.URING_PBUF_BYTES: u64
 pub const std.sys.URING_USER_DATA_MAX: u64
 ```
 
-Maximum `user_data` value accepted by all `push_*` operations; bits 61..63 are reserved internally for ring-owned `SEND` buffers, `ACCEPT` tracking, `RECV` tracking, the internal cancellation wake poll, and close cancel.
+Maximum `user_data` value accepted by all `push_*` operations; bits 61..63 are reserved
+internally for ring-owned `SEND` buffers, `ACCEPT` tracking, `RECV` tracking, the internal
+cancellation wake poll, and close cancel.
 
 <p class="ref-kind">Functions</p>
 
@@ -9289,7 +13112,15 @@ Maximum `user_data` value accepted by all `push_*` operations; bits 61..63 are r
 pub fn std.sys.Uring.close(move u: std.sys.Uring)
 ```
 
-Cancels and drains all in-flight operations, closes any unclaimed accepted descriptors, closes the `io_uring` descriptor, and releases mapped rings and provided buffers.
+Cancels and drains all in-flight operations, closes any unclaimed accepted descriptors, closes
+the `io_uring` descriptor, and releases mapped rings and provided buffers. If quiescence still
+cannot be proven within the bounded budget (call [`std.sys.Uring.try_close`](std-sys.html#std-sys-Uring-try_close) to retain ownership
+on that failure), closes `ring.fd`, retires never-submitted SQEs, reaps any final CQEs, leaks
+unconfirmed `SEND` buffers, and keeps the provided-buffer mappings while `RECV`s remain.
+Residual limitation: because `Uring` uses `IORING_SETUP_SINGLE_ISSUER` (cannot be reaped on
+another thread), if the kernel itself refuses `io_uring_enter`/`io_uring_register` or times out
+on a submitted `ACCEPT` without publishing its CQE before `finish_destroy`, that unpublished
+accepted descriptor cannot be closed without hanging indefinitely (use `try_close` to retain `u`).
 
 <div class="ref-item" id="std-sys-Uring-commit_cq"><a class="ref-name" href="#std-sys-Uring-commit_cq">std.sys.Uring.commit_cq</a></div>
 
@@ -9313,7 +13144,10 @@ Appends `len` bytes from provided buffer `bid` onto `dst` (no-op when `bid >= 12
 pub fn std.sys.Uring.open(listener: std.sys.NativeSocketFd) -> std.Option<std.sys.Uring> needs { std.sys.Net }
 ```
 
-Probes and opens a single-issuer Linux `io_uring` instance with a 128 × 16 KiB provided-buffer ring for a verified host socket `listener` issued by `std.sys.Net.native_fd`.
+Probes and opens a single-issuer Linux `io_uring` instance with a 128 × 16 KiB provided-buffer
+ring for a verified host socket `listener` issued by [`std.sys.Net.native_fd`](std-sys.html#std-sys-Net-native_fd). Returns
+`Option.None` on non-Linux hosts, under non-native `Net` layers, or when blocked by
+seccomp/kernel version.
 
 <div class="ref-item" id="std-sys-Uring-pop_cqe"><a class="ref-name" href="#std-sys-Uring-pop_cqe">std.sys.Uring.pop_cqe</a></div>
 
@@ -9327,7 +13161,8 @@ pub fn std.sys.Uring.pop_cqe(mut u: std.sys.Uring) -> std.sys.UringCqe
 pub fn std.sys.Uring.push_accept(mut u: std.sys.Uring, listen_fd: std.sys.NativeSocketFd, user_data: u64) -> bool needs { std.sys.Net }
 ```
 
-Queues `IORING_OP_ACCEPT` (`SOCK_NONBLOCK | SOCK_CLOEXEC`).
+Queues `IORING_OP_ACCEPT` (`SOCK_NONBLOCK | SOCK_CLOEXEC`). The caller must keep the
+underlying listener open until the matching completion CQE arrives (or [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close)).
 
 <div class="ref-item" id="std-sys-Uring-push_cancel_accept"><a class="ref-name" href="#std-sys-Uring-push_cancel_accept">std.sys.Uring.push_cancel_accept</a></div>
 
@@ -9375,7 +13210,8 @@ Cancels an active ring-owned `SEND` operation with unique caller `target_user_da
 pub fn std.sys.Uring.push_poll_mshot(mut u: std.sys.Uring, fd: std.sys.NativeSocketFd, user_data: u64) -> bool needs { std.sys.Net }
 ```
 
-Queues multishot `IORING_OP_POLL_ADD` (`EPOLLIN | EPOLLRDHUP`).
+Queues multishot `IORING_OP_POLL_ADD` (`EPOLLIN | EPOLLRDHUP`). The caller must keep the
+underlying socket open until its terminal (`!MORE`) CQE arrives (or [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close)).
 
 <div class="ref-item" id="std-sys-Uring-push_poll_wake"><a class="ref-name" href="#std-sys-Uring-push_poll_wake">std.sys.Uring.push_poll_wake</a></div>
 
@@ -9384,6 +13220,7 @@ pub fn std.sys.Uring.push_poll_wake(mut u: std.sys.Uring, w: std.sys.UringWake, 
 ```
 
 Queues one-shot `IORING_OP_POLL_ADD` (`EPOLLIN`) on a sealed [`std.sys.UringWake`](std-sys.html#std-sys-UringWake) handle.
+The caller must keep `w` open until this ring is closed.
 
 <div class="ref-item" id="std-sys-Uring-push_recv_mshot"><a class="ref-name" href="#std-sys-Uring-push_recv_mshot">std.sys.Uring.push_recv_mshot</a></div>
 
@@ -9391,7 +13228,8 @@ Queues one-shot `IORING_OP_POLL_ADD` (`EPOLLIN`) on a sealed [`std.sys.UringWake
 pub fn std.sys.Uring.push_recv_mshot(mut u: std.sys.Uring, fd: std.sys.NativeSocketFd, user_data: u64) -> bool needs { std.sys.Net }
 ```
 
-Queues multishot `IORING_OP_RECV` with buffer selection.
+Queues multishot `IORING_OP_RECV` with buffer selection. The caller must keep the underlying
+socket open until its terminal (`!MORE`) CQE arrives (or [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close)).
 
 <div class="ref-item" id="std-sys-Uring-push_send"><a class="ref-name" href="#std-sys-Uring-push_send">std.sys.Uring.push_send</a></div>
 
@@ -9400,6 +13238,11 @@ pub fn std.sys.Uring.push_send(mut u: std.sys.Uring, fd: std.sys.NativeSocketFd,
 ```
 
 Moves `tx` into the ring and queues `IORING_OP_SEND` (`MSG_NOSIGNAL`) over `tx[from..]`.
+The ring retains ownership of `tx` (keeping its heap allocation alive and unmutated) until the
+matching completion CQE is reaped via [`std.sys.Uring.pop_cqe`](std-sys.html#std-sys-Uring-pop_cqe) (reclaim with
+[`std.sys.Uring.take_send_buf`](std-sys.html#std-sys-Uring-take_send_buf)) or drained by [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close). The caller must keep the
+underlying socket open until that CQE arrives and use `user_data <= URING_USER_DATA_MAX`
+(distinct across concurrent sends if cancelling by `user_data`).
 
 <div class="ref-item" id="std-sys-Uring-push_timeout"><a class="ref-name" href="#std-sys-Uring-push_timeout">std.sys.Uring.push_timeout</a></div>
 
@@ -9407,7 +13250,11 @@ Moves `tx` into the ring and queues `IORING_OP_SEND` (`MSG_NOSIGNAL`) over `tx[f
 pub fn std.sys.Uring.push_timeout(mut u: std.sys.Uring, delay_ns: u64, user_data: u64) -> bool
 ```
 
-Queues a relative `IORING_OP_TIMEOUT` completing after `delay_ns` or when 1 other completion arrives.
+Queues a relative `IORING_OP_TIMEOUT` completing after `delay_ns` or when 1 other completion
+arrives. Each queued SQE stores its `__kernel_timespec` in the ring's dedicated per-SQE
+timespec scratch region indexed by the SQE ring slot, so all `sq_entries` unsubmitted SQEs
+hold independent timespecs regardless of `user_data` (without `SQPOLL`, the kernel copies the
+timespec synchronously during `io_uring_enter` before advancing `sq_head`).
 
 <div class="ref-item" id="std-sys-Uring-recycle_buf"><a class="ref-name" href="#std-sys-Uring-recycle_buf">std.sys.Uring.recycle_buf</a></div>
 
@@ -9439,7 +13286,8 @@ Calls `shutdown(fd, SHUT_RD)` on Linux to stop further reads while letting an in
 pub fn std.sys.Uring.shutdown_rdwr(u: std.sys.Uring, fd: std.sys.NativeSocketFd) needs { std.sys.Net }
 ```
 
-Calls `shutdown(fd, SHUT_RDWR)` on Linux so a server-side close sends FIN and unblocks any armed multishot `RECV` holding a kernel file reference even before `close(fd)` completes.
+Calls `shutdown(fd, SHUT_RDWR)` on Linux so a server-side close sends FIN and unblocks any
+armed multishot `RECV` holding a kernel file reference even before `close(fd)` completes.
 
 <div class="ref-item" id="std-sys-Uring-sq_pending_count"><a class="ref-name" href="#std-sys-Uring-sq_pending_count">std.sys.Uring.sq_pending_count</a></div>
 
@@ -9453,7 +13301,27 @@ pub fn std.sys.Uring.sq_pending_count(u: std.sys.Uring) -> u32
 pub fn std.sys.Uring.submit_and_wait(mut u: std.sys.Uring, min_complete: u32) -> i32
 ```
 
-Publishes all recycled provided buffers and queued SQEs, calls `io_uring_enter` waiting for at least `min_complete` CQEs, and refreshes the cached CQ tail.
+Publishes all recycled provided buffers and queued SQEs, calls `io_uring_enter` waiting for at
+least `min_complete` CQEs, and refreshes the cached CQ tail.
+
+When `min_complete == 0`, runs strictly non-blocking (retrying `EINTR` internally and skipping
+`enter_blocking` / cancellation registration). When `min_complete > 0`, matches
+[`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live)'s `wait` contract: wraps the blocking wait in
+`std.rt.enter_blocking(.Syscall)`, slices waits with `IORING_ENTER_EXT_ARG` under
+`std.rt.pool_host_wait_slice_ns()` (calling `std.rt.pool_block_hint()` after empty rescue
+slices), arms an internal `eventfd` `POLL_ADD` via `std.rt.cancel_poll_arm` inside a live
+trackable task scope (falling back to `CANCEL_POLL_SLICE_NS` slices otherwise, when
+`wait_min > 1`, or after a non-cancel wake-poll CQE error), and rewinds any unsubmitted
+trailing internal `POLL_ADD` before returning. When the scope is already cancelled, flushes any
+stale wake CQEs without arming a new `POLL_ADD` and runs a single
+`min(pool_host_wait_slice_ns(), CANCEL_POLL_SLICE_NS)`-capped wait, returning the
+caller-submitted count if `min_complete` caller CQEs are ready, any non-`ETIME`/non-`EINTR`
+error, or `-std.os.EINTR` otherwise (throttled, never spun); mid-wait `LIVE -> CANCELLED` wakes
+return immediately with the caller-submitted count if enough caller CQEs are ready or
+`-std.os.EINTR` otherwise. When `to_submit > 0` and a POSIX signal interrupts the wait after all
+SQEs are submitted (Linux returns the submitted count rather than `-EINTR`), returns
+`-std.os.EINTR` instead of swallowing it as a slice timeout or completion; a partial submit
+(`sq_pending > 0`) returns the caller-submitted count.
 
 <div class="ref-item" id="std-sys-Uring-take_send_buf"><a class="ref-name" href="#std-sys-Uring-take_send_buf">std.sys.Uring.take_send_buf</a></div>
 
@@ -9462,6 +13330,7 @@ pub fn std.sys.Uring.take_send_buf(mut u: std.sys.Uring) -> std.bytes.Bytes
 ```
 
 Reclaims the owned `Bytes` buffer from the most recently popped `SEND` CQE (`has_send_buf`).
+Returns an empty buffer if none is pending or it was already taken.
 
 <div class="ref-item" id="std-sys-Uring-try_close"><a class="ref-name" href="#std-sys-Uring-try_close">std.sys.Uring.try_close</a></div>
 
@@ -9469,7 +13338,12 @@ Reclaims the owned `Bytes` buffer from the most recently popped `SEND` CQE (`has
 pub fn std.sys.Uring.try_close(move u: std.sys.Uring) -> std.Result<(), std.sys.Uring>
 ```
 
-Discards queued-but-unsubmitted SQEs without submitting them, then attempts bounded cancellation and drain of all submitted `SEND`, `RECV`, and `ACCEPT` ops (closing any unclaimed accepted descriptors).
+Discards queued-but-unsubmitted SQEs without submitting them, then attempts bounded
+cancellation and drain of all submitted `SEND`, `RECV`, and `ACCEPT` ops (closing any
+unclaimed accepted descriptors). Returns `Ok(())` once every submitted tracked op is proven
+complete and the ring is destroyed, or `Err(u)` leaving the ring open and owned if quiescence
+could not be established within the bounded cancel/retry budget (so callers may retry or retain
+ownership).
 
 <div class="ref-item" id="std-sys-Uring-tune_tcp"><a class="ref-name" href="#std-sys-Uring-tune_tcp">std.sys.Uring.tune_tcp</a></div>
 
@@ -9485,7 +13359,7 @@ Applies `TCP_NODELAY` to an accepted TCP descriptor (leaving kernel buffer auto-
 pub fn std.sys.UringWake.close(move w: std.sys.UringWake)
 ```
 
-Closes the underlying `eventfd`.
+Closes the underlying `eventfd`. Call only after all rings polling `w` have been closed.
 
 <div class="ref-item" id="std-sys-UringWake-drain"><a class="ref-name" href="#std-sys-UringWake-drain">std.sys.UringWake.drain</a></div>
 
@@ -9493,7 +13367,14 @@ Closes the underlying `eventfd`.
 pub fn std.sys.UringWake.drain(w: std.sys.UringWake)
 ```
 
-Clears any pending counter on `w` without blocking so a caller can re-arm [`std.sys.Uring.push_poll_wake`](std-sys.html#std-sys-Uring-push_poll_wake) without spinning on a stale level-triggered readiness event.
+Clears any pending counter on `w` without blocking so a caller can re-arm
+[`std.sys.Uring.push_poll_wake`](std-sys.html#std-sys-Uring-push_poll_wake) without spinning on a stale level-triggered readiness event.
+
+Because [`std.sys.UringWake.open`](std-sys.html#std-sys-UringWake-open) opens a non-semaphore `EFD_NONBLOCK` `eventfd`, a single
+8-byte `read(2)` atomically resets the entire counter to `0`; only `EINTR` is retried,
+avoiding both a redundant `EAGAIN` syscall and livelock under concurrent `signal()` calls.
+Drain *before* scanning the associated completion queue (and re-arm before blocking) so a
+wake signaled concurrently with the scan is never lost. No-op on non-Linux hosts.
 
 <div class="ref-item" id="std-sys-UringWake-open"><a class="ref-name" href="#std-sys-UringWake-open">std.sys.UringWake.open</a></div>
 
@@ -9501,7 +13382,9 @@ Clears any pending counter on `w` without blocking so a caller can re-arm [`std.
 pub fn std.sys.UringWake.open(listener: std.sys.NativeSocketFd) -> std.Option<std.sys.UringWake> needs { std.sys.Net }
 ```
 
-Opens a non-blocking `eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)` wake handle on Linux for a verified host socket `listener` issued by `std.sys.Net.native_fd`, or returns `Option.None` on non-Linux hosts, under non-native `Net` layers, or on creation failure.
+Opens a non-blocking `eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)` wake handle on Linux for a
+verified host socket `listener` issued by [`std.sys.Net.native_fd`](std-sys.html#std-sys-Net-native_fd), or returns `Option.None`
+on non-Linux hosts, under non-native `Net` layers, or on creation failure.
 
 <div class="ref-item" id="std-sys-UringWake-signal"><a class="ref-name" href="#std-sys-UringWake-signal">std.sys.UringWake.signal</a></div>
 
@@ -9509,7 +13392,7 @@ Opens a non-blocking `eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)` wake handle on Lin
 pub fn std.sys.UringWake.signal(w: std.sys.UringWake)
 ```
 
-Marks `w` readable (level-triggered; wakes every ring polling `w`).
+Marks `w` readable (level-triggered; wakes every ring polling `w`). Thread-safe and idempotent.
 
 
 ## std/sys/width_ctl.blood
@@ -9519,49 +13402,92 @@ Marks `w` readable (level-triggered; wakes every ring polling `w`).
 <div class="ref-item" id="std-rt-CtlConfig"><a class="ref-name" href="#std-rt-CtlConfig">std.rt.CtlConfig</a></div>
 
 ```blood sig
-pub struct CtlConfig
+pub struct CtlConfig { epoch_base_ns: u64, epoch_jitter_ns: u64, wake_lag_codel_ns: u64, mode: CtlMode, keep_warm_floor: bool, steal_shrink_pm: u32, throttle_excess_pm: u32, psi_shrink_bp: u32, probe_gain_num: u32, cooldown_epochs: u32, max_slots: u32 }
 ```
 
-Tuning for [`std.rt.WidthController`](std-sys.html#std-rt-WidthController).
+Tuning for [`std.rt.WidthController`](std-sys.html#std-rt-WidthController). [`std.rt.CtlConfig.default`](std-sys.html#std-rt-CtlConfig-default) is the shipped tuning.
+
+- `epoch_base_ns: u64`: Epoch length: 230 ms, non-harmonic with the 100 ms CFS period.
+- `epoch_jitter_ns: u64`: Deterministic jitter, +- this around `epoch_base_ns` (10%).
+- `wake_lag_codel_ns: u64`: Minimum wake sojourn across an epoch that counts as lag (CoDel target).
+- `keep_warm_floor: bool`: Restore the target to entitlement when idle and uncontended.
+- `steal_shrink_pm: u32`: Steal (per mille) above which the target sheds.
+- `throttle_excess_pm: u32`: Per-slot throttle (per mille) above the quota's natural `1 - c_eff / target` that sheds.
+- `psi_shrink_bp: u32`: PSI CPU `some avg10` (basis points) above the natural quota throttle that sheds.
+- `probe_gain_num: u32`: Fraction (per mille) of the ideal `1/W` CPU gain a probe must show to keep its slot.
+- `cooldown_epochs: u32`: Epochs without probing after a shed or a rejected probe.
+- `max_slots: u32`: Upper bound on the target.
 
 <div class="ref-item" id="std-rt-CtlDecision"><a class="ref-name" href="#std-rt-CtlDecision">std.rt.CtlDecision</a></div>
 
 ```blood sig
-pub struct CtlDecision
+pub struct CtlDecision { recommended_target: u32, applied_target: u32, p_eff_int: u32, c_eff_pm: u32, next_epoch_ns: u64, phase: CtlPhase, resized: bool, unused_jobserver_leases: u32, reason: CtlReason }
 ```
 
 One step's verdict.
 
+- `recommended_target: u32`: The width the controller would run.
+- `applied_target: u32`: The width the scheduler should run: `recommended_target` when `Active`, else `p_eff_int`.
+- `p_eff_int: u32`: Whole-CPU entitlement, `ceil(c_eff)`.
+- `c_eff_pm: u32`: Fractional entitlement in milli-CPUs.
+- `next_epoch_ns: u64`: Delay before the next step: `epoch_base_ns +- epoch_jitter_ns`.
+- `resized: bool`: `applied_target` changed this step.
+- `unused_jobserver_leases: u32`: Job-server leases held beyond `applied_target`, to hand back.
+
 <div class="ref-item" id="std-rt-CtlObs"><a class="ref-name" href="#std-rt-CtlObs">std.rt.CtlObs</a></div>
 
 ```blood sig
-pub struct CtlObs
+pub struct CtlObs { has_any_backlog: bool, mutex_contended: bool, codel_min_wake_lag_ns: u64, tasks_completed: u64 }
 ```
 
 What the scheduler saw during the epoch.
 
+- `has_any_backlog: bool`: Work is queued on any local deque or the global spill queue.
+- `mutex_contended: bool`: Workers parked on a contended mutex during the epoch.
+- `codel_min_wake_lag_ns: u64`: The smallest wake-to-run sojourn seen during the epoch (CoDel minimum).
+- `tasks_completed: u64`: Cumulative completed tasks; recorded for telemetry only, never used to judge a probe.
+
 <div class="ref-item" id="std-rt-TasksStats"><a class="ref-name" href="#std-rt-TasksStats">std.rt.TasksStats</a></div>
 
 ```blood sig
-pub struct TasksStats
+pub struct TasksStats { tasks_forked: u64, tasks_completed: u64, tasks_stolen: u64, steal_misses: u64, lifo_hits: u64, global_polls: u64, handoffs_explicit: u64, handoffs_aba_retries: u64, active_workers: u64, target_concurrency: u64, recommended_concurrency: u64, blocked_workers: u64, spawned_threads: u64, trimmed_threads: u64, throttle_events: u64, steal_shrink_events: u64, backpressure_waits: u64, backpressure_wait_ns: u64, queue_depth_peak: u64, coop_yields: u64, wake_lag_p99_ns: u64 }
 ```
 
-Scheduler counters, published as `blood.tasks.stats.v1` by [`std.rt.tasks_stats_write_json`](std-sys.html#std-rt-tasks_stats_write_json) and [`std.rt.tasks_stats_emit`](std-sys.html#std-rt-tasks_stats_emit).
+Scheduler counters, published as `blood.tasks.stats.v1` by [`std.rt.tasks_stats_write_json`](std-sys.html#std-rt-tasks_stats_write_json)
+and [`std.rt.tasks_stats_emit`](std-sys.html#std-rt-tasks_stats_emit). `handoffs_clotmon` is owned by [`std.rt.ClotmonState`](std-sys.html#std-rt-ClotmonState) and
+supplied via [`std.rt.ClotmonSnapshot`](std-sys.html#std-rt-ClotmonSnapshot). Not `Copy` (21 words): callers borrow it.
 
 <div class="ref-item" id="std-rt-WidthController"><a class="ref-name" href="#std-rt-WidthController">std.rt.WidthController</a></div>
 
 ```blood sig
-pub struct WidthController
+pub struct WidthController { cfg: CtlConfig, started: bool, target: u32, p_eff: u32, c_eff_pm: u32, lease_baseline: u32, last_unused_leases: u32, pressure_from: u32, pressure_cap: u32, phase: CtlPhase, cooldown: u32, probe_rejects: u32, strikes: u32, throttle_strikes: u32, throttle_pending: bool, ent_grow_pending: bool, throttle_age_ns: u64, cfs_win_period_us: u64, cfs_dirty_units: u64, cfs_dirty_dt_ns: u64, cfs_clean_units: u64, cfs_clean_dt_ns: u64, prev_now_ns: u64, prev_proc_cpu_ns: u64, prev_throttled_us: u64, prev_nr_periods: u64, prev_cpu_total_ticks: u64, prev_cpu_steal_ticks: u64, prev_tasks_completed: u64, probe_base_used_pm: u64, completed_delta: u64, jobserver_ceiling: u32, rng: u64 }
 ```
 
-The controller's state.
+The controller's state. Build with [`std.rt.WidthController.new`](std-sys.html#std-rt-WidthController-new) and advance with
+[`std.rt.WidthController.step`](std-sys.html#std-rt-WidthController-step).
+
+- `lease_baseline: u32`: Job-server lease ceiling before self-returned leases (`0` when no lease cap is active).
+- `last_unused_leases: u32`: `unused_jobserver_leases` reported by the previous step, to recognize self-returns.
+- `pressure_from: u32`: Widest width we have shed from under pressure (`0` once recovered or never shed).
+- `pressure_cap: u32`: Highest width proven clean during recovery from `pressure_from` (`0` when `pressure_from == 0`).
+- `probe_rejects: u32`: Consecutive rejected probes since the last shed, accepted probe, or idle restore.
+- `strikes: u32`: Consecutive steal, PSI and wake-lag strikes; clean epochs clear them at once.
+- `throttle_strikes: u32`: Consecutive CFS throttle strikes, kept while the current period is unresolved.
+- `throttle_pending: bool`: Earlier CFS throttle evidence waits for a full clean period before clearing.
+- `ent_grow_pending: bool`: An upward entitlement jump from `target == old_p_eff` was deferred by transient pressure (e.g. residual CFS throttle during a quota rise) and completes once pressure clears cleanly.
+- `throttle_age_ns: u64`: Quiet wall time (`d_periods == 0`, `d_thr_us == 0`) while counted throttle stays pending.
+- `cfs_win_period_us: u64`: CFS period (µs) of the active uncounted fallback windows (`0` when unset or counted).
+- `cfs_dirty_units: u64`: Lower-bound normalized throttle units and span accumulated for an uncounted excess window.
+- `cfs_clean_units: u64`: Upper-bound normalized throttle units and span accumulated for an uncounted clean window.
+- `probe_base_used_pm: u64`: CPU use (milli-CPUs) in the epoch before the running probe.
+- `completed_delta: u64`: Tasks completed during the last epoch (telemetry only).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-rt-CtlMode"><a class="ref-name" href="#std-rt-CtlMode">std.rt.CtlMode</a></div>
 
 ```blood sig
-pub enum CtlMode
+pub enum CtlMode { ObserveOnly, Active }
 ```
 
 Whether the controller only recommends (`ObserveOnly`) or also applies its target (`Active`).
@@ -9569,7 +13495,7 @@ Whether the controller only recommends (`ObserveOnly`) or also applies its targe
 <div class="ref-item" id="std-rt-CtlPhase"><a class="ref-name" href="#std-rt-CtlPhase">std.rt.CtlPhase</a></div>
 
 ```blood sig
-pub enum CtlPhase
+pub enum CtlPhase { Cruise, ProbeUp, Drain }
 ```
 
 The controller's phase: holding, probing one extra slot, or cooling down after a shed.
@@ -9577,7 +13503,7 @@ The controller's phase: holding, probing one extra slot, or cooling down after a
 <div class="ref-item" id="std-rt-CtlReason"><a class="ref-name" href="#std-rt-CtlReason">std.rt.CtlReason</a></div>
 
 ```blood sig
-pub enum CtlReason
+pub enum CtlReason { Init, Steady, EntitlementChanged, CfsThrottle, VmSteal, PsiPressure, MemPressure, WakeLag, ProbeStart, ProbeAccepted, ProbeRejected, IdleHold, MutexContended }
 ```
 
 Why a step decided what it did.
@@ -9646,7 +13572,8 @@ Consecutive contended epochs before the target sheds.
 const std.rt.CTL_USED_PM_MAX: u64
 ```
 
-The largest per-epoch CPU use (milli-CPUs) the controller reasons about; larger deltas (a clock jump or a scripted overflow) saturate here so no product overflows.
+The largest per-epoch CPU use (milli-CPUs) the controller reasons about; larger deltas
+(a clock jump or a scripted overflow) saturate here so no product overflows.
 
 <div class="ref-item" id="std-rt-CTL_WAKE_LAG_IDLE_PM"><a class="ref-name" href="#std-rt-CTL_WAKE_LAG_IDLE_PM">std.rt.CTL_WAKE_LAG_IDLE_PM</a></div>
 
@@ -9688,7 +13615,8 @@ Most `period_us` CFS boundaries that can cross an unaligned `(t, t + dt_ns]` win
 fn std.rt.ctl_cfs_period_units(d_thr_us: u64, period_us: u64, running: u64, allow_pm: u64) -> (u64, u64)
 ```
 
-Lower and upper bounds on `d_thr_us` in normalized `CTL_CFS_UNIT` threshold periods for `running` slots at `allow_pm` (= `excess_pm + 1`, matching integer `rate > excess_pm`).
+Lower and upper bounds on `d_thr_us` in normalized `CTL_CFS_UNIT` threshold periods for
+`running` slots at `allow_pm` (= `excess_pm + 1`, matching integer `rate > excess_pm`).
 
 <div class="ref-item" id="std-rt-ctl_cfs_units_at_least"><a class="ref-name" href="#std-rt-ctl_cfs_units_at_least">std.rt.ctl_cfs_units_at_least</a></div>
 
@@ -9712,7 +13640,11 @@ Whether `units < periods * CTL_CFS_UNIT` without overflow (saturated `units` nev
 fn std.rt.ctl_clamp_target(mut c: WidthController, p_eff: u32, pressured: bool)
 ```
 
-Clamps `c.target` to `p_eff` when an entitlement shrinks below it, recording an active pressure boundary (floored at 2 when clamping to 1, since width 1 forces `par_map`/`par_for` onto their serial path without backlog and would strand mid-utilization recovery once the entitlement returns; an actual sustained shed to 1 still records `pressure_cap = 1`) while keeping pending CFS resolution and probe backoff intact.
+Clamps `c.target` to `p_eff` when an entitlement shrinks below it, recording an active
+pressure boundary (floored at 2 when clamping to 1, since width 1 forces `par_map`/`par_for`
+onto their serial path without backlog and would strand mid-utilization recovery once the
+entitlement returns; an actual sustained shed to 1 still records `pressure_cap = 1`) while
+keeping pending CFS resolution and probe backoff intact.
 
 <div class="ref-item" id="std-rt-ctl_clear_strikes"><a class="ref-name" href="#std-rt-ctl_clear_strikes">std.rt.ctl_clear_strikes</a></div>
 
@@ -9720,7 +13652,8 @@ Clamps `c.target` to `p_eff` when an entitlement shrinks below it, recording an 
 fn std.rt.ctl_clear_strikes(mut c: WidthController)
 ```
 
-Clears accumulated non-CFS and CFS throttle strike counts and any unconfirmed fallback excess window while preserving `throttle_pending` until a clean CFS period resolves it.
+Clears accumulated non-CFS and CFS throttle strike counts and any unconfirmed fallback
+excess window while preserving `throttle_pending` until a clean CFS period resolves it.
 
 <div class="ref-item" id="std-rt-ctl_counted_expiry_ns"><a class="ref-name" href="#std-rt-ctl_counted_expiry_ns">std.rt.ctl_counted_expiry_ns</a></div>
 
@@ -9728,7 +13661,8 @@ Clears accumulated non-CFS and CFS throttle strike counts and any unconfirmed fa
 fn std.rt.ctl_counted_expiry_ns(period_us: u64) -> u64
 ```
 
-Wall-time expiry (ns) for a pending counted CFS throttle when `nr_periods` stalls: two full CFS periods (saturating at `u64::MAX`), so a live period cannot expire early under jitter.
+Wall-time expiry (ns) for a pending counted CFS throttle when `nr_periods` stalls: two full
+CFS periods (saturating at `u64::MAX`), so a live period cannot expire early under jitter.
 
 <div class="ref-item" id="std-rt-ctl_decide"><a class="ref-name" href="#std-rt-ctl_decide">std.rt.ctl_decide</a></div>
 
@@ -9788,7 +13722,8 @@ fn std.rt.ctl_min_u64(a: u64, b: u64) -> u64
 fn std.rt.ctl_natural_throttle_pm(c_eff_pm: u32, target: u32) -> u64
 ```
 
-The per-slot throttle a fractional quota causes on its own at `target`: `1 - c_eff / target` per mille, or `0` when the entitlement covers every slot.
+The per-slot throttle a fractional quota causes on its own at `target`: `1 - c_eff / target`
+per mille, or `0` when the entitlement covers every slot.
 
 <div class="ref-item" id="std-rt-ctl_next_epoch"><a class="ref-name" href="#std-rt-ctl_next_epoch">std.rt.ctl_next_epoch</a></div>
 
@@ -9870,7 +13805,7 @@ Folds one epoch into `c` and answers the width to run next.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for CtlConfig</code> <code>Eq for CtlDecision</code> <code>Eq for CtlMode</code> <code>Eq for CtlObs</code> <code>Eq for CtlPhase</code> <code>Eq for CtlReason</code> <code>Eq for TasksStats</code> <code>Eq for WidthController</code></p>
+<p class="ref-impls"><code id="std-rt-Eq_for_CtlConfig">Eq for std.rt.CtlConfig</code> <code id="std-rt-Eq_for_CtlDecision">Eq for std.rt.CtlDecision</code> <code id="std-rt-Eq_for_CtlMode">Eq for std.rt.CtlMode</code> <code id="std-rt-Eq_for_CtlObs">Eq for std.rt.CtlObs</code> <code id="std-rt-Eq_for_CtlPhase">Eq for std.rt.CtlPhase</code> <code id="std-rt-Eq_for_CtlReason">Eq for std.rt.CtlReason</code> <code id="std-rt-Eq_for_TasksStats">Eq for std.rt.TasksStats</code> <code id="std-rt-Eq_for_WidthController">Eq for std.rt.WidthController</code></p>
 
 
 ## std/sys/win_process/argv_env.blood
@@ -9883,7 +13818,8 @@ Folds one epoch into `c` and answers the width to run next.
 pub fn std.sys.win_build_command_line(program: str, args: Vec<str>) -> str
 ```
 
-Quotes `program` (`argv[0]`) for `CreateProcessW` and appends every argument in `args` separated by a single space using [`std.sys.win_quote_arg`].
+Quotes `program` (`argv[0]`) for `CreateProcessW` and appends every argument in `args`
+separated by a single space using [`std.sys.win_quote_arg`].
 
 <div class="ref-item" id="std-sys-win_build_env_block"><a class="ref-name" href="#std-sys-win_build_env_block">std.sys.win_build_env_block</a></div>
 
@@ -9891,7 +13827,9 @@ Quotes `program` (`argv[0]`) for `CreateProcessW` and appends every argument in 
 pub fn std.sys.win_build_env_block(entries: Vec<str>) -> Vec<u16>
 ```
 
-Builds the UTF-16 `CREATE_UNICODE_ENVIRONMENT` block for `CreateProcessW`: each `"KEY=VALUE"` entry deduplicated and sorted ASCII case-insensitively, NUL-terminated, ending in an extra `0u16` sentinel (`[0u16, 0u16]` when empty).
+Builds the UTF-16 `CREATE_UNICODE_ENVIRONMENT` block for `CreateProcessW`: each `"KEY=VALUE"`
+entry deduplicated and sorted ASCII case-insensitively, NUL-terminated, ending in an extra
+`0u16` sentinel (`[0u16, 0u16]` when empty).
 
 <div class="ref-item" id="std-sys-win_command_line_for"><a class="ref-name" href="#std-sys-win_command_line_for">std.sys.win_command_line_for</a></div>
 
@@ -9899,7 +13837,9 @@ Builds the UTF-16 `CREATE_UNICODE_ENVIRONMENT` block for `CreateProcessW`: each 
 pub fn std.sys.win_command_line_for(cmd: std.sys.Command) -> str
 ```
 
-Builds the full Win32 `CreateProcessW` command line for `cmd`: uses `cmd.raw_win_args` verbatim after the quoted `program` when set (preventing MSVCRT `\"` mangling on `cmd.exe /d /s /c`), otherwise MSVCRT-quotes every entry in `cmd.args`.
+Builds the full Win32 `CreateProcessW` command line for `cmd`: uses `cmd.raw_win_args`
+verbatim after the quoted `program` when set (preventing MSVCRT `\"` mangling on
+`cmd.exe /d /s /c`), otherwise MSVCRT-quotes every entry in `cmd.args`.
 
 <div class="ref-item" id="std-sys-win_error_to_io"><a class="ref-name" href="#std-sys-win_error_to_io">std.sys.win_error_to_io</a></div>
 
@@ -9907,7 +13847,9 @@ Builds the full Win32 `CreateProcessW` command line for `cmd`: uses `cmd.raw_win
 pub fn std.sys.win_error_to_io(code: u32, path: str) -> std.sys.IoError
 ```
 
-Maps a Win32 error code from `GetLastError()` to `std.sys.IoError`.
+Maps a Win32 error code from `GetLastError()` to `std.sys.IoError`. Every
+`IoKind.Other.code` is a target errno, including for Winsock and unmapped Win32 codes.
+Invalid handles, overlong filenames, and bad executable formats keep their `Invalid` classification.
 
 <div class="ref-item" id="std-sys-win_exit_code_to_exit"><a class="ref-name" href="#std-sys-win_exit_code_to_exit">std.sys.win_exit_code_to_exit</a></div>
 
@@ -9915,7 +13857,20 @@ Maps a Win32 error code from `GetLastError()` to `std.sys.IoError`.
 pub fn std.sys.win_exit_code_to_exit(code: u32) -> std.sys.Exit
 ```
 
-Maps a 32-bit Win32 process exit code (`DWORD` from `GetExitCodeProcess`, read ONLY after waiting on `hProcess`!) to...
+Maps a 32-bit Win32 process exit code (`DWORD` from `GetExitCodeProcess`, read ONLY after
+waiting on `hProcess`!) to `std.sys.Exit` without ever truncating a non-zero exit code to
+`Exit.Code { code: 0 }`:
+
+- `0` -> `Exit.Code { code: 0 }`
+- Known NTSTATUS crash/signal codes (`0xC000013A` CONTROL_C_EXIT -> 2, `0xC000001D`
+  ILLEGAL_INSTRUCTION -> 4, `0x80000003` BREAKPOINT -> 5, `0xC0000409` FAST_FAIL /
+  `0xC0000374` HEAP_CORRUPTION -> 6, `0xC000008E..=0xC0000095` arithmetic traps incl.
+  INT_DIVIDE_BY_ZERO -> 8, `0xC0000009` timeout/abort kill -> 9, `0xC0000005` ACCESS_VIOLATION
+  / `0xC00000FD` STACK_OVERFLOW -> 11) map to `Exit.Signal`.
+- All other non-zero codes — including ordinary negative exit codes like `-1` (`0xFFFF_FFFF`
+  -> `Exit.Code { code: 255 }`) and `259` (`STILL_ACTIVE` as a real exit code -> `3`) — map to
+  `Exit.Code`, clamping a zero low byte (e.g. `0x0100`, `0xC000_0100`) to `1` so no failure
+  ever reads as a false pass.
 
 <div class="ref-item" id="std-sys-win_is_batch_extension"><a class="ref-name" href="#std-sys-win_is_batch_extension">std.sys.win_is_batch_extension</a></div>
 
@@ -9923,7 +13878,8 @@ Maps a 32-bit Win32 process exit code (`DWORD` from `GetExitCodeProcess`, read O
 pub fn std.sys.win_is_batch_extension(path: str) -> bool
 ```
 
-True when `path` names a Windows batch script (`.bat` or `.cmd`, case-insensitive, after stripping trailing ASCII spaces and dots that Windows normalizes away — CVE-2024-24576).
+True when `path` names a Windows batch script (`.bat` or `.cmd`, case-insensitive, after
+stripping trailing ASCII spaces and dots that Windows normalizes away — CVE-2024-24576).
 
 <div class="ref-item" id="std-sys-win_is_native_binary_extension"><a class="ref-name" href="#std-sys-win_is_native_binary_extension">std.sys.win_is_native_binary_extension</a></div>
 
@@ -9931,7 +13887,10 @@ True when `path` names a Windows batch script (`.bat` or `.cmd`, case-insensitiv
 pub fn std.sys.win_is_native_binary_extension(path: str) -> bool
 ```
 
-True when `path` ends with a native Win32 executable extension (`.exe` or `.com`, case-insensitive, after stripping trailing ASCII spaces and dots that Windows normalizes away) and carries no NTFS Alternate Data Stream colon.
+True when `path` ends with a native Win32 executable extension (`.exe` or `.com`,
+case-insensitive, after stripping trailing ASCII spaces and dots that Windows normalizes
+away) and carries no NTFS Alternate Data Stream colon. Rejects `.bat`, `.cmd`, `.vbs`,
+`.js`, `.wsf`, `.msc`, `.txt`, extensionless files, and ADS paths such as `run.bat::$DATA`.
 
 <div class="ref-item" id="std-sys-win_parse_path_dirs"><a class="ref-name" href="#std-sys-win_parse_path_dirs">std.sys.win_parse_path_dirs</a></div>
 
@@ -9939,7 +13898,9 @@ True when `path` ends with a native Win32 executable extension (`.exe` or `.com`
 pub fn std.sys.win_parse_path_dirs(path_env: str) -> Vec<str>
 ```
 
-Splits a Windows `PATH` value on unquoted `';'`, stripping `"` quotes and keeping only fully-qualified Windows directory entries (`C:\...`, `\\srv\share`, verbatim/device) to prevent CWD and bare-rooted executable hijacking.
+Splits a Windows `PATH` value on unquoted `';'`, stripping `"` quotes and keeping only
+fully-qualified Windows directory entries (`C:\...`, `\\srv\share`, verbatim/device) to
+prevent CWD and bare-rooted executable hijacking.
 
 <div class="ref-item" id="std-sys-win_parse_pathext"><a class="ref-name" href="#std-sys-win_parse_pathext">std.sys.win_parse_pathext</a></div>
 
@@ -9947,7 +13908,8 @@ Splits a Windows `PATH` value on unquoted `';'`, stripping `"` quotes and keepin
 pub fn std.sys.win_parse_pathext(pathext_env: str) -> Vec<str>
 ```
 
-Splits a Windows `PATHEXT` value on `';'` using the strict `std.sys.WhichMode.BinaryOnly` allowlist (`.EXE`/`.COM` only, defaulting to `[".EXE", ".COM"]`).
+Splits a Windows `PATHEXT` value on `';'` using the strict `std.sys.WhichMode.BinaryOnly`
+allowlist (`.EXE`/`.COM` only, defaulting to `[".EXE", ".COM"]`).
 
 <div class="ref-item" id="std-sys-win_parse_pathext_for"><a class="ref-name" href="#std-sys-win_parse_pathext_for">std.sys.win_parse_pathext_for</a></div>
 
@@ -9955,7 +13917,11 @@ Splits a Windows `PATHEXT` value on `';'` using the strict `std.sys.WhichMode.Bi
 pub fn std.sys.win_parse_pathext_for(pathext_env: str, mode: std.sys.WhichMode) -> Vec<str>
 ```
 
-Splits a Windows `PATHEXT` value on `';'` under `mode`: - `WhichMode.BinaryOnly`: strict allowlist keeping ONLY `.exe` / `.com` (case-insensitive, stripping trailing dots/spaces), defaulting to `[".EXE", ".COM"]` when empty.
+Splits a Windows `PATHEXT` value on `';'` under `mode`:
+- `WhichMode.BinaryOnly`: strict allowlist keeping ONLY `.exe` / `.com` (case-insensitive,
+  stripping trailing dots/spaces), defaulting to `[".EXE", ".COM"]` when empty.
+- `WhichMode.AllowScripts`: keeps any non-ADS `.ext` entry (`len >= 2`), defaulting to
+  `[".EXE", ".COM", ".BAT", ".CMD"]` when empty.
 
 <div class="ref-item" id="std-sys-win_quote_arg"><a class="ref-name" href="#std-sys-win_quote_arg">std.sys.win_quote_arg</a></div>
 
@@ -9963,7 +13929,13 @@ Splits a Windows `PATHEXT` value on `';'` under `mode`: - `WhichMode.BinaryOnly`
 pub fn std.sys.win_quote_arg(arg: str) -> str
 ```
 
-Quotes one command-line argument according to the exact MSVCRT `CommandLineToArgvW` rules: - Empty arguments or arguments containing whitespace (`' '`, `'\t'`, `'\n'`, `'\x0b'`, `'\r'`) or `'"'` are wrapped in double quotes.
+Quotes one command-line argument according to the exact MSVCRT `CommandLineToArgvW` rules:
+- Empty arguments or arguments containing whitespace (`' '`, `'\t'`, `'\n'`, `'\x0b'`, `'\r'`)
+  or `'"'` are wrapped in double quotes.
+- Every `k` consecutive backslashes immediately preceding `'"'` become `2*k + 1` backslashes
+  followed by `'"'`.
+- Every `k` trailing backslashes before the closing `'"'` become `2*k` backslashes.
+- All other backslashes are emitted verbatim.
 
 <div class="ref-item" id="std-sys-win_sort_env"><a class="ref-name" href="#std-sys-win_sort_env">std.sys.win_sort_env</a></div>
 
@@ -9971,5 +13943,6 @@ Quotes one command-line argument according to the exact MSVCRT `CommandLineToArg
 pub fn std.sys.win_sort_env(entries: Vec<str>) -> Vec<str>
 ```
 
-Deduplicates `entries` by ASCII case-insensitive key name (later entry wins) and returns them sorted ASCII case-insensitively, matching Windows `CREATE_UNICODE_ENVIRONMENT` rules.
+Deduplicates `entries` by ASCII case-insensitive key name (later entry wins) and returns them
+sorted ASCII case-insensitively, matching Windows `CREATE_UNICODE_ENVIRONMENT` rules.
 

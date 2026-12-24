@@ -76,7 +76,7 @@ There are no trait objects (`dyn Trait`) yet. When you need a list of different 
 | Trait | Gives you | Usually |
 |---|---|---|
 | `Eq` | `==` and `!=` | `@derive(Eq)` |
-| `Ord` | `<`, `<=`, `>`, `>=` and `.cmp()` | `@derive(Ord)`; enums compare by variant first |
+| `Ord` | `<`, `<=`, `>`, `>=` and `.cmp()` | `@derive(Ord)`. Enums compare by variant first. |
 | `Hash` | Use as a `Map` key or `Set` item | `@derive(Hash)` |
 | `Show` | `"$x"` and `std.text.show(x)` | `@derive(Show)` |
 | `Default` | `std.Default.default()` | `@derive(Default)` |
@@ -93,6 +93,20 @@ test "derived traits" {
 }
 ```
 
+Inside a generic function, you can call a trait operation through the type parameter, as in `T.default()`, when `T` has exactly one bound. With several bounds the compiler can't tell which trait you mean and refuses the call with `type_argument`, so name the trait:
+
+```blood
+pub fn fresh<T: Default>() -> T { T.default() }
+
+pub fn fresh_eq<T: Default + Eq>() -> T { std.Default.default<T>() }
+
+test "trait operations through a type parameter" {
+    let a: u64 = fresh()
+    let b: u64 = fresh_eq()
+    assert a == 0 && b == 0
+}
+```
+
 `==` and the comparison operators are the only operators that go through traits. `+` and the other arithmetic operators work only on built-in numbers.
 
 ## Structural markers
@@ -103,7 +117,7 @@ Some properties come from what a type is made of, so you can't implement them by
 |---|---|
 | `Clone` | Its parts can be cloned. `.clone()` is built in. |
 | `Copy` | It's declared `@derive(Copy)` and its parts are `Copy`. |
-| `Discard` | It can be dropped without ceremony. [Linear](linear-types) types can't. |
+| `Discard` | It can be dropped without being consumed. [Linear](linear-types) types can't. |
 | `Portable` | It can be sent to another thread. |
 | `Shareable` | Several threads can read it at once. |
 
@@ -121,4 +135,4 @@ test "pass a plain value through" {
 }
 ```
 
-On struct and enum headers it's the other way round: a plain `<T>` already allows linear arguments, such as `Option<std.os.Fd>`, and `<T: Discard>` opts in to the restriction.
+On struct and enum headers it's the other way round. A plain `<T>` already allows linear arguments, such as `Option<std.os.Fd>`, and `<T: Discard>` opts in to the restriction.

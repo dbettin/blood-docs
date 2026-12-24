@@ -1,13 +1,13 @@
 ---
 title: std/json
-description: JSON encoding, decoding, cursors and pretty printing. 269 public items, generated from blood's own signatures and doc comments.
+description: JSON encoding, decoding, cursors and pretty printing. 273 public items, generated from blood's own signatures and doc comments.
 ---
 
-Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
 
 | File | Items |
 |---|---|
-| [std/json.blood](#std-json-blood) | 16 |
+| [std/json.blood](#std-json-blood) | 20 |
 | [std/json/cursor.blood](#std-json-cursor-blood) | 66 |
 | [std/json/doc.blood](#std-json-doc-blood) | 46 |
 | [std/json/dom.blood](#std-json-dom-blood) | 11 |
@@ -29,43 +29,161 @@ Generated with `blood map --sig --docs` from blood 0.0.19. Parameters borrow unl
 pub trait std.Json
 ```
 
-`to_json` writes `x` as JSON into `out` from `at` on and moves `at` past it; bytes that don't fit are counted but not written, so `at > out.len` afterwards means `out` needed `at` bytes.
+A type that [`std.json.decode`](std-json.html#std-json-decode) reads from JSON text and [`std.json.encode`](std-json.html#std-json-encode) writes as JSON
+text. `@derive(std.Json)` implements it for a struct or an enum:
+
+    @derive(std.Json)
+    pub struct Server { pub host: str, pub port: u16 = 8080, pub note: Option<str> }
+
+What `std.json.decode<Server>(text)` does with these texts:
+
+- `{"host":"a"}`: `port` is 8080 and `note` is `.None`.
+- `{"host":"a","extra":[1]}`: the same, `extra` is skipped.
+- `{"port":80}` fails: `host` is missing.
+- `{"host":"a","port":"80"}` fails: `port` is a `u16`, not a string.
+- `{"host":"a","port":null}` fails, although `port` has a default.
+
+The rules, for a struct and for an enum's variant:
+
+- **Missing:** a field gets its declared default. Without one, a field declared as `Option<..>`
+  is `.None`, and any other field is required.
+- **Unknown:** a key that isn't a field is skipped, also when it's there twice. Its value must
+  still be valid JSON, and its nesting counts towards [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH).
+- **Wrong type:** fails, also when the field has a default. That includes a number that doesn't
+  fit the field's type, and `null` where the type doesn't allow it. An `Option` does.
+- **Given twice:** a field that's there twice fails.
+
+A field of type `()` isn't part of the JSON: it's never written and never required, and its name
+is an unknown key.
+
+A failure is a [`std.json.Bad`](std-json.html#std-json-Bad): `expected` is what should be there, `found` is what the text
+has, or `Missing`, and `field`, when it's set, is the field's name in JSON.
+
+A struct is written as an object with its fields' names as keys. An enum's variant is written as
+`{"Name":{..fields}}`, or just `"Name"` when it has no fields, or only `()` ones. Fields without
+a name have the keys `"0"`, `"1"` and so on: `Pair(1, 2)` is `{"Pair":{"0":1,"1":2}}`.
+
+All of this is the default. `@std.Json(..)` can rename keys, refuse unknown ones, make more
+fields optional and change the shape: see [`std.json.Attrs`](std-json.html#std-json-Attrs).
+
+A field that can hold any JSON, such as a number or a string, can be a [`std.json.Value`](std-json.html#std-json-Value). To
+read a text without a type for all of it, use [`std.json.Cursor`](std-json.html#std-json-Cursor).
+
+To implement it by hand: `to_json` writes `x` as JSON into `out` from `at` on and moves `at`
+past it; bytes that don't fit are counted but not written, so `at > out.len` afterwards means
+`out` needed `at` bytes. `from_json` delegates to `from_json_at(bytes, mut at, 0)` and enforces
+`std.json.MAX_DEPTH` in a single `O(N)` pass at any offset `at`.
 
 <p class="ref-kind">Structs</p>
 
 <div class="ref-item" id="std-json-Attrs"><a class="ref-name" href="#std-json-Attrs">std.json.Attrs</a></div>
 
 ```blood sig
-pub struct std.json.Attrs
+pub struct std.json.Attrs { omit_empty: bool, rename: str, alias: str, rename_all: str, rename_all_fields: str, default: bool, flatten: bool, raw: bool, transparent: bool, tag: str, deny_unknown_fields: bool }
 ```
 
 What `@std.Json(..)` may set on a struct or enum header, a field, or an enum variant.
 
+- `omit_empty`: skip the key when the field holds its empty value (`Option.None`, `""`, an
+  empty `Vec`, or an empty `Map<str, T>`). A key that's missing on decode is the field's declared
+  default, or the empty value if it has none.
+- `rename`: explicit JSON wire name for this field or enum variant (overrides `rename_all`).
+- `alias`: additional JSON wire name accepted when decoding a field (encode keeps the
+  canonical or renamed wire name; not valid on enum variants or `flatten` fields). An object
+  with both names has the field twice, and a field given twice fails (see [`std.Json`](std-json.html#std-Json)).
+- `rename_all`: case conversion (`"snake_case"`, `"camelCase"`, `"kebab-case"`, `"lowercase"`,
+  `"UPPERCASE"`, `"PascalCase"`, `"SCREAMING_SNAKE_CASE"`) applied to all fields of a struct or variant when written on
+  the struct header (or on any field), and to all variants of an enum
+  when written on the enum header (or on any variant).
+- `rename_all_fields`: header-only case conversion (same choices as `rename_all`) on an enum,
+  applied to the fields inside every variant unless overridden on a single variant's fields
+  (via field-level `rename_all`) or on a single field (via `rename`). Refused on structs,
+  fields, variants, and recursive/walked enums.
+- `default`: populate a missing key during decode via `std.Default.default()`.
+- `flatten`: inline a nested struct field's keys directly into the enclosing JSON object.
+- `raw`: the field is a `str` holding one complete JSON value as text. Its writer copies
+  the bytes unquoted and its reader takes the value's exact source text back, so a
+  hand-written `serde_json::Value`-like field needs no custom codec. Decode validates the
+  value (grammar, nesting, UTF-8, nothing after it) and fails `std.json.Bad`; encode
+  validates it too and writes `null` instead of text that is not one value, because
+  `to_json` cannot fail.
+- `transparent`: header-only on a single-field struct (bare `@std.Json(transparent)` or
+  `transparent: true`). Encodes and decodes the struct directly as its sole field's JSON value
+  with no enclosing object or key. Refused on enums, structs whose field count is not 1, fields,
+  variants, `flatten` targets, `()` fields, direct recursive `Self` fields, and alongside
+  `rename_all`, `tag`, `deny_unknown_fields`, or any field-level `@std.Json(..)` attribute other
+  than `raw`.
+- `tag`: header-only non-empty key name on an enum (for example `@std.Json(tag: "type")`).
+  Encodes unit variants as `{"type":"Wire"}` and payload variants as `{"type":"Wire",...}`, and
+  decodes objects whose `tag` key appears at any position (rejecting non-objects, missing or
+  duplicate `tag` keys, non-string `tag` values, and unknown variant names). Refused on structs,
+  fields, variants, recursive/walked enums, empty strings (`tag: ""`), alongside `transparent`,
+  and when any participating variant field's wire name (including `flatten` fields) or `alias`
+  equals `tag`.
+- `deny_unknown_fields`: header-only on a struct or enum (bare `@std.Json(deny_unknown_fields)`
+  or `deny_unknown_fields: true`). Fails `std.json.Bad` naming the unrecognized key on decode
+  instead of skipping unknown keys (the internal `tag` key itself and declared field aliases are
+  accepted; externally-tagged wrapped unit variants reject non-empty payloads). Refused on
+  fields, variants, alongside `transparent`, and on records with `flatten` fields (or structs
+  inlined by `flatten`).
+
 <div class="ref-item" id="std-json-Bad"><a class="ref-name" href="#std-json-Bad">std.json.Bad</a></div>
 
 ```blood sig
-pub struct std.json.Bad
+pub struct std.json.Bad { at: u64, field: std.Option<str>, expected: str, found: Token }
 ```
 
-Why `from_json` stopped: at byte `at` it wanted a value of type `expected` (a type name, or the punctuation it wanted) and found `found`.
+Why `from_json` stopped: at byte `at` it wanted a value of type `expected` (a type name,
+or the punctuation it wanted) and found `found`. `field` is the innermost field being read,
+or `Option.None` outside any record.
 
 <div class="ref-item" id="std-json-Location"><a class="ref-name" href="#std-json-Location">std.json.Location</a></div>
 
 ```blood sig
-pub struct std.json.Location
+pub struct std.json.Location { offset: u64, line: u64, column: u64 }
 ```
 
-Source position of a [`std.json.Bad`](std-json.html#std-json-Bad) error: zero-based byte `offset` plus one-based `line` and byte `column` within the document passed to [`std.json.Bad.location`](std-json.html#std-json-Bad-location).
+Source position of a [`std.json.Bad`](std-json.html#std-json-Bad) error: zero-based byte `offset` plus one-based `line`
+and byte `column` within the document passed to [`std.json.Bad.location`](std-json.html#std-json-Bad-location).
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-json-Token"><a class="ref-name" href="#std-json-Token">std.json.Token</a></div>
 
 ```blood sig
-pub enum std.json.Token
+pub enum std.json.Token { Open, Close, OpenList, CloseList, Comma, Colon, Str, Number, True, False, Null, End, Missing, Other }
 ```
 
-One piece of JSON text.
+One piece of JSON text. `from_json` lexes one and moves past it, a string, number or
+literal whole; `End` (the input ran out) and `Other` (a byte that starts no token, or a
+malformed string or number) are returned directly by `std.json.lex` and in a `Bad`'s `found`,
+while `Missing` (a field without a default) appears only in a `Bad`'s `found`.
+
+<p class="ref-kind">Trait methods</p>
+
+<div class="ref-item" id="std-Json-absent"><a class="ref-name" href="#std-Json-absent">std.Json.absent</a></div>
+
+```blood sig
+fn std.Json.absent() -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-from_json"><a class="ref-name" href="#std-Json-from_json">std.Json.from_json</a></div>
+
+```blood sig
+fn std.Json.from_json(bytes: [u8], mut at: u64) -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-from_json_at"><a class="ref-name" href="#std-Json-from_json_at">std.Json.from_json_at</a></div>
+
+```blood sig
+fn std.Json.from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-to_json"><a class="ref-name" href="#std-Json-to_json">std.Json.to_json</a></div>
+
+```blood sig
+fn std.Json.to_json(x: Self, mut out: [u8], mut at: u64)
+```
 
 <p class="ref-kind">Functions</p>
 
@@ -92,6 +210,7 @@ pub fn std.json.Bad.location(b: std.json.Bad, src: [u8]) -> std.json.Location
 ```
 
 Computes the one-based `line` and byte `column` of `b` in `src` without allocating.
+Scans `src[0..min(b.at, src.len())]` and keeps `offset` equal to `b.at`.
 
 <div class="ref-item" id="std-json-Bad-offset"><a class="ref-name" href="#std-json-Bad-offset">std.json.Bad.offset</a></div>
 
@@ -108,6 +227,7 @@ pub fn std.json.Bad.path(b: std.json.Bad) -> Option<str>
 ```
 
 Innermost object field name where decoding stopped, or `.None` outside any field.
+(Full dotted ancestor paths require extending `std.meta.derive_json` in a follow-up.)
 
 <div class="ref-item" id="std-json-decode"><a class="ref-name" href="#std-json-decode">std.json.decode</a></div>
 
@@ -115,7 +235,8 @@ Innermost object field name where decoding stopped, or `.None` outside any field
 pub fn std.json.decode<T: std.Json>(text: str) -> T fails { std.json.Bad }
 ```
 
-The `T` that `text` holds, with nothing but whitespace after it, or the `Bad` that says where and why it isn't one: `std.json.decode<Value>("[1, 2]")`.
+The `T` that `text` holds, with nothing but whitespace after it, or the `Bad` that says
+where and why it isn't one: `std.json.decode<Value>("[1, 2]")`.
 
 <div class="ref-item" id="std-json-decode_bytes"><a class="ref-name" href="#std-json-decode_bytes">std.json.decode_bytes</a></div>
 
@@ -133,6 +254,14 @@ pub fn std.json.encode<T: std.Json>(x: T) -> str
 
 `x` as JSON text: `std.json.encode(p)` is `{"x":1,"y":2}` for a derived `Point`.
 
+`to_json` is any implementor's code, so what it leaves in the buffer is not trusted: the
+scratch and the heap block are zeroed before it runs (a `to_json` that moves `at` past bytes
+it never wrote discloses zeros, never uninitialized heap), and the result is UTF-8 checked
+before it becomes a `str` (bytes that are not UTF-8 become U+FFFD, so no implementation can
+forge an invalid `str` in safe code). Well-formed JSON pays one SIMD ASCII pass, except a
+[`std.json.Value`](std-json.html#std-json-Value)'s: its writer is std's own and UTF-8 by construction, so when it wrote
+exactly the length it counted its bytes become the `str` as they are.
+
 <div class="ref-item" id="std-json-get_str"><a class="ref-name" href="#std-json-get_str">std.json.get_str</a></div>
 
 ```blood sig
@@ -147,7 +276,11 @@ The string at `at`, unescaped; `Bad` at its `"` when an escape or its UTF-8 is b
 pub fn std.json.get_str_bytes(bytes: [u8], mut at: u64) -> std.bytes.Bytes fails { std.json.Bad }
 ```
 
-The string at `at`, unescaped, keeping bytes that are not UTF-8 exactly as they are: an `ncdu` export names a file by its raw bytes, and refusing them would reject a whole export over one name.
+The string at `at`, unescaped, keeping bytes that are not UTF-8 exactly as they are: an
+`ncdu` export names a file by its raw bytes, and refusing them would reject a whole export
+over one name. It answers **bytes**, never a `str`: a Blood `str` is always UTF-8, so handing
+these bytes out as one would trap the first `std.path` slice over `0x80..0xBF`. A display
+layer escapes or replaces them ([`std.bytes.is_valid_utf8`](std-bytes.html#std-bytes-is_valid_utf8)).
 
 <div class="ref-item" id="std-json-skip_unit_variant"><a class="ref-name" href="#std-json-skip_unit_variant">std.json.skip_unit_variant</a></div>
 
@@ -155,11 +288,15 @@ The string at `at`, unescaped, keeping bytes that are not UTF-8 exactly as they 
 pub fn std.json.skip_unit_variant(bytes: [u8], mut at: u64, depth: u64, name: str) fails { std.json.Bad }
 ```
 
-The rest of a wrapped variant that holds nothing, `{"Name":` already read: an object whose members are all skipped, then the `}` closing the wrapper.
+The rest of a wrapped variant that holds nothing, `{"Name":` already read: an object whose
+members are all skipped, then the `}` closing the wrapper. `depth` is the enum's own reading
+depth and `name` the enum's name, which a missing `{` reports. Every derived enum shares this
+one reader instead of spelling a scan for each such variant; its errors are the ones that
+scan gave.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Json for bool</code> <code>std.Json for f32</code> <code>std.Json for f64</code> <code>std.Json for i16</code> <code>std.Json for i32</code> <code>std.Json for i64</code> <code>std.Json for i8</code> <code>std.Json for std.json.Token</code> <code>impl&lt;T: std.Json> std.Json for std.Map&lt;str, T></code> <code>impl&lt;T: std.Json> std.Json for Option&lt;T></code> <code>std.Json for str</code> <code>std.Json for u16</code> <code>std.Json for u32</code> <code>std.Json for u64</code> <code>std.Json for u8</code> <code>impl&lt;T: std.Json> std.Json for Vec&lt;T></code> <code>std.Eq for std.json.Bad</code> <code>std.Eq for std.json.Location</code> <code>std.Eq for std.json.Token</code> <code>std.Show for std.json.Bad</code> <code>std.Show for std.json.Location</code> <code>std.Show for std.json.Token</code></p>
+<p class="ref-impls"><code id="std-Json_for_bool">std.Json for bool</code> <code id="std-Json_for_f32">std.Json for f32</code> <code id="std-Json_for_f64">std.Json for f64</code> <code id="std-Json_for_i16">std.Json for i16</code> <code id="std-Json_for_i32">std.Json for i32</code> <code id="std-Json_for_i64">std.Json for i64</code> <code id="std-Json_for_i8">std.Json for i8</code> <code id="std-Json_for_json_Token">std.Json for std.json.Token</code> <code id="std-Json_for_Map_str_T">impl&lt;T: std.Json> std.Json for std.Map&lt;str, T></code> <code id="std-Json_for_Option">impl&lt;T: std.Json> std.Json for std.Option&lt;T></code> <code id="std-Json_for_str">std.Json for str</code> <code id="std-Json_for_u16">std.Json for u16</code> <code id="std-Json_for_u32">std.Json for u32</code> <code id="std-Json_for_u64">std.Json for u64</code> <code id="std-Json_for_u8">std.Json for u8</code> <code id="std-Json_for_Vec">impl&lt;T: std.Json> std.Json for std.Vec&lt;T></code> <code id="std-json-Eq_for_Bad">std.Eq for std.json.Bad</code> <code id="std-json-Eq_for_Location">std.Eq for std.json.Location</code> <code id="std-json-Eq_for_Token">std.Eq for std.json.Token</code> <code id="std-json-Show_for_Bad">std.Show for std.json.Bad</code> <code id="std-json-Show_for_Location">std.Show for std.json.Location</code> <code id="std-json-Show_for_Token">std.Show for std.json.Token</code></p>
 
 
 ## std/json/cursor.blood
@@ -174,13 +311,32 @@ pub struct std.json.Cursor
 
 Zero-allocation, zero-copy streaming JSON scanner and navigator over a borrowed `[u8]` slice.
 
+Every navigation, lookup, skipping, and primitive decoding operation strictly validates
+RFC 8259 (UTF-8, escapes, surrogate pairs, number grammar, container nesting up to
+`std.json.MAX_DEPTH`) and performs zero heap allocations.
+
+### Value boundary contract (`depth == 0` vs `depth > 0`)
+All `Cursor` operations (`kind`, `skip_value`, `raw`, `as_null`, `as_bool`, `as_i64`, `as_u64`,
+`as_f64`, `as_str`, `as_str_raw`, `field`, `get_field`, `opt_field`, `opt_*`, `*_or`, `index`,
+`next_elem`, `next_field`, and `next_doc`) enforce one shared delimiter rule determined by
+`depth`:
+- **Top level (`depth == 0`):** supports single RFC 8259 documents, NDJSON, and concatenated
+  JSON streams. Self-delimiting values (`{...}`, `[...]`, `"..."`) end at their closing
+  delimiter; non-self-delimiting scalars (`null`, `true`, `false`, numbers) must be followed
+  by EOF, RFC 8259 whitespace, or the opening byte of a self-delimiting value (`{`, `[`, `"`).
+  Container delimiters (`,`, `]`, `}`, `:`) and fused scalars (`123true`, `null0`) are rejected.
+- **Inside containers (`depth > 0`):** non-self-delimiting scalars must be followed by EOF,
+  RFC 8259 whitespace, or a container delimiter (`,`, `]`, `}`); adjacent `{`, `[`, `"`
+  without a comma separator are rejected.
+
 <div class="ref-item" id="std-json-Field"><a class="ref-name" href="#std-json-Field">std.json.Field</a></div>
 
 ```blood sig
-pub struct std.json.Field
+pub struct std.json.Field { key_raw: [u8], value: Cursor }
 ```
 
-One object member yielded by `std.json.Cursor.next_field`: its raw unquoted JSON key slice and a `Cursor` positioned at its value.
+One object member yielded by `std.json.Cursor.next_field`: its raw unquoted JSON key slice
+and a `Cursor` positioned at its value. Zero heap allocations.
 
 <div class="ref-item" id="std-json-KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle">std.json.KeyNeedle</a></div>
 
@@ -188,7 +344,8 @@ One object member yielded by `std.json.Cursor.next_field`: its raw unquoted JSON
 pub struct std.json.KeyNeedle
 ```
 
-A prepared object-key matcher holding the key length, first and last 8-byte words, and the owned key bytes for escaped or long-key fallback.
+A prepared object-key matcher holding the key length, first and last 8-byte words, and the
+owned key bytes for escaped or long-key fallback. Keys up to 23 bytes stay inline.
 
 <div class="ref-item" id="std-json-Pull"><a class="ref-name" href="#std-json-Pull">std.json.Pull</a></div>
 
@@ -198,12 +355,31 @@ pub struct std.json.Pull
 
 In-place, single-pass pull parser over a borrowed JSON byte slice.
 
+Unlike [`std.json.Cursor`](std-json.html#std-json-Cursor), which bounds each child with a copied `Cursor` and rescans the
+value before yielding it, `Pull` holds one mutable byte offset and peeks one byte at a time:
+`next_elem_kind` and `next_field_key` position the parser at the next value, and the matching
+`read_*`, `enter_*`, or [`std.json.Pull.skip_value`](std-json.html#std-json-Pull-skip_value) consumes it exactly once while strictly
+validating RFC 8259, UTF-8, escapes/surrogates (`std.json.Surrogates.Replace` by default; pass
+`.Reject` via [`std.json.Pull.with_surrogates`](std-json.html#std-json-Pull-with_surrogates) to refuse lone UTF-16 surrogates), and
+`std.json.MAX_DEPTH`. Object members are yielded in source order (use [`std.json.key_eq`](std-json.html#std-json-key_eq),
+[`std.json.key_str`](std-json.html#std-json-key_str), or [`std.json.KeyNeedle`](std-json.html#std-json-KeyNeedle) on the raw key slice).
+
+[`std.json.Pull.read_str_bytes`](std-json.html#std-json-Pull-read_str_bytes) and [`std.json.Pull.next_field_key_bytes`](std-json.html#std-json-Pull-next_field_key_bytes) borrow
+plain UTF-8 from the input. Escapes can grow the caller's scratch buffer; reuse it
+to avoid further allocations once it has enough capacity. Owned results from
+[`std.json.Pull.read_str`](std-json.html#std-json-Pull-read_str) (inline up to 23 bytes), [`std.json.Pull.decode`](std-json.html#std-json-Pull-decode), and
+[`std.json.key_str`](std-json.html#std-json-key_str) can allocate. The remaining operations are allocation-free.
+
+Invariant for `kind`: `kind < PULL_KIND_NONE` iff `state` is `.TopValue`, `.ArrValue`, or
+`.ObjValue`, `at < src.len`, and `PULL_KIND_LUT[src[at]] == kind` (so `at` already sits on a
+valid non-whitespace value starter). `kind` and `surrogates` fit in the trailing padding after `state`.
+
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-json-Kind"><a class="ref-name" href="#std-json-Kind">std.json.Kind</a></div>
 
 ```blood sig
-pub enum std.json.Kind
+pub enum std.json.Kind { Null, Bool, Number, Str, Array, Object }
 ```
 
 The RFC 8259 value kind shared by `Value`, `Doc`, `Cursor`, and `Pull`.
@@ -216,7 +392,7 @@ The RFC 8259 value kind shared by `Value`, `Doc`, `Cursor`, and `Pull`.
 pub fn std.json.Cursor.as_bool(c: std.json.Cursor) -> bool fails { std.json.Bad }
 ```
 
-Decodes the JSON boolean at `c`.
+Decodes the JSON boolean at `c`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-as_f64"><a class="ref-name" href="#std-json-Cursor-as_f64">std.json.Cursor.as_f64</a></div>
 
@@ -224,7 +400,7 @@ Decodes the JSON boolean at `c`.
 pub fn std.json.Cursor.as_f64(c: std.json.Cursor) -> f64 fails { std.json.Bad }
 ```
 
-Decodes the RFC 8259 number at `c` as an IEEE-754 `f64`.
+Decodes the RFC 8259 number at `c` as an IEEE-754 `f64`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-as_i64"><a class="ref-name" href="#std-json-Cursor-as_i64">std.json.Cursor.as_i64</a></div>
 
@@ -232,7 +408,7 @@ Decodes the RFC 8259 number at `c` as an IEEE-754 `f64`.
 pub fn std.json.Cursor.as_i64(c: std.json.Cursor) -> i64 fails { std.json.Bad }
 ```
 
-Decodes the RFC 8259 signed 64-bit integer at `c`.
+Decodes the RFC 8259 signed 64-bit integer at `c`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-as_null"><a class="ref-name" href="#std-json-Cursor-as_null">std.json.Cursor.as_null</a></div>
 
@@ -240,7 +416,7 @@ Decodes the RFC 8259 signed 64-bit integer at `c`.
 pub fn std.json.Cursor.as_null(c: std.json.Cursor) fails { std.json.Bad }
 ```
 
-Validates that the value at `c` is JSON `null`.
+Validates that the value at `c` is JSON `null`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-as_str"><a class="ref-name" href="#std-json-Cursor-as_str">std.json.Cursor.as_str</a></div>
 
@@ -256,7 +432,8 @@ Decodes and unescapes the JSON string at `c` into an owned `str`.
 pub fn std.json.Cursor.as_str_raw(c: std.json.Cursor) -> [u8] fails { std.json.Bad }
 ```
 
-Strictly validates the JSON string at `c` (UTF-8, escapes, surrogate pairs, no raw controls) and returns its zero-copy unquoted raw byte slice.
+Strictly validates the JSON string at `c` (UTF-8, escapes, surrogate pairs, no raw controls)
+and returns its zero-copy unquoted raw byte slice. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-as_u64"><a class="ref-name" href="#std-json-Cursor-as_u64">std.json.Cursor.as_u64</a></div>
 
@@ -265,6 +442,7 @@ pub fn std.json.Cursor.as_u64(c: std.json.Cursor) -> u64 fails { std.json.Bad }
 ```
 
 Decodes the RFC 8259 unsigned 64-bit integer at `c` (rejecting negative numbers and `-0`).
+Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-at_end"><a class="ref-name" href="#std-json-Cursor-at_end">std.json.Cursor.at_end</a></div>
 
@@ -281,6 +459,7 @@ pub fn std.json.Cursor.bool_or(c: std.json.Cursor, key: str, fallback: bool) -> 
 ```
 
 Decodes boolean field `key` via `opt_bool`, returning `fallback` when absent or `null`.
+Fails `Bad` on wrong type or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-decode"><a class="ref-name" href="#std-json-Cursor-decode">std.json.Cursor.decode</a></div>
 
@@ -288,7 +467,11 @@ Decodes boolean field `key` via `opt_bool`, returning `fallback` when absent or 
 pub fn std.json.Cursor.decode<T: std.Json>(c: std.json.Cursor) -> T fails { std.json.Bad }
 ```
 
-Decodes the complete JSON value at `c` using `T`'s [`std.Json`](std-json.html#std-Json) implementation (for example `c.decode<std.json.Value>()` or a derived record) without advancing `c`, enforcing `std.json.MAX_DEPTH` from `c`'s depth.
+Decodes the complete JSON value at `c` using `T`'s [`std.Json`](std-json.html#std-Json) implementation (for example
+`c.decode<std.json.Value>()` or a derived record) without advancing `c`, enforcing
+`std.json.MAX_DEPTH` from `c`'s depth. Bounds the value with [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)'s
+concatenation/delimiter contract first and requires `T` to consume the entire bounded value
+(call [`std.json.decode_bytes`](std-json.html#std-json-decode_bytes) to reject subsequent documents).
 
 <div class="ref-item" id="std-json-Cursor-f64_or"><a class="ref-name" href="#std-json-Cursor-f64_or">std.json.Cursor.f64_or</a></div>
 
@@ -297,6 +480,7 @@ pub fn std.json.Cursor.f64_or(c: std.json.Cursor, key: str, fallback: f64) -> f6
 ```
 
 Decodes IEEE-754 `f64` field `key` via `opt_f64`, returning `fallback` when absent or `null`.
+Fails `Bad` on wrong type or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-field"><a class="ref-name" href="#std-json-Cursor-field">std.json.Cursor.field</a></div>
 
@@ -304,7 +488,10 @@ Decodes IEEE-754 `f64` field `key` via `opt_f64`, returning `fallback` when abse
 pub fn std.json.Cursor.field(c: std.json.Cursor, key: str) -> std.json.Cursor fails { std.json.Bad }
 ```
 
-Looks up the first member of the JSON object at `c` whose unescaped key equals `key`, returning a child `Cursor` positioned at its value.
+Looks up the first member of the JSON object at `c` whose unescaped key equals `key`,
+returning a child `Cursor` positioned at its value. Validates all preceding keys, values, and
+punctuation strictly per RFC 8259 with zero heap allocations. Fails `Bad { found: .Missing }`
+if no member matches.
 
 <div class="ref-item" id="std-json-Cursor-get_field"><a class="ref-name" href="#std-json-Cursor-get_field">std.json.Cursor.get_field</a></div>
 
@@ -312,7 +499,13 @@ Looks up the first member of the JSON object at `c` whose unescaped key equals `
 pub fn std.json.Cursor.get_field(c: std.json.Cursor, key: str) -> Option<std.json.Cursor> fails { std.json.Bad }
 ```
 
-Looks up the first member of the JSON object at `c` whose unescaped key equals `key`, returning `.None` only when no member matches (JSON `null` returns `.Some` positioned at `null`).
+Looks up the first member of the JSON object at `c` whose unescaped key equals `key`,
+returning `.None` only when no member matches (JSON `null` returns `.Some` positioned at
+`null`). For duplicate keys, the first entry wins and later members are not scanned or
+validated (matching `Value.get_first_view`; unlike `Value.get`, `Value.get_view`, and
+`DocNode.get`, which return the last entry). Validates all preceding keys, values, and
+punctuation strictly per RFC 8259 with zero heap allocations, and fails `Bad` if `c` is not
+in value state, is not an object, exceeds `std.json.MAX_DEPTH`, or the JSON is malformed.
 
 <div class="ref-item" id="std-json-Cursor-i64_or"><a class="ref-name" href="#std-json-Cursor-i64_or">std.json.Cursor.i64_or</a></div>
 
@@ -320,7 +513,8 @@ Looks up the first member of the JSON object at `c` whose unescaped key equals `
 pub fn std.json.Cursor.i64_or(c: std.json.Cursor, key: str, fallback: i64) -> i64 fails { std.json.Bad }
 ```
 
-Decodes signed 64-bit integer field `key` via `opt_i64`, returning `fallback` when absent or `null`.
+Decodes signed 64-bit integer field `key` via `opt_i64`, returning `fallback` when absent or
+`null`. Fails `Bad` on wrong type, overflow, or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-index"><a class="ref-name" href="#std-json-Cursor-index">std.json.Cursor.index</a></div>
 
@@ -328,7 +522,9 @@ Decodes signed 64-bit integer field `key` via `opt_i64`, returning `fallback` wh
 pub fn std.json.Cursor.index(c: std.json.Cursor, i: u64) -> std.json.Cursor fails { std.json.Bad }
 ```
 
-Looks up element `i` (0-based) of the JSON array at `c`, returning a child `Cursor` positioned at that element.
+Looks up element `i` (0-based) of the JSON array at `c`, returning a child `Cursor`
+positioned at that element. Validates all preceding elements strictly per RFC 8259 with zero
+heap allocations. Fails `Bad { found: .Missing }` when `i` is out of bounds.
 
 <div class="ref-item" id="std-json-Cursor-kind"><a class="ref-name" href="#std-json-Cursor-kind">std.json.Cursor.kind</a></div>
 
@@ -336,7 +532,9 @@ Looks up element `i` (0-based) of the JSON array at `c`, returning a child `Curs
 pub fn std.json.Cursor.kind(c: std.json.Cursor) -> std.json.Kind fails { std.json.Bad }
 ```
 
-Peeks the RFC 8259 value kind at `c` without advancing `c` (validating the full scalar token and delimiter for `Null`, `Bool`, and `Number`, and peeking the opening `{`, `[`, or `"` for containers and strings).
+Peeks the RFC 8259 value kind at `c` without advancing `c` (validating the full scalar token
+and delimiter for `Null`, `Bool`, and `Number`, and peeking the opening `{`, `[`, or `"` for
+containers and strings). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-new"><a class="ref-name" href="#std-json-Cursor-new">std.json.Cursor.new</a></div>
 
@@ -352,7 +550,10 @@ Creates a zero-allocation cursor positioned at byte 0 of `src`.
 pub fn std.json.Cursor.next_doc(mut c: std.json.Cursor) -> Option<std.json.Cursor> fails { std.json.Bad }
 ```
 
-Streams the next top-level JSON document from an NDJSON or concatenated-JSON stream, returning a bounded child `Cursor` over that document and advancing `c` past it.
+Streams the next top-level JSON document from an NDJSON or concatenated-JSON stream, returning
+a bounded child `Cursor` over that document and advancing `c` past it. Returns `Option.None`
+once only RFC 8259 whitespace remains. Strictly validates RFC 8259 and `MAX_DEPTH` with zero
+heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-next_elem"><a class="ref-name" href="#std-json-Cursor-next_elem">std.json.Cursor.next_elem</a></div>
 
@@ -360,7 +561,9 @@ Streams the next top-level JSON document from an NDJSON or concatenated-JSON str
 pub fn std.json.Cursor.next_elem(mut c: std.json.Cursor) -> Option<std.json.Cursor> fails { std.json.Bad }
 ```
 
-Yields the next element of the JSON array at `c` as a bounded child `Cursor`, advancing `c` past it.
+Yields the next element of the JSON array at `c` as a bounded child `Cursor`, advancing `c`
+past it. Returns `Option.None` once the closing `]` is consumed (and on subsequent calls).
+Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-next_field"><a class="ref-name" href="#std-json-Cursor-next_field">std.json.Cursor.next_field</a></div>
 
@@ -368,7 +571,9 @@ Yields the next element of the JSON array at `c` as a bounded child `Cursor`, ad
 pub fn std.json.Cursor.next_field(mut c: std.json.Cursor) -> Option<std.json.Field> fails { std.json.Bad }
 ```
 
-Yields the next member of the JSON object at `c` as a `std.json.Field` (raw unquoted key slice + bounded value `Cursor`), advancing `c` past it.
+Yields the next member of the JSON object at `c` as a `std.json.Field` (raw unquoted key slice
++ bounded value `Cursor`), advancing `c` past it. Returns `Option.None` once the closing `}`
+is consumed (and on subsequent calls). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-offset"><a class="ref-name" href="#std-json-Cursor-offset">std.json.Cursor.offset</a></div>
 
@@ -384,7 +589,8 @@ Current byte offset within the cursor's slice.
 pub fn std.json.Cursor.opt_bool(c: std.json.Cursor, key: str) -> Option<bool> fails { std.json.Bad }
 ```
 
-Decodes the optional JSON boolean field `key`, returning `.None` when `key` is absent or `null`.
+Decodes the optional JSON boolean field `key`, returning `.None` when `key` is absent or
+`null`. Fails `Bad` on wrong type or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-opt_f64"><a class="ref-name" href="#std-json-Cursor-opt_f64">std.json.Cursor.opt_f64</a></div>
 
@@ -392,7 +598,8 @@ Decodes the optional JSON boolean field `key`, returning `.None` when `key` is a
 pub fn std.json.Cursor.opt_f64(c: std.json.Cursor, key: str) -> Option<f64> fails { std.json.Bad }
 ```
 
-Decodes the optional RFC 8259 number field `key` as an IEEE-754 `f64`, returning `.None` when `key` is absent or `null`.
+Decodes the optional RFC 8259 number field `key` as an IEEE-754 `f64`, returning `.None` when
+`key` is absent or `null`. Fails `Bad` on wrong type or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-opt_field"><a class="ref-name" href="#std-json-Cursor-opt_field">std.json.Cursor.opt_field</a></div>
 
@@ -400,7 +607,9 @@ Decodes the optional RFC 8259 number field `key` as an IEEE-754 `f64`, returning
 pub fn std.json.Cursor.opt_field(c: std.json.Cursor, key: str) -> Option<std.json.Cursor> fails { std.json.Bad }
 ```
 
-Like `get_field`, returning `.None` when `key` is absent or its first matching value is JSON `null`.
+Like `get_field`, returning `.None` when `key` is absent or its first matching value is JSON
+`null`. Fails `Bad` if `c` is not in value state, is not an object, exceeds
+`std.json.MAX_DEPTH`, or the JSON is malformed. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-opt_i64"><a class="ref-name" href="#std-json-Cursor-opt_i64">std.json.Cursor.opt_i64</a></div>
 
@@ -408,7 +617,9 @@ Like `get_field`, returning `.None` when `key` is absent or its first matching v
 pub fn std.json.Cursor.opt_i64(c: std.json.Cursor, key: str) -> Option<i64> fails { std.json.Bad }
 ```
 
-Decodes the optional RFC 8259 signed 64-bit integer field `key`, returning `.None` when `key` is absent or `null`.
+Decodes the optional RFC 8259 signed 64-bit integer field `key`, returning `.None` when `key`
+is absent or `null`. Fails `Bad` on wrong type, overflow, or malformed JSON. Zero heap
+allocations.
 
 <div class="ref-item" id="std-json-Cursor-opt_str"><a class="ref-name" href="#std-json-Cursor-opt_str">std.json.Cursor.opt_str</a></div>
 
@@ -416,7 +627,8 @@ Decodes the optional RFC 8259 signed 64-bit integer field `key`, returning `.Non
 pub fn std.json.Cursor.opt_str(c: std.json.Cursor, key: str) -> Option<str> fails { std.json.Bad }
 ```
 
-Decodes the optional JSON string field `key` into an owned, unescaped `str`, returning `.None` when `key` is absent or `null`.
+Decodes the optional JSON string field `key` into an owned, unescaped `str`, returning `.None`
+when `key` is absent or `null`. Fails `Bad` on wrong type or malformed JSON.
 
 <div class="ref-item" id="std-json-Cursor-opt_str_raw"><a class="ref-name" href="#std-json-Cursor-opt_str_raw">std.json.Cursor.opt_str_raw</a></div>
 
@@ -424,7 +636,9 @@ Decodes the optional JSON string field `key` into an owned, unescaped `str`, ret
 pub fn std.json.Cursor.opt_str_raw(c: std.json.Cursor, key: str) -> Option<[u8]> fails { std.json.Bad }
 ```
 
-Strictly validates and returns the optional JSON string field `key` as a zero-copy unquoted raw byte slice, returning `.None` when `key` is absent or `null`.
+Strictly validates and returns the optional JSON string field `key` as a zero-copy unquoted
+raw byte slice, returning `.None` when `key` is absent or `null`. Fails `Bad` on wrong type
+or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-opt_u64"><a class="ref-name" href="#std-json-Cursor-opt_u64">std.json.Cursor.opt_u64</a></div>
 
@@ -432,7 +646,9 @@ Strictly validates and returns the optional JSON string field `key` as a zero-co
 pub fn std.json.Cursor.opt_u64(c: std.json.Cursor, key: str) -> Option<u64> fails { std.json.Bad }
 ```
 
-Decodes the optional RFC 8259 unsigned 64-bit integer field `key` (rejecting negative numbers and `-0`), returning `.None` when `key` is absent or `null`.
+Decodes the optional RFC 8259 unsigned 64-bit integer field `key` (rejecting negative numbers
+and `-0`), returning `.None` when `key` is absent or `null`. Fails `Bad` on wrong type,
+overflow, or malformed JSON. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-raw"><a class="ref-name" href="#std-json-Cursor-raw">std.json.Cursor.raw</a></div>
 
@@ -440,7 +656,8 @@ Decodes the optional RFC 8259 unsigned 64-bit integer field `key` (rejecting neg
 pub fn std.json.Cursor.raw(c: std.json.Cursor) -> [u8] fails { std.json.Bad }
 ```
 
-Validates and returns the exact zero-copy raw JSON byte slice of the value at `c` without advancing `c`.
+Validates and returns the exact zero-copy raw JSON byte slice of the value at `c` without
+advancing `c`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-skip_value"><a class="ref-name" href="#std-json-Cursor-skip_value">std.json.Cursor.skip_value</a></div>
 
@@ -448,7 +665,9 @@ Validates and returns the exact zero-copy raw JSON byte slice of the value at `c
 pub fn std.json.Cursor.skip_value(mut c: std.json.Cursor) fails { std.json.Bad }
 ```
 
-Advances `c` past one complete, strictly validated RFC 8259 value (enforcing `MAX_DEPTH` and `c`'s depth-dependent scalar boundary contract), leaving `c` unchanged on failure.
+Advances `c` past one complete, strictly validated RFC 8259 value (enforcing `MAX_DEPTH` and
+`c`'s depth-dependent scalar boundary contract), leaving `c` unchanged on failure.
+Zero heap allocations.
 
 <div class="ref-item" id="std-json-Cursor-str_or"><a class="ref-name" href="#std-json-Cursor-str_or">std.json.Cursor.str_or</a></div>
 
@@ -457,6 +676,7 @@ pub fn std.json.Cursor.str_or(c: std.json.Cursor, key: str, fallback: str) -> st
 ```
 
 Decodes string field `key` via `opt_str`, returning `fallback.clone()` when absent or `null`.
+Fails `Bad` on wrong type or malformed JSON.
 
 <div class="ref-item" id="std-json-Cursor-to_pull"><a class="ref-name" href="#std-json-Cursor-to_pull">std.json.Cursor.to_pull</a></div>
 
@@ -465,6 +685,11 @@ pub fn std.json.Cursor.to_pull(c: std.json.Cursor) -> std.json.Pull fails { std.
 ```
 
 Converts a value-positioned `Cursor` into an in-place [`std.json.Pull`](std-json.html#std-json-Pull) without allocating.
+Every `valid` `Cursor` in this module is already narrowed to one validated value at offset 0,
+so `c.valid && c.at == 0` and top-level cursors (`depth == 0`) are `O(1)`. An unvalidated
+nested cursor (`depth > 0`, as returned by `field` or `index`) is bounded and depth-checked
+via [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw) first. The returned `Pull` starts at depth 0 over that bounded,
+already depth-checked subtree so `at_end` and `std.json.MAX_DEPTH` hold.
 
 <div class="ref-item" id="std-json-Cursor-u64_or"><a class="ref-name" href="#std-json-Cursor-u64_or">std.json.Cursor.u64_or</a></div>
 
@@ -472,7 +697,9 @@ Converts a value-positioned `Cursor` into an in-place [`std.json.Pull`](std-json
 pub fn std.json.Cursor.u64_or(c: std.json.Cursor, key: str, fallback: u64) -> u64 fails { std.json.Bad }
 ```
 
-Decodes unsigned 64-bit integer field `key` via `opt_u64`, returning `fallback` when absent or `null`.
+Decodes unsigned 64-bit integer field `key` via `opt_u64`, returning `fallback` when absent or
+`null`. Fails `Bad` on wrong type, negative numbers, `-0`, overflow, or malformed JSON. Zero
+heap allocations.
 
 <div class="ref-item" id="std-json-Field-key_eq"><a class="ref-name" href="#std-json-Field-key_eq">std.json.Field.key_eq</a></div>
 
@@ -496,7 +723,10 @@ Decodes and unescapes `f.key_raw` into an owned `str`.
 pub fn std.json.key_eq(raw: [u8], want: str) -> bool
 ```
 
-Zero-allocation comparison between a raw unquoted JSON key slice (handling any RFC 8259 escapes, as yielded by [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key) or `Field.key_raw`) and `want`.
+Zero-allocation comparison between a raw unquoted JSON key slice (handling any RFC 8259
+escapes, as yielded by [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key) or `Field.key_raw`) and `want`.
+Returns `false` on malformed escapes or unescaped quote/control bytes. For repeated lookups
+of the same key, prefer [`std.json.KeyNeedle`](std-json.html#std-json-KeyNeedle).
 
 <div class="ref-item" id="std-json-key_str"><a class="ref-name" href="#std-json-key_str">std.json.key_str</a></div>
 
@@ -504,7 +734,9 @@ Zero-allocation comparison between a raw unquoted JSON key slice (handling any R
 pub fn std.json.key_str(raw: [u8]) -> str fails { std.json.Bad }
 ```
 
-Decodes and unescapes a raw unquoted JSON key slice (as yielded by [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key) or `Field.key_raw`) into an owned `str`.
+Decodes and unescapes a raw unquoted JSON key slice (as yielded by
+[`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key) or `Field.key_raw`) into an owned `str`. Rejects malformed
+escapes, invalid UTF-8, and unescaped quote or control bytes with [`std.json.Bad`](std-json.html#std-json-Bad).
 
 <div class="ref-item" id="std-json-KeyNeedle-eq_raw"><a class="ref-name" href="#std-json-KeyNeedle-eq_raw">std.json.KeyNeedle.eq_raw</a></div>
 
@@ -512,7 +744,8 @@ Decodes and unescapes a raw unquoted JSON key slice (as yielded by [`std.json.Pu
 pub fn std.json.KeyNeedle.eq_raw(n: std.json.KeyNeedle, raw: [u8]) -> bool
 ```
 
-Whether a validated raw JSON key body `raw` equals the prepared needle's unescaped key, handling arbitrary RFC 8259 escapes and all key lengths.
+Whether a validated raw JSON key body `raw` equals the prepared needle's unescaped key,
+handling arbitrary RFC 8259 escapes and all key lengths. Zero heap allocations.
 
 <div class="ref-item" id="std-json-KeyNeedle-new"><a class="ref-name" href="#std-json-KeyNeedle-new">std.json.KeyNeedle.new</a></div>
 
@@ -520,7 +753,7 @@ Whether a validated raw JSON key body `raw` equals the prepared needle's unescap
 pub fn std.json.KeyNeedle.new(want: str) -> std.json.KeyNeedle
 ```
 
-Prepares a key matcher for `want`.
+Prepares a key matcher for `want`. Zero heap allocations for keys up to 23 bytes.
 
 <div class="ref-item" id="std-json-Pull-at_end"><a class="ref-name" href="#std-json-Pull-at_end">std.json.Pull.at_end</a></div>
 
@@ -528,7 +761,11 @@ Prepares a key matcher for `want`.
 pub fn std.json.Pull.at_end(p: std.json.Pull) -> bool
 ```
 
-True iff the top-level JSON value has been completely consumed (`depth == 0`, no unread value remaining) and only RFC 8259 whitespace (or nothing) follows.
+True iff the top-level JSON value has been completely consumed (`depth == 0`, no unread
+value remaining) and only RFC 8259 whitespace (or nothing) follows. Call after a root
+container yields `.None` to reject trailing non-whitespace bytes; returns `false` on
+empty input (including after `next_doc` returns `.None` without ever reading a value),
+while a `next_doc`-positioned document is unread, or inside an unclosed container.
 
 <div class="ref-item" id="std-json-Pull-decode"><a class="ref-name" href="#std-json-Pull-decode">std.json.Pull.decode</a></div>
 
@@ -536,7 +773,11 @@ True iff the top-level JSON value has been completely consumed (`depth == 0`, no
 pub fn std.json.Pull.decode<T: std.Json>(mut p: std.json.Pull) -> T fails { std.json.Bad }
 ```
 
-Decodes and consumes one complete JSON value at the parser's value position using `T`'s [`std.Json`](std-json.html#std-Json) implementation (for example `p.decode<std.json.Value>()` or a derived record), enforcing `std.json.MAX_DEPTH` from the parser's current depth.
+Decodes and consumes one complete JSON value at the parser's value position using `T`'s
+[`std.Json`](std-json.html#std-Json) implementation (for example `p.decode<std.json.Value>()` or a derived record),
+enforcing `std.json.MAX_DEPTH` from the parser's current depth. Bounds the value with
+[`std.json.Pull.read_raw`](std-json.html#std-json-Pull-read_raw)'s concatenation/delimiter contract first and requires `T` to
+consume the entire bounded value. On failure the parser is unchanged.
 
 <div class="ref-item" id="std-json-Pull-enter_array"><a class="ref-name" href="#std-json-Pull-enter_array">std.json.Pull.enter_array</a></div>
 
@@ -544,7 +785,8 @@ Decodes and consumes one complete JSON value at the parser's value position usin
 pub fn std.json.Pull.enter_array(mut p: std.json.Pull) fails { std.json.Bad }
 ```
 
-Enters a JSON array at a value position, consuming its opening `[` and enforcing `std.json.MAX_DEPTH`.
+Enters a JSON array at a value position, consuming its opening `[` and enforcing
+`std.json.MAX_DEPTH`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-enter_object"><a class="ref-name" href="#std-json-Pull-enter_object">std.json.Pull.enter_object</a></div>
 
@@ -552,7 +794,8 @@ Enters a JSON array at a value position, consuming its opening `[` and enforcing
 pub fn std.json.Pull.enter_object(mut p: std.json.Pull) fails { std.json.Bad }
 ```
 
-Enters a JSON object at a value position, consuming its opening `{` and enforcing `std.json.MAX_DEPTH`.
+Enters a JSON object at a value position, consuming its opening `{` and enforcing
+`std.json.MAX_DEPTH`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-new"><a class="ref-name" href="#std-json-Pull-new">std.json.Pull.new</a></div>
 
@@ -560,7 +803,8 @@ Enters a JSON object at a value position, consuming its opening `{` and enforcin
 pub fn std.json.Pull.new(src: [u8]) -> std.json.Pull
 ```
 
-Creates an in-place pull parser at byte 0 of `src` with the default `Surrogates.Replace` policy (unpaired UTF-16 surrogate escapes decode to `U+FFFD`).
+Creates an in-place pull parser at byte 0 of `src` with the default `Surrogates.Replace`
+policy (unpaired UTF-16 surrogate escapes decode to `U+FFFD`). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-next_doc"><a class="ref-name" href="#std-json-Pull-next_doc">std.json.Pull.next_doc</a></div>
 
@@ -568,7 +812,12 @@ Creates an in-place pull parser at byte 0 of `src` with the default `Surrogates.
 pub fn std.json.Pull.next_doc(mut p: std.json.Pull) -> Option<std.json.Kind> fails { std.json.Bad }
 ```
 
-Advances a top-level pull parser (before the first value or after a completed one) past RFC 8259 whitespace to the next document in an NDJSON or concatenated-JSON stream, returning its kind (or `.None` once only whitespace remains, leaving `at_end() == false` if no document was ever read).
+Advances a top-level pull parser (before the first value or after a completed one) past
+RFC 8259 whitespace to the next document in an NDJSON or concatenated-JSON stream, returning
+its kind (or `.None` once only whitespace remains, leaving `at_end() == false` if no document
+was ever read). Unlike [`std.json.Cursor.next_doc`](std-json.html#std-json-Cursor-next_doc), this does not rescan the document up
+front: consume the positioned value before calling `next_doc` again (calling twice without
+consuming fails `Bad`, matching `next_elem_kind` and `next_field_key`).
 
 <div class="ref-item" id="std-json-Pull-next_elem_kind"><a class="ref-name" href="#std-json-Pull-next_elem_kind">std.json.Pull.next_elem_kind</a></div>
 
@@ -576,7 +825,9 @@ Advances a top-level pull parser (before the first value or after a completed on
 pub fn std.json.Pull.next_elem_kind(mut p: std.json.Pull) -> Option<std.json.Kind> fails { std.json.Bad }
 ```
 
-Peeks the next array element kind, consuming the separator (`,` or closing `]`) first and leaving the parser positioned at the unread value.
+Peeks the next array element kind, consuming the separator (`,` or closing `]`) first and
+leaving the parser positioned at the unread value. Returns `.None` once the closing `]` is
+consumed (matching [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key)). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-next_field_key"><a class="ref-name" href="#std-json-Pull-next_field_key">std.json.Pull.next_field_key</a></div>
 
@@ -585,6 +836,7 @@ pub fn std.json.Pull.next_field_key(mut p: std.json.Pull) -> Option<[u8]> fails 
 ```
 
 Positions the parser at the next object member's value, returning its raw unquoted key slice.
+Returns `.None` once the closing `}` is consumed. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-next_field_key_bytes"><a class="ref-name" href="#std-json-Pull-next_field_key_bytes">std.json.Pull.next_field_key_bytes</a></div>
 
@@ -593,6 +845,9 @@ pub fn std.json.Pull.next_field_key_bytes(mut p: std.json.Pull, mut scratch: std
 ```
 
 Advances like [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key) and borrows the decoded UTF-8 key.
+Plain keys borrow the input. Escaped keys decode into `scratch`, replacing its
+contents. Lone surrogate escapes follow the parser's `Surrogates` policy. On error the offset stays put
+and `scratch` may contain a partial result.
 
 <div class="ref-item" id="std-json-Pull-offset"><a class="ref-name" href="#std-json-Pull-offset">std.json.Pull.offset</a></div>
 
@@ -609,6 +864,8 @@ pub fn std.json.Pull.peek_kind(p: std.json.Pull) -> std.json.Kind fails { std.js
 ```
 
 Peeks the kind of the unread value at the parser's value position without consuming it.
+Validates only the first byte; the matching `read_*`, `enter_*`, or `skip_value` validates the
+token. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_bool"><a class="ref-name" href="#std-json-Pull-read_bool">std.json.Pull.read_bool</a></div>
 
@@ -616,7 +873,7 @@ Peeks the kind of the unread value at the parser's value position without consum
 pub fn std.json.Pull.read_bool(mut p: std.json.Pull) -> bool fails { std.json.Bad }
 ```
 
-Validates and consumes a JSON boolean at the parser's value position.
+Validates and consumes a JSON boolean at the parser's value position. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_f64"><a class="ref-name" href="#std-json-Pull-read_f64">std.json.Pull.read_f64</a></div>
 
@@ -624,7 +881,8 @@ Validates and consumes a JSON boolean at the parser's value position.
 pub fn std.json.Pull.read_f64(mut p: std.json.Pull) -> f64 fails { std.json.Bad }
 ```
 
-Validates and consumes a finite RFC 8259 number as IEEE-754 `f64` at the parser's value position.
+Validates and consumes a finite RFC 8259 number as IEEE-754 `f64` at the parser's value
+position. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_i64"><a class="ref-name" href="#std-json-Pull-read_i64">std.json.Pull.read_i64</a></div>
 
@@ -632,7 +890,8 @@ Validates and consumes a finite RFC 8259 number as IEEE-754 `f64` at the parser'
 pub fn std.json.Pull.read_i64(mut p: std.json.Pull) -> i64 fails { std.json.Bad }
 ```
 
-Validates and consumes a signed RFC 8259 integer at the parser's value position.
+Validates and consumes a signed RFC 8259 integer at the parser's value position. Zero heap
+allocations.
 
 <div class="ref-item" id="std-json-Pull-read_null"><a class="ref-name" href="#std-json-Pull-read_null">std.json.Pull.read_null</a></div>
 
@@ -640,7 +899,7 @@ Validates and consumes a signed RFC 8259 integer at the parser's value position.
 pub fn std.json.Pull.read_null(mut p: std.json.Pull) fails { std.json.Bad }
 ```
 
-Validates and consumes JSON `null` at the parser's value position.
+Validates and consumes JSON `null` at the parser's value position. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_raw"><a class="ref-name" href="#std-json-Pull-read_raw">std.json.Pull.read_raw</a></div>
 
@@ -648,7 +907,10 @@ Validates and consumes JSON `null` at the parser's value position.
 pub fn std.json.Pull.read_raw(mut p: std.json.Pull) -> [u8] fails { std.json.Bad }
 ```
 
-Validates and consumes one complete JSON value at the parser's value position, returning its trimmed raw RFC 8259 byte slice (matching [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)).
+Validates and consumes one complete JSON value at the parser's value position, returning
+its trimmed raw RFC 8259 byte slice (matching [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)). Useful for handing a
+subtree straight to [`std.json.Value.parse_bytes`](std-json.html#std-json-Value-parse_bytes), [`std.json.Cursor.new`](std-json.html#std-json-Cursor-new), or
+[`std.json.decode_bytes`](std-json.html#std-json-decode_bytes). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_str"><a class="ref-name" href="#std-json-Pull-read_str">std.json.Pull.read_str</a></div>
 
@@ -656,7 +918,10 @@ Validates and consumes one complete JSON value at the parser's value position, r
 pub fn std.json.Pull.read_str(mut p: std.json.Pull) -> str fails { std.json.Bad }
 ```
 
-Validates, consumes, and unescapes a JSON string (honoring the parser's `Surrogates` policy) at the parser's value position into an owned `str` (inline up to 23 bytes; longer strings allocate, matching [`std.json.Cursor.as_str`](std-json.html#std-json-Cursor-as_str)).
+Validates, consumes, and unescapes a JSON string (honoring the parser's `Surrogates` policy) at the
+parser's value position into an owned `str` (inline up to 23 bytes; longer strings allocate,
+matching [`std.json.Cursor.as_str`](std-json.html#std-json-Cursor-as_str)). Use [`std.json.Pull.read_str_raw`](std-json.html#std-json-Pull-read_str_raw) for a zero-copy raw
+byte slice.
 
 <div class="ref-item" id="std-json-Pull-read_str_bytes"><a class="ref-name" href="#std-json-Pull-read_str_bytes">std.json.Pull.read_str_bytes</a></div>
 
@@ -664,7 +929,10 @@ Validates, consumes, and unescapes a JSON string (honoring the parser's `Surroga
 pub fn std.json.Pull.read_str_bytes(mut p: std.json.Pull, mut scratch: std.bytes.Bytes) -> [u8] from { p, scratch } fails { std.json.Bad }
 ```
 
-Validates and consumes a string, borrowing its decoded UTF-8 bytes.
+Validates and consumes a string, borrowing its decoded UTF-8 bytes. Plain strings
+borrow the input. Escaped strings reuse `scratch`, replacing its contents. Lone
+surrogate escapes follow the parser's `Surrogates` policy, as in [`std.json.Pull.read_str`](std-json.html#std-json-Pull-read_str). On error
+the parser keeps its offset and `scratch` may contain a partial result.
 
 <div class="ref-item" id="std-json-Pull-read_str_raw"><a class="ref-name" href="#std-json-Pull-read_str_raw">std.json.Pull.read_str_raw</a></div>
 
@@ -673,6 +941,8 @@ pub fn std.json.Pull.read_str_raw(mut p: std.json.Pull) -> [u8] fails { std.json
 ```
 
 Validates and consumes a JSON string, returning its zero-copy unquoted raw byte slice.
+Rejects raw controls, bad escapes, invalid UTF-8, and unpaired surrogates under `Surrogates.Reject`.
+Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-read_u64"><a class="ref-name" href="#std-json-Pull-read_u64">std.json.Pull.read_u64</a></div>
 
@@ -680,7 +950,8 @@ Validates and consumes a JSON string, returning its zero-copy unquoted raw byte 
 pub fn std.json.Pull.read_u64(mut p: std.json.Pull) -> u64 fails { std.json.Bad }
 ```
 
-Validates and consumes an unsigned RFC 8259 integer at the parser's value position (rejecting negative numbers, `-0`, fractions, exponents, and overflow).
+Validates and consumes an unsigned RFC 8259 integer at the parser's value position (rejecting
+negative numbers, `-0`, fractions, exponents, and overflow). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-skip_value"><a class="ref-name" href="#std-json-Pull-skip_value">std.json.Pull.skip_value</a></div>
 
@@ -688,7 +959,8 @@ Validates and consumes an unsigned RFC 8259 integer at the parser's value positi
 pub fn std.json.Pull.skip_value(mut p: std.json.Pull) fails { std.json.Bad }
 ```
 
-Skips one complete unread JSON value at the parser's value position, strictly validating RFC 8259, UTF-8, escapes (honoring `Surrogates`), and `std.json.MAX_DEPTH`.
+Skips one complete unread JSON value at the parser's value position, strictly validating
+RFC 8259, UTF-8, escapes (honoring `Surrogates`), and `std.json.MAX_DEPTH`. Zero heap allocations.
 
 <div class="ref-item" id="std-json-Pull-with_surrogates"><a class="ref-name" href="#std-json-Pull-with_surrogates">std.json.Pull.with_surrogates</a></div>
 
@@ -696,11 +968,13 @@ Skips one complete unread JSON value at the parser's value position, strictly va
 pub fn std.json.Pull.with_surrogates(src: [u8], surrogates: std.json.Surrogates) -> std.json.Pull
 ```
 
-Creates an in-place pull parser at byte 0 of `src` honoring `surrogates` across every string, key, raw-value, decode, and skip method (matching [`std.json.Doc.parse_with`](std-json.html#std-json-Doc-parse_with) and [`std.json.Framer.with_options`](std-json.html#std-json-Framer-with_options)).
+Creates an in-place pull parser at byte 0 of `src` honoring `surrogates` across every string,
+key, raw-value, decode, and skip method (matching [`std.json.Doc.parse_with`](std-json.html#std-json-Doc-parse_with) and
+[`std.json.Framer.with_options`](std-json.html#std-json-Framer-with_options)). Zero heap allocations.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for PullState</code> <code>std.Eq for std.json.Kind</code> <code>std.Show for std.json.Kind</code></p>
+<p class="ref-impls"><code id="std-Eq_for_PullState">Eq for std.PullState</code> <code id="std-json-Eq_for_Kind">std.Eq for std.json.Kind</code> <code id="std-json-Show_for_Kind">std.Show for std.json.Kind</code></p>
 
 
 ## std/json/doc.blood
@@ -713,7 +987,9 @@ Creates an in-place pull parser at byte 0 of `src` honoring `surrogates` across 
 pub struct Doc
 ```
 
-Flat-arena DOM for a single validated RFC 8259 JSON document.
+Flat-arena DOM for a single validated RFC 8259 JSON document. One-shot `Doc.parse` /
+`Doc.parse_bytes` borrow `src` zero-copy; `Doc.parse_into` / `Doc.parse_bytes_into` copy
+validated input into the retained `src_buf` so `Doc` can be reused across caller frame buffers.
 
 <div class="ref-item" id="std-json-DocElems"><a class="ref-name" href="#std-json-DocElems">std.json.DocElems</a></div>
 
@@ -721,15 +997,17 @@ Flat-arena DOM for a single validated RFC 8259 JSON document.
 pub struct DocElems
 ```
 
-Cursor over an array's elements.
+Cursor over an array's elements. Advance with `DocElems.next` passing the owning
+`DocNode`.
 
 <div class="ref-item" id="std-json-DocField"><a class="ref-name" href="#std-json-DocField">std.json.DocField</a></div>
 
 ```blood sig
-pub struct DocField
+pub struct DocField { value: DocNode, .. }
 ```
 
-Zero-copy object member yielded by `DocFields.next`: decoded UTF-8 key bytes and a `DocNode` positioned at its value (mirrors [`std.json.Field`](std-json.html#std-json-Field)).
+Zero-copy object member yielded by `DocFields.next`: decoded UTF-8 key bytes and a
+`DocNode` positioned at its value (mirrors [`std.json.Field`](std-json.html#std-json-Field)).
 
 <div class="ref-item" id="std-json-DocFields"><a class="ref-name" href="#std-json-DocFields">std.json.DocFields</a></div>
 
@@ -737,7 +1015,8 @@ Zero-copy object member yielded by `DocFields.next`: decoded UTF-8 key bytes and
 pub struct DocFields
 ```
 
-Cursor over an object's members (both plain and shape-compressed).
+Cursor over an object's members (both plain and shape-compressed). Advance with
+`DocFields.next` passing the owning `DocNode`.
 
 <div class="ref-item" id="std-json-DocNode"><a class="ref-name" href="#std-json-DocNode">std.json.DocNode</a></div>
 
@@ -747,13 +1026,21 @@ pub struct DocNode
 
 Borrowed, 16-byte `Copy` handle to one validated value inside a `Doc`.
 
+Sealed to valid indices produced by traversal from `Doc.root`, so accessors such as
+`DocNode.kind` and `DocNode.to_value` are infallible and Blood's `from` checker keeps a
+`DocNode` from outliving its owning `Doc`.
+
 <div class="ref-item" id="std-json-ParseOptions"><a class="ref-name" href="#std-json-ParseOptions">std.json.ParseOptions</a></div>
 
 ```blood sig
-pub struct ParseOptions
+pub struct ParseOptions { max_depth: u64, surrogates: Surrogates }
 ```
 
-Options for `Doc.parse_with` and `Doc.parse_bytes_with` (matching `FramerOptions` and `PrettyOptions`).
+Options for `Doc.parse_with` and `Doc.parse_bytes_with` (matching `FramerOptions` and
+`PrettyOptions`).
+
+- `max_depth: u64`: Maximum nested container depth (`{` / `[`). Defaults to [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH) (`128`).
+- `surrogates: Surrogates`: Handling of lone UTF-16 surrogate escapes. Defaults to `Surrogates.Replace`.
 
 <p class="ref-kind">Functions</p>
 
@@ -763,7 +1050,10 @@ Options for `Doc.parse_with` and `Doc.parse_bytes_with` (matching `FramerOptions
 pub fn Doc.decode<T: std.Json>(doc: Doc) -> T fails { std.json.Bad }
 ```
 
-Re-parses `doc` directly from its source slice using `T`'s [`std.Json`](std-json.html#std-Json) implementation without re-encoding (delegates to [`std.json.decode_bytes`](std-json.html#std-json-decode_bytes), which applies default [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH) and `Surrogates.Replace`; use `Doc.to_value` for documents parsed with a deeper `ParseOptions.max_depth`).
+Re-parses `doc` directly from its source slice using `T`'s [`std.Json`](std-json.html#std-Json) implementation
+without re-encoding (delegates to [`std.json.decode_bytes`](std-json.html#std-json-decode_bytes), which applies default
+[`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH) and `Surrogates.Replace`; use `Doc.to_value` for documents parsed
+with a deeper `ParseOptions.max_depth`).
 
 <div class="ref-item" id="std-json-Doc-is_empty"><a class="ref-name" href="#std-json-Doc-is_empty">std.json.Doc.is_empty</a></div>
 
@@ -771,7 +1061,8 @@ Re-parses `doc` directly from its source slice using `T`'s [`std.Json`](std-json
 pub fn Doc.is_empty(doc: Doc) -> bool
 ```
 
-`true` when `doc` holds no parsed value (freshly created with `Doc.new`, cleared with `Doc.reset`, or after a failed `parse_into*` call).
+`true` when `doc` holds no parsed value (freshly created with `Doc.new`, cleared with
+`Doc.reset`, or after a failed `parse_into*` call).
 
 <div class="ref-item" id="std-json-Doc-new"><a class="ref-name" href="#std-json-Doc-new">std.json.Doc.new</a></div>
 
@@ -779,7 +1070,8 @@ pub fn Doc.is_empty(doc: Doc) -> bool
 pub fn Doc.new() -> Doc
 ```
 
-Creates an empty `Doc` with no heap allocations, ready to be populated with `Doc.parse_into` or `Doc.parse_bytes_into`.
+Creates an empty `Doc` with no heap allocations, ready to be populated with
+`Doc.parse_into` or `Doc.parse_bytes_into`.
 
 <div class="ref-item" id="std-json-Doc-parse"><a class="ref-name" href="#std-json-Doc-parse">std.json.Doc.parse</a></div>
 
@@ -787,7 +1079,8 @@ Creates an empty `Doc` with no heap allocations, ready to be populated with `Doc
 pub fn Doc.parse(text: str) -> Doc fails { std.json.Bad }
 ```
 
-Parses one complete RFC 8259 JSON document from a `str` with default `ParseOptions` (`max_depth = std.json.MAX_DEPTH`, `surrogates = .Replace`, matching [`std.json.Value.parse`](std-json.html#std-json-Value-parse)).
+Parses one complete RFC 8259 JSON document from a `str` with default `ParseOptions`
+(`max_depth = std.json.MAX_DEPTH`, `surrogates = .Replace`, matching [`std.json.Value.parse`](std-json.html#std-json-Value-parse)).
 
 <div class="ref-item" id="std-json-Doc-parse_bytes"><a class="ref-name" href="#std-json-Doc-parse_bytes">std.json.Doc.parse_bytes</a></div>
 
@@ -795,7 +1088,8 @@ Parses one complete RFC 8259 JSON document from a `str` with default `ParseOptio
 pub fn Doc.parse_bytes(bytes: [u8]) -> Doc fails { std.json.Bad }
 ```
 
-Parses one complete RFC 8259 JSON document from raw UTF-8 `bytes` with default `ParseOptions` (matching [`std.json.Value.parse_bytes`](std-json.html#std-json-Value-parse_bytes)).
+Parses one complete RFC 8259 JSON document from raw UTF-8 `bytes` with default `ParseOptions`
+(matching [`std.json.Value.parse_bytes`](std-json.html#std-json-Value-parse_bytes)).
 
 <div class="ref-item" id="std-json-Doc-parse_bytes_into"><a class="ref-name" href="#std-json-Doc-parse_bytes_into">std.json.Doc.parse_bytes_into</a></div>
 
@@ -803,7 +1097,9 @@ Parses one complete RFC 8259 JSON document from raw UTF-8 `bytes` with default `
 pub fn Doc.parse_bytes_into(mut doc: Doc, bytes: [u8]) fails { std.json.Bad }
 ```
 
-Clears `doc` and parses `bytes` with default `ParseOptions` (validating UTF-8 in every raw string), reusing `doc`'s retained buffers.
+Clears `doc` and parses `bytes` with default `ParseOptions` (validating UTF-8 in every raw
+string), reusing `doc`'s retained buffers. See `Doc.parse_bytes_into_with` for failure and
+lifetime semantics.
 
 <div class="ref-item" id="std-json-Doc-parse_bytes_into_with"><a class="ref-name" href="#std-json-Doc-parse_bytes_into_with">std.json.Doc.parse_bytes_into_with</a></div>
 
@@ -811,7 +1107,11 @@ Clears `doc` and parses `bytes` with default `ParseOptions` (validating UTF-8 in
 pub fn Doc.parse_bytes_into_with(mut doc: Doc, bytes: [u8], options: ParseOptions) fails { std.json.Bad }
 ```
 
-Clears `doc` and parses one complete RFC 8259 JSON document from `bytes` with `options`, validating UTF-8 in every raw string, copying `bytes` into `doc`'s retained source buffer, and reusing its tape, unescape, shape, and spill buffers.
+Clears `doc` and parses one complete RFC 8259 JSON document from `bytes` with `options`,
+validating UTF-8 in every raw string, copying `bytes` into `doc`'s retained source buffer, and
+reusing its tape, unescape, shape, and spill buffers. Does not borrow `bytes`, so callers may
+clear or drop the backing buffer immediately afterward (see `Doc.parse_into_with`). On
+failure, `doc` is left empty with retained capacity preserved.
 
 <div class="ref-item" id="std-json-Doc-parse_bytes_with"><a class="ref-name" href="#std-json-Doc-parse_bytes_with">std.json.Doc.parse_bytes_with</a></div>
 
@@ -819,7 +1119,8 @@ Clears `doc` and parses one complete RFC 8259 JSON document from `bytes` with `o
 pub fn Doc.parse_bytes_with(bytes: [u8], options: ParseOptions) -> Doc fails { std.json.Bad }
 ```
 
-Parses one complete RFC 8259 JSON document from `bytes` with `options`, validating UTF-8 in every raw string.
+Parses one complete RFC 8259 JSON document from `bytes` with `options`, validating UTF-8 in
+every raw string. Leading and trailing RFC 8259 whitespace are allowed.
 
 <div class="ref-item" id="std-json-Doc-parse_into"><a class="ref-name" href="#std-json-Doc-parse_into">std.json.Doc.parse_into</a></div>
 
@@ -828,6 +1129,7 @@ pub fn Doc.parse_into(mut doc: Doc, text: str) fails { std.json.Bad }
 ```
 
 Clears `doc` and parses `text` with default `ParseOptions`, reusing `doc`'s retained buffers.
+See `Doc.parse_into_with` for failure and lifetime semantics.
 
 <div class="ref-item" id="std-json-Doc-parse_into_with"><a class="ref-name" href="#std-json-Doc-parse_into_with">std.json.Doc.parse_into_with</a></div>
 
@@ -835,7 +1137,13 @@ Clears `doc` and parses `text` with default `ParseOptions`, reusing `doc`'s reta
 pub fn Doc.parse_into_with(mut doc: Doc, text: str, options: ParseOptions) fails { std.json.Bad }
 ```
 
-Clears `doc` and parses one complete RFC 8259 JSON document from `text` with `options`, copying `text` into `doc`'s retained source buffer and reusing its tape, unescape, shape, and spill buffers.
+Clears `doc` and parses one complete RFC 8259 JSON document from `text` with `options`,
+copying `text` into `doc`'s retained source buffer and reusing its tape, unescape, shape, and
+spill buffers. Performs zero heap allocations once existing capacity covers the new document.
+Because `text` is copied into `doc`, `doc` does not borrow `text`, so callers can reuse or drop
+their input buffer across frames (unlike one-shot `Doc.parse_with`, which borrows `text`
+zero-copy). On failure, `doc` is left empty (`Doc.is_empty` is `true`) with retained capacity
+preserved.
 
 <div class="ref-item" id="std-json-Doc-parse_with"><a class="ref-name" href="#std-json-Doc-parse_with">std.json.Doc.parse_with</a></div>
 
@@ -843,7 +1151,10 @@ Clears `doc` and parses one complete RFC 8259 JSON document from `text` with `op
 pub fn Doc.parse_with(text: str, options: ParseOptions) -> Doc fails { std.json.Bad }
 ```
 
-Parses one complete RFC 8259 JSON document from a `str` with `options`.
+Parses one complete RFC 8259 JSON document from a `str` with `options`. Blood's `str` invariant
+already guarantees well-formed UTF-8, so raw string bytes skip per-string UTF-8 validation;
+syntax, escapes, control bytes, and surrogates are checked identically to
+`Doc.parse_bytes_with`. Leading and trailing RFC 8259 whitespace are allowed.
 
 <div class="ref-item" id="std-json-Doc-raw"><a class="ref-name" href="#std-json-Doc-raw">std.json.Doc.raw</a></div>
 
@@ -851,7 +1162,8 @@ Parses one complete RFC 8259 JSON document from a `str` with `options`.
 pub fn Doc.raw(doc: Doc) -> [u8] from { doc }
 ```
 
-Trimmed original validated RFC 8259 byte slice of `doc` (leading and trailing ASCII whitespace stripped, matching [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)).
+Trimmed original validated RFC 8259 byte slice of `doc` (leading and trailing ASCII whitespace
+stripped, matching [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)). Zero heap allocations.
 
 <div class="ref-item" id="std-json-Doc-reset"><a class="ref-name" href="#std-json-Doc-reset">std.json.Doc.reset</a></div>
 
@@ -859,7 +1171,9 @@ Trimmed original validated RFC 8259 byte slice of `doc` (leading and trailing AS
 pub fn Doc.reset(mut doc: Doc)
 ```
 
-Clears all parsed nodes, unescaped strings, shapes, and scratch buffers in `doc` while retaining their allocated capacity, and drops the reference to its previous source slice.
+Clears all parsed nodes, unescaped strings, shapes, and scratch buffers in `doc` while
+retaining their allocated capacity, and drops the reference to its previous source slice.
+Subsequent `Doc.parse_into` / `Doc.parse_bytes_into` calls reuse the retained buffers.
 
 <div class="ref-item" id="std-json-Doc-root"><a class="ref-name" href="#std-json-Doc-root">std.json.Doc.root</a></div>
 
@@ -867,7 +1181,10 @@ Clears all parsed nodes, unescaped strings, shapes, and scratch buffers in `doc`
 pub fn Doc.root(doc: Doc) -> DocNode from { doc }
 ```
 
-Handle to the root JSON value of `doc`.
+Handle to the root JSON value of `doc`. On an empty `doc` (`Doc.is_empty`), never traps:
+predicates return `false`, typed getters and lookups return `.None`, cursors are empty,
+`DocNode.raw_bytes` returns an empty slice, and `DocNode.kind` / `DocNode.to_value`
+yield `.Null`.
 
 <div class="ref-item" id="std-json-Doc-to_value"><a class="ref-name" href="#std-json-Doc-to_value">std.json.Doc.to_value</a></div>
 
@@ -875,7 +1192,8 @@ Handle to the root JSON value of `doc`.
 pub fn Doc.to_value(doc: Doc) -> std.json.Value
 ```
 
-Converts `doc` into an owned [`std.json.Value`](std-json.html#std-json-Value).
+Converts `doc` into an owned [`std.json.Value`](std-json.html#std-json-Value). See `DocNode.to_value` for iterative depth
+and floating-point formatting semantics.
 
 <div class="ref-item" id="std-json-DocElems-next"><a class="ref-name" href="#std-json-DocElems-next">std.json.DocElems.next</a></div>
 
@@ -883,7 +1201,9 @@ Converts `doc` into an owned [`std.json.Value`](std-json.html#std-json-Value).
 pub fn DocElems.next(mut it: DocElems, n: DocNode) -> Option<DocNode> from { n }
 ```
 
-Advances `it` over the array `n` that created it, matching `std.bytes.Hits.next` so yielded handles borrow `n` rather than the local cursor.
+Advances `it` over the array `n` that created it, matching `std.bytes.Hits.next` so yielded
+handles borrow `n` rather than the local cursor. Returns `.None` and exhausts `it` once done,
+when `n` is a different node in the document, or if `it` does not fit within `n`'s document.
 
 <div class="ref-item" id="std-json-DocField-key"><a class="ref-name" href="#std-json-DocField-key">std.json.DocField.key</a></div>
 
@@ -915,7 +1235,9 @@ Copies `f`'s validated, decoded UTF-8 key into an owned `str`.
 pub fn DocFields.next(mut it: DocFields, n: DocNode) -> Option<DocField> from { n }
 ```
 
-Advances `it` over the object `n` that created it, matching `std.bytes.Hits.next` so yielded fields borrow `n` rather than the local cursor.
+Advances `it` over the object `n` that created it, matching `std.bytes.Hits.next` so yielded
+fields borrow `n` rather than the local cursor. Returns `.None` and exhausts `it` once done,
+when `n` is a different node in the document, or if `it` does not fit within `n`'s document.
 
 <div class="ref-item" id="std-json-DocNode-as_bool"><a class="ref-name" href="#std-json-DocNode-as_bool">std.json.DocNode.as_bool</a></div>
 
@@ -929,7 +1251,8 @@ pub fn DocNode.as_bool(n: DocNode) -> Option<bool>
 pub fn DocNode.as_f64(n: DocNode) -> Option<f64>
 ```
 
-Finite `f64` value for any integer or finite number (`-0` yields `-0.0`; overflow like `1e400` yields `.None`).
+Finite `f64` value for any integer or finite number (`-0` yields `-0.0`; overflow like `1e400`
+yields `.None`).
 
 <div class="ref-item" id="std-json-DocNode-as_i64"><a class="ref-name" href="#std-json-DocNode-as_i64">std.json.DocNode.as_i64</a></div>
 
@@ -969,7 +1292,8 @@ Unsigned integer value when `n` is a non-negative integer fitting in `u64` (reje
 pub fn DocNode.at(n: DocNode, index: u64) -> Option<DocNode> from { n }
 ```
 
-Returns element `index` of an array node (matching `Value.at_view`), or `.None` when `n` is not an array or `index` is out of bounds.
+Returns element `index` of an array node (matching `Value.at_view`), or `.None` when `n` is
+not an array or `index` is out of bounds.
 
 <div class="ref-item" id="std-json-DocNode-elems"><a class="ref-name" href="#std-json-DocNode-elems">std.json.DocNode.elems</a></div>
 
@@ -977,7 +1301,8 @@ Returns element `index` of an array node (matching `Value.at_view`), or `.None` 
 pub fn DocNode.elems(n: DocNode) -> DocElems
 ```
 
-Cursor over an array node's elements (empty if `n` is not an array).
+Cursor over an array node's elements (empty if `n` is not an array). Advance with
+`while it.next(n) is .Some(elem) { .. }`.
 
 <div class="ref-item" id="std-json-DocNode-fields"><a class="ref-name" href="#std-json-DocNode-fields">std.json.DocNode.fields</a></div>
 
@@ -985,7 +1310,8 @@ Cursor over an array node's elements (empty if `n` is not an array).
 pub fn DocNode.fields(n: DocNode) -> DocFields
 ```
 
-Cursor over an object node's members in source order (empty if `n` is not an object).
+Cursor over an object node's members in source order (empty if `n` is not an object). Advance
+with `while it.next(n) is .Some(field) { .. }`.
 
 <div class="ref-item" id="std-json-DocNode-get"><a class="ref-name" href="#std-json-DocNode-get">std.json.DocNode.get</a></div>
 
@@ -993,7 +1319,8 @@ Cursor over an object node's members in source order (empty if `n` is not an obj
 pub fn DocNode.get(n: DocNode, key: str) -> Option<DocNode> from { n }
 ```
 
-Looks up `key` in an object node (last-key-wins, matching `Value.get_view`), or `.None` when `n` is not an object or `key` is absent.
+Looks up `key` in an object node (last-key-wins, matching `Value.get_view`), or `.None` when
+`n` is not an object or `key` is absent.
 
 <div class="ref-item" id="std-json-DocNode-is_array"><a class="ref-name" href="#std-json-DocNode-is_array">std.json.DocNode.is_array</a></div>
 
@@ -1045,7 +1372,8 @@ The RFC 8259 value kind of `n` (matching [`std.json.Value.kind`](std-json.html#s
 pub fn DocNode.len(n: DocNode) -> u64
 ```
 
-Byte length for strings, element count for arrays, member count for objects, and `0` for `null`, booleans, and numbers (including oversized numbers stored verbatim).
+Byte length for strings, element count for arrays, member count for objects, and `0` for
+`null`, booleans, and numbers (including oversized numbers stored verbatim).
 
 <div class="ref-item" id="std-json-DocNode-raw_bytes"><a class="ref-name" href="#std-json-DocNode-raw_bytes">std.json.DocNode.raw_bytes</a></div>
 
@@ -1053,7 +1381,16 @@ Byte length for strings, element count for arrays, member count for objects, and
 pub fn DocNode.raw_bytes(n: DocNode) -> [u8] from { n }
 ```
 
-Borrowed, lossless RFC 8259 source bytes of `n` without leading or trailing whitespace and with zero heap allocations (matching `Doc.raw` at the root and [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)).
+Borrowed, lossless RFC 8259 source bytes of `n` without leading or trailing whitespace and with
+zero heap allocations (matching `Doc.raw` at the root and [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)).
+
+- `null`, `true`, `false`: exact literal slice (`"null"`, `"true"`, `"false"`).
+- Numbers: exact original source lexeme without `f64` rounding or reformatting (e.g. `"1.00"`,
+  `"-0.0"`, `"1e-20"`, arbitrary-precision decimals, and `i64`/`u64` extremes).
+- Strings: exact quoted slice including surrounding `"` and original escape sequences.
+- Arrays and objects: exact slice from `[`/`{` through its matching `]`/`}`, preserving internal
+  whitespace and formatting (works for both plain and shape-compressed objects at any depth).
+- Empty/reset `Doc`: empty slice (`len == 0`).
 
 <div class="ref-item" id="std-json-DocNode-to_value"><a class="ref-name" href="#std-json-DocNode-to_value">std.json.DocNode.to_value</a></div>
 
@@ -1061,11 +1398,16 @@ Borrowed, lossless RFC 8259 source bytes of `n` without leading or trailing whit
 pub fn DocNode.to_value(n: DocNode) -> std.json.Value
 ```
 
-Converts the subtree rooted at `n` into an owned [`std.json.Value`](std-json.html#std-json-Value) iteratively (no recursion; note [`std.json.Value`](std-json.html#std-json-Value)'s destructor and derived `Eq` remain recursive).
+Converts the subtree rooted at `n` into an owned [`std.json.Value`](std-json.html#std-json-Value) iteratively (no recursion;
+note [`std.json.Value`](std-json.html#std-json-Value)'s destructor and derived `Eq` remain recursive). Integers in
+`std.i64.MIN..=std.u64.MAX` (including `-0`) and out-of-range/underflowing numbers keep exact source
+text; other finite floats use [`std.json.put_f64`](std-json.html#std-json-put_f64)'s shortest round-trip form (e.g. `1.50`
+becomes `1.5`, `1e2` becomes `100.0`, `1.00000000000000000001` becomes `1.0`). Decode with
+`std.json.decode_bytes<std.json.Value>` when exact original text of every float is needed.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for TapeNode</code> <code>std.Eq for Utf8Check</code></p>
+<p class="ref-impls"><code id="std-json-Eq_for_TapeNode">std.Eq for std.json.TapeNode</code> <code id="std-json-Eq_for_Utf8Check">std.Eq for std.json.Utf8Check</code></p>
 
 
 ## std/json/dom.blood
@@ -1075,13 +1417,13 @@ Converts the subtree rooted at `n` into an owned [`std.json.Value`](std-json.htm
 <div class="ref-item" id="std-json-Number"><a class="ref-name" href="#std-json-Number">std.json.Number</a></div>
 
 ```blood sig
-pub struct std.json.Number
+pub struct std.json.Number { text: str }
 ```
 
 <div class="ref-item" id="std-json-ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder">std.json.ObjectBuilder</a></div>
 
 ```blood sig
-pub struct std.json.ObjectBuilder
+pub struct std.json.ObjectBuilder { keys: buf<str>, values: buf<Value> }
 ```
 
 <p class="ref-kind">Enums</p>
@@ -1089,10 +1431,13 @@ pub struct std.json.ObjectBuilder
 <div class="ref-item" id="std-json-Value"><a class="ref-name" href="#std-json-Value">std.json.Value</a></div>
 
 ```blood sig
-pub enum std.json.Value
+pub enum std.json.Value { Null, Bool { value: bool }, Number { value: Number }, Str { value: str }, List { items: buf<std.json.Value> }, Object { keys: buf<str>, values: buf<std.json.Value> } }
 ```
 
-Any JSON value, for a tool that doesn't know the shape.
+Any JSON value, for a tool that doesn't know the shape. An object keeps its members in the
+order written, duplicates included (`keys[i]` names `values[i]`); a number keeps its exact text.
+Equality is field for field, so member order and a number's exact text both count; [`std.Show`](std-core.html#std-Show)
+formats a value as its compact RFC 8259 JSON text (matching [`std.json.encode`](std-json.html#std-json-encode)).
 
 <p class="ref-kind">Constants</p>
 
@@ -1102,7 +1447,8 @@ Any JSON value, for a tool that doesn't know the shape.
 pub const std.json.MAX_DEPTH: u64
 ```
 
-How deep a typed `from_json` may nest before it refuses: every level is another recursive call, so a host's stack is the real bound and 128 keeps the worst case small.
+How deep a typed `from_json` may nest before it refuses: every level is another recursive
+call, so a host's stack is the real bound and 128 keeps the worst case small.
 
 <div class="ref-item" id="std-json-MAX_VALUE_DEPTH"><a class="ref-name" href="#std-json-MAX_VALUE_DEPTH">std.json.MAX_VALUE_DEPTH</a></div>
 
@@ -1110,7 +1456,12 @@ How deep a typed `from_json` may nest before it refuses: every level is another 
 pub const std.json.MAX_VALUE_DEPTH: u64
 ```
 
-The deepest a `Value` document may nest when the caller says its stack holds that much ([`std.json.decode_value_bytes`](std-json.html#std-json-decode_value_bytes)).
+The deepest a `Value` document may nest when the caller says its stack holds that much
+([`std.json.decode_value_bytes`](std-json.html#std-json-decode_value_bytes)). `jq` 1.7.1 stops at 256 nested containers, so a program
+that mirrors it reads exactly the documents `jq` reads and refuses the rest with a depth
+sentence. (`jq` 1.8 raised its own ceiling to 10,000; this stays at 1.7.1's because the
+installed bjq documents that oracle.) The default stays [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH), because the
+reader is recursive and every other caller shares whatever stack this process happens to have.
 
 <p class="ref-kind">Functions</p>
 
@@ -1120,7 +1471,10 @@ The deepest a `Value` document may nest when the caller says its stack holds tha
 pub fn std.json.decode_value_bytes(bytes: [u8], max_depth: u64) -> std.json.Value fails { std.json.Bad }
 ```
 
-One `Value` document, refusing past `max_depth` nested containers — never past [`std.json.MAX_VALUE_DEPTH`](std-json.html#std-json-MAX_VALUE_DEPTH).
+One `Value` document, refusing past `max_depth` nested containers — never past
+[`std.json.MAX_VALUE_DEPTH`](std-json.html#std-json-MAX_VALUE_DEPTH). The generic `from_json` keeps [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH) because it
+shares whatever stack the process has; a program that measured its own stack (and refuses past
+what it holds) passes that ceiling here.
 
 <div class="ref-item" id="std-json-object"><a class="ref-name" href="#std-json-object">std.json.object</a></div>
 
@@ -1156,7 +1510,7 @@ pub fn std.json.Value.get(v: std.json.Value, key: str) -> std.json.Value fails {
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Json for std.json.Number</code> <code>std.Json for std.json.Value</code> <code>std.Eq for std.json.Number</code> <code>std.Eq for std.json.Value</code> <code>std.Show for std.json.Number</code></p>
+<p class="ref-impls"><code id="std-Json_for_json_Number">std.Json for std.json.Number</code> <code id="std-Json_for_json_Value">std.Json for std.json.Value</code> <code id="std-json-Eq_for_Number">std.Eq for std.json.Number</code> <code id="std-json-Eq_for_Value">std.Eq for std.json.Value</code> <code id="std-json-Show_for_Number">std.Show for std.json.Number</code> <code id="std-Show_for_json_Value">std.Show for std.json.Value</code></p>
 
 
 ## std/json/emit.blood
@@ -1166,18 +1520,26 @@ pub fn std.json.Value.get(v: std.json.Value, key: str) -> std.json.Value fails {
 <div class="ref-item" id="std-json-PrettyOptions"><a class="ref-name" href="#std-json-PrettyOptions">std.json.PrettyOptions</a></div>
 
 ```blood sig
-pub struct std.json.PrettyOptions
+pub struct std.json.PrettyOptions { indent: u64, max_output: u64, escape_non_ascii: bool }
 ```
 
 Options for pretty-printing JSON (`std.json.encode_pretty_with`, `std.json.format_pretty_with`).
 
+- `indent: u64`: Spaces per nesting level (default 2, clamped to `std.json.MAX_PRETTY_INDENT`). `0` still breaks lines without leading spaces.
+- `max_output: u64`: Maximum formatted bytes to emit; `0` applies a safe input-scaled default capped at `std.json.DEFAULT_MAX_PRETTY_OUTPUT` (`min(64 MiB, raw.len * 32 + 65_536)`).
+- `escape_non_ascii: bool`: Escape non-ASCII Unicode scalars (`>= U+0080`) in object keys and string values as lowercase `\uXXXX` or UTF-16 surrogate pairs (matching `PutStrOptions.escape_non_ascii`; ASCII bytes, including DEL `0x7f` and existing escape sequences, stay unchanged).
+
 <div class="ref-item" id="std-json-PutStrOptions"><a class="ref-name" href="#std-json-PutStrOptions">std.json.PutStrOptions</a></div>
 
 ```blood sig
-pub struct std.json.PutStrOptions
+pub struct std.json.PutStrOptions { escape_del: bool, escape_non_ascii: bool }
 ```
 
-Options controlling optional JSON string escapes beyond RFC 8259's mandatory set (`0x00..=0x1f`, `"`, and `\`).
+Options controlling optional JSON string escapes beyond RFC 8259's mandatory set
+(`0x00..=0x1f`, `"`, and `\`).
+
+- `escape_del: bool`: Escape ASCII DEL (`0x7f`) as `\u007f` (matches `jq`).
+- `escape_non_ascii: bool`: Escape non-ASCII Unicode scalars (`>= U+0080`) as lowercase `\uXXXX` or UTF-16 surrogate pairs.
 
 <p class="ref-kind">Constants</p>
 
@@ -1187,7 +1549,8 @@ Options controlling optional JSON string escapes beyond RFC 8259's mandatory set
 pub const std.json.DEFAULT_MAX_PRETTY_OUTPUT: u64
 ```
 
-Hard ceiling (64 MiB) on the default output budget used when `PrettyOptions.max_output == 0`, preventing hostile depth × indent amplification from exhausting memory.
+Hard ceiling (64 MiB) on the default output budget used when `PrettyOptions.max_output == 0`,
+preventing hostile depth × indent amplification from exhausting memory.
 
 <div class="ref-item" id="std-json-MAX_PRETTY_INDENT"><a class="ref-name" href="#std-json-MAX_PRETTY_INDENT">std.json.MAX_PRETTY_INDENT</a></div>
 
@@ -1195,7 +1558,8 @@ Hard ceiling (64 MiB) on the default output budget used when `PrettyOptions.max_
 pub const std.json.MAX_PRETTY_INDENT: u64
 ```
 
-Largest per-level indentation width `std.json.PrettyOptions.indent` honors before clamping, preventing an untrusted or huge indent value from causing unbounded output allocation or CPU work.
+Largest per-level indentation width `std.json.PrettyOptions.indent` honors before clamping,
+preventing an untrusted or huge indent value from causing unbounded output allocation or CPU work.
 
 <p class="ref-kind">Functions</p>
 
@@ -1221,7 +1585,14 @@ pub fn std.json.encode_pretty<T: std.Json>(x: T) -> str
 pub fn std.json.encode_pretty_into<T: std.Json>(x: T, options: std.json.PrettyOptions, mut out: std.bytes.Bytes)
 ```
 
-Encodes `x` and appends it to `out` as indented JSON, falling back to the compact text if `x` nests past `std.json.MAX_DEPTH` (128 levels), exceeds `options.max_output`, or a custom `std.Json` impl emits invalid JSON.
+Encodes `x` and appends it to `out` as indented JSON, falling back to the compact text if
+`x` nests past `std.json.MAX_DEPTH` (128 levels), exceeds `options.max_output`, or a custom
+`std.Json` impl emits invalid JSON. When `options.escape_non_ascii` is `true`, the compact
+fallback still escapes every raw non-ASCII scalar as lowercase `\uXXXX` or a UTF-16 surrogate
+pair (matching `std.json.PutStrOptions.escape_non_ascii`) regardless of nesting depth or
+`options.max_output`, and escapes any non-ASCII bytes emitted outside strings or in an
+unterminated string by a custom `std.Json` impl, so the output remains ASCII (the infallible
+fallback may exceed `options.max_output`).
 
 <div class="ref-item" id="std-json-encode_pretty_with"><a class="ref-name" href="#std-json-encode_pretty_with">std.json.encode_pretty_with</a></div>
 
@@ -1229,7 +1600,15 @@ Encodes `x` and appends it to `out` as indented JSON, falling back to the compac
 pub fn std.json.encode_pretty_with<T: std.Json>(x: T, options: std.json.PrettyOptions) -> str
 ```
 
-`x` as indented JSON (`std.json.encode_pretty_with(p, std.json.PrettyOptions { indent: 4 })`), falling back to the compact text if `x` nests past `std.json.MAX_DEPTH`, exceeds `options.max_output`, or a custom `std.Json` impl emits invalid JSON.
+`x` as indented JSON (`std.json.encode_pretty_with(p, std.json.PrettyOptions { indent: 4 })`),
+falling back to the compact text if `x` nests past `std.json.MAX_DEPTH`, exceeds
+`options.max_output`, or a custom `std.Json` impl emits invalid JSON. When
+`options.escape_non_ascii` is `true`, the compact fallback still escapes every raw non-ASCII
+scalar as lowercase `\uXXXX` or a UTF-16 surrogate pair (matching
+`std.json.PutStrOptions.escape_non_ascii`) regardless of nesting depth or
+`options.max_output`, and escapes any non-ASCII bytes emitted outside strings or in an
+unterminated string by a custom `std.Json` impl, so the output remains ASCII (the infallible
+fallback may exceed `options.max_output`).
 
 <div class="ref-item" id="std-json-find_escape"><a class="ref-name" href="#std-json-find_escape">std.json.find_escape</a></div>
 
@@ -1237,7 +1616,10 @@ pub fn std.json.encode_pretty_with<T: std.Json>(x: T, options: std.json.PrettyOp
 pub fn std.json.find_escape(bytes: [u8], from: u64) -> u64
 ```
 
-First offset in `bytes[from..bytes.len]` that requires RFC 8259 JSON string escaping (`0x00..0x1f`, `"`, or `\`), or `bytes.len` when none does.
+First offset in `bytes[from..bytes.len]` that requires RFC 8259 JSON string escaping
+(`0x00..0x1f`, `"`, or `\`), or `bytes.len` when none does. Leaves `0x7f` (DEL) and UTF-8
+bytes `>= 0x80` unescaped. Handles `<= 16` B slices inline via overlapping SWAR and delegates
+longer runs to `u8x16` / 128-byte `u8x32` SIMD scanning.
 
 <div class="ref-item" id="std-json-format_pretty"><a class="ref-name" href="#std-json-format_pretty">std.json.format_pretty</a></div>
 
@@ -1245,7 +1627,8 @@ First offset in `bytes[from..bytes.len]` that requires RFC 8259 JSON string esca
 pub fn std.json.format_pretty(raw: str) -> str fails { std.json.Bad }
 ```
 
-`raw` as indented JSON, two spaces a level: the object `{"a":1}` becomes three lines, with `"a": 1` indented two spaces between the braces.
+`raw` as indented JSON, two spaces a level: the object `{"a":1}` becomes three lines,
+with `"a": 1` indented two spaces between the braces.
 
 <div class="ref-item" id="std-json-format_pretty_into"><a class="ref-name" href="#std-json-format_pretty_into">std.json.format_pretty_into</a></div>
 
@@ -1253,7 +1636,9 @@ pub fn std.json.format_pretty(raw: str) -> str fails { std.json.Bad }
 pub fn std.json.format_pretty_into(raw: [u8], options: std.json.PrettyOptions, mut out: std.bytes.Bytes) fails { std.json.Bad }
 ```
 
-Formats `raw` as indented JSON and appends it to `out`, leaving `out` untouched when `raw` isn't exactly one valid JSON document with nothing but whitespace after it or exceeds `options.max_output`.
+Formats `raw` as indented JSON and appends it to `out`, leaving `out` untouched when `raw`
+isn't exactly one valid JSON document with nothing but whitespace after it or exceeds
+`options.max_output`.
 
 <div class="ref-item" id="std-json-format_pretty_with"><a class="ref-name" href="#std-json-format_pretty_with">std.json.format_pretty_with</a></div>
 
@@ -1261,7 +1646,9 @@ Formats `raw` as indented JSON and appends it to `out`, leaving `out` untouched 
 pub fn std.json.format_pretty_with(raw: str, options: std.json.PrettyOptions) -> str fails { std.json.Bad }
 ```
 
-`raw` as indented JSON, two spaces a level by default, keeping existing string escapes and number spellings verbatim (and escaping raw non-ASCII UTF-8 scalars as lowercase `\uXXXX` or UTF-16 surrogate pairs when `options.escape_non_ascii` is `true`).
+`raw` as indented JSON, two spaces a level by default, keeping existing string escapes and
+number spellings verbatim (and escaping raw non-ASCII UTF-8 scalars as lowercase `\uXXXX` or
+UTF-16 surrogate pairs when `options.escape_non_ascii` is `true`).
 
 <div class="ref-item" id="std-json-push_escape_byte"><a class="ref-name" href="#std-json-push_escape_byte">std.json.push_escape_byte</a></div>
 
@@ -1270,6 +1657,7 @@ pub fn std.json.push_escape_byte(mut out: std.bytes.Bytes, c: u8)
 ```
 
 Appends the RFC 8259 JSON escape sequence for `c` (`0x00..0x1f`, `"`, or `\`) into `out`.
+Any other byte (including `0x7f` DEL) is written verbatim.
 
 <div class="ref-item" id="std-json-push_escape_byte_with"><a class="ref-name" href="#std-json-push_escape_byte_with">std.json.push_escape_byte_with</a></div>
 
@@ -1277,7 +1665,10 @@ Appends the RFC 8259 JSON escape sequence for `c` (`0x00..0x1f`, `"`, or `\`) in
 pub fn std.json.push_escape_byte_with(mut out: std.bytes.Bytes, c: u8, escape_del: bool)
 ```
 
-Appends the JSON escape sequence for `c` (`0x00..=0x1f`, `"`, `\`, and `0x7f` DEL as `\u007f` when `escape_del` is true), writing every other byte (including UTF-8 bytes `>= 0x80`) verbatim.
+Appends the JSON escape sequence for `c` (`0x00..=0x1f`, `"`, `\`, and `0x7f` DEL as `\u007f`
+when `escape_del` is true), writing every other byte (including UTF-8 bytes `>= 0x80`) verbatim.
+Escaping non-ASCII Unicode scalars requires UTF-8 decoding; use [`std.json.push_str_bytes_with`](std-json.html#std-json-push_str_bytes_with)
+with `PutStrOptions.escape_non_ascii` instead.
 
 <div class="ref-item" id="std-json-push_str"><a class="ref-name" href="#std-json-push_str">std.json.push_str</a></div>
 
@@ -1293,7 +1684,9 @@ Appends `s` as a quoted RFC 8259 JSON string (`"..."`) into `out`.
 pub fn std.json.push_str_bytes(mut out: std.bytes.Bytes, bytes: [u8])
 ```
 
-Appends valid UTF-8 `bytes` as a quoted RFC 8259 JSON string (`"..."`) into `out`, using inline short-string scanning, 128-byte SIMD `find_escape`, and [`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) writes with zero pre-zeroing.
+Appends valid UTF-8 `bytes` as a quoted RFC 8259 JSON string (`"..."`) into `out`, using
+inline short-string scanning, 128-byte SIMD `find_escape`, and [`std.bytes.SpareWriter`](std-bytes.html#std-bytes-SpareWriter) writes
+with zero pre-zeroing.
 
 <div class="ref-item" id="std-json-push_str_bytes_with"><a class="ref-name" href="#std-json-push_str_bytes_with">std.json.push_str_bytes_with</a></div>
 
@@ -1325,7 +1718,9 @@ Writes the bytes of `s` as they are.
 pub fn std.json.put_f32(mut out: [u8], mut at: u64, x: f32)
 ```
 
-Writes `x` as serde_json writes an `f32` (the `zmij` crate's `format_finite`): the shortest decimal that reads back as `x` as an `f32`, the nearest of those, plain from `0.000001` up to 13 integer digits (`-65.61361`), else `1.5e-7` / `1e+13`; NaN and the infinities write `null`.
+Writes `x` as serde_json writes an `f32` (the `zmij` crate's `format_finite`): the shortest
+decimal that reads back as `x` as an `f32`, the nearest of those, plain from `0.000001` up to
+13 integer digits (`-65.61361`), else `1.5e-7` / `1e+13`; NaN and the infinities write `null`.
 
 <div class="ref-item" id="std-json-put_f64"><a class="ref-name" href="#std-json-put_f64">std.json.put_f64</a></div>
 
@@ -1333,7 +1728,9 @@ Writes `x` as serde_json writes an `f32` (the `zmij` crate's `format_finite`): t
 pub fn std.json.put_f64(mut out: [u8], mut at: u64, x: f64)
 ```
 
-Writes `x` as serde_json writes an `f64` (the `zmij` crate's `format_finite`): the shortest decimal that reads back as `x`, the nearest of those, plain from `0.00001` up to 16 integer digits (`100.0`, `0.00012`), else `1.5e-7` / `1e+16`; NaN and the infinities write `null`.
+Writes `x` as serde_json writes an `f64` (the `zmij` crate's `format_finite`): the shortest
+decimal that reads back as `x`, the nearest of those, plain from `0.00001` up to 16 integer
+digits (`100.0`, `0.00012`), else `1.5e-7` / `1e+16`; NaN and the infinities write `null`.
 
 <div class="ref-item" id="std-json-put_raw"><a class="ref-name" href="#std-json-put_raw">std.json.put_raw</a></div>
 
@@ -1341,7 +1738,11 @@ Writes `x` as serde_json writes an `f64` (the `zmij` crate's `format_finite`): t
 pub fn std.json.put_raw(mut out: [u8], mut at: u64, s: str) fails { std.json.Bad }
 ```
 
-Writes `s` as one complete JSON value, unquoted: what `@std.Json(raw: true)` writes and [`std.json.raw_value_at`](std-json.html#std-json-raw_value_at) reads back.
+Writes `s` as one complete JSON value, unquoted: what `@std.Json(raw: true)` writes and
+[`std.json.raw_value_at`](std-json.html#std-json-raw_value_at) reads back. Refuses `std.json.Bad` unless `s` is exactly one
+well-formed JSON value in UTF-8 with nothing but whitespace after it, so a raw field can
+never splice broken text — or a second value that injects a member — into a document.
+Nothing is written on refusal, so `at` does not move.
 
 <div class="ref-item" id="std-json-put_raw_or_null"><a class="ref-name" href="#std-json-put_raw_or_null">std.json.put_raw_or_null</a></div>
 
@@ -1349,7 +1750,10 @@ Writes `s` as one complete JSON value, unquoted: what `@std.Json(raw: true)` wri
 pub fn std.json.put_raw_or_null(mut out: [u8], mut at: u64, s: str)
 ```
 
-The writer `@derive(std.Json)` emits for a `raw` field: [`std.json.put_raw`](std-json.html#std-json-put_raw)'s validated write, or the JSON literal `null` when the text is not one complete JSON value.
+The writer `@derive(std.Json)` emits for a `raw` field: [`std.json.put_raw`](std-json.html#std-json-put_raw)'s validated
+write, or the JSON literal `null` when the text is not one complete JSON value. `to_json`
+cannot fail, so a value the field cannot spell is refused as `null` rather than passed
+through as broken or injected JSON.
 
 <div class="ref-item" id="std-json-put_str"><a class="ref-name" href="#std-json-put_str">std.json.put_str</a></div>
 
@@ -1365,7 +1769,9 @@ Writes `s` as a quoted RFC 8259 JSON string into `out` at `at`.
 pub fn std.json.put_str_bytes(mut out: [u8], mut at: u64, bytes: [u8])
 ```
 
-Writes valid UTF-8 `bytes` as a quoted RFC 8259 JSON string into `out` at `at`, escaping `0x00..0x1f`, `"`, and `\` (leaving `0x7f` and valid UTF-8 bytes unescaped).
+Writes valid UTF-8 `bytes` as a quoted RFC 8259 JSON string into `out` at `at`, escaping
+`0x00..0x1f`, `"`, and `\` (leaving `0x7f` and valid UTF-8 bytes unescaped). Runs `>= 32`
+bytes scan via 128-byte SIMD; shorter strings complete in a single fused SWAR/SIMD scan-and-copy.
 
 <div class="ref-item" id="std-json-str_encoded_len"><a class="ref-name" href="#std-json-str_encoded_len">std.json.str_encoded_len</a></div>
 
@@ -1381,11 +1787,13 @@ How many bytes `s` takes as a JSON string (`put_str`), without writing one.
 pub fn std.json.try_push_str_bytes_spare(mut w: std.bytes.SpareWriter, bytes: [u8]) -> bool
 ```
 
-Appends valid UTF-8 `bytes` as a quoted RFC 8259 JSON string (`"..."`) into `w` when its full encoded length fits in `w.remaining()`, escaping `0x00..0x1f`, `"`, and `\` (leaving `0x7f` and UTF-8 bytes `>= 0x80` unescaped).
+Appends valid UTF-8 `bytes` as a quoted RFC 8259 JSON string (`"..."`) into `w` when its full
+encoded length fits in `w.remaining()`, escaping `0x00..0x1f`, `"`, and `\` (leaving `0x7f` and
+UTF-8 bytes `>= 0x80` unescaped). Returns `false` without advancing `w` when `w` is too short.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.json.PutStrOptions</code> <code>std.Show for std.json.PutStrOptions</code></p>
+<p class="ref-impls"><code id="std-json-Eq_for_PutStrOptions">std.Eq for std.json.PutStrOptions</code> <code id="std-json-Show_for_PutStrOptions">std.Show for std.json.PutStrOptions</code></p>
 
 
 ## std/json/encode.blood
@@ -1398,7 +1806,10 @@ Appends valid UTF-8 `bytes` as a quoted RFC 8259 JSON string (`"..."`) into `w` 
 pub fn Doc.encode(doc: Doc) -> str
 ```
 
-Encodes the whole document as compact RFC 8259 JSON (no insignificant whitespace; object members, including duplicate keys, in source order; matches [`std.json.Value.encode`](std-json.html#std-json-Value-encode)).
+Encodes the whole document as compact RFC 8259 JSON (no insignificant whitespace; object
+members, including duplicate keys, in source order; matches [`std.json.Value.encode`](std-json.html#std-json-Value-encode)).
+Integers and verbatim out-of-range numbers keep their exact decimal spelling (`-0` stays
+`-0`); other floats use [`std.json.put_f64`](std-json.html#std-json-put_f64)'s shortest round-trip form.
 
 <div class="ref-item" id="std-json-Doc-encode_into"><a class="ref-name" href="#std-json-Doc-encode_into">std.json.Doc.encode_into</a></div>
 
@@ -1406,7 +1817,8 @@ Encodes the whole document as compact RFC 8259 JSON (no insignificant whitespace
 pub fn Doc.encode_into(doc: Doc, mut out: std.bytes.Bytes)
 ```
 
-Appends the compact RFC 8259 encoding of `doc` to `out` (matching [`std.json.format_pretty_into`](std-json.html#std-json-format_pretty_into)).
+Appends the compact RFC 8259 encoding of `doc` to `out` (matching
+[`std.json.format_pretty_into`](std-json.html#std-json-format_pretty_into)).
 
 <div class="ref-item" id="std-json-DocNode-encode"><a class="ref-name" href="#std-json-DocNode-encode">std.json.DocNode.encode</a></div>
 
@@ -1414,7 +1826,8 @@ Appends the compact RFC 8259 encoding of `doc` to `out` (matching [`std.json.for
 pub fn DocNode.encode(n: DocNode) -> str
 ```
 
-Encodes the subtree rooted at `n` as compact RFC 8259 JSON.
+Encodes the subtree rooted at `n` as compact RFC 8259 JSON. Also yields the exact source
+spelling for out-of-range numbers such as `1e400` or integers past `std.u64.MAX`.
 
 <div class="ref-item" id="std-json-DocNode-encode_into"><a class="ref-name" href="#std-json-DocNode-encode_into">std.json.DocNode.encode_into</a></div>
 
@@ -1432,7 +1845,7 @@ Appends the compact RFC 8259 encoding of the subtree rooted at `n` to `out`.
 <div class="ref-item" id="std-json-Framer"><a class="ref-name" href="#std-json-Framer">std.json.Framer</a></div>
 
 ```blood sig
-pub struct Framer
+pub struct Framer { buf: std.bytes.Bytes, .. }
 ```
 
 Incremental, resumable RFC 8259 JSON value framer over arbitrary byte chunks.
@@ -1440,36 +1853,53 @@ Incremental, resumable RFC 8259 JSON value framer over arbitrary byte chunks.
 <div class="ref-item" id="std-json-FramerOptions"><a class="ref-name" href="#std-json-FramerOptions">std.json.FramerOptions</a></div>
 
 ```blood sig
-pub struct FramerOptions
+pub struct FramerOptions { max_depth: u64, max_value_bytes: std.Option<u64> }
 ```
 
 Configuration for `std.json.Framer`.
+
+- `max_depth: u64`: Maximum nested container depth (`{` / `[`). Defaults to `std.json.MAX_DEPTH` (`128`).
+- `max_value_bytes: std.Option<u64>`: Optional byte-length limit per top-level JSON value (excluding leading whitespace). `Option.None` allows arbitrarily large values.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-json-FeedResult"><a class="ref-name" href="#std-json-FeedResult">std.json.FeedResult</a></div>
 
 ```blood sig
-pub enum FeedResult
+pub enum FeedResult { Value { span: ValueSpan, consumed: u64 }, NeedMore, Invalid { at: u64, reason: FramerError }, Eof }
 ```
 
 Result of one `Framer.feed`, `Framer.feed_eof`, or `Framer.finish` step.
 
+- `Value { span: ValueSpan, consumed: u64 }`: One complete, RFC 8259-validated top-level JSON value at `span`. Read its zero-copy `[u8]` bytes with `f.value(chunk, span)`. `consumed` is the number of bytes consumed from `chunk` (`0` when a buffered scalar is delimited by `chunk[0]`).
+- `NeedMore`: All bytes of `chunk` were consumed without finishing a value; feed the next chunk or call `finish()` at end-of-stream.
+- `Invalid { at: u64, reason: FramerError }`: Stream rejected at total stream byte offset `at` with `reason`. Sticky until `reset()`.
+- `Eof`: Clean end-of-stream (`finish()` or `eof = true` with no partial value pending).
+
 <div class="ref-item" id="std-json-FramerError"><a class="ref-name" href="#std-json-FramerError">std.json.FramerError</a></div>
 
 ```blood sig
-pub enum FramerError
+pub enum FramerError { Syntax, Truncated, MaxDepth, ValueTooLarge }
 ```
 
 Why `std.json.Framer` rejected a JSON stream.
 
+- `Syntax`: Byte violates RFC 8259 syntax (invalid token, escape, UTF-8, or delimiter).
+- `Truncated`: End-of-stream was reached inside an incomplete JSON value.
+- `MaxDepth`: Container nesting exceeded `FramerOptions.max_depth`.
+- `ValueTooLarge`: A single top-level JSON value exceeded `FramerOptions.max_value_bytes`.
+
 <div class="ref-item" id="std-json-ValueSpan"><a class="ref-name" href="#std-json-ValueSpan">std.json.ValueSpan</a></div>
 
 ```blood sig
-pub enum ValueSpan
+pub enum ValueSpan { Chunk { from: u64, to: u64 }, Buffered { len: u64 } }
 ```
 
-Where a framed top-level JSON value's bytes live.
+Where a framed top-level JSON value's bytes live. Pass to `Framer.value(chunk, span)` to read
+the zero-copy `[u8]` slice.
+
+- `Chunk { r#from: u64, to: u64 }`: Value lay completely inside the chunk passed to `feed`/`feed_eof` at `chunk[from..to]`.
+- `Buffered { len: u64 }`: Value spanned multiple chunks and is held in the framer's bounded carry buffer (`0..len`) until the next `feed`/`feed_eof`/`finish`/`reset`.
 
 <p class="ref-kind">Functions</p>
 
@@ -1495,7 +1925,8 @@ Current container nesting depth (`0` at top level).
 pub fn Framer.feed(mut f: Framer, chunk: [u8]) -> FeedResult
 ```
 
-Feeds a non-final `chunk` of bytes (`eof = false`).
+Feeds a non-final `chunk` of bytes (`eof = false`). Call in a loop advancing by `consumed`
+while `.Value` is returned, until `.NeedMore` or `.Invalid`.
 
 <div class="ref-item" id="std-json-Framer-feed_eof"><a class="ref-name" href="#std-json-Framer-feed_eof">std.json.Framer.feed_eof</a></div>
 
@@ -1511,7 +1942,8 @@ Feeds `chunk` with an explicit `eof` flag (`true` on the final chunk).
 pub fn Framer.finish(mut f: Framer) -> FeedResult
 ```
 
-Signals end-of-stream.
+Signals end-of-stream. Emits a trailing accepting scalar as `.Value`, returns `.Eof` once
+idle, or returns `.Invalid { reason: .Truncated }` if a value is incomplete.
 
 <div class="ref-item" id="std-json-Framer-is_idle"><a class="ref-name" href="#std-json-Framer-is_idle">std.json.Framer.is_idle</a></div>
 
@@ -1551,7 +1983,9 @@ Total stream bytes consumed since construction or the last `reset()`.
 pub fn Framer.value(f: Framer, chunk: [u8], span: ValueSpan) -> [u8]
 ```
 
-Resolves a `ValueSpan` returned by `feed`, `feed_eof`, or `finish` into its zero-copy `[u8]` JSON value slice.
+Resolves a `ValueSpan` returned by `feed`, `feed_eof`, or `finish` into its zero-copy `[u8]`
+JSON value slice. Pass the exact same `chunk` slice given to `feed`/`feed_eof` (or `""` after
+`finish()`).
 
 <div class="ref-item" id="std-json-Framer-with_options"><a class="ref-name" href="#std-json-Framer-with_options">std.json.Framer.with_options</a></div>
 
@@ -1563,7 +1997,7 @@ Creates a `Framer` with explicit `options`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>Eq for FeedResult</code> <code>Eq for FramerError</code> <code>Eq for FramerOptions</code> <code>Eq for ValueSpan</code> <code>Show for FeedResult</code> <code>Show for FramerError</code> <code>Show for FramerOptions</code> <code>Show for ValueSpan</code></p>
+<p class="ref-impls"><code id="std-json-Eq_for_FeedResult">Eq for std.json.FeedResult</code> <code id="std-json-Eq_for_FramerError">Eq for std.json.FramerError</code> <code id="std-json-Eq_for_FramerOptions">Eq for std.json.FramerOptions</code> <code id="std-json-Eq_for_ValueSpan">Eq for std.json.ValueSpan</code> <code id="std-json-Show_for_FeedResult">Show for std.json.FeedResult</code> <code id="std-json-Show_for_FramerError">Show for std.json.FramerError</code> <code id="std-json-Show_for_FramerOptions">Show for std.json.FramerOptions</code> <code id="std-json-Show_for_ValueSpan">Show for std.json.ValueSpan</code></p>
 
 
 ## std/json/parse.blood
@@ -1573,7 +2007,7 @@ Creates a `Framer` with explicit `options`.
 <div class="ref-item" id="std-json-DecodedEscape"><a class="ref-name" href="#std-json-DecodedEscape">std.json.DecodedEscape</a></div>
 
 ```blood sig
-pub struct std.json.DecodedEscape
+pub struct std.json.DecodedEscape { cp: u32, next: u64 }
 ```
 
 One decoded JSON backslash escape: its Unicode scalar `cp` and the byte offset `next` past it.
@@ -1581,20 +2015,24 @@ One decoded JSON backslash escape: its Unicode scalar `cp` and the byte offset `
 <div class="ref-item" id="std-json-StringSpan"><a class="ref-name" href="#std-json-StringSpan">std.json.StringSpan</a></div>
 
 ```blood sig
-pub struct std.json.StringSpan
+pub struct std.json.StringSpan { end: u64, has_escape: bool }
 ```
 
-Result of validating one quoted JSON string: `end` is the byte offset past its closing `"`, and `has_escape` is true when the body contains at least one backslash escape.
+Result of validating one quoted JSON string: `end` is the byte offset past its closing `"`,
+and `has_escape` is true when the body contains at least one backslash escape.
 
 <p class="ref-kind">Enums</p>
 
 <div class="ref-item" id="std-json-Surrogates"><a class="ref-name" href="#std-json-Surrogates">std.json.Surrogates</a></div>
 
 ```blood sig
-pub enum std.json.Surrogates
+pub enum std.json.Surrogates { Replace, Reject }
 ```
 
 How JSON escape decoding handles an unpaired UTF-16 surrogate (`\uD800..\uDFFF`).
+
+- `Replace`: Replace each unpaired high or low surrogate with `U+FFFD` (RFC 8259 / `std.json.decode`).
+- `Reject`: Refuse any unpaired high or low surrogate as invalid.
 
 <p class="ref-kind">Functions</p>
 
@@ -1605,6 +2043,8 @@ fn std.json_digits(bytes: [u8], from: u64, nd: u64, w: u64) -> (u64, u64)
 ```
 
 Append decimal digits at `from` to the `nd` digits already in `w`.
+Returns (digits consumed, exact significand). Zero consumed means there
+were no digits or the combined run exceeded 19 digits. 10^19 - 1 fits in u64.
 
 <div class="ref-item" id="std-json-check_depth_at"><a class="ref-name" href="#std-json-check_depth_at">std.json.check_depth_at</a></div>
 
@@ -1612,7 +2052,9 @@ Append decimal digits at `from` to the `nd` digits already in `w`.
 pub fn std.json.check_depth_at(bytes: [u8], start: u64, base_depth: u64) fails { std.json.Bad }
 ```
 
-Single-pass SWAR guard ensuring the JSON container at `start` (`[` or `{`) does not nest past `std.json.MAX_DEPTH` assuming `base_depth` enclosing containers.
+Single-pass SWAR guard ensuring the JSON container at `start` (`[` or `{`) does not nest past
+`std.json.MAX_DEPTH` assuming `base_depth` enclosing containers. Exits quietly on unclosed or
+control strings or mismatched brackets so `T.from_json` reports its own syntax or field error.
 
 <div class="ref-item" id="std-json-decode_escape_at"><a class="ref-name" href="#std-json-decode_escape_at">std.json.decode_escape_at</a></div>
 
@@ -1620,7 +2062,9 @@ Single-pass SWAR guard ensuring the JSON container at `start` (`[` or `{`) does 
 pub fn std.json.decode_escape_at(bytes: [u8], at: u64, surrogates: std.json.Surrogates) -> Option<std.json.DecodedEscape>
 ```
 
-Decodes one JSON backslash escape starting at `bytes[at]`, returning `None` when `at` is out of bounds, `bytes[at]` is not `\`, the escape is unknown/truncated/non-hex, or an unpaired surrogate is rejected under `surrogates`.
+Decodes one JSON backslash escape starting at `bytes[at]`, returning `None` when `at` is out
+of bounds, `bytes[at]` is not `\`, the escape is unknown/truncated/non-hex, or an unpaired
+surrogate is rejected under `surrogates`.
 
 <div class="ref-item" id="std-json-decode_hex4"><a class="ref-name" href="#std-json-decode_hex4">std.json.decode_hex4</a></div>
 
@@ -1628,7 +2072,8 @@ Decodes one JSON backslash escape starting at `bytes[at]`, returning `None` when
 pub fn std.json.decode_hex4(bytes: [u8], at: u64) -> Option<u32>
 ```
 
-Decodes four ASCII hex digits starting at `bytes[at]` as a 16-bit value (`0..=0xffff`), returning `None` when fewer than four bytes remain or any byte is not a hex digit.
+Decodes four ASCII hex digits starting at `bytes[at]` as a 16-bit value (`0..=0xffff`),
+returning `None` when fewer than four bytes remain or any byte is not a hex digit.
 
 <div class="ref-item" id="std-json-is_simple_escape"><a class="ref-name" href="#std-json-is_simple_escape">std.json.is_simple_escape</a></div>
 
@@ -1652,7 +2097,8 @@ Whether `c` is RFC 8259 §2 whitespace: space (`0x20`), tab (`0x09`), LF (`0x0A`
 pub fn std.json.lex(bytes: [u8], mut at: u64) -> std.json.Token
 ```
 
-The token at `at`, after whitespace, moving `at` past it (to the token on `Other`, to the end on `End`).
+The token at `at`, after whitespace, moving `at` past it (to the token on `Other`, to the
+end on `End`).
 
 <div class="ref-item" id="std-json-raw_value_at"><a class="ref-name" href="#std-json-raw_value_at">std.json.raw_value_at</a></div>
 
@@ -1660,7 +2106,11 @@ The token at `at`, after whitespace, moving `at` past it (to the token on `Other
 pub fn std.json.raw_value_at(bytes: [u8], mut at: u64, depth: u64) -> str fails { std.json.Bad }
 ```
 
-The exact source text of one complete JSON value at `at`, moving `at` past it: what `@std.Json(raw: true)` reads into a `str` field.
+The exact source text of one complete JSON value at `at`, moving `at` past it: what
+`@std.Json(raw: true)` reads into a `str` field. The value is validated as JSON at
+`depth` enclosing containers (`skip_value_at`) and its bytes must be valid UTF-8, so the
+returned text is a JSON value a writer can put back unquoted. Whitespace around the value
+is not part of it; whitespace inside it is kept verbatim.
 
 <div class="ref-item" id="std-json-scan_string_span"><a class="ref-name" href="#std-json-scan_string_span">std.json.scan_string_span</a></div>
 
@@ -1668,7 +2118,9 @@ The exact source text of one complete JSON value at `at`, moving `at` past it: w
 pub fn std.json.scan_string_span(bytes: [u8], at: u64, surrogates: std.json.Surrogates) -> Option<std.json.StringSpan>
 ```
 
-Validates one quoted JSON string opening at `bytes[at]` without allocating: rejects raw control bytes (`< 0x20`), invalid or truncated escapes, invalid UTF-8, unclosed quotes, and unpaired surrogate escapes when `surrogates` is `Surrogates.Reject`.
+Validates one quoted JSON string opening at `bytes[at]` without allocating: rejects raw
+control bytes (`< 0x20`), invalid or truncated escapes, invalid UTF-8, unclosed quotes, and
+unpaired surrogate escapes when `surrogates` is `Surrogates.Reject`.
 
 <div class="ref-item" id="std-json-skip_value"><a class="ref-name" href="#std-json-skip_value">std.json.skip_value</a></div>
 
@@ -1684,7 +2136,9 @@ Skips one complete RFC 8259 JSON value at `at`, strictly validating structure an
 pub fn std.json.skip_value_at(bytes: [u8], mut at: u64, base_depth: u64) fails { std.json.Bad }
 ```
 
-Skips one complete RFC 8259 JSON value at `at` assuming `base_depth` enclosing containers, validating container matching (`[` vs `{`), object `key : value` structure, comma separators, token grammar, and `std.json.MAX_DEPTH` (128) with zero heap allocations.
+Skips one complete RFC 8259 JSON value at `at` assuming `base_depth` enclosing containers,
+validating container matching (`[` vs `{`), object `key : value` structure, comma separators,
+token grammar, and `std.json.MAX_DEPTH` (128) with zero heap allocations.
 
 <div class="ref-item" id="std-json-skip_ws"><a class="ref-name" href="#std-json-skip_ws">std.json.skip_ws</a></div>
 
@@ -1700,7 +2154,7 @@ pub fn std.json.stop_at(bytes: [u8], from: u64) -> u64
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>std.Eq for std.json.DecodedEscape</code> <code>std.Eq for std.json.StringSpan</code> <code>std.Eq for std.json.Surrogates</code> <code>std.Show for std.json.DecodedEscape</code> <code>std.Show for std.json.StringSpan</code> <code>std.Show for std.json.Surrogates</code></p>
+<p class="ref-impls"><code id="std-json-Eq_for_DecodedEscape">std.Eq for std.json.DecodedEscape</code> <code id="std-json-Eq_for_StringSpan">std.Eq for std.json.StringSpan</code> <code id="std-json-Eq_for_Surrogates">std.Eq for std.json.Surrogates</code> <code id="std-json-Show_for_DecodedEscape">std.Show for std.json.DecodedEscape</code> <code id="std-json-Show_for_StringSpan">std.Show for std.json.StringSpan</code> <code id="std-json-Show_for_Surrogates">std.Show for std.json.Surrogates</code></p>
 
 
 ## std/json/patch.blood
@@ -1713,11 +2167,12 @@ pub fn std.json.stop_at(bytes: [u8], from: u64) -> u64
 pub fn Cursor.patch_field<T: std.Json>(c: Cursor, key: str) -> std.FieldPatch<T> fails { Bad }
 ```
 
-Reads object field `key` from `c` as a three-state [`std.FieldPatch`](std-patch.html#std-FieldPatch): `.Unchanged` when the key is missing, `.Clear` when its value is JSON `null`, or `.Set(v)` decoded via `std.Json`.
+Reads object field `key` from `c` as a three-state [`std.FieldPatch`](std-patch.html#std-FieldPatch): `.Unchanged` when the key
+is missing, `.Clear` when its value is JSON `null`, or `.Set(v)` decoded via `std.Json`.
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code>impl&lt;T: std.Json> std.Json for std.FieldPatch&lt;T></code></p>
+<p class="ref-impls"><code id="std-json-Json_for_FieldPatch">impl&lt;T: std.Json> std.Json for std.FieldPatch&lt;T></code></p>
 
 
 ## std/json/value.blood
@@ -1746,7 +2201,8 @@ Parses `v` as a finite IEEE-754 `f64` when `v` is `Value.Number`, else `.None`.
 pub fn Value.as_i64(v: Value) -> Option<i64>
 ```
 
-Parses `v` as an exact signed 64-bit JSON integer when `v` is `Value.Number` (rejecting fractions, exponents, and out-of-range values), else `.None`.
+Parses `v` as an exact signed 64-bit JSON integer when `v` is `Value.Number` (rejecting
+fractions, exponents, and out-of-range values), else `.None`.
 
 <div class="ref-item" id="std-json-Value-as_str"><a class="ref-name" href="#std-json-Value-as_str">std.json.Value.as_str</a></div>
 
@@ -1762,7 +2218,8 @@ Returns an owned copy of the string when `v` is `Value.Str`, else `.None`.
 pub fn Value.as_str_view(v: Value) -> Option<view str>
 ```
 
-Borrows the string without cloning when `v` is `Value.Str`, else `.None` (matching [`std.json.Value.as_str`](std-json.html#std-json-Value-as_str)).
+Borrows the string without cloning when `v` is `Value.Str`, else `.None` (matching
+[`std.json.Value.as_str`](std-json.html#std-json-Value-as_str)).
 
 <div class="ref-item" id="std-json-Value-as_u64"><a class="ref-name" href="#std-json-Value-as_u64">std.json.Value.as_u64</a></div>
 
@@ -1770,7 +2227,8 @@ Borrows the string without cloning when `v` is `Value.Str`, else `.None` (matchi
 pub fn Value.as_u64(v: Value) -> Option<u64>
 ```
 
-Parses `v` as an exact unsigned 64-bit JSON integer when `v` is `Value.Number` (rejecting negatives, `-0`, fractions, exponents, and out-of-range values), else `.None`.
+Parses `v` as an exact unsigned 64-bit JSON integer when `v` is `Value.Number` (rejecting
+negatives, `-0`, fractions, exponents, and out-of-range values), else `.None`.
 
 <div class="ref-item" id="std-json-Value-at_view"><a class="ref-name" href="#std-json-Value-at_view">std.json.Value.at_view</a></div>
 
@@ -1778,7 +2236,8 @@ Parses `v` as an exact unsigned 64-bit JSON integer when `v` is `Value.Number` (
 pub fn Value.at_view(v: Value, i: u64) -> Option<view Value>
 ```
 
-Borrows element `i` without cloning, or `.None` when `v` is not `Value.List` or `i` is out of bounds (matching [`std.json.Value.at`](std-json.html#std-json-Value-at)).
+Borrows element `i` without cloning, or `.None` when `v` is not `Value.List` or `i` is out of
+bounds (matching [`std.json.Value.at`](std-json.html#std-json-Value-at)).
 
 <div class="ref-item" id="std-json-Value-encode"><a class="ref-name" href="#std-json-Value-encode">std.json.Value.encode</a></div>
 
@@ -1794,7 +2253,8 @@ Encodes `v` as compact RFC 8259 JSON text (delegates to `std.json.encode`).
 pub fn Value.from_f64(n: f64) -> Value
 ```
 
-Builds a `Value.Number` from `n`, or `Value.Null` for NaN or infinity (matching [`std.json.put_f64`](std-json.html#std-json-put_f64)).
+Builds a `Value.Number` from `n`, or `Value.Null` for NaN or infinity (matching
+[`std.json.put_f64`](std-json.html#std-json-put_f64)).
 
 <div class="ref-item" id="std-json-Value-from_i64"><a class="ref-name" href="#std-json-Value-from_i64">std.json.Value.from_i64</a></div>
 
@@ -1818,7 +2278,10 @@ Builds a `Value.Number` from `n`.
 pub fn Value.get_first_view(v: Value, key: str) -> Option<view Value>
 ```
 
-Borrows the first value stored under `key` without cloning, or `.None` when `v` is not `Value.Object` or `key` is absent.
+Borrows the first value stored under `key` without cloning, or `.None` when `v` is not
+`Value.Object` or `key` is absent. For duplicate keys, the first entry wins (matching
+[`std.json.Cursor.get_field`](std-json.html#std-json-Cursor-get_field) and [`std.json.Cursor.field`](std-json.html#std-json-Cursor-field); unlike [`std.json.Value.get_view`](std-json.html#std-json-Value-get_view),
+[`std.json.Value.get`](std-json.html#std-json-Value-get), and [`std.json.DocNode.get`](std-json.html#std-json-DocNode-get), which return the last entry).
 
 <div class="ref-item" id="std-json-Value-get_view"><a class="ref-name" href="#std-json-Value-get_view">std.json.Value.get_view</a></div>
 
@@ -1826,7 +2289,11 @@ Borrows the first value stored under `key` without cloning, or `.None` when `v` 
 pub fn Value.get_view(v: Value, key: str) -> Option<view Value>
 ```
 
-Borrows the value stored under `key` without cloning, or `.None` when `v` is not `Value.Object` or `key` is absent.
+Borrows the value stored under `key` without cloning, or `.None` when `v` is not
+`Value.Object` or `key` is absent. For duplicate keys, the last entry wins (matching
+[`std.json.Value.get`](std-json.html#std-json-Value-get) and [`std.json.DocNode.get`](std-json.html#std-json-DocNode-get); unlike [`std.json.Cursor.get_field`](std-json.html#std-json-Cursor-get_field) and
+[`std.json.Cursor.field`](std-json.html#std-json-Cursor-field), which return the first entry — use [`std.json.Value.get_first_view`](std-json.html#std-json-Value-get_first_view)
+for first-key lookup on `Value`).
 
 <div class="ref-item" id="std-json-Value-is_array"><a class="ref-name" href="#std-json-Value-is_array">std.json.Value.is_array</a></div>
 
@@ -1890,7 +2357,8 @@ The RFC 8259 value kind of `v`.
 pub fn Value.len(v: Value) -> u64
 ```
 
-Byte length for strings, element count for arrays, member count for objects (`min(keys, values)` matching `Value.get` and `Value.get_view`), and `0` for `null`, booleans, and numbers.
+Byte length for strings, element count for arrays, member count for objects (`min(keys, values)`
+matching `Value.get` and `Value.get_view`), and `0` for `null`, booleans, and numbers.
 
 <div class="ref-item" id="std-json-Value-parse"><a class="ref-name" href="#std-json-Value-parse">std.json.Value.parse</a></div>
 
@@ -1930,6 +2398,8 @@ pub fn Writer.array(mut w: Writer, body: (mut Writer) -> () fails E) fails E
 ```
 
 Writes a JSON array whose elements are emitted by `body`, rolling back on failure.
+`body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
+container open on return, or leave `w` without an active array scope.
 
 <div class="ref-item" id="std-json-Writer-begin_array"><a class="ref-name" href="#std-json-Writer-begin_array">std.json.Writer.begin_array</a></div>
 
@@ -1962,6 +2432,8 @@ pub fn Writer.clear(mut w: Writer) requires w.scope_depth == 0
 ```
 
 Empties the buffer and resets writer state while retaining allocated capacity.
+Requires no active enclosing scope helper (`Writer.object`, `Writer.array`,
+`Writer.field_object`, or `Writer.field_array`).
 
 <div class="ref-item" id="std-json-Writer-depth"><a class="ref-name" href="#std-json-Writer-depth">std.json.Writer.depth</a></div>
 
@@ -1978,6 +2450,8 @@ pub fn Writer.end_array(mut w: Writer) requires w.depth > w.scope_depth
 ```
 
 Closes the innermost JSON array (`]`).
+Cannot close a container opened by an active enclosing scope helper (`Writer.array` or
+`Writer.field_array`).
 
 <div class="ref-item" id="std-json-Writer-end_object"><a class="ref-name" href="#std-json-Writer-end_object">std.json.Writer.end_object</a></div>
 
@@ -1986,6 +2460,8 @@ pub fn Writer.end_object(mut w: Writer) requires w.depth > w.scope_depth
 ```
 
 Closes the innermost JSON object (`}`).
+Cannot close a container opened by an active enclosing scope helper (`Writer.object` or
+`Writer.field_object`).
 
 <div class="ref-item" id="std-json-Writer-f32"><a class="ref-name" href="#std-json-Writer-f32">std.json.Writer.f32</a></div>
 
@@ -2018,6 +2494,8 @@ pub fn Writer.field_array(mut w: Writer, name: str, body: (mut Writer) -> () fai
 ```
 
 Writes `"name":[...]` using `body`, rolling back the key and array on failure.
+`body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
+container open on return, or leave `w` without an active array scope.
 
 <div class="ref-item" id="std-json-Writer-field_bool"><a class="ref-name" href="#std-json-Writer-field_bool">std.json.Writer.field_bool</a></div>
 
@@ -2066,6 +2544,8 @@ pub fn Writer.field_object(mut w: Writer, name: str, body: (mut Writer) -> () fa
 ```
 
 Writes `"name":{...}` using `body`, rolling back the key and object on failure.
+`body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
+container or key open on return, or leave `w` without an active object scope.
 
 <div class="ref-item" id="std-json-Writer-field_opt"><a class="ref-name" href="#std-json-Writer-field_opt">std.json.Writer.field_opt</a></div>
 
@@ -2081,7 +2561,8 @@ Writes `"name":<v>` when `v` is `.Some(x)`, and omits the member completely when
 pub fn Writer.field_patch<T: std.Json>(mut w: Writer, name: str, v: std.FieldPatch<T>) requires w.depth > 0 && w.in_object() && !w.after_key
 ```
 
-Writes `"name":null` for `.Clear`, `"name":<x>` for `.Set(x)`, and omits the member for `.Unchanged`.
+Writes `"name":null` for `.Clear`, `"name":<x>` for `.Set(x)`, and omits the member for
+`.Unchanged`.
 
 <div class="ref-item" id="std-json-Writer-field_raw"><a class="ref-name" href="#std-json-Writer-field_raw">std.json.Writer.field_raw</a></div>
 
@@ -2090,6 +2571,7 @@ pub fn Writer.field_raw(mut w: Writer, name: str, json: str) fails { Bad }
 ```
 
 Validates `json` as one complete RFC 8259 UTF-8 JSON value and writes `"name":<json>`.
+Leaves `w` untouched on failure (no key or comma is emitted).
 
 <div class="ref-item" id="std-json-Writer-field_str"><a class="ref-name" href="#std-json-Writer-field_str">std.json.Writer.field_str</a></div>
 
@@ -2113,7 +2595,9 @@ Writes `"name":<u64>`.
 pub fn Writer.finish(move w: Writer) -> str requires w.depth == 0
 ```
 
-Consumes `w` and returns its bytes as an owned `str` without copying when valid UTF-8 (replacing any invalid UTF-8 written by a custom `std.Json` impl or pre-seeded buffer with U+FFFD).
+Consumes `w` and returns its bytes as an owned `str` without copying when valid UTF-8
+(replacing any invalid UTF-8 written by a custom `std.Json` impl or pre-seeded buffer with
+U+FFFD). Requires every opened object and array to have been closed (`depth() == 0`).
 
 <div class="ref-item" id="std-json-Writer-finish_bytes"><a class="ref-name" href="#std-json-Writer-finish_bytes">std.json.Writer.finish_bytes</a></div>
 
@@ -2122,6 +2606,7 @@ pub fn Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes requires w.depth =
 ```
 
 Consumes `w` and returns the underlying `std.bytes.Bytes` without copying.
+Requires every opened object and array to have been closed (`depth() == 0`).
 
 <div class="ref-item" id="std-json-Writer-from_bytes"><a class="ref-name" href="#std-json-Writer-from_bytes">std.json.Writer.from_bytes</a></div>
 
@@ -2153,7 +2638,7 @@ True iff the underlying buffer holds zero bytes.
 pub fn Writer.key(mut w: Writer, name: str)
 ```
 
-Writes an object member key `"name":` (RFC 8259 escaped).
+Writes an object member key `"name":` (RFC 8259 escaped). Must be followed by a value.
 
 <div class="ref-item" id="std-json-Writer-len"><a class="ref-name" href="#std-json-Writer-len">std.json.Writer.len</a></div>
 
@@ -2177,7 +2662,8 @@ Creates an empty writer with no initial allocation.
 pub fn Writer.newline(mut w: Writer) requires w.depth == 0
 ```
 
-Writes an LF byte (`\n`) at top level (`depth() == 0`) to separate NDJSON records.
+Writes an LF byte (`\n`) at top level (`depth() == 0`) to separate NDJSON records. Without it,
+top-level values run together.
 
 <div class="ref-item" id="std-json-Writer-null"><a class="ref-name" href="#std-json-Writer-null">std.json.Writer.null</a></div>
 
@@ -2194,6 +2680,8 @@ pub fn Writer.object(mut w: Writer, body: (mut Writer) -> () fails E) fails E
 ```
 
 Writes a JSON object whose members are emitted by `body`, rolling back on failure.
+`body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
+container or key open on return, or leave `w` without an active object scope.
 
 <div class="ref-item" id="std-json-Writer-raw"><a class="ref-name" href="#std-json-Writer-raw">std.json.Writer.raw</a></div>
 
@@ -2201,7 +2689,8 @@ Writes a JSON object whose members are emitted by `body`, rolling back on failur
 pub fn Writer.raw(mut w: Writer, json: str) fails { Bad }
 ```
 
-Validates that `json` is one complete RFC 8259 UTF-8 JSON value (via [`std.json.put_raw`](std-json.html#std-json-put_raw)) and appends it unquoted.
+Validates that `json` is one complete RFC 8259 UTF-8 JSON value (via [`std.json.put_raw`](std-json.html#std-json-put_raw)) and
+appends it unquoted. Leaves `w` untouched on failure.
 
 <div class="ref-item" id="std-json-Writer-reserve"><a class="ref-name" href="#std-json-Writer-reserve">std.json.Writer.reserve</a></div>
 
@@ -2241,7 +2730,9 @@ Writes an unsigned 64-bit integer in decimal.
 pub fn Writer.value<T: std.Json>(mut w: Writer, v: T)
 ```
 
-Writes any value implementing `std.Json` directly into the writer without an intermediate `str` allocation (uses a 256-byte zeroed stack scratch for small values, else two-pass directly into the zeroed tail of `w`).
+Writes any value implementing `std.Json` directly into the writer without an intermediate `str`
+allocation (uses a 256-byte zeroed stack scratch for small values, else two-pass directly into
+the zeroed tail of `w`).
 
 <div class="ref-item" id="std-json-Writer-view_of"><a class="ref-name" href="#std-json-Writer-view_of">std.json.Writer.view_of</a></div>
 

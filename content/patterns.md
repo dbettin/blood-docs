@@ -5,7 +5,7 @@ description: match, is, let-else and guards.
 
 ## match
 
-`match` picks the first arm whose pattern fits. It must cover every case, which the checker enforces; `_` covers the rest.
+`match` picks the first arm whose pattern fits. The checker makes sure it covers every case, and `_` matches whatever's left.
 
 ```blood
 pub enum Shape {
@@ -35,7 +35,7 @@ test "match" {
 
 A guard (`if ...` after the pattern) can only read. Assigning, moving, calling a function that `needs` a service or failing in a guard is refused with `invalid_pattern_guard`.
 
-Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. There are no range or slice patterns; use a guard.
+Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. There are no range or slice patterns, so use a guard for those.
 
 ## is
 
@@ -86,7 +86,7 @@ test "let else" {
 }
 ```
 
-The `else` block must leave: `return`, `break`, `continue` or `fail`.
+The `else` block must leave with `return`, `break`, `continue` or `fail`.
 
 ## Matching owned values
 
@@ -94,4 +94,4 @@ The `else` block must leave: `return`, `break`, `continue` or `fail`.
 
 ## Derive instead of matching by hand
 
-Two hand-written `match` statements over the same enum drift apart. If the code is mechanical, such as comparison, hashing, printing or encoding, `@derive` it instead. See [Derive](derive).
+If you write two `match` statements over the same enum by hand, they can drift apart. If the code is mechanical, such as comparison, hashing, printing or encoding, `@derive` it instead. See [Derive](derive).

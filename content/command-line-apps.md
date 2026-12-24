@@ -1,0 +1,290 @@
+---
+title: Command-line apps with cli
+description: Turn a struct or enum into a command-line parser with help, subcommands, environment variables and shell completions.
+---
+
+The `cli` library reads a command line into a type you define. It ships with `std`, so there is no package to add. Its path is `cli`, not `std.cli`.
+
+## A whole program
+
+Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments, prints help or errors, and calls your closure when the line is valid. The closure returns the exit code:
+
+```blood
+/// Greet people.
+@derive(cli.Command)
+@cli.Command(name: "greet", version: "greet 0.1.0")
+pub struct Greet {
+    @cli.Command(positional: true, help: "Who to greet") names: Vec<str>,
+    @cli.Command(short: "n", help: "How many times") count: u64 = 1,
+    @cli.Command(short: "l", help: "Shout") loud: bool,
+}
+
+fn greeting(name: str, loud: bool) -> str {
+    if loud { "HELLO, ${name.upper()}!" } else { "hello, $name" }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    cli.run<Greet> { g =>
+        for name in g.names {
+            for _ in 0..g.count { std.sys.Stdio.write_out("${greeting(name, g.loud)}\n")? }
+        }
+        0
+    }
+}
+
+test "options can come before or after names" {
+    let g = cli.parse<Greet>(["ana", "-n", "2", "bo", "--loud"])?
+    assert g.names == ["ana", "bo"] && g.count == 2 && g.loud
+}
+```
+
+The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name, which it shows in help. `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }` takes the name and version from you and doesn't need `Process`.
+
+These flags work without any code: `-h`, `--help`, `--help-all` and `--completions`, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
+
+## Fields and types
+
+A field's type decides how it is read. Names turn into kebab case, so `max_count` becomes `--max-count`. A `///` comment on a field is its help text if you don't set `help`.
+
+| Type | On the command line |
+|---|---|
+| `bool` | A flag. `false` when absent |
+| `str`, integers from 8 to 64 bits, `f32`, `f64` | One value. Required unless the field has a default |
+| `Option<T>` | `.None` when absent |
+| `Vec<T>` | Repeat the option, or give several operands. Empty when absent |
+| `(A, B)` with `arity: 2` | Two values: `--size 800 600` |
+| `std.path.OsPath` | A path that may not be valid UTF-8 |
+| `cli.RawOperand` | The same for operands. `is_stdin()` tells `-` from a file named `-` given after `--` |
+| `cli.Toggle` | A flag that also takes `--name=true` and `--name=false` |
+| `std.sys.ColorMode` | `never`, `always` or `auto` |
+
+`--depth 3`, `--depth=3`, `-d 3` and `-d3` all work. Short flags combine, so `-iv` is `-i -v`. Everything after `--` is an operand.
+
+Giving a single-value option twice is an error unless you set `last_wins: true`.
+
+### Your own value types
+
+`@derive(cli.Value)` on an enum without payloads accepts its variant names in kebab case and lists them in help. For anything else, write the trait yourself:
+
+```blood
+@derive(Copy, Eq, Show, cli.Value)
+pub enum Format { Png, @cli.Value(alias: "jpg", case_insensitive: true) Jpeg }
+
+/// A TCP port. 0 is refused.
+@derive(Copy, Eq, Show)
+pub struct Port { n: u16 }
+
+impl cli.Value for Port {
+    fn kind() -> cli.Kind { .One }
+    fn read(move texts: Vec<str>) -> Self fails { cli.ValueError } {
+        let n = cli.Value.read<u16>(texts.clone())?
+        if n == 0 { fail cli.ValueError { text: "0", expected: "a port from 1 to 65535" } }
+        Port { n }
+    }
+    fn choices() -> Vec<str> { [] }
+}
+
+@derive(cli.Command)
+pub struct Preview {
+    format: Format = .Png,
+    port: Port = Port { n: 8080 },
+}
+
+test "custom values" {
+    let p = cli.parse<Preview>(["--format", "JPG", "--port", "80"])?
+    assert p.format == .Jpeg && p.port.n == 80
+    let said = try { let _ = cli.parse<Preview>(["--port", "0"])?; "" } catch { u => u.message.clone() }
+    assert said.starts_with("error: invalid value '0' for '--port <PORT>': expected a port from 1 to 65535")
+}
+```
+
+A variant's `@cli.Value` also takes `name` for a different spelling, and `hidden: true` to accept a value without listing it.
+
+Help shows the default of a number or string field, but not of an enum field like `format` above. Write it in the help text if readers need it.
+
+## Subcommands
+
+An enum is a set of subcommands. A variant can hold its options as fields, or hold another `cli.Command` type. A field whose type is a command adds that type's options, so a struct can combine shared options with the subcommands:
+
+```blood
+/// Options every subcommand accepts.
+@derive(cli.Command)
+pub struct Global {
+    @cli.Command(short: "v", count: true, help: "Say more; repeat for more") verbose: u8,
+    @cli.Command(negatable: true, help: "Color the output") color: bool = true,
+}
+
+@derive(cli.Command)
+pub struct Take {
+    @cli.Command(positional: true, help: "Page to open") url: str,
+    @cli.Command(help: "Hide these selectors", delimiter: ",") hide: Vec<str>,
+    @cli.Command(help: "Width and height", arity: 2, value_name: "W H") size: Option<(u32, u32)>,
+    @cli.Command(conflicts: "size", help: "Capture the whole page") full: bool,
+    @cli.Command(env: "SHOT_TOKEN", help: "Login token", section: "Login") token: Option<str>,
+    @cli.Command(short_help: false, help: "Milliseconds to wait first") delay: u64 = 0,
+    @cli.Command(hidden: true, help: "Print browser traffic") trace: bool,
+}
+
+@derive(cli.Command)
+pub enum Action {
+    /// Take a picture of a page
+    Take(Take),
+    @cli.Command(help: "List saved pictures", alias: "ls")
+    List { @cli.Command(short: "n", help: "Show at most this many") limit: u64 = 20 },
+}
+
+/// Take pictures of web pages.
+@derive(cli.Command)
+@cli.Command(name: "shot", version: "shot 0.3.0")
+pub struct Shot { global: Global, action: Action }
+
+test "shared options work after the subcommand" {
+    let s = cli.parse<Shot>(["take", "blood-lang.org", "-vv", "--no-color", "--hide", ".ad,.nav"])?
+    assert s.global.verbose == 2 && !s.global.color
+    assert s.action is .Take(t) && t.hide == [".ad", ".nav"]
+    assert cli.parse<Shot>(["ls", "-n", "3"])?.action is .List { limit: 3 }
+}
+```
+
+`shot -h` prints:
+
+```text
+Take pictures of web pages.
+
+Usage: shot [OPTIONS] <COMMAND>
+
+Commands:
+  take      Take a picture of a page
+  list, ls  List saved pictures
+
+Options:
+  -v, --verbose     Say more; repeat for more
+      --[no-]color  Color the output [default: true]
+  -h, --help        Print help
+  -V, --version     Print version
+```
+
+A subcommand's line in this list comes from the comment or `help` on the **variant**. A comment on the struct it holds isn't used.
+
+To do something when no subcommand is given, mark one variant `root: true`. Its options and operands then belong to the bare command.
+
+## Three levels of help
+
+`-h` is the short page, `--help` adds the long parts and `--help-all` adds hidden options. In `shot`, `--delay` has `short_help: false`, so it's missing from `-h`. `--trace` is `hidden`, so only `--help-all` shows it. When a page leaves something out, its last line says which flag shows more.
+
+`section` puts an option under its own heading, such as `Login:`. `value_name` changes the placeholder, and `after_help` on the type adds text at the end.
+
+## Environment variables
+
+`env: "SHOT_TOKEN"` reads the variable when the option isn't on the command line. The command line wins, then the variable, then the default. Help shows `[env: SHOT_TOKEN]`.
+
+`cli.run`, `cli.run_as`, `cli.parse_self` and `cli.try_parse_env_as` read the environment. `cli.parse` only sees the arguments you pass it, which keeps tests predictable.
+
+> [!WARNING]
+> `require` counts only what is on the command line. If `--private` has `require: "token"` and the token comes from `SHOT_TOKEN`, blood 0.0.21 still refuses the line. Check the pair in your own code if a variable should be enough.
+
+## Errors
+
+A bad line prints an error to standard error and exits with code 2. Close misspellings get a suggestion:
+
+```text
+$ shot tkae
+error: unrecognized subcommand 'tkae'
+
+  tip: a similar subcommand exists: 'take'
+
+Usage: shot [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+```
+
+If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 for help, version and completions, and 2 for a mistake. `cli.report(u)` prints it to the right stream and returns that code.
+
+`cli.refuse("...")` makes a `cli.Usage` for a rule of your own, and you `fail` with it the same way.
+
+For a tool that other programs read, change how errors look. `.Compact` prints one line and `.Json` prints one object:
+
+```blood
+@derive(cli.Command)
+pub struct Walk { depth: u64 = 1 }
+
+fn say(move style: cli.ErrorStyle) -> str {
+    let spec = cli.with_error_style(cli.describe<Walk>("walk"), style)
+    try { let _ = cli.parse_spec<Walk>(move spec, ["--dept", "3"])?; "" } catch { u => cli.show(move u) }
+}
+
+test "error styles" {
+    assert say(.Compact { prefix: "walk" }).trim() == "walk: unrecognized flag '--dept' (did you mean '--depth'?)"
+    assert say(.Json).trim() == r#"{"kind":"unknown_flag","cmd":"walk","flag":"--dept","suggestion":"--depth"}"#
+}
+```
+
+## Shell completions
+
+Every program that uses `cli.run` can print a completion script for bash, zsh or fish:
+
+```sh
+source <(shot --completions bash)
+shot --completions zsh > ~/.zfunc/_shot
+shot --completions fish > ~/.config/fish/completions/shot.fish
+```
+
+The zsh line needs `~/.zfunc` on your `fpath`. Scripts complete subcommands, options and the values of a `cli.Value` enum. For other options, set `complete` to `"files"`, `"dirs"`, `"none"` or a list of words separated by spaces.
+
+## Every attribute
+
+These go in `@cli.Command(...)` on a field:
+
+| Attribute | Effect |
+|---|---|
+| `positional` | An operand, read by position instead of by name |
+| `short`, `long` | `-x`, and a different `--name` |
+| `alias` | More names, separated by spaces |
+| `help`, `value_name`, `section` | Text, placeholder and heading in help |
+| `hidden`, `short_help: false` | Show only in `--help-all`; leave out of `-h` |
+| `default` | The default as text. A field's own `= value` does the same |
+| `env` | Environment variable to fall back to |
+| `count` | Count a repeated flag: `-vvv` is 3. Needs an unsigned integer |
+| `negatable` | Also accept `--no-name` |
+| `negate` | Exact spellings that undo the option, such as `"-N --no-heading"` |
+| `last_wins` | Allow repeats and keep the last value |
+| `arity` | Values per use |
+| `delimiter` | Split each value on this text |
+| `default_missing` | The value when the option is given bare. `--color` then uses this, and any other value needs the `=`, as in `--color=never` |
+| `require`, `conflicts` | Fields that must, or must not, be given with this one |
+| `expand` | Options this flag stands for: `expand: "--depth=9 --plain"` |
+| `trailing_var_arg` | After the first operand, take everything as operands. Useful for wrapping another command |
+| `allow_hyphen_values` | Operands may start with `-` |
+| `allow_non_letter_hyphens` | The same, but only when no letter follows, as in `-1` |
+| `early_exit` | Skip the check for missing arguments, as `--help` does |
+| `prescan` | Let `cli.prescan` read this option before the real parse |
+| `complete` | What the shell should offer |
+
+`name`, `about`, `version` and `after_help` go on the type. A variant takes `help`, `alias` and `root`. The compiler checks all of these, so two options with the same name or a `conflicts` that names no field won't compile.
+
+### A group of flags as one enum
+
+When several flags pick one setting, mark every variant `flag: true` and use the enum as a field:
+
+```blood
+@derive(Copy, Eq, Show, cli.Command)
+pub enum Case {
+    @cli.Command(flag: true, short: "s", help: "Match case") Sensitive,
+    @cli.Command(flag: true, short: "i", help: "Ignore case") Ignore,
+}
+
+@derive(cli.Command)
+pub struct Find {
+    case: Option<Case>,
+    @cli.Command(positional: true) pattern: str,
+}
+
+test "the last flag wins" {
+    assert cli.parse<Find>(["-s", "-i", "blood"])?.case == .Some(.Ignore)
+    assert cli.parse<Find>(["blood"])?.case is .None
+}
+```
+
+Add `exclusive: true` to the field to refuse a second flag from the group instead.
+
+`blood show --docs cli.Command` prints the attribute list offline, and `blood map --sig 'cli.*'` lists the functions for building a parser by hand.

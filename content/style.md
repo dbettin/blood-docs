@@ -1,6 +1,6 @@
 ---
 title: Style and naming
-description: How Blood code is written and named, so every package reads the same: everyday idioms, states that can't go wrong, the naming lexicon and package layout.
+description: Everyday idioms, states that can't go wrong, the naming lexicon and package layout for Blood code.
 ---
 
 ## Say what, not how
@@ -29,7 +29,7 @@ test "comprehension keeps the good ones" {
 }
 ```
 
-When the element owns its data, the `.clone()` stays: the copy belongs to the new list, and it's worth seeing.
+If the element owns its data, keep the `.clone()`. The copy belongs to the new list, and the clone shows the reader where it's made.
 
 ## Everyday idioms
 
@@ -38,7 +38,7 @@ When the element owns its data, the `.clone()` stays: the copy belongs to the ne
 - Name every variant in a `match`. For one case, write `if x is .Some(v) { use(v) }`, or `let .Some(v) = x else { return }`.
 - Borrow with `m.get_view(k)` when a borrow will do. `m.get(k) ?? fallback` gives a default on a miss.
 - Hand owned values on with `match move x { ... }`, and clean up on failure with `errdefer close(move h)`.
-- Write `x.to_u64()`, not a cast; `"hi $name"`, not `+` on strings.
+- Write `x.to_u64()` instead of a cast, and `"hi $name"` instead of `+` on strings.
 
 ## Make wrong states impossible
 
@@ -90,8 +90,8 @@ Blood's library names follow one lexicon, so a name predicts what a call costs:
 
 Some more rules:
 
-- The path is the first word: `csv.parse_row`, `sql.Error`. No stutter like `csv.CsvParser`.
-- `Error` is a recoverable failure, `Options` holds per-call choices with defaults, `Config` holds long-lived settings, `Context` carries request-scoped data. Spell them out; no `Opts`, `Cfg` or `Ctx`.
+- The path is the first word: `csv.parse_row`, `sql.Error`. Don't repeat it in the name, as in `csv.CsvParser`.
+- `Error` is a recoverable failure, `Options` holds per-call choices with defaults, `Config` holds long-lived settings, `Context` carries request-scoped data. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.
 - Services are nouns: `service Fs`, not `FsService`. Layers are named for how they behave: `std.sys.Net.Live`, `std.sys.Clock.Fixed`, `std.sys.Dns.Memory`.
 - A type that belongs to one owner is a companion: `Record.Kind`.
 - Representation before encoding: `std.bytes.load_u32_le`.
@@ -111,7 +111,7 @@ Some more rules:
 
 ## Visibility
 
-Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name; a private method stays in its file.
+Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name. A private method stays in its file.
 
 ## Builder-style APIs
 
