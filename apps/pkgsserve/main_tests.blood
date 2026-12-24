@@ -58,14 +58,14 @@ priv fn entry(id: str, name: str, kind: str, about: str, score: u64) -> Entry {
 }
 
 test "MCP source paths stay inside the package" {
-    assert source_path("/s", "p/csv", "") == .Some("/s/p/csv")
-    assert source_path("/s", "p/csv", "src/") == .Some("/s/p/csv/src")
-    assert source_path("/s", "p/csv", "src/csv.blood") == .Some("/s/p/csv/src/csv.blood")
-    assert source_path("/s", "p/csv", "..") == .None
-    assert source_path("/s", "p/csv", "src/../../x") == .None
-    assert source_path("/s", "p/csv", ".skipped") == .None
-    assert source_path("/s", "p/csv", "/etc/passwd") == .None
-    assert source_path("/s", "p/csv", "a//b") == .None
+    assert source_rel("p/csv", "") == .Some("p/csv")
+    assert source_rel("p/csv", "src/") == .Some("p/csv/src")
+    assert source_rel("p/csv", "src/csv.blood") == .Some("p/csv/src/csv.blood")
+    assert source_rel("p/csv", "..") == .None
+    assert source_rel("p/csv", "src/../../x") == .None
+    assert source_rel("p/csv", ".skipped") == .None
+    assert source_rel("p/csv", "/etc/passwd") == .None
+    assert source_rel("p/csv", "a//b") == .None
 }
 
 test "a shared package name picks Blood's own, then the highest score" {

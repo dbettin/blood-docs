@@ -108,15 +108,16 @@ priv fn line(e: Entry) -> str {
     "- ${e.name} (${std.text.join(notes, ", ")}): ${e.about}\n  id: ${e.id}\n  add: ${e.install}\n  page: /${e.page}.md\n"
 }
 
-/// The safe file system path of `inner` in a package's source, or `.None` when a segment isn't
-/// allowed (dot files, `..`, separators, NUL).
-pub fn source_path(src: str, page: str, inner: str) -> Option<str> {
+/// The path of `inner` in a package's source, relative to the snapshot, or `.None` when a
+/// segment isn't allowed (dot files, `..`, separators, NUL). `srcview.walk` then checks each
+/// step on disk, so no symlink is followed.
+pub fn source_rel(page: str, inner: str) -> Option<str> {
     let rel = if inner.ends_with("/") { inner[0..inner.len() - 1].clone() } else { inner.clone() }
-    if rel == "" { return .Some(std.path.join(src, page)) }
+    if rel == "" { return .Some(page.clone()) }
     for s in rel.split("/") {
         if !srcview.safe_segment(s) { return .None }
     }
-    .Some(std.path.join(std.path.join(src, page), rel))
+    .Some("$page/$rel")
 }
 
 @derive(std.Json, bloody_mcp.Args)
@@ -182,7 +183,9 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str): bloody
             "list_source" => {
                 let args: SourceArgs = params.input<SourceArgs>()?
                 let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(at) = source_path(src, e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some(rel) = source_rel(e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some((at, st)) = srcview.walk(src, rel) else { return bloody_mcp.CallToolResult.error("${e.id} has no folder \"${args.path}\".") }
+                if !(st.kind is .Dir) { return bloody_mcp.CallToolResult.error("\"${args.path}\" is a file; use read_source.") }
                 let list = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no folder \"${args.path}\".") }
                 let dirs: Vec<str> = []
                 let files: Vec<str> = []
@@ -199,9 +202,8 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str): bloody
             "read_source" => {
                 let args: SourceArgs = params.input<SourceArgs>()?
                 let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.CallToolResult.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(at) = source_path(src, e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
-                // lstat: the snapshot holds only regular files and folders.
-                let st = std.sys.Fs.lstat(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
+                let .Some(rel) = source_rel(e.page, args.path) else { return bloody_mcp.CallToolResult.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some((at, st)) = srcview.walk(src, rel) else { return bloody_mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
                 if !(st.kind is .File) { return bloody_mcp.CallToolResult.error("\"${args.path}\" is a folder; use list_source.") }
                 let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return bloody_mcp.CallToolResult.error("${e.id} has no file \"${args.path}\".") }
                 bloody_mcp.CallToolResult.text(std.text.from_utf8_lossy(bytes.view_of()))
