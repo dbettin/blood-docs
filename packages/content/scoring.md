@@ -3,11 +3,18 @@ title: How scores work
 description: Every package gets a score out of 100 from facts anyone can check in its source, and a separate star rating from the people who use this site.
 ---
 
-A package page shows two numbers. The **score** comes from reading the package's source. The **rating** comes from people. They are kept apart so you can tell a well-documented package from a well-liked one.
+A package page shows two numbers, kept apart so you can tell a well-documented package from a well-liked one.
+
+<div class="two-nums">
+<div class="num-card"><span class="num-kind">Score, 0 to 100</span><b>From the source</b><p>Seven checks read from the package's files. Same rule for every package, and you can check each line.</p><a href="#the-score">How it adds up</a></div>
+<div class="num-card"><span class="num-kind">Rating, 1 to 5 stars</span><b>From people</b><p>Given by visitors to this site. Starts empty, and never changes the score.</p><a href="#ratings">How ratings work</a></div>
+</div>
 
 ## The score
 
 The score adds up seven checks. Each one reads the package's files at the commit shown on its page, with the same rule for every package. Nothing is weighted by hand and no package gets extra points.
+
+{{SCORE_PARTS}}
 
 | Check | Points | How it's counted |
 |---|---|---|

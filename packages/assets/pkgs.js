@@ -102,6 +102,16 @@
     }))
   }
 
+  // Scan times: "3 hours ago", with the exact time on hover.
+  for (const t of $$('time[data-ago]')) {
+    const when = new Date(t.getAttribute('datetime'))
+    const mins = Math.round((Date.now() - when) / 60000)
+    if (!(mins >= 0)) continue
+    const n = (v, unit) => `${v} ${unit}${v === 1 ? '' : 's'} ago`
+    t.title = t.textContent
+    t.textContent = mins < 1 ? 'just now' : mins < 60 ? n(mins, 'minute') : mins < 48 * 60 ? n(Math.round(mins / 60), 'hour') : n(Math.round(mins / 1440), 'day')
+  }
+
   // Browse page
   const list = $('#cards')
   if (list) {
@@ -114,6 +124,18 @@
     if (state.get('kind')) kind = state.get('kind')
     if (state.get('sort')) sort.value = state.get('sort')
     const avg = (c) => { const r = rated[c.dataset.id]; return r && r.n >= 3 ? r.sum / r.n : -1 }
+    // A filter that hides little can leave the top of the list unchanged, so the cards in view
+    // come in again and the count bumps, to show the click did something.
+    const redraw = () => {
+      let n = 0
+      for (const c of list.children) {
+        if (c.hidden || !c.classList.contains('card')) continue
+        c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter')
+        c.style.animationDelay = `${Math.min(n, 12) * 25}ms`
+        if (++n > 24) break
+      }
+      const count = $('.count'); count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump')
+    }
     const apply = () => {
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
       let shown = 0
@@ -125,7 +147,7 @@
           (!safe.checked || !(f.includes('native') || f.includes('unaudited'))) &&
           (!nocaps.checked || !f.includes('caps')) &&
           words.every((w) => c.dataset.text.includes(w))
-        if (ok && c.hidden) { c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter') }
+        if (ok && c.hidden) { c.style.animationDelay = ''; c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter') }
         c.hidden = !ok
         if (ok) shown++
       }
@@ -152,9 +174,11 @@
         kind = b.dataset.kind
         $$('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
         apply()
+        redraw()
       })
     })
     for (const el of [q, cat, sort, libs, safe, nocaps]) el.addEventListener('input', apply)
+    for (const el of [cat, sort, libs, safe, nocaps]) el.addEventListener('change', redraw)
     apply()
     ratings.then((all) => {
       rated = all

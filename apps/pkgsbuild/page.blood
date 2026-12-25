@@ -15,6 +15,8 @@ pub struct Shell {
     pub body_class: str = ""
     /// Where the site sits under its host, such as `/packages`, or "" for the root.
     pub base: str = ""
+    /// When the community list was scanned, from `updated_html`, or "".
+    pub updated: str = ""
 }
 
 priv fn nav_link(mut out: std.bytes.Bytes, href: str, label: str, current: str, key: str) {
@@ -75,15 +77,28 @@ pub fn shell(s: Shell, logo: str) -> str {
 "##)
     out.push_str(s.body)
     out.push_str(r##"
-<footer class="site-note">
-  <nav class="foot-links" aria-label="More">
-    <a href="{{BASE}}/llms.txt" title="Every package as Markdown for AI agents">llms.txt</a>
-    <a href="{{BASE}}/packages.json" title="Every package and its score as JSON">packages.json</a>
-    <a href="{{BASE}}/scoring.html">How scores work</a>
-    <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>
-    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">Blood on GitHub</a>
-  </nav>
-  <b>Unofficial.</b> This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. Package code belongs to its authors and was not reviewed here. For the official site, see <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a> and <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">github.com/anomalyco/blood</a>.</footer>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-about">
+      <p><b>Unofficial Blood packages.</b> A community project, not affiliated with or endorsed by the Blood language project or Anomaly. Package code belongs to its authors and was not reviewed here.</p>
+  "##.replace("{{BASE}}", s.base))
+    if s.updated != "" { out.push_str("<p class=\"scanned\">Community packages last scanned from GitHub ${s.updated}.</p>\n  ") }
+    out.push_str(r##"    <a class="foot-src" href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Site source</a>
+    </div>
+    <nav aria-label="Packages"><h2>Packages</h2>
+      <a href="{{BASE}}/">Browse</a>
+      <a href="{{BASE}}/scoring.html">How scores work</a>
+      <a href="{{BASE}}/publish.html">Publish</a></nav>
+    <nav aria-label="Agents"><h2>Agents</h2>
+      <a href="{{BASE}}/llms.txt">llms.txt</a>
+      <a href="{{BASE}}/packages.json">packages.json</a></nav>
+    <nav aria-label="Blood"><h2>Blood</h2>
+      <a href="https://blood-lang.org" target="_blank" rel="noopener">Official site</a>
+      <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/anomalyco/blood/tree/v"##.replace("{{BASE}}", s.base))
+    out.push_str(pkglib.BLOOD_VERSION)
+    out.push_str(r##"/pkg" target="_blank" rel="noopener">Blood's own packages</a></nav>
+  </div></footer>
 <div class="search" hidden>
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
     <input type="search" placeholder="Search: csv, http, sqlite, Cursor…" autocomplete="off" spellcheck="false">
@@ -96,6 +111,36 @@ pub fn shell(s: Shell, logo: str) -> str {
 </html>
 "##.replace("{{BASE}}", s.base))
     to_text(out)
+}
+
+/// The seven checks of the score as one bar of 100 points, each part as wide as the points it
+/// can earn. Read from `pkglib.score`, so the picture follows the real weights.
+pub fn score_parts() -> str {
+    let s = pkglib.score(pkglib.Listing { id: "", kind: "community", name: "", repo: "" }, 0)
+    let out = std.bytes.Bytes.with_capacity(2048)
+    let total: u64 = 0
+    for p in s.parts { total += p.max }
+    out.push_str("<figure class=\"parts\" aria-label=\"The score: $total points across ${s.parts.len()} checks\"><div class=\"parts-bar\">")
+    let i: u64 = 0
+    for p in s.parts {
+        out.push_str("<span class=\"part p$i\" style=\"flex:${p.max};--i:$i\" title=\"${esc(p.label)}: up to ${p.max} points\"><b>${p.max}</b></span>")
+        i += 1
+    }
+    out.push_str("</div><ol class=\"parts-key\">")
+    i = 0
+    for p in s.parts {
+        out.push_str("<li><i class=\"p$i\"></i>${esc(p.label)} <small>${p.max}</small></li>")
+        i += 1
+    }
+    out.push_str("</ol><figcaption>$total points in all. Each part is as wide as the points it can earn.</figcaption></figure>")
+    to_text(out)
+}
+
+/// A scan time such as `2026-12-24T20:50:47.12Z` as a `<time>` reading `2026-12-24 20:50 UTC`,
+/// which the browser script turns into "3 hours ago". "" when it isn't such a time.
+pub fn updated_html(made: str) -> str {
+    if made.len() < 17 || made.byte(10) != 'T' || pkglib.day_number(made) is .None { return "" }
+    "<time datetime=\"${esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
 }
 
 /// A package's page under the site's base, `/p/csv.html` or `/packages/p/csv.html`.
