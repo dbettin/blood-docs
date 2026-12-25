@@ -1,6 +1,6 @@
 ---
 title: Your first project
-description: Make a package, run its test, build a binary and learn the edit-test loop.
+description: blood new gives you a package that already builds and has a test in it.
 ---
 
 ## Make a package

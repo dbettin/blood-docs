@@ -1,11 +1,11 @@
 ---
 title: Tools built in Blood
-description: bgrep, bfd, bdu, bjq, bawk and the other command-line tools written in Blood, with install commands, benchmarks and known limits.
+description: bgrep, bjq and the others stand in for tools you already use, such as ripgrep and jq.
 ---
 
-The Blood team ships five command-line tools written in Blood, each doing the job of the tool in the Replaces column below, and none of them uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/HEAD/apps) folder, where `bawk` is built from `apps/bawk2`.
+The Blood team releases five command-line tools written in Blood, and none of them uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/HEAD/apps) folder, where `bawk` is built from `apps/bawk2`.
 
-The benchmark numbers and feature lists below were published on [blood-lang.org](https://blood-lang.org) for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load, and the numbers weren't measured again for the current versions. Release notes are on the [changelog](changelog).
+[blood-lang.org](https://blood-lang.org) published the benchmark numbers and feature lists on this page for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load, and the numbers weren't measured again for the current versions. Release notes are on the [changelog](changelog).
 
 Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for `linux-x64` (needs AVX2), `linux-x64-baseline` (any x86-64 CPU), `linux-arm64`, `macos-arm64` and `windows-x64`, and Linux builds need glibc 2.34 or newer. For bgrep:
 
@@ -48,7 +48,7 @@ Apple M5 Max, warm cache, stdout piped, medians over 2,530 files (`bgrep` vs `ri
 | 3-way alternation | 19.14 ms | 24.00 ms | 1.25× faster |
 | `--files` | 3.98 ms | 7.91 ms | 1.99× faster |
 
-`-P` on the same tree against `rg -P` (PCRE2 JIT): lookbehind 1.56× faster, lookahead 1.35× faster, backreference 39.7× faster. In-process `-z` over `.gz`/`.zst` runs 3.26× faster than `rg -z`. Stripped macOS arm64 binary is 2.45 MB vs ripgrep's 4.57 MB.
+On the same tree, `-P` against `rg -P` (PCRE2 JIT) was 1.56× faster on a lookbehind, 1.35× faster on a lookahead and 39.7× faster on a backreference. `-z` over `.gz`/`.zst` decompresses in-process and runs 3.26× faster than `rg -z`. The stripped macOS arm64 binary is 2.45 MB, against 4.57 MB for ripgrep.
 
 ### Verify
 
@@ -218,7 +218,7 @@ These have no releases, so build them from a checkout of the Blood repository.
 
 ## Larger examples
 
-These show how whole programs fit together, and each has its own README with build steps.
+These are complete programs, each with its own README and build steps.
 
 | Example | What it shows |
 |---|---|

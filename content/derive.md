@@ -1,13 +1,13 @@
 ---
 title: Derive
-description: Use @derive to generate code from a type definition at compile time, and write derivers of your own.
+description: Write @derive above a type and the compiler fills in its equality, printing or JSON code.
 ---
 
-Some code is dull to write and easy to get wrong: comparing two structs field by field, or turning one into JSON. With `@derive`, you name what you want and Blood writes that code from the type's own definition.
+Comparing two structs field by field, or turning one into JSON, is dull code that's easy to get wrong when you write it by hand. With `@derive` you name the trait you want, and Blood writes that code from the type's own definition.
 
 ## Available derives
 
-`@derive(...)` on a type runs a Blood function at compile time that writes code for it. The compiler checks the generated code like code you wrote, and regenerates it whenever the type changes, so the two can't drift apart.
+Behind each `@derive(...)` is a Blood function that runs at compile time and writes the code. The compiler checks what it writes like code you wrote yourself, and regenerates it whenever the type changes, so the type and its code can't drift apart.
 
 | Derive | Generates |
 |---|---|
@@ -60,7 +60,7 @@ test "json both ways" {
 }
 ```
 
-Attributes on fields adjust the format. For JSON you don't want to map to a type, `std.json.Cursor` walks a document without allocating, and `std.json.Doc` and `std.json.Pull` give tree and streaming access.
+The `@std.Json` attributes on a field change how it's written, here renaming one key and leaving out an empty `Option`. For JSON you don't want to map to a type, `std.json.Cursor` walks a document without allocating, and `std.json.Doc` and `std.json.Pull` give tree and streaming access.
 
 ## Names for enum variants
 
@@ -89,9 +89,9 @@ test "parse flags" {
 }
 ```
 
-Defaults come from the field defaults. `cli.parse` fails with `cli.Usage`, and `cli.report(u)` prints the usage text and returns an exit code.
+A flag left off the command line takes the field's default value. When parsing fails, `cli.parse` fails with `cli.Usage`, and `cli.report(u)` prints the usage text and returns an exit code.
 
-An enum is a set of subcommands, named in kebab case. A variant that holds only a command type can leave its field unnamed. `@derive(cli.Value)` lets a fieldless enum be an argument's type, and a `Vec` field takes the flag more than once:
+To get subcommands, derive `cli.Command` on an enum, and each variant becomes a subcommand named in kebab case. A variant that holds only a command type can leave its field unnamed. `@derive(cli.Value)` lets a fieldless enum be an argument's type, and a `Vec` field takes the flag more than once:
 
 ```blood
 @derive(Copy, Eq, cli.Value)

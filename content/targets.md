@@ -1,6 +1,6 @@
 ---
 title: Targets and setup
-description: Build Blood programs for another OS or CPU. What each target needs on your machine, the commands, and how to run the result.
+description: Add --target to blood build to make a program for another system.
 ---
 
 ## Pick a target
@@ -43,9 +43,9 @@ Apple app platforms build static archives that you link into an Xcode project. T
 
 ## What each target needs
 
-Everything in this section that says "we" was tried for these docs with blood 0.0.21 on Debian 13 x86-64 with Clang 19. Other hosts and targets are as the Blood repository's [`docs/targets.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/targets.md) and [`docs/guide/ffi.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/guide/ffi.md) describe them.
+The results quoted in this section come from a test machine running blood 0.0.21 on Debian 13 x86-64 with Clang 19. For hosts and targets that weren't tried there, this section goes by the Blood repository's [`docs/targets.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/targets.md) and [`docs/guide/ffi.md`](https://github.com/anomalyco/blood/blob/v0.0.21/docs/guide/ffi.md).
 
-`blood run --target` builds the program and then starts it directly, which fails for a target your machine can't execute. On our machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`, so build with `blood build` and run the file yourself, as below.
+`blood run --target` builds the program and then starts it directly, which fails for a target your machine can't execute. On the test machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`. Build with `blood build` instead and run the file yourself, as in the examples below.
 
 ### Linux arm64
 
@@ -73,7 +73,7 @@ blood build app.main --target x86_64-unknown-linux-musl -o app
 ./app
 ```
 
-For arm64 musl from an x86-64 Debian machine, we added the arm64 architecture and installed its `musl-dev`, then ran the result under QEMU without `-L`, since it's static:
+To build arm64 musl from an x86-64 Debian machine, add the arm64 architecture and install its `musl-dev`. The result is static, so QEMU runs it without `-L`:
 
 ```sh
 sudo dpkg --add-architecture arm64 && sudo apt update
@@ -104,13 +104,13 @@ A WASI program can print, but in 0.0.21 that's all it can do. File access fails 
 
 `wasm32-unknown` builds a module with no imports, for a browser or any other host that calls its exports. [WebAssembly](webassembly) shows how to build one and call it from JavaScript.
 
-Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Clang 18 that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)). The fix is in 0.0.21, but we built with Clang 19 and didn't retest 18.
+Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Clang 18 that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)). The fix is in 0.0.21, but the test machine used Clang 19, so 18 hasn't been retested here.
 
 ### Windows
 
 The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries, which on Windows come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v0.0.21/docs/windows-bootstrap.md) lists what to install, and [Install](install) covers the Windows compiler archive.
 
-From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. We downloaded them with [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license, and named their folders in `LIB`, then ran the result with Wine 10 from Debian's `wine64` package:
+From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. On the test machine they came from [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license, with their folders named in `LIB`, and Wine 10 from Debian's `wine64` package ran the result:
 
 ```sh
 xwin --accept-license --arch x86_64 --sdk-version 10.0.22621 splat --output ~/xwin
@@ -120,7 +120,7 @@ LIB="$X/crt/lib/x86_64;$X/sdk/lib/um/x86_64;$X/sdk/lib/ucrt/x86_64" \
 /usr/lib/wine/wine64 app.exe
 ```
 
-Name the output `app.exe` yourself. xwin 0.7.0 refused the default SDK version (`unable to find x86_64 headers for Win11SDK_10.0.26100`), so we picked an older one. Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. We didn't try `windows-arm64`, which upstream describes as cross-compiled and checked for its ABI but never run on real hardware.
+Name the output `app.exe` yourself. The older SDK version in the command is there because xwin 0.7.0 refused the default one (`unable to find x86_64 headers for Win11SDK_10.0.26100`). Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. `windows-arm64` wasn't tried for these docs, and upstream describes it as cross-compiled and checked for its ABI but never run on real hardware.
 
 ### macOS and Apple devices
 
@@ -131,7 +131,7 @@ blood build mylib --target ios-arm64 --emit staticlib -o libmylib-ios.a
 blood build mylib --target ios-sim-arm64 --emit staticlib -o libmylib-sim.a
 ```
 
-Build one archive per slice and add them to your Xcode project. On Linux, the Apple targets failed for us: `ios-arm64` stops with "no iphoneos SDK found; install Xcode or set BLOOD_IOS_SDK", even for `--emit ir`, and `macos-arm64` fails at the link.
+Build one archive per slice and add them to your Xcode project. On the Linux test machine the Apple targets failed: `ios-arm64` stopped with "no iphoneos SDK found; install Xcode or set BLOOD_IOS_SDK", even for `--emit ir`, and `macos-arm64` failed at the link.
 
 On macOS, programs need 15.0 or newer by default. Set `MACOSX_DEPLOYMENT_TARGET=14.0` to go lower.
 
@@ -144,7 +144,7 @@ error: no complete Android NDK found (need clang, ld.lld, sysroot/usr/include, a
 install the Android NDK (API 28+) and set ANDROID_NDK_HOME or ANDROID_HOME, or set BLOOD_CC
 ```
 
-We didn't install the NDK.
+The NDK wasn't installed on the test machine, so nothing past this message was tried.
 
 ## CPU level
 

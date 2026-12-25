@@ -3,11 +3,11 @@ title: Capabilities
 description: A package you depend on can't read files, open sockets or run C code unless your manifest says it may.
 ---
 
-Capabilities are to packages what permissions are to apps on your phone. A torch app has no reason to read your contacts, and a CSV parser has no reason to open a network connection, so each has to ask, and you decide.
+Capabilities work for packages the way permissions work for apps on a phone. A CSV parser has no reason to open a network connection, so if it wants one it has to ask, and you decide.
 
 ## Dependencies get nothing by default
 
-A package you fetch gets no access to the outside world until you grant it, so a CSV parser you depend on can't open sockets. The manifest can decide this because every way a program touches the outside world goes through a [service](effects), files through `std.sys.Fs`, sockets through `std.sys.Net` and so on.
+A package you fetch can't use any of the capabilities in the table until you grant them. Your manifest is able to decide this because every way a program touches the outside world goes through a [service](effects): files through `std.sys.Fs`, sockets through `std.sys.Net` and so on.
 
 | Capability | Covers |
 |---|---|
@@ -42,7 +42,7 @@ A direct dependency gets what its `Dep { caps }` lists, and its own manifest can
 
 Your own package may do what its `needs` add up to. `caps` narrows that (`caps: []` allows nothing), and `test_caps` adds access for tests.
 
-[`blood pkg add`](packages#blood-pkg) prints the lines you need, so you don't have to work them out, and it changes nothing until you add them.
+You don't have to work these lines out by hand. [`blood pkg add`](packages#blood-pkg) prints the ones you need and changes nothing until you add them.
 
 ## C code is all or nothing
 

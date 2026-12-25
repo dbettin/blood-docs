@@ -3,13 +3,11 @@ title: Effects
 description: A function lists the services it uses, and its caller picks the implementation.
 ---
 
-An effect is anything a function does besides working out its answer: reading a file, checking the clock, sending a request. In most languages you find out by reading the body, and the body of everything it calls. In Blood, the function's first line tells you.
+An effect is anything a function does besides working out its answer, such as reading a file, checking the clock or sending a request. In most languages you find out by reading the body and the body of everything it calls, but a Blood function says so on its first line.
 
-Two more words come up with it. A **service** is the list of things you can ask for, such as "read this file". A **layer** is whoever does the work. It's like a wall socket: a lamp needs a socket and doesn't care whether there's a power station or a battery behind it, so in a test you can plug in a battery.
+Two more terms go with it. A **service** is the list of things you can ask for, such as "read this file", and a **layer** is the code that does the work. A lamp needs a wall socket but doesn't care whether a power station or a battery is behind it, and the same split lets a test plug in a battery.
 
 ## Declaring needs
-
-A function lists the services it uses after `needs`:
 
 ```blood show
 fn page_size() -> u64 needs { std.sys.Fs }
@@ -111,7 +109,7 @@ test "capture stdout" {
 
 ## Declaring your own services
 
-Declare a service with its operations, then write layers for it:
+A service declares its operations without bodies, and each layer fills them in:
 
 ```blood
 pub service Greeter default Greeter.Plain {
@@ -168,4 +166,4 @@ fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, Parse
 
 ## Package permissions
 
-A package's manifest can limit which services it may use, so a dependency you fetch can't open files or sockets unless you grant it. The details are in [Capabilities](capabilities).
+A package's manifest can limit which services it may use, so a dependency you fetch can't open files or sockets unless you grant it, as described in [Capabilities](capabilities).

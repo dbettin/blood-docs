@@ -1,6 +1,6 @@
 ---
 title: Types
-description: Structs, enums, tuples, arrays, collections, Option and Result.
+description: Blood has structs and enums, and uses Option where other languages use null.
 ---
 
 ## Structs
@@ -25,9 +25,7 @@ test "building structs" {
 }
 ```
 
-Fields can have defaults, and a literal can leave those fields out. `..a` fills the remaining fields from `a`, and fields that aren't `Copy` move out of it. `Row { name }` is short for `Row { name: name }`.
-
-Fields can be separated by newlines or commas.
+Fields can have defaults, and a literal can leave those fields out. `..a` fills the remaining fields from `a`, and fields that aren't `Copy` move out of it. `Row { name }` is short for `Row { name: name }`. Separate fields with newlines or commas, whichever you like.
 
 A struct can't contain itself directly, so break the cycle with a `Vec` or a `Box`. Wrapping the field in `Option` doesn't break it, because an `Option<Row>` still holds a whole `Row`.
 
@@ -115,7 +113,7 @@ test "option" {
 
 `Result<T, E>` holds `.Ok(value)` or `.Err(error)`, but most Blood code doesn't return one. It [declares `fails { E }`](errors) instead, and `try f()` turns a failing call into a `Result` when you want one as a value.
 
-Useful methods: `is_some`, `is_none`, `unwrap_or`, `map`, and `ok` and `err` on a `Result`. `??` gives a default for `.None`.
+The methods you'll reach for most are `is_some`, `is_none`, `unwrap_or` and `map`, plus `ok` and `err` on a `Result`, and `??` gives a default for `.None`.
 
 ## Tuples
 
@@ -186,7 +184,7 @@ test "map and set" {
 
 ## Converting numbers
 
-There's no `as`. Call `x.to_u8()`, `x.to_i64()`, `x.to_f64()` and so on. An integer conversion never traps: a value that doesn't fit wraps. Clamp it first if that matters.
+There's no `as`. Call `x.to_u8()`, `x.to_i64()`, `x.to_f64()` and so on. An integer conversion never traps. A value that doesn't fit wraps around, so clamp it first if that matters.
 
 ```blood
 test "conversions wrap" {
@@ -215,7 +213,7 @@ Every type is one of three kinds, decided where the type is declared:
 | Affine | nothing (the default) | Moves on assignment; `.clone()` makes a second copy |
 | Linear | `linear struct` or `linear enum` | Must be consumed exactly once |
 
-You don't derive or write `.clone()`. It's built in for every type whose parts can be cloned. [Linear types](linear-types) covers the third kind.
+`.clone()` is built in for every type whose parts can be cloned, so you never derive it or write it yourself. [Linear types](linear-types) covers the third kind.
 
 ## Layout
 

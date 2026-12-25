@@ -1,11 +1,11 @@
 ---
 title: Performance
-description: Benchmarks with blood bench, profiling with blood profile, allocation budgets, and the habits that keep hot loops free of copies.
+description: Run blood profile before you change anything, because it shows which lines take the time.
 ---
 
 ## Measure before you change anything
 
-Run old and new code on the same machine, change one thing at a time, and interleave the runs. The `blood` command answers most questions itself:
+Run old and new code on the same machine, change one thing at a time, and interleave the runs. Most of what you'll want to know, `blood` can tell you directly:
 
 | Question | Command |
 |---|---|
@@ -19,7 +19,7 @@ Run old and new code on the same machine, change one thing at a time, and interl
 | What runs most in a PGO profile? | `blood profile --profdata PATH` (counts, not time) |
 | Which stage of the compiler is slow? | add `--self-profile` to any `blood` command |
 
-`blood profile` compares the program's stdout across runs, rival programs and saved baselines, so add `--no-checksum` if the output varies from run to run.
+`blood profile` also compares the program's stdout across runs, rival programs and saved baselines, so add `--no-checksum` if your output changes from run to run.
 
 ## Writing benchmarks
 
@@ -100,7 +100,7 @@ test "wrapping hash step" {
 
 ## Avoiding copies
 
-Blood adds no hidden reference counts or copy-on-write, but some calls do clone, because their signature returns an owned value. The common ones:
+Blood adds no hidden reference counts or copy-on-write, but some calls do clone because their signature returns an owned value. Each of these has a form that borrows instead:
 
 | This clones | This borrows |
 |---|---|
@@ -109,7 +109,7 @@ Blood adds no hidden reference counts or copy-on-write, but some calls do clone,
 | `Vec.slice(v, a, b)` | `v.view_of()[a..b]` |
 | `Vec.append_cloned(mut v, more)` | `append_move(mut v, move more)` |
 
-Reuse buffers where you can, since `v.clear()` keeps its capacity and `Vec.with_capacity<T>(n)` sizes one once. Build output in a `std.bytes.Bytes` with `push_str`, `push_bytes` and `push_u64`, and copy runs with `push_bytes(d[a..b])` instead of byte by byte. Don't call `v.remove(0)` in a loop, because each call shifts the rest. Use `std.VecDeque`, a cursor, or reverse once and `pop`. Move big buffers instead of cloning them, and sort once at the end instead of inside the loop.
+Reuse buffers where you can: `v.clear()` keeps its capacity, and `Vec.with_capacity<T>(n)` sizes one once. Build output in a `std.bytes.Bytes` with `push_str`, `push_bytes` and `push_u64`, and copy a run of bytes with `push_bytes(d[a..b])` instead of byte by byte. Calling `v.remove(0)` in a loop shifts the rest of the vector every time, so use `std.VecDeque` or a cursor, or reverse once and `pop`. Big buffers should be moved rather than cloned, and a sort belongs at the end, once, instead of inside the loop.
 
 ## Bounds-checked SIMD
 
@@ -134,7 +134,7 @@ test "finds a byte in the tail and in a full block" {
 }
 ```
 
-Blood has no `unsafe` keyword. To see whether a hot loop kept any checks, `blood profile ENTRY --static` lists the bounds checks and traps left after optimization, and `--prove` counts the ones the compiler removed. Blood's WebAssembly benchmark module, which is smaller than Rust's, contains no unsafe code.
+Blood has no `unsafe` keyword. To see whether a hot loop kept any, `blood profile ENTRY --static` lists the bounds checks and traps left after optimization, and `--prove` counts the ones the compiler removed. Blood's WebAssembly benchmark module, which is smaller than Rust's, contains no unsafe code.
 
 ## SIMD and parallel loops
 

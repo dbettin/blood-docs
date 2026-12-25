@@ -1,13 +1,13 @@
 ---
 title: Memory
-description: How values are laid out and freed, arenas, sharing between threads and the allocator.
+description: Blood frees a value when its owner goes away, and an arena frees many at once.
 ---
 
 ## When memory is freed
 
-Blood frees memory when its owner goes away, at a point the compiler picks. There's no garbage collector, and ordinary values aren't reference counted or copied on write. Any heap copy shows up as a `.clone()` in the code.
+The compiler picks the point where each value is freed, based on where its [owner](ownership) goes away. There's no garbage collector, ordinary values aren't reference counted or copied on write, and if your program copies something on the heap you'll see a `.clone()` in the code that does it.
 
-Only the types built for sharing between threads count references, and they say so in their names: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
+Reference counts exist only in the types built for sharing between threads, and their names tell you: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
 
 ## Layout
 
@@ -22,9 +22,7 @@ On 64-bit targets:
 
 `Box<T>` is one pointer, so it's 4 bytes on 32-bit targets. Up to 0.0.20 it was 24 bytes.
 
-Recursive enum cells have no header and one owner each, and `.clone()` deep-copies them without recursion, so deep trees can't overflow the stack.
-
-Static text and borrowed text are never freed in place.
+Recursive enum cells have no header and one owner each, and `.clone()` deep-copies them without recursion, so deep trees can't overflow the stack. Static text and borrowed text are never freed in place.
 
 ```blood
 test "sizes" {
@@ -104,7 +102,7 @@ test "reuse a buffer" {
 | `std.sync.Shared<T>` | One value owned by several threads, with an atomic count. Linear: each holder releases it. |
 | `std.sync.Channel<T>` | Passing values from thread to thread |
 
-Because `Shared<T>` is linear, a forgotten release is a compile error rather than a leak. [Channels and sync](channels-sync) covers these types in detail.
+If you forget to release a `Shared<T>`, the build fails, since it's a [linear type](linear-types). The [channels and sync](channels-sync) page shows how to use each of these.
 
 ## The allocator
 

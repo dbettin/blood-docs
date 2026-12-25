@@ -1,6 +1,6 @@
 ---
 title: Style and naming
-description: How idiomatic Blood code is written, named and laid out.
+description: Most of these habits come from Blood's own style guide.
 ---
 
 ## Comprehensions
@@ -29,7 +29,7 @@ test "comprehension keeps the good ones" {
 }
 ```
 
-If the element owns its data, keep the `.clone()`, since the copy belongs to the new list and the clone shows the reader where it's made.
+When the element owns its data, as `name` does in the loop, keep the `.clone()` in the comprehension too. The copy belongs to the new list, and the call shows the reader where it's made.
 
 ## Everyday idioms
 
@@ -88,7 +88,7 @@ Blood's library names follow one lexicon, so a name predicts what a call costs:
 | `finish` | Ends a builder |
 | `is_*`, `has_*`, `contains` | Questions that return `bool` |
 
-Some more rules:
+The way names are put together follows a few rules too:
 
 - The path is the first word: `csv.parse_row`, `sql.Error`. Don't repeat it in the name, as in `csv.CsvParser`.
 - `Error` is a recoverable failure, `Options` holds per-call choices with defaults, `Config` holds long-lived settings, `Context` carries request-scoped data. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.
@@ -107,7 +107,7 @@ Some more rules:
 | App folders and app package names | `kebab-case` |
 | Test files | `*_tests.blood` |
 
-`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package keep the parent's namespace without a manifest of their own. [Project conventions](conventions) covers repository layout and when to split a package.
+`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package have no manifest of their own and keep the parent's namespace. Repository layout, and when to split a package, are in [Project conventions](conventions).
 
 ## Visibility
 

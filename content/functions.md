@@ -1,6 +1,6 @@
 ---
 title: Functions and closures
-description: Signatures, methods, parameter modes, closures and function types.
+description: A function's signature says which arguments it changes or keeps, and which errors it can raise.
 ---
 
 ## Signatures
@@ -28,7 +28,7 @@ The last expression in the body is the result, and `return` leaves early.
 | `mut x: T` | A borrow it can change | `f(mut x)` |
 | `move x: T` | Ownership | `f(move x)` |
 
-The call site repeats `mut` and `move`, so reading a call tells you what it can change. For a method call the receiver's `mut` is implied: `v.push(1)`.
+The caller writes `mut` and `move` again at the call, so you can read a call and see what it can change. A method call is the exception, where the receiver's `mut` is implied, as in `v.push(1)`.
 
 ```blood
 pub fn bump(mut n: u64) { n += 1 }
@@ -90,7 +90,7 @@ test "options struct" {
 
 ## Closures
 
-A closure is a block with parameters, written in braces:
+To hand a piece of code to a call such as `filter` or `sort_by`, write a closure, which is a block in braces that starts with its parameters:
 
 ```blood
 pub struct Row { n: u64, ok: bool }
@@ -144,7 +144,7 @@ A closure literal can't declare its own failures. A function that takes a callba
 | `A -> B from { x }` | The result may borrow from `x` |
 | `fn(A) -> B` | A plain function pointer |
 
-`A -> B -> C` means `A -> (B -> C)`. A function that takes a callback:
+`A -> B -> C` means `A -> (B -> C)`. Both `twice` and `apply_all` take a callback as their last parameter, so the test can pass trailing closures:
 
 ```blood
 pub fn twice<T>(x: T, f: T -> T from { f }) -> T { f(f(x)) }

@@ -1,6 +1,6 @@
 ---
 title: What's in std
-description: The parts of Blood's standard library you use every day, followed by a list of every module.
+description: The standard library comes with the compiler, so there's nothing to add to your manifest.
 ---
 
 ## Names in scope
@@ -14,7 +14,7 @@ blood map --sig 'std.text.*'
 blood show --docs std.path.join
 ```
 
-Parameters borrow unless the signature says `mut` or `move`. Functions that can fail say so with `fails`, and functions that touch the outside world say so with `needs`.
+When you read a signature there, a parameter borrows unless it's marked `mut` or `move`, `fails` lists what the function can fail with, and `needs` lists the parts of the outside world it touches.
 
 ## Text
 
@@ -75,7 +75,7 @@ test "vectors and maps" {
 
 `Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](defaults#maps).
 
-`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer is input to check, not proof of access. Use `std.arena.Arena` when nothing is ever removed.
+`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer doesn't show the peer may use that slot. Check it like any other input. Use `std.arena.Arena` when nothing is ever removed.
 
 ```blood
 test "slot map keys go stale" {
@@ -110,7 +110,7 @@ test "json round trip" {
 
 ## Files, processes and the outside world
 
-Files, processes and the rest of the outside world are reached through [services](effects), so a function lists the ones it uses in `needs` and `main` provides them all with `std.sys.Host`:
+A function lists the [services](effects) it uses in `needs`, and `main` provides all of them at once with `std.sys.Host`:
 
 | Service | Has |
 |---|---|

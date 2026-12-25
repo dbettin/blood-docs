@@ -1,9 +1,9 @@
 ---
 title: Generics and traits
-description: Generic functions and types, traits, bounds and the structural markers.
+description: Write a function once and it works for every type that has the operations it uses.
 ---
 
-A generic function leaves a type blank, so one `largest` works for every kind of number instead of being written again for each. A trait says what may fill the blank: it lists the functions a type must have, such as the one that compares two values.
+The `T` in `largest` is a type parameter, so you write `largest` once instead of once per number type. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait, which lists functions a type must have, such as the one that compares two values.
 
 ## Generic functions
 
@@ -23,7 +23,7 @@ test "generic function" {
 }
 ```
 
-Type arguments are inferred from the arguments and the expected result. Write them, as in `largest<u64>(...)`, only when nothing else fixes them. Generic code is compiled once per type it's used with, so there's no run-time dispatch.
+The compiler infers type arguments from the arguments and the expected result, so you only write them, as in `largest<u64>(...)`, when nothing else fixes them. Generic code is compiled once per type it's used with, so there's no run-time dispatch.
 
 ## Generic types
 

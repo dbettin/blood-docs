@@ -1,17 +1,17 @@
 ---
 title: Packages
-description: Adding, updating and publishing packages, and pinning the compiler version.
+description: blood pkg add fetches a package and records its exact version in package.lock.
 ---
 
 ## The manifest file
 
-Each package has a `package.blood`, a plain Blood value read with the compiler's own lexer, so it takes the same syntax and gives the same error messages as your code. Only `name` is required:
+Each package has a `package.blood`. It holds a plain Blood value that the compiler reads with its own lexer, so the syntax and the error messages are the same as in your code. Only `name` is required:
 
 ```blood show title="package.blood"
 Package { name: "app" }
 ```
 
-A fuller one:
+An app with dependencies has more in it:
 
 ```blood show title="package.blood"
 Package {
@@ -174,4 +174,4 @@ Blood's own packages are locked to `refs/tags/vX.Y.Z`, so run `blood pkg update`
 | `BLOOD_PKG_ALLOW_LOCAL=1` | For testing: lets packages you fetch depend on local `file://` repositories. Your own `deps` never need it |
 | `BLOOD_STD_STORE` | Another prebuilt standard library; `0` for none. A path is ignored when `blood` switches to another version |
 
-Keep these set for `check`, `test` and `build` too, not only for `blood pkg`. For a private GitHub repository, run `gh auth login` for compilers, and set up Git credentials for packages, for example with `gh auth setup-git`.
+`check`, `test` and `build` read these variables as well as `blood pkg`, so keep them set for every command. For a private GitHub repository, run `gh auth login` for compilers, and set up Git credentials for packages, for example with `gh auth setup-git`.

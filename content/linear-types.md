@@ -1,11 +1,9 @@
 ---
 title: Linear types
-description: Values that must be used up exactly once, so files get closed, tasks get joined and locks get released.
+description: The compiler won't let you forget to close a file or wait for a task.
 ---
 
-A linear type is one you have to finish with. Think of a rental car: you can drive it around all day, but you can't leave it at the side of the road, and you can't return it twice. An open file is like that, because someone has to close it, and so is a running task, because someone has to wait for it or cancel it.
-
-In most languages, forgetting is a leak you find in production. In Blood, it's a compile error.
+Some values come with a job that someone has to finish: an open file has to be closed, and a running task has to be waited for or cancelled. Make such a type linear and the compiler tracks every value of it, refusing code that drops one or finishes it twice. It's like a rental car, which you can drive around all day but can't leave at the side of the road or return twice.
 
 ## Declaring a linear type
 

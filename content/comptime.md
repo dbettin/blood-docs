@@ -1,13 +1,13 @@
 ---
 title: Compile-time code
-description: Constants computed by running Blood while compiling, budgets that bound the work and attributes that steer code generation.
+description: A const can call an ordinary function, and the compiler runs it for you.
 ---
 
-Some answers never change, such as a table of primes. Blood can work them out while it compiles, so the finished program starts with the answer already in it.
+If a value never changes, like a table of primes, there's no reason for every run of the program to work it out again. Blood can compute it during the build, so the finished program starts with the answer already in it.
 
 ## Calling functions from a const
 
-A `const` can call ordinary Blood functions, which the compiler runs while compiling before it stores the result:
+Write the function as usual and call it from a `const`. The compiler runs the call and stores the result in the program:
 
 ```blood
 pub fn fib(n: u64) -> u64 {
@@ -25,7 +25,7 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-Lookup tables, parsed configuration and precomputed data are written as plain functions, without a macro language or a constant-only subset. Compile-time code runs in Blood's interpreter, or from a cached native build that behaves the same.
+Blood has no macro language or constant-only subset for this, so lookup tables, parsed configuration and other precomputed data come from the same kind of functions as the rest of your code. The compiler runs them in Blood's interpreter, or from a cached native build that behaves the same.
 
 The native build is used on Linux x86-64, macOS arm64 and Windows x86-64, and other hosts always interpret. On those three, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference.
 

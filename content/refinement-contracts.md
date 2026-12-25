@@ -1,9 +1,9 @@
 ---
 title: Refinement types and contracts
-description: Put a rule on a type or a function, and let the compiler check it where it can and remove checks it can prove.
+description: You can write a rule such as "at most 100" into a type, and the compiler removes the check where it can prove the rule holds.
 ---
 
-A refinement type is an ordinary type with a rule attached, such as "a number, but never more than 100". It works like the height sign at a fairground ride: you're measured once at the gate, and nobody on the ride has to check again.
+A refinement type is an ordinary type with a rule attached, such as "a number, but never more than 100". A value is checked once, where it enters the type, much like the height sign at a fairground ride, and the functions that receive it don't check it again.
 
 A contract puts the same kind of rule on a function. `requires` is what the caller has to get right before calling, and `ensures` is what the function promises about its answer.
 
@@ -33,7 +33,7 @@ At run time a `Percent` is a plain `u64` with no wrapper. Inside `half`, the com
 
 ### When the checker can't prove it
 
-If you pass a value the checker knows nothing about, the call is refused:
+Passing a value the checker knows nothing about gets the call refused:
 
 ```blood refused=type_mismatch
 pub type Percent = u64 where self <= 100

@@ -1,11 +1,11 @@
 ---
 title: Model checking
-description: Check a property in every reachable state of a model, check liveness under fairness, and check that real code matches the model.
+description: blood test can try every state your design can reach and show you the steps that break it.
 ---
 
-Some bugs need an unlucky order of events: two people press a button at the same moment, or a message arrives after the connection closes. A model checker looks for them the way you'd study a board game, by starting from the opening position, trying every legal move, and then every move after that, until no new positions are left.
+Some bugs only show up after an unlucky order of events, such as two people pressing a button at the same moment, or a message arriving after the connection has closed. To find them, you write a small model of the system, and the model checker starts from its first state, tries every legal move, then every move after that, until no new states are left, much as you'd work through a board game from the opening position.
 
-You write a small model of the system rather than checking the system itself. An **invariant** is a rule that must be true in every position, such as "both doors are never open". **Liveness** is the other kind of promise: something good does happen in the end, such as "everyone who waits gets in".
+Along the way it checks two kinds of rule. An invariant must be true in every state, such as "both doors are never open". A liveness property says something good does happen in the end, such as "everyone who waits gets in".
 
 ## Checking every state
 

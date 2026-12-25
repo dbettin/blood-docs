@@ -1,6 +1,6 @@
 ---
 title: The Blood skill
-description: How to install skills/blood/SKILL.md, the agent skill that ships with Blood, and what's in it.
+description: Blood ships a short Markdown file that teaches coding agents its syntax.
 ---
 
 ## What the skill is
@@ -63,7 +63,7 @@ Next to it:
 |---|---|
 | `references/language.md` | The full syntax reference |
 | `references/errors.md` | Every diagnostic code with its fix. Generated from the compiler's code list, and shown on [Diagnostics](diagnostics) |
-| `references/traps.md` | Runtime traps, refusals, clone traps and what's missing. See [Missing features](not-yet) |
+| `references/traps.md` | Runtime traps, refusals, clone traps and what's missing. See [Missing features](missing-features) |
 | `examples/` | Small programs that are compiled and tested with the skill |
 | `std.sig`, `pkg.sig` | Every public std and first-party package definition, one line each, for an agent to search with `rg`. Only in the copy shipped with the compiler |
 
@@ -86,6 +86,4 @@ From the skill's own table:
 
 ## Help from the compiler
 
-An agent can check instead of guessing, because [`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` answer lookups offline from the installed version. Each [diagnostic](diagnostics) has a stable code and a fix, and `--json` makes them easy to parse. And since [`blood test`](cli) reruns only what an edit could affect, an agent can test after every change.
-
-[Working with agents](with-agents) goes through the full workflow.
+[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` answer lookups offline from the installed version, so an agent can look a signature up where it would otherwise guess. Each [diagnostic](diagnostics) has a stable code and a fix, and `--json` makes them easy to parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can run it after every change, which is the loop [Working with agents](with-agents) describes.

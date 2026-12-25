@@ -1,11 +1,11 @@
 ---
 title: C, Objective-C and Java
-description: Call C libraries through an extern service, pass structs and NULL across, export Blood functions to C, and call Objective-C.
+description: Declare a C function once, and Blood code calls it like any other service.
 ---
 
 ## Declaring C functions
 
-To call a C library, declare its functions in an `extern service`, where each operation names the C symbol it calls. From then on it works like any other [service](effects): code that calls it lists it in `needs`, and something has to `provide` it.
+Each C function you want to call becomes an operation in an `extern service`, with the C symbol after the `=`. Blood code that calls one lists the service in `needs`, and some caller has to `provide` it, as with any other [service](effects).
 
 ```blood show title="main.blood"
 extern service Stats {
@@ -105,7 +105,7 @@ extern service Geo {
 }
 ```
 
-Without `move`, a struct parameter passes a pointer, so a C function that expects the struct itself gets the wrong argument, and Blood can't see the C prototype to catch the mistake. We checked all three calls with blood 0.0.21 against a C file with those signatures.
+Without `move`, a struct parameter passes a pointer, so a C function that expects the struct itself gets the wrong argument, and Blood can't see the C prototype to catch the mistake. All three calls were checked with blood 0.0.21 against a C file with those signatures.
 
 ### NULL
 
@@ -118,9 +118,7 @@ extern service Geo {
 }
 ```
 
-A slice without `@ptr` passes a pointer and a length, and `Option<[T]>` without `@ptr` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way, except inside a `@repr(C)` struct, where a tagged `Option` can't cross, so use the null handle there.
-
-`NULL` passed from C into an `@export` function is covered [below](#exporting-blood-to-c).
+A slice without `@ptr` passes a pointer and a length, and `Option<[T]>` without `@ptr` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way, except inside a `@repr(C)` struct, where a tagged `Option` can't cross, so use the null handle there. When C passes `NULL` as an argument to an [`@export` function](#exporting-blood-to-c), the parameter's type decides what happens.
 
 ## Exporting Blood to C
 
@@ -156,7 +154,7 @@ The header declares every `@export`, the `@repr(C)` types they use, and five run
 
 A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread, so check `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded, and `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
 
-We built this library with blood 0.0.21, with `symbols: ["ml_*"]` in its package:
+This library builds with blood 0.0.21 from a package that has `symbols: ["ml_*"]`:
 
 ```blood show title="main.blood"
 namespace mylib
@@ -176,7 +174,7 @@ pub fn div(a: u64, b: u64) -> u64 { a / b }
 pub fn name_len(s: std.ffi.CStr) -> u64 { s.len() }
 ```
 
-The header declares `mylib_Vec2 ml_mid(mylib_Vec2 a, mylib_Vec2 b)`, with the struct passed and returned by value. This C program calls each export:
+In the generated header, `ml_mid` comes out as `mylib_Vec2 ml_mid(mylib_Vec2 a, mylib_Vec2 b)`, so C passes and gets back the struct by value. `use.c` calls all three exports, and two of its calls trap:
 
 ```c title="use.c"
 #include <stdio.h>
@@ -331,4 +329,4 @@ They are 64-bit Darwin heap blocks, so `@objc_block` works on macOS and the Appl
 
 ## Java (JNI)
 
-The `jni` package binds the JNI 1.6 `JNIEnv*` function table in Blood, with no C sources, for Blood code that Android or a JVM calls. Every wrapper checks for null references before it reads the table. It needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`. Since 0.0.21 it also reads and writes object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`), reads static int fields, and creates object arrays.
+For Blood code that Android or a JVM calls, the `jni` package binds the JNI 1.6 `JNIEnv*` function table in Blood, with no C sources, and every wrapper checks for null references before it reads the table. It needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`. Since 0.0.21 it also reads and writes object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`), reads static int fields, and creates object arrays.

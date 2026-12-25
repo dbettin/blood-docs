@@ -1,9 +1,9 @@
 ---
 title: Channels and sync
-description: The std.sync types for passing values between tasks and sharing state between threads.
+description: Use a channel to hand a value from one task to another, and a mutex when several tasks change the same one.
 ---
 
-Tasks that work together need to pass things along or take turns. A channel is a conveyor belt: one task puts items on, and another takes them off in the same order. A mutex is the key to a room with one key, so only one task can be inside changing things.
+Tasks that cooperate mostly do one of two things: one produces values that another consumes, or several take turns changing the same data. A channel carries items from the sending task to the receiving one in the order they were sent. A mutex is like the only key to a room, so whichever task holds it can change what's inside while the others wait.
 
 ## Channel
 
@@ -40,9 +40,9 @@ test "producer and consumer" {
 | `Channel.release(move ch)` | Frees it, for item types that can be dropped |
 | `close_drain(move ch) { move item => ... }` | Frees it and hands you each remaining item, for linear items |
 
-A channel is linear, so it must be released. Close inputs before joining the tasks that read them, or they'll wait forever.
+A channel is linear, so your code has to release it. Close a channel before you join the tasks that read from it, because otherwise they wait forever.
 
-Once a task's scope is cancelled, a `send` or `recv` that would have to wait answers as if the channel were closed. `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`. The channel itself stays open. Up to 0.0.20, cancelling didn't wake them, and a blocked task waited until someone closed the channel. Here the cancel from `with_timeout` ends the `recv`:
+Once a task's scope is cancelled, a `send` or `recv` that would have to wait answers as if the channel were closed: `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`, though the channel itself stays open. Up to 0.0.20, cancelling didn't wake them, and a blocked task waited until someone closed the channel. In this test the cancel from `with_timeout` ends the `recv`:
 
 ```blood
 test "a cancelled recv stops waiting" {

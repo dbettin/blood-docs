@@ -1,11 +1,11 @@
 ---
 title: Layers in depth
-description: Writing layers that keep state, wrap other layers or clean up after themselves, and how provide puts them in order.
+description: The provide block decides which layer answers, and one layer can wrap another.
 ---
 
 A [service](effects) says what can be asked for, and a layer is the code that answers. For a `Notes` service, one layer might keep notes in memory and another in a database, and the code that saves a note can't tell which it got.
 
-A small layer is only a few functions. This page is for the ones that have to remember something, open and close a connection, or add logging around another layer.
+A small layer is only a few functions, but a layer can also keep state, open a connection when its `provide` block starts and close it when the block ends, or wrap another layer to add logging.
 
 ## State in a layer
 
@@ -105,7 +105,7 @@ test "wrapping layers" {
 }
 ```
 
-Wrapping layers stack on top of the base layer, wherever the base sits in the list. They stack left to right, so the last one written sits closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, so `Log.Tag(3)` sits closest to the body.
+Wrapping layers stack on top of the base layer wherever the base sits in the list, and they stack left to right, so the last one written sits closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, so `Log.Tag(3)` sits closest to the body.
 
 Up to 0.0.20, bare names like `Log.Upper` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
 

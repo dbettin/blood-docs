@@ -1,9 +1,9 @@
 ---
 title: Documenting code
-description: Doc comments in Blood, the commands that read them, and how to turn them into a docs site.
+description: Comments that start with /// show up in your editor and in blood show --docs.
 ---
 
-The compiler reads your doc comments back to you in the terminal, in JSON and in your editor. It doesn't generate a docs site (`blood doc` doesn't exist in 0.0.22), but the JSON output is enough to build one yourself.
+Blood has no command that makes a docs site: `blood doc` doesn't exist in 0.0.22. You can [build one](#build-your-own-reference) from the JSON it prints, which is how this site's std pages are made.
 
 ## Write `///` above an item
 
@@ -80,6 +80,6 @@ blood --json show --docs shapes.Circle
 
 Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array, but with only the first sentence of each comment, and it leaves out the operations inside a service and the methods inside a trait, so ask `blood show --sig` for those.
 
-The [standard library](std) module pages on this site are made that way, by a small Blood program, [`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen).
+[`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen), the program behind the [std](std) pages here, does exactly this.
 
-Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v0.0.21).
+Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}).

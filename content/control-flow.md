@@ -1,6 +1,6 @@
 ---
 title: Control flow
-description: if, for, while, stateful loops, comprehensions, break and defer.
+description: if and loop return values, so you rarely declare a variable just to fill it in later.
 ---
 
 ## if
@@ -81,7 +81,7 @@ test "while" {
 
 ## Loops that carry state
 
-A `loop` can declare its own state. `continue(...)` starts the next pass with new values, and `break value` ends the loop with a result:
+A `loop` can declare its own state, which `continue(...)` replaces with new values for the next pass. `break value` ends the loop with a result:
 
 ```blood
 pub fn fib(n: u64) -> u64 {
@@ -145,4 +145,4 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and it can't fail itself. A trap stops the program, so it skips deferred actions. [Errors](errors#cleanup) and [Linear types](linear-types) have more on cleanup.
+`errdefer` runs only when the block fails, and it can't fail itself. A trap stops the program, so deferred actions don't run at all in that case. Cleanup comes up again in [Errors](errors#cleanup), and [Linear types](linear-types) covers values that must be consumed.

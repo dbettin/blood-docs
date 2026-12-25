@@ -1,11 +1,13 @@
 ---
 title: Blood vs Rust
-description: What changes when you come to Blood from Rust, and when to stay with Rust.
+description: Blood keeps Rust's ownership and drops its lifetimes, but it's pre-alpha and has far fewer libraries.
 ---
 
-If you know Rust, most of Blood will look familiar: native code, no garbage collector, and ownership checked while compiling. A Blood signature tells you more, because it also lists the files, clocks and sockets a function can touch, and you never write a lifetime. The big difference in practice is age. Rust has been stable since 2015, and Blood is pre-alpha.
+If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists the files, clocks and sockets a function can touch. In practice the difference you'll feel most is age, since Rust has been stable since 2015 and Blood is pre-alpha.
 
 The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{VERSION}}.
+
+<div class="pane" data-tab="Overview">
 
 ## Side by side
 
@@ -27,6 +29,16 @@ The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{
 | Packages | About 90 in the Blood repository, added with `blood pkg add` | crates.io |
 
 </div>
+
+## When to pick Rust
+
+Pick Rust for anything you have to ship or maintain. Its releases are stable, its cryptography libraries have been audited, editors support it well, and there is a crate for most jobs. It runs on far more platforms, and it has trait objects, stored closures and operator overloading, none of which Blood has yet.
+
+Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Missing features](missing-features) before you start.
+
+</div>
+
+<div class="pane" data-tab="Memory">
 
 ## Lifetimes
 
@@ -90,6 +102,14 @@ In Rust you'd write `g.score += 1` in place, or pass only the score to a functio
 
 Rust also refuses a function that returns a borrow from one branch and changes the source in the other. Rust's next borrow checker, Polonius, is meant to allow that and is [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) has the Blood version.
 
+## Cleanup
+
+Rust closes a file for you when its owner goes out of scope, but if closing fails you don't hear about it. Blood makes files [linear values](linear-types): you close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
+
+</div>
+
+<div class="pane" data-tab="Effects and errors">
+
 ## Side effects
 
 Both of these read a file, but you can only tell from the signature in Blood. That also lets the test swap in an empty file system.
@@ -122,7 +142,7 @@ test "no file" {
 
 </div>
 
-You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and nothing flags the functions that go straight to `std::fs`. In Blood every function works this way, which [Effects](effects) covers.
+You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and nothing flags the functions that go straight to `std::fs`. In Blood every function [works this way](effects).
 
 ## Errors
 
@@ -202,9 +222,9 @@ test "both errors reach the caller" {
 
 </div>
 
-## Cleanup
+</div>
 
-Rust closes a file for you when its owner goes out of scope, but if closing fails you don't hear about it. Blood makes files [linear values](linear-types): you close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
+<div class="pane" data-tab="Speed">
 
 ## Speed
 
@@ -247,11 +267,9 @@ So checking after an edit is much faster in Blood, but if you need a new binary 
 
 One module with six workloads is [25% to 27% smaller](webassembly#size-compared-with-rust) than the Rust version after gzip. Every other published number is on the [benchmarks](benchmarks) page, along with how it was measured.
 
-## When to pick Rust
+</div>
 
-Pick Rust for anything you have to ship or maintain. Its releases are stable, its cryptography libraries have been audited, editors support it well, and there is a crate for most jobs. It runs on far more platforms, and it has trait objects, stored closures and operator overloading, none of which Blood has yet.
-
-Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Missing features](not-yet) before you start.
+<div class="pane" data-tab="Syntax">
 
 ## Rust to Blood
 
@@ -271,5 +289,7 @@ Blood is worth a try if you like the idea of side effects in the signature, or y
 | `#[derive(Debug, PartialEq)]` | `@derive(Show, Eq)` |
 | `use std::fs;` | Nothing. Write the full path |
 | `cargo check`, `cargo test`, `cargo add` | `blood check`, `blood test`, `blood pkg add` |
+
+</div>
 
 </div>

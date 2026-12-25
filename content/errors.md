@@ -1,13 +1,13 @@
 ---
 title: Errors
-description: How a function declares, passes on and handles the errors it expects, and what happens when the program hits a bug.
+description: A function lists the errors it can raise, and the compiler makes every caller deal with them.
 ---
 
 Some problems a program should expect and handle, such as a missing file, and Blood calls those **failures**. Others are bugs, such as an index out of range, and those are **traps**, which stop the program.
 
 ## Declare what can fail
 
-A function lists its error types in `fails`:
+`parse_small` can fail on an empty or malformed string and on a number over 100, so its signature names both error types in `fails`:
 
 ```blood
 @derive(Show)
@@ -48,7 +48,7 @@ pub fn quiet() -> u64 {
 }
 ```
 
-Tests don't need a `fails` list, since the compiler infers it.
+A test doesn't need a `fails` list, because the compiler infers one for it.
 
 ## Passing failures up with ?
 
@@ -207,4 +207,4 @@ When a trap fires, `blood test` prints `blood trap: <code>` and a built program 
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | A `@budget` was broken |
 | `empty_read`, `use_after_free`, `double_free`, `change_under_view` | A run-time [ownership](ownership) check failed |
 
-Traps skip `defer`. If a situation can happen in correct use, make it a failure instead.
+Traps skip `defer`, so if a situation can happen when the program is used correctly, make it a failure instead.

@@ -1,17 +1,13 @@
 ---
 title: The ownership rules
-description: The sixteen rules the ownership checker applies, with programs it accepts and refuses.
+description: Look here when the ownership checker refuses code you think is fine.
 ---
 
-These rules say which programs the ownership checker accepts. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule comes with a program the checker accepts and, where it helps, one it refuses, and both were checked when these docs were built.
+The ownership checker accepts a program only if it follows the sixteen rules here. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule has a program the checker accepts and, where it helps, one it refuses, and both were run through the checker when these docs were built.
 
 ## Words
 
-- A **place** is a local or a path into one: `g`, `g.name`, `rows[i].n`.
-- An **owner** is the one binding that frees a value.
-- A **view** is a read-only borrow of a place.
-- A **holder** is anything that keeps a view: a local, a `view T` field, a `Vec<view T>` or a returned value.
-- A view's **origins** are the places it may point into. The checker infers them.
+The rules use a few terms in a narrow sense. A place is a local or a path into one, such as `g`, `g.name` or `rows[i].n`. The owner is the one binding that frees a value, and a view is a read-only borrow of a place. A holder is anything that keeps a view: a local, a `view T` field, a `Vec<view T>` or a returned value. The places a view may point into are its origins, and the checker infers them for you.
 
 ## 1. A signature says what happens to each argument
 
@@ -59,7 +55,7 @@ pub fn late(mut v: Vec<str>) -> u64 {
 }
 ```
 
-## 4. A live view locks its place, not the places beside it
+## 4. A live view locks only its own place
 
 With a view of `g.name` live, you can still write `g.score`:
 
@@ -296,7 +292,7 @@ test "split views" { assert count_words("a b c") == 3 }
 
 ## 15. A capturing closure can't be kept yet
 
-Pass a capturing closure straight to a call. A closure that captures nothing and can't fail can be stored where a `fn(...)` type is expected. Storing other closures is refused with `unsupported closure`. In the design, a closure is a struct of what it captures, and the parameter that receives it says whether it's called by view, `mut` or `move`.
+For now, pass a capturing closure straight to a call. Only a closure that captures nothing and can't fail can be stored where a `fn(...)` type is expected, and storing any other closure is refused with `unsupported closure`. The planned design treats a closure as a struct of what it captures, with the receiving parameter saying whether it's called by view, `mut` or `move`.
 
 ## 16. A view can't outlive the block that owns its source
 

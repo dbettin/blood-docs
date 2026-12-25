@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Test blocks, assertions, test layers for the outside world and the blood test command.
+description: Tests sit next to the code they check, and blood test runs the ones your change could affect.
 ---
 
 ## Writing a test
@@ -13,9 +13,9 @@ test "greets by name" {
 }
 ```
 
-A `test` block can go in the same file as the code, or in a sibling file named `foo_tests.blood`, which builds leave out. Each `assert` is one check. When `a == b` fails, the output shows both values, including the difference between two strings.
+Put a `test` block in the same file as the code, or in a sibling file named `foo_tests.blood`, which builds leave out. If an `assert` on `a == b` fails, the output shows both values, and for two strings it shows where they differ.
 
-A test's name becomes a definition in its namespace, so it can't match a function's name, and `test "greet"` next to `fn greet` is a `duplicate_definition`. Name tests after the behavior instead.
+A test's name becomes a definition in its namespace, so `test "greet"` next to `fn greet` is a `duplicate_definition`. Name tests after the behavior they check.
 
 Tests can use `?` and `provide`, and their `fails` list is inferred.
 
@@ -124,8 +124,6 @@ Naming a file runs the tests in its sibling `*_tests.blood` file and in the func
 
 ## Skip, tag and time-limit a test
 
-Attributes above a test change how it runs:
-
 ```blood
 @tag("slow")
 @timeout(secs: 30)
@@ -146,7 +144,7 @@ test "runs only on Linux" { assert true }
 | `@tag("slow", "net")` | Labels it for `blood test --tag slow` and `--skip-tag slow` |
 | `@target(os: "linux")` | Runs it only on that system. Repeat `os:` for more than one |
 
-They also work on a [`prop`](property-testing#prop-the-short-form), a test that gets generated values.
+The same attributes work on a [`prop`](property-testing#prop-the-short-form), a test that gets generated values.
 
 ## Budgets in tests
 

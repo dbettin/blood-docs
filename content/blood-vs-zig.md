@@ -1,11 +1,13 @@
 ---
 title: Blood vs Zig
-description: What changes when you come to Blood from Zig, and when to stay with Zig.
+description: Zig trusts you to free memory correctly, and Blood's compiler checks that you did.
 ---
 
-Blood and Zig are both young, have no garbage collector, and avoid hidden allocations and hidden control flow. Where they part ways is memory. Zig leaves it to you and catches some mistakes while the program runs, and Blood checks ownership before it will compile.
+Blood and Zig are both young, neither has a garbage collector, and both avoid hidden allocations and hidden control flow. They differ most on memory: Zig catches some mistakes while the program runs, and Blood refuses to compile code that breaks its ownership rules.
 
 The Zig examples were compiled with Zig 0.17.1 and the Blood examples with {{VERSION}}.
+
+<div class="pane" data-tab="Overview">
 
 ## Side by side
 
@@ -26,6 +28,16 @@ The Zig examples were compiled with Zig 0.17.1 and the Blood examples with {{VER
 | Dependencies | Get no file, network or C access until you grant it | Run with your program's access |
 
 </div>
+
+## When to pick Zig
+
+Pick Zig if you want a say in every allocation, if you work closely with C code, or if you build for many platforms from one machine. It's also further along, with more users, more libraries, and large programs already built with it.
+
+Blood makes more sense if you'd like the compiler to catch your memory mistakes, or want to know what each function and package can touch. Read [Missing features](missing-features) before you start.
+
+</div>
+
+<div class="pane" data-tab="Memory">
 
 ## Pointers into a list
 
@@ -91,6 +103,10 @@ test "freed for you" {
 Blood frees the list when its owner goes away. Files and tasks are different, because somebody has to decide what happens to them, so they are [linear types](linear-types) and forgetting to close one is a compile error.
 
 You get more control in Zig, where every function that allocates takes the allocator as an argument and you can pick a different one for each call. Blood has one general allocator, plus [arenas](memory#arenas) for scratch memory.
+
+</div>
+
+<div class="pane" data-tab="Effects and errors">
 
 ## Side effects
 
@@ -185,6 +201,10 @@ test "the error says what was wrong" {
 
 If you write `!u64`, Zig infers the whole error set. In Blood you have to list the errors, except in tests.
 
+</div>
+
+<div class="pane" data-tab="Builds and speed">
+
 ## Code that runs while compiling
 
 Both run ordinary functions at compile time, but Zig takes it further. Types are values there, so a function can take a type and return a new one, and that's how Zig does generics. Blood has separate syntax for generics, and code that writes other code goes through [`@derive`](derive). That's less flexible, but a generic function is checked once against its bounds, so a mistake shows up where the function is written.
@@ -199,11 +219,9 @@ Nobody has published a benchmark of Blood against Zig, so there's no telling whi
 
 Both can recheck quickly after an edit. Blood does this by default, while in Zig 0.17 you turn it on with `zig build -fincremental --watch`, which works for most projects on x86-64 Linux.
 
-## When to pick Zig
+</div>
 
-Pick Zig if you want a say in every allocation, if you work closely with C code, or if you build for many platforms from one machine. It's also further along, with more users, more libraries, and large programs already built with it.
-
-Blood makes more sense if you'd like the compiler to catch your memory mistakes, or want to know what each function and package can touch. Read [Missing features](not-yet) before you start.
+<div class="pane" data-tab="Syntax">
 
 ## Zig to Blood
 
@@ -224,5 +242,7 @@ Blood makes more sense if you'd like the compiler to catch your memory mistakes,
 | `switch (x) {}` | `match x {}` |
 | `defer`, `errdefer` | `defer`, `errdefer` |
 | `zig build test`, `zig fetch --save` | `blood test`, `blood pkg add` |
+
+</div>
 
 </div>

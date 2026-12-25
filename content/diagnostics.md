@@ -1,6 +1,6 @@
 ---
 title: Diagnostics
-description: How to read Blood's compiler errors and runtime traps, with every diagnostic code and its fix.
+description: Search this page for the code in an error message, such as use_after_move, to find the fix.
 ---
 
 ## Reading an error

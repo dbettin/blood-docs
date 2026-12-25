@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Install the blood command, check that it works and keep it up to date.
+description: On macOS and Linux, one script installs the blood command.
 ---
 
 ## Run the installer
@@ -79,7 +79,7 @@ For diagnostics, hover, go to definition, document and workspace symbols, and fo
 
 ## Offline help
 
-The `blood` binary includes short guides you can read offline:
+Short guides are compiled into the `blood` binary, so they work without a network connection:
 
 ```sh
 blood guide            # a one-screen start

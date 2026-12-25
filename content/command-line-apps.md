@@ -1,9 +1,9 @@
 ---
 title: Command-line apps with cli
-description: Turn a struct or enum into a command-line parser with help, subcommands, environment variables and shell completions.
+description: Write a struct, and the cli library turns its fields into options with help text and shell completions.
 ---
 
-To parse a command line, you describe it as a type and let the `cli` library fill it in. `cli` ships with `std`, so there's no package to add, but its path is `cli` rather than `std.cli`.
+`cli` ships with `std`, so there's no package to add, but you write its path as `cli` rather than `std.cli`.
 
 ## Parsing into a struct
 
@@ -40,7 +40,7 @@ test "options can come before or after names" {
 
 The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name for the help text, so if you call `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }` and pass the name and version yourself, you don't need `Process`.
 
-These flags work without any code: `-h`, `--help`, `--help-all` and `--completions`, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
+A `cli` program gets `-h`, `--help`, `--help-all` and `--completions` without writing any code for them, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
 
 ## Fields and types
 
@@ -162,7 +162,7 @@ Options:
   -V, --version     Print version
 ```
 
-A subcommand's line in this list comes from the comment or `help` on the **variant**, and a comment on the struct it holds isn't used.
+A subcommand's line in this list comes from the comment or `help` on the variant, and a comment on the struct it holds isn't used.
 
 To do something when no subcommand is given, mark one variant `root: true`. Its options and operands then belong to the bare command.
 
@@ -198,7 +198,7 @@ For more information, try '--help'.
 
 If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 for help, version and completions, and 2 for a mistake. `cli.report(u)` prints it to the right stream and returns that code.
 
-`cli.refuse("...")` makes a `cli.Usage` for a rule of your own, and you `fail` with it the same way.
+For a rule of your own, build the failure with `cli.refuse("...")`, which returns a `cli.Usage`, and `fail` with it.
 
 If other programs read your tool's errors, switch the error style to `.Compact`, which prints one line, or `.Json`, which prints one object:
 

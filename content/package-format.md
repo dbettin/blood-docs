@@ -1,9 +1,9 @@
 ---
 title: Package format
-description: Every file, field and rule in a Blood package, from package.blood and workspace.blood to the lock file.
+description: Only the name is required in package.blood, and every other field is optional.
 ---
 
-A Blood package is a folder with a `package.blood` in it. That one file says what the package is called, what it depends on and what it's allowed to touch. This page is for looking things up; [Packages](packages) shows the everyday commands.
+A Blood package is a folder with a `package.blood` in it. That one file says what the package is called, what it depends on and what it's allowed to touch. You'll mostly change it through commands such as `blood pkg add`, which are on [Packages](packages), and come here to look up a field.
 
 ## Files
 
@@ -31,7 +31,7 @@ By convention, a package's name, folder and namespace match, so `ui.desktop` liv
 
 ## Syntax
 
-A manifest is a Blood value, read with the compiler's own lexer. It holds only data, so these rules apply to all three files:
+A manifest is a Blood value, read with the compiler's own lexer. Because it holds only data, a few rules apply to all three files:
 
 - Strings can't interpolate. Write a literal dollar sign as `$$`.
 - An unknown field is an error, and so is a field written twice.
@@ -40,7 +40,7 @@ A manifest is a Blood value, read with the compiler's own lexer. It holds only d
 
 ## package.blood
 
-Only `name` is required. This one uses most of the fields:
+This manifest uses most of the fields:
 
 ```blood show title="package.blood"
 Package {
@@ -196,7 +196,7 @@ Any other flag is refused, because some compiler and linker flags can run code o
 
 ## Batch
 
-Files load in batches. Without `batches`, a package has one for its code and one for its test files, which builds skip. To choose yourself:
+Files load in batches. Without `batches`, a package has one for its code and one for its test files, which builds skip. You can list the batches yourself instead:
 
 ```blood show
 batches: [

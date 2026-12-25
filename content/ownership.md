@@ -1,15 +1,15 @@
 ---
 title: Ownership
-description: Who frees a value, who may read or change it, and what the compiler refuses.
+description: Every value has one owner, and the compiler refuses code that uses a value after it's gone.
 ---
 
-Ownership settles who cleans up. It works like a book that belongs to you: friends can read it, one of them can borrow it to write notes in it, and you can give it away for good, after which it's no longer yours to lend. Whoever owns it last throws it out.
+Blood doesn't need a garbage collector, because the compiler tracks who owns each value and who is borrowing it. Think of a book you own: several friends can read it at once, or one can take it to write notes in, and once you give it away it's no longer yours to lend.
 
 ## Owners and borrows
 
-Every value has one **owner**, which frees it, and other code can **borrow** it, either many readers at once or one writer. Blood needs no garbage collector because the compiler checks this.
+Each value has one owner, and the owner frees it. Other code can borrow the value, with either many readers at once or one writer, and the compiler checks that your code keeps to this.
 
-The rules are close to Rust's, but **you never write a lifetime**. For each function, the checker works out what its result can point into and what it can change, then checks every caller against that.
+The rules are close to Rust's, but you never write a lifetime. The checker works out, for each function, what its result can point into and what it can change, and then checks every caller against that.
 
 > [!RUST]
 > There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)).
@@ -57,9 +57,9 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## Views
 
-A **view** is a read-only borrow kept in a variable. `let w = v[0]` makes `w` a view of `v[0]`, not a copy, and slices such as `s[1..4]` are views too.
+When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow kept in a variable, with nothing copied. Slices such as `s[1..4]` are views too.
 
-A view **locks** the place it points into until the view's last use, which can come before the end of the block:
+While a view is alive, the place it points into is locked. The lock lasts until the view's last use, which can come well before the end of the block:
 
 ```blood
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -87,7 +87,7 @@ pub fn first_len(mut v: Vec<str>) -> u64 {
 
 ## Where views come from
 
-A view's **origins** are the places it may point into. When a function returns a view of its parameters, the caller's arguments stay locked while the result is used:
+The places a view may point into are called its origins. A function can return a view of its parameters, and then the caller's arguments stay locked for as long as the result is used:
 
 ```blood
 pub fn longer(a: str, b: str) -> view str {

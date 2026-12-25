@@ -1,6 +1,6 @@
 ---
 title: Defaults
-description: What Blood picks when you don't say, what each choice costs you, and the switch that changes it.
+description: Unless you say otherwise, Blood traps on integer overflow and builds for recent CPUs.
 ---
 
 ## Summary
@@ -20,9 +20,9 @@ description: What Blood picks when you don't say, what each choice costs you, an
 
 ## Maps
 
-`Map`, `Set` and `std.OrderedMap` hash without a random seed. That makes them fast, gives the same order on every run, and lets them work at compile time. It also means someone who can choose the keys can pick ones that collide and make every lookup scan the map.
+`Map`, `Set` and `std.OrderedMap` hash without a random seed. That keeps them fast, gives the same order on every run and lets them work at compile time, but it also lets someone who can choose the keys pick ones that collide, and then every lookup scans the map.
 
-**Don't put keys from users or the network in them.** Use `std.SecureMap<K, V>`, which hashes with SipHash-1-3 and its own random key. `std.SecureMap.new()` needs `std.sys.Random` for that key, and `with_key(key)` takes a fixed one for tests and compile-time code.
+So keys that come from users or the network belong in a `std.SecureMap<K, V>` instead, which hashes with SipHash-1-3 and its own random key. `std.SecureMap.new()` needs `std.sys.Random` for that key, and `with_key(key)` takes a fixed one for tests and compile-time code.
 
 ```blood
 test "secure map for untrusted keys" {
@@ -38,11 +38,11 @@ The `http` package never puts request headers in a map. It scans them in order a
 
 ## Arithmetic
 
-`+`, `-`, `*`, unary `-`, shifts and division are checked in every build, [including release](performance#release-builds-still-check-overflow). Overflow stops the program with `integer_overflow` rather than wrapping into a wrong answer, so hashes and checksums that want wrapping say so with `@overflow(wrap)` on the function.
+`+`, `-`, `*`, unary `-`, shifts and division are checked in every build, [including release](performance#release-builds-still-check-overflow). On overflow the program stops with `integer_overflow`. Code that needs wrapping arithmetic, such as a hash or a checksum, asks for it with `@overflow(wrap)` on the function.
 
 ## Memory
 
-Blood has no garbage collector and no hidden reference counts. Only types made for sharing, such as `Shared`, `Channel` and `Sink`, count references. A `str` of up to 23 bytes needs no allocation:
+Blood has no garbage collector, and the only types that count references are the ones made for sharing, such as `Shared`, `Channel` and `Sink`. A `str` of up to 23 bytes needs no allocation:
 
 ```blood
 test "strings and buffers are 24 bytes" {
@@ -51,13 +51,13 @@ test "strings and buffers are 24 bytes" {
 }
 ```
 
-A thread keeps small blocks it frees and reuses them:
+Each thread keeps the small blocks it frees and hands them out again. Where a freed block goes depends on its size:
 
 - Blocks up to 4 KiB go on free lists that hold at most about 202 KiB per thread.
 - 32- and 64-byte blocks come from 16 KiB slabs. After a burst, a thread keeps up to a quarter of its peak, between 4 and 64 MiB. A pool worker keeps 512 KiB between batches and 128 KiB when idle.
 - Larger blocks go straight to the system allocator, and a thread gives everything back when it exits.
 
-These switches help find memory bugs:
+To hunt a memory bug, set one of these:
 
 | Set | Effect |
 |---|---|

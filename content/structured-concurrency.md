@@ -1,15 +1,13 @@
 ---
 title: Structured concurrency
-description: Running concurrent tasks inside a block that waits for every one of them to finish before it returns.
+description: A block that starts tasks can't return until all of them have finished.
 ---
 
-A task is work that runs alongside other work, such as two downloads at once. "Structured" means no task gets left behind, much like a school trip: the bus doesn't leave until every child is back on it.
+When you start two downloads at once, each one runs as a task. In Blood every task belongs to the block of code that started it, the way a school bus doesn't leave until every child is back on it. If the block is cancelled its tasks are cancelled too, and a task's failure comes back to the code that started it, so no task is left running on its own.
 
 ## Running tasks
 
-Every concurrent task belongs to a block of code, and the block waits for it before returning. Cancelling the block cancels its tasks, and failures come back to the code that started them.
-
-Code that runs tasks needs the `std.tasks.Tasks` service. `main` or the test chooses how tasks run by providing a layer. `Tasks` has no default layer, so `main` provides one in its body and leaves `Tasks` out of its own `needs` (listing it is refused with `service_wiring`):
+A function that runs tasks needs the `std.tasks.Tasks` service, and `main` or the test decides how they run by providing a layer. `Tasks` has no default layer, so `main` provides one in its body and leaves `Tasks` out of its own `needs`, where listing it is refused with `service_wiring`:
 
 | Layer | Runs tasks |
 |---|---|

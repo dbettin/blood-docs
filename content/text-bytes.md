@@ -1,6 +1,6 @@
 ---
 title: Text and bytes
-description: str, slices of text, byte buffers, UTF-8 and binary reading and writing.
+description: A str is always valid UTF-8, and a short one is stored without allocating.
 ---
 
 ## Text and byte types
@@ -16,7 +16,7 @@ description: str, slices of text, byte buffers, UTF-8 and binary reading and wri
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
-In 0.0.22 a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way, doesn't. If you pass one to a `[T]` or `[u8]` parameter, it's refused with `type_mismatch`, so call `.view_of()` on it instead:
+The exception in 0.0.22 is a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`, so call `.view_of()` on it first:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -51,7 +51,7 @@ test "str methods" {
 }
 ```
 
-Common methods: `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`, `contains`, `starts_with`, `ends_with`, `replace`, `chars`, `byte(i)` and `push`. `len()` counts bytes, not characters.
+The methods you'll use most are `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`, `contains`, `starts_with`, `ends_with`, `replace`, `chars`, `byte(i)` and `push`. Keep in mind that `len()` counts bytes, not characters.
 
 ## Slicing text
 

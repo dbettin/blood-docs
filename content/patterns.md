@@ -1,11 +1,11 @@
 ---
 title: Pattern matching
-description: match, is, let-else and guards.
+description: The compiler refuses a match that misses a case.
 ---
 
 ## match
 
-`match` picks the first arm whose pattern fits. The checker makes sure it covers every case, and `_` matches whatever's left.
+`match` tries its arms from the top and runs the first one whose pattern fits. Every possible value needs an arm somewhere, and `_` catches whatever the earlier arms leave.
 
 ```blood
 pub enum Shape {
@@ -90,7 +90,7 @@ The `else` block must leave with `return`, `break`, `continue` or `fail`.
 
 ## Matching owned values
 
-`match x` borrows `x`. To take ownership of the payloads, write `match move x`. For an `Option` holding a [linear](linear-types) value, `if move x is .Some(v)` consumes it.
+A plain `match x` only borrows `x`, so write `match move x` when the arms need to take ownership of the payloads. For an `Option` holding a [linear](linear-types) value, `if move x is .Some(v)` consumes it.
 
 ## Derive instead of matching by hand
 

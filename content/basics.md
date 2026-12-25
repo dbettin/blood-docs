@@ -1,6 +1,6 @@
 ---
 title: Basics
-description: Files, namespaces, variables, numbers, strings and visibility.
+description: Blood has no imports, so you call everything by its full path.
 ---
 
 ## Files and namespaces
@@ -26,7 +26,7 @@ test "Line.total multiplies" {
 
 Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, so you can call it as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
-Only `//` and `///` comments exist, and `/* */` is a syntax error. Statements end at the end of the line. A `;` is accepted, but you only need one to put two statements on a line. An empty block is `{}`.
+Only `//` and `///` comments exist, and `/* */` is a syntax error. A statement ends at the end of its line, and although `;` is accepted, you only need it to put two statements on one line. An empty block is `{}`.
 
 ## Variables
 
@@ -106,7 +106,7 @@ test "checked and wrapping arithmetic" {
 }
 ```
 
-For wrapping arithmetic, use `wrapping_add` and the other `wrapping_` methods for one operation, or `@overflow(wrap)` on a whole function. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. `??` binds loosely, so wrap it in parentheses before comparing. `/` truncates toward zero and `%` takes the sign of the left operand.
+When you want wrapping, call `wrapping_add` or another `wrapping_` method for a single operation, or put `@overflow(wrap)` on a whole function. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. Because `??` binds loosely, put the `??` expression in parentheses before you compare it, as the test does. `/` truncates toward zero and `%` takes the sign of the left operand.
 
 ### Conversions
 
@@ -123,7 +123,7 @@ test "conversions" {
 }
 ```
 
-Integer conversions keep the low bits and never trap. Float to integer conversions truncate toward zero and saturate, and NaN becomes 0. If a value might not fit, check it before converting.
+Integer conversions keep the low bits and never trap, so check a value that might not fit before you convert it. Float to integer conversions truncate toward zero and saturate, and NaN becomes 0.
 
 Comparing unsigned integers of different widths works without a conversion: `i < x` with `i: u32` and `x: u64` widens `i`. Arithmetic never widens implicitly.
 
@@ -165,7 +165,7 @@ test "interpolation" {
 }
 ```
 
-`"$u.name"` would insert `u` and then the text `.name`. Use braces for anything longer than a name. `$$` is a literal dollar sign.
+`"$u.name"` would insert `u` followed by the text `.name`, so use braces for anything longer than a plain name. `$$` is a literal dollar sign.
 
 | Literal | Meaning |
 |---|---|

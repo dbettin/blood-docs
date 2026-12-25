@@ -1,6 +1,6 @@
 ---
 title: Modules and WASI
-description: Build small WebAssembly modules with no imports, call them from JavaScript, and run command-line programs under WASI.
+description: JavaScript can call any Blood function you mark with @export.
 ---
 
 ## Build a module
@@ -35,14 +35,14 @@ Package {
 }
 ```
 
-`caps: []` says the package touches nothing outside its own memory. Test it natively as usual, then build the module:
+`caps: []` says the package touches nothing outside its own memory. You test it natively like any other package and then build the module:
 
 ```sh
 blood test
 blood build words.count_words --target wasm32-unknown-unknown --emit cdylib -o words.wasm
 ```
 
-With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has **no imports**, so it needs no JavaScript glue file or WASI shim. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
+With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has no imports, so you don't need a JavaScript glue file or a WASI shim to load it. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
 
 Building for WebAssembly needs a Clang with the `wasm32` backend and `wasm-ld`. On a Mac, Apple's Clang lacks the backend, so install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Clang 18 that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)), and the fix is in 0.0.21. The module above was built with Clang 19, and [Cross-compiling](targets#webassembly) has the setup.
 
@@ -64,7 +64,7 @@ console.log(e.count_words(ptr, text.length))   // 3n
 e.blood_free(ptr, text.length)
 ```
 
-Things that catch people out:
+A few details catch people out the first time they call a module:
 
 - A `u64` comes back as a JavaScript `BigInt`, which is why the output is `3n`. A `u32` comes back as a signed number, so write `x >>> 0` to read it unsigned.
 - `blood_alloc` returns 0 when it fails.
@@ -90,7 +90,7 @@ For anything more, use `wasm32-unknown-unknown` and pass data through exports, a
 
 ## Calling JavaScript from Blood
 
-Imports work like [calling C](ffi). You declare them in an `extern service` and list the symbols in `ffi.symbols`. A WebAssembly package that imports from the host needs `ld_flags: ["--allow-undefined"]` in its `Link`, so give those imports their own small package.
+Imports work like [calling C](ffi): you declare them in an `extern service` and list the symbols in `ffi.symbols`. A WebAssembly package that imports from the host needs `ld_flags: ["--allow-undefined"]` in its `Link`, so give those imports their own small package.
 
 For WebAssembly, `ld_flags` accepts `--allow-undefined`, `--export-memory` and `-L<dir>`. `wasm-ld` rejects `-pthread` and `-Wl,-rpath,<dir>`, which work only for native targets. For any other linker flag, point `BLOOD_WASM_LD` at a script that runs `wasm-ld` with it.
 
@@ -110,4 +110,4 @@ Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON,
 | For size | **56,040 B** | 74,777 B |
 | For size, then `wasm-opt -Oz` | **52,093 B** | 71,464 B |
 
-That's 25% to 27% smaller after compression. Rebuilding the Blood half with 0.0.21 on Linux, with Clang 19 and `gzip -9 -n`, gave 73,800 bytes for the default build, 64,493 with `--opt z`, and 58,852 after `wasm-opt -Oz` (Binaryen 120). Those are 5%, 15% and 13% larger than the table, but still 14% to 23% below Rust's numbers, which weren't rebuilt. We don't know which flags the upstream "for size" build used, so the last two may not be built the same way. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.
+That's 25% to 27% smaller after compression. Rebuilding the Blood half with 0.0.21 on Linux, with Clang 19 and `gzip -9 -n`, gave 73,800 bytes for the default build, 64,493 with `--opt z`, and 58,852 after `wasm-opt -Oz` (Binaryen 120). Those are 5%, 15% and 13% larger than the table, but still 14% to 23% below Rust's numbers, which weren't rebuilt. The upstream table doesn't say which flags its "for size" build used, so the last two may not be built the same way. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.

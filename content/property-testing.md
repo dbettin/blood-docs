@@ -1,9 +1,9 @@
 ---
 title: Property testing
-description: Generated input, shrinking to a small failing case, fuzzing and replay tokens, built into blood test.
+description: blood test can make up inputs for you, then shrink a failing one until it's easy to read.
 ---
 
-An ordinary test checks examples you thought of, such as "25 rows need one page". A property test checks a rule that should hold for any input, such as "every row fits on some page". Blood makes up the inputs, and when one breaks the rule, it looks for a smaller one that breaks it too, because "fails with 1 row" is easier to debug than "fails with 535".
+The examples you write by hand, such as "25 rows need one page", only cover the cases you thought of. In a property test you state a rule that should hold for any input, such as "every row fits on some page", and let the runner try inputs against it. When one breaks the rule, Blood keeps looking for a smaller input that also breaks it, since "fails with 1 row" is easier to debug than "fails with 535".
 
 ## A test with generated input
 
@@ -118,7 +118,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case, and Blood 0.0.21 printed:
+Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case, deposit 1, lock, withdraw 1, and Blood 0.0.21 printed:
 
 ```text
 fail cases=6 seed=5: assertion_failed: 81 < 104
@@ -126,8 +126,6 @@ original: bt1_41_showcase.a locked balance never decreases_5_8_1_71_2_197_1_33_0
 shrink: 144/192 probes
 reduced: bt1_41_showcase.a locked balance never decreases_5_3_1_1_0_2_1
 ```
-
-That's deposit 1, lock, withdraw 1.
 
 ## More seeds, fuzzing and replay
 
@@ -163,7 +161,7 @@ A failure prints a `replay token`, which you can pass back with `replay:` to rer
 
 ### Differential testing
 
-`verify.compare` runs a fast implementation and a simple reference on the same drawn input and shrinks any disagreement:
+`verify.compare` runs a fast implementation and a simple reference on the same drawn input and shrinks any disagreement. Blood's own SIMD kernels are tested against their plain versions this way:
 
 ```blood show
 test "fast max matches the reference" (seed: u64) {
@@ -175,5 +173,3 @@ test "fast max matches the reference" (seed: u64) {
     )
 }
 ```
-
-This is how Blood's own SIMD kernels are tested against their plain versions.

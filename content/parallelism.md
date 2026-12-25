@@ -1,11 +1,11 @@
 ---
 title: Parallelism
-description: Spread CPU work over every core with par_map, par_for and disjoint mutable chunks.
+description: par_map runs a function over a list on every core and returns the results in order.
 ---
 
 ## par_map
 
-For CPU-bound work over a list, `std.tasks.par_map` splits the list into one run per pool thread, including the calling thread, and returns the results in the original order:
+Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run per pool thread, counting the calling thread as one of them, and hands back one result per item, in the original order:
 
 ```blood
 pub fn popcount(b: u8) -> u64 {
@@ -67,7 +67,7 @@ These functions take `[T]`. In 0.0.22, a value typed `view Vec<T>`, such as a pa
 
 ## What workers can reach
 
-Workers only reach `shareable` services and thread-safe state such as `Atomic` and `Mutex`. Channels, locks and most `std.sys` I/O give up the worker's slot while they wait, so other work can run. Most `std.os` calls and C calls don't, so keep them out of hot parallel loops.
+A worker can only use `shareable` services and thread-safe state such as `Atomic` and `Mutex`. When a worker waits on a channel, a lock or most `std.sys` I/O, it gives up its slot so other work can run, but most `std.os` calls and C calls hold on to it, so keep them out of hot parallel loops.
 
 ## Pool size
 

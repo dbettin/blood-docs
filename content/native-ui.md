@@ -1,13 +1,13 @@
 ---
 title: Native UI
-description: GPU-drawn desktop, iOS and browser apps with the ui package, and terminal apps with tui.
+description: The ui package draws desktop, iOS and browser apps on the GPU, and tui draws in a terminal.
 ---
 
 ## App structure
 
 ![A release checklist app with four switches, a progress bar and a Publish button](assets/ui.png)
 
-Blood's `ui` package draws native windows on the GPU, using Metal on Apple platforms, Vulkan through wgpu-native on Linux, and in the browser a canvas renderer fed by a WebAssembly module. It doesn't sit on a web view or a widget toolkit, and does its own layout, text, keyboard input, screen reader support and animation. You write an app as a **state** value, a **draw** function that describes the screen for that state, and an **update** function, `on`, that changes the state when a message arrives.
+`ui` renders with Metal on Apple platforms and with Vulkan through wgpu-native on Linux, and in the browser a WebAssembly module feeds a canvas renderer. There's no web view or widget toolkit underneath, so layout, text, keyboard input, screen reader support and animation are all done by `ui` itself. An app is a state value, a `draw` function that describes the screen for that state, and an update function, `on`, that changes the state when a message arrives.
 
 The app in the picture is 64 lines, and this is all of its logic:
 
@@ -53,7 +53,7 @@ blood run ui.checklist.main
 
 ## Layout
 
-`v.col`, `v.row`, `v.stack`, `v.scroll`, `v.grid` and `v.list` open a group, and the trailing block fills it. Every element takes a **key**, a string that keeps its identity across frames so animations and focus follow the right element.
+`v.col`, `v.row`, `v.stack`, `v.scroll`, `v.grid` and `v.list` open a group, and the trailing block fills it. Every element takes a key, a string that keeps its identity across frames so animations and focus follow the right element.
 
 ```blood show
 v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
@@ -134,7 +134,7 @@ Reading `v.width()` or `v.height()`, or using `v.list`, rebuilds the whole frame
 
 ## Testing a UI
 
-A test can drive the whole app without a window, with `ui.Scene.open` holding the app's layout, `ui.FakeShell {}` standing in for the GPU and `ui.OutlineText {}` for fonts. This test goes with the checklist app above:
+A test can drive the whole app without a window. `ui.Scene.open` holds the app's layout, `ui.FakeShell {}` stands in for the GPU and `ui.OutlineText {}` for fonts, so a test for the checklist app above looks like this:
 
 ```blood show
 test "ticking the last item enables Publish" {
@@ -181,7 +181,7 @@ Limits to plan around:
 
 - On the desktop, only the left mouse button reaches your app.
 - On Linux there's no screen reader support, no input method under Wayland and no horizontal scrolling, and triangle edges aren't antialiased.
-- A `ui.StyleId` lasts one frame. Keep `ui.Style` values across frames, not ids.
+- A `ui.StyleId` lasts one frame, so anything you keep for the next frame has to be the `ui.Style` value.
 - `v.canvas` draws at most 256 strokes and 128 triangles. `ui.lint_layout` reports how many it dropped. Use `v.tris` for larger meshes.
 - Single-line text fields turn tabs and line breaks into spaces and drop other control characters.
 - The `frost` style works only on macOS, with `overlay: true` and a fill that isn't fully opaque, and at most 8 frosted nodes draw per frame.

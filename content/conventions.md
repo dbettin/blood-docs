@@ -1,13 +1,13 @@
 ---
 title: Project conventions
-description: How to lay out a Blood repository, name its packages and decide when to split one.
+description: Put programs in apps/, libraries in pkg/ and a workspace.blood at the root.
 ---
 
 Blood checks very little of this for you. The rules come from its [style guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/blood-style.md) and [lexicon](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/lexicon.md), and where those say nothing, from how Blood's own repository is laid out. For code inside a file, see [Style and naming](style).
 
 ## Repository layout
 
-Put `workspace.blood` at the root of the repository, programs in `apps/` and libraries in `pkg/`:
+A repository with one program, `price-check`, and one library, `money`, looks like this:
 
 ```text
 shop/
@@ -40,7 +40,7 @@ Package {
 }
 ```
 
-Run everything from the root. `blood test` covers every member, and you pick a program by its entry point:
+Run commands from the root, where `blood test` covers every member and you pick a program by its entry point:
 
 ```sh
 blood test
@@ -50,9 +50,9 @@ blood run price_check.main
 blood build price_check.main -o price-check
 ```
 
-Name the folders when you lint. A bare `blood lint` also reports on the packages you fetched.
+Name the folders when you lint, because a bare `blood lint` also reports on the packages you fetched.
 
-`apps/` is a habit of Blood's repository, and the style guide has no rule for it. It does have one for `pkg/`, which is only for libraries meant for applications to use. A repository with a single package doesn't need a workspace.
+The style guide has no rule about `apps/`, which is just how Blood's repository does it. It does have one for `pkg/`: only libraries meant for applications to use go there. If your repository holds a single package, you don't need a workspace at all.
 
 ## Names
 
@@ -68,11 +68,11 @@ Name the folders when you lint. A bare `blood lint` also reports on the packages
 
 Namespaces can't contain a hyphen, which is why an app has two spellings. `blood new my-app` names the package `my_app`, so change `name` in its `package.blood` to `my-app` if you want to follow the convention.
 
-Keep unrelated libraries at the top level, as `pkg/toml` and `pkg/regex`. Don't group them under a name like `pkg/text`.
+Unrelated libraries sit side by side at the top level, as `pkg/toml` and `pkg/regex`, rather than grouped under a name like `pkg/text`.
 
 ## When to split a package
 
-Start with one package and use plain subfolders inside it. A subfolder without a `package.blood` belongs to the package around it and keeps the same namespace.
+Start with one package and organize it with plain subfolders. A subfolder without a `package.blood` belongs to the package around it and keeps its namespace.
 
 Add a child package when part of the code needs something the rest shouldn't have to carry: another capability, C code, or a dependency some users won't want. Blood's `tls` works on bytes in memory, and `tls.io`, which needs the network, is a separate package in `pkg/tls/io`.
 
@@ -99,7 +99,7 @@ Write a `///` [comment](documenting) where the name and types leave something ou
 
 ## What to commit
 
-Commit `package.lock`, so everyone builds the same dependencies, and leave out `.blood/`, which only holds caches. `blood new` writes a `.gitignore` that does this, along with an `AGENTS.md` that points coding agents at `blood guide`.
+Commit `package.lock` so everyone builds the same dependencies, and leave out `.blood/`, which only holds caches. The `.gitignore` that `blood new` writes already does this, and `blood new` also adds an `AGENTS.md` that points coding agents at `blood guide`.
 
 ## Checking names
 

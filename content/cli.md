@@ -1,9 +1,9 @@
 ---
 title: The blood command
-description: Every blood verb and flag, from check and test to profile, pkg, toolchain and the language server.
+description: Most days you only need blood check, blood test and blood build.
 ---
 
-The `blood` binary checks, tests, builds, lints, benchmarks and profiles code, and it also looks up code, manages packages and compiler versions, and runs the language server. Every verb and flag below is from blood 0.0.21, and `blood VERB -h` prints the flags for one verb.
+The rest of your work with Blood goes through the same `blood` binary, from linting, benchmarking and profiling to looking up a signature, adding a package, switching compiler versions and running the language server. The verbs and flags here are from blood 0.0.22, and `blood VERB -h` prints the flags for any one verb.
 
 ## All the verbs
 
@@ -30,7 +30,7 @@ The `blood` binary checks, tests, builds, lints, benchmarks and profiles code, a
 
 ## The store
 
-Blood keeps a **store** of checked results in `.blood/` next to your code, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
+Blood keeps a store of checked results in `.blood/` next to your code, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
 
 | You edit | Blood rechecks | Tests rerun |
 |---|---|---|
@@ -95,7 +95,7 @@ Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests 
 
 `--release` combines with `--guard` or with one sanitizer. `--fuzz` needs a value, and can't be combined with `--guard`. With `--tsan`, `blood test` turns off the runtime's cache of freed blocks for you.
 
-Some environment variables change how [tests](testing) run. `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings.
+A few environment variables also change how [tests](testing) run: `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings.
 
 ## build
 

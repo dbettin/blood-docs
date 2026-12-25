@@ -1,19 +1,19 @@
 ---
 title: Known bugs and upgrading
-description: Bugs in the current Blood release and how to get around them, plus downloads and what each release breaks.
+description: Blood is pre-alpha and releases break things, so look here before you upgrade.
 ---
 
-Every example on this site was compiled and tested with **Blood {{VERSION}}**. The [changelog](changes) has the official notes for each release and what's waiting for the next one. This page covers what you need to decide whether to upgrade, and what to change when you do.
+Every example on this site was compiled and tested with Blood {{VERSION}}. The official notes for each release, and what's waiting for the next one, are in the [changelog](changes).
 
-Blood is pre-alpha, so syntax, APIs and the local cache format can change in any release before 1.0, with no promise of compatibility.
+Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format, with no promise of compatibility.
 
-Its cryptography and TLS are **unaudited**: `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy, nginx, HAProxy or Cloudflare in front of a Blood server, or call an audited C library over [FFI](ffi).
+Nobody has audited Blood's cryptography or TLS code. That means `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy, nginx, HAProxy or Cloudflare in front of a Blood server, or call an audited C library over [FFI](ffi).
 
 ## Known bugs
 
-These still happen with blood 0.0.22.
+These bugs are still in blood 0.0.22.
 
-**A value changed in a later argument.** When a call passes a value and also changes it in another argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. Below, `read` returns 11, not 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
+If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
 
 ```blood show
 let p = P { x: 1 }
@@ -37,11 +37,11 @@ test "copy before the call" {
 }
 ```
 
-**A `view Vec<T>` or `view Bytes` doesn't pass to a generic `[T]`.** It's refused with a type mismatch such as ``expected `[u64]`, found `view std.Vec<u64>` ``. The 0.0.20 notes said direct passing would come back in 0.0.21, but it hasn't yet ([#3077](https://github.com/anomalyco/blood/issues/3077)). Pass `v.view_of()` instead, or call a method on it directly.
+Passing a `view Vec<T>` or `view Bytes` to a generic function that takes `[T]` is refused with a type mismatch such as ``expected `[u64]`, found `view std.Vec<u64>` ``. The 0.0.20 notes said direct passing would come back in 0.0.21, but it hasn't yet ([#3077](https://github.com/anomalyco/blood/issues/3077)). Pass `v.view_of()` instead, or call a method on it directly.
 
-**A slice passed to a function that clones it.** `fn first(s: str) -> str { owned(s[..1]) }`, where `owned` returns `s.clone()`, is refused with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
+Passing a slice to a function that clones it is refused too: `fn first(s: str) -> str { owned(s[..1]) }`, where `owned` returns `s.clone()`, fails with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
 
-For others, search the [open issues](https://github.com/anomalyco/blood/issues). The [Missing features](not-yet) page covers features that are missing by design or not built yet, which aren't bugs.
+For anything else, search the [open issues](https://github.com/anomalyco/blood/issues). Features that are missing by design or not built yet aren't bugs, and they're listed under [Missing features](missing-features).
 
 ## Downloads
 
@@ -66,7 +66,7 @@ A project that [pins](packages#compiler-version) a version keeps using it, and o
 blood toolchain use 0.0.22
 ```
 
-Local `.blood` caches rebuild on the first run after an upgrade. Change what the tables below list, then run `blood check` and `blood test`. A pin older than 0.0.20 is refused, as [Packages](packages#compiler-version) explains.
+Local `.blood` caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than 0.0.20 is refused, as [Packages](packages#compiler-version) explains.
 
 Every release ships its notes next to the compiler, so you can read them offline: `UPGRADE.md` says what changed, and `api-diff.txt` lists every `std` and package signature that did.
 
@@ -119,7 +119,7 @@ test "with takes a closure that fails" {
 }
 ```
 
-`api-diff.txt` lists every `std` and package signature that changed. Many of its 679 "removed" entries come back under "added" with a new spelling, such as `std.r#test.MemFs.read` and `std.test.MemFs.read`. Check a name with `blood show --sig` before you change code for it.
+Many of the 679 "removed" entries in the 0.0.21 `api-diff.txt` come back under "added" with a new spelling, such as `std.r#test.MemFs.read` and `std.test.MemFs.read`. Check a name with `blood show --sig` before you change code for it.
 
 ### To 0.0.20
 

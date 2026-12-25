@@ -1,11 +1,11 @@
 ---
 title: HTTP and SQL
-description: How to serve and call HTTP APIs with the http package, and read SQLite and PostgreSQL rows into your own structs with sql.
+description: Describe an HTTP API as a service, and Blood writes the router and the client for you.
 ---
 
 ## Declaring an API
 
-To build an HTTP API, write it as a [service](effects) with `@derive(http.Api)`, which generates a router and a typed client from that one definition. A layer answers the calls:
+Put `@derive(http.Api)` on a [service](effects) and give each operation its method and path. The derive writes a router and a typed client from that one definition, and you answer the calls in an ordinary layer:
 
 ```blood
 @derive(std.Json, Eq, Show)
@@ -86,7 +86,7 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 }
 ```
 
-`http.listen(8080)` takes connections from this machine only, and `listen_on(http.ANY_ADDR, ...)` takes them from anywhere.
+Use `listen_on(http.ANY_ADDR, ...)` as above when connections come from other machines, because `http.listen(8080)` takes them from this machine only.
 
 A [trap](errors) in a handler stops the whole server process with status 101, skipping `defer` and the drain, so in-flight requests are lost. For request data that might be bad, use calls that fail instead of trapping, such as `checked_add` instead of `+` and `v.get(i)?` instead of `v[i]`.
 
@@ -259,7 +259,7 @@ test "sql strings bind their values" {
 
 The same methods exist as functions that take SQL text and a list of values, such as `sql.query_one<Item>("SELECT id, name FROM items WHERE id = ?", [sql.int(1)])`. In plain SQL text, write `?` for each value, or `?1`, `?2` to use one value twice.
 
-`@derive(sql.Row)` matches columns to fields by name. Fields can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`. Extra columns are ignored, and a missing one fails with `Decode`. `u64` values above `std.i64.MAX` fail with `Usage`.
+A `sql.Row` field can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`. Extra columns are ignored, and a missing one fails with `Decode`. `u64` values above `std.i64.MAX` fail with `Usage`.
 
 ### Choosing the database
 
@@ -367,7 +367,7 @@ let inserted = out.exec(ins)?
 let item = out.one(one)?
 ```
 
-These layers go on top of any database:
+Three more layers wrap whatever database layer you provide:
 
 | Layer | Effect |
 |---|---|
