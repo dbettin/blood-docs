@@ -285,7 +285,11 @@ priv fn code_block(mut w: Writer, info_raw: [u8], raw: [u8]) {
     w.out.push_str("<pre><code>")
     let html = docslib.highlight(shown, if lang == "" { "text" } else { lang })
     for line in split_lines(html) {
-        w.out.push_str("<span class=\"ln\">")
+        // A wrapped line continues two columns past its own indentation, not at the left edge.
+        let b: [u8] = line
+        let n: u64 = 0
+        while n < b.len() && b[n] == ' ' { n += 1 }
+        if n > 0 { w.out.push_str("<span class=\"ln\" style=\"--in:$n\">") } else { w.out.push_str("<span class=\"ln\">") }
         w.out.push_str(if line == "" { " " } else { line })
         w.out.push_str("</span>")
     }
