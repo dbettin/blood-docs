@@ -3,12 +3,14 @@ namespace docslib
 // The sidebar, in reading order. Each slug is a file in content/.
 // Pages with a file in pages/ instead of content/ are built from custom HTML.
 
-/// One sidebar section. `is_ref` marks the standard library, whose modules the sidebar shows as a tree of topics.
+/// One sidebar section. `is_ref` marks the one the build adds the std module pages to.
 @derive(Eq, Show)
 pub struct Section {
     pub title: str
     pub pages: Vec<str>
     pub is_ref: bool = false
+    /// Links above the pages, as (URL, label), to another section's page or a part of the site this build doesn't make.
+    pub links: Vec<(str, str)> = []
 }
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
@@ -24,10 +26,10 @@ pub struct Custom {
 /// The custom pages, in sidebar order.
 pub fn customs() -> Vec<Custom> {
     [
-        Custom { slug: "tour", title: "A tour of Blood", description: "Short lessons, each with a program you can edit and run in the browser.", script: "tour.js" },
-        Custom { slug: "playground", title: "Playground", description: "Write a Blood program, compile it to WebAssembly and run it in your browser.", script: "play.js" },
-        Custom { slug: "changes", title: "Changelog", description: "Pick a Blood release to see what changed in it, or see what is waiting for the next one.", script: "changes.js" },
-        Custom { slug: "benchmarks", title: "Benchmarks", description: "Blood against ripgrep, jq, simdjson, libdeflate, libjpeg-turbo and more, from the project's published benchmark receipts." },
+        Custom { slug: "tour", title: "A tour of Blood", description: "Every lesson is a short program you can change and run.", script: "tour.js" },
+        Custom { slug: "playground", title: "Playground", description: "Write a Blood program and run it here, with nothing to install.", script: "play.js" },
+        Custom { slug: "changes", title: "Changelog", description: "Pick a release to see what changed in it.", script: "changes.js" },
+        Custom { slug: "benchmarks", title: "Benchmarks", description: "The Blood project publishes these timings, and this page shows all of them, including the ones Blood loses." },
     ]
 }
 
@@ -45,68 +47,38 @@ priv fn section(title: str, pages: [str]) -> Section {
     Section { title: title.clone(), pages: v }
 }
 
-/// The sidebar sections. The build adds the generated module pages after "std".
+/// The sidebar sections. The build adds the generated module pages, A to Z, to the reference.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "first-project", "tour", "playground"]),
+        section("Start", ["introduction", "install", "first-project", "tour", "playground", "about"]),
         section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
-        section("Effects and errors", ["errors", "effects", "layers"]),
+        section("Effects and errors", ["errors", "effects", "layers", "capabilities"]),
         section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
-        section("Tooling", ["cli", "packages", "package-format", "capabilities", "documenting"]),
+        Section { title: "Packages", pages: ["packages", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("package-format.html", "Package format")] },
         section("Performance", ["benchmarks", "tools", "performance"]),
-        section("Cross-compile", ["targets"]),
+        section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
-        section("WebAssembly", ["webassembly"]),
-        Section { title: "Library reference", pages: ["std"], is_ref: true },
+        Section { title: "Reference", pages: ["reference", "cli", "package-format", "diagnostics", "std"], is_ref: true },
         section("Libraries", ["batteries", "command-line-apps", "native-ui", "http-sql"]),
         section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
         section("Releases", ["changes", "releases", "changelog"]),
-        section("Rules and limits", ["diagnostics", "style", "conventions", "defaults", "not-yet"]),
+        section("Rules and limits", ["style", "conventions", "defaults", "missing-features"]),
         section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
     ]
 }
 
-/// The std module pages among `pages`, grouped by topic. A module no topic names lands in "Other".
-pub fn std_tree(pages: [str]) -> Vec<Section> {
-    let topics = [
-        section("Core types", ["core", "option", "option_ops", "result", "tuple", "copy", "ord", "patch", "meta"]),
-        section("Collections", ["vec", "slice", "map", "btree", "heap", "slot_map", "worklist", "bit", "soa", "iter", "sort", "algebra"]),
-        section("Text and data", ["text", "unicode", "utf16", "parse", "json", "url", "enc", "mime", "uuid"]),
-        section("Numbers", ["num", "math", "bigint", "bits", "simd", "rand"]),
-        section("Memory and bytes", ["mem", "arena", "bytes"]),
-        section("Concurrency", ["sync", "tasks"]),
-        section("System and I/O", ["sys", "os", "io", "fs_ops", "path", "time", "log", "ffi", "cpu", "hot"]),
-        section("Crypto and zip", ["hash", "hash_fast", "crypto", "compress"]),
-        section("Testing", ["test", "asserts", "draw", "gen", "tape", "sim", "perf"]),
-    ]
-    let placed: Set<str> = Set.new()
-    let _ = placed.insert("std")
-    let out: Vec<Section> = []
-    for t in topics {
-        let found: Vec<str> = []
-        for m in t.pages {
-            let slug = "std-$m"
-            for p in pages {
-                if p == slug { found.push(p.clone()) }
-            }
-            let _ = placed.insert(slug)
-        }
-        if !found.is_empty() { out.push(Section { title: t.title.clone(), pages: found, is_ref: true }) }
-    }
-    let rest: Vec<str> = []
-    for p in pages {
-        if !placed.contains(p) { rest.push(p.clone()) }
-    }
-    if !rest.is_empty() { out.push(Section { title: "Other", pages: rest, is_ref: true }) }
-    out
-}
+/// Whether `slug` is a generated std module page, such as `std-json`.
+pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 
-/// The horror paperback edition of these docs, next to the pages. Only the hidden drop under the
-/// reference and the typed word `horror` (assets/site.js) lead there.
+/// The horror paperback edition of these docs, next to the pages. Typing `horror` on any page
+/// opens it too (assets/site.js).
 pub const BOOK_URL: str = "book/"
+
+/// The package site, which the docs server serves next to the pages.
+pub const PACKAGES_URL: str = "packages/"
 
 /// The sidebar's label for a page: short enough for one line, read under its section's title.
 /// Pages not listed keep their title; std modules drop `std/`.
@@ -114,6 +86,7 @@ pub fn nav_label(slug: str, title: str) -> str {
     match slug {
         "first-project" => "First project",
         "tour" => "Tour",
+        "about" => "About",
         "blood-vs-rust" => "vs Rust",
         "blood-vs-zig" => "vs Zig",
         "with-agents" => "Setup",
@@ -130,18 +103,20 @@ pub fn nav_label(slug: str, title: str) -> str {
         "channels-sync" => "Channels",
         "property-testing" => "Property tests",
         "comptime" => "Comptime",
-        "cli" => "blood command",
+        "cli" => "blood commands",
+        "packages" => "Using packages",
+        "package-format" => "Package format",
         "documenting" => "Doc comments",
         "tools" => "Tools",
         "targets" => "Targets",
         "ffi" => "C, ObjC, Java",
-        "webassembly" => "Modules",
-        "std" => "Overview",
-        "batteries" => "Batteries",
+        "webassembly" => "WebAssembly",
+        "std" => "Standard library",
+        "reference" => "Overview",
+        "diagnostics" => "Compiler errors",
         "command-line-apps" => "CLI apps",
         "style" => "Style",
         "conventions" => "Conventions",
-        "not-yet" => "Missing features",
         "releases" => "Known bugs",
         "changelog" => "Tool releases",
         _ => if title.starts_with("std/") { title[4..title.len()].clone() } else { title.clone() },

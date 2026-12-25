@@ -1,9 +1,9 @@
 ---
 title: std/mime
-description: MIME types from file extensions. 5 public items, generated from blood's own signatures and doc comments.
+description: MIME types from file extensions.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/mime` has 5 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/mime.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-mime-SniffOptions"><a class="ref-name" href="#std-mime-SniffOptions">std.mime.SniffOptions</a></div>
+<div class="ref-item" id="std-mime-SniffOptions"><a class="ref-name" href="#std-mime-SniffOptions">std.mime.SniffOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood#L175" target="_blank" rel="noopener" aria-label="std.mime.SniffOptions on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct SniffOptions { scriptable: bool }
@@ -25,7 +27,7 @@ Options controlling `sniff_with`.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-mime-from_extension"><a class="ref-name" href="#std-mime-from_extension">std.mime.from_extension</a></div>
+<div class="ref-item" id="std-mime-from_extension"><a class="ref-name" href="#std-mime-from_extension">std.mime.from_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood#L120" target="_blank" rel="noopener" aria-label="std.mime.from_extension on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn from_extension(ext: str) -> Option<str> from {}
@@ -37,7 +39,7 @@ Accepts at most one optional leading `'.'` (both `"html"` and `".html"` yield
 `.Some("text/html")`, while `""`, `"."`, `".."`, `"..html"`, `"a.b"`, non-ASCII text, and
 unknown extensions yield `.None`).
 
-<div class="ref-item" id="std-mime-from_path"><a class="ref-name" href="#std-mime-from_path">std.mime.from_path</a></div>
+<div class="ref-item" id="std-mime-from_path"><a class="ref-name" href="#std-mime-from_path">std.mime.from_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood#L139" target="_blank" rel="noopener" aria-label="std.mime.from_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn from_path(path: str) -> Option<str> from {}
@@ -53,7 +55,7 @@ verbatim paths `"\\\\?\\..."` treat only `'\\'` as a separator). Returns `.None`
 empty, ends with `'/'` or `'\\'`, has no extension in its final component (such as
 `"dir.html/noext"`, `".gitignore"`, or `"/a/.env"`), or has an unknown extension.
 
-<div class="ref-item" id="std-mime-sniff"><a class="ref-name" href="#std-mime-sniff">std.mime.sniff</a></div>
+<div class="ref-item" id="std-mime-sniff"><a class="ref-name" href="#std-mime-sniff">std.mime.sniff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood#L191" target="_blank" rel="noopener" aria-label="std.mime.sniff on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn sniff(bytes: [u8]) -> str from {}
@@ -67,7 +69,7 @@ Pure (`needs {}`), allocation-free (`@budget(max_heap_allocs: 0)`), and returns 
 strings from `from_extension`'s canonical media types (`from {}`), except that `ftyp`
 boxes matching `"M4A "` return `video/mp4` rather than `audio/mp4` (see `sniff_with`).
 
-<div class="ref-item" id="std-mime-sniff_with"><a class="ref-name" href="#std-mime-sniff_with">std.mime.sniff_with</a></div>
+<div class="ref-item" id="std-mime-sniff_with"><a class="ref-name" href="#std-mime-sniff_with">std.mime.sniff_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mime.blood#L212" target="_blank" rel="noopener" aria-label="std.mime.sniff_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn sniff_with(bytes: [u8], options: SniffOptions) -> str from {}

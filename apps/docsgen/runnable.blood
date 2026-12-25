@@ -1,7 +1,7 @@
 namespace docsgen
 
-// data/runnable.json: the checked Blood blocks that define `fn main(` and build for the
-// playground, which gives them a Run button.
+// data/runnable.json: the checked Blood blocks the playground builds, or refuses for the reason
+// the page gives. They get a Run button.
 //
 // Each block is built the way the server's POST /api/build does it, in a play package of its
 // own, so no server needs to be running: the endpoint is only a wrapper around
@@ -11,18 +11,6 @@ const MAX_PROGRAM: u64 = 32768
 const MAX_LOG: u64 = 1048576
 const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
 const PLAY_MANIFEST: str = "Package {\n    name: \"play\"\n    entry: \"play.main\"\n    caps: [.Stdio]\n    ffi: Ffi { common: Link { ld_flags: [\"--allow-undefined\"] } }\n}\n"
-
-/// Whether `code` matches `/\bfn main\(/`.
-pub fn has_main(code: str) -> bool {
-    let b: [u8] = code
-    let at: u64 = 0
-    loop {
-        let hit = docslib.find_from(b, at, b"fn main(")
-        if hit >= b.len() { return false }
-        if hit == 0 || !docslib.is_word(b[hit - 1]) { return true }
-        at = hit + 1
-    }
-}
 
 priv fn is_name(c: u8) -> bool { docslib.is_word(c) || c == '.' }
 
@@ -119,18 +107,20 @@ pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, st
     if utf16_len(code) > MAX_PROGRAM { return .Some("program too long (32 KB max)") }
     std.sys.Fs.make_dir_all(play_dir)?
     write(std.path.join(play_dir, "package.blood"), PLAY_MANIFEST)?
-    write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${strip_namespace(code)}")?
-    let cmd = std.sys.command(blood_path())
-    for a in ["build", "play.main", "--target", "wasm32-wasip1", "-o", "play.wasm"] { std.sys.arg(mut cmd, a) }
-    std.sys.in_dir(mut cmd, play_dir)
-    cmd.stdout = .Capture
-    cmd.stderr = .Capture
-    cmd.env = .Some(environment(true))
-    std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
-    let out = std.sys.Process.run_status(cmd)?
-    if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG { return .Some("compile timed out after 60 s") }
-    let ok = match out.status { .Code { code: status } => status == 0, _ => false }
-    if !ok { return .Some(utf16_prefix(first_log_line("${out.stdout}${out.stderr}"), 140)) }
+    write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
+    for step in docslib.PLAY_STEPS {
+        let cmd = std.sys.command(blood_path())
+        for a in step.split(" ") { std.sys.arg(mut cmd, a) }
+        std.sys.in_dir(mut cmd, play_dir)
+        cmd.stdout = .Capture
+        cmd.stderr = .Capture
+        cmd.env = .Some(environment(true))
+        std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
+        let out = std.sys.Process.run_status(cmd)?
+        if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG { return .Some("compile timed out after 60 s") }
+        let ok = match out.status { .Code { code: status } => status == 0, _ => false }
+        if !ok { return .Some(utf16_prefix(first_log_line("${out.stdout}${out.stderr}"), 140)) }
+    }
     // The server answers with the module, so a build that leaves none fails there too.
     let _ = std.sys.Fs.read(std.path.join(play_dir, "play.wasm"))?
     .None
@@ -160,8 +150,16 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
     for f in names {
         let slug = f[0..f.len() - 3].clone()
         for s in docslib.extract(slug, std.sys.Fs.read_text(std.path.join(content, f))?) {
-            if !(s.info.mode is .Check) || !has_main(s.code) { continue }
-            if try_build(play_dir, docslib.compiled(s.code))? is .Some(why) {
+            let why = try_build(play_dir, docslib.compiled(s.code))?
+            // A refused block is worth trying when the playground refuses it for the same reason.
+            if s.info.mode is .Refused {
+                let same = false
+                if why is .Some(w) { for code in s.info.refused.split(",") { if w.contains("rejected $code") { same = true } } }
+                if same && seen.insert(s.id.clone()) { ids.push(s.id.clone()) }
+                std.sys.Stdio.write_out(if same { "refused  ${s.id}\n" } else { "skip  ${s.id}  ${why ?? "it builds"}\n" })?
+                continue
+            }
+            if why is .Some(why) {
                 std.sys.Stdio.write_out(if why.is_empty() { "skip  ${s.id}\n" } else { "skip  ${s.id}  $why\n" })?
                 continue
             }

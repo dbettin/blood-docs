@@ -19,20 +19,9 @@
   $('.layout')?.addEventListener('click', (e) => {
     if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar')) document.body.classList.remove('nav-open')
   })
-  // Standard library tree: topics stay as you left them while you move between pages.
-  const topics = $$('.ref-topic')
-  if (topics.length) {
-    const all = $('.ref-all')
-    const name = (d) => $('summary', d).firstChild.textContent
-    const label = () => { const shut = topics.every((d) => d.open); all.textContent = shut ? 'Close' : 'Open'; all.title = `${all.textContent} every topic`; all.setAttribute('aria-label', all.title) }
-    label()
-    all.hidden = false
-    for (const d of topics) d.addEventListener('toggle', () => {
-      label()
-      try { sessionStorage.setItem('ref-open', JSON.stringify(topics.filter((t) => t.open).map(name))) } catch {}
-    })
-    all.addEventListener('click', () => { const show = !topics.every((d) => d.open); for (const d of topics) d.open = show })
-  }
+  // The std module list stays as you left it while you move between pages.
+  const modules = $('.ref-topic')
+  modules?.addEventListener('toggle', () => { try { sessionStorage.setItem('ref-open', modules.open ? '1' : '') } catch {} })
   // The next page puts the sidebar back where it was, in a script right after it (page.blood).
   addEventListener('pagehide', () => { try { sessionStorage.setItem('nav-y', $('.sidebar').scrollTop) } catch {} })
 
@@ -73,13 +62,96 @@
     agentMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && agentMenu.open) { agentMenu.open = false; $('summary', agentMenu).focus() } })
   }
 
+  // Pages in parts (`<div class="pane" data-tab="Memory">`): one tab per part. Without scripts, and
+  // for agents and search, it's one page. The address keeps the open tab's first heading.
+  const panes = $$('.content .pane')
+  if (panes.length) {
+    const bar = document.createElement('div')
+    bar.className = 'pane-tabs'
+    bar.setAttribute('role', 'tablist')
+    bar.setAttribute('aria-label', 'Parts of this page')
+    const tabs = panes.map((p, i) => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.role = 'tab'; b.id = `tab-${i}`; b.textContent = p.dataset.tab
+      p.id = `pane-${i}`; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id)
+      b.setAttribute('aria-controls', p.id)
+      bar.append(b)
+      return b
+    })
+    const show = (n) => {
+      panes.forEach((p, i) => { p.hidden = i !== n; tabs[i].setAttribute('aria-selected', String(i === n)); tabs[i].tabIndex = i === n ? 0 : -1 })
+      $$('.toc li').forEach((li) => { const h = document.getElementById(decodeURIComponent($('a', li).hash.slice(1))); li.hidden = !!h?.closest('.pane[hidden]') })
+      dispatchEvent(new Event('scroll'))
+    }
+    const pick = (n) => {
+      show(n)
+      const h = $('h2[id]', panes[n])
+      if (h) history.replaceState(null, '', n ? `#${h.id}` : location.pathname)
+      // Start the new part from its top when the bar is stuck to the top of the window.
+      const top = panes[n].getBoundingClientRect().top - bar.getBoundingClientRect().bottom
+      if (top < 0) scrollBy(0, top)
+    }
+    const fromHash = () => {
+      const h = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      const n = panes.indexOf(h?.closest('.pane'))
+      if (n >= 0) { show(n); h.scrollIntoView() }
+    }
+    bar.addEventListener('click', (e) => { const n = tabs.indexOf(e.target.closest('button')); if (n >= 0) pick(n) })
+    bar.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (!d) return
+      const n = (tabs.indexOf(document.activeElement) + d + tabs.length) % tabs.length
+      pick(n); tabs[n].focus()
+    })
+    panes[0].before(bar)
+    $('.content article').classList.add('tabbed')
+    show(0); fromHash()
+    addEventListener('hashchange', fromHash)
+  }
+
+  // Run a sample where it stands. The link's own target, the playground, still opens in a new tab.
+  let runner
+  const load = () => runner ||= window.BloodRunner ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/runner.js'; s.onload = ok; s.onerror = no; document.head.append(s) })
+  document.addEventListener('click', async (e) => {
+    const link = e.target.closest('figure.code a.run')
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    const fig = link.closest('figure')
+    if (fig.dataset.busy) return
+    fig.dataset.busy = '1'
+    let box = $('.run-box', fig)
+    if (!box) {
+      box = document.createElement('div')
+      box.className = 'run-box'
+      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the playground</a><button type="button">close</button></div><pre class="run-out"></pre>'
+      $('a', box).href = link.href
+      $('button', box).addEventListener('click', () => { box.hidden = true; link.focus() })
+      fig.append(box)
+    }
+    box.hidden = false
+    const out = $('.run-out', box), status = $('.run-status', box)
+    out.textContent = ''; box.className = 'run-box'; status.textContent = 'compiling…'
+    const end = (text, bad) => { status.textContent = text; box.classList.toggle('bad', !!bad) }
+    try {
+      await load()
+      const b = await BloodRunner.build(decodeURIComponent(new URL(link.href).hash.slice('#code='.length)))
+      if (!b.ok) { out.textContent = b.text.trim(); end(b.refused ? 'refused by the compiler' : 'failed', true); return }
+      status.textContent = 'running…'
+      const r = await BloodRunner.run(b.wasm, (s) => { out.textContent += s })
+      if (r.err) out.textContent += (out.textContent ? '\n' : '') + r.err
+      end(r.code === 0 ? `done in ${Math.round(b.ms + r.ms)} ms` : `exited with ${r.code}`, r.code !== 0)
+    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy }
+  })
+
   // On-this-page highlighting
   const tocLinks = $$('.toc a')
   if (tocLinks.length) {
     const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean)
     const onScroll = () => {
-      let current = heads[0]
-      for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h
+      // Headings in a closed tab have no place on the page.
+      const shown = heads.filter((h) => h.offsetParent)
+      let current = shown[0]
+      for (const h of shown) if (h.getBoundingClientRect().top < 120) current = h
       tocLinks.forEach((a) => a.classList.toggle('active', a.hash.slice(1) === current?.id))
     }
     addEventListener('scroll', onScroll, { passive: true })
@@ -165,8 +237,8 @@
     else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) location.href = a.href }
   })
 
-  // Hidden: typing "horror" anywhere outside a text field opens the paperback edition
-  const book = $('.book-drop')
+  // Typing "horror" anywhere outside a text field opens the paperback edition
+  const book = $('.top-links a[href="book/"]')
   let typed = ''
   document.addEventListener('keydown', (e) => {
     const at = document.activeElement

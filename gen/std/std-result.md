@@ -1,9 +1,9 @@
 ---
 title: std/result
-description: Result: a value or the error that replaced it. 11 public items, generated from blood's own signatures and doc comments.
+description: Result: a value or the error that replaced it.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/result` has 11 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/result.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-Result"><a class="ref-name" href="#std-Result">std.Result</a></div>
+<div class="ref-item" id="std-Result"><a class="ref-name" href="#std-Result">std.Result</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L8" target="_blank" rel="noopener" aria-label="std.Result on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.Result<T, E> { Ok { value: T }, Err { error: E } }
@@ -25,7 +27,7 @@ An outcome kept as data (a job's result in a list). A function that just fails d
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-Result-and_then"><a class="ref-name" href="#std-Result-and_then">std.Result.and_then</a></div>
+<div class="ref-item" id="std-Result-and_then"><a class="ref-name" href="#std-Result-and_then">std.Result.and_then</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L73" target="_blank" rel="noopener" aria-label="std.Result.and_then on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.and_then<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result<T, X>, f: |move T| -> Result<U, X> fails E) -> Result<U, X> fails E
@@ -33,7 +35,7 @@ pub fn std.Result.and_then<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result
 
 The result `f` returns for the value when `r` is `Ok`, or the unchanged `Err`.
 
-<div class="ref-item" id="std-Result-err"><a class="ref-name" href="#std-Result-err">std.Result.err</a></div>
+<div class="ref-item" id="std-Result-err"><a class="ref-name" href="#std-Result-err">std.Result.err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L46" target="_blank" rel="noopener" aria-label="std.Result.err on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.err<T, X: ?Discard>(move r: Result<T, X>) -> Option<X>
@@ -41,13 +43,13 @@ pub fn std.Result.err<T, X: ?Discard>(move r: Result<T, X>) -> Option<X>
 
 The error in `r`, or `None` when it is `Ok`.
 
-<div class="ref-item" id="std-Result-error"><a class="ref-name" href="#std-Result-error">std.Result.error</a></div>
+<div class="ref-item" id="std-Result-error"><a class="ref-name" href="#std-Result-error">std.Result.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L37" target="_blank" rel="noopener" aria-label="std.Result.error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.error<T: ?Discard, E: std.Clone>(r: Result<T, E>) -> E fails { NotFound }
 ```
 
-<div class="ref-item" id="std-Result-is_ok"><a class="ref-name" href="#std-Result-is_ok">std.Result.is_ok</a></div>
+<div class="ref-item" id="std-Result-is_ok"><a class="ref-name" href="#std-Result-is_ok">std.Result.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L15" target="_blank" rel="noopener" aria-label="std.Result.is_ok on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.is_ok<T: ?Discard, E: ?Discard>(r: Result<T, E>) -> bool
@@ -55,7 +57,7 @@ pub fn std.Result.is_ok<T: ?Discard, E: ?Discard>(r: Result<T, E>) -> bool
 
 Whether `r` is `Ok`.
 
-<div class="ref-item" id="std-Result-map"><a class="ref-name" href="#std-Result-map">std.Result.map</a></div>
+<div class="ref-item" id="std-Result-map"><a class="ref-name" href="#std-Result-map">std.Result.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L55" target="_blank" rel="noopener" aria-label="std.Result.map on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.map<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result<T, X>, f: |move T| -> U fails E) -> Result<U, X> fails E
@@ -63,7 +65,7 @@ pub fn std.Result.map<T: ?Discard, X: ?Discard, U: ?Discard>(move r: Result<T, X
 
 `Ok` of `f` on the value, or the unchanged `Err`.
 
-<div class="ref-item" id="std-Result-map_err"><a class="ref-name" href="#std-Result-map_err">std.Result.map_err</a></div>
+<div class="ref-item" id="std-Result-map_err"><a class="ref-name" href="#std-Result-map_err">std.Result.map_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L64" target="_blank" rel="noopener" aria-label="std.Result.map_err on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.map_err<T: ?Discard, X: ?Discard, Y: ?Discard>(move r: Result<T, X>, f: |move X| -> Y fails E) -> Result<T, Y> fails E
@@ -71,7 +73,7 @@ pub fn std.Result.map_err<T: ?Discard, X: ?Discard, Y: ?Discard>(move r: Result<
 
 `Err` of `f` on the error, or the unchanged `Ok`.
 
-<div class="ref-item" id="std-Result-ok"><a class="ref-name" href="#std-Result-ok">std.Result.ok</a></div>
+<div class="ref-item" id="std-Result-ok"><a class="ref-name" href="#std-Result-ok">std.Result.ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L30" target="_blank" rel="noopener" aria-label="std.Result.ok on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.ok<T: ?Discard, E>(move r: Result<T, E>) -> Option<T>
@@ -80,7 +82,7 @@ pub fn std.Result.ok<T: ?Discard, E>(move r: Result<T, E>) -> Option<T>
 The value in `r`, or `None` when it is `Err`: a kept failure read back as an absent value,
 so `(try f(..)).ok()` is the `std.Option` a caller that only wants the value can take.
 
-<div class="ref-item" id="std-Result-unwrap_or"><a class="ref-name" href="#std-Result-unwrap_or">std.Result.unwrap_or</a></div>
+<div class="ref-item" id="std-Result-unwrap_or"><a class="ref-name" href="#std-Result-unwrap_or">std.Result.unwrap_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L82" target="_blank" rel="noopener" aria-label="std.Result.unwrap_or on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.unwrap_or<T, X>(move r: Result<T, X>, move fallback: T) -> T
@@ -88,7 +90,7 @@ pub fn std.Result.unwrap_or<T, X>(move r: Result<T, X>, move fallback: T) -> T
 
 The value in `r`, or `fallback` when it is `Err`.
 
-<div class="ref-item" id="std-Result-unwrap_or_else"><a class="ref-name" href="#std-Result-unwrap_or_else">std.Result.unwrap_or_else</a></div>
+<div class="ref-item" id="std-Result-unwrap_or_else"><a class="ref-name" href="#std-Result-unwrap_or_else">std.Result.unwrap_or_else</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L91" target="_blank" rel="noopener" aria-label="std.Result.unwrap_or_else on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.unwrap_or_else<T: ?Discard, X: ?Discard>(move r: Result<T, X>, f: |move X| -> T fails E) -> T fails E
@@ -96,7 +98,7 @@ pub fn std.Result.unwrap_or_else<T: ?Discard, X: ?Discard>(move r: Result<T, X>,
 
 The value in `r`, or `f` on its error when it is `Err` (`f` runs only on `Err`).
 
-<div class="ref-item" id="std-Result-value"><a class="ref-name" href="#std-Result-value">std.Result.value</a></div>
+<div class="ref-item" id="std-Result-value"><a class="ref-name" href="#std-Result-value">std.Result.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/result.blood#L21" target="_blank" rel="noopener" aria-label="std.Result.value on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Result.value<T: std.Clone, E: ?Discard>(r: Result<T, E>) -> T fails { NotFound }

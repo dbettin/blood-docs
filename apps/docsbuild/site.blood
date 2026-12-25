@@ -136,7 +136,7 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
             let content = std.path.join(std.path.join(root, "content"), "$slug.md")
             let agents = std.path.join(gen, "agents/$slug.md")
             // The std overview is written by hand; only its list of modules is generated.
-            let is_ref = sec.is_ref && slug != "std"
+            let is_ref = docslib.is_module(slug)
             let file = if is_ref { std.path.join(gen, "std/$slug.md") } else if exists(content) { content } else { agents }
             if !exists(file) {
                 std.sys.Stdio.eprintln("missing content/$slug.md")

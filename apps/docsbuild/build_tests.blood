@@ -24,3 +24,8 @@ test "slugify and uri_component match build.mjs" {
 test "plain flattens HTML for the search index" {
     assert plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
 }
+
+test "a labelled release note becomes a label with one item per sentence" {
+    let notes = "- **`pkg/tls` fixes:** adds `a. B`. `pkg/quic` needs e.g. more. Done.\n- plain. Line."
+    assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
+}

@@ -1,9 +1,9 @@
 ---
 title: std/btree
-description: BTreeMap and BTreeSet, ordered by std.Ord. 37 public items, generated from blood's own signatures and doc comments.
+description: BTreeMap and BTreeSet, ordered by std.Ord.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/btree` has 37 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -13,9 +13,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/btree/btree.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-BTreeMap"><a class="ref-name" href="#std-BTreeMap">std.BTreeMap</a></div>
+<div class="ref-item" id="std-BTreeMap"><a class="ref-name" href="#std-BTreeMap">std.BTreeMap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L71" target="_blank" rel="noopener" aria-label="std.BTreeMap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.BTreeMap<K, V>
@@ -29,7 +31,7 @@ stored entries invoke the explicit `*_cloned` methods.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-Bound"><a class="ref-name" href="#std-Bound">std.Bound</a></div>
+<div class="ref-item" id="std-Bound"><a class="ref-name" href="#std-Bound">std.Bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L44" target="_blank" rel="noopener" aria-label="std.Bound on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.Bound<T> { Unbounded, Included { value: T }, Excluded { value: T } }
@@ -43,7 +45,7 @@ One endpoint of an ordered range query on [`std.BTreeMap`](std-btree.html#std-BT
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-BTreeMap-clear"><a class="ref-name" href="#std-BTreeMap-clear">std.BTreeMap.clear</a></div>
+<div class="ref-item" id="std-BTreeMap-clear"><a class="ref-name" href="#std-BTreeMap-clear">std.BTreeMap.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L719" target="_blank" rel="noopener" aria-label="std.BTreeMap.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.clear<K, V>(mut m: BTreeMap<K, V>)
@@ -52,7 +54,7 @@ pub fn std.BTreeMap.clear<K, V>(mut m: BTreeMap<K, V>)
 Removes every entry from `m`, dropping all keys and values while keeping the outer arena
 buffer capacities for reuse.
 
-<div class="ref-item" id="std-BTreeMap-contains"><a class="ref-name" href="#std-BTreeMap-contains">std.BTreeMap.contains</a></div>
+<div class="ref-item" id="std-BTreeMap-contains"><a class="ref-name" href="#std-BTreeMap-contains">std.BTreeMap.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L752" target="_blank" rel="noopener" aria-label="std.BTreeMap.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.contains<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> bool
@@ -60,7 +62,7 @@ pub fn std.BTreeMap.contains<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> bool
 
 Returns `true` when `m` contains an entry equal to `k` under `std.Ord`.
 
-<div class="ref-item" id="std-BTreeMap-first_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-first_key_value_cloned">std.BTreeMap.first_key_value_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-first_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-first_key_value_cloned">std.BTreeMap.first_key_value_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L875" target="_blank" rel="noopener" aria-label="std.BTreeMap.first_key_value_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.first_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Option<(K, V)>
@@ -68,7 +70,7 @@ pub fn std.BTreeMap.first_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeM
 
 Returns an owned clone of the smallest `(key, value)` pair in `m`, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeMap-get_cloned"><a class="ref-name" href="#std-BTreeMap-get_cloned">std.BTreeMap.get_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-get_cloned"><a class="ref-name" href="#std-BTreeMap-get_cloned">std.BTreeMap.get_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L743" target="_blank" rel="noopener" aria-label="std.BTreeMap.get_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.get_cloned<K: std.Ord, V: std.Clone>(m: BTreeMap<K, V>, k: K) -> Option<V>
@@ -77,7 +79,7 @@ pub fn std.BTreeMap.get_cloned<K: std.Ord, V: std.Clone>(m: BTreeMap<K, V>, k: K
 Returns an owned clone of the value stored for `k`, or `None` when `k` is absent. Prefer
 [`std.BTreeMap.get_view`](std-btree.html#std-BTreeMap-get_view) when a read borrow suffices.
 
-<div class="ref-item" id="std-BTreeMap-get_view"><a class="ref-name" href="#std-BTreeMap-get_view">std.BTreeMap.get_view</a></div>
+<div class="ref-item" id="std-BTreeMap-get_view"><a class="ref-name" href="#std-BTreeMap-get_view">std.BTreeMap.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L733" target="_blank" rel="noopener" aria-label="std.BTreeMap.get_view on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.get_view<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> Option<view V>
@@ -86,7 +88,7 @@ pub fn std.BTreeMap.get_view<K: std.Ord, V>(m: BTreeMap<K, V>, k: K) -> Option<v
 Borrows the value stored for `k` in place as `view V` without cloning, or `None` when `k` is
 absent.
 
-<div class="ref-item" id="std-BTreeMap-insert"><a class="ref-name" href="#std-BTreeMap-insert">std.BTreeMap.insert</a></div>
+<div class="ref-item" id="std-BTreeMap-insert"><a class="ref-name" href="#std-BTreeMap-insert">std.BTreeMap.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L803" target="_blank" rel="noopener" aria-label="std.BTreeMap.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.insert<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V)
@@ -96,7 +98,7 @@ Sets the value at `k`: inserts `(k, v)` when absent, or overwrites its value in 
 cloning or splitting (keeping the existing key instance) and discards the previous value. Use
 [`std.BTreeMap.replace`](std-btree.html#std-BTreeMap-replace) when the previous value is needed.
 
-<div class="ref-item" id="std-BTreeMap-is_empty"><a class="ref-name" href="#std-BTreeMap-is_empty">std.BTreeMap.is_empty</a></div>
+<div class="ref-item" id="std-BTreeMap-is_empty"><a class="ref-name" href="#std-BTreeMap-is_empty">std.BTreeMap.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L715" target="_blank" rel="noopener" aria-label="std.BTreeMap.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.is_empty<K, V>(m: BTreeMap<K, V>) -> bool
@@ -104,7 +106,7 @@ pub fn std.BTreeMap.is_empty<K, V>(m: BTreeMap<K, V>) -> bool
 
 Returns `true` when `m` holds zero entries.
 
-<div class="ref-item" id="std-BTreeMap-last_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-last_key_value_cloned">std.BTreeMap.last_key_value_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-last_key_value_cloned"><a class="ref-name" href="#std-BTreeMap-last_key_value_cloned">std.BTreeMap.last_key_value_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L883" target="_blank" rel="noopener" aria-label="std.BTreeMap.last_key_value_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.last_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Option<(K, V)>
@@ -112,7 +114,7 @@ pub fn std.BTreeMap.last_key_value_cloned<K: std.Clone, V: std.Clone>(m: BTreeMa
 
 Returns an owned clone of the largest `(key, value)` pair in `m`, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeMap-len"><a class="ref-name" href="#std-BTreeMap-len">std.BTreeMap.len</a></div>
+<div class="ref-item" id="std-BTreeMap-len"><a class="ref-name" href="#std-BTreeMap-len">std.BTreeMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L711" target="_blank" rel="noopener" aria-label="std.BTreeMap.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.len<K, V>(m: BTreeMap<K, V>) -> u64
@@ -120,7 +122,7 @@ pub fn std.BTreeMap.len<K, V>(m: BTreeMap<K, V>) -> u64
 
 Returns the number of entries stored in `m`.
 
-<div class="ref-item" id="std-BTreeMap-new"><a class="ref-name" href="#std-BTreeMap-new">std.BTreeMap.new</a></div>
+<div class="ref-item" id="std-BTreeMap-new"><a class="ref-name" href="#std-BTreeMap-new">std.BTreeMap.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L696" target="_blank" rel="noopener" aria-label="std.BTreeMap.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.new<K, V>() -> BTreeMap<K, V>
@@ -128,7 +130,7 @@ pub fn std.BTreeMap.new<K, V>() -> BTreeMap<K, V>
 
 Returns an empty `BTreeMap`. Allocates nothing until the first insertion.
 
-<div class="ref-item" id="std-BTreeMap-remove"><a class="ref-name" href="#std-BTreeMap-remove">std.BTreeMap.remove</a></div>
+<div class="ref-item" id="std-BTreeMap-remove"><a class="ref-name" href="#std-BTreeMap-remove">std.BTreeMap.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L820" target="_blank" rel="noopener" aria-label="std.BTreeMap.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.remove<K: std.Ord, V>(mut m: BTreeMap<K, V>, k: K) -> Option<V>
@@ -137,7 +139,7 @@ pub fn std.BTreeMap.remove<K: std.Ord, V>(mut m: BTreeMap<K, V>, k: K) -> Option
 Removes the entry matching `k` from `m` and returns its value without cloning, or `None` when
 `k` is absent (leaving the tree untouched).
 
-<div class="ref-item" id="std-BTreeMap-replace"><a class="ref-name" href="#std-BTreeMap-replace">std.BTreeMap.replace</a></div>
+<div class="ref-item" id="std-BTreeMap-replace"><a class="ref-name" href="#std-BTreeMap-replace">std.BTreeMap.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/btree.blood#L811" target="_blank" rel="noopener" aria-label="std.BTreeMap.replace on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.replace<K: std.Ord, V>(mut m: BTreeMap<K, V>, move k: K, move v: V) -> Option<V>
@@ -154,9 +156,11 @@ present, or `None` otherwise.
 
 ## std/btree/iter.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-BTreeMap-entries_cloned"><a class="ref-name" href="#std-BTreeMap-entries_cloned">std.BTreeMap.entries_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-entries_cloned"><a class="ref-name" href="#std-BTreeMap-entries_cloned">std.BTreeMap.entries_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L132" target="_blank" rel="noopener" aria-label="std.BTreeMap.entries_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.entries_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>) -> Vec<(K, V)>
@@ -164,7 +168,7 @@ pub fn std.BTreeMap.entries_cloned<K: std.Clone, V: std.Clone>(m: BTreeMap<K, V>
 
 Returns owned clones of all `(key, value)` pairs in `m` in ascending key order.
 
-<div class="ref-item" id="std-BTreeMap-for_each"><a class="ref-name" href="#std-BTreeMap-for_each">std.BTreeMap.for_each</a></div>
+<div class="ref-item" id="std-BTreeMap-for_each"><a class="ref-name" href="#std-BTreeMap-for_each">std.BTreeMap.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L29" target="_blank" rel="noopener" aria-label="std.BTreeMap.for_each on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.for_each<K, V>(m: BTreeMap<K, V>, f: |K, V| -> () fails E) fails E
@@ -173,7 +177,7 @@ pub fn std.BTreeMap.for_each<K, V>(m: BTreeMap<K, V>, f: |K, V| -> () fails E) f
 Calls `f` on every `(key, value)` pair in `m` in ascending key order, borrowing each entry
 without cloning or allocating traversal state.
 
-<div class="ref-item" id="std-BTreeMap-for_each_range"><a class="ref-name" href="#std-BTreeMap-for_each_range">std.BTreeMap.for_each_range</a></div>
+<div class="ref-item" id="std-BTreeMap-for_each_range"><a class="ref-name" href="#std-BTreeMap-for_each_range">std.BTreeMap.for_each_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L70" target="_blank" rel="noopener" aria-label="std.BTreeMap.for_each_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.for_each_range<K: std.Ord, V>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>, f: |K, V| -> () fails E) fails E
@@ -183,7 +187,7 @@ Calls `f` on every `(key, value)` pair in `m` whose key falls within `(lo, hi)` 
 each [`std.Bound`](std-btree.html#std-Bound)), in ascending key order, borrowing each entry without cloning. Empty or
 inverted ranges visit zero entries.
 
-<div class="ref-item" id="std-BTreeMap-keys_cloned"><a class="ref-name" href="#std-BTreeMap-keys_cloned">std.BTreeMap.keys_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-keys_cloned"><a class="ref-name" href="#std-BTreeMap-keys_cloned">std.BTreeMap.keys_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L116" target="_blank" rel="noopener" aria-label="std.BTreeMap.keys_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.keys_cloned<K: std.Clone, V>(m: BTreeMap<K, V>) -> Vec<K>
@@ -191,7 +195,7 @@ pub fn std.BTreeMap.keys_cloned<K: std.Clone, V>(m: BTreeMap<K, V>) -> Vec<K>
 
 Returns owned clones of all keys in `m` in ascending order.
 
-<div class="ref-item" id="std-BTreeMap-pop_first"><a class="ref-name" href="#std-BTreeMap-pop_first">std.BTreeMap.pop_first</a></div>
+<div class="ref-item" id="std-BTreeMap-pop_first"><a class="ref-name" href="#std-BTreeMap-pop_first">std.BTreeMap.pop_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L6" target="_blank" rel="noopener" aria-label="std.BTreeMap.pop_first on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.pop_first<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
@@ -200,7 +204,7 @@ pub fn std.BTreeMap.pop_first<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
 Removes and returns the smallest `(key, value)` pair in `m` without cloning, or `None` when
 empty.
 
-<div class="ref-item" id="std-BTreeMap-pop_last"><a class="ref-name" href="#std-BTreeMap-pop_last">std.BTreeMap.pop_last</a></div>
+<div class="ref-item" id="std-BTreeMap-pop_last"><a class="ref-name" href="#std-BTreeMap-pop_last">std.BTreeMap.pop_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L17" target="_blank" rel="noopener" aria-label="std.BTreeMap.pop_last on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.pop_last<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
@@ -209,7 +213,7 @@ pub fn std.BTreeMap.pop_last<K, V>(mut m: BTreeMap<K, V>) -> Option<(K, V)>
 Removes and returns the largest `(key, value)` pair in `m` without cloning, or `None` when
 empty.
 
-<div class="ref-item" id="std-BTreeMap-range_cloned"><a class="ref-name" href="#std-BTreeMap-range_cloned">std.BTreeMap.range_cloned</a></div>
+<div class="ref-item" id="std-BTreeMap-range_cloned"><a class="ref-name" href="#std-BTreeMap-range_cloned">std.BTreeMap.range_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/iter.blood#L108" target="_blank" rel="noopener" aria-label="std.BTreeMap.range_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeMap.range_cloned<K: std.Ord + std.Clone, V: std.Clone>(m: BTreeMap<K, V>, lo: Bound<K>, hi: Bound<K>) -> Vec<(K, V)>
@@ -225,9 +229,11 @@ key order. Empty or inverted ranges return an empty `Vec`.
 
 ## std/btree/set.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-BTreeSet"><a class="ref-name" href="#std-BTreeSet">std.BTreeSet</a></div>
+<div class="ref-item" id="std-BTreeSet"><a class="ref-name" href="#std-BTreeSet">std.BTreeSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L5" target="_blank" rel="noopener" aria-label="std.BTreeSet on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.BTreeSet<T>
@@ -237,7 +243,7 @@ An ordered set of unique items `T` sorted by `std.Ord`, backed by `BTreeMap<T, (
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-BTreeSet-clear"><a class="ref-name" href="#std-BTreeSet-clear">std.BTreeSet.clear</a></div>
+<div class="ref-item" id="std-BTreeSet-clear"><a class="ref-name" href="#std-BTreeSet-clear">std.BTreeSet.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L21" target="_blank" rel="noopener" aria-label="std.BTreeSet.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.clear<T>(mut s: BTreeSet<T>)
@@ -245,7 +251,7 @@ pub fn std.BTreeSet.clear<T>(mut s: BTreeSet<T>)
 
 Removes every item from `s`, keeping outer arena buffer capacities for reuse.
 
-<div class="ref-item" id="std-BTreeSet-contains"><a class="ref-name" href="#std-BTreeSet-contains">std.BTreeSet.contains</a></div>
+<div class="ref-item" id="std-BTreeSet-contains"><a class="ref-name" href="#std-BTreeSet-contains">std.BTreeSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L25" target="_blank" rel="noopener" aria-label="std.BTreeSet.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.contains<T: std.Ord>(s: BTreeSet<T>, v: T) -> bool
@@ -253,7 +259,7 @@ pub fn std.BTreeSet.contains<T: std.Ord>(s: BTreeSet<T>, v: T) -> bool
 
 Returns `true` when `s` contains an item equal to `v` under `std.Ord`.
 
-<div class="ref-item" id="std-BTreeSet-first_cloned"><a class="ref-name" href="#std-BTreeSet-first_cloned">std.BTreeSet.first_cloned</a></div>
+<div class="ref-item" id="std-BTreeSet-first_cloned"><a class="ref-name" href="#std-BTreeSet-first_cloned">std.BTreeSet.first_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L41" target="_blank" rel="noopener" aria-label="std.BTreeSet.first_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.first_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
@@ -261,7 +267,7 @@ pub fn std.BTreeSet.first_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
 
 Returns an owned clone of the smallest item in `s`, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeSet-for_each"><a class="ref-name" href="#std-BTreeSet-for_each">std.BTreeSet.for_each</a></div>
+<div class="ref-item" id="std-BTreeSet-for_each"><a class="ref-name" href="#std-BTreeSet-for_each">std.BTreeSet.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L70" target="_blank" rel="noopener" aria-label="std.BTreeSet.for_each on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.for_each<T>(s: BTreeSet<T>, f: |T| -> () fails E) fails E
@@ -269,7 +275,7 @@ pub fn std.BTreeSet.for_each<T>(s: BTreeSet<T>, f: |T| -> () fails E) fails E
 
 Calls `f` on every item in `s` in ascending order, borrowing each without cloning.
 
-<div class="ref-item" id="std-BTreeSet-for_each_range"><a class="ref-name" href="#std-BTreeSet-for_each_range">std.BTreeSet.for_each_range</a></div>
+<div class="ref-item" id="std-BTreeSet-for_each_range"><a class="ref-name" href="#std-BTreeSet-for_each_range">std.BTreeSet.for_each_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L86" target="_blank" rel="noopener" aria-label="std.BTreeSet.for_each_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.for_each_range<T: std.Ord>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>, f: |T| -> () fails E) fails E
@@ -278,7 +284,7 @@ pub fn std.BTreeSet.for_each_range<T: std.Ord>(s: BTreeSet<T>, lo: Bound<T>, hi:
 Calls `f` on every item in `s` within `(lo, hi)` in ascending order, borrowing each without
 cloning. Empty or inverted ranges visit zero items.
 
-<div class="ref-item" id="std-BTreeSet-insert"><a class="ref-name" href="#std-BTreeSet-insert">std.BTreeSet.insert</a></div>
+<div class="ref-item" id="std-BTreeSet-insert"><a class="ref-name" href="#std-BTreeSet-insert">std.BTreeSet.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L30" target="_blank" rel="noopener" aria-label="std.BTreeSet.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.insert<T: std.Ord>(mut s: BTreeSet<T>, move v: T) -> bool
@@ -287,7 +293,7 @@ pub fn std.BTreeSet.insert<T: std.Ord>(mut s: BTreeSet<T>, move v: T) -> bool
 Inserts `v` into `s`, returning `true` if `v` was newly added or `false` if an equal item was
 already present (keeping the existing item).
 
-<div class="ref-item" id="std-BTreeSet-is_empty"><a class="ref-name" href="#std-BTreeSet-is_empty">std.BTreeSet.is_empty</a></div>
+<div class="ref-item" id="std-BTreeSet-is_empty"><a class="ref-name" href="#std-BTreeSet-is_empty">std.BTreeSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L18" target="_blank" rel="noopener" aria-label="std.BTreeSet.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.is_empty<T>(s: BTreeSet<T>) -> bool
@@ -295,7 +301,7 @@ pub fn std.BTreeSet.is_empty<T>(s: BTreeSet<T>) -> bool
 
 Returns `true` when `s` holds zero items.
 
-<div class="ref-item" id="std-BTreeSet-last_cloned"><a class="ref-name" href="#std-BTreeSet-last_cloned">std.BTreeSet.last_cloned</a></div>
+<div class="ref-item" id="std-BTreeSet-last_cloned"><a class="ref-name" href="#std-BTreeSet-last_cloned">std.BTreeSet.last_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L48" target="_blank" rel="noopener" aria-label="std.BTreeSet.last_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.last_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
@@ -303,7 +309,7 @@ pub fn std.BTreeSet.last_cloned<T: std.Clone>(s: BTreeSet<T>) -> Option<T>
 
 Returns an owned clone of the largest item in `s`, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeSet-len"><a class="ref-name" href="#std-BTreeSet-len">std.BTreeSet.len</a></div>
+<div class="ref-item" id="std-BTreeSet-len"><a class="ref-name" href="#std-BTreeSet-len">std.BTreeSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L14" target="_blank" rel="noopener" aria-label="std.BTreeSet.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.len<T>(s: BTreeSet<T>) -> u64
@@ -311,7 +317,7 @@ pub fn std.BTreeSet.len<T>(s: BTreeSet<T>) -> u64
 
 Returns the number of items stored in `s`.
 
-<div class="ref-item" id="std-BTreeSet-new"><a class="ref-name" href="#std-BTreeSet-new">std.BTreeSet.new</a></div>
+<div class="ref-item" id="std-BTreeSet-new"><a class="ref-name" href="#std-BTreeSet-new">std.BTreeSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L10" target="_blank" rel="noopener" aria-label="std.BTreeSet.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.new<T>() -> BTreeSet<T>
@@ -319,7 +325,7 @@ pub fn std.BTreeSet.new<T>() -> BTreeSet<T>
 
 Returns an empty `BTreeSet`. Allocates nothing until the first insertion.
 
-<div class="ref-item" id="std-BTreeSet-pop_first"><a class="ref-name" href="#std-BTreeSet-pop_first">std.BTreeSet.pop_first</a></div>
+<div class="ref-item" id="std-BTreeSet-pop_first"><a class="ref-name" href="#std-BTreeSet-pop_first">std.BTreeSet.pop_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L56" target="_blank" rel="noopener" aria-label="std.BTreeSet.pop_first on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.pop_first<T>(mut s: BTreeSet<T>) -> Option<T>
@@ -327,7 +333,7 @@ pub fn std.BTreeSet.pop_first<T>(mut s: BTreeSet<T>) -> Option<T>
 
 Removes and returns the smallest item in `s` without cloning, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeSet-pop_last"><a class="ref-name" href="#std-BTreeSet-pop_last">std.BTreeSet.pop_last</a></div>
+<div class="ref-item" id="std-BTreeSet-pop_last"><a class="ref-name" href="#std-BTreeSet-pop_last">std.BTreeSet.pop_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L63" target="_blank" rel="noopener" aria-label="std.BTreeSet.pop_last on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.pop_last<T>(mut s: BTreeSet<T>) -> Option<T>
@@ -335,7 +341,7 @@ pub fn std.BTreeSet.pop_last<T>(mut s: BTreeSet<T>) -> Option<T>
 
 Removes and returns the largest item in `s` without cloning, or `None` when empty.
 
-<div class="ref-item" id="std-BTreeSet-range_cloned"><a class="ref-name" href="#std-BTreeSet-range_cloned">std.BTreeSet.range_cloned</a></div>
+<div class="ref-item" id="std-BTreeSet-range_cloned"><a class="ref-name" href="#std-BTreeSet-range_cloned">std.BTreeSet.range_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L100" target="_blank" rel="noopener" aria-label="std.BTreeSet.range_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.range_cloned<T: std.Ord + std.Clone>(s: BTreeSet<T>, lo: Bound<T>, hi: Bound<T>) -> Vec<T>
@@ -344,7 +350,7 @@ pub fn std.BTreeSet.range_cloned<T: std.Ord + std.Clone>(s: BTreeSet<T>, lo: Bou
 Returns owned clones of all items in `s` within `(lo, hi)` in ascending order. Empty or
 inverted ranges return an empty `Vec`.
 
-<div class="ref-item" id="std-BTreeSet-remove"><a class="ref-name" href="#std-BTreeSet-remove">std.BTreeSet.remove</a></div>
+<div class="ref-item" id="std-BTreeSet-remove"><a class="ref-name" href="#std-BTreeSet-remove">std.BTreeSet.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L38" target="_blank" rel="noopener" aria-label="std.BTreeSet.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.remove<T: std.Ord>(mut s: BTreeSet<T>, v: T) -> bool
@@ -352,7 +358,7 @@ pub fn std.BTreeSet.remove<T: std.Ord>(mut s: BTreeSet<T>, v: T) -> bool
 
 Removes the item matching `v` from `s`, returning `true` if it was present.
 
-<div class="ref-item" id="std-BTreeSet-to_vec_cloned"><a class="ref-name" href="#std-BTreeSet-to_vec_cloned">std.BTreeSet.to_vec_cloned</a></div>
+<div class="ref-item" id="std-BTreeSet-to_vec_cloned"><a class="ref-name" href="#std-BTreeSet-to_vec_cloned">std.BTreeSet.to_vec_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/btree/set.blood#L108" target="_blank" rel="noopener" aria-label="std.BTreeSet.to_vec_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BTreeSet.to_vec_cloned<T: std.Clone>(s: BTreeSet<T>) -> Vec<T>

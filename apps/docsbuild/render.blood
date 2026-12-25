@@ -250,11 +250,17 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
             let word = if tests > 0 { "tested" } else { "compiles" }
             badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood ${site.version}\">$word</span>")
         }
-        if info.mode is .Check && site.runnable.contains(id) {
+        if site.runnable.contains(id) {
             let code = docslib.compiled(text)
             run.push_str("<a class=\"run\" href=\"playground.html#code=")
             run.push_str(uri_component(code))
-            run.push_str("\" title=\"Compile this program to WebAssembly and run it in your browser\">run ▸</a>")
+            run.push_str(if info.mode is .Refused {
+                "\" title=\"Compile this and see the error\">try it ▸</a>"
+            } else {
+                "\" title=\"Compile this to WebAssembly and run it in your browser\">run ▸</a>"
+            })
+        } else if info.mode is .Check {
+            run.push_str("<span class=\"local\" title=\"The playground can't run this one: it needs files, threads, the network, a package or the test runner. Run it with Blood on your computer.\">run locally</span>")
         }
     }
     let label = code_label(info)

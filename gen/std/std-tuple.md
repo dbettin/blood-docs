@@ -1,15 +1,17 @@
 ---
 title: std/tuple
-description: Tuple helpers. 0 public items, generated from blood's own signatures and doc comments.
+description: Tuple helpers.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/tuple` has 0 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
 | [std/tuple.blood](#std-tuple-blood) | 0 |
 
 ## std/tuple.blood
+
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/tuple.blood)
 
 <p class="ref-kind">Trait implementations</p>
 

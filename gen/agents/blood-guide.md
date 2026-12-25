@@ -1,9 +1,9 @@
 ---
 title: blood guide
-description: The 15 reference cards the compiler prints offline with blood guide, copied verbatim from blood 0.0.22 (#22a8a91f, store vintage #97d9c993).
+description: Run blood guide and the compiler prints these 15 short cards, which are copied here from blood 0.0.22.
 ---
 
-`blood guide` prints short reference cards written for agents as much as people. They ship inside the compiler, so they always match the version you run, with no network needed. This page is their exact output from blood 0.0.22 (#22a8a91f, store vintage #97d9c993).
+The cards ship inside the compiler, so they work offline and always match the version you run. They're terse because agents read them too.
 
 ```sh
 blood guide              # the overview

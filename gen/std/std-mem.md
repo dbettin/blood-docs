@@ -1,9 +1,9 @@
 ---
 title: std/mem
-description: Memory: size_of, take, replace, swap, Box and arenas. 73 public items, generated from blood's own signatures and doc comments.
+description: Memory: size_of, take, replace, swap, Box and arenas.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/mem` has 73 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -14,9 +14,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/mem.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood)
+
 <p class="ref-kind">Services</p>
 
-<div class="ref-item" id="std-mem-Arena"><a class="ref-name" href="#std-mem-Arena">std.mem.Arena</a></div>
+<div class="ref-item" id="std-mem-Arena"><a class="ref-name" href="#std-mem-Arena">std.mem.Arena</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L14" target="_blank" rel="noopener" aria-label="std.mem.Arena on GitHub">source ↗</a></div>
 
 ```blood sig
 pub service std.mem.Arena
@@ -24,7 +26,7 @@ pub service std.mem.Arena
 
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-mem-Zeroable"><a class="ref-name" href="#std-mem-Zeroable">std.mem.Zeroable</a></div>
+<div class="ref-item" id="std-mem-Zeroable"><a class="ref-name" href="#std-mem-Zeroable">std.mem.Zeroable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L47" target="_blank" rel="noopener" aria-label="std.mem.Zeroable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.mem.Zeroable
@@ -39,13 +41,13 @@ helpers, because trait impl lookup strips outer `view` wrappers and `std.Copy` p
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-mem-align_of"><a class="ref-name" href="#std-mem-align_of">std.mem.align_of</a></div>
+<div class="ref-item" id="std-mem-align_of"><a class="ref-name" href="#std-mem-align_of">std.mem.align_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L18" target="_blank" rel="noopener" aria-label="std.mem.align_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.align_of<T: ?Discard>() -> u64 = @intrinsic("align_of")
 ```
 
-<div class="ref-item" id="std-mem-replace"><a class="ref-name" href="#std-mem-replace">std.mem.replace</a></div>
+<div class="ref-item" id="std-mem-replace"><a class="ref-name" href="#std-mem-replace">std.mem.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L83" target="_blank" rel="noopener" aria-label="std.mem.replace on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.replace<T: std.Storable + ?Discard>(mut place: T, move value: T) -> T
@@ -55,7 +57,7 @@ Put `value` in `place` and return its previous contents, even for a linear value
 The value must own everything it contains. A field of a vector element works:
 `std.mem.replace(mut tracks[i].notes, Vec.new())`.
 
-<div class="ref-item" id="std-mem-same_type"><a class="ref-name" href="#std-mem-same_type">std.mem.same_type</a></div>
+<div class="ref-item" id="std-mem-same_type"><a class="ref-name" href="#std-mem-same_type">std.mem.same_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L28" target="_blank" rel="noopener" aria-label="std.mem.same_type on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.same_type<A: ?Discard, B: ?Discard>() -> bool
@@ -64,7 +66,7 @@ pub fn std.mem.same_type<A: ?Discard, B: ?Discard>() -> bool
 Whether `A` and `B` name the same concrete type under 128-bit nominal identity
 (`blood.type_id.v1`). Distinct nominal structs with identical layout return `false`.
 
-<div class="ref-item" id="std-mem-size_of"><a class="ref-name" href="#std-mem-size_of">std.mem.size_of</a></div>
+<div class="ref-item" id="std-mem-size_of"><a class="ref-name" href="#std-mem-size_of">std.mem.size_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L17" target="_blank" rel="noopener" aria-label="std.mem.size_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.size_of<T: ?Discard>() -> u64 = @intrinsic("size_of")
@@ -72,7 +74,7 @@ pub fn std.mem.size_of<T: ?Discard>() -> u64 = @intrinsic("size_of")
 
 The storage size and required alignment of T in bytes, in runtime and const expressions.
 
-<div class="ref-item" id="std-mem-swap"><a class="ref-name" href="#std-mem-swap">std.mem.swap</a></div>
+<div class="ref-item" id="std-mem-swap"><a class="ref-name" href="#std-mem-swap">std.mem.swap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L92" target="_blank" rel="noopener" aria-label="std.mem.swap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.swap<T: std.Storable + ?Discard>(mut a: T, mut b: T)
@@ -81,7 +83,7 @@ pub fn std.mem.swap<T: std.Storable + ?Discard>(mut a: T, mut b: T)
 Exchange two disjoint owned values without copying or dropping either one.
 For two indices in one vector, use `v.swap(i, j)`.
 
-<div class="ref-item" id="std-mem-take"><a class="ref-name" href="#std-mem-take">std.mem.take</a></div>
+<div class="ref-item" id="std-mem-take"><a class="ref-name" href="#std-mem-take">std.mem.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L101" target="_blank" rel="noopener" aria-label="std.mem.take on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.take<T: std.Default + std.Storable + ?Discard>(mut place: T) -> T
@@ -90,7 +92,7 @@ pub fn std.mem.take<T: std.Default + std.Storable + ?Discard>(mut place: T) -> T
 Move out an owned value and leave its default, such as an empty `Vec` or `None`. If what follows
 can fail, put the value back with `defer`.
 
-<div class="ref-item" id="std-mem-trim_heap"><a class="ref-name" href="#std-mem-trim_heap">std.mem.trim_heap</a></div>
+<div class="ref-item" id="std-mem-trim_heap"><a class="ref-name" href="#std-mem-trim_heap">std.mem.trim_heap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L109" target="_blank" rel="noopener" aria-label="std.mem.trim_heap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.trim_heap() -> bool
@@ -101,7 +103,7 @@ Best-effort return of free heap pages back to the OS (`malloc_trim(0)` on Linux 
 musl, WASM, and the BIR VM). Returns `true` when the host allocator reported releasing or
 compacting memory.
 
-<div class="ref-item" id="std-mem-volatile_zero"><a class="ref-name" href="#std-mem-volatile_zero">std.mem.volatile_zero</a></div>
+<div class="ref-item" id="std-mem-volatile_zero"><a class="ref-name" href="#std-mem-volatile_zero">std.mem.volatile_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L34" target="_blank" rel="noopener" aria-label="std.mem.volatile_zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.volatile_zero(mut bytes: [u8]) = @intrinsic("volatile_zero_bytes")
@@ -110,7 +112,7 @@ pub fn std.mem.volatile_zero(mut bytes: [u8]) = @intrinsic("volatile_zero_bytes"
 Overwrites every byte of `bytes` with zero using a volatile write (`llvm.memset(..., true)`)
 that the optimizer may not drop as a dead store.
 
-<div class="ref-item" id="std-mem-volatile_zero_slice"><a class="ref-name" href="#std-mem-volatile_zero_slice">std.mem.volatile_zero_slice</a></div>
+<div class="ref-item" id="std-mem-volatile_zero_slice"><a class="ref-name" href="#std-mem-volatile_zero_slice">std.mem.volatile_zero_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem.blood#L77" target="_blank" rel="noopener" aria-label="std.mem.volatile_zero_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mem.volatile_zero_slice<T: std.mem.Zeroable + std.Copy + std.Storable>(mut values: [T]) = @intrinsic("volatile_zero_slice")
@@ -137,9 +139,11 @@ under the BIR VM and `const` evaluation.
 
 ## std/mem/box.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-Box"><a class="ref-name" href="#std-Box">std.Box</a></div>
+<div class="ref-item" id="std-Box"><a class="ref-name" href="#std-Box">std.Box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L11" target="_blank" rel="noopener" aria-label="std.Box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.Box<T>
@@ -149,7 +153,7 @@ pub struct std.Box<T>
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-Box-get"><a class="ref-name" href="#std-Box-get">std.Box.get</a></div>
+<div class="ref-item" id="std-Box-get"><a class="ref-name" href="#std-Box-get">std.Box.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L47" target="_blank" rel="noopener" aria-label="std.Box.get on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.get<T: std.Clone>(b: std.Box<T>) -> T
@@ -157,7 +161,7 @@ pub fn std.Box.get<T: std.Clone>(b: std.Box<T>) -> T
 
 An owned copy of the boxed value (`T: std.Clone`); the box keeps its own.
 
-<div class="ref-item" id="std-Box-is_empty"><a class="ref-name" href="#std-Box-is_empty">std.Box.is_empty</a></div>
+<div class="ref-item" id="std-Box-is_empty"><a class="ref-name" href="#std-Box-is_empty">std.Box.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L27" target="_blank" rel="noopener" aria-label="std.Box.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.is_empty<T>(b: std.Box<T>) -> bool
@@ -165,7 +169,7 @@ pub fn std.Box.is_empty<T>(b: std.Box<T>) -> bool
 
 Whether the box has been emptied: true after `take`, false while it holds a value.
 
-<div class="ref-item" id="std-Box-new"><a class="ref-name" href="#std-Box-new">std.Box.new</a></div>
+<div class="ref-item" id="std-Box-new"><a class="ref-name" href="#std-Box-new">std.Box.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L17" target="_blank" rel="noopener" aria-label="std.Box.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.new<T>(move value: T) -> std.Box<T>
@@ -173,7 +177,7 @@ pub fn std.Box.new<T>(move value: T) -> std.Box<T>
 
 A box holding `value`, one heap allocation. `std.Box.new(7u64)` is a `Box<u64>`.
 
-<div class="ref-item" id="std-Box-set"><a class="ref-name" href="#std-Box-set">std.Box.set</a></div>
+<div class="ref-item" id="std-Box-set"><a class="ref-name" href="#std-Box-set">std.Box.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L60" target="_blank" rel="noopener" aria-label="std.Box.set on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.set<T>(mut b: std.Box<T>, move value: T)
@@ -182,7 +186,7 @@ pub fn std.Box.set<T>(mut b: std.Box<T>, move value: T)
 Replaces the boxed value in its one slot, in place; a box emptied by `take` puts the new
 value back into that same slot instead of trapping past its zero length.
 
-<div class="ref-item" id="std-Box-take"><a class="ref-name" href="#std-Box-take">std.Box.take</a></div>
+<div class="ref-item" id="std-Box-take"><a class="ref-name" href="#std-Box-take">std.Box.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L66" target="_blank" rel="noopener" aria-label="std.Box.take on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.take<T>(mut b: std.Box<T>) -> T
@@ -190,7 +194,7 @@ pub fn std.Box.take<T>(mut b: std.Box<T>) -> T
 
 Moves the value out of the box; the emptied box holds nothing and `is_empty` answers true.
 
-<div class="ref-item" id="std-Box-view"><a class="ref-name" href="#std-Box-view">std.Box.view</a></div>
+<div class="ref-item" id="std-Box-view"><a class="ref-name" href="#std-Box-view">std.Box.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L53" target="_blank" rel="noopener" aria-label="std.Box.view on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.view<T>(b: std.Box<T>) -> view T from { b }
@@ -198,7 +202,7 @@ pub fn std.Box.view<T>(b: std.Box<T>) -> view T from { b }
 
 A read of the boxed value where it lies, so no copy is made.
 
-<div class="ref-item" id="std-Box-view_of"><a class="ref-name" href="#std-Box-view_of">std.Box.view_of</a></div>
+<div class="ref-item" id="std-Box-view_of"><a class="ref-name" href="#std-Box-view_of">std.Box.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L33" target="_blank" rel="noopener" aria-label="std.Box.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.view_of<T>(b: std.Box<T>) -> [T] from { b }
@@ -206,7 +210,7 @@ pub fn std.Box.view_of<T>(b: std.Box<T>) -> [T] from { b }
 
 The boxed value as a zero- or one-element read-only slice (`[]` when emptied by `take`).
 
-<div class="ref-item" id="std-Box-view_of_mut"><a class="ref-name" href="#std-Box-view_of_mut">std.Box.view_of_mut</a></div>
+<div class="ref-item" id="std-Box-view_of_mut"><a class="ref-name" href="#std-Box-view_of_mut">std.Box.view_of_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/box.blood#L40" target="_blank" rel="noopener" aria-label="std.Box.view_of_mut on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Box.view_of_mut<T>(mut b: std.Box<T>) -> [T] from { b }
@@ -222,15 +226,17 @@ allowing in-place mutation of the boxed item without cloning or moving it out.
 
 ## std/mem/buf_view_of.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/buf_view_of.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-buf-view_of"><a class="ref-name" href="#std-buf-view_of">std.buf.view_of</a></div>
+<div class="ref-item" id="std-buf-view_of"><a class="ref-name" href="#std-buf-view_of">std.buf.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/buf_view_of.blood#L5" target="_blank" rel="noopener" aria-label="std.buf.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.buf.view_of<T: ?Discard>(b: buf<T>) -> [T]
 ```
 
-<div class="ref-item" id="std-buf-view_of_mut"><a class="ref-name" href="#std-buf-view_of_mut">std.buf.view_of_mut</a></div>
+<div class="ref-item" id="std-buf-view_of_mut"><a class="ref-name" href="#std-buf-view_of_mut">std.buf.view_of_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/buf_view_of.blood#L17" target="_blank" rel="noopener" aria-label="std.buf.view_of_mut on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.buf.view_of_mut<T>(mut b: buf<T>) -> [T]
@@ -238,7 +244,7 @@ pub fn std.buf.view_of_mut<T>(mut b: buf<T>) -> [T]
 
 The whole buffer as a mutable region slice, copying first when shared: `b.view_of_mut()`.
 
-<div class="ref-item" id="std-Vec-view_of"><a class="ref-name" href="#std-Vec-view_of">std.Vec.view_of</a></div>
+<div class="ref-item" id="std-Vec-view_of"><a class="ref-name" href="#std-Vec-view_of">std.Vec.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/buf_view_of.blood#L11" target="_blank" rel="noopener" aria-label="std.Vec.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.view_of<T: ?Discard>(v: std.Vec<T>) -> [T]
@@ -246,7 +252,7 @@ pub fn std.Vec.view_of<T: ?Discard>(v: std.Vec<T>) -> [T]
 
 The items as a read-only slice without copying them.
 
-<div class="ref-item" id="std-Vec-view_of_mut"><a class="ref-name" href="#std-Vec-view_of_mut">std.Vec.view_of_mut</a></div>
+<div class="ref-item" id="std-Vec-view_of_mut"><a class="ref-name" href="#std-Vec-view_of_mut">std.Vec.view_of_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/buf_view_of.blood#L24" target="_blank" rel="noopener" aria-label="std.Vec.view_of_mut on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.view_of_mut<T>(mut v: std.Vec<T>) -> [T]
@@ -257,9 +263,11 @@ The items as a mutable slice without copying when unique.
 
 ## std/mem/mmap_table.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-MmapTable"><a class="ref-name" href="#std-MmapTable">std.MmapTable</a></div>
+<div class="ref-item" id="std-MmapTable"><a class="ref-name" href="#std-MmapTable">std.MmapTable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L243" target="_blank" rel="noopener" aria-label="std.MmapTable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub linear struct std.MmapTable { header: MmapTableHeader, .. }
@@ -269,7 +277,7 @@ Linear zero-copy reader over an immutable sorted binary table.
 Uniquely owns its `std.ReadMap` (or `Bytes`) until `close(move v)` so zero-copy slice borrows
 never outlive `munmap`; flat fields borrow in place without consuming `v`.
 
-<div class="ref-item" id="std-MmapTableBuilder"><a class="ref-name" href="#std-MmapTableBuilder">std.MmapTableBuilder</a></div>
+<div class="ref-item" id="std-MmapTableBuilder"><a class="ref-name" href="#std-MmapTableBuilder">std.MmapTableBuilder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L251" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.MmapTableBuilder { keys: Vec<[u8; 32]>, val_offs: Vec<u64>, val_lens: Vec<u64>, val_data: std.bytes.Bytes }
@@ -277,7 +285,7 @@ pub struct std.MmapTableBuilder { keys: Vec<[u8; 32]>, val_offs: Vec<u64>, val_l
 
 Builder that sorts 32-byte keys and encodes a canonical immutable `MmapTable` image.
 
-<div class="ref-item" id="std-MmapTableHeader"><a class="ref-name" href="#std-MmapTableHeader">std.MmapTableHeader</a></div>
+<div class="ref-item" id="std-MmapTableHeader"><a class="ref-name" href="#std-MmapTableHeader">std.MmapTableHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L199" target="_blank" rel="noopener" aria-label="std.MmapTableHeader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.MmapTableHeader { count: u64, keys_off: u64, offsets_off: u64, values_off: u64, values_len: u64, total_len: u64 }
@@ -285,7 +293,7 @@ pub struct std.MmapTableHeader { count: u64, keys_off: u64, offsets_off: u64, va
 
 Validated section layout of an `MmapTable` image (O(1) to construct, zero heap memory).
 
-<div class="ref-item" id="std-MmapTableValue"><a class="ref-name" href="#std-MmapTableValue">std.MmapTableValue</a></div>
+<div class="ref-item" id="std-MmapTableValue"><a class="ref-name" href="#std-MmapTableValue">std.MmapTableValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L210" target="_blank" rel="noopener" aria-label="std.MmapTableValue on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.MmapTableValue { index: u64, off: u64, len: u64 }
@@ -293,7 +301,7 @@ pub struct std.MmapTableValue { index: u64, off: u64, len: u64 }
 
 Byte location of a matched entry's value inside the table image.
 
-<div class="ref-item" id="std-ReadMap"><a class="ref-name" href="#std-ReadMap">std.ReadMap</a></div>
+<div class="ref-item" id="std-ReadMap"><a class="ref-name" href="#std-ReadMap">std.ReadMap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L29" target="_blank" rel="noopener" aria-label="std.ReadMap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub linear struct std.ReadMap
@@ -305,7 +313,7 @@ Linear read-only file mapping returned by `std.os.mmap_ro`, `std.os.mmap_ro_pref
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-MmapAdvice"><a class="ref-name" href="#std-MmapAdvice">std.MmapAdvice</a></div>
+<div class="ref-item" id="std-MmapAdvice"><a class="ref-name" href="#std-MmapAdvice">std.MmapAdvice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L128" target="_blank" rel="noopener" aria-label="std.MmapAdvice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.MmapAdvice { Normal, Random, Sequential, WillNeed, DontNeed }
@@ -314,7 +322,7 @@ pub enum std.MmapAdvice { Normal, Random, Sequential, WillNeed, DontNeed }
 Access-pattern hint for [`std.ReadMap.advise`](std-mem.html#std-ReadMap-advise) (`madvise(2)` on Linux and macOS;
 no-op on Windows, WASM, empty mappings, and in-memory `ReadMap` values).
 
-<div class="ref-item" id="std-MmapTableBacking"><a class="ref-name" href="#std-MmapTableBacking">std.MmapTableBacking</a></div>
+<div class="ref-item" id="std-MmapTableBacking"><a class="ref-name" href="#std-MmapTableBacking">std.MmapTableBacking</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L217" target="_blank" rel="noopener" aria-label="std.MmapTableBacking on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.MmapTableBacking { Mapped { rv: std.rt.ReadView }, Mem { bytes: std.bytes.Bytes } }
@@ -322,7 +330,7 @@ pub enum std.MmapTableBacking { Mapped { rv: std.rt.ReadView }, Mem { bytes: std
 
 Non-linear value-read backing (`read_le` / `read_into`): OS `ReadView` or in-memory `Bytes`.
 
-<div class="ref-item" id="std-MmapTableError"><a class="ref-name" href="#std-MmapTableError">std.MmapTableError</a></div>
+<div class="ref-item" id="std-MmapTableError"><a class="ref-name" href="#std-MmapTableError">std.MmapTableError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L184" target="_blank" rel="noopener" aria-label="std.MmapTableError on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.MmapTableError { Truncated { have: u64, need: u64 }, BadMagic, UnsupportedVersion { version: u32 }, BadReserved { value: u64 }, TooManyEntries { count: u64 }, SizeMismatch { have: u64, expected: u64 }, BadFanout { bucket: u64 }, BadOffsets, ChecksumMismatch, DuplicateKey { index: u64 } }
@@ -332,7 +340,7 @@ Why building, opening, or verifying an `MmapTable` failed.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-mmap_table-lookup_slice"><a class="ref-name" href="#std-mmap_table-lookup_slice">std.mmap_table.lookup_slice</a></div>
+<div class="ref-item" id="std-mmap_table-lookup_slice"><a class="ref-name" href="#std-mmap_table-lookup_slice">std.mmap_table.lookup_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L421" target="_blank" rel="noopener" aria-label="std.mmap_table.lookup_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mmap_table.lookup_slice(bytes: [u8], hdr: std.MmapTableHeader, key: [u8; 32]) -> Option<std.MmapTableValue>
@@ -340,7 +348,7 @@ pub fn std.mmap_table.lookup_slice(bytes: [u8], hdr: std.MmapTableHeader, key: [
 
 Zero-copy, zero-heap-allocation `O(log(N/256))` lookup directly over `bytes`.
 
-<div class="ref-item" id="std-mmap_table-open_slice"><a class="ref-name" href="#std-mmap_table-open_slice">std.mmap_table.open_slice</a></div>
+<div class="ref-item" id="std-mmap_table-open_slice"><a class="ref-name" href="#std-mmap_table-open_slice">std.mmap_table.open_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L381" target="_blank" rel="noopener" aria-label="std.mmap_table.open_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mmap_table.open_slice(bytes: [u8]) -> std.MmapTableHeader fails { std.MmapTableError }
@@ -348,7 +356,7 @@ pub fn std.mmap_table.open_slice(bytes: [u8]) -> std.MmapTableHeader fails { std
 
 Validates a byte slice's header, fanout tail, and offset sentinels in O(1).
 
-<div class="ref-item" id="std-mmap_table-verify_slice"><a class="ref-name" href="#std-mmap_table-verify_slice">std.mmap_table.verify_slice</a></div>
+<div class="ref-item" id="std-mmap_table-verify_slice"><a class="ref-name" href="#std-mmap_table-verify_slice">std.mmap_table.verify_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L407" target="_blank" rel="noopener" aria-label="std.mmap_table.verify_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.mmap_table.verify_slice(bytes: [u8], hdr: std.MmapTableHeader) fails { std.MmapTableError }
@@ -356,7 +364,7 @@ pub fn std.mmap_table.verify_slice(bytes: [u8], hdr: std.MmapTableHeader) fails 
 
 Verifies the 32-byte BLAKE3 footer checksum over `bytes[0..footer_off]`.
 
-<div class="ref-item" id="std-MmapTable-close"><a class="ref-name" href="#std-MmapTable-close">std.MmapTable.close</a></div>
+<div class="ref-item" id="std-MmapTable-close"><a class="ref-name" href="#std-MmapTable-close">std.MmapTable.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L498" target="_blank" rel="noopener" aria-label="std.MmapTable.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.close(move v: std.MmapTable) fails { std.os.Errno }
@@ -364,7 +372,7 @@ pub fn std.MmapTable.close(move v: std.MmapTable) fails { std.os.Errno }
 
 Consumes `v` and unmaps its underlying `ReadMap` VMA; no-op for in-memory tables.
 
-<div class="ref-item" id="std-MmapTable-contains"><a class="ref-name" href="#std-MmapTable-contains">std.MmapTable.contains</a></div>
+<div class="ref-item" id="std-MmapTable-contains"><a class="ref-name" href="#std-MmapTable-contains">std.MmapTable.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L527" target="_blank" rel="noopener" aria-label="std.MmapTable.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.contains(v: std.MmapTable, key: [u8; 32]) -> bool
@@ -372,13 +380,13 @@ pub fn std.MmapTable.contains(v: std.MmapTable, key: [u8; 32]) -> bool
 
 Whether `key` is present in `v`.
 
-<div class="ref-item" id="std-MmapTable-header"><a class="ref-name" href="#std-MmapTable-header">std.MmapTable.header</a></div>
+<div class="ref-item" id="std-MmapTable-header"><a class="ref-name" href="#std-MmapTable-header">std.MmapTable.header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L510" target="_blank" rel="noopener" aria-label="std.MmapTable.header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.header(v: std.MmapTable) -> std.MmapTableHeader
 ```
 
-<div class="ref-item" id="std-MmapTable-key_at"><a class="ref-name" href="#std-MmapTable-key_at">std.MmapTable.key_at</a></div>
+<div class="ref-item" id="std-MmapTable-key_at"><a class="ref-name" href="#std-MmapTable-key_at">std.MmapTable.key_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L593" target="_blank" rel="noopener" aria-label="std.MmapTable.key_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.key_at(v: std.MmapTable, index: u64) -> Option<[u8; 32]>
@@ -386,13 +394,13 @@ pub fn std.MmapTable.key_at(v: std.MmapTable, index: u64) -> Option<[u8; 32]>
 
 Returns the sorted key at `index`, or `None` if out of bounds.
 
-<div class="ref-item" id="std-MmapTable-len"><a class="ref-name" href="#std-MmapTable-len">std.MmapTable.len</a></div>
+<div class="ref-item" id="std-MmapTable-len"><a class="ref-name" href="#std-MmapTable-len">std.MmapTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L505" target="_blank" rel="noopener" aria-label="std.MmapTable.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.len(v: std.MmapTable) -> u64
 ```
 
-<div class="ref-item" id="std-MmapTable-lookup"><a class="ref-name" href="#std-MmapTable-lookup">std.MmapTable.lookup</a></div>
+<div class="ref-item" id="std-MmapTable-lookup"><a class="ref-name" href="#std-MmapTable-lookup">std.MmapTable.lookup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L521" target="_blank" rel="noopener" aria-label="std.MmapTable.lookup on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.lookup(v: std.MmapTable, key: [u8; 32]) -> Option<std.MmapTableValue>
@@ -400,7 +408,7 @@ pub fn std.MmapTable.lookup(v: std.MmapTable, key: [u8; 32]) -> Option<std.MmapT
 
 Looks up `key` in `O(log(N/256))` with zero heap allocations and zero copies.
 
-<div class="ref-item" id="std-MmapTable-lookup_hash"><a class="ref-name" href="#std-MmapTable-lookup_hash">std.MmapTable.lookup_hash</a></div>
+<div class="ref-item" id="std-MmapTable-lookup_hash"><a class="ref-name" href="#std-MmapTable-lookup_hash">std.MmapTable.lookup_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L583" target="_blank" rel="noopener" aria-label="std.MmapTable.lookup_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.lookup_hash(v: std.MmapTable, key: [u8; 32]) -> Option<[u8; 32]>
@@ -408,7 +416,7 @@ pub fn std.MmapTable.lookup_hash(v: std.MmapTable, key: [u8; 32]) -> Option<[u8;
 
 Zero-allocation shortcut for looking up a 32-byte hash value.
 
-<div class="ref-item" id="std-MmapTable-lookup_u64"><a class="ref-name" href="#std-MmapTable-lookup_u64">std.MmapTable.lookup_u64</a></div>
+<div class="ref-item" id="std-MmapTable-lookup_u64"><a class="ref-name" href="#std-MmapTable-lookup_u64">std.MmapTable.lookup_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L577" target="_blank" rel="noopener" aria-label="std.MmapTable.lookup_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.lookup_u64(v: std.MmapTable, key: [u8; 32]) -> Option<u64>
@@ -416,7 +424,7 @@ pub fn std.MmapTable.lookup_u64(v: std.MmapTable, key: [u8; 32]) -> Option<u64>
 
 Zero-allocation shortcut for looking up an 8-byte little-endian `u64` value.
 
-<div class="ref-item" id="std-MmapTable-mapped_len"><a class="ref-name" href="#std-MmapTable-mapped_len">std.MmapTable.mapped_len</a></div>
+<div class="ref-item" id="std-MmapTable-mapped_len"><a class="ref-name" href="#std-MmapTable-mapped_len">std.MmapTable.mapped_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L463" target="_blank" rel="noopener" aria-label="std.MmapTable.mapped_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.mapped_len(v: std.MmapTable) -> Option<u64>
@@ -424,7 +432,7 @@ pub fn std.MmapTable.mapped_len(v: std.MmapTable) -> Option<u64>
 
 The mapped file's byte length when this table owns an OS mapping, else `None`.
 
-<div class="ref-item" id="std-MmapTable-open_bytes"><a class="ref-name" href="#std-MmapTable-open_bytes">std.MmapTable.open_bytes</a></div>
+<div class="ref-item" id="std-MmapTable-open_bytes"><a class="ref-name" href="#std-MmapTable-open_bytes">std.MmapTable.open_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L457" target="_blank" rel="noopener" aria-label="std.MmapTable.open_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.open_bytes(move bytes: std.bytes.Bytes) -> std.MmapTable fails { std.MmapTableError }
@@ -432,7 +440,7 @@ pub fn std.MmapTable.open_bytes(move bytes: std.bytes.Bytes) -> std.MmapTable fa
 
 Opens an `MmapTable` over an in-memory `Bytes` buffer in O(1), taking ownership of it.
 
-<div class="ref-item" id="std-MmapTable-open_file"><a class="ref-name" href="#std-MmapTable-open_file">std.MmapTable.open_file</a></div>
+<div class="ref-item" id="std-MmapTable-open_file"><a class="ref-name" href="#std-MmapTable-open_file">std.MmapTable.open_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L490" target="_blank" rel="noopener" aria-label="std.MmapTable.open_file on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.open_file(path: str) -> std.MmapTable needs { std.os.Libc } fails { std.os.Errno, std.MmapTableError }
@@ -440,7 +448,7 @@ pub fn std.MmapTable.open_file(path: str) -> std.MmapTable needs { std.os.Libc }
 
 Maps `path` read-only via `std.os.mmap_ro` and validates its header in O(1).
 
-<div class="ref-item" id="std-MmapTable-open_map"><a class="ref-name" href="#std-MmapTable-open_map">std.MmapTable.open_map</a></div>
+<div class="ref-item" id="std-MmapTable-open_map"><a class="ref-name" href="#std-MmapTable-open_map">std.MmapTable.open_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L472" target="_blank" rel="noopener" aria-label="std.MmapTable.open_map on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.open_map(move map: std.ReadMap) -> std.MmapTable fails { std.MmapTableError }
@@ -448,7 +456,7 @@ pub fn std.MmapTable.open_map(move map: std.ReadMap) -> std.MmapTable fails { st
 
 Takes ownership of a linear `std.ReadMap`, validates its header in O(1), and unmaps it on error.
 
-<div class="ref-item" id="std-MmapTable-read_bytes"><a class="ref-name" href="#std-MmapTable-read_bytes">std.MmapTable.read_bytes</a></div>
+<div class="ref-item" id="std-MmapTable-read_bytes"><a class="ref-name" href="#std-MmapTable-read_bytes">std.MmapTable.read_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L567" target="_blank" rel="noopener" aria-label="std.MmapTable.read_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.read_bytes(v: std.MmapTable, val: std.MmapTableValue) -> Vec<u8>
@@ -456,7 +464,7 @@ pub fn std.MmapTable.read_bytes(v: std.MmapTable, val: std.MmapTableValue) -> Ve
 
 Copies `val`'s bytes into a freshly sized `Vec<u8>`.
 
-<div class="ref-item" id="std-MmapTable-read_into"><a class="ref-name" href="#std-MmapTable-read_into">std.MmapTable.read_into</a></div>
+<div class="ref-item" id="std-MmapTable-read_into"><a class="ref-name" href="#std-MmapTable-read_into">std.MmapTable.read_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L559" target="_blank" rel="noopener" aria-label="std.MmapTable.read_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.read_into(v: std.MmapTable, val: std.MmapTableValue, mut dst: [u8]) -> bool
@@ -464,7 +472,7 @@ pub fn std.MmapTable.read_into(v: std.MmapTable, val: std.MmapTableValue, mut ds
 
 Copies `val`'s bytes into `dst` (must have `dst.len == val.len`); zero heap allocation.
 
-<div class="ref-item" id="std-MmapTable-read_le"><a class="ref-name" href="#std-MmapTable-read_le">std.MmapTable.read_le</a></div>
+<div class="ref-item" id="std-MmapTable-read_le"><a class="ref-name" href="#std-MmapTable-read_le">std.MmapTable.read_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L532" target="_blank" rel="noopener" aria-label="std.MmapTable.read_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.read_le(v: std.MmapTable, val: std.MmapTableValue, rel: u64, width: u64) -> Option<u64>
@@ -472,7 +480,7 @@ pub fn std.MmapTable.read_le(v: std.MmapTable, val: std.MmapTableValue, rel: u64
 
 Reads `width` little-endian bytes (`1..=8`) at relative offset `rel` inside `val`.
 
-<div class="ref-item" id="std-MmapTable-read_u32_le"><a class="ref-name" href="#std-MmapTable-read_u32_le">std.MmapTable.read_u32_le</a></div>
+<div class="ref-item" id="std-MmapTable-read_u32_le"><a class="ref-name" href="#std-MmapTable-read_u32_le">std.MmapTable.read_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L547" target="_blank" rel="noopener" aria-label="std.MmapTable.read_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.read_u32_le(v: std.MmapTable, val: std.MmapTableValue, rel: u64) -> Option<u32>
@@ -480,7 +488,7 @@ pub fn std.MmapTable.read_u32_le(v: std.MmapTable, val: std.MmapTableValue, rel:
 
 Reads a little-endian `u32` at relative offset `rel` inside `val` with zero allocation.
 
-<div class="ref-item" id="std-MmapTable-read_u64_le"><a class="ref-name" href="#std-MmapTable-read_u64_le">std.MmapTable.read_u64_le</a></div>
+<div class="ref-item" id="std-MmapTable-read_u64_le"><a class="ref-name" href="#std-MmapTable-read_u64_le">std.MmapTable.read_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L554" target="_blank" rel="noopener" aria-label="std.MmapTable.read_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.read_u64_le(v: std.MmapTable, val: std.MmapTableValue, rel: u64) -> Option<u64>
@@ -488,7 +496,7 @@ pub fn std.MmapTable.read_u64_le(v: std.MmapTable, val: std.MmapTableValue, rel:
 
 Reads a little-endian `u64` at relative offset `rel` inside `val` with zero allocation.
 
-<div class="ref-item" id="std-MmapTable-value_at"><a class="ref-name" href="#std-MmapTable-value_at">std.MmapTable.value_at</a></div>
+<div class="ref-item" id="std-MmapTable-value_at"><a class="ref-name" href="#std-MmapTable-value_at">std.MmapTable.value_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L602" target="_blank" rel="noopener" aria-label="std.MmapTable.value_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.value_at(v: std.MmapTable, index: u64) -> Option<std.MmapTableValue>
@@ -496,7 +504,7 @@ pub fn std.MmapTable.value_at(v: std.MmapTable, index: u64) -> Option<std.MmapTa
 
 Returns the value descriptor at sorted position `index`, or `None` if out of bounds.
 
-<div class="ref-item" id="std-MmapTable-verify_checksum"><a class="ref-name" href="#std-MmapTable-verify_checksum">std.MmapTable.verify_checksum</a></div>
+<div class="ref-item" id="std-MmapTable-verify_checksum"><a class="ref-name" href="#std-MmapTable-verify_checksum">std.MmapTable.verify_checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L515" target="_blank" rel="noopener" aria-label="std.MmapTable.verify_checksum on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTable.verify_checksum(v: std.MmapTable) fails { std.MmapTableError }
@@ -504,7 +512,7 @@ pub fn std.MmapTable.verify_checksum(v: std.MmapTable) fails { std.MmapTableErro
 
 Verifies the table's full-body 32-byte BLAKE3 footer checksum.
 
-<div class="ref-item" id="std-MmapTableBacking-from_map"><a class="ref-name" href="#std-MmapTableBacking-from_map">std.MmapTableBacking.from_map</a></div>
+<div class="ref-item" id="std-MmapTableBacking-from_map"><a class="ref-name" href="#std-MmapTableBacking-from_map">std.MmapTableBacking.from_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L231" target="_blank" rel="noopener" aria-label="std.MmapTableBacking.from_map on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBacking.from_map(move m: std.ReadMap) -> std.MmapTableBacking
@@ -512,7 +520,7 @@ pub fn std.MmapTableBacking.from_map(move m: std.ReadMap) -> std.MmapTableBackin
 
 Transfers ownership of a linear `std.ReadMap` into a non-linear `std.MmapTableBacking`.
 
-<div class="ref-item" id="std-MmapTableBuilder-add"><a class="ref-name" href="#std-MmapTableBuilder-add">std.MmapTableBuilder.add</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-add"><a class="ref-name" href="#std-MmapTableBuilder-add">std.MmapTableBuilder.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L630" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.add(mut b: std.MmapTableBuilder, key: [u8; 32], value: [u8])
@@ -520,7 +528,7 @@ pub fn std.MmapTableBuilder.add(mut b: std.MmapTableBuilder, key: [u8; 32], valu
 
 Adds a 32-byte key and arbitrary value bytes (in any insertion order).
 
-<div class="ref-item" id="std-MmapTableBuilder-add_hash"><a class="ref-name" href="#std-MmapTableBuilder-add_hash">std.MmapTableBuilder.add_hash</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-add_hash"><a class="ref-name" href="#std-MmapTableBuilder-add_hash">std.MmapTableBuilder.add_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L648" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.add_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.add_hash(mut b: std.MmapTableBuilder, key: [u8; 32], value: [u8; 32])
@@ -528,7 +536,7 @@ pub fn std.MmapTableBuilder.add_hash(mut b: std.MmapTableBuilder, key: [u8; 32],
 
 Adds a 32-byte key mapped to a 32-byte hash value.
 
-<div class="ref-item" id="std-MmapTableBuilder-add_u64"><a class="ref-name" href="#std-MmapTableBuilder-add_u64">std.MmapTableBuilder.add_u64</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-add_u64"><a class="ref-name" href="#std-MmapTableBuilder-add_u64">std.MmapTableBuilder.add_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L639" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.add_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.add_u64(mut b: std.MmapTableBuilder, key: [u8; 32], value: u64)
@@ -536,7 +544,7 @@ pub fn std.MmapTableBuilder.add_u64(mut b: std.MmapTableBuilder, key: [u8; 32], 
 
 Adds a 32-byte key mapped to an 8-byte little-endian `u64`.
 
-<div class="ref-item" id="std-MmapTableBuilder-finish"><a class="ref-name" href="#std-MmapTableBuilder-finish">std.MmapTableBuilder.finish</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-finish"><a class="ref-name" href="#std-MmapTableBuilder-finish">std.MmapTableBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L723" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.finish(b: std.MmapTableBuilder) -> std.bytes.Bytes fails { std.MmapTableError }
@@ -545,19 +553,19 @@ pub fn std.MmapTableBuilder.finish(b: std.MmapTableBuilder) -> std.bytes.Bytes f
 Emits the canonical immutable `MmapTable` bytes (header + fanout + sorted keys + offsets +
 values + 32-byte BLAKE3 footer). Fails `DuplicateKey` if two entries share a key.
 
-<div class="ref-item" id="std-MmapTableBuilder-len"><a class="ref-name" href="#std-MmapTableBuilder-len">std.MmapTableBuilder.len</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-len"><a class="ref-name" href="#std-MmapTableBuilder-len">std.MmapTableBuilder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L625" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.len(b: std.MmapTableBuilder) -> u64
 ```
 
-<div class="ref-item" id="std-MmapTableBuilder-new"><a class="ref-name" href="#std-MmapTableBuilder-new">std.MmapTableBuilder.new</a></div>
+<div class="ref-item" id="std-MmapTableBuilder-new"><a class="ref-name" href="#std-MmapTableBuilder-new">std.MmapTableBuilder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L616" target="_blank" rel="noopener" aria-label="std.MmapTableBuilder.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.MmapTableBuilder.new() -> std.MmapTableBuilder
 ```
 
-<div class="ref-item" id="std-ReadMap-advise"><a class="ref-name" href="#std-ReadMap-advise">std.ReadMap.advise</a></div>
+<div class="ref-item" id="std-ReadMap-advise"><a class="ref-name" href="#std-ReadMap-advise">std.ReadMap.advise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L151" target="_blank" rel="noopener" aria-label="std.ReadMap.advise on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.advise(m: std.ReadMap, advice: std.MmapAdvice) fails { std.os.Errno }
@@ -567,25 +575,25 @@ Advises the kernel how `m`'s mapped pages will be accessed (`madvise(2)` on Linu
 No-op on empty mappings, in-memory `ReadMap` values (`from_bytes` / `from_vec`), Windows,
 and WASM.
 
-<div class="ref-item" id="std-ReadMap-byte"><a class="ref-name" href="#std-ReadMap-byte">std.ReadMap.byte</a></div>
+<div class="ref-item" id="std-ReadMap-byte"><a class="ref-name" href="#std-ReadMap-byte">std.ReadMap.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L68" target="_blank" rel="noopener" aria-label="std.ReadMap.byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.byte(m: std.ReadMap, at: u64) -> Option<u8>
 ```
 
-<div class="ref-item" id="std-ReadMap-close"><a class="ref-name" href="#std-ReadMap-close">std.ReadMap.close</a></div>
+<div class="ref-item" id="std-ReadMap-close"><a class="ref-name" href="#std-ReadMap-close">std.ReadMap.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L159" target="_blank" rel="noopener" aria-label="std.ReadMap.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.close(move m: std.ReadMap) fails { std.os.Errno }
 ```
 
-<div class="ref-item" id="std-ReadMap-empty"><a class="ref-name" href="#std-ReadMap-empty">std.ReadMap.empty</a></div>
+<div class="ref-item" id="std-ReadMap-empty"><a class="ref-name" href="#std-ReadMap-empty">std.ReadMap.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L37" target="_blank" rel="noopener" aria-label="std.ReadMap.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.empty() -> std.ReadMap
 ```
 
-<div class="ref-item" id="std-ReadMap-from_bytes"><a class="ref-name" href="#std-ReadMap-from_bytes">std.ReadMap.from_bytes</a></div>
+<div class="ref-item" id="std-ReadMap-from_bytes"><a class="ref-name" href="#std-ReadMap-from_bytes">std.ReadMap.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L43" target="_blank" rel="noopener" aria-label="std.ReadMap.from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.from_bytes(move mem: std.bytes.Bytes) -> std.ReadMap
@@ -593,7 +601,7 @@ pub fn std.ReadMap.from_bytes(move mem: std.bytes.Bytes) -> std.ReadMap
 
 Wraps an owned `Bytes` buffer as an in-memory `ReadMap` (used by virtual `std.sys.Fs` layers).
 
-<div class="ref-item" id="std-ReadMap-from_vec"><a class="ref-name" href="#std-ReadMap-from_vec">std.ReadMap.from_vec</a></div>
+<div class="ref-item" id="std-ReadMap-from_vec"><a class="ref-name" href="#std-ReadMap-from_vec">std.ReadMap.from_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L49" target="_blank" rel="noopener" aria-label="std.ReadMap.from_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.from_vec(bytes: Vec<u8>) -> std.ReadMap
@@ -601,37 +609,37 @@ pub fn std.ReadMap.from_vec(bytes: Vec<u8>) -> std.ReadMap
 
 Copies `bytes` into an owned in-memory `ReadMap` (used by virtual `std.sys.Fs` layers).
 
-<div class="ref-item" id="std-ReadMap-len"><a class="ref-name" href="#std-ReadMap-len">std.ReadMap.len</a></div>
+<div class="ref-item" id="std-ReadMap-len"><a class="ref-name" href="#std-ReadMap-len">std.ReadMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L56" target="_blank" rel="noopener" aria-label="std.ReadMap.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.len(m: std.ReadMap) -> u64
 ```
 
-<div class="ref-item" id="std-ReadMap-read_into"><a class="ref-name" href="#std-ReadMap-read_into">std.ReadMap.read_into</a></div>
+<div class="ref-item" id="std-ReadMap-read_into"><a class="ref-name" href="#std-ReadMap-read_into">std.ReadMap.read_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L96" target="_blank" rel="noopener" aria-label="std.ReadMap.read_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.read_into(m: std.ReadMap, off: u64, mut buf: [u8]) -> bool
 ```
 
-<div class="ref-item" id="std-ReadMap-read_le"><a class="ref-name" href="#std-ReadMap-read_le">std.ReadMap.read_le</a></div>
+<div class="ref-item" id="std-ReadMap-read_le"><a class="ref-name" href="#std-ReadMap-read_le">std.ReadMap.read_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L112" target="_blank" rel="noopener" aria-label="std.ReadMap.read_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.read_le(m: std.ReadMap, off: u64, width: u64) -> u64
 ```
 
-<div class="ref-item" id="std-ReadMap-read_slice"><a class="ref-name" href="#std-ReadMap-read_slice">std.ReadMap.read_slice</a></div>
+<div class="ref-item" id="std-ReadMap-read_slice"><a class="ref-name" href="#std-ReadMap-read_slice">std.ReadMap.read_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L80" target="_blank" rel="noopener" aria-label="std.ReadMap.read_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.read_slice(m: std.ReadMap, off: u64, len: u64, mut buf: [u8]) -> u64
 ```
 
-<div class="ref-item" id="std-ReadMap-view_of"><a class="ref-name" href="#std-ReadMap-view_of">std.ReadMap.view_of</a></div>
+<div class="ref-item" id="std-ReadMap-view_of"><a class="ref-name" href="#std-ReadMap-view_of">std.ReadMap.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L62" target="_blank" rel="noopener" aria-label="std.ReadMap.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.ReadMap.view_of(m: std.ReadMap) -> [u8]
 ```
 
-<div class="ref-item" id="std-rt-read_map_into_view"><a class="ref-name" href="#std-rt-read_map_into_view">std.rt.read_map_into_view</a></div>
+<div class="ref-item" id="std-rt-read_map_into_view"><a class="ref-name" href="#std-rt-read_map_into_view">std.rt.read_map_into_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/mem/mmap_table.blood#L776" target="_blank" rel="noopener" aria-label="std.rt.read_map_into_view on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rt.read_map_into_view(move m: std.ReadMap) -> std.rt.ReadView

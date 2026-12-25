@@ -1,0 +1,132 @@
+namespace docslib
+
+// Turns a sample with `test` blocks into a program the playground can run. `blood test` can't
+// target WebAssembly, so each test becomes a function and a `main` calls them in order.
+
+/// What the playground runs on a program, as arguments to `blood`, in order.
+pub const PLAY_STEPS: [str; 2] = ["check", "build play.main --target wasm32-wasip1 -o play.wasm"]
+
+const NOTHING_TO_RUN: str = "It compiles. There is no main or test here, so nothing ran."
+
+/// Whether `code` matches `/\bfn main\(/`.
+pub fn has_main(code: str) -> bool {
+    let b: [u8] = code
+    let at: u64 = 0
+    loop {
+        let hit = find_from(b, at, b"fn main(")
+        if hit >= b.len() { return false }
+        if hit == 0 || !is_word(b[hit - 1]) { return true }
+        at = hit + 1
+    }
+}
+
+/// The index just past the string that opens at `at`, with the `${...}` parts skipped whole.
+priv fn string_end(s: [u8], at: u64) -> u64 {
+    let i = at + 1
+    while i < s.len() {
+        if s[i] == '\\' {
+            i += 2
+        } else if s[i] == '"' {
+            return i + 1
+        } else if starts_at(s, i, b"$" ) && i + 1 < s.len() && s[i + 1] == '{' {
+            i = block_end(s, i + 1)
+        } else {
+            i += 1
+        }
+    }
+    s.len()
+}
+
+/// The index just past the `}` that closes the `{` at `at`, or `s.len()` when nothing does.
+/// Braces in strings, characters and comments don't count.
+priv fn block_end(s: [u8], at: u64) -> u64 {
+    let i = at
+    let depth: u64 = 0
+    while i < s.len() {
+        let c = s[i]
+        if c == '"' {
+            i = string_end(s, i)
+            continue
+        }
+        if c == 'r' && (i == 0 || !is_word(s[i - 1])) {
+            let q = i + 1
+            while q < s.len() && s[q] == '#' { q += 1 }
+            if q < s.len() && s[q] == '"' {
+                let close = "\"${"#".repeat(q - i - 1)}"
+                i = std.num.min(find_from(s, q + 1, close) + close.len(), s.len())
+                continue
+            }
+        }
+        if c == '\'' {
+            // 'x', '\n' or a character of up to four bytes.
+            let from = if i + 1 < s.len() && s[i + 1] == '\\' { i + 3 } else { i + 2 }
+            let q = from
+            while q < s.len() && q < i + 12 && s[q] != '\'' && s[q] != '\n' { q += 1 }
+            if q < s.len() && s[q] == '\'' {
+                i = q + 1
+                continue
+            }
+        }
+        if starts_at(s, i, b"//") {
+            i = std.bytes.find_byte(s, i, s.len(), '\n')
+            continue
+        }
+        if c == '{' { depth += 1 }
+        if c == '}' {
+            depth -= 1
+            if depth == 0 { return i + 1 }
+        }
+        i += 1
+    }
+    s.len()
+}
+
+/// `code` as a program with a `main`. Code that has one stays as it is. Otherwise each
+/// `test "name" { ... }` that starts a line becomes a function on the same lines, so the compiler's
+/// line numbers still fit, and a `main` after the code runs them and prints how each went. A failed
+/// `assert` traps, which stops the program after the name of the test it was in.
+pub fn playable(code: str) -> str {
+    if has_main(code) { return code.clone() }
+    let s: [u8] = code
+    let out = std.bytes.Bytes.with_capacity(s.len() + 1024)
+    let names: Vec<str> = []
+    let done: u64 = 0
+    let line: u64 = 0
+    while line < s.len() {
+        let next = std.num.min(std.bytes.find_byte(s, line, s.len(), '\n') + 1, s.len())
+        if !starts_at(s, line, b"test \"") {
+            line = next
+            continue
+        }
+        let quote = line + 5
+        let open = string_end(s, quote)
+        while open < s.len() && s[open] == ' ' { open += 1 }
+        if open >= s.len() || s[open] != '{' {
+            line = next
+            continue
+        }
+        let end = block_end(s, open)
+        out.push_bytes(s[done..line])
+        // `play_off` gives the catch something to catch in a test that can't fail.
+        out.push_str("priv fn play_test_${names.len()}() -> bool { try { if play_off() { fail PlayStop {} };")
+        out.push_bytes(s[open + 1..end - 1])
+        out.push_str("; true } catch { _ => false } }")
+        names.push(std.text.from_utf8_lossy(s[quote..string_end(s, quote)]).replace("$", "\\u{24}"))
+        done = end
+        line = end
+    }
+    out.push_bytes(s[done..])
+    out.push_str("\n\npub fn main() -> u8 needs { std.sys.Stdio } {\n")
+    if names.is_empty() {
+        out.push_str("    std.sys.Stdio.write_out(\"$NOTHING_TO_RUN\\n\") ?? ()\n    0\n}\n")
+        return std.text.from_utf8_lossy(out.view_of())
+    }
+    out.push_str("    let bad: u8 = 0\n")
+    for i in 0..names.len() {
+        out.push_str("    std.sys.Stdio.write_out(\"test \") ?? ()\n    std.sys.Stdio.write_out(${names[i]}) ?? ()\n")
+        out.push_str("    if play_test_$i() { std.sys.Stdio.write_out(\" ... ok\\n\") ?? () } else {\n")
+        out.push_str("        bad = 1\n        std.sys.Stdio.write_out(\" ... stopped by an error the test did not handle\\n\") ?? ()\n    }\n")
+    }
+    out.push_str("    bad\n}\n\npriv struct PlayStop {}\npriv fn play_off() -> bool { false }\n")
+    std.text.from_utf8_lossy(out.view_of())
+}

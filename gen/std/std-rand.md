@@ -1,9 +1,9 @@
 ---
 title: std/rand
-description: Rng and the std.sys.Random service. 26 public items, generated from blood's own signatures and doc comments.
+description: Rng and the std.sys.Random service.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/rand` has 26 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/rand.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood)
+
 <p class="ref-kind">Services</p>
 
-<div class="ref-item" id="std-os-RandomSys"><a class="ref-name" href="#std-os-RandomSys">std.os.RandomSys</a></div>
+<div class="ref-item" id="std-os-RandomSys"><a class="ref-name" href="#std-os-RandomSys">std.os.RandomSys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L195" target="_blank" rel="noopener" aria-label="std.os.RandomSys on GitHub">source ↗</a></div>
 
 ```blood sig
 pub shareable extern service std.os.RandomSys
@@ -22,7 +24,7 @@ pub shareable extern service std.os.RandomSys
 The C call `std.sys.Random.Live` makes: `getentropy` (macOS 10.12+, glibc 2.25+), at most
 256 bytes a call; `-1` and `errno` on failure.
 
-<div class="ref-item" id="std-sys-Random"><a class="ref-name" href="#std-sys-Random">std.sys.Random</a></div>
+<div class="ref-item" id="std-sys-Random"><a class="ref-name" href="#std-sys-Random">std.sys.Random</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L186" target="_blank" rel="noopener" aria-label="std.sys.Random on GitHub">source ↗</a></div>
 
 ```blood sig
 pub shareable service std.sys.Random default std.sys.Random.Live
@@ -35,7 +37,7 @@ a UUID) is a function of these bytes written once, so every layer gets an unbias
 
 <p class="ref-kind">Layers</p>
 
-<div class="ref-item" id="std-sys-Random-Fixed"><a class="ref-name" href="#std-sys-Random-Fixed">std.sys.Random.Fixed</a></div>
+<div class="ref-item" id="std-sys-Random-Fixed"><a class="ref-name" href="#std-sys-Random-Fixed">std.sys.Random.Fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L242" target="_blank" rel="noopener" aria-label="std.sys.Random.Fixed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub layer std.sys.Random.Fixed: std.sys.Random
@@ -46,7 +48,7 @@ stream (SplitMix64 from seed 0, eight bytes a word, high byte first), so the sam
 same draws on every run. It holds no state, so two calls give the same bytes: a test that needs
 a stream that moves on between calls waits on layer state.
 
-<div class="ref-item" id="std-sys-Random-Live"><a class="ref-name" href="#std-sys-Random-Live">std.sys.Random.Live</a></div>
+<div class="ref-item" id="std-sys-Random-Live"><a class="ref-name" href="#std-sys-Random-Live">std.sys.Random.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L204" target="_blank" rel="noopener" aria-label="std.sys.Random.Live on GitHub">source ↗</a></div>
 
 ```blood sig
 pub layer std.sys.Random.Live: std.sys.Random
@@ -57,7 +59,7 @@ The operating system's cryptographic random source: `BCryptGenRandom` on Windows
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-rand-Rng"><a class="ref-name" href="#std-rand-Rng">std.rand.Rng</a></div>
+<div class="ref-item" id="std-rand-Rng"><a class="ref-name" href="#std-rand-Rng">std.rand.Rng</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L10" target="_blank" rel="noopener" aria-label="std.rand.Rng on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.rand.Rng { state: u64 }
@@ -67,7 +69,7 @@ A random stream's state; every draw takes it `mut` and moves it on.
 
 <p class="ref-kind">Refined types</p>
 
-<div class="ref-item" id="std-rand-Bound"><a class="ref-name" href="#std-rand-Bound">std.rand.Bound</a></div>
+<div class="ref-item" id="std-rand-Bound"><a class="ref-name" href="#std-rand-Bound">std.rand.Bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L285" target="_blank" rel="noopener" aria-label="std.rand.Bound on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type std.rand.Bound = u64 where self >= 1
@@ -77,7 +79,7 @@ An upper bound for `std.rand.below`: at least 1, so `0..n` holds a number.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-rand-SPLITMIX_GAMMA"><a class="ref-name" href="#std-rand-SPLITMIX_GAMMA">std.rand.SPLITMIX_GAMMA</a></div>
+<div class="ref-item" id="std-rand-SPLITMIX_GAMMA"><a class="ref-name" href="#std-rand-SPLITMIX_GAMMA">std.rand.SPLITMIX_GAMMA</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L22" target="_blank" rel="noopener" aria-label="std.rand.SPLITMIX_GAMMA on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.rand.SPLITMIX_GAMMA: u64
@@ -88,13 +90,13 @@ SplitMix64 Weyl increment (`2^64 / phi`, rounded odd): stated once here and shar
 
 <p class="ref-kind">Service operations</p>
 
-<div class="ref-item" id="std-os-RandomSys-getentropy"><a class="ref-name" href="#std-os-RandomSys-getentropy">std.os.RandomSys.getentropy</a></div>
+<div class="ref-item" id="std-os-RandomSys-getentropy"><a class="ref-name" href="#std-os-RandomSys-getentropy">std.os.RandomSys.getentropy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L196" target="_blank" rel="noopener" aria-label="std.os.RandomSys.getentropy on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.os.RandomSys.getentropy(mut buf: [u8]) -> i32 fails { Errno } = "getentropy"
 ```
 
-<div class="ref-item" id="std-sys-Random-bytes"><a class="ref-name" href="#std-sys-Random-bytes">std.sys.Random.bytes</a></div>
+<div class="ref-item" id="std-sys-Random-bytes"><a class="ref-name" href="#std-sys-Random-bytes">std.sys.Random.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L189" target="_blank" rel="noopener" aria-label="std.sys.Random.bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.sys.Random.bytes(n: u64) -> std.Vec<u8> fails { std.os.Errno }
@@ -105,7 +107,7 @@ The system layer fails with the operating system's error when it cannot answer.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-rand-below"><a class="ref-name" href="#std-rand-below">std.rand.below</a></div>
+<div class="ref-item" id="std-rand-below"><a class="ref-name" href="#std-rand-below">std.rand.below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L290" target="_blank" rel="noopener" aria-label="std.rand.below on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.below(n: std.rand.Bound) -> u64 needs { std.sys.Random } fails { std.os.Errno }
@@ -115,7 +117,7 @@ A number in `0..n`, each equally likely: a word below `2^64 mod n` is thrown awa
 remainder has no bias. Try `k` reads word `k` of one `8k`-byte request, so a layer that answers
 every call from the start of one stream (a test layer) still moves on instead of looping.
 
-<div class="ref-item" id="std-rand-Rng-below"><a class="ref-name" href="#std-rand-Rng-below">std.rand.Rng.below</a></div>
+<div class="ref-item" id="std-rand-Rng-below"><a class="ref-name" href="#std-rand-Rng-below">std.rand.Rng.below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L49" target="_blank" rel="noopener" aria-label="std.rand.Rng.below on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.below(mut r: std.rand.Rng, n: u64) -> u64 requires n > 0
@@ -124,13 +126,13 @@ pub fn std.rand.Rng.below(mut r: std.rand.Rng, n: u64) -> u64 requires n > 0
 A number in `0..n`, each equally likely: draws below `2^64 mod n` are thrown away so the
 remainder has no bias.
 
-<div class="ref-item" id="std-rand-Rng-next"><a class="ref-name" href="#std-rand-Rng-next">std.rand.Rng.next</a></div>
+<div class="ref-item" id="std-rand-Rng-next"><a class="ref-name" href="#std-rand-Rng-next">std.rand.Rng.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L35" target="_blank" rel="noopener" aria-label="std.rand.Rng.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.next(mut r: std.rand.Rng) -> u64
 ```
 
-<div class="ref-item" id="std-rand-Rng-normal"><a class="ref-name" href="#std-rand-Rng-normal">std.rand.Rng.normal</a></div>
+<div class="ref-item" id="std-rand-Rng-normal"><a class="ref-name" href="#std-rand-Rng-normal">std.rand.Rng.normal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L148" target="_blank" rel="noopener" aria-label="std.rand.Rng.normal on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.normal(mut r: std.rand.Rng) -> f64
@@ -143,7 +145,7 @@ A standard normal variate (`N(0, 1)`) via the Marsaglia polar method over `Rng.u
 pure-Blood `std.f64.ln` and IEEE-754 `sqrt`, so outputs are bit-identical across the VM and
 native backends for the same seed. Not for secrets.
 
-<div class="ref-item" id="std-rand-Rng-normal_f32"><a class="ref-name" href="#std-rand-Rng-normal_f32">std.rand.Rng.normal_f32</a></div>
+<div class="ref-item" id="std-rand-Rng-normal_f32"><a class="ref-name" href="#std-rand-Rng-normal_f32">std.rand.Rng.normal_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L162" target="_blank" rel="noopener" aria-label="std.rand.Rng.normal_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.normal_f32(mut r: std.rand.Rng) -> f32
@@ -152,7 +154,7 @@ pub fn std.rand.Rng.normal_f32(mut r: std.rand.Rng) -> f32
 A standard normal `f32` variate (`N(0, 1)`), computed by rounding [`std.rand.Rng.normal`](std-rand.html#std-rand-Rng-normal) once
 to `f32`. Not for secrets.
 
-<div class="ref-item" id="std-rand-Rng-range_f32"><a class="ref-name" href="#std-rand-Rng-range_f32">std.rand.Rng.range_f32</a></div>
+<div class="ref-item" id="std-rand-Rng-range_f32"><a class="ref-name" href="#std-rand-Rng-range_f32">std.rand.Rng.range_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L84" target="_blank" rel="noopener" aria-label="std.rand.Rng.range_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.range_f32(mut r: std.rand.Rng, lo: f32, hi: f32) -> f32
@@ -162,7 +164,7 @@ A float in `[lo, hi)`, scaled in `f64` from `Rng.unit` so `hi - lo` does not ove
 and draws that round up to `hi` step down to the largest `f32` strictly below `hi`. Returns
 `lo` without advancing `r` when `lo >= hi` or either bound is non-finite.
 
-<div class="ref-item" id="std-rand-Rng-range_f64"><a class="ref-name" href="#std-rand-Rng-range_f64">std.rand.Rng.range_f64</a></div>
+<div class="ref-item" id="std-rand-Rng-range_f64"><a class="ref-name" href="#std-rand-Rng-range_f64">std.rand.Rng.range_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L116" target="_blank" rel="noopener" aria-label="std.rand.Rng.range_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.range_f64(mut r: std.rand.Rng, lo: f64, hi: f64) -> f64
@@ -173,7 +175,7 @@ opposite-sign ranges and stepping draws that round up to `hi` down to the larges
 strictly below `hi`. Returns `lo` without advancing `r` when `lo >= hi` or either bound is
 non-finite, matching `Rng.range_f32`.
 
-<div class="ref-item" id="std-rand-Rng-range_i32"><a class="ref-name" href="#std-rand-Rng-range_i32">std.rand.Rng.range_i32</a></div>
+<div class="ref-item" id="std-rand-Rng-range_i32"><a class="ref-name" href="#std-rand-Rng-range_i32">std.rand.Rng.range_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L93" target="_blank" rel="noopener" aria-label="std.rand.Rng.range_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.range_i32(mut r: std.rand.Rng, lo: i32, hi: i32) -> i32
@@ -182,7 +184,7 @@ pub fn std.rand.Rng.range_i32(mut r: std.rand.Rng, lo: i32, hi: i32) -> i32
 An integer in `[lo, hi)`, each equally likely via `Rng.below`. Returns `lo` without advancing
 `r` when `lo >= hi`.
 
-<div class="ref-item" id="std-rand-Rng-range_i64"><a class="ref-name" href="#std-rand-Rng-range_i64">std.rand.Rng.range_i64</a></div>
+<div class="ref-item" id="std-rand-Rng-range_i64"><a class="ref-name" href="#std-rand-Rng-range_i64">std.rand.Rng.range_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L136" target="_blank" rel="noopener" aria-label="std.rand.Rng.range_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.range_i64(mut r: std.rand.Rng, lo: i64, hi: i64) -> i64
@@ -192,7 +194,7 @@ A signed integer in `[lo, hi)`, each equally likely via `Rng.below` without over
 the full `i64` span. Returns `lo` without advancing `r` when `lo >= hi`, matching
 `Rng.range_i32`.
 
-<div class="ref-item" id="std-rand-Rng-range_u64"><a class="ref-name" href="#std-rand-Rng-range_u64">std.rand.Rng.range_u64</a></div>
+<div class="ref-item" id="std-rand-Rng-range_u64"><a class="ref-name" href="#std-rand-Rng-range_u64">std.rand.Rng.range_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L127" target="_blank" rel="noopener" aria-label="std.rand.Rng.range_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.range_u64(mut r: std.rand.Rng, lo: u64, hi: u64) -> u64
@@ -201,7 +203,7 @@ pub fn std.rand.Rng.range_u64(mut r: std.rand.Rng, lo: u64, hi: u64) -> u64
 An unsigned integer in `[lo, hi)`, each equally likely via `Rng.below`. Returns `lo` without
 advancing `r` when `lo >= hi`, matching `Rng.range_i32`.
 
-<div class="ref-item" id="std-rand-Rng-shuffle"><a class="ref-name" href="#std-rand-Rng-shuffle">std.rand.Rng.shuffle</a></div>
+<div class="ref-item" id="std-rand-Rng-shuffle"><a class="ref-name" href="#std-rand-Rng-shuffle">std.rand.Rng.shuffle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L171" target="_blank" rel="noopener" aria-label="std.rand.Rng.shuffle on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.shuffle<T: ?Discard>(mut r: std.rand.Rng, mut xs: [T])
@@ -213,7 +215,7 @@ and `linear` elements stay untouched. Fixed arrays and `Vec<T>` auto-borrow via 
 `mut v` (pass `mut v.slice_mut(from, to)` to shuffle a subrange). Does not advance `r`
 when `xs.len() < 2`. Not for secrets.
 
-<div class="ref-item" id="std-rand-Rng-unit"><a class="ref-name" href="#std-rand-Rng-unit">std.rand.Rng.unit</a></div>
+<div class="ref-item" id="std-rand-Rng-unit"><a class="ref-name" href="#std-rand-Rng-unit">std.rand.Rng.unit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L58" target="_blank" rel="noopener" aria-label="std.rand.Rng.unit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.unit(mut r: std.rand.Rng) -> f64
@@ -221,7 +223,7 @@ pub fn std.rand.Rng.unit(mut r: std.rand.Rng) -> f64
 
 A float in `[0, 1)`, a multiple of `2^-53`.
 
-<div class="ref-item" id="std-rand-Rng-unit_f32"><a class="ref-name" href="#std-rand-Rng-unit_f32">std.rand.Rng.unit_f32</a></div>
+<div class="ref-item" id="std-rand-Rng-unit_f32"><a class="ref-name" href="#std-rand-Rng-unit_f32">std.rand.Rng.unit_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L64" target="_blank" rel="noopener" aria-label="std.rand.Rng.unit_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.Rng.unit_f32(mut r: std.rand.Rng) -> f32
@@ -229,7 +231,7 @@ pub fn std.rand.Rng.unit_f32(mut r: std.rand.Rng) -> f32
 
 A float in `[0, 1)`, a multiple of `2^-24`.
 
-<div class="ref-item" id="std-rand-seeded"><a class="ref-name" href="#std-rand-seeded">std.rand.seeded</a></div>
+<div class="ref-item" id="std-rand-seeded"><a class="ref-name" href="#std-rand-seeded">std.rand.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L16" target="_blank" rel="noopener" aria-label="std.rand.seeded on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.seeded(seed: u64) -> std.rand.Rng
@@ -237,7 +239,7 @@ pub fn std.rand.seeded(seed: u64) -> std.rand.Rng
 
 A stream that starts from `seed`; nearby seeds give unrelated streams.
 
-<div class="ref-item" id="std-rand-splitmix_mix"><a class="ref-name" href="#std-rand-splitmix_mix">std.rand.splitmix_mix</a></div>
+<div class="ref-item" id="std-rand-splitmix_mix"><a class="ref-name" href="#std-rand-splitmix_mix">std.rand.splitmix_mix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L27" target="_blank" rel="noopener" aria-label="std.rand.splitmix_mix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.splitmix_mix(z: u64) -> u64
@@ -245,7 +247,7 @@ pub fn std.rand.splitmix_mix(z: u64) -> u64
 
 SplitMix64 finalizer (Stafford Mix13): turns a 64-bit state word into a well-mixed output.
 
-<div class="ref-item" id="std-rand-splitmix_word"><a class="ref-name" href="#std-rand-splitmix_word">std.rand.splitmix_word</a></div>
+<div class="ref-item" id="std-rand-splitmix_word"><a class="ref-name" href="#std-rand-splitmix_word">std.rand.splitmix_word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L280" target="_blank" rel="noopener" aria-label="std.rand.splitmix_word on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.splitmix_word(seed: u64, k: u64) -> u64
@@ -255,7 +257,7 @@ Word `k` of the SplitMix64 stream from `seed`, the `k + 1`th `std.rand.Rng.next`
 directly through `std.rand.splitmix_mix`: SplitMix's state after `k + 1` steps is
 `seed + (k + 1) * SPLITMIX_GAMMA`.
 
-<div class="ref-item" id="std-rand-stream_bytes"><a class="ref-name" href="#std-rand-stream_bytes">std.rand.stream_bytes</a></div>
+<div class="ref-item" id="std-rand-stream_bytes"><a class="ref-name" href="#std-rand-stream_bytes">std.rand.stream_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/rand.blood#L249" target="_blank" rel="noopener" aria-label="std.rand.stream_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rand.stream_bytes(seed: u64, n: u64) -> Vec<u8>

@@ -1,9 +1,9 @@
 ---
 title: std/num
-description: Number parsing, conversions and the Eq, Ord, Hash and Default traits. 300 public items, generated from blood's own signatures and doc comments.
+description: Number parsing, conversions and the Eq, Ord, Hash and Default traits.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/num` has 300 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/num.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-Default"><a class="ref-name" href="#std-Default">std.Default</a></div>
+<div class="ref-item" id="std-Default"><a class="ref-name" href="#std-Default">std.Default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L166" target="_blank" rel="noopener" aria-label="std.Default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Default
@@ -24,7 +26,7 @@ each field's own default, and for a derived enum the single variant marked with
 `@std.Default(default)`. A trait function that returns `Self` takes its impl from where its
 value goes, so `let p: Point = std.Default.default();` names no type.
 
-<div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a></div>
+<div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L129" target="_blank" rel="noopener" aria-label="std.Eq on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Eq
@@ -32,7 +34,7 @@ pub trait Eq
 
 Field-by-field equality.
 
-<div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a></div>
+<div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L156" target="_blank" rel="noopener" aria-label="std.Hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Hash
@@ -40,7 +42,7 @@ pub trait Hash
 
 A 64-bit FNV-1a hash of the fields in order (and an enum's variant position first).
 
-<div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a></div>
+<div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L145" target="_blank" rel="noopener" aria-label="std.Ord on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Ord
@@ -54,7 +56,7 @@ first. A float NaN is the one value that compares with nothing, so `unordered` n
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-DefaultAttrs"><a class="ref-name" href="#std-DefaultAttrs">std.DefaultAttrs</a></div>
+<div class="ref-item" id="std-DefaultAttrs"><a class="ref-name" href="#std-DefaultAttrs">std.DefaultAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L172" target="_blank" rel="noopener" aria-label="std.DefaultAttrs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.DefaultAttrs { default: bool }
@@ -63,7 +65,7 @@ pub struct std.DefaultAttrs { default: bool }
 What `@std.Default(..)` may set on an enum variant: `default` (short for `default: true`)
 chooses the single variant `@derive(std.Default)` returns.
 
-<div class="ref-item" id="std-DivByZero"><a class="ref-name" href="#std-DivByZero">std.DivByZero</a></div>
+<div class="ref-item" id="std-DivByZero"><a class="ref-name" href="#std-DivByZero">std.DivByZero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L921" target="_blank" rel="noopener" aria-label="std.DivByZero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DivByZero
@@ -71,7 +73,7 @@ pub struct DivByZero
 
 The error `checked_div` and `checked_rem` fail with when the divisor is zero.
 
-<div class="ref-item" id="std-Malformed"><a class="ref-name" href="#std-Malformed">std.Malformed</a></div>
+<div class="ref-item" id="std-Malformed"><a class="ref-name" href="#std-Malformed">std.Malformed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L122" target="_blank" rel="noopener" aria-label="std.Malformed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Malformed { at: u64 }
@@ -80,7 +82,7 @@ pub struct Malformed { at: u64 }
 The error a parser or decoder fails with: `at` is the byte offset of the first input that
 doesn't fit (the input's length when it ends too soon).
 
-<div class="ref-item" id="std-NotFound"><a class="ref-name" href="#std-NotFound">std.NotFound</a></div>
+<div class="ref-item" id="std-NotFound"><a class="ref-name" href="#std-NotFound">std.NotFound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L116" target="_blank" rel="noopener" aria-label="std.NotFound on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct NotFound
@@ -88,7 +90,7 @@ pub struct NotFound
 
 The error a lookup fails with when there is nothing to find (`std.text.find`).
 
-<div class="ref-item" id="std-Overflow"><a class="ref-name" href="#std-Overflow">std.Overflow</a></div>
+<div class="ref-item" id="std-Overflow"><a class="ref-name" href="#std-Overflow">std.Overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L111" target="_blank" rel="noopener" aria-label="std.Overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Overflow
@@ -98,7 +100,7 @@ The error a `checked_*` operation fails with when the exact result doesn't fit i
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-Ordering"><a class="ref-name" href="#std-Ordering">std.Ordering</a></div>
+<div class="ref-item" id="std-Ordering"><a class="ref-name" href="#std-Ordering">std.Ordering</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L136" target="_blank" rel="noopener" aria-label="std.Ordering on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Ordering { Less, Equal, Greater }
@@ -108,49 +110,49 @@ What `std.Ord.cmp` answers.
 
 <p class="ref-kind">Refined types</p>
 
-<div class="ref-item" id="std-NonMaxU16"><a class="ref-name" href="#std-NonMaxU16">std.NonMaxU16</a></div>
+<div class="ref-item" id="std-NonMaxU16"><a class="ref-name" href="#std-NonMaxU16">std.NonMaxU16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L895" target="_blank" rel="noopener" aria-label="std.NonMaxU16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonMaxU16 = u16 where self < std.u16.MAX
 ```
 
-<div class="ref-item" id="std-NonMaxU32"><a class="ref-name" href="#std-NonMaxU32">std.NonMaxU32</a></div>
+<div class="ref-item" id="std-NonMaxU32"><a class="ref-name" href="#std-NonMaxU32">std.NonMaxU32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L896" target="_blank" rel="noopener" aria-label="std.NonMaxU32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonMaxU32 = u32 where self < std.u32.MAX
 ```
 
-<div class="ref-item" id="std-NonMaxU64"><a class="ref-name" href="#std-NonMaxU64">std.NonMaxU64</a></div>
+<div class="ref-item" id="std-NonMaxU64"><a class="ref-name" href="#std-NonMaxU64">std.NonMaxU64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L897" target="_blank" rel="noopener" aria-label="std.NonMaxU64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonMaxU64 = u64 where self < std.u64.MAX
 ```
 
-<div class="ref-item" id="std-NonMaxU8"><a class="ref-name" href="#std-NonMaxU8">std.NonMaxU8</a></div>
+<div class="ref-item" id="std-NonMaxU8"><a class="ref-name" href="#std-NonMaxU8">std.NonMaxU8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L894" target="_blank" rel="noopener" aria-label="std.NonMaxU8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonMaxU8 = u8 where self < std.u8.MAX
 ```
 
-<div class="ref-item" id="std-NonZeroU16"><a class="ref-name" href="#std-NonZeroU16">std.NonZeroU16</a></div>
+<div class="ref-item" id="std-NonZeroU16"><a class="ref-name" href="#std-NonZeroU16">std.NonZeroU16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L891" target="_blank" rel="noopener" aria-label="std.NonZeroU16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonZeroU16 = u16 where self != 0
 ```
 
-<div class="ref-item" id="std-NonZeroU32"><a class="ref-name" href="#std-NonZeroU32">std.NonZeroU32</a></div>
+<div class="ref-item" id="std-NonZeroU32"><a class="ref-name" href="#std-NonZeroU32">std.NonZeroU32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L892" target="_blank" rel="noopener" aria-label="std.NonZeroU32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonZeroU32 = u32 where self != 0
 ```
 
-<div class="ref-item" id="std-NonZeroU64"><a class="ref-name" href="#std-NonZeroU64">std.NonZeroU64</a></div>
+<div class="ref-item" id="std-NonZeroU64"><a class="ref-name" href="#std-NonZeroU64">std.NonZeroU64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L893" target="_blank" rel="noopener" aria-label="std.NonZeroU64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonZeroU64 = u64 where self != 0
 ```
 
-<div class="ref-item" id="std-NonZeroU8"><a class="ref-name" href="#std-NonZeroU8">std.NonZeroU8</a></div>
+<div class="ref-item" id="std-NonZeroU8"><a class="ref-name" href="#std-NonZeroU8">std.NonZeroU8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L890" target="_blank" rel="noopener" aria-label="std.NonZeroU8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub type NonZeroU8 = u8 where self != 0
@@ -160,25 +162,25 @@ Non-zero and non-maximum unsigned integers; each reserves one value for `Option<
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-f32-EXP"><a class="ref-name" href="#std-f32-EXP">std.f32.EXP</a></div>
+<div class="ref-item" id="std-f32-EXP"><a class="ref-name" href="#std-f32-EXP">std.f32.EXP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1185" target="_blank" rel="noopener" aria-label="std.f32.EXP on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f32.EXP: u32
 ```
 
-<div class="ref-item" id="std-f32-INF"><a class="ref-name" href="#std-f32-INF">std.f32.INF</a></div>
+<div class="ref-item" id="std-f32-INF"><a class="ref-name" href="#std-f32-INF">std.f32.INF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1186" target="_blank" rel="noopener" aria-label="std.f32.INF on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f32.INF: u32
 ```
 
-<div class="ref-item" id="std-f32-MANTISSA"><a class="ref-name" href="#std-f32-MANTISSA">std.f32.MANTISSA</a></div>
+<div class="ref-item" id="std-f32-MANTISSA"><a class="ref-name" href="#std-f32-MANTISSA">std.f32.MANTISSA</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1184" target="_blank" rel="noopener" aria-label="std.f32.MANTISSA on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f32.MANTISSA: u32
 ```
 
-<div class="ref-item" id="std-f32-SIGN"><a class="ref-name" href="#std-f32-SIGN">std.f32.SIGN</a></div>
+<div class="ref-item" id="std-f32-SIGN"><a class="ref-name" href="#std-f32-SIGN">std.f32.SIGN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1183" target="_blank" rel="noopener" aria-label="std.f32.SIGN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f32.SIGN: u32
@@ -188,13 +190,13 @@ pub const std.f32.SIGN: u32
 field's lowest bit (`EXP`, 2^23, the boundary the denormal test and the 24-bit mantissa
 extraction agree on), and the bits of infinity (`INF`).
 
-<div class="ref-item" id="std-f64-INF"><a class="ref-name" href="#std-f64-INF">std.f64.INF</a></div>
+<div class="ref-item" id="std-f64-INF"><a class="ref-name" href="#std-f64-INF">std.f64.INF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1189" target="_blank" rel="noopener" aria-label="std.f64.INF on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f64.INF: u64
 ```
 
-<div class="ref-item" id="std-f64-SIGN"><a class="ref-name" href="#std-f64-SIGN">std.f64.SIGN</a></div>
+<div class="ref-item" id="std-f64-SIGN"><a class="ref-name" href="#std-f64-SIGN">std.f64.SIGN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1188" target="_blank" rel="noopener" aria-label="std.f64.SIGN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.f64.SIGN: u64
@@ -202,85 +204,85 @@ pub const std.f64.SIGN: u64
 
 `f64`'s sign bit and the bits of its infinity: what canonical float hashing tests.
 
-<div class="ref-item" id="std-hash-FNV_BASIS"><a class="ref-name" href="#std-hash-FNV_BASIS">std.hash.FNV_BASIS</a></div>
+<div class="ref-item" id="std-hash-FNV_BASIS"><a class="ref-name" href="#std-hash-FNV_BASIS">std.hash.FNV_BASIS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L224" target="_blank" rel="noopener" aria-label="std.hash.FNV_BASIS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.hash.FNV_BASIS: u64
 ```
 
-<div class="ref-item" id="std-hash-FNV_PRIME"><a class="ref-name" href="#std-hash-FNV_PRIME">std.hash.FNV_PRIME</a></div>
+<div class="ref-item" id="std-hash-FNV_PRIME"><a class="ref-name" href="#std-hash-FNV_PRIME">std.hash.FNV_PRIME</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L225" target="_blank" rel="noopener" aria-label="std.hash.FNV_PRIME on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.hash.FNV_PRIME: u64
 ```
 
-<div class="ref-item" id="std-i16-MAX"><a class="ref-name" href="#std-i16-MAX">std.i16.MAX</a></div>
+<div class="ref-item" id="std-i16-MAX"><a class="ref-name" href="#std-i16-MAX">std.i16.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L883" target="_blank" rel="noopener" aria-label="std.i16.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i16.MAX: i16
 ```
 
-<div class="ref-item" id="std-i16-MIN"><a class="ref-name" href="#std-i16-MIN">std.i16.MIN</a></div>
+<div class="ref-item" id="std-i16-MIN"><a class="ref-name" href="#std-i16-MIN">std.i16.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L882" target="_blank" rel="noopener" aria-label="std.i16.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i16.MIN: i16
 ```
 
-<div class="ref-item" id="std-i32-MAX"><a class="ref-name" href="#std-i32-MAX">std.i32.MAX</a></div>
+<div class="ref-item" id="std-i32-MAX"><a class="ref-name" href="#std-i32-MAX">std.i32.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L885" target="_blank" rel="noopener" aria-label="std.i32.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i32.MAX: i32
 ```
 
-<div class="ref-item" id="std-i32-MIN"><a class="ref-name" href="#std-i32-MIN">std.i32.MIN</a></div>
+<div class="ref-item" id="std-i32-MIN"><a class="ref-name" href="#std-i32-MIN">std.i32.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L884" target="_blank" rel="noopener" aria-label="std.i32.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i32.MIN: i32
 ```
 
-<div class="ref-item" id="std-i64-MAX"><a class="ref-name" href="#std-i64-MAX">std.i64.MAX</a></div>
+<div class="ref-item" id="std-i64-MAX"><a class="ref-name" href="#std-i64-MAX">std.i64.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L887" target="_blank" rel="noopener" aria-label="std.i64.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i64.MAX: i64
 ```
 
-<div class="ref-item" id="std-i64-MIN"><a class="ref-name" href="#std-i64-MIN">std.i64.MIN</a></div>
+<div class="ref-item" id="std-i64-MIN"><a class="ref-name" href="#std-i64-MIN">std.i64.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L886" target="_blank" rel="noopener" aria-label="std.i64.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i64.MIN: i64
 ```
 
-<div class="ref-item" id="std-i8-MAX"><a class="ref-name" href="#std-i8-MAX">std.i8.MAX</a></div>
+<div class="ref-item" id="std-i8-MAX"><a class="ref-name" href="#std-i8-MAX">std.i8.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L881" target="_blank" rel="noopener" aria-label="std.i8.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i8.MAX: i8
 ```
 
-<div class="ref-item" id="std-i8-MIN"><a class="ref-name" href="#std-i8-MIN">std.i8.MIN</a></div>
+<div class="ref-item" id="std-i8-MIN"><a class="ref-name" href="#std-i8-MIN">std.i8.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L880" target="_blank" rel="noopener" aria-label="std.i8.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.i8.MIN: i8
 ```
 
-<div class="ref-item" id="std-u16-MAX"><a class="ref-name" href="#std-u16-MAX">std.u16.MAX</a></div>
+<div class="ref-item" id="std-u16-MAX"><a class="ref-name" href="#std-u16-MAX">std.u16.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L872" target="_blank" rel="noopener" aria-label="std.u16.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u16.MAX: u16
 ```
 
-<div class="ref-item" id="std-u16-MIN"><a class="ref-name" href="#std-u16-MIN">std.u16.MIN</a></div>
+<div class="ref-item" id="std-u16-MIN"><a class="ref-name" href="#std-u16-MIN">std.u16.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L871" target="_blank" rel="noopener" aria-label="std.u16.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u16.MIN: u16
 ```
 
-<div class="ref-item" id="std-u32-MAX"><a class="ref-name" href="#std-u32-MAX">std.u32.MAX</a></div>
+<div class="ref-item" id="std-u32-MAX"><a class="ref-name" href="#std-u32-MAX">std.u32.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L874" target="_blank" rel="noopener" aria-label="std.u32.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u32.MAX: u32
 ```
 
-<div class="ref-item" id="std-u32-MAX_U64"><a class="ref-name" href="#std-u32-MAX_U64">std.u32.MAX_U64</a></div>
+<div class="ref-item" id="std-u32-MAX_U64"><a class="ref-name" href="#std-u32-MAX_U64">std.u32.MAX_U64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L877" target="_blank" rel="noopener" aria-label="std.u32.MAX_U64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u32.MAX_U64: u64
@@ -289,31 +291,31 @@ pub const std.u32.MAX_U64: u64
 The same bound as a u64, so a `requires` on a u64 value can name it (calls are not
 writable in a requires clause yet).
 
-<div class="ref-item" id="std-u32-MIN"><a class="ref-name" href="#std-u32-MIN">std.u32.MIN</a></div>
+<div class="ref-item" id="std-u32-MIN"><a class="ref-name" href="#std-u32-MIN">std.u32.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L873" target="_blank" rel="noopener" aria-label="std.u32.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u32.MIN: u32
 ```
 
-<div class="ref-item" id="std-u64-MAX"><a class="ref-name" href="#std-u64-MAX">std.u64.MAX</a></div>
+<div class="ref-item" id="std-u64-MAX"><a class="ref-name" href="#std-u64-MAX">std.u64.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L879" target="_blank" rel="noopener" aria-label="std.u64.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u64.MAX: u64
 ```
 
-<div class="ref-item" id="std-u64-MIN"><a class="ref-name" href="#std-u64-MIN">std.u64.MIN</a></div>
+<div class="ref-item" id="std-u64-MIN"><a class="ref-name" href="#std-u64-MIN">std.u64.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L878" target="_blank" rel="noopener" aria-label="std.u64.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u64.MIN: u64
 ```
 
-<div class="ref-item" id="std-u8-MAX"><a class="ref-name" href="#std-u8-MAX">std.u8.MAX</a></div>
+<div class="ref-item" id="std-u8-MAX"><a class="ref-name" href="#std-u8-MAX">std.u8.MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L870" target="_blank" rel="noopener" aria-label="std.u8.MAX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u8.MAX: u8
 ```
 
-<div class="ref-item" id="std-u8-MIN"><a class="ref-name" href="#std-u8-MIN">std.u8.MIN</a></div>
+<div class="ref-item" id="std-u8-MIN"><a class="ref-name" href="#std-u8-MIN">std.u8.MIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L869" target="_blank" rel="noopener" aria-label="std.u8.MIN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.u8.MIN: u8
@@ -321,31 +323,31 @@ pub const std.u8.MIN: u8
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="std-Default-default"><a class="ref-name" href="#std-Default-default">std.Default.default</a></div>
+<div class="ref-item" id="std-Default-default"><a class="ref-name" href="#std-Default-default">std.Default.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L167" target="_blank" rel="noopener" aria-label="std.Default.default on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Default.default() -> Self from {}
 ```
 
-<div class="ref-item" id="std-Eq-eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a></div>
+<div class="ref-item" id="std-Eq-eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L130" target="_blank" rel="noopener" aria-label="std.Eq.eq on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Eq.eq(a: Self, b: Self) -> bool
 ```
 
-<div class="ref-item" id="std-Hash-hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a></div>
+<div class="ref-item" id="std-Hash-hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L157" target="_blank" rel="noopener" aria-label="std.Hash.hash on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Hash.hash(v: Self) -> u64
 ```
 
-<div class="ref-item" id="std-Ord-cmp"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a></div>
+<div class="ref-item" id="std-Ord-cmp"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L146" target="_blank" rel="noopener" aria-label="std.Ord.cmp on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Ord.cmp(a: Self, b: Self) -> Ordering
 ```
 
-<div class="ref-item" id="std-Ord-unordered"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a></div>
+<div class="ref-item" id="std-Ord-unordered"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L150" target="_blank" rel="noopener" aria-label="std.Ord.unordered on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Ord.unordered(v: Self) -> bool
@@ -357,97 +359,97 @@ any field of it does.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-bool-black_box"><a class="ref-name" href="#std-bool-black_box">std.bool.black_box</a></div>
+<div class="ref-item" id="std-bool-black_box"><a class="ref-name" href="#std-bool-black_box">std.bool.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1228" target="_blank" rel="noopener" aria-label="std.bool.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bool.black_box(x: bool) -> bool = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-f16-black_box"><a class="ref-name" href="#std-f16-black_box">std.f16.black_box</a></div>
+<div class="ref-item" id="std-f16-black_box"><a class="ref-name" href="#std-f16-black_box">std.f16.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1225" target="_blank" rel="noopener" aria-label="std.f16.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f16.black_box(x: f16) -> f16 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-f16-from_bits"><a class="ref-name" href="#std-f16-from_bits">std.f16.from_bits</a></div>
+<div class="ref-item" id="std-f16-from_bits"><a class="ref-name" href="#std-f16-from_bits">std.f16.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1174" target="_blank" rel="noopener" aria-label="std.f16.from_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f16.from_bits(x: u16) -> f16 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f16-to_bits"><a class="ref-name" href="#std-f16-to_bits">std.f16.to_bits</a></div>
+<div class="ref-item" id="std-f16-to_bits"><a class="ref-name" href="#std-f16-to_bits">std.f16.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1173" target="_blank" rel="noopener" aria-label="std.f16.to_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f16.to_bits(x: f16) -> u16 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f16-to_f32"><a class="ref-name" href="#std-f16-to_f32">std.f16.to_f32</a></div>
+<div class="ref-item" id="std-f16-to_f32"><a class="ref-name" href="#std-f16-to_f32">std.f16.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1121" target="_blank" rel="noopener" aria-label="std.f16.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f16.to_f32(x: f16) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f16-to_f64"><a class="ref-name" href="#std-f16-to_f64">std.f16.to_f64</a></div>
+<div class="ref-item" id="std-f16-to_f64"><a class="ref-name" href="#std-f16-to_f64">std.f16.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1122" target="_blank" rel="noopener" aria-label="std.f16.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f16.to_f64(x: f16) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-abs"><a class="ref-name" href="#std-f32-abs">std.f32.abs</a></div>
+<div class="ref-item" id="std-f32-abs"><a class="ref-name" href="#std-f32-abs">std.f32.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1210" target="_blank" rel="noopener" aria-label="std.f32.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.abs(x: f32) -> f32 = @intrinsic("f32_abs")
 ```
 
-<div class="ref-item" id="std-f32-black_box"><a class="ref-name" href="#std-f32-black_box">std.f32.black_box</a></div>
+<div class="ref-item" id="std-f32-black_box"><a class="ref-name" href="#std-f32-black_box">std.f32.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1226" target="_blank" rel="noopener" aria-label="std.f32.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.black_box(x: f32) -> f32 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-f32-from_bits"><a class="ref-name" href="#std-f32-from_bits">std.f32.from_bits</a></div>
+<div class="ref-item" id="std-f32-from_bits"><a class="ref-name" href="#std-f32-from_bits">std.f32.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1176" target="_blank" rel="noopener" aria-label="std.f32.from_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.from_bits(x: u32) -> f32 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f32-sqrt"><a class="ref-name" href="#std-f32-sqrt">std.f32.sqrt</a></div>
+<div class="ref-item" id="std-f32-sqrt"><a class="ref-name" href="#std-f32-sqrt">std.f32.sqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1191" target="_blank" rel="noopener" aria-label="std.f32.sqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.sqrt(x: f32) -> f32 = @intrinsic("f32_sqrt")
 ```
 
-<div class="ref-item" id="std-f32-to_bits"><a class="ref-name" href="#std-f32-to_bits">std.f32.to_bits</a></div>
+<div class="ref-item" id="std-f32-to_bits"><a class="ref-name" href="#std-f32-to_bits">std.f32.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1175" target="_blank" rel="noopener" aria-label="std.f32.to_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_bits(x: f32) -> u32 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f32-to_f16"><a class="ref-name" href="#std-f32-to_f16">std.f32.to_f16</a></div>
+<div class="ref-item" id="std-f32-to_f16"><a class="ref-name" href="#std-f32-to_f16">std.f32.to_f16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1123" target="_blank" rel="noopener" aria-label="std.f32.to_f16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_f16(x: f32) -> f16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_f64"><a class="ref-name" href="#std-f32-to_f64">std.f32.to_f64</a></div>
+<div class="ref-item" id="std-f32-to_f64"><a class="ref-name" href="#std-f32-to_f64">std.f32.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1124" target="_blank" rel="noopener" aria-label="std.f32.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_f64(x: f32) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_i16"><a class="ref-name" href="#std-f32-to_i16">std.f32.to_i16</a></div>
+<div class="ref-item" id="std-f32-to_i16"><a class="ref-name" href="#std-f32-to_i16">std.f32.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1118" target="_blank" rel="noopener" aria-label="std.f32.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_i16(x: f32) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_i32"><a class="ref-name" href="#std-f32-to_i32">std.f32.to_i32</a></div>
+<div class="ref-item" id="std-f32-to_i32"><a class="ref-name" href="#std-f32-to_i32">std.f32.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1119" target="_blank" rel="noopener" aria-label="std.f32.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_i32(x: f32) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_i32_sat"><a class="ref-name" href="#std-f32-to_i32_sat">std.f32.to_i32_sat</a></div>
+<div class="ref-item" id="std-f32-to_i32_sat"><a class="ref-name" href="#std-f32-to_i32_sat">std.f32.to_i32_sat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1156" target="_blank" rel="noopener" aria-label="std.f32.to_i32_sat on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_i32_sat(x: f32) -> i32
@@ -456,31 +458,31 @@ pub fn std.f32.to_i32_sat(x: f32) -> i32
 Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`;
 any NaN yields `0`. Matches [`std.f32.to_i32`](std-num.html#std-f32-to_i32), making saturation explicit at the call site.
 
-<div class="ref-item" id="std-f32-to_i64"><a class="ref-name" href="#std-f32-to_i64">std.f32.to_i64</a></div>
+<div class="ref-item" id="std-f32-to_i64"><a class="ref-name" href="#std-f32-to_i64">std.f32.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1120" target="_blank" rel="noopener" aria-label="std.f32.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_i64(x: f32) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_i8"><a class="ref-name" href="#std-f32-to_i8">std.f32.to_i8</a></div>
+<div class="ref-item" id="std-f32-to_i8"><a class="ref-name" href="#std-f32-to_i8">std.f32.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1117" target="_blank" rel="noopener" aria-label="std.f32.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_i8(x: f32) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_u16"><a class="ref-name" href="#std-f32-to_u16">std.f32.to_u16</a></div>
+<div class="ref-item" id="std-f32-to_u16"><a class="ref-name" href="#std-f32-to_u16">std.f32.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1114" target="_blank" rel="noopener" aria-label="std.f32.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_u16(x: f32) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_u32"><a class="ref-name" href="#std-f32-to_u32">std.f32.to_u32</a></div>
+<div class="ref-item" id="std-f32-to_u32"><a class="ref-name" href="#std-f32-to_u32">std.f32.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1115" target="_blank" rel="noopener" aria-label="std.f32.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_u32(x: f32) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_u32_sat"><a class="ref-name" href="#std-f32-to_u32_sat">std.f32.to_u32_sat</a></div>
+<div class="ref-item" id="std-f32-to_u32_sat"><a class="ref-name" href="#std-f32-to_u32_sat">std.f32.to_u32_sat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1161" target="_blank" rel="noopener" aria-label="std.f32.to_u32_sat on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_u32_sat(x: f32) -> u32
@@ -489,73 +491,73 @@ pub fn std.f32.to_u32_sat(x: f32) -> u32
 Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`;
 negative values and any NaN yield `0`. Matches [`std.f32.to_u32`](std-num.html#std-f32-to_u32), making saturation explicit.
 
-<div class="ref-item" id="std-f32-to_u64"><a class="ref-name" href="#std-f32-to_u64">std.f32.to_u64</a></div>
+<div class="ref-item" id="std-f32-to_u64"><a class="ref-name" href="#std-f32-to_u64">std.f32.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1116" target="_blank" rel="noopener" aria-label="std.f32.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_u64(x: f32) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f32-to_u8"><a class="ref-name" href="#std-f32-to_u8">std.f32.to_u8</a></div>
+<div class="ref-item" id="std-f32-to_u8"><a class="ref-name" href="#std-f32-to_u8">std.f32.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1113" target="_blank" rel="noopener" aria-label="std.f32.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f32.to_u8(x: f32) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-abs"><a class="ref-name" href="#std-f64-abs">std.f64.abs</a></div>
+<div class="ref-item" id="std-f64-abs"><a class="ref-name" href="#std-f64-abs">std.f64.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1211" target="_blank" rel="noopener" aria-label="std.f64.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.abs(x: f64) -> f64 = @intrinsic("f64_abs")
 ```
 
-<div class="ref-item" id="std-f64-black_box"><a class="ref-name" href="#std-f64-black_box">std.f64.black_box</a></div>
+<div class="ref-item" id="std-f64-black_box"><a class="ref-name" href="#std-f64-black_box">std.f64.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1227" target="_blank" rel="noopener" aria-label="std.f64.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.black_box(x: f64) -> f64 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-f64-from_bits"><a class="ref-name" href="#std-f64-from_bits">std.f64.from_bits</a></div>
+<div class="ref-item" id="std-f64-from_bits"><a class="ref-name" href="#std-f64-from_bits">std.f64.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1178" target="_blank" rel="noopener" aria-label="std.f64.from_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.from_bits(x: u64) -> f64 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f64-sqrt"><a class="ref-name" href="#std-f64-sqrt">std.f64.sqrt</a></div>
+<div class="ref-item" id="std-f64-sqrt"><a class="ref-name" href="#std-f64-sqrt">std.f64.sqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1192" target="_blank" rel="noopener" aria-label="std.f64.sqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.sqrt(x: f64) -> f64 = @intrinsic("f64_sqrt")
 ```
 
-<div class="ref-item" id="std-f64-to_bits"><a class="ref-name" href="#std-f64-to_bits">std.f64.to_bits</a></div>
+<div class="ref-item" id="std-f64-to_bits"><a class="ref-name" href="#std-f64-to_bits">std.f64.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1177" target="_blank" rel="noopener" aria-label="std.f64.to_bits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_bits(x: f64) -> u64 = @intrinsic("bitcast")
 ```
 
-<div class="ref-item" id="std-f64-to_f16"><a class="ref-name" href="#std-f64-to_f16">std.f64.to_f16</a></div>
+<div class="ref-item" id="std-f64-to_f16"><a class="ref-name" href="#std-f64-to_f16">std.f64.to_f16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1134" target="_blank" rel="noopener" aria-label="std.f64.to_f16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_f16(x: f64) -> f16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_f32"><a class="ref-name" href="#std-f64-to_f32">std.f64.to_f32</a></div>
+<div class="ref-item" id="std-f64-to_f32"><a class="ref-name" href="#std-f64-to_f32">std.f64.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1135" target="_blank" rel="noopener" aria-label="std.f64.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_f32(x: f64) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_i16"><a class="ref-name" href="#std-f64-to_i16">std.f64.to_i16</a></div>
+<div class="ref-item" id="std-f64-to_i16"><a class="ref-name" href="#std-f64-to_i16">std.f64.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1131" target="_blank" rel="noopener" aria-label="std.f64.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_i16(x: f64) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_i32"><a class="ref-name" href="#std-f64-to_i32">std.f64.to_i32</a></div>
+<div class="ref-item" id="std-f64-to_i32"><a class="ref-name" href="#std-f64-to_i32">std.f64.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1132" target="_blank" rel="noopener" aria-label="std.f64.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_i32(x: f64) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_i32_sat"><a class="ref-name" href="#std-f64-to_i32_sat">std.f64.to_i32_sat</a></div>
+<div class="ref-item" id="std-f64-to_i32_sat"><a class="ref-name" href="#std-f64-to_i32_sat">std.f64.to_i32_sat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1166" target="_blank" rel="noopener" aria-label="std.f64.to_i32_sat on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_i32_sat(x: f64) -> i32
@@ -564,31 +566,31 @@ pub fn std.f64.to_i32_sat(x: f64) -> i32
 Converts `x` to `i32` by truncating toward zero and saturating to `[std.i32.MIN, std.i32.MAX]`;
 any NaN yields `0`. Matches [`std.f64.to_i32`](std-num.html#std-f64-to_i32), making saturation explicit at the call site.
 
-<div class="ref-item" id="std-f64-to_i64"><a class="ref-name" href="#std-f64-to_i64">std.f64.to_i64</a></div>
+<div class="ref-item" id="std-f64-to_i64"><a class="ref-name" href="#std-f64-to_i64">std.f64.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1133" target="_blank" rel="noopener" aria-label="std.f64.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_i64(x: f64) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_i8"><a class="ref-name" href="#std-f64-to_i8">std.f64.to_i8</a></div>
+<div class="ref-item" id="std-f64-to_i8"><a class="ref-name" href="#std-f64-to_i8">std.f64.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1130" target="_blank" rel="noopener" aria-label="std.f64.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_i8(x: f64) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_u16"><a class="ref-name" href="#std-f64-to_u16">std.f64.to_u16</a></div>
+<div class="ref-item" id="std-f64-to_u16"><a class="ref-name" href="#std-f64-to_u16">std.f64.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1127" target="_blank" rel="noopener" aria-label="std.f64.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_u16(x: f64) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_u32"><a class="ref-name" href="#std-f64-to_u32">std.f64.to_u32</a></div>
+<div class="ref-item" id="std-f64-to_u32"><a class="ref-name" href="#std-f64-to_u32">std.f64.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1128" target="_blank" rel="noopener" aria-label="std.f64.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_u32(x: f64) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_u32_sat"><a class="ref-name" href="#std-f64-to_u32_sat">std.f64.to_u32_sat</a></div>
+<div class="ref-item" id="std-f64-to_u32_sat"><a class="ref-name" href="#std-f64-to_u32_sat">std.f64.to_u32_sat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1171" target="_blank" rel="noopener" aria-label="std.f64.to_u32_sat on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_u32_sat(x: f64) -> u32
@@ -597,67 +599,67 @@ pub fn std.f64.to_u32_sat(x: f64) -> u32
 Converts `x` to `u32` by truncating toward zero and saturating to `[0, std.u32.MAX]`;
 negative values and any NaN yield `0`. Matches [`std.f64.to_u32`](std-num.html#std-f64-to_u32), making saturation explicit.
 
-<div class="ref-item" id="std-f64-to_u64"><a class="ref-name" href="#std-f64-to_u64">std.f64.to_u64</a></div>
+<div class="ref-item" id="std-f64-to_u64"><a class="ref-name" href="#std-f64-to_u64">std.f64.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1129" target="_blank" rel="noopener" aria-label="std.f64.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_u64(x: f64) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-f64-to_u8"><a class="ref-name" href="#std-f64-to_u8">std.f64.to_u8</a></div>
+<div class="ref-item" id="std-f64-to_u8"><a class="ref-name" href="#std-f64-to_u8">std.f64.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1126" target="_blank" rel="noopener" aria-label="std.f64.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.f64.to_u8(x: f64) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-abs"><a class="ref-name" href="#std-i16-abs">std.i16.abs</a></div>
+<div class="ref-item" id="std-i16-abs"><a class="ref-name" href="#std-i16-abs">std.i16.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1213" target="_blank" rel="noopener" aria-label="std.i16.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.abs(x: i16) -> i16
 ```
 
-<div class="ref-item" id="std-i16-black_box"><a class="ref-name" href="#std-i16-black_box">std.i16.black_box</a></div>
+<div class="ref-item" id="std-i16-black_box"><a class="ref-name" href="#std-i16-black_box">std.i16.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1222" target="_blank" rel="noopener" aria-label="std.i16.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.black_box(x: i16) -> i16 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-i16-checked_add"><a class="ref-name" href="#std-i16-checked_add">std.i16.checked_add</a></div>
+<div class="ref-item" id="std-i16-checked_add"><a class="ref-name" href="#std-i16-checked_add">std.i16.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L682" target="_blank" rel="noopener" aria-label="std.i16.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_add(a: i16, b: i16) -> i16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i16-checked_div"><a class="ref-name" href="#std-i16-checked_div">std.i16.checked_div</a></div>
+<div class="ref-item" id="std-i16-checked_div"><a class="ref-name" href="#std-i16-checked_div">std.i16.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L991" target="_blank" rel="noopener" aria-label="std.i16.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_div(a: i16, b: i16) -> i16 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i16-checked_mul"><a class="ref-name" href="#std-i16-checked_mul">std.i16.checked_mul</a></div>
+<div class="ref-item" id="std-i16-checked_mul"><a class="ref-name" href="#std-i16-checked_mul">std.i16.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L692" target="_blank" rel="noopener" aria-label="std.i16.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_mul(a: i16, b: i16) -> i16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i16-checked_neg"><a class="ref-name" href="#std-i16-checked_neg">std.i16.checked_neg</a></div>
+<div class="ref-item" id="std-i16-checked_neg"><a class="ref-name" href="#std-i16-checked_neg">std.i16.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1001" target="_blank" rel="noopener" aria-label="std.i16.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_neg(a: i16) -> i16 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-i16-checked_rem"><a class="ref-name" href="#std-i16-checked_rem">std.i16.checked_rem</a></div>
+<div class="ref-item" id="std-i16-checked_rem"><a class="ref-name" href="#std-i16-checked_rem">std.i16.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L996" target="_blank" rel="noopener" aria-label="std.i16.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_rem(a: i16, b: i16) -> i16 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i16-checked_sub"><a class="ref-name" href="#std-i16-checked_sub">std.i16.checked_sub</a></div>
+<div class="ref-item" id="std-i16-checked_sub"><a class="ref-name" href="#std-i16-checked_sub">std.i16.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L687" target="_blank" rel="noopener" aria-label="std.i16.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.checked_sub(a: i16, b: i16) -> i16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i16-saturating_add"><a class="ref-name" href="#std-i16-saturating_add">std.i16.saturating_add</a></div>
+<div class="ref-item" id="std-i16-saturating_add"><a class="ref-name" href="#std-i16-saturating_add">std.i16.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L786" target="_blank" rel="noopener" aria-label="std.i16.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.saturating_add(lhs: i16, rhs: i16) -> i16
@@ -665,7 +667,7 @@ pub fn std.i16.saturating_add(lhs: i16, rhs: i16) -> i16
 
 `lhs + rhs`, clamped to the range of `i16`.
 
-<div class="ref-item" id="std-i16-saturating_mul"><a class="ref-name" href="#std-i16-saturating_mul">std.i16.saturating_mul</a></div>
+<div class="ref-item" id="std-i16-saturating_mul"><a class="ref-name" href="#std-i16-saturating_mul">std.i16.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L791" target="_blank" rel="noopener" aria-label="std.i16.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.saturating_mul(lhs: i16, rhs: i16) -> i16
@@ -673,73 +675,73 @@ pub fn std.i16.saturating_mul(lhs: i16, rhs: i16) -> i16
 
 `lhs * rhs`, clamped to the range of `i16`.
 
-<div class="ref-item" id="std-i16-to_f32"><a class="ref-name" href="#std-i16-to_f32">std.i16.to_f32</a></div>
+<div class="ref-item" id="std-i16-to_f32"><a class="ref-name" href="#std-i16-to_f32">std.i16.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1090" target="_blank" rel="noopener" aria-label="std.i16.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_f32(x: i16) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_f64"><a class="ref-name" href="#std-i16-to_f64">std.i16.to_f64</a></div>
+<div class="ref-item" id="std-i16-to_f64"><a class="ref-name" href="#std-i16-to_f64">std.i16.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1091" target="_blank" rel="noopener" aria-label="std.i16.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_f64(x: i16) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_i32"><a class="ref-name" href="#std-i16-to_i32">std.i16.to_i32</a></div>
+<div class="ref-item" id="std-i16-to_i32"><a class="ref-name" href="#std-i16-to_i32">std.i16.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1088" target="_blank" rel="noopener" aria-label="std.i16.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_i32(x: i16) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_i64"><a class="ref-name" href="#std-i16-to_i64">std.i16.to_i64</a></div>
+<div class="ref-item" id="std-i16-to_i64"><a class="ref-name" href="#std-i16-to_i64">std.i16.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1089" target="_blank" rel="noopener" aria-label="std.i16.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_i64(x: i16) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_i8"><a class="ref-name" href="#std-i16-to_i8">std.i16.to_i8</a></div>
+<div class="ref-item" id="std-i16-to_i8"><a class="ref-name" href="#std-i16-to_i8">std.i16.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1087" target="_blank" rel="noopener" aria-label="std.i16.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_i8(x: i16) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_u16"><a class="ref-name" href="#std-i16-to_u16">std.i16.to_u16</a></div>
+<div class="ref-item" id="std-i16-to_u16"><a class="ref-name" href="#std-i16-to_u16">std.i16.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1084" target="_blank" rel="noopener" aria-label="std.i16.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_u16(x: i16) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_u32"><a class="ref-name" href="#std-i16-to_u32">std.i16.to_u32</a></div>
+<div class="ref-item" id="std-i16-to_u32"><a class="ref-name" href="#std-i16-to_u32">std.i16.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1085" target="_blank" rel="noopener" aria-label="std.i16.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_u32(x: i16) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_u64"><a class="ref-name" href="#std-i16-to_u64">std.i16.to_u64</a></div>
+<div class="ref-item" id="std-i16-to_u64"><a class="ref-name" href="#std-i16-to_u64">std.i16.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1086" target="_blank" rel="noopener" aria-label="std.i16.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_u64(x: i16) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-to_u8"><a class="ref-name" href="#std-i16-to_u8">std.i16.to_u8</a></div>
+<div class="ref-item" id="std-i16-to_u8"><a class="ref-name" href="#std-i16-to_u8">std.i16.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1083" target="_blank" rel="noopener" aria-label="std.i16.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.to_u8(x: i16) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i16-wrapping_add"><a class="ref-name" href="#std-i16-wrapping_add">std.i16.wrapping_add</a></div>
+<div class="ref-item" id="std-i16-wrapping_add"><a class="ref-name" href="#std-i16-wrapping_add">std.i16.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L545" target="_blank" rel="noopener" aria-label="std.i16.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.wrapping_add(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-i16-wrapping_mul"><a class="ref-name" href="#std-i16-wrapping_mul">std.i16.wrapping_mul</a></div>
+<div class="ref-item" id="std-i16-wrapping_mul"><a class="ref-name" href="#std-i16-wrapping_mul">std.i16.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L563" target="_blank" rel="noopener" aria-label="std.i16.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.wrapping_mul(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-i16-wrapping_neg"><a class="ref-name" href="#std-i16-wrapping_neg">std.i16.wrapping_neg</a></div>
+<div class="ref-item" id="std-i16-wrapping_neg"><a class="ref-name" href="#std-i16-wrapping_neg">std.i16.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L589" target="_blank" rel="noopener" aria-label="std.i16.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.wrapping_neg(x: i16) -> i16
@@ -747,25 +749,25 @@ pub fn std.i16.wrapping_neg(x: i16) -> i16
 
 Wrapping negation modulo `2^16` (`0i16.wrapping_sub(x)`): `0` yields `0` and `std.i16.MIN` wraps to `std.i16.MIN`.
 
-<div class="ref-item" id="std-i16-wrapping_sub"><a class="ref-name" href="#std-i16-wrapping_sub">std.i16.wrapping_sub</a></div>
+<div class="ref-item" id="std-i16-wrapping_sub"><a class="ref-name" href="#std-i16-wrapping_sub">std.i16.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L554" target="_blank" rel="noopener" aria-label="std.i16.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i16.wrapping_sub(lhs: i16, rhs: i16) -> i16 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-i32-abs"><a class="ref-name" href="#std-i32-abs">std.i32.abs</a></div>
+<div class="ref-item" id="std-i32-abs"><a class="ref-name" href="#std-i32-abs">std.i32.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1214" target="_blank" rel="noopener" aria-label="std.i32.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.abs(x: i32) -> i32
 ```
 
-<div class="ref-item" id="std-i32-black_box"><a class="ref-name" href="#std-i32-black_box">std.i32.black_box</a></div>
+<div class="ref-item" id="std-i32-black_box"><a class="ref-name" href="#std-i32-black_box">std.i32.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1223" target="_blank" rel="noopener" aria-label="std.i32.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.black_box(x: i32) -> i32 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-i32-cast_unsigned"><a class="ref-name" href="#std-i32-cast_unsigned">std.i32.cast_unsigned</a></div>
+<div class="ref-item" id="std-i32-cast_unsigned"><a class="ref-name" href="#std-i32-cast_unsigned">std.i32.cast_unsigned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1143" target="_blank" rel="noopener" aria-label="std.i32.cast_unsigned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.cast_unsigned(x: i32) -> u32
@@ -773,43 +775,43 @@ pub fn std.i32.cast_unsigned(x: i32) -> u32
 
 Reinterprets the 32 bits of `x` as an unsigned `u32` without changing width.
 
-<div class="ref-item" id="std-i32-checked_add"><a class="ref-name" href="#std-i32-checked_add">std.i32.checked_add</a></div>
+<div class="ref-item" id="std-i32-checked_add"><a class="ref-name" href="#std-i32-checked_add">std.i32.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L698" target="_blank" rel="noopener" aria-label="std.i32.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_add(a: i32, b: i32) -> i32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i32-checked_div"><a class="ref-name" href="#std-i32-checked_div">std.i32.checked_div</a></div>
+<div class="ref-item" id="std-i32-checked_div"><a class="ref-name" href="#std-i32-checked_div">std.i32.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1005" target="_blank" rel="noopener" aria-label="std.i32.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_div(a: i32, b: i32) -> i32 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i32-checked_mul"><a class="ref-name" href="#std-i32-checked_mul">std.i32.checked_mul</a></div>
+<div class="ref-item" id="std-i32-checked_mul"><a class="ref-name" href="#std-i32-checked_mul">std.i32.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L708" target="_blank" rel="noopener" aria-label="std.i32.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_mul(a: i32, b: i32) -> i32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i32-checked_neg"><a class="ref-name" href="#std-i32-checked_neg">std.i32.checked_neg</a></div>
+<div class="ref-item" id="std-i32-checked_neg"><a class="ref-name" href="#std-i32-checked_neg">std.i32.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1015" target="_blank" rel="noopener" aria-label="std.i32.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_neg(a: i32) -> i32 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-i32-checked_rem"><a class="ref-name" href="#std-i32-checked_rem">std.i32.checked_rem</a></div>
+<div class="ref-item" id="std-i32-checked_rem"><a class="ref-name" href="#std-i32-checked_rem">std.i32.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1010" target="_blank" rel="noopener" aria-label="std.i32.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_rem(a: i32, b: i32) -> i32 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i32-checked_sub"><a class="ref-name" href="#std-i32-checked_sub">std.i32.checked_sub</a></div>
+<div class="ref-item" id="std-i32-checked_sub"><a class="ref-name" href="#std-i32-checked_sub">std.i32.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L703" target="_blank" rel="noopener" aria-label="std.i32.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.checked_sub(a: i32, b: i32) -> i32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i32-saturating_add"><a class="ref-name" href="#std-i32-saturating_add">std.i32.saturating_add</a></div>
+<div class="ref-item" id="std-i32-saturating_add"><a class="ref-name" href="#std-i32-saturating_add">std.i32.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L796" target="_blank" rel="noopener" aria-label="std.i32.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.saturating_add(lhs: i32, rhs: i32) -> i32
@@ -817,7 +819,7 @@ pub fn std.i32.saturating_add(lhs: i32, rhs: i32) -> i32
 
 `lhs + rhs`, clamped to the range of `i32`.
 
-<div class="ref-item" id="std-i32-saturating_mul"><a class="ref-name" href="#std-i32-saturating_mul">std.i32.saturating_mul</a></div>
+<div class="ref-item" id="std-i32-saturating_mul"><a class="ref-name" href="#std-i32-saturating_mul">std.i32.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L801" target="_blank" rel="noopener" aria-label="std.i32.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.saturating_mul(lhs: i32, rhs: i32) -> i32
@@ -825,7 +827,7 @@ pub fn std.i32.saturating_mul(lhs: i32, rhs: i32) -> i32
 
 `lhs * rhs`, clamped to the range of `i32`.
 
-<div class="ref-item" id="std-i32-saturating_sub"><a class="ref-name" href="#std-i32-saturating_sub">std.i32.saturating_sub</a></div>
+<div class="ref-item" id="std-i32-saturating_sub"><a class="ref-name" href="#std-i32-saturating_sub">std.i32.saturating_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L835" target="_blank" rel="noopener" aria-label="std.i32.saturating_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.saturating_sub(lhs: i32, rhs: i32) -> i32
@@ -833,61 +835,61 @@ pub fn std.i32.saturating_sub(lhs: i32, rhs: i32) -> i32
 
 `lhs - rhs`, clamped to the range of `i32`.
 
-<div class="ref-item" id="std-i32-to_f32"><a class="ref-name" href="#std-i32-to_f32">std.i32.to_f32</a></div>
+<div class="ref-item" id="std-i32-to_f32"><a class="ref-name" href="#std-i32-to_f32">std.i32.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1100" target="_blank" rel="noopener" aria-label="std.i32.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_f32(x: i32) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_f64"><a class="ref-name" href="#std-i32-to_f64">std.i32.to_f64</a></div>
+<div class="ref-item" id="std-i32-to_f64"><a class="ref-name" href="#std-i32-to_f64">std.i32.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1101" target="_blank" rel="noopener" aria-label="std.i32.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_f64(x: i32) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_i16"><a class="ref-name" href="#std-i32-to_i16">std.i32.to_i16</a></div>
+<div class="ref-item" id="std-i32-to_i16"><a class="ref-name" href="#std-i32-to_i16">std.i32.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1098" target="_blank" rel="noopener" aria-label="std.i32.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_i16(x: i32) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_i64"><a class="ref-name" href="#std-i32-to_i64">std.i32.to_i64</a></div>
+<div class="ref-item" id="std-i32-to_i64"><a class="ref-name" href="#std-i32-to_i64">std.i32.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1099" target="_blank" rel="noopener" aria-label="std.i32.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_i64(x: i32) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_i8"><a class="ref-name" href="#std-i32-to_i8">std.i32.to_i8</a></div>
+<div class="ref-item" id="std-i32-to_i8"><a class="ref-name" href="#std-i32-to_i8">std.i32.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1097" target="_blank" rel="noopener" aria-label="std.i32.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_i8(x: i32) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_u16"><a class="ref-name" href="#std-i32-to_u16">std.i32.to_u16</a></div>
+<div class="ref-item" id="std-i32-to_u16"><a class="ref-name" href="#std-i32-to_u16">std.i32.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1094" target="_blank" rel="noopener" aria-label="std.i32.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_u16(x: i32) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_u32"><a class="ref-name" href="#std-i32-to_u32">std.i32.to_u32</a></div>
+<div class="ref-item" id="std-i32-to_u32"><a class="ref-name" href="#std-i32-to_u32">std.i32.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1095" target="_blank" rel="noopener" aria-label="std.i32.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_u32(x: i32) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_u64"><a class="ref-name" href="#std-i32-to_u64">std.i32.to_u64</a></div>
+<div class="ref-item" id="std-i32-to_u64"><a class="ref-name" href="#std-i32-to_u64">std.i32.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1096" target="_blank" rel="noopener" aria-label="std.i32.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_u64(x: i32) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-to_u8"><a class="ref-name" href="#std-i32-to_u8">std.i32.to_u8</a></div>
+<div class="ref-item" id="std-i32-to_u8"><a class="ref-name" href="#std-i32-to_u8">std.i32.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1093" target="_blank" rel="noopener" aria-label="std.i32.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.to_u8(x: i32) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i32-unsigned_abs"><a class="ref-name" href="#std-i32-unsigned_abs">std.i32.unsigned_abs</a></div>
+<div class="ref-item" id="std-i32-unsigned_abs"><a class="ref-name" href="#std-i32-unsigned_abs">std.i32.unsigned_abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L847" target="_blank" rel="noopener" aria-label="std.i32.unsigned_abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.unsigned_abs(x: i32) -> u32
@@ -895,19 +897,19 @@ pub fn std.i32.unsigned_abs(x: i32) -> u32
 
 The magnitude of `x`, the most negative i32 exact: i32.MIN's is 2^31.
 
-<div class="ref-item" id="std-i32-wrapping_add"><a class="ref-name" href="#std-i32-wrapping_add">std.i32.wrapping_add</a></div>
+<div class="ref-item" id="std-i32-wrapping_add"><a class="ref-name" href="#std-i32-wrapping_add">std.i32.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L546" target="_blank" rel="noopener" aria-label="std.i32.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.wrapping_add(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-i32-wrapping_mul"><a class="ref-name" href="#std-i32-wrapping_mul">std.i32.wrapping_mul</a></div>
+<div class="ref-item" id="std-i32-wrapping_mul"><a class="ref-name" href="#std-i32-wrapping_mul">std.i32.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L564" target="_blank" rel="noopener" aria-label="std.i32.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.wrapping_mul(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-i32-wrapping_neg"><a class="ref-name" href="#std-i32-wrapping_neg">std.i32.wrapping_neg</a></div>
+<div class="ref-item" id="std-i32-wrapping_neg"><a class="ref-name" href="#std-i32-wrapping_neg">std.i32.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L593" target="_blank" rel="noopener" aria-label="std.i32.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.wrapping_neg(x: i32) -> i32
@@ -915,25 +917,25 @@ pub fn std.i32.wrapping_neg(x: i32) -> i32
 
 Wrapping negation modulo `2^32` (`0i32.wrapping_sub(x)`): `0` yields `0` and `std.i32.MIN` wraps to `std.i32.MIN`.
 
-<div class="ref-item" id="std-i32-wrapping_sub"><a class="ref-name" href="#std-i32-wrapping_sub">std.i32.wrapping_sub</a></div>
+<div class="ref-item" id="std-i32-wrapping_sub"><a class="ref-name" href="#std-i32-wrapping_sub">std.i32.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L555" target="_blank" rel="noopener" aria-label="std.i32.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i32.wrapping_sub(lhs: i32, rhs: i32) -> i32 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-i64-abs"><a class="ref-name" href="#std-i64-abs">std.i64.abs</a></div>
+<div class="ref-item" id="std-i64-abs"><a class="ref-name" href="#std-i64-abs">std.i64.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1215" target="_blank" rel="noopener" aria-label="std.i64.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.abs(x: i64) -> i64
 ```
 
-<div class="ref-item" id="std-i64-black_box"><a class="ref-name" href="#std-i64-black_box">std.i64.black_box</a></div>
+<div class="ref-item" id="std-i64-black_box"><a class="ref-name" href="#std-i64-black_box">std.i64.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1224" target="_blank" rel="noopener" aria-label="std.i64.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.black_box(x: i64) -> i64 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-i64-cast_unsigned"><a class="ref-name" href="#std-i64-cast_unsigned">std.i64.cast_unsigned</a></div>
+<div class="ref-item" id="std-i64-cast_unsigned"><a class="ref-name" href="#std-i64-cast_unsigned">std.i64.cast_unsigned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1151" target="_blank" rel="noopener" aria-label="std.i64.cast_unsigned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.cast_unsigned(x: i64) -> u64
@@ -941,43 +943,43 @@ pub fn std.i64.cast_unsigned(x: i64) -> u64
 
 Reinterprets the 64 bits of `x` as an unsigned `u64` without changing width.
 
-<div class="ref-item" id="std-i64-checked_add"><a class="ref-name" href="#std-i64-checked_add">std.i64.checked_add</a></div>
+<div class="ref-item" id="std-i64-checked_add"><a class="ref-name" href="#std-i64-checked_add">std.i64.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L715" target="_blank" rel="noopener" aria-label="std.i64.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_add(a: i64, b: i64) -> i64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i64-checked_div"><a class="ref-name" href="#std-i64-checked_div">std.i64.checked_div</a></div>
+<div class="ref-item" id="std-i64-checked_div"><a class="ref-name" href="#std-i64-checked_div">std.i64.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1019" target="_blank" rel="noopener" aria-label="std.i64.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_div(a: i64, b: i64) -> i64 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i64-checked_mul"><a class="ref-name" href="#std-i64-checked_mul">std.i64.checked_mul</a></div>
+<div class="ref-item" id="std-i64-checked_mul"><a class="ref-name" href="#std-i64-checked_mul">std.i64.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L725" target="_blank" rel="noopener" aria-label="std.i64.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_mul(a: i64, b: i64) -> i64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i64-checked_neg"><a class="ref-name" href="#std-i64-checked_neg">std.i64.checked_neg</a></div>
+<div class="ref-item" id="std-i64-checked_neg"><a class="ref-name" href="#std-i64-checked_neg">std.i64.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1029" target="_blank" rel="noopener" aria-label="std.i64.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_neg(a: i64) -> i64 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-i64-checked_rem"><a class="ref-name" href="#std-i64-checked_rem">std.i64.checked_rem</a></div>
+<div class="ref-item" id="std-i64-checked_rem"><a class="ref-name" href="#std-i64-checked_rem">std.i64.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1024" target="_blank" rel="noopener" aria-label="std.i64.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_rem(a: i64, b: i64) -> i64 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i64-checked_sub"><a class="ref-name" href="#std-i64-checked_sub">std.i64.checked_sub</a></div>
+<div class="ref-item" id="std-i64-checked_sub"><a class="ref-name" href="#std-i64-checked_sub">std.i64.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L720" target="_blank" rel="noopener" aria-label="std.i64.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.checked_sub(a: i64, b: i64) -> i64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i64-div_floor"><a class="ref-name" href="#std-i64-div_floor">std.i64.div_floor</a></div>
+<div class="ref-item" id="std-i64-div_floor"><a class="ref-name" href="#std-i64-div_floor">std.i64.div_floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L858" target="_blank" rel="noopener" aria-label="std.i64.div_floor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.div_floor(a: i64, b: i64) -> i64
@@ -985,7 +987,7 @@ pub fn std.i64.div_floor(a: i64, b: i64) -> i64
 
 Division rounding down, where plain `/` truncates toward zero: `div_floor(-1, 2)` is -1.
 
-<div class="ref-item" id="std-i64-rem_floor"><a class="ref-name" href="#std-i64-rem_floor">std.i64.rem_floor</a></div>
+<div class="ref-item" id="std-i64-rem_floor"><a class="ref-name" href="#std-i64-rem_floor">std.i64.rem_floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L864" target="_blank" rel="noopener" aria-label="std.i64.rem_floor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.rem_floor(a: i64, b: i64) -> i64
@@ -993,7 +995,7 @@ pub fn std.i64.rem_floor(a: i64, b: i64) -> i64
 
 The remainder `div_floor` leaves, with the sign of `b`: `rem_floor(-1, 2)` is 1.
 
-<div class="ref-item" id="std-i64-saturating_add"><a class="ref-name" href="#std-i64-saturating_add">std.i64.saturating_add</a></div>
+<div class="ref-item" id="std-i64-saturating_add"><a class="ref-name" href="#std-i64-saturating_add">std.i64.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L807" target="_blank" rel="noopener" aria-label="std.i64.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.saturating_add(lhs: i64, rhs: i64) -> i64
@@ -1001,7 +1003,7 @@ pub fn std.i64.saturating_add(lhs: i64, rhs: i64) -> i64
 
 `lhs + rhs`, clamped to the range of `i64`.
 
-<div class="ref-item" id="std-i64-saturating_mul"><a class="ref-name" href="#std-i64-saturating_mul">std.i64.saturating_mul</a></div>
+<div class="ref-item" id="std-i64-saturating_mul"><a class="ref-name" href="#std-i64-saturating_mul">std.i64.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L812" target="_blank" rel="noopener" aria-label="std.i64.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.saturating_mul(lhs: i64, rhs: i64) -> i64
@@ -1009,7 +1011,7 @@ pub fn std.i64.saturating_mul(lhs: i64, rhs: i64) -> i64
 
 `lhs * rhs`, clamped to the range of `i64`.
 
-<div class="ref-item" id="std-i64-saturating_sub"><a class="ref-name" href="#std-i64-saturating_sub">std.i64.saturating_sub</a></div>
+<div class="ref-item" id="std-i64-saturating_sub"><a class="ref-name" href="#std-i64-saturating_sub">std.i64.saturating_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L840" target="_blank" rel="noopener" aria-label="std.i64.saturating_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.saturating_sub(lhs: i64, rhs: i64) -> i64
@@ -1017,61 +1019,61 @@ pub fn std.i64.saturating_sub(lhs: i64, rhs: i64) -> i64
 
 `lhs - rhs`, clamped to the range of `i64`.
 
-<div class="ref-item" id="std-i64-to_f32"><a class="ref-name" href="#std-i64-to_f32">std.i64.to_f32</a></div>
+<div class="ref-item" id="std-i64-to_f32"><a class="ref-name" href="#std-i64-to_f32">std.i64.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1110" target="_blank" rel="noopener" aria-label="std.i64.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_f32(x: i64) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_f64"><a class="ref-name" href="#std-i64-to_f64">std.i64.to_f64</a></div>
+<div class="ref-item" id="std-i64-to_f64"><a class="ref-name" href="#std-i64-to_f64">std.i64.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1111" target="_blank" rel="noopener" aria-label="std.i64.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_f64(x: i64) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_i16"><a class="ref-name" href="#std-i64-to_i16">std.i64.to_i16</a></div>
+<div class="ref-item" id="std-i64-to_i16"><a class="ref-name" href="#std-i64-to_i16">std.i64.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1108" target="_blank" rel="noopener" aria-label="std.i64.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_i16(x: i64) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_i32"><a class="ref-name" href="#std-i64-to_i32">std.i64.to_i32</a></div>
+<div class="ref-item" id="std-i64-to_i32"><a class="ref-name" href="#std-i64-to_i32">std.i64.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1109" target="_blank" rel="noopener" aria-label="std.i64.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_i32(x: i64) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_i8"><a class="ref-name" href="#std-i64-to_i8">std.i64.to_i8</a></div>
+<div class="ref-item" id="std-i64-to_i8"><a class="ref-name" href="#std-i64-to_i8">std.i64.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1107" target="_blank" rel="noopener" aria-label="std.i64.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_i8(x: i64) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_u16"><a class="ref-name" href="#std-i64-to_u16">std.i64.to_u16</a></div>
+<div class="ref-item" id="std-i64-to_u16"><a class="ref-name" href="#std-i64-to_u16">std.i64.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1104" target="_blank" rel="noopener" aria-label="std.i64.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_u16(x: i64) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_u32"><a class="ref-name" href="#std-i64-to_u32">std.i64.to_u32</a></div>
+<div class="ref-item" id="std-i64-to_u32"><a class="ref-name" href="#std-i64-to_u32">std.i64.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1105" target="_blank" rel="noopener" aria-label="std.i64.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_u32(x: i64) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_u64"><a class="ref-name" href="#std-i64-to_u64">std.i64.to_u64</a></div>
+<div class="ref-item" id="std-i64-to_u64"><a class="ref-name" href="#std-i64-to_u64">std.i64.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1106" target="_blank" rel="noopener" aria-label="std.i64.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_u64(x: i64) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-to_u8"><a class="ref-name" href="#std-i64-to_u8">std.i64.to_u8</a></div>
+<div class="ref-item" id="std-i64-to_u8"><a class="ref-name" href="#std-i64-to_u8">std.i64.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1103" target="_blank" rel="noopener" aria-label="std.i64.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.to_u8(x: i64) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i64-unsigned_abs"><a class="ref-name" href="#std-i64-unsigned_abs">std.i64.unsigned_abs</a></div>
+<div class="ref-item" id="std-i64-unsigned_abs"><a class="ref-name" href="#std-i64-unsigned_abs">std.i64.unsigned_abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L853" target="_blank" rel="noopener" aria-label="std.i64.unsigned_abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.unsigned_abs(x: i64) -> u64
@@ -1079,19 +1081,19 @@ pub fn std.i64.unsigned_abs(x: i64) -> u64
 
 The magnitude of `x`, the most negative i64 exact: i64.MIN's is 2^63.
 
-<div class="ref-item" id="std-i64-wrapping_add"><a class="ref-name" href="#std-i64-wrapping_add">std.i64.wrapping_add</a></div>
+<div class="ref-item" id="std-i64-wrapping_add"><a class="ref-name" href="#std-i64-wrapping_add">std.i64.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L547" target="_blank" rel="noopener" aria-label="std.i64.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.wrapping_add(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-i64-wrapping_mul"><a class="ref-name" href="#std-i64-wrapping_mul">std.i64.wrapping_mul</a></div>
+<div class="ref-item" id="std-i64-wrapping_mul"><a class="ref-name" href="#std-i64-wrapping_mul">std.i64.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L565" target="_blank" rel="noopener" aria-label="std.i64.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.wrapping_mul(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-i64-wrapping_neg"><a class="ref-name" href="#std-i64-wrapping_neg">std.i64.wrapping_neg</a></div>
+<div class="ref-item" id="std-i64-wrapping_neg"><a class="ref-name" href="#std-i64-wrapping_neg">std.i64.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L597" target="_blank" rel="noopener" aria-label="std.i64.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.wrapping_neg(x: i64) -> i64
@@ -1099,61 +1101,61 @@ pub fn std.i64.wrapping_neg(x: i64) -> i64
 
 Wrapping negation modulo `2^64` (`0i64.wrapping_sub(x)`): `0` yields `0` and `std.i64.MIN` wraps to `std.i64.MIN`.
 
-<div class="ref-item" id="std-i64-wrapping_sub"><a class="ref-name" href="#std-i64-wrapping_sub">std.i64.wrapping_sub</a></div>
+<div class="ref-item" id="std-i64-wrapping_sub"><a class="ref-name" href="#std-i64-wrapping_sub">std.i64.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L556" target="_blank" rel="noopener" aria-label="std.i64.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i64.wrapping_sub(lhs: i64, rhs: i64) -> i64 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-i8-abs"><a class="ref-name" href="#std-i8-abs">std.i8.abs</a></div>
+<div class="ref-item" id="std-i8-abs"><a class="ref-name" href="#std-i8-abs">std.i8.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1212" target="_blank" rel="noopener" aria-label="std.i8.abs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.abs(x: i8) -> i8
 ```
 
-<div class="ref-item" id="std-i8-black_box"><a class="ref-name" href="#std-i8-black_box">std.i8.black_box</a></div>
+<div class="ref-item" id="std-i8-black_box"><a class="ref-name" href="#std-i8-black_box">std.i8.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1221" target="_blank" rel="noopener" aria-label="std.i8.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.black_box(x: i8) -> i8 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-i8-checked_add"><a class="ref-name" href="#std-i8-checked_add">std.i8.checked_add</a></div>
+<div class="ref-item" id="std-i8-checked_add"><a class="ref-name" href="#std-i8-checked_add">std.i8.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L666" target="_blank" rel="noopener" aria-label="std.i8.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_add(a: i8, b: i8) -> i8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i8-checked_div"><a class="ref-name" href="#std-i8-checked_div">std.i8.checked_div</a></div>
+<div class="ref-item" id="std-i8-checked_div"><a class="ref-name" href="#std-i8-checked_div">std.i8.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L977" target="_blank" rel="noopener" aria-label="std.i8.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_div(a: i8, b: i8) -> i8 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i8-checked_mul"><a class="ref-name" href="#std-i8-checked_mul">std.i8.checked_mul</a></div>
+<div class="ref-item" id="std-i8-checked_mul"><a class="ref-name" href="#std-i8-checked_mul">std.i8.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L676" target="_blank" rel="noopener" aria-label="std.i8.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_mul(a: i8, b: i8) -> i8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i8-checked_neg"><a class="ref-name" href="#std-i8-checked_neg">std.i8.checked_neg</a></div>
+<div class="ref-item" id="std-i8-checked_neg"><a class="ref-name" href="#std-i8-checked_neg">std.i8.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L987" target="_blank" rel="noopener" aria-label="std.i8.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_neg(a: i8) -> i8 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-i8-checked_rem"><a class="ref-name" href="#std-i8-checked_rem">std.i8.checked_rem</a></div>
+<div class="ref-item" id="std-i8-checked_rem"><a class="ref-name" href="#std-i8-checked_rem">std.i8.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L982" target="_blank" rel="noopener" aria-label="std.i8.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_rem(a: i8, b: i8) -> i8 fails { std.DivByZero, std.Overflow }
 ```
 
-<div class="ref-item" id="std-i8-checked_sub"><a class="ref-name" href="#std-i8-checked_sub">std.i8.checked_sub</a></div>
+<div class="ref-item" id="std-i8-checked_sub"><a class="ref-name" href="#std-i8-checked_sub">std.i8.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L671" target="_blank" rel="noopener" aria-label="std.i8.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.checked_sub(a: i8, b: i8) -> i8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-i8-saturating_add"><a class="ref-name" href="#std-i8-saturating_add">std.i8.saturating_add</a></div>
+<div class="ref-item" id="std-i8-saturating_add"><a class="ref-name" href="#std-i8-saturating_add">std.i8.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L776" target="_blank" rel="noopener" aria-label="std.i8.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.saturating_add(lhs: i8, rhs: i8) -> i8
@@ -1161,7 +1163,7 @@ pub fn std.i8.saturating_add(lhs: i8, rhs: i8) -> i8
 
 `lhs + rhs`, clamped to the range of `i8`.
 
-<div class="ref-item" id="std-i8-saturating_mul"><a class="ref-name" href="#std-i8-saturating_mul">std.i8.saturating_mul</a></div>
+<div class="ref-item" id="std-i8-saturating_mul"><a class="ref-name" href="#std-i8-saturating_mul">std.i8.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L781" target="_blank" rel="noopener" aria-label="std.i8.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.saturating_mul(lhs: i8, rhs: i8) -> i8
@@ -1169,73 +1171,73 @@ pub fn std.i8.saturating_mul(lhs: i8, rhs: i8) -> i8
 
 `lhs * rhs`, clamped to the range of `i8`.
 
-<div class="ref-item" id="std-i8-to_f32"><a class="ref-name" href="#std-i8-to_f32">std.i8.to_f32</a></div>
+<div class="ref-item" id="std-i8-to_f32"><a class="ref-name" href="#std-i8-to_f32">std.i8.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1080" target="_blank" rel="noopener" aria-label="std.i8.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_f32(x: i8) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_f64"><a class="ref-name" href="#std-i8-to_f64">std.i8.to_f64</a></div>
+<div class="ref-item" id="std-i8-to_f64"><a class="ref-name" href="#std-i8-to_f64">std.i8.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1081" target="_blank" rel="noopener" aria-label="std.i8.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_f64(x: i8) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_i16"><a class="ref-name" href="#std-i8-to_i16">std.i8.to_i16</a></div>
+<div class="ref-item" id="std-i8-to_i16"><a class="ref-name" href="#std-i8-to_i16">std.i8.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1077" target="_blank" rel="noopener" aria-label="std.i8.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_i16(x: i8) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_i32"><a class="ref-name" href="#std-i8-to_i32">std.i8.to_i32</a></div>
+<div class="ref-item" id="std-i8-to_i32"><a class="ref-name" href="#std-i8-to_i32">std.i8.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1078" target="_blank" rel="noopener" aria-label="std.i8.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_i32(x: i8) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_i64"><a class="ref-name" href="#std-i8-to_i64">std.i8.to_i64</a></div>
+<div class="ref-item" id="std-i8-to_i64"><a class="ref-name" href="#std-i8-to_i64">std.i8.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1079" target="_blank" rel="noopener" aria-label="std.i8.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_i64(x: i8) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_u16"><a class="ref-name" href="#std-i8-to_u16">std.i8.to_u16</a></div>
+<div class="ref-item" id="std-i8-to_u16"><a class="ref-name" href="#std-i8-to_u16">std.i8.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1074" target="_blank" rel="noopener" aria-label="std.i8.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_u16(x: i8) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_u32"><a class="ref-name" href="#std-i8-to_u32">std.i8.to_u32</a></div>
+<div class="ref-item" id="std-i8-to_u32"><a class="ref-name" href="#std-i8-to_u32">std.i8.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1075" target="_blank" rel="noopener" aria-label="std.i8.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_u32(x: i8) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_u64"><a class="ref-name" href="#std-i8-to_u64">std.i8.to_u64</a></div>
+<div class="ref-item" id="std-i8-to_u64"><a class="ref-name" href="#std-i8-to_u64">std.i8.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1076" target="_blank" rel="noopener" aria-label="std.i8.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_u64(x: i8) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-to_u8"><a class="ref-name" href="#std-i8-to_u8">std.i8.to_u8</a></div>
+<div class="ref-item" id="std-i8-to_u8"><a class="ref-name" href="#std-i8-to_u8">std.i8.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1073" target="_blank" rel="noopener" aria-label="std.i8.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.to_u8(x: i8) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-i8-wrapping_add"><a class="ref-name" href="#std-i8-wrapping_add">std.i8.wrapping_add</a></div>
+<div class="ref-item" id="std-i8-wrapping_add"><a class="ref-name" href="#std-i8-wrapping_add">std.i8.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L544" target="_blank" rel="noopener" aria-label="std.i8.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.wrapping_add(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-i8-wrapping_mul"><a class="ref-name" href="#std-i8-wrapping_mul">std.i8.wrapping_mul</a></div>
+<div class="ref-item" id="std-i8-wrapping_mul"><a class="ref-name" href="#std-i8-wrapping_mul">std.i8.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L562" target="_blank" rel="noopener" aria-label="std.i8.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.wrapping_mul(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-i8-wrapping_neg"><a class="ref-name" href="#std-i8-wrapping_neg">std.i8.wrapping_neg</a></div>
+<div class="ref-item" id="std-i8-wrapping_neg"><a class="ref-name" href="#std-i8-wrapping_neg">std.i8.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L585" target="_blank" rel="noopener" aria-label="std.i8.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.wrapping_neg(x: i8) -> i8
@@ -1243,31 +1245,31 @@ pub fn std.i8.wrapping_neg(x: i8) -> i8
 
 Wrapping negation modulo `2^8` (`0i8.wrapping_sub(x)`): `0` yields `0` and `std.i8.MIN` wraps to `std.i8.MIN`.
 
-<div class="ref-item" id="std-i8-wrapping_sub"><a class="ref-name" href="#std-i8-wrapping_sub">std.i8.wrapping_sub</a></div>
+<div class="ref-item" id="std-i8-wrapping_sub"><a class="ref-name" href="#std-i8-wrapping_sub">std.i8.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L553" target="_blank" rel="noopener" aria-label="std.i8.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.i8.wrapping_sub(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-NonMaxU16-new"><a class="ref-name" href="#std-NonMaxU16-new">std.NonMaxU16.new</a></div>
+<div class="ref-item" id="std-NonMaxU16-new"><a class="ref-name" href="#std-NonMaxU16-new">std.NonMaxU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L913" target="_blank" rel="noopener" aria-label="std.NonMaxU16.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonMaxU16.new(v: u16) -> std.Option<std.NonMaxU16>
 ```
 
-<div class="ref-item" id="std-NonMaxU32-new"><a class="ref-name" href="#std-NonMaxU32-new">std.NonMaxU32.new</a></div>
+<div class="ref-item" id="std-NonMaxU32-new"><a class="ref-name" href="#std-NonMaxU32-new">std.NonMaxU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L915" target="_blank" rel="noopener" aria-label="std.NonMaxU32.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonMaxU32.new(v: u32) -> std.Option<std.NonMaxU32>
 ```
 
-<div class="ref-item" id="std-NonMaxU64-new"><a class="ref-name" href="#std-NonMaxU64-new">std.NonMaxU64.new</a></div>
+<div class="ref-item" id="std-NonMaxU64-new"><a class="ref-name" href="#std-NonMaxU64-new">std.NonMaxU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L917" target="_blank" rel="noopener" aria-label="std.NonMaxU64.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonMaxU64.new(v: u64) -> std.Option<std.NonMaxU64>
 ```
 
-<div class="ref-item" id="std-NonMaxU8-new"><a class="ref-name" href="#std-NonMaxU8-new">std.NonMaxU8.new</a></div>
+<div class="ref-item" id="std-NonMaxU8-new"><a class="ref-name" href="#std-NonMaxU8-new">std.NonMaxU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L911" target="_blank" rel="noopener" aria-label="std.NonMaxU8.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonMaxU8.new(v: u8) -> std.Option<std.NonMaxU8>
@@ -1275,25 +1277,25 @@ pub fn std.NonMaxU8.new(v: u8) -> std.Option<std.NonMaxU8>
 
 Returns `.Some(v)` when `v < MAX`, or `.None` at `MAX`.
 
-<div class="ref-item" id="std-NonZeroU16-new"><a class="ref-name" href="#std-NonZeroU16-new">std.NonZeroU16.new</a></div>
+<div class="ref-item" id="std-NonZeroU16-new"><a class="ref-name" href="#std-NonZeroU16-new">std.NonZeroU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L903" target="_blank" rel="noopener" aria-label="std.NonZeroU16.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonZeroU16.new(v: u16) -> std.Option<std.NonZeroU16>
 ```
 
-<div class="ref-item" id="std-NonZeroU32-new"><a class="ref-name" href="#std-NonZeroU32-new">std.NonZeroU32.new</a></div>
+<div class="ref-item" id="std-NonZeroU32-new"><a class="ref-name" href="#std-NonZeroU32-new">std.NonZeroU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L905" target="_blank" rel="noopener" aria-label="std.NonZeroU32.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonZeroU32.new(v: u32) -> std.Option<std.NonZeroU32>
 ```
 
-<div class="ref-item" id="std-NonZeroU64-new"><a class="ref-name" href="#std-NonZeroU64-new">std.NonZeroU64.new</a></div>
+<div class="ref-item" id="std-NonZeroU64-new"><a class="ref-name" href="#std-NonZeroU64-new">std.NonZeroU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L907" target="_blank" rel="noopener" aria-label="std.NonZeroU64.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonZeroU64.new(v: u64) -> std.Option<std.NonZeroU64>
 ```
 
-<div class="ref-item" id="std-NonZeroU8-new"><a class="ref-name" href="#std-NonZeroU8-new">std.NonZeroU8.new</a></div>
+<div class="ref-item" id="std-NonZeroU8-new"><a class="ref-name" href="#std-NonZeroU8-new">std.NonZeroU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L901" target="_blank" rel="noopener" aria-label="std.NonZeroU8.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
@@ -1301,67 +1303,67 @@ pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
 
 Returns `.Some(v)` when `v != 0`, or `.None` when `v == 0`.
 
-<div class="ref-item" id="std-u16-black_box"><a class="ref-name" href="#std-u16-black_box">std.u16.black_box</a></div>
+<div class="ref-item" id="std-u16-black_box"><a class="ref-name" href="#std-u16-black_box">std.u16.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1218" target="_blank" rel="noopener" aria-label="std.u16.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.black_box(x: u16) -> u16 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-u16-borrowing_sub"><a class="ref-name" href="#std-u16-borrowing_sub">std.u16.borrowing_sub</a></div>
+<div class="ref-item" id="std-u16-borrowing_sub"><a class="ref-name" href="#std-u16-borrowing_sub">std.u16.borrowing_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L605" target="_blank" rel="noopener" aria-label="std.u16.borrowing_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.borrowing_sub(lhs: u16, rhs: u16, borrow: bool) -> (u16, bool) = @intrinsic("borrowing_sub")
 ```
 
-<div class="ref-item" id="std-u16-carrying_add"><a class="ref-name" href="#std-u16-carrying_add">std.u16.carrying_add</a></div>
+<div class="ref-item" id="std-u16-carrying_add"><a class="ref-name" href="#std-u16-carrying_add">std.u16.carrying_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L600" target="_blank" rel="noopener" aria-label="std.u16.carrying_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.carrying_add(lhs: u16, rhs: u16, carry: bool) -> (u16, bool) = @intrinsic("carrying_add")
 ```
 
-<div class="ref-item" id="std-u16-checked_add"><a class="ref-name" href="#std-u16-checked_add">std.u16.checked_add</a></div>
+<div class="ref-item" id="std-u16-checked_add"><a class="ref-name" href="#std-u16-checked_add">std.u16.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L623" target="_blank" rel="noopener" aria-label="std.u16.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_add(a: u16, b: u16) -> u16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u16-checked_div"><a class="ref-name" href="#std-u16-checked_div">std.u16.checked_div</a></div>
+<div class="ref-item" id="std-u16-checked_div"><a class="ref-name" href="#std-u16-checked_div">std.u16.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L935" target="_blank" rel="noopener" aria-label="std.u16.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_div(a: u16, b: u16) -> u16 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u16-checked_mul"><a class="ref-name" href="#std-u16-checked_mul">std.u16.checked_mul</a></div>
+<div class="ref-item" id="std-u16-checked_mul"><a class="ref-name" href="#std-u16-checked_mul">std.u16.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L632" target="_blank" rel="noopener" aria-label="std.u16.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_mul(a: u16, b: u16) -> u16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u16-checked_neg"><a class="ref-name" href="#std-u16-checked_neg">std.u16.checked_neg</a></div>
+<div class="ref-item" id="std-u16-checked_neg"><a class="ref-name" href="#std-u16-checked_neg">std.u16.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L943" target="_blank" rel="noopener" aria-label="std.u16.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_neg(a: u16) -> u16 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-u16-checked_rem"><a class="ref-name" href="#std-u16-checked_rem">std.u16.checked_rem</a></div>
+<div class="ref-item" id="std-u16-checked_rem"><a class="ref-name" href="#std-u16-checked_rem">std.u16.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L939" target="_blank" rel="noopener" aria-label="std.u16.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_rem(a: u16, b: u16) -> u16 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u16-checked_sub"><a class="ref-name" href="#std-u16-checked_sub">std.u16.checked_sub</a></div>
+<div class="ref-item" id="std-u16-checked_sub"><a class="ref-name" href="#std-u16-checked_sub">std.u16.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L628" target="_blank" rel="noopener" aria-label="std.u16.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.checked_sub(a: u16, b: u16) -> u16 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u16-isqrt"><a class="ref-name" href="#std-u16-isqrt">std.u16.isqrt</a></div>
+<div class="ref-item" id="std-u16-isqrt"><a class="ref-name" href="#std-u16-isqrt">std.u16.isqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1208" target="_blank" rel="noopener" aria-label="std.u16.isqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.isqrt(n: u16) -> u16
 ```
 
-<div class="ref-item" id="std-u16-saturating_add"><a class="ref-name" href="#std-u16-saturating_add">std.u16.saturating_add</a></div>
+<div class="ref-item" id="std-u16-saturating_add"><a class="ref-name" href="#std-u16-saturating_add">std.u16.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L745" target="_blank" rel="noopener" aria-label="std.u16.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.saturating_add(lhs: u16, rhs: u16) -> u16
@@ -1369,7 +1371,7 @@ pub fn std.u16.saturating_add(lhs: u16, rhs: u16) -> u16
 
 `lhs + rhs`, clamped to the range of `u16`.
 
-<div class="ref-item" id="std-u16-saturating_mul"><a class="ref-name" href="#std-u16-saturating_mul">std.u16.saturating_mul</a></div>
+<div class="ref-item" id="std-u16-saturating_mul"><a class="ref-name" href="#std-u16-saturating_mul">std.u16.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L750" target="_blank" rel="noopener" aria-label="std.u16.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.saturating_mul(lhs: u16, rhs: u16) -> u16
@@ -1377,73 +1379,73 @@ pub fn std.u16.saturating_mul(lhs: u16, rhs: u16) -> u16
 
 `lhs * rhs`, clamped to the range of `u16`.
 
-<div class="ref-item" id="std-u16-to_f32"><a class="ref-name" href="#std-u16-to_f32">std.u16.to_f32</a></div>
+<div class="ref-item" id="std-u16-to_f32"><a class="ref-name" href="#std-u16-to_f32">std.u16.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1050" target="_blank" rel="noopener" aria-label="std.u16.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_f32(x: u16) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_f64"><a class="ref-name" href="#std-u16-to_f64">std.u16.to_f64</a></div>
+<div class="ref-item" id="std-u16-to_f64"><a class="ref-name" href="#std-u16-to_f64">std.u16.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1051" target="_blank" rel="noopener" aria-label="std.u16.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_f64(x: u16) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_i16"><a class="ref-name" href="#std-u16-to_i16">std.u16.to_i16</a></div>
+<div class="ref-item" id="std-u16-to_i16"><a class="ref-name" href="#std-u16-to_i16">std.u16.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1047" target="_blank" rel="noopener" aria-label="std.u16.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_i16(x: u16) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_i32"><a class="ref-name" href="#std-u16-to_i32">std.u16.to_i32</a></div>
+<div class="ref-item" id="std-u16-to_i32"><a class="ref-name" href="#std-u16-to_i32">std.u16.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1048" target="_blank" rel="noopener" aria-label="std.u16.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_i32(x: u16) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_i64"><a class="ref-name" href="#std-u16-to_i64">std.u16.to_i64</a></div>
+<div class="ref-item" id="std-u16-to_i64"><a class="ref-name" href="#std-u16-to_i64">std.u16.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1049" target="_blank" rel="noopener" aria-label="std.u16.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_i64(x: u16) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_i8"><a class="ref-name" href="#std-u16-to_i8">std.u16.to_i8</a></div>
+<div class="ref-item" id="std-u16-to_i8"><a class="ref-name" href="#std-u16-to_i8">std.u16.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1046" target="_blank" rel="noopener" aria-label="std.u16.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_i8(x: u16) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_u32"><a class="ref-name" href="#std-u16-to_u32">std.u16.to_u32</a></div>
+<div class="ref-item" id="std-u16-to_u32"><a class="ref-name" href="#std-u16-to_u32">std.u16.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1044" target="_blank" rel="noopener" aria-label="std.u16.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_u32(x: u16) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_u64"><a class="ref-name" href="#std-u16-to_u64">std.u16.to_u64</a></div>
+<div class="ref-item" id="std-u16-to_u64"><a class="ref-name" href="#std-u16-to_u64">std.u16.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1045" target="_blank" rel="noopener" aria-label="std.u16.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_u64(x: u16) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-to_u8"><a class="ref-name" href="#std-u16-to_u8">std.u16.to_u8</a></div>
+<div class="ref-item" id="std-u16-to_u8"><a class="ref-name" href="#std-u16-to_u8">std.u16.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1043" target="_blank" rel="noopener" aria-label="std.u16.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.to_u8(x: u16) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u16-wrapping_add"><a class="ref-name" href="#std-u16-wrapping_add">std.u16.wrapping_add</a></div>
+<div class="ref-item" id="std-u16-wrapping_add"><a class="ref-name" href="#std-u16-wrapping_add">std.u16.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L541" target="_blank" rel="noopener" aria-label="std.u16.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.wrapping_add(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-u16-wrapping_mul"><a class="ref-name" href="#std-u16-wrapping_mul">std.u16.wrapping_mul</a></div>
+<div class="ref-item" id="std-u16-wrapping_mul"><a class="ref-name" href="#std-u16-wrapping_mul">std.u16.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L559" target="_blank" rel="noopener" aria-label="std.u16.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.wrapping_mul(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-u16-wrapping_neg"><a class="ref-name" href="#std-u16-wrapping_neg">std.u16.wrapping_neg</a></div>
+<div class="ref-item" id="std-u16-wrapping_neg"><a class="ref-name" href="#std-u16-wrapping_neg">std.u16.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L573" target="_blank" rel="noopener" aria-label="std.u16.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.wrapping_neg(x: u16) -> u16
@@ -1451,31 +1453,31 @@ pub fn std.u16.wrapping_neg(x: u16) -> u16
 
 Wrapping negation modulo `2^16` (`0u16.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u16.MAX`.
 
-<div class="ref-item" id="std-u16-wrapping_sub"><a class="ref-name" href="#std-u16-wrapping_sub">std.u16.wrapping_sub</a></div>
+<div class="ref-item" id="std-u16-wrapping_sub"><a class="ref-name" href="#std-u16-wrapping_sub">std.u16.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L550" target="_blank" rel="noopener" aria-label="std.u16.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u16.wrapping_sub(lhs: u16, rhs: u16) -> u16 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-u32-black_box"><a class="ref-name" href="#std-u32-black_box">std.u32.black_box</a></div>
+<div class="ref-item" id="std-u32-black_box"><a class="ref-name" href="#std-u32-black_box">std.u32.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1219" target="_blank" rel="noopener" aria-label="std.u32.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.black_box(x: u32) -> u32 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-u32-borrowing_sub"><a class="ref-name" href="#std-u32-borrowing_sub">std.u32.borrowing_sub</a></div>
+<div class="ref-item" id="std-u32-borrowing_sub"><a class="ref-name" href="#std-u32-borrowing_sub">std.u32.borrowing_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L606" target="_blank" rel="noopener" aria-label="std.u32.borrowing_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.borrowing_sub(lhs: u32, rhs: u32, borrow: bool) -> (u32, bool) = @intrinsic("borrowing_sub")
 ```
 
-<div class="ref-item" id="std-u32-carrying_add"><a class="ref-name" href="#std-u32-carrying_add">std.u32.carrying_add</a></div>
+<div class="ref-item" id="std-u32-carrying_add"><a class="ref-name" href="#std-u32-carrying_add">std.u32.carrying_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L601" target="_blank" rel="noopener" aria-label="std.u32.carrying_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.carrying_add(lhs: u32, rhs: u32, carry: bool) -> (u32, bool) = @intrinsic("carrying_add")
 ```
 
-<div class="ref-item" id="std-u32-cast_signed"><a class="ref-name" href="#std-u32-cast_signed">std.u32.cast_signed</a></div>
+<div class="ref-item" id="std-u32-cast_signed"><a class="ref-name" href="#std-u32-cast_signed">std.u32.cast_signed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1139" target="_blank" rel="noopener" aria-label="std.u32.cast_signed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.cast_signed(x: u32) -> i32
@@ -1483,49 +1485,49 @@ pub fn std.u32.cast_signed(x: u32) -> i32
 
 Reinterprets the 32 bits of `x` as a two's-complement signed `i32` without changing width.
 
-<div class="ref-item" id="std-u32-checked_add"><a class="ref-name" href="#std-u32-checked_add">std.u32.checked_add</a></div>
+<div class="ref-item" id="std-u32-checked_add"><a class="ref-name" href="#std-u32-checked_add">std.u32.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L637" target="_blank" rel="noopener" aria-label="std.u32.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_add(a: u32, b: u32) -> u32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u32-checked_div"><a class="ref-name" href="#std-u32-checked_div">std.u32.checked_div</a></div>
+<div class="ref-item" id="std-u32-checked_div"><a class="ref-name" href="#std-u32-checked_div">std.u32.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L947" target="_blank" rel="noopener" aria-label="std.u32.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_div(a: u32, b: u32) -> u32 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u32-checked_mul"><a class="ref-name" href="#std-u32-checked_mul">std.u32.checked_mul</a></div>
+<div class="ref-item" id="std-u32-checked_mul"><a class="ref-name" href="#std-u32-checked_mul">std.u32.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L646" target="_blank" rel="noopener" aria-label="std.u32.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_mul(a: u32, b: u32) -> u32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u32-checked_neg"><a class="ref-name" href="#std-u32-checked_neg">std.u32.checked_neg</a></div>
+<div class="ref-item" id="std-u32-checked_neg"><a class="ref-name" href="#std-u32-checked_neg">std.u32.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L955" target="_blank" rel="noopener" aria-label="std.u32.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_neg(a: u32) -> u32 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-u32-checked_rem"><a class="ref-name" href="#std-u32-checked_rem">std.u32.checked_rem</a></div>
+<div class="ref-item" id="std-u32-checked_rem"><a class="ref-name" href="#std-u32-checked_rem">std.u32.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L951" target="_blank" rel="noopener" aria-label="std.u32.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_rem(a: u32, b: u32) -> u32 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u32-checked_sub"><a class="ref-name" href="#std-u32-checked_sub">std.u32.checked_sub</a></div>
+<div class="ref-item" id="std-u32-checked_sub"><a class="ref-name" href="#std-u32-checked_sub">std.u32.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L642" target="_blank" rel="noopener" aria-label="std.u32.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.checked_sub(a: u32, b: u32) -> u32 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u32-isqrt"><a class="ref-name" href="#std-u32-isqrt">std.u32.isqrt</a></div>
+<div class="ref-item" id="std-u32-isqrt"><a class="ref-name" href="#std-u32-isqrt">std.u32.isqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1207" target="_blank" rel="noopener" aria-label="std.u32.isqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.isqrt(n: u32) -> u32
 ```
 
-<div class="ref-item" id="std-u32-saturating_add"><a class="ref-name" href="#std-u32-saturating_add">std.u32.saturating_add</a></div>
+<div class="ref-item" id="std-u32-saturating_add"><a class="ref-name" href="#std-u32-saturating_add">std.u32.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L755" target="_blank" rel="noopener" aria-label="std.u32.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.saturating_add(lhs: u32, rhs: u32) -> u32
@@ -1533,7 +1535,7 @@ pub fn std.u32.saturating_add(lhs: u32, rhs: u32) -> u32
 
 `lhs + rhs`, clamped to the range of `u32`.
 
-<div class="ref-item" id="std-u32-saturating_mul"><a class="ref-name" href="#std-u32-saturating_mul">std.u32.saturating_mul</a></div>
+<div class="ref-item" id="std-u32-saturating_mul"><a class="ref-name" href="#std-u32-saturating_mul">std.u32.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L760" target="_blank" rel="noopener" aria-label="std.u32.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.saturating_mul(lhs: u32, rhs: u32) -> u32
@@ -1541,7 +1543,7 @@ pub fn std.u32.saturating_mul(lhs: u32, rhs: u32) -> u32
 
 `lhs * rhs`, clamped to the range of `u32`.
 
-<div class="ref-item" id="std-u32-saturating_sub"><a class="ref-name" href="#std-u32-saturating_sub">std.u32.saturating_sub</a></div>
+<div class="ref-item" id="std-u32-saturating_sub"><a class="ref-name" href="#std-u32-saturating_sub">std.u32.saturating_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L826" target="_blank" rel="noopener" aria-label="std.u32.saturating_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.saturating_sub(lhs: u32, rhs: u32) -> u32
@@ -1549,73 +1551,73 @@ pub fn std.u32.saturating_sub(lhs: u32, rhs: u32) -> u32
 
 `lhs - rhs`, or `0` when `rhs` is the larger: [`std.u64.saturating_sub`](std-num.html#std-u64-saturating_sub) at `u32` width.
 
-<div class="ref-item" id="std-u32-to_f32"><a class="ref-name" href="#std-u32-to_f32">std.u32.to_f32</a></div>
+<div class="ref-item" id="std-u32-to_f32"><a class="ref-name" href="#std-u32-to_f32">std.u32.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1060" target="_blank" rel="noopener" aria-label="std.u32.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_f32(x: u32) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_f64"><a class="ref-name" href="#std-u32-to_f64">std.u32.to_f64</a></div>
+<div class="ref-item" id="std-u32-to_f64"><a class="ref-name" href="#std-u32-to_f64">std.u32.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1061" target="_blank" rel="noopener" aria-label="std.u32.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_f64(x: u32) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_i16"><a class="ref-name" href="#std-u32-to_i16">std.u32.to_i16</a></div>
+<div class="ref-item" id="std-u32-to_i16"><a class="ref-name" href="#std-u32-to_i16">std.u32.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1057" target="_blank" rel="noopener" aria-label="std.u32.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_i16(x: u32) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_i32"><a class="ref-name" href="#std-u32-to_i32">std.u32.to_i32</a></div>
+<div class="ref-item" id="std-u32-to_i32"><a class="ref-name" href="#std-u32-to_i32">std.u32.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1058" target="_blank" rel="noopener" aria-label="std.u32.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_i32(x: u32) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_i64"><a class="ref-name" href="#std-u32-to_i64">std.u32.to_i64</a></div>
+<div class="ref-item" id="std-u32-to_i64"><a class="ref-name" href="#std-u32-to_i64">std.u32.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1059" target="_blank" rel="noopener" aria-label="std.u32.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_i64(x: u32) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_i8"><a class="ref-name" href="#std-u32-to_i8">std.u32.to_i8</a></div>
+<div class="ref-item" id="std-u32-to_i8"><a class="ref-name" href="#std-u32-to_i8">std.u32.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1056" target="_blank" rel="noopener" aria-label="std.u32.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_i8(x: u32) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_u16"><a class="ref-name" href="#std-u32-to_u16">std.u32.to_u16</a></div>
+<div class="ref-item" id="std-u32-to_u16"><a class="ref-name" href="#std-u32-to_u16">std.u32.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1054" target="_blank" rel="noopener" aria-label="std.u32.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_u16(x: u32) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_u64"><a class="ref-name" href="#std-u32-to_u64">std.u32.to_u64</a></div>
+<div class="ref-item" id="std-u32-to_u64"><a class="ref-name" href="#std-u32-to_u64">std.u32.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1055" target="_blank" rel="noopener" aria-label="std.u32.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_u64(x: u32) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-to_u8"><a class="ref-name" href="#std-u32-to_u8">std.u32.to_u8</a></div>
+<div class="ref-item" id="std-u32-to_u8"><a class="ref-name" href="#std-u32-to_u8">std.u32.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1053" target="_blank" rel="noopener" aria-label="std.u32.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.to_u8(x: u32) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u32-wrapping_add"><a class="ref-name" href="#std-u32-wrapping_add">std.u32.wrapping_add</a></div>
+<div class="ref-item" id="std-u32-wrapping_add"><a class="ref-name" href="#std-u32-wrapping_add">std.u32.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L542" target="_blank" rel="noopener" aria-label="std.u32.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.wrapping_add(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-u32-wrapping_mul"><a class="ref-name" href="#std-u32-wrapping_mul">std.u32.wrapping_mul</a></div>
+<div class="ref-item" id="std-u32-wrapping_mul"><a class="ref-name" href="#std-u32-wrapping_mul">std.u32.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L560" target="_blank" rel="noopener" aria-label="std.u32.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.wrapping_mul(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-u32-wrapping_neg"><a class="ref-name" href="#std-u32-wrapping_neg">std.u32.wrapping_neg</a></div>
+<div class="ref-item" id="std-u32-wrapping_neg"><a class="ref-name" href="#std-u32-wrapping_neg">std.u32.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L577" target="_blank" rel="noopener" aria-label="std.u32.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.wrapping_neg(x: u32) -> u32
@@ -1623,31 +1625,31 @@ pub fn std.u32.wrapping_neg(x: u32) -> u32
 
 Wrapping negation modulo `2^32` (`0u32.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u32.MAX`.
 
-<div class="ref-item" id="std-u32-wrapping_sub"><a class="ref-name" href="#std-u32-wrapping_sub">std.u32.wrapping_sub</a></div>
+<div class="ref-item" id="std-u32-wrapping_sub"><a class="ref-name" href="#std-u32-wrapping_sub">std.u32.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L551" target="_blank" rel="noopener" aria-label="std.u32.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u32.wrapping_sub(lhs: u32, rhs: u32) -> u32 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-u64-black_box"><a class="ref-name" href="#std-u64-black_box">std.u64.black_box</a></div>
+<div class="ref-item" id="std-u64-black_box"><a class="ref-name" href="#std-u64-black_box">std.u64.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1220" target="_blank" rel="noopener" aria-label="std.u64.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.black_box(x: u64) -> u64 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-u64-borrowing_sub"><a class="ref-name" href="#std-u64-borrowing_sub">std.u64.borrowing_sub</a></div>
+<div class="ref-item" id="std-u64-borrowing_sub"><a class="ref-name" href="#std-u64-borrowing_sub">std.u64.borrowing_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L607" target="_blank" rel="noopener" aria-label="std.u64.borrowing_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.borrowing_sub(lhs: u64, rhs: u64, borrow: bool) -> (u64, bool) = @intrinsic("borrowing_sub")
 ```
 
-<div class="ref-item" id="std-u64-carrying_add"><a class="ref-name" href="#std-u64-carrying_add">std.u64.carrying_add</a></div>
+<div class="ref-item" id="std-u64-carrying_add"><a class="ref-name" href="#std-u64-carrying_add">std.u64.carrying_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L602" target="_blank" rel="noopener" aria-label="std.u64.carrying_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.carrying_add(lhs: u64, rhs: u64, carry: bool) -> (u64, bool) = @intrinsic("carrying_add")
 ```
 
-<div class="ref-item" id="std-u64-cast_signed"><a class="ref-name" href="#std-u64-cast_signed">std.u64.cast_signed</a></div>
+<div class="ref-item" id="std-u64-cast_signed"><a class="ref-name" href="#std-u64-cast_signed">std.u64.cast_signed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1147" target="_blank" rel="noopener" aria-label="std.u64.cast_signed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.cast_signed(x: u64) -> i64
@@ -1655,43 +1657,43 @@ pub fn std.u64.cast_signed(x: u64) -> i64
 
 Reinterprets the 64 bits of `x` as a two's-complement signed `i64` without changing width.
 
-<div class="ref-item" id="std-u64-checked_add"><a class="ref-name" href="#std-u64-checked_add">std.u64.checked_add</a></div>
+<div class="ref-item" id="std-u64-checked_add"><a class="ref-name" href="#std-u64-checked_add">std.u64.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L652" target="_blank" rel="noopener" aria-label="std.u64.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_add(a: u64, b: u64) -> u64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u64-checked_div"><a class="ref-name" href="#std-u64-checked_div">std.u64.checked_div</a></div>
+<div class="ref-item" id="std-u64-checked_div"><a class="ref-name" href="#std-u64-checked_div">std.u64.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L959" target="_blank" rel="noopener" aria-label="std.u64.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_div(a: u64, b: u64) -> u64 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u64-checked_mul"><a class="ref-name" href="#std-u64-checked_mul">std.u64.checked_mul</a></div>
+<div class="ref-item" id="std-u64-checked_mul"><a class="ref-name" href="#std-u64-checked_mul">std.u64.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L661" target="_blank" rel="noopener" aria-label="std.u64.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_mul(a: u64, b: u64) -> u64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u64-checked_neg"><a class="ref-name" href="#std-u64-checked_neg">std.u64.checked_neg</a></div>
+<div class="ref-item" id="std-u64-checked_neg"><a class="ref-name" href="#std-u64-checked_neg">std.u64.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L967" target="_blank" rel="noopener" aria-label="std.u64.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_neg(a: u64) -> u64 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-u64-checked_rem"><a class="ref-name" href="#std-u64-checked_rem">std.u64.checked_rem</a></div>
+<div class="ref-item" id="std-u64-checked_rem"><a class="ref-name" href="#std-u64-checked_rem">std.u64.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L963" target="_blank" rel="noopener" aria-label="std.u64.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_rem(a: u64, b: u64) -> u64 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u64-checked_sub"><a class="ref-name" href="#std-u64-checked_sub">std.u64.checked_sub</a></div>
+<div class="ref-item" id="std-u64-checked_sub"><a class="ref-name" href="#std-u64-checked_sub">std.u64.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L657" target="_blank" rel="noopener" aria-label="std.u64.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.checked_sub(a: u64, b: u64) -> u64 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u64-isqrt"><a class="ref-name" href="#std-u64-isqrt">std.u64.isqrt</a></div>
+<div class="ref-item" id="std-u64-isqrt"><a class="ref-name" href="#std-u64-isqrt">std.u64.isqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1197" target="_blank" rel="noopener" aria-label="std.u64.isqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.isqrt(n: u64) -> u64
@@ -1701,7 +1703,7 @@ Floor integer square root `floor(sqrt(n))`. Total over `0..=std.u64.MAX` with no
 starts at `2^ceil(bits(n)/2) <= 2^32` (strictly above `sqrt(n)`) and steps downward via
 Heron's method.
 
-<div class="ref-item" id="std-u64-saturating_add"><a class="ref-name" href="#std-u64-saturating_add">std.u64.saturating_add</a></div>
+<div class="ref-item" id="std-u64-saturating_add"><a class="ref-name" href="#std-u64-saturating_add">std.u64.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L766" target="_blank" rel="noopener" aria-label="std.u64.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.saturating_add(lhs: u64, rhs: u64) -> u64
@@ -1709,7 +1711,7 @@ pub fn std.u64.saturating_add(lhs: u64, rhs: u64) -> u64
 
 `lhs + rhs`, clamped to the range of `u64`.
 
-<div class="ref-item" id="std-u64-saturating_mul"><a class="ref-name" href="#std-u64-saturating_mul">std.u64.saturating_mul</a></div>
+<div class="ref-item" id="std-u64-saturating_mul"><a class="ref-name" href="#std-u64-saturating_mul">std.u64.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L771" target="_blank" rel="noopener" aria-label="std.u64.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.saturating_mul(lhs: u64, rhs: u64) -> u64
@@ -1717,7 +1719,7 @@ pub fn std.u64.saturating_mul(lhs: u64, rhs: u64) -> u64
 
 `lhs * rhs`, clamped to the range of `u64`.
 
-<div class="ref-item" id="std-u64-saturating_sub"><a class="ref-name" href="#std-u64-saturating_sub">std.u64.saturating_sub</a></div>
+<div class="ref-item" id="std-u64-saturating_sub"><a class="ref-name" href="#std-u64-saturating_sub">std.u64.saturating_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L817" target="_blank" rel="noopener" aria-label="std.u64.saturating_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.saturating_sub(lhs: u64, rhs: u64) -> u64
@@ -1725,73 +1727,73 @@ pub fn std.u64.saturating_sub(lhs: u64, rhs: u64) -> u64
 
 `lhs - rhs`, or `0` when `rhs` is the larger: saturating unsigned subtraction that cannot wrap.
 
-<div class="ref-item" id="std-u64-to_f32"><a class="ref-name" href="#std-u64-to_f32">std.u64.to_f32</a></div>
+<div class="ref-item" id="std-u64-to_f32"><a class="ref-name" href="#std-u64-to_f32">std.u64.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1070" target="_blank" rel="noopener" aria-label="std.u64.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_f32(x: u64) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_f64"><a class="ref-name" href="#std-u64-to_f64">std.u64.to_f64</a></div>
+<div class="ref-item" id="std-u64-to_f64"><a class="ref-name" href="#std-u64-to_f64">std.u64.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1071" target="_blank" rel="noopener" aria-label="std.u64.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_f64(x: u64) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_i16"><a class="ref-name" href="#std-u64-to_i16">std.u64.to_i16</a></div>
+<div class="ref-item" id="std-u64-to_i16"><a class="ref-name" href="#std-u64-to_i16">std.u64.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1067" target="_blank" rel="noopener" aria-label="std.u64.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_i16(x: u64) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_i32"><a class="ref-name" href="#std-u64-to_i32">std.u64.to_i32</a></div>
+<div class="ref-item" id="std-u64-to_i32"><a class="ref-name" href="#std-u64-to_i32">std.u64.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1068" target="_blank" rel="noopener" aria-label="std.u64.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_i32(x: u64) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_i64"><a class="ref-name" href="#std-u64-to_i64">std.u64.to_i64</a></div>
+<div class="ref-item" id="std-u64-to_i64"><a class="ref-name" href="#std-u64-to_i64">std.u64.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1069" target="_blank" rel="noopener" aria-label="std.u64.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_i64(x: u64) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_i8"><a class="ref-name" href="#std-u64-to_i8">std.u64.to_i8</a></div>
+<div class="ref-item" id="std-u64-to_i8"><a class="ref-name" href="#std-u64-to_i8">std.u64.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1066" target="_blank" rel="noopener" aria-label="std.u64.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_i8(x: u64) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_u16"><a class="ref-name" href="#std-u64-to_u16">std.u64.to_u16</a></div>
+<div class="ref-item" id="std-u64-to_u16"><a class="ref-name" href="#std-u64-to_u16">std.u64.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1064" target="_blank" rel="noopener" aria-label="std.u64.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_u16(x: u64) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_u32"><a class="ref-name" href="#std-u64-to_u32">std.u64.to_u32</a></div>
+<div class="ref-item" id="std-u64-to_u32"><a class="ref-name" href="#std-u64-to_u32">std.u64.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1065" target="_blank" rel="noopener" aria-label="std.u64.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_u32(x: u64) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-to_u8"><a class="ref-name" href="#std-u64-to_u8">std.u64.to_u8</a></div>
+<div class="ref-item" id="std-u64-to_u8"><a class="ref-name" href="#std-u64-to_u8">std.u64.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1063" target="_blank" rel="noopener" aria-label="std.u64.to_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.to_u8(x: u64) -> u8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u64-wrapping_add"><a class="ref-name" href="#std-u64-wrapping_add">std.u64.wrapping_add</a></div>
+<div class="ref-item" id="std-u64-wrapping_add"><a class="ref-name" href="#std-u64-wrapping_add">std.u64.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L543" target="_blank" rel="noopener" aria-label="std.u64.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.wrapping_add(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-u64-wrapping_mul"><a class="ref-name" href="#std-u64-wrapping_mul">std.u64.wrapping_mul</a></div>
+<div class="ref-item" id="std-u64-wrapping_mul"><a class="ref-name" href="#std-u64-wrapping_mul">std.u64.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L561" target="_blank" rel="noopener" aria-label="std.u64.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.wrapping_mul(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-u64-wrapping_neg"><a class="ref-name" href="#std-u64-wrapping_neg">std.u64.wrapping_neg</a></div>
+<div class="ref-item" id="std-u64-wrapping_neg"><a class="ref-name" href="#std-u64-wrapping_neg">std.u64.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L581" target="_blank" rel="noopener" aria-label="std.u64.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.wrapping_neg(x: u64) -> u64
@@ -1799,73 +1801,73 @@ pub fn std.u64.wrapping_neg(x: u64) -> u64
 
 Wrapping negation modulo `2^64` (`0u64.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u64.MAX`.
 
-<div class="ref-item" id="std-u64-wrapping_sub"><a class="ref-name" href="#std-u64-wrapping_sub">std.u64.wrapping_sub</a></div>
+<div class="ref-item" id="std-u64-wrapping_sub"><a class="ref-name" href="#std-u64-wrapping_sub">std.u64.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L552" target="_blank" rel="noopener" aria-label="std.u64.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u64.wrapping_sub(lhs: u64, rhs: u64) -> u64 = @intrinsic("wrapping_sub")
 ```
 
-<div class="ref-item" id="std-u8-black_box"><a class="ref-name" href="#std-u8-black_box">std.u8.black_box</a></div>
+<div class="ref-item" id="std-u8-black_box"><a class="ref-name" href="#std-u8-black_box">std.u8.black_box</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1217" target="_blank" rel="noopener" aria-label="std.u8.black_box on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.black_box(x: u8) -> u8 = @intrinsic("black_box")
 ```
 
-<div class="ref-item" id="std-u8-borrowing_sub"><a class="ref-name" href="#std-u8-borrowing_sub">std.u8.borrowing_sub</a></div>
+<div class="ref-item" id="std-u8-borrowing_sub"><a class="ref-name" href="#std-u8-borrowing_sub">std.u8.borrowing_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L604" target="_blank" rel="noopener" aria-label="std.u8.borrowing_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.borrowing_sub(lhs: u8, rhs: u8, borrow: bool) -> (u8, bool) = @intrinsic("borrowing_sub")
 ```
 
-<div class="ref-item" id="std-u8-carrying_add"><a class="ref-name" href="#std-u8-carrying_add">std.u8.carrying_add</a></div>
+<div class="ref-item" id="std-u8-carrying_add"><a class="ref-name" href="#std-u8-carrying_add">std.u8.carrying_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L599" target="_blank" rel="noopener" aria-label="std.u8.carrying_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.carrying_add(lhs: u8, rhs: u8, carry: bool) -> (u8, bool) = @intrinsic("carrying_add")
 ```
 
-<div class="ref-item" id="std-u8-checked_add"><a class="ref-name" href="#std-u8-checked_add">std.u8.checked_add</a></div>
+<div class="ref-item" id="std-u8-checked_add"><a class="ref-name" href="#std-u8-checked_add">std.u8.checked_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L609" target="_blank" rel="noopener" aria-label="std.u8.checked_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_add(a: u8, b: u8) -> u8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u8-checked_div"><a class="ref-name" href="#std-u8-checked_div">std.u8.checked_div</a></div>
+<div class="ref-item" id="std-u8-checked_div"><a class="ref-name" href="#std-u8-checked_div">std.u8.checked_div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L923" target="_blank" rel="noopener" aria-label="std.u8.checked_div on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_div(a: u8, b: u8) -> u8 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u8-checked_mul"><a class="ref-name" href="#std-u8-checked_mul">std.u8.checked_mul</a></div>
+<div class="ref-item" id="std-u8-checked_mul"><a class="ref-name" href="#std-u8-checked_mul">std.u8.checked_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L618" target="_blank" rel="noopener" aria-label="std.u8.checked_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_mul(a: u8, b: u8) -> u8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u8-checked_neg"><a class="ref-name" href="#std-u8-checked_neg">std.u8.checked_neg</a></div>
+<div class="ref-item" id="std-u8-checked_neg"><a class="ref-name" href="#std-u8-checked_neg">std.u8.checked_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L931" target="_blank" rel="noopener" aria-label="std.u8.checked_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_neg(a: u8) -> u8 fails { std.Overflow }
 ```
 
-<div class="ref-item" id="std-u8-checked_rem"><a class="ref-name" href="#std-u8-checked_rem">std.u8.checked_rem</a></div>
+<div class="ref-item" id="std-u8-checked_rem"><a class="ref-name" href="#std-u8-checked_rem">std.u8.checked_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L927" target="_blank" rel="noopener" aria-label="std.u8.checked_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_rem(a: u8, b: u8) -> u8 fails { std.DivByZero }
 ```
 
-<div class="ref-item" id="std-u8-checked_sub"><a class="ref-name" href="#std-u8-checked_sub">std.u8.checked_sub</a></div>
+<div class="ref-item" id="std-u8-checked_sub"><a class="ref-name" href="#std-u8-checked_sub">std.u8.checked_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L614" target="_blank" rel="noopener" aria-label="std.u8.checked_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.checked_sub(a: u8, b: u8) -> u8 fails { Overflow }
 ```
 
-<div class="ref-item" id="std-u8-isqrt"><a class="ref-name" href="#std-u8-isqrt">std.u8.isqrt</a></div>
+<div class="ref-item" id="std-u8-isqrt"><a class="ref-name" href="#std-u8-isqrt">std.u8.isqrt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1209" target="_blank" rel="noopener" aria-label="std.u8.isqrt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.isqrt(n: u8) -> u8
 ```
 
-<div class="ref-item" id="std-u8-saturating_add"><a class="ref-name" href="#std-u8-saturating_add">std.u8.saturating_add</a></div>
+<div class="ref-item" id="std-u8-saturating_add"><a class="ref-name" href="#std-u8-saturating_add">std.u8.saturating_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L735" target="_blank" rel="noopener" aria-label="std.u8.saturating_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.saturating_add(lhs: u8, rhs: u8) -> u8
@@ -1873,7 +1875,7 @@ pub fn std.u8.saturating_add(lhs: u8, rhs: u8) -> u8
 
 `lhs + rhs`, clamped to the range of `u8`.
 
-<div class="ref-item" id="std-u8-saturating_mul"><a class="ref-name" href="#std-u8-saturating_mul">std.u8.saturating_mul</a></div>
+<div class="ref-item" id="std-u8-saturating_mul"><a class="ref-name" href="#std-u8-saturating_mul">std.u8.saturating_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L740" target="_blank" rel="noopener" aria-label="std.u8.saturating_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.saturating_mul(lhs: u8, rhs: u8) -> u8
@@ -1881,73 +1883,73 @@ pub fn std.u8.saturating_mul(lhs: u8, rhs: u8) -> u8
 
 `lhs * rhs`, clamped to the range of `u8`.
 
-<div class="ref-item" id="std-u8-to_f32"><a class="ref-name" href="#std-u8-to_f32">std.u8.to_f32</a></div>
+<div class="ref-item" id="std-u8-to_f32"><a class="ref-name" href="#std-u8-to_f32">std.u8.to_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1040" target="_blank" rel="noopener" aria-label="std.u8.to_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_f32(x: u8) -> f32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_f64"><a class="ref-name" href="#std-u8-to_f64">std.u8.to_f64</a></div>
+<div class="ref-item" id="std-u8-to_f64"><a class="ref-name" href="#std-u8-to_f64">std.u8.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1041" target="_blank" rel="noopener" aria-label="std.u8.to_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_f64(x: u8) -> f64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_i16"><a class="ref-name" href="#std-u8-to_i16">std.u8.to_i16</a></div>
+<div class="ref-item" id="std-u8-to_i16"><a class="ref-name" href="#std-u8-to_i16">std.u8.to_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1037" target="_blank" rel="noopener" aria-label="std.u8.to_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_i16(x: u8) -> i16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_i32"><a class="ref-name" href="#std-u8-to_i32">std.u8.to_i32</a></div>
+<div class="ref-item" id="std-u8-to_i32"><a class="ref-name" href="#std-u8-to_i32">std.u8.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1038" target="_blank" rel="noopener" aria-label="std.u8.to_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_i32(x: u8) -> i32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_i64"><a class="ref-name" href="#std-u8-to_i64">std.u8.to_i64</a></div>
+<div class="ref-item" id="std-u8-to_i64"><a class="ref-name" href="#std-u8-to_i64">std.u8.to_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1039" target="_blank" rel="noopener" aria-label="std.u8.to_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_i64(x: u8) -> i64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_i8"><a class="ref-name" href="#std-u8-to_i8">std.u8.to_i8</a></div>
+<div class="ref-item" id="std-u8-to_i8"><a class="ref-name" href="#std-u8-to_i8">std.u8.to_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1036" target="_blank" rel="noopener" aria-label="std.u8.to_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_i8(x: u8) -> i8 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_u16"><a class="ref-name" href="#std-u8-to_u16">std.u8.to_u16</a></div>
+<div class="ref-item" id="std-u8-to_u16"><a class="ref-name" href="#std-u8-to_u16">std.u8.to_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1033" target="_blank" rel="noopener" aria-label="std.u8.to_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_u16(x: u8) -> u16 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_u32"><a class="ref-name" href="#std-u8-to_u32">std.u8.to_u32</a></div>
+<div class="ref-item" id="std-u8-to_u32"><a class="ref-name" href="#std-u8-to_u32">std.u8.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1034" target="_blank" rel="noopener" aria-label="std.u8.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_u32(x: u8) -> u32 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-to_u64"><a class="ref-name" href="#std-u8-to_u64">std.u8.to_u64</a></div>
+<div class="ref-item" id="std-u8-to_u64"><a class="ref-name" href="#std-u8-to_u64">std.u8.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L1035" target="_blank" rel="noopener" aria-label="std.u8.to_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.to_u64(x: u8) -> u64 = @intrinsic("cast")
 ```
 
-<div class="ref-item" id="std-u8-wrapping_add"><a class="ref-name" href="#std-u8-wrapping_add">std.u8.wrapping_add</a></div>
+<div class="ref-item" id="std-u8-wrapping_add"><a class="ref-name" href="#std-u8-wrapping_add">std.u8.wrapping_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L540" target="_blank" rel="noopener" aria-label="std.u8.wrapping_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.wrapping_add(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_add")
 ```
 
-<div class="ref-item" id="std-u8-wrapping_mul"><a class="ref-name" href="#std-u8-wrapping_mul">std.u8.wrapping_mul</a></div>
+<div class="ref-item" id="std-u8-wrapping_mul"><a class="ref-name" href="#std-u8-wrapping_mul">std.u8.wrapping_mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L558" target="_blank" rel="noopener" aria-label="std.u8.wrapping_mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.wrapping_mul(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_mul")
 ```
 
-<div class="ref-item" id="std-u8-wrapping_neg"><a class="ref-name" href="#std-u8-wrapping_neg">std.u8.wrapping_neg</a></div>
+<div class="ref-item" id="std-u8-wrapping_neg"><a class="ref-name" href="#std-u8-wrapping_neg">std.u8.wrapping_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L569" target="_blank" rel="noopener" aria-label="std.u8.wrapping_neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.wrapping_neg(x: u8) -> u8
@@ -1955,7 +1957,7 @@ pub fn std.u8.wrapping_neg(x: u8) -> u8
 
 Wrapping negation modulo `2^8` (`0u8.wrapping_sub(x)`): `0` yields `0` and `1` yields `std.u8.MAX`.
 
-<div class="ref-item" id="std-u8-wrapping_sub"><a class="ref-name" href="#std-u8-wrapping_sub">std.u8.wrapping_sub</a></div>
+<div class="ref-item" id="std-u8-wrapping_sub"><a class="ref-name" href="#std-u8-wrapping_sub">std.u8.wrapping_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/num.blood#L549" target="_blank" rel="noopener" aria-label="std.u8.wrapping_sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.u8.wrapping_sub(lhs: u8, rhs: u8) -> u8 = @intrinsic("wrapping_sub")

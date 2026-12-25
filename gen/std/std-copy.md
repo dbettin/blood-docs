@@ -1,9 +1,9 @@
 ---
 title: std/copy
-description: The Copy, Clone and related marker traits. 7 public items, generated from blood's own signatures and doc comments.
+description: The Copy, Clone and related marker traits.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/copy` has 7 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/copy.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood)
+
 <p class="ref-kind">Services</p>
 
-<div class="ref-item" id="std-Unsafe"><a class="ref-name" href="#std-Unsafe">std.Unsafe</a></div>
+<div class="ref-item" id="std-Unsafe"><a class="ref-name" href="#std-Unsafe">std.Unsafe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L33" target="_blank" rel="noopener" aria-label="std.Unsafe on GitHub">source ↗</a></div>
 
 ```blood sig
 pub service std.Unsafe
@@ -24,7 +26,7 @@ memory. A package that holds it `provide`s it; `main` is never granted it.
 
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-Clone"><a class="ref-name" href="#std-Clone">std.Clone</a></div>
+<div class="ref-item" id="std-Clone"><a class="ref-name" href="#std-Clone">std.Clone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L13" target="_blank" rel="noopener" aria-label="std.Clone on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Clone
@@ -35,13 +37,13 @@ free for a bitwise value, and for a heap owner (`str`, `buf`, `Vec`, `Map`, `Set
 allocation the caller sees. Every std.Copy type is a Clone; a `linear` type, a `mut`
 reference, a slice and an unbounded type parameter are not, judged by the type's parts.
 
-<div class="ref-item" id="std-Copy"><a class="ref-name" href="#std-Copy">std.Copy</a></div>
+<div class="ref-item" id="std-Copy"><a class="ref-name" href="#std-Copy">std.Copy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L7" target="_blank" rel="noopener" aria-label="std.Copy on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Copy
 ```
 
-<div class="ref-item" id="std-Discard"><a class="ref-name" href="#std-Discard">std.Discard</a></div>
+<div class="ref-item" id="std-Discard"><a class="ref-name" href="#std-Discard">std.Discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L20" target="_blank" rel="noopener" aria-label="std.Discard on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Discard
@@ -53,7 +55,7 @@ one. On `fn`, `trait` and `impl` headers, unmarked `<T>` carries the bound impli
 headers, unmarked `<T>` imposes no `Discard` bound unless written explicitly (`T: Discard`).
 A type meets it by its parts, never by an impl; this trait has no methods.
 
-<div class="ref-item" id="std-Portable"><a class="ref-name" href="#std-Portable">std.Portable</a></div>
+<div class="ref-item" id="std-Portable"><a class="ref-name" href="#std-Portable">std.Portable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L36" target="_blank" rel="noopener" aria-label="std.Portable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Portable
@@ -61,13 +63,13 @@ pub trait std.Portable
 
 Structurally derived thread-crossing bounds, checked by access at each call.
 
-<div class="ref-item" id="std-Shareable"><a class="ref-name" href="#std-Shareable">std.Shareable</a></div>
+<div class="ref-item" id="std-Shareable"><a class="ref-name" href="#std-Shareable">std.Shareable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L37" target="_blank" rel="noopener" aria-label="std.Shareable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Shareable
 ```
 
-<div class="ref-item" id="std-Storable"><a class="ref-name" href="#std-Storable">std.Storable</a></div>
+<div class="ref-item" id="std-Storable"><a class="ref-name" href="#std-Storable">std.Storable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/copy.blood#L29" target="_blank" rel="noopener" aria-label="std.Storable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Storable

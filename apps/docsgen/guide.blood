@@ -33,8 +33,8 @@ pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.
     for line in run_blood(["guide", "list"], ".", true)?.split("\n") {
         if topic(line) is .Some(t) { topics.push(t) }
     }
-    let md = "---\ntitle: blood guide\ndescription: The ${topics.len()} reference cards the compiler prints offline with blood guide, copied verbatim from $version.\n---\n\n"
-    md.push("`blood guide` prints short reference cards written for agents as much as people. They ship inside the compiler, so they always match the version you run, with no network needed. This page is their exact output from $version.\n\n")
+    let md = "---\ntitle: blood guide\ndescription: Run blood guide and the compiler prints these ${topics.len()} short cards, which are copied here from ${version.split(" (")[0]}.\n---\n\n"
+    md.push("The cards ship inside the compiler, so they work offline and always match the version you run. They're terse because agents read them too.\n\n")
     md.push("```sh\nblood guide              # the overview\nblood guide list         # topics\nblood guide effects      # one topic\nblood --json guide std   # as JSON\n```\n\n")
     let rows: Vec<str> = []
     for t in topics { rows.push("| [`${t.name}`](#${t.name}) | ${t.about} |") }

@@ -1,9 +1,9 @@
 ---
 title: std/soa
-description: Struct-of-arrays storage, with @derive(std.SoA). 2 public items, generated from blood's own signatures and doc comments.
+description: Struct-of-arrays storage, with @derive(std.SoA).
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/soa` has 2 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/soa.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/soa.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-SoA"><a class="ref-name" href="#std-SoA">std.SoA</a></div>
+<div class="ref-item" id="std-SoA"><a class="ref-name" href="#std-SoA">std.SoA</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/soa.blood#L78" target="_blank" rel="noopener" aria-label="std.SoA on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.SoA
@@ -21,7 +23,7 @@ pub trait std.SoA
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-derive_soa"><a class="ref-name" href="#std-derive_soa">std.derive_soa</a></div>
+<div class="ref-item" id="std-derive_soa"><a class="ref-name" href="#std-derive_soa">std.derive_soa</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/soa.blood#L975" target="_blank" rel="noopener" aria-label="std.derive_soa on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.derive_soa(s: std.meta.Schema) -> std.meta.DerivePlan

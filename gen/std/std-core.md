@@ -1,9 +1,9 @@
 ---
 title: std/core
-description: The Show trait and min, max, clamp. 5 public items, generated from blood's own signatures and doc comments.
+description: The Show trait and min, max, clamp.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/core` has 5 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/core.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-Show"><a class="ref-name" href="#std-Show">std.Show</a></div>
+<div class="ref-item" id="std-Show"><a class="ref-name" href="#std-Show">std.Show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood#L11" target="_blank" rel="noopener" aria-label="std.Show on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait std.Show
@@ -28,7 +30,7 @@ for an enum, each field through its own `Show`, or through the function a field 
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="std-Show-show"><a class="ref-name" href="#std-Show-show">std.Show.show</a></div>
+<div class="ref-item" id="std-Show-show"><a class="ref-name" href="#std-Show-show">std.Show.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood#L12" target="_blank" rel="noopener" aria-label="std.Show.show on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Show.show(x: Self, mut s: str)
@@ -36,7 +38,7 @@ fn std.Show.show(x: Self, mut s: str)
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-num-clamp"><a class="ref-name" href="#std-num-clamp">std.num.clamp</a></div>
+<div class="ref-item" id="std-num-clamp"><a class="ref-name" href="#std-num-clamp">std.num.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood#L107" target="_blank" rel="noopener" aria-label="std.num.clamp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.num.clamp<T: std.Ord>(move x: T, move lo: T, move hi: T) -> T
@@ -46,7 +48,7 @@ pub fn std.num.clamp<T: std.Ord>(move x: T, move lo: T, move hi: T) -> T
 `std.num.clamp<u64>(7, 1, 5)` is `5`. `lo` and `hi` must be ordered and `lo` must not order
 after `hi`; a float NaN `x` stays.
 
-<div class="ref-item" id="std-num-max"><a class="ref-name" href="#std-num-max">std.num.max</a></div>
+<div class="ref-item" id="std-num-max"><a class="ref-name" href="#std-num-max">std.num.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood#L82" target="_blank" rel="noopener" aria-label="std.num.max on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.num.max<T: std.Ord>(move a: T, move b: T) -> T
@@ -57,7 +59,7 @@ other operand. For signed zeros, `std.Ord.cmp` treats `+0.0` and `-0.0` as equal
 returned (`std.num.max<f64>(-0.0, +0.0)` is `-0.0`); use `std.f32.max` / `std.f64.max`
 for IEEE-754 `maximumNumber` (`+0.0`).
 
-<div class="ref-item" id="std-num-min"><a class="ref-name" href="#std-num-min">std.num.min</a></div>
+<div class="ref-item" id="std-num-min"><a class="ref-name" href="#std-num-min">std.num.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/core.blood#L64" target="_blank" rel="noopener" aria-label="std.num.min on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.num.min<T: std.Ord>(move a: T, move b: T) -> T

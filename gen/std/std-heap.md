@@ -1,9 +1,9 @@
 ---
 title: std/heap
-description: BinaryHeap, a priority queue. 18 public items, generated from blood's own signatures and doc comments.
+description: BinaryHeap, a priority queue.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/heap` has 18 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/heap/binary_heap.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-BinaryHeap"><a class="ref-name" href="#std-BinaryHeap">std.BinaryHeap</a></div>
+<div class="ref-item" id="std-BinaryHeap"><a class="ref-name" href="#std-BinaryHeap">std.BinaryHeap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L57" target="_blank" rel="noopener" aria-label="std.BinaryHeap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.BinaryHeap<T>
@@ -35,7 +37,7 @@ via [`std.BinaryHeap.peek_view`](std-heap.html#std-BinaryHeap-peek_view) or [`st
   [`std.BinaryHeap.from_vec`](std-heap.html#std-BinaryHeap-from_vec), leaving any spare capacity in `xs` untracked). Pushing
   up to `capacity()` on an uncloned heap performs zero allocations.
 
-<div class="ref-item" id="std-Reverse"><a class="ref-name" href="#std-Reverse">std.Reverse</a></div>
+<div class="ref-item" id="std-Reverse"><a class="ref-name" href="#std-Reverse">std.Reverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L12" target="_blank" rel="noopener" aria-label="std.Reverse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.Reverse<T> { value: T }
@@ -49,7 +51,7 @@ no runtime branch in sifting. Unordered values such as floating-point `NaN` stay
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-BinaryHeap-capacity"><a class="ref-name" href="#std-BinaryHeap-capacity">std.BinaryHeap.capacity</a></div>
+<div class="ref-item" id="std-BinaryHeap-capacity"><a class="ref-name" href="#std-BinaryHeap-capacity">std.BinaryHeap.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L268" target="_blank" rel="noopener" aria-label="std.BinaryHeap.capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.capacity<T>(h: std.BinaryHeap<T>) -> u64
@@ -58,7 +60,7 @@ pub fn std.BinaryHeap.capacity<T>(h: std.BinaryHeap<T>) -> u64
 The tracked capacity in items, always `>= len()`. Pushing up to this count on an uncloned
 heap (or after [`std.BinaryHeap.clear`](std-heap.html#std-BinaryHeap-clear)) performs no allocation.
 
-<div class="ref-item" id="std-BinaryHeap-clear"><a class="ref-name" href="#std-BinaryHeap-clear">std.BinaryHeap.clear</a></div>
+<div class="ref-item" id="std-BinaryHeap-clear"><a class="ref-name" href="#std-BinaryHeap-clear">std.BinaryHeap.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L344" target="_blank" rel="noopener" aria-label="std.BinaryHeap.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.clear<T>(mut h: std.BinaryHeap<T>)
@@ -67,7 +69,7 @@ pub fn std.BinaryHeap.clear<T>(mut h: std.BinaryHeap<T>)
 Removes every item while keeping `capacity()` and retaining (or, after a shrink-on-clone,
 restoring) its reserved backing storage. An empty zero-capacity heap allocates nothing.
 
-<div class="ref-item" id="std-BinaryHeap-from_vec"><a class="ref-name" href="#std-BinaryHeap-from_vec">std.BinaryHeap.from_vec</a></div>
+<div class="ref-item" id="std-BinaryHeap-from_vec"><a class="ref-name" href="#std-BinaryHeap-from_vec">std.BinaryHeap.from_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L237" target="_blank" rel="noopener" aria-label="std.BinaryHeap.from_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.from_vec<T: Ord>(move xs: Vec<T>) -> std.BinaryHeap<T>
@@ -76,7 +78,7 @@ pub fn std.BinaryHeap.from_vec<T: Ord>(move xs: Vec<T>) -> std.BinaryHeap<T>
 Turns `xs` into a max-heap in place using Floyd's `O(n)` bottom-up heapify, with zero
 element clones and no allocation. Records `xs.len()` as the initial `capacity()`.
 
-<div class="ref-item" id="std-BinaryHeap-into_sorted_vec"><a class="ref-name" href="#std-BinaryHeap-into_sorted_vec">std.BinaryHeap.into_sorted_vec</a></div>
+<div class="ref-item" id="std-BinaryHeap-into_sorted_vec"><a class="ref-name" href="#std-BinaryHeap-into_sorted_vec">std.BinaryHeap.into_sorted_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L356" target="_blank" rel="noopener" aria-label="std.BinaryHeap.into_sorted_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.into_sorted_vec<T: Ord>(move h: std.BinaryHeap<T>) -> Vec<T>
@@ -86,7 +88,7 @@ Consumes `h` and returns its items sorted in ascending order (for a `std.Reverse
 ascending in `Reverse`, i.e. descending in `T`) via `O(n log n)` in-place heapsort with no
 allocation or element clones.
 
-<div class="ref-item" id="std-BinaryHeap-into_vec"><a class="ref-name" href="#std-BinaryHeap-into_vec">std.BinaryHeap.into_vec</a></div>
+<div class="ref-item" id="std-BinaryHeap-into_vec"><a class="ref-name" href="#std-BinaryHeap-into_vec">std.BinaryHeap.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L383" target="_blank" rel="noopener" aria-label="std.BinaryHeap.into_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.into_vec<T>(move h: std.BinaryHeap<T>) -> Vec<T>
@@ -94,7 +96,7 @@ pub fn std.BinaryHeap.into_vec<T>(move h: std.BinaryHeap<T>) -> Vec<T>
 
 Consumes `h` and returns the underlying `Vec<T>` in arbitrary heap order in `O(1)` time.
 
-<div class="ref-item" id="std-BinaryHeap-is_empty"><a class="ref-name" href="#std-BinaryHeap-is_empty">std.BinaryHeap.is_empty</a></div>
+<div class="ref-item" id="std-BinaryHeap-is_empty"><a class="ref-name" href="#std-BinaryHeap-is_empty">std.BinaryHeap.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L261" target="_blank" rel="noopener" aria-label="std.BinaryHeap.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.is_empty<T>(h: std.BinaryHeap<T>) -> bool
@@ -102,7 +104,7 @@ pub fn std.BinaryHeap.is_empty<T>(h: std.BinaryHeap<T>) -> bool
 
 Whether the heap currently holds zero items.
 
-<div class="ref-item" id="std-BinaryHeap-len"><a class="ref-name" href="#std-BinaryHeap-len">std.BinaryHeap.len</a></div>
+<div class="ref-item" id="std-BinaryHeap-len"><a class="ref-name" href="#std-BinaryHeap-len">std.BinaryHeap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L255" target="_blank" rel="noopener" aria-label="std.BinaryHeap.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.len<T>(h: std.BinaryHeap<T>) -> u64
@@ -110,7 +112,7 @@ pub fn std.BinaryHeap.len<T>(h: std.BinaryHeap<T>) -> u64
 
 The number of items currently stored in the heap.
 
-<div class="ref-item" id="std-BinaryHeap-new"><a class="ref-name" href="#std-BinaryHeap-new">std.BinaryHeap.new</a></div>
+<div class="ref-item" id="std-BinaryHeap-new"><a class="ref-name" href="#std-BinaryHeap-new">std.BinaryHeap.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L219" target="_blank" rel="noopener" aria-label="std.BinaryHeap.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.new<T>() -> std.BinaryHeap<T>
@@ -118,7 +120,7 @@ pub fn std.BinaryHeap.new<T>() -> std.BinaryHeap<T>
 
 An empty heap with zero capacity; allocates nothing until the first push.
 
-<div class="ref-item" id="std-BinaryHeap-peek_cloned"><a class="ref-name" href="#std-BinaryHeap-peek_cloned">std.BinaryHeap.peek_cloned</a></div>
+<div class="ref-item" id="std-BinaryHeap-peek_cloned"><a class="ref-name" href="#std-BinaryHeap-peek_cloned">std.BinaryHeap.peek_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L281" target="_blank" rel="noopener" aria-label="std.BinaryHeap.peek_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.peek_cloned<T: Clone>(h: std.BinaryHeap<T>) -> Option<T>
@@ -127,7 +129,7 @@ pub fn std.BinaryHeap.peek_cloned<T: Clone>(h: std.BinaryHeap<T>) -> Option<T>
 Returns an owned clone of the greatest item, or `None` when empty. Use
 [`std.BinaryHeap.peek_view`](std-heap.html#std-BinaryHeap-peek_view) to inspect the top without cloning.
 
-<div class="ref-item" id="std-BinaryHeap-peek_view"><a class="ref-name" href="#std-BinaryHeap-peek_view">std.BinaryHeap.peek_view</a></div>
+<div class="ref-item" id="std-BinaryHeap-peek_view"><a class="ref-name" href="#std-BinaryHeap-peek_view">std.BinaryHeap.peek_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L274" target="_blank" rel="noopener" aria-label="std.BinaryHeap.peek_view on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.peek_view<T>(h: std.BinaryHeap<T>) -> Option<view T>
@@ -135,7 +137,7 @@ pub fn std.BinaryHeap.peek_view<T>(h: std.BinaryHeap<T>) -> Option<view T>
 
 Borrows the greatest item in place as `view T` without copying, or `None` when empty.
 
-<div class="ref-item" id="std-BinaryHeap-pop"><a class="ref-name" href="#std-BinaryHeap-pop">std.BinaryHeap.pop</a></div>
+<div class="ref-item" id="std-BinaryHeap-pop"><a class="ref-name" href="#std-BinaryHeap-pop">std.BinaryHeap.pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L308" target="_blank" rel="noopener" aria-label="std.BinaryHeap.pop on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.pop<T: Ord>(mut h: std.BinaryHeap<T>) -> Option<T>
@@ -144,7 +146,7 @@ pub fn std.BinaryHeap.pop<T: Ord>(mut h: std.BinaryHeap<T>) -> Option<T>
 Removes and returns the greatest item in `O(log n)` time, or `None` when empty, with zero
 element clones.
 
-<div class="ref-item" id="std-BinaryHeap-push"><a class="ref-name" href="#std-BinaryHeap-push">std.BinaryHeap.push</a></div>
+<div class="ref-item" id="std-BinaryHeap-push"><a class="ref-name" href="#std-BinaryHeap-push">std.BinaryHeap.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L289" target="_blank" rel="noopener" aria-label="std.BinaryHeap.push on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.push<T: Ord>(mut h: std.BinaryHeap<T>, move x: T)
@@ -153,7 +155,7 @@ pub fn std.BinaryHeap.push<T: Ord>(mut h: std.BinaryHeap<T>, move x: T)
 Inserts `x` into the heap in `O(log n)` time using hole-sifting (one store per promoted
 ancestor along the root-to-leaf path, avoiding redundant swaps and element clones).
 
-<div class="ref-item" id="std-BinaryHeap-replace_top"><a class="ref-name" href="#std-BinaryHeap-replace_top">std.BinaryHeap.replace_top</a></div>
+<div class="ref-item" id="std-BinaryHeap-replace_top"><a class="ref-name" href="#std-BinaryHeap-replace_top">std.BinaryHeap.replace_top</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L321" target="_blank" rel="noopener" aria-label="std.BinaryHeap.replace_top on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.replace_top<T: Ord>(mut h: std.BinaryHeap<T>, move x: T) -> Option<T>
@@ -163,7 +165,7 @@ Replaces the greatest item with `x` and restores heap order in a single `O(log n
 sift-down, returning the previous maximum without allocating or cloning. When `h` is empty,
 inserts `x` as the sole item and returns `None`.
 
-<div class="ref-item" id="std-BinaryHeap-with_capacity"><a class="ref-name" href="#std-BinaryHeap-with_capacity">std.BinaryHeap.with_capacity</a></div>
+<div class="ref-item" id="std-BinaryHeap-with_capacity"><a class="ref-name" href="#std-BinaryHeap-with_capacity">std.BinaryHeap.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L226" target="_blank" rel="noopener" aria-label="std.BinaryHeap.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.BinaryHeap.with_capacity<T>(n: u64) -> std.BinaryHeap<T>
@@ -172,7 +174,7 @@ pub fn std.BinaryHeap.with_capacity<T>(n: u64) -> std.BinaryHeap<T>
 An empty heap with room for at least `n` items (rounded up with `std.rt.buf_cap`). Passing
 `0` allocates nothing, matching [`std.BinaryHeap.new`](std-heap.html#std-BinaryHeap-new).
 
-<div class="ref-item" id="std-Reverse-into_inner"><a class="ref-name" href="#std-Reverse-into_inner">std.Reverse.into_inner</a></div>
+<div class="ref-item" id="std-Reverse-into_inner"><a class="ref-name" href="#std-Reverse-into_inner">std.Reverse.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L25" target="_blank" rel="noopener" aria-label="std.Reverse.into_inner on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Reverse.into_inner<T>(move r: std.Reverse<T>) -> T
@@ -180,7 +182,7 @@ pub fn std.Reverse.into_inner<T>(move r: std.Reverse<T>) -> T
 
 Consumes `r` and returns its wrapped value without copying.
 
-<div class="ref-item" id="std-Reverse-new"><a class="ref-name" href="#std-Reverse-new">std.Reverse.new</a></div>
+<div class="ref-item" id="std-Reverse-new"><a class="ref-name" href="#std-Reverse-new">std.Reverse.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/heap/binary_heap.blood#L19" target="_blank" rel="noopener" aria-label="std.Reverse.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Reverse.new<T>(move value: T) -> std.Reverse<T>

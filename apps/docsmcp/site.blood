@@ -229,31 +229,34 @@ pub fn refusal(code: str) -> str {
     ""
 }
 
-/// Writes the program into the sandboxed `play` package and builds it to wasm32-wasip1.
+/// Writes the program, or its tests as one, into the sandboxed `play` package and builds it to wasm32-wasip1.
 pub fn compile(play: Play, code: str) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all(play.dir)?
     std.sys.write_text(std.path.join(play.dir, "package.blood"), PLAY_MANIFEST)?
-    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${strip_namespace(code)}")?
-    let cmd = std.sys.command("prlimit")
-    for a in LIMITS { std.sys.arg(mut cmd, a) }
-    std.sys.arg(mut cmd, play.blood)
-    for a in ["build", "play.main", "--target", "wasm32-wasip1", "-o", "play.wasm"] { std.sys.arg(mut cmd, a) }
-    std.sys.in_dir(mut cmd, play.dir)
-    cmd.stdout = .Capture
-    cmd.stderr = .Capture
-    cmd.env = .Some(play.env.clone())
-    std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
-    let out = try { std.sys.Process.run_status(cmd)? } catch {
-        std.sys.IoError { kind: .TimedOut, .. } => return .Refused(TOO_SLOW),
-        std.sys.IoError { .. } => return .Refused(""),
+    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
+    // `build` looks only at what `main` reaches, so `check` goes first to find the other mistakes.
+    for step in docslib.PLAY_STEPS {
+        let cmd = std.sys.command("prlimit")
+        for a in LIMITS { std.sys.arg(mut cmd, a) }
+        std.sys.arg(mut cmd, play.blood)
+        for a in step.split(" ") { std.sys.arg(mut cmd, a) }
+        std.sys.in_dir(mut cmd, play.dir)
+        cmd.stdout = .Capture
+        cmd.stderr = .Capture
+        cmd.env = .Some(play.env.clone())
+        std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
+        let out = try { std.sys.Process.run_status(cmd)? } catch {
+            std.sys.IoError { kind: .TimedOut, .. } => return .Refused(TOO_SLOW),
+            std.sys.IoError { .. } => return .Refused(""),
+        }
+        // Node kills the compiler when either stream passes `maxBuffer` and reports it as killed.
+        if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG {
+            return .Refused(TOO_SLOW)
+        }
+        // Past its CPU or memory cap the compiler dies from a signal and prints nothing.
+        let ok = match out.status { .Code { code: status } => status == 0, _ => return .Refused(TOO_SLOW) }
+        if !ok { return .Refused(clean_log("${out.stdout}${out.stderr}")) }
     }
-    // Node kills the compiler when either stream passes `maxBuffer` and reports it as killed.
-    if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG {
-        return .Refused(TOO_SLOW)
-    }
-    // Past its CPU or memory cap the compiler dies from a signal and prints nothing.
-    let ok = match out.status { .Code { code: status } => status == 0, _ => return .Refused(TOO_SLOW) }
-    if !ok { return .Refused(clean_log("${out.stdout}${out.stderr}")) }
     .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
 }
 

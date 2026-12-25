@@ -75,7 +75,7 @@ window.BloodRunner = (() => {
     return new Promise((resolve) => {
       const w = new Worker(workerUrl)
       const finish = (code, err) => {
-        if (!err && code === 101) err = 'the program trapped (exit 101): a checked operation such as overflow, an out-of-bounds index or a failed contract stopped it'
+        if (!err && code === 101) err = 'the program stopped here (exit 101): a failed assert, an overflow, an index out of bounds or a broken contract'
         resolve({ code, err, ms: performance.now() - t0 })
       }
       const stop = setTimeout(() => { w.terminate(); finish(124, 'stopped after 5 seconds') }, 5000)

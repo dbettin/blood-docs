@@ -25,6 +25,70 @@ priv fn notes_body(notes: str) -> str {
     s[nl..s.len()].trim()
 }
 
+/// Where each sentence of `text` starts: after `. ` and before a capital or a code span, outside code.
+priv fn sentences(text: str) -> Vec<str> {
+    let s: [u8] = text
+    let out: Vec<str> = []
+    let from: u64 = 0
+    let code = false
+    for i in 0..s.len() {
+        if s[i] == '`' { code = !code }
+        if code || s[i] != '.' || i + 2 >= s.len() || s[i + 1] != ' ' { continue }
+        let next = s[i + 2]
+        if next != '`' && !(next >= 'A' && next <= 'Z') { continue }
+        out.push(std.text.from_utf8_lossy(s[from..i + 1]))
+        from = i + 2
+    }
+    out.push(std.text.from_utf8_lossy(s[from..]))
+    out
+}
+
+priv fn capitalized(text: str) -> str {
+    if text.len() == 0 || text.byte(0) < 'a' || text.byte(0) > 'z' { return text.clone() }
+    "${std.text.upper(text[0..1])}${text[1..text.len()]}"
+}
+
+/// Splits each `- **Label:** one. Two.` item into the label and a nested item per sentence, so the
+/// page can show them side by side. Other lines stay as they are.
+pub fn split_items(notes: str) -> str {
+    let out: Vec<str> = []
+    for line in notes.lines() {
+        let end = if line.starts_with("- **") { line.find(":** ") ?? 0 } else { 0 }
+        if end == 0 {
+            out.push(line.clone())
+            continue
+        }
+        out.push("- ${line[2..end]}**")
+        for one in sentences(line[end + 4..line.len()]) { out.push("  - ${capitalized(one)}") }
+    }
+    std.text.join(out, "\n")
+}
+
+/// Links to a release's lists, with how many items each has.
+priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, r: docslib.Release) {
+    let heads: Vec<(str, u64)> = []
+    for line in notes.lines() {
+        if line.starts_with("## ") { heads.push((line[3..line.len()].clone(), 0)) }
+        if line.starts_with("- ") && !heads.is_empty() {
+            let last = heads.len() - 1
+            let (head, n) = heads[last].clone()
+            heads[last] = (head, n + 1)
+        }
+    }
+    out.push_str("<p class=\"rel-jump\">")
+    for (head, n) in heads {
+        if n == 0 { continue }
+        let name = std.text.lower(head)
+        let slug = name.replace(" ", "-")
+        out.push_str("<a href=\"#$id-$slug\"><b>$n</b> ")
+        push_esc(mut out, name)
+        out.push_str("</a>")
+    }
+    let api = r.added.len() + r.changed.len() + r.removed.len()
+    if api > 0 { out.push_str("<a href=\"#$id-api\"><b>$api</b> std API ${if api == 1 { "change" } else { "changes" }}</a>") }
+    out.push_str("</p>")
+}
+
 priv fn anchor_of(version: str) -> str { "v${version.replace(".", "-")}" }
 
 priv fn plural(n: u64, one: str, many: str) -> str {
@@ -40,7 +104,7 @@ priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
 priv fn api_changes(mut out: std.bytes.Bytes, r: docslib.Release) {
     if !r.has_diff { return }
     let total = r.added.len() + r.changed.len() + r.removed.len()
-    out.push_str("<h2>API changes</h2>")
+    out.push_str("<h2 id=\"${anchor_of(r.version)}-api\">API changes</h2>")
     if total == 0 {
         out.push_str("<p>Nothing public changed in the standard library.</p>")
     } else {
@@ -127,9 +191,11 @@ pub fn changes_html(site: Site, h: docslib.History) -> str {
     out.push_str("\n  </section>\n")
     for r in h.releases {
         let id = anchor_of(r.version)
-        out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    <div class=\"rel-notes\">")
+        out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    ")
+        jump_links(mut out, id, notes_body(r.notes), r)
+        out.push_str("<div class=\"rel-notes\">")
         // Heading ids repeat between releases, so each release gets its own prefix.
-        let notes = render(site, "changes", escape_tags(notes_body(r.notes))).html
+        let notes = render(site, "changes", split_items(escape_tags(notes_body(r.notes)))).html
         out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
         out.push_str("</div>")
         api_changes(mut out, r)

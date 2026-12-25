@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
-  "at": "2026-12-24T18:39:46.693Z",
+  "at": "2026-12-24T22:43:47.574Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -482,22 +482,27 @@
       "kind": "check",
       "tests": 1
     },
+    "missing-features-52872db8fb": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "missing-features-a3b5fe12de": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "missing-features-7362791f64": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "model-checking-9ce5c52de6": {
       "ok": true,
       "kind": "check",
       "tests": 2
     },
     "model-checking-46a9757833": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "not-yet-52872db8fb": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "not-yet-a3b5fe12de": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -911,21 +916,21 @@
         "linear_not_consumed"
       ]
     },
-    "not-yet-9365694108": {
+    "missing-features-9365694108": {
       "ok": true,
       "kind": "refused",
       "codes": [
         "syntax_error"
       ]
     },
-    "not-yet-dc52707b8e": {
+    "missing-features-dc52707b8e": {
       "ok": true,
       "kind": "refused",
       "codes": [
         "untyped_literal"
       ]
     },
-    "not-yet-e4d76b0f90": {
+    "missing-features-e4d76b0f90": {
       "ok": true,
       "kind": "refused",
       "codes": [

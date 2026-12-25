@@ -12,32 +12,30 @@ pub struct Shell {
     pub body_class: str = ""
 }
 
-/// One sidebar entry: a section and its pages' titles, or empty for a missing page.
+/// The sidebar: each section's links and pages, with the std modules folded at the end of theirs.
 pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> str {
     let out = std.bytes.Bytes.new()
     for sec in nav {
-        out.push_str(if sec.is_ref { "<div class=\"nav-group nav-ref\">" } else { "<div class=\"nav-group\">" })
-        out.push_str("<div class=\"nav-title\">")
+        out.push_str("<div class=\"nav-group\"><div class=\"nav-title\">")
         out.push_str(section_icon(sec.title))
         push_esc(mut out, sec.title)
-        if !sec.is_ref {
-            out.push_str("</div><ul>")
-            nav_items(mut out, sec.pages, titles, current)
-            out.push_str("</ul></div>")
-            continue
+        out.push_str("</div><ul>")
+        for (url, label) in sec.links {
+            out.push_str("<li><a href=\"$url\">")
+            push_esc(mut out, label)
+            out.push_str("</a></li>")
         }
-        out.push_str("<button type=\"button\" class=\"ref-all\" hidden>Open</button></div><ul>")
-        nav_items(mut out, ["std"], titles, current)
+        let pages: Vec<str> = []
+        let modules: Vec<str> = []
+        for slug in sec.pages { if docslib.is_module(slug) { modules.push(slug.clone()) } else { pages.push(slug.clone()) } }
+        nav_items(mut out, pages, titles, current)
         out.push_str("</ul>")
-        for topic in docslib.std_tree(sec.pages) {
-            let here = topic.pages.contains(current)
-            out.push_str(if here { "<details class=\"ref-topic\" open><summary>" } else { "<details class=\"ref-topic\"><summary>" })
-            push_esc(mut out, topic.title)
-            out.push_str("<span class=\"ref-count\">${topic.pages.len()}</span></summary><ul>")
-            nav_items(mut out, topic.pages, titles, current)
+        if !modules.is_empty() {
+            let open = if current == "std" || docslib.is_module(current) { " open" } else { "" }
+            out.push_str("<details class=\"ref-topic\"$open><summary>std modules, A to Z<span class=\"ref-count\">${modules.len()}</span></summary><ul>")
+            nav_items(mut out, modules, titles, current)
             out.push_str("</ul></details>")
         }
-        out.push_str("<a class=\"book-drop\" href=\"${docslib.BOOK_URL}\" aria-label=\"The horror paperback edition\"><svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M8 1C8 1 3 7 3 10.2a5 5 0 0 0 10 0C13 7 8 1 8 1z\" fill=\"currentColor\"/></svg></a>")
         out.push_str("</div>")
     }
     to_text(out)
@@ -83,7 +81,7 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">"##)
     if s.current != "" { out.push_str("\n<link rel=\"alternate\" type=\"text/markdown\" href=\"${s.current}.md\">") }
     out.push_str(r##"
-<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class=""##)
     out.push_str(s.body_class)
@@ -100,18 +98,20 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
     <a class="version" href="changes.html" title="What changed in each release">v"##)
     out.push_str(s.version)
     out.push_str(r##"</a>
-    <a href="std.html">Library</a>
+    <a href="reference.html">Reference</a>
+    <a href="packages/">Packages</a>
     <a href="playground.html">Playground</a>
     <a href="benchmarks.html">Benchmarks</a>
+    <a href="book/">Book</a>
     <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" aria-label="Docs"><nav>"##)
+  <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="reference.html">Reference</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a><a href="book/">Book</a></div>"##)
     out.push_str(sidebar(nav, titles, s.current))
     out.push_str(r##"</nav></aside>
-  <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=JSON.parse(sessionStorage.getItem('ref-open'));y=sessionStorage.getItem('nav-y')}catch{}
-for(const d of s.querySelectorAll('.ref-topic'))if(o?.includes(d.firstChild.firstChild.textContent))d.open=true
+  <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
+if(o)s.querySelector('.ref-topic').open=true
 if(y!==null)s.scrollTop=+y
 if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)s.scrollTop=c.offsetTop-s.clientHeight/2}})()</script>
   "##)
@@ -121,14 +121,17 @@ if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.t
 <footer class="site-foot">
   <div class="foot-in">
     <div class="foot-about">
-      <p><b>Unofficial Blood docs.</b> A community project, not affiliated with or endorsed by the Blood language project or Anomaly.</p>
+      <p><b>Unofficial Blood docs</b> by <a href="https://github.com/dbettin" target="_blank" rel="noopener">Dave Bettin</a>. Not affiliated with or endorsed by the Blood language project or Anomaly.</p>
       <a class="foot-src" href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Site source</a>
     </div>
     <nav aria-label="Learn"><h2>Learn</h2>
       <a href="introduction.html">Introduction</a>
       <a href="tour.html">Tour</a>
       <a href="playground.html">Playground</a>
-      <a href="std.html">Library</a></nav>
+      <a href="reference.html">Reference</a>
+      <a href="packages/">Package search</a>
+      <a href="book/">The horror book</a>
+      <a href="about.html">About</a></nav>
     <nav aria-label="Agents"><h2>Agents</h2>
       <a href="with-agents.html">Setup</a>
       <a href="with-agents.html#connect-over-mcp">MCP server</a>
@@ -192,7 +195,7 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
     } else {
         out.push_str("<span></span>")
     }
-    out.push_str("\n    </nav>\n    <footer class=\"foot\">Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with blood $version. <a href=\"https://github.com/anomalyco/blood/tree/HEAD/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides</a></footer>\n  </main>\n  ")
+    out.push_str("\n    </nav>\n    <footer class=\"foot\"><p>Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with <b>blood $version</b>.</p><a href=\"https://github.com/anomalyco/blood/tree/HEAD/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides ↗</a></footer>\n  </main>\n  ")
     if r.toc.len() > 1 {
         out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
         for t in r.toc {

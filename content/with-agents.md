@@ -1,6 +1,6 @@
 ---
 title: Working with agents
-description: How to set a coding agent up with Blood, these docs, the Blood skill and the compiler's JSON output.
+description: Coding agents guess at Blood's syntax unless you give them something to read.
 ---
 
 ## Start an agent on Blood
@@ -47,6 +47,8 @@ Each page is also a resource, `blood-docs://<slug>`, and `blood-docs://llms.txt`
 }
 ```
 
+The [package index](packages/) has its own server at `/packages/mcp`, with `search_packages`, `get_package`, `list_source` and `read_source`. Add it the same way.
+
 The server speaks MCP 2026-07-28 and refuses clients that still open with `initialize`, as older versions of the protocol did. To run it locally instead, clone the [site's repository](https://github.com/dbettin/blood-docs), run `blood build docsmcp.main -o docsmcp` at its root, then run `docsmcp stdio dist` as a stdio server.
 
 ## Edit, test, check
@@ -62,7 +64,7 @@ blood --format=compact test
 
 ## Diagnostics
 
-Each diagnostic has a stable code and usually says how to fix the problem. When a refined type can't be proved, for example, `blood check` prints:
+Each diagnostic has a stable code, listed in the [diagnostics reference](diagnostics), and usually says how to fix the problem. When a refined type can't be proved, for example, `blood check` prints:
 
 ```text
 [check] rejected type_mismatch: expected `probe.Percent`, found `u64`; the checker cannot
@@ -70,8 +72,6 @@ prove this value is in 0..=100 on this path: guard it first (`if v <= 100 { .. }
 the value) or construct it with `probe.Percent(x)`, which checks the rule and traps, or
 `probe.Percent.check(x)`, which answers an `Option`
 ```
-
-The [diagnostics reference](diagnostics) lists the codes.
 
 ## Typed holes
 
@@ -104,7 +104,7 @@ These work offline and match the installed compiler exactly, so they stay correc
 
 ## Effects and capabilities
 
-A signature says what a function can touch. An agent asked to change pure parsing code can see from `needs` that it can't reach the network or the disk, and a test can swap any service for an in-memory one without the agent building mocks. Package [capabilities](capabilities) mean a dependency an agent adds can't do more than the manifest grants.
+An agent asked to change pure parsing code can see from the missing `needs` that the code can't reach the network or the disk, and a test can swap any service for an in-memory one without the agent building mocks. Package [capabilities](capabilities) mean a dependency an agent adds can't do more than the manifest grants.
 
 ## Build agent tools in Blood
 

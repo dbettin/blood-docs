@@ -1,9 +1,9 @@
 ---
 title: std/ord
-description: Ordering.reverse, then, then_with and by_key. 4 public items, generated from blood's own signatures and doc comments.
+description: Ordering.reverse, then, then_with and by_key.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/ord` has 4 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/ord.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/ord.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-num-by_key"><a class="ref-name" href="#std-num-by_key">std.num.by_key</a></div>
+<div class="ref-item" id="std-num-by_key"><a class="ref-name" href="#std-num-by_key">std.num.by_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/ord.blood#L36" target="_blank" rel="noopener" aria-label="std.num.by_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.num.by_key<T, K: std.Ord>(a: T, b: T, key: |T| -> K) -> Ordering
@@ -24,7 +26,7 @@ so a `sort_by` that reads a field names it once:
 `v.sort_by(|a: Path, b: Path| -> std.Ordering { std.num.by_key(a, b, |p: Path| -> u64 { p.hits }) })`.
 The comparator is a plain `fn` because a closure can't be returned to be called later.
 
-<div class="ref-item" id="std-Ordering-reverse"><a class="ref-name" href="#std-Ordering-reverse">std.Ordering.reverse</a></div>
+<div class="ref-item" id="std-Ordering-reverse"><a class="ref-name" href="#std-Ordering-reverse">std.Ordering.reverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/ord.blood#L24" target="_blank" rel="noopener" aria-label="std.Ordering.reverse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Ordering.reverse(o: Ordering) -> Ordering
@@ -33,13 +35,13 @@ pub fn std.Ordering.reverse(o: Ordering) -> Ordering
 `Less` and `Greater` swapped, so `a.hits.cmp(b.hits).reverse()` reads as "most hits first".
 Swap the arguments instead when one is already computed: `b.hits.cmp(a.hits)`.
 
-<div class="ref-item" id="std-Ordering-then"><a class="ref-name" href="#std-Ordering-then">std.Ordering.then</a></div>
+<div class="ref-item" id="std-Ordering-then"><a class="ref-name" href="#std-Ordering-then">std.Ordering.then</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/ord.blood#L6" target="_blank" rel="noopener" aria-label="std.Ordering.then on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Ordering.then(o: Ordering, other: Ordering) -> Ordering
 ```
 
-<div class="ref-item" id="std-Ordering-then_with"><a class="ref-name" href="#std-Ordering-then_with">std.Ordering.then_with</a></div>
+<div class="ref-item" id="std-Ordering-then_with"><a class="ref-name" href="#std-Ordering-then_with">std.Ordering.then_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/ord.blood#L15" target="_blank" rel="noopener" aria-label="std.Ordering.then_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Ordering.then_with(o: Ordering, make: || -> Ordering fails E) -> Ordering fails E

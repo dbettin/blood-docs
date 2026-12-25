@@ -1,9 +1,9 @@
 ---
 title: std/sort
-description: Stable sort_by_key for vectors and slices. 3 public items, generated from blood's own signatures and doc comments.
+description: Stable sort_by_key for vectors and slices.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/sort` has 3 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/sort.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/sort.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-slice-sort_by_key"><a class="ref-name" href="#std-slice-sort_by_key">std.slice.sort_by_key</a></div>
+<div class="ref-item" id="std-slice-sort_by_key"><a class="ref-name" href="#std-slice-sort_by_key">std.slice.sort_by_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/sort.blood#L721" target="_blank" rel="noopener" aria-label="std.slice.sort_by_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.slice.sort_by_key<T, K: std.Ord>(mut xs: [T], key: |T| -> K from { key } fails E) fails E
@@ -21,7 +23,7 @@ pub fn std.slice.sort_by_key<T, K: std.Ord>(mut xs: [T], key: |T| -> K from { ke
 
 Stably sorts `xs` in place by keys returned from `key`; see [`std.sort.sort_by_key`](std-sort.html#std-sort-sort_by_key).
 
-<div class="ref-item" id="std-sort-sort_by_key"><a class="ref-name" href="#std-sort-sort_by_key">std.sort.sort_by_key</a></div>
+<div class="ref-item" id="std-sort-sort_by_key"><a class="ref-name" href="#std-sort-sort_by_key">std.sort.sort_by_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/sort.blood#L694" target="_blank" rel="noopener" aria-label="std.sort.sort_by_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.sort.sort_by_key<T, K: std.Ord>(mut xs: [T], key: |T| -> K from { key } fails E) fails E
@@ -34,7 +36,7 @@ Equal keys keep their original order, neither `T` nor `K` needs `Copy` or `Clone
 length `<= 2` allocate nothing, and already-sorted inputs skip sorting and permuting. If `key`
 fails on any item, `xs` is left untouched.
 
-<div class="ref-item" id="std-Vec-sort_by_key"><a class="ref-name" href="#std-Vec-sort_by_key">std.Vec.sort_by_key</a></div>
+<div class="ref-item" id="std-Vec-sort_by_key"><a class="ref-name" href="#std-Vec-sort_by_key">std.Vec.sort_by_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/sort.blood#L728" target="_blank" rel="noopener" aria-label="std.Vec.sort_by_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.sort_by_key<T, K: std.Ord>(mut v: Vec<T>, key: |T| -> K from { key } fails E) fails E

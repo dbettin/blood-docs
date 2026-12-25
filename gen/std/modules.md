@@ -1,6 +1,6 @@
 ## Every module
 
-6834 public items, with signatures and doc comments that `blood map` and `blood show` print for blood 0.0.22.
+std has 6834 public items in blood 0.0.22, and each one links to its source on GitHub.
 
 | Module | What's there | Items |
 |---|---|---|

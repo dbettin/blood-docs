@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: Blood is a systems language that compiles to native code and WebAssembly, with no garbage collector, no lifetime annotations and services you can swap out in tests.
+description: Blood is a systems language that compiles to native code and WebAssembly.
 ---
 
-In Blood, a function's signature lists the outside services it uses, such as the file system or the clock, and the errors it can raise. Memory is freed by ownership rules the compiler checks, so there's no garbage collector. You don't write lifetimes.
+A Blood function's signature lists the outside services it uses, such as the file system or the clock, along with the errors it can raise. There's no garbage collector: the compiler checks ownership rules and frees memory from them, and you don't have to write lifetimes to make that work.
 
 ```blood
 fn page_size() -> u64 needs { std.sys.Fs } {
@@ -19,7 +19,7 @@ test "read the page size from a file" {
 }
 ```
 
-`needs { std.sys.Fs }` says `page_size` reads files. The test swaps in an in-memory file system with `provide { std.sys.MemFs }`. The compiler resolves the swap, so it adds no run-time cost.
+`needs { std.sys.Fs }` says `page_size` reads files. The test swaps in an in-memory file system with `provide { std.sys.MemFs }`, and because the compiler resolves that swap, it adds no run-time cost.
 
 > [!WARNING]
 > Blood is pre-alpha. Expect breaking changes until 1.0. The ownership checker has known gaps, and nobody has audited the cryptography or TLS, so don't use them in production.
@@ -30,7 +30,7 @@ test "read the page size from a file" {
 |---|---|---|
 | Typed effects | Signatures list the services a function uses (`needs`) and the errors it raises (`fails`). Tests replace services with `provide`. | [Effects](effects) |
 | Ownership without lifetimes | One writer or many readers, checked at compile time. The checker works out where each borrow came from, so you don't annotate it. | [Ownership](ownership) |
-| No hidden costs | No garbage collector, no hidden reference counts, no copy-on-write. Strings up to 23 bytes don't allocate. | [Memory](memory) |
+| No hidden costs | Blood has no garbage collector, hidden reference counting or copy-on-write. Strings up to 23 bytes don't allocate. | [Memory](memory) |
 | Refinement types and contracts | `type Percent = u64 where self <= 100`, plus `requires` and `ensures` on functions. The compiler removes checks it can prove. | [Refinement types](refinement-contracts) |
 | Checked arithmetic | `+ - *` trap on overflow in every build mode, unless you ask for wrapping. | [Basics](basics#numbers) |
 | Structured concurrency | `race`, `all`, `fork` and `with_timeout` inside a `scope` that waits for its tasks. Deterministic fibers for tests. | [Structured concurrency](structured-concurrency) |
@@ -43,9 +43,9 @@ test "read the page size from a file" {
 
 ## Where to start
 
-Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. After that, use the sidebar to look things up. If you know Rust or Zig, see [Blood vs Rust](blood-vs-rust) or [Blood vs Zig](blood-vs-zig). The Reference section has the standard library, every compiler error and a list of what isn't built yet.
+Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order, and then use the sidebar to look things up. If you already know Rust or Zig, [Blood vs Rust](blood-vs-rust) or [Blood vs Zig](blood-vs-zig) is a quicker way in. The Reference section has the standard library, every compiler error and a list of what isn't built yet.
 
-Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives.
+Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
 
 > [!TIP]
 > Using a coding agent? Paste this into it: `Set up Blood from https://github.com/anomalyco/blood and read its skill.`

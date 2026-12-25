@@ -1,0 +1,27 @@
+namespace docslib
+
+test "a program with a main is left alone" {
+    assert playable("pub fn main() {}\ntest \"a\" {}\n") == "pub fn main() {}\ntest \"a\" {}\n"
+    assert has_main("pub fn main() -> u8 { 0 }") && !has_main("fn domain() {}")
+}
+
+test "tests become functions on the same lines" {
+    let code = "fn f() -> u64 { 1 }\n\ntest \"one\" {\n    assert f() == 1\n}\n\ntest \"two\" { assert true }\n"
+    let got = playable(code).split("\n")
+    assert got[0] == "fn f() -> u64 { 1 }"
+    assert got[2].starts_with("priv fn play_test_0()") && got[3] == "    assert f() == 1" && got[4].starts_with("; true }")
+    assert got[6].starts_with("priv fn play_test_1()")
+    assert playable(code).contains("write_out(\"two\")")
+}
+
+test "braces inside strings, characters and comments don't end a test" {
+    let body = r##" let a = "}${g("}")}"; let b = '}'; let c = r#"}"}"#; // }
+"##
+    let got = playable("test \"x\" {$body}\nfn after() {}\n")
+    assert got.contains("$body; true }") && got.contains("\nfn after() {}\n")
+}
+
+test "a name can't interpolate, and code with nothing to run says so" {
+    assert playable("test \"costs $$five\" {}").contains(r#"write_out("costs \u{24}five")"#)
+    assert playable("fn f() {}\n").contains(NOTHING_TO_RUN)
+}

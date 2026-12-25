@@ -1,11 +1,11 @@
 ---
-title: Batteries included
-description: The packages that ship with Blood, and how to add one to a project.
+title: Included packages
+description: Packages for CSV, SQL, TLS, regex and images live in the compiler's own repository.
 ---
 
 ## Adding a package
 
-The packages live in the compiler's repository and are tested with it on every change, and `blood pkg add csv` fetches the version that matches your compiler. Most of them are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs.
+Every package on this list is tested with the compiler on each change, and `blood pkg add csv` fetches the version of `csv` that matches the compiler you have. Most of them are written entirely in Blood, the SQLite engine, the TLS stack, the regex engine and the image codecs included.
 
 ```sh
 blood pkg add csv
@@ -27,9 +27,9 @@ test "gzip round trip" {
 The standard library, [`std`](std), covers JSON, gzip, Deflate and Zstandard, hashing, SHA-2 and other cryptography, UTF-8 text, paths, time, SIMD, tasks and channels, and the file, socket, process and clock services.
 
 > [!WARNING]
-> Packages marked *early* below have had the least testing and use, so expect more bugs and API changes there. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
+> Packages marked *early* have had the least testing and use, so expect more bugs and API changes there. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
 
-Each name below links to the package's folder in the Blood repository at v{{VERSION}}, and most folders have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
+Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
 
 ## Data formats
 
@@ -68,14 +68,14 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`kv`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kv): An embedded key-value store
 - [`pg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pg): A PostgreSQL client
 - [`redis`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/redis) *(early)*: A Redis client
-- [`sql`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql): One interface for SQL databases. See [HTTP and SQL](http-sql).
+- [`sql`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql): [One interface for SQL databases](http-sql)
 - [`sql.sqlite`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql/sqlite): `sql` on SQLite, through `bsqlite`
 - [`sql.pg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql/pg): `sql` on PostgreSQL, through `pg`
 
 ## Networking
 
 - [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): GRPC clients and servers
-- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): HTTP/1.1 and HTTP/2 clients and servers, routing, SSE and WebSockets. See [HTTP and SQL](http-sql).
+- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http-sql), routing, SSE and WebSockets
 - [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 over `quic`
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients
 - [`jsonrpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jsonrpc) *(early)*: JSON-RPC 2.0 messages, clients and servers
@@ -124,13 +124,13 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 
 ## Interfaces
 
-- [`ui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui): Native windows on macOS, Linux and Windows, plus iOS, Android and the web. See [Native UI](native-ui).
+- [`ui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui): [Native windows](native-ui) on macOS, Linux and Windows, plus iOS, Android and the web
 - [`ui.app`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/app): Runs a desktop `ui` app
 - [`ui.desktop`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/desktop): File dialogs, links, dock badges and notifications on macOS; dialogs and links on Windows
 - [`ui.terminal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/terminal): A terminal pane for `ui`
 - [`ui.android`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/android): The Android host for `ui`
 - [`ui.web`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/web): The browser host for `ui`
-- [`tui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tui): Full-screen and inline terminal apps. See [Native UI](native-ui#terminal-apps).
+- [`tui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tui): [Full-screen and inline terminal apps](native-ui#terminal-apps)
 - [`terminal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/terminal): Terminal screens, input decoding and drawing, under `tui`
 - [`vt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/vt): A terminal emulator without a window
 - [`pty`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pty): Starts programs in a pseudo-terminal
@@ -173,7 +173,7 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`metrics`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/metrics) *(early)*: Prometheus counters, gauges and histograms
 - [`objc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/objc): Objective-C interop
 - [`otel`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel) *(early)*: OpenTelemetry tracing
-- [`verify`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/verify): Property tests, model checking and simulation. See [Model checking](model-checking).
+- [`verify`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/verify): Property tests, [model checking](model-checking) and simulation
 - [`walk`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/walk): Walks directories, following `.gitignore`
 - [`watch`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/watch): Watches a directory tree for changes
 - [`watch.cabi`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/watch/cabi): `watch` for C

@@ -1,9 +1,9 @@
 ---
 title: std/draw
-description: The Draw trait: values drawn from a std.Tape for property tests. 18 public items, generated from blood's own signatures and doc comments.
+description: The Draw trait: values drawn from a std.Tape for property tests.
 ---
 
-Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. Look one up offline with `blood show --docs NAME`.
+`std/draw` has 18 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,9 +11,11 @@ Generated with `blood map` and `blood show` from blood 0.0.22. Parameters borrow
 
 ## std/draw.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="std-Draw"><a class="ref-name" href="#std-Draw">std.Draw</a></div>
+<div class="ref-item" id="std-Draw"><a class="ref-name" href="#std-Draw">std.Draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L138" target="_blank" rel="noopener" aria-label="std.Draw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Draw
@@ -23,7 +25,7 @@ Values that can be drawn deterministically from a `std.Tape` choice stream.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-draw-MAX_DEPTH"><a class="ref-name" href="#std-draw-MAX_DEPTH">std.draw.MAX_DEPTH</a></div>
+<div class="ref-item" id="std-draw-MAX_DEPTH"><a class="ref-name" href="#std-draw-MAX_DEPTH">std.draw.MAX_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L11" target="_blank" rel="noopener" aria-label="std.draw.MAX_DEPTH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.draw.MAX_DEPTH: u64
@@ -32,7 +34,7 @@ pub const std.draw.MAX_DEPTH: u64
 Maximum nesting depth for recursive `Option`, `Vec`, `buf`, and derived types before
 containers empty out and recursive enums clamp to their base variants.
 
-<div class="ref-item" id="std-draw-MAX_STR_LEN"><a class="ref-name" href="#std-draw-MAX_STR_LEN">std.draw.MAX_STR_LEN</a></div>
+<div class="ref-item" id="std-draw-MAX_STR_LEN"><a class="ref-name" href="#std-draw-MAX_STR_LEN">std.draw.MAX_STR_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L14" target="_blank" rel="noopener" aria-label="std.draw.MAX_STR_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.draw.MAX_STR_LEN: u64
@@ -40,7 +42,7 @@ pub const std.draw.MAX_STR_LEN: u64
 
 Maximum byte length drawn for a `str` (`0..=32`, with `0` = `""`).
 
-<div class="ref-item" id="std-draw-MAX_VEC_LEN"><a class="ref-name" href="#std-draw-MAX_VEC_LEN">std.draw.MAX_VEC_LEN</a></div>
+<div class="ref-item" id="std-draw-MAX_VEC_LEN"><a class="ref-name" href="#std-draw-MAX_VEC_LEN">std.draw.MAX_VEC_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L17" target="_blank" rel="noopener" aria-label="std.draw.MAX_VEC_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.draw.MAX_VEC_LEN: u64
@@ -50,7 +52,7 @@ Maximum element count drawn for a `Vec<T>` or `buf<T>` (`0..=16`, with `0` = `[]
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="std-Draw-draw"><a class="ref-name" href="#std-Draw-draw">std.Draw.draw</a></div>
+<div class="ref-item" id="std-Draw-draw"><a class="ref-name" href="#std-Draw-draw">std.Draw.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L139" target="_blank" rel="noopener" aria-label="std.Draw.draw on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.Draw.draw(mut tape: Tape) -> Self from {}
@@ -58,7 +60,7 @@ fn std.Draw.draw(mut tape: Tape) -> Self from {}
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-draw-ascii_str"><a class="ref-name" href="#std-draw-ascii_str">std.draw.ascii_str</a></div>
+<div class="ref-item" id="std-draw-ascii_str"><a class="ref-name" href="#std-draw-ascii_str">std.draw.ascii_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L37" target="_blank" rel="noopener" aria-label="std.draw.ascii_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.ascii_str(mut tape: std.Tape, max: u64) -> str
@@ -68,7 +70,7 @@ Draws a printable-ASCII string of length `0..=max` ordered with `'a'` at choice 
 minimal non-empty strings shrink to readable text (`"a"`, `"aa"`), marking each character
 as one span.
 
-<div class="ref-item" id="std-draw-bytes"><a class="ref-name" href="#std-draw-bytes">std.draw.bytes</a></div>
+<div class="ref-item" id="std-draw-bytes"><a class="ref-name" href="#std-draw-bytes">std.draw.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L81" target="_blank" rel="noopener" aria-label="std.draw.bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.bytes(mut tape: std.Tape, max: u64) -> Vec<u8>
@@ -76,7 +78,7 @@ pub fn std.draw.bytes(mut tape: std.Tape, max: u64) -> Vec<u8>
 
 Draws a byte vector of length `0..=max`, marking each byte as one span.
 
-<div class="ref-item" id="std-draw-bytes_biased"><a class="ref-name" href="#std-draw-bytes_biased">std.draw.bytes_biased</a></div>
+<div class="ref-item" id="std-draw-bytes_biased"><a class="ref-name" href="#std-draw-bytes_biased">std.draw.bytes_biased</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L91" target="_blank" rel="noopener" aria-label="std.draw.bytes_biased on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.bytes_biased(mut tape: std.Tape, max: u64, palette: [u8], pct: u64) -> Vec<u8> requires pct <= 100u64
@@ -89,13 +91,13 @@ almost never exercise deeper SIMD lanes. Each element is marked as one span so s
 the element cleanly, and draw `0` biases toward `palette[0]`. When `palette` is empty or
 `pct == 0` (including `pct == 100` with an empty palette), this falls back to [`std.draw.bytes`](std-draw.html#std-draw-bytes).
 
-<div class="ref-item" id="std-draw-derive_draw"><a class="ref-name" href="#std-draw-derive_draw">std.draw.derive_draw</a></div>
+<div class="ref-item" id="std-draw-derive_draw"><a class="ref-name" href="#std-draw-derive_draw">std.draw.derive_draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L692" target="_blank" rel="noopener" aria-label="std.draw.derive_draw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.derive_draw(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
-<div class="ref-item" id="std-draw-pick_tag"><a class="ref-name" href="#std-draw-pick_tag">std.draw.pick_tag</a></div>
+<div class="ref-item" id="std-draw-pick_tag"><a class="ref-name" href="#std-draw-pick_tag">std.draw.pick_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L25" target="_blank" rel="noopener" aria-label="std.draw.pick_tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.pick_tag(mut tape: std.Tape, total: u64, base: u64) -> u64 requires total >= 1
@@ -104,7 +106,7 @@ pub fn std.draw.pick_tag(mut tape: std.Tape, total: u64, base: u64) -> u64 requi
 Draws a variant tag in `0..total`, clamping to `0..base` once nesting reaches
 `std.draw.MAX_DEPTH` so recursive enums always terminate in a base variant.
 
-<div class="ref-item" id="std-draw-signed_i64"><a class="ref-name" href="#std-draw-signed_i64">std.draw.signed_i64</a></div>
+<div class="ref-item" id="std-draw-signed_i64"><a class="ref-name" href="#std-draw-signed_i64">std.draw.signed_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L132" target="_blank" rel="noopener" aria-label="std.draw.signed_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.signed_i64(mut tape: std.Tape) -> i64
@@ -115,7 +117,7 @@ on both is `0`, `neg = true` maps `mag` via `-1 - mag` (reaching `i64.MIN` at
 `0x7FFF_FFFF_FFFF_FFFF` without `-0`), and monotone halving shrinks toward zero from either
 side without alternating sign on bit 0. Matches `Draw for i64`.
 
-<div class="ref-item" id="std-draw-utf8_str"><a class="ref-name" href="#std-draw-utf8_str">std.draw.utf8_str</a></div>
+<div class="ref-item" id="std-draw-utf8_str"><a class="ref-name" href="#std-draw-utf8_str">std.draw.utf8_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L52" target="_blank" rel="noopener" aria-label="std.draw.utf8_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.utf8_str(mut tape: std.Tape, max: u64) -> str
@@ -124,7 +126,7 @@ pub fn std.draw.utf8_str(mut tape: std.Tape, max: u64) -> str
 Draws a valid UTF-8 string of `0..=max` Unicode scalars (1- to 4-byte encoded; surrogates
 `U+D800..=U+DFFF` map to `U+FFFD`), marking each scalar as one span.
 
-<div class="ref-item" id="std-draw-vec_of"><a class="ref-name" href="#std-draw-vec_of">std.draw.vec_of</a></div>
+<div class="ref-item" id="std-draw-vec_of"><a class="ref-name" href="#std-draw-vec_of">std.draw.vec_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L67" target="_blank" rel="noopener" aria-label="std.draw.vec_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.draw.vec_of<T>(mut tape: std.Tape, max: u64, elem: |mut std.Tape| -> T from {}) -> Vec<T>
@@ -132,7 +134,7 @@ pub fn std.draw.vec_of<T>(mut tape: std.Tape, max: u64, elem: |mut std.Tape| -> 
 
 Draws a `Vec` of `0..=max` elements using `elem`, marking each element's draws as one span.
 
-<div class="ref-item" id="std-Tape-ascii"><a class="ref-name" href="#std-Tape-ascii">std.Tape.ascii</a></div>
+<div class="ref-item" id="std-Tape-ascii"><a class="ref-name" href="#std-Tape-ascii">std.Tape.ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L156" target="_blank" rel="noopener" aria-label="std.Tape.ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Tape.ascii(mut t: std.Tape, max: u64) -> str
@@ -140,7 +142,7 @@ pub fn std.Tape.ascii(mut t: std.Tape, max: u64) -> str
 
 Draws a printable-ASCII string of length `0..=max` from `t`, marking each character as one span.
 
-<div class="ref-item" id="std-Tape-bytes"><a class="ref-name" href="#std-Tape-bytes">std.Tape.bytes</a></div>
+<div class="ref-item" id="std-Tape-bytes"><a class="ref-name" href="#std-Tape-bytes">std.Tape.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L150" target="_blank" rel="noopener" aria-label="std.Tape.bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Tape.bytes(mut t: std.Tape, max: u64) -> Vec<u8>
@@ -148,7 +150,7 @@ pub fn std.Tape.bytes(mut t: std.Tape, max: u64) -> Vec<u8>
 
 Draws a byte vector of length `0..=max` from `t`, marking each byte as one span.
 
-<div class="ref-item" id="std-Tape-draw"><a class="ref-name" href="#std-Tape-draw">std.Tape.draw</a></div>
+<div class="ref-item" id="std-Tape-draw"><a class="ref-name" href="#std-Tape-draw">std.Tape.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L144" target="_blank" rel="noopener" aria-label="std.Tape.draw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Tape.draw<T: std.Draw>(mut t: std.Tape) -> T
@@ -156,7 +158,7 @@ pub fn std.Tape.draw<T: std.Draw>(mut t: std.Tape) -> T
 
 Draws a value of type `T` from `t` via `std.Draw.draw`.
 
-<div class="ref-item" id="std-Tape-utf8"><a class="ref-name" href="#std-Tape-utf8">std.Tape.utf8</a></div>
+<div class="ref-item" id="std-Tape-utf8"><a class="ref-name" href="#std-Tape-utf8">std.Tape.utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L162" target="_blank" rel="noopener" aria-label="std.Tape.utf8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Tape.utf8(mut t: std.Tape, max: u64) -> str
@@ -164,7 +166,7 @@ pub fn std.Tape.utf8(mut t: std.Tape, max: u64) -> str
 
 Draws a valid UTF-8 string of `0..=max` Unicode scalars from `t`, marking each scalar as one span.
 
-<div class="ref-item" id="std-Tape-vec"><a class="ref-name" href="#std-Tape-vec">std.Tape.vec</a></div>
+<div class="ref-item" id="std-Tape-vec"><a class="ref-name" href="#std-Tape-vec">std.Tape.vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/draw.blood#L167" target="_blank" rel="noopener" aria-label="std.Tape.vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Tape.vec<T>(mut t: std.Tape, max: u64, elem: |mut std.Tape| -> T from {}) -> Vec<T>
