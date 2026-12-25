@@ -1145,10 +1145,16 @@
     let nth = 0, from = 0, k
     while ((k = full.indexOf(quote, from)) >= 0 && k < before) { nth++; from = k + 1 }
     selInfo = { page: +page.dataset.i, quote, nth }
-    const rect = r.getBoundingClientRect()
+    // In a code listing the bubble sits outside the whole listing, so it never covers a line of code.
+    const fig = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest("figure.code")
+    const rect = r.getBoundingClientRect(), box = fig ? fig.getBoundingClientRect() : rect
     selTool.hidden = false
     selTool.style.left = Math.max(8, Math.min(innerWidth - selTool.offsetWidth - 8, rect.left + rect.width / 2 - selTool.offsetWidth / 2)) + "px"
-    selTool.style.top = Math.max(8, rect.top - selTool.offsetHeight - 10) + "px"
+    const above = box.top - selTool.offsetHeight - 10
+    const below = selTool.offsetHeight + 10 + box.bottom <= innerHeight - $("#bar").offsetHeight
+    const flip = above < 8 && below
+    selTool.classList.toggle("below", flip)
+    selTool.style.top = (flip ? box.bottom + 10 : Math.max(8, above)) + "px"
   }
   document.addEventListener("selectionchange", () => { clearTimeout(checkSelection.t); checkSelection.t = setTimeout(checkSelection, 160) })
   selTool.addEventListener("pointerdown", (e) => e.preventDefault())
