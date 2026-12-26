@@ -112,12 +112,14 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
       status.textContent = b.refused ? 'refused by the compiler' : 'failed'
       busy = false; run.disabled = false; return
     }
+    // R.run hands the bytes to the worker, which leaves this copy empty.
+    const kb = (b.wasm.byteLength / 1024).toFixed(1)
     status.textContent = 'running…'
     const r = await R.run(b.wasm, (s) => { if (id === runId) out.textContent += s })
     if (id !== runId) return
     if (r.err) { out.textContent += (out.textContent ? '\n' : '') + r.err; out.className = 'play-out err' }
     status.textContent = r.code === 0 ? 'done' : `exited with ${r.code}`
-    meta.innerHTML = [['compile', `${Math.round(b.ms)} ms`], ['run', `${Math.round(r.ms)} ms`], ['wasm', `${(b.wasm.byteLength / 1024).toFixed(1)} KB`]].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')
+    meta.innerHTML = [['compile', `${Math.round(b.ms)} ms`], ['run', `${Math.round(r.ms)} ms`], ['wasm', `${kb} KB`]].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')
     meta.hidden = false
     busy = false; run.disabled = false
   }
