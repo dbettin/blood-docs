@@ -107,7 +107,7 @@ pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
     if path.ends_with("/") { path.push("index.html") }
     if extname(path) == "" { path.push(".html") }
     // Agents that ask for Markdown get the page's .md twin; the book has none.
-    if path.ends_with(".html") && !path.starts_with("/book/") && accept.contains("text/markdown") {
+    if path.ends_with(".html") && accept.contains("text/markdown") {
         path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
     }
     path
@@ -284,10 +284,6 @@ fn build_response(play: Play, body: [u8]) -> http.Response needs { std.sys.Fs, s
 /// A file from `dist` for `req`, or the not-found page.
 fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
-    // The book's own URLs are relative, so it only works with the trailing slash.
-    if std.text.from_utf8_lossy(req.path()) == "/book" {
-        return http.Response.text(308, "").with_header("location", "/book/")
-    }
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.

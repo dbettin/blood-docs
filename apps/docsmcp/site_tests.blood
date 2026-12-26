@@ -10,7 +10,6 @@ test "site paths resolve safely" {
     assert site_path("/guide.html", "text/markdown")? == "/guide.md"
     assert site_path("/", "text/markdown, */*")? == "/llms.txt"
     assert site_path("/.env", "")? == "/.env.html"
-    assert site_path("/book/", "text/markdown, */*")? == "/book/index.html"
 }
 
 test "traversal stays inside the site folder" {

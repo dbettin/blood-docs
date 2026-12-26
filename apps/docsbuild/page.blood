@@ -105,12 +105,11 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
     <a href="packages/">Packages</a>
     <a href="playground.html">Playground</a>
     <a href="benchmarks.html">Benchmarks</a>
-    <a href="book/">Book</a>
     <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="std.html">Std library</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a><a href="book/">Book</a></div>"##)
+  <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="std.html">Std library</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a></div>"##)
     out.push_str(sidebar(nav, titles, s.current))
     out.push_str(r##"</nav></aside>
   <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
@@ -134,7 +133,6 @@ if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.t
       <a href="std.html">Standard library</a>
       <a href="cli.html">blood commands</a>
       <a href="packages/">Package search</a>
-      <a href="book/">The horror book</a>
       <a href="about.html">About</a></nav>
     <nav aria-label="Agents"><h2>Agents</h2>
       <a href="with-agents.html">Setup</a>
