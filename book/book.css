@@ -417,14 +417,12 @@ kbd { font-family: var(--mono); font-size: .82em; border: 1px solid rgba(38,26,1
 .tab span { font-family: var(--fell); font-style: italic; font-size: 13px; vertical-align: middle; padding-right: 12px; opacity: 0; transition: opacity .2s; }
 .tab:hover, .tab:focus-visible { width: 190px; z-index: 3; outline: none; background: linear-gradient(90deg, #4a0c0b, #8e1b17); }
 .tab:hover span, .tab:focus-visible span { opacity: 1; }
-.tab.behind { left: calc(-30px - var(--left-stack, 0px) - 26px); border-radius: 6px 0 0 6px; direction: rtl; text-align: right; box-shadow: -3px 3px 8px rgba(0,0,0,.55); }
-.tab.behind span { padding: 0 0 0 12px; }
-.tab.behind:hover { left: calc(-190px - var(--left-stack, 0px) + 4px - 26px + 30px); }
+.tab.read { background: linear-gradient(90deg, #1e0807, #2e0d0b 60%, #261009); color: rgba(240,220,180,.45); box-shadow: 2px 2px 5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,200,160,.06); }
+.tab.read:hover, .tab.read:focus-visible { color: #f0dcb4; background: linear-gradient(90deg, #3a0a09, #6e1513); }
 .tab.here { background: linear-gradient(90deg, #8e1b17, #c4301f); color: #fff; }
 #book.closed .tab { left: calc(1040px + 12px + 10px); }
-#book.closed .tab.behind { display: none; }
 #book.back .tab { display: none; }
-body.single .tab, body.single .tab.behind { left: calc(520px + 8px); direction: ltr; text-align: left; border-radius: 0 6px 6px 0; }
+body.single .tab { left: calc(520px + 8px); }
 
 /* ---------- bookmark ribbons on the pages ---------- */
 .bm { position: absolute; top: -6px; width: 22px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 6; }

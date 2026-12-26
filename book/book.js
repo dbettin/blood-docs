@@ -847,14 +847,14 @@
     tabsEl.onclick = (e) => { const t = e.target.closest(".tab"); if (t) { e.stopPropagation(); turn(+t.dataset.page) } }
   }
   function placeTabs() {
-    // Parts you have reached sit on the left edge of the book; parts still ahead stick out on the right.
+    // Every tab stays on the right edge. Parts you have read past are shaded, like worn tabs.
     const right = single ? -1 : leftOf(cur) + 1
     const at = single ? cur : Math.max(0, leftOf(cur))
     let here = -1
     book.partStarts.forEach((p, k) => { if (p <= Math.max(at, right)) here = k })
     for (const [k, t] of [...tabsEl.children].entries()) {
       const p = +t.dataset.page
-      t.classList.toggle("behind", !single && p <= right && cur > 0)
+      t.classList.toggle("read", p <= Math.max(at, right) && k !== here && cur > 0)
       t.classList.toggle("here", k === here && cur > 0)
     }
   }
