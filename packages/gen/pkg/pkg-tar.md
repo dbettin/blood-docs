@@ -7,7 +7,7 @@ description: Tar archives (USTAR, PAX and GNU). 46 public items.
 blood pkg add tar
 ```
 
-This page has the README from [pkg/tar](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/tar) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/tar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tar) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 `tar.Reader` accepts arbitrary chunks of USTAR, GNU or PAX. `tar.Writer` emits those
 formats into a caller-owned batch. Neither needs filesystem or process access
@@ -132,7 +132,7 @@ Unknown PAX attributes such as extended filesystem attributes are skipped.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -143,9 +143,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/tar/header.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="tar-Globals"><a class="ref-name" href="#tar-Globals">tar.Globals</a></div>
+<div class="ref-item" id="tar-Globals"><a class="ref-name" href="#tar-Globals">tar.Globals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L112" target="_blank" rel="noopener" aria-label="tar.Globals on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Globals { path: std.Option<str>, linkpath: std.Option<str>, size: std.Option<u64>, uid: std.Option<u64>, gid: std.Option<u64>, uname: std.Option<str>, gname: std.Option<str>, mtime: std.Option<i64>, mtime_nsec: u32 }
@@ -153,7 +155,7 @@ pub struct Globals { path: std.Option<str>, linkpath: std.Option<str>, size: std
 
 Archive-wide defaults a global PAX header replaces for every following entry.
 
-<div class="ref-item" id="tar-Header"><a class="ref-name" href="#tar-Header">tar.Header</a></div>
+<div class="ref-item" id="tar-Header"><a class="ref-name" href="#tar-Header">tar.Header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L80" target="_blank" rel="noopener" aria-label="tar.Header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Header { path: str, link: str, kind: Kind, size: u64, mode: u32, uid: u64, gid: u64, mtime: i64, mtime_nsec: u32, uname: str, gname: str }
@@ -163,7 +165,7 @@ One entry as the caller describes it, before it becomes a USTAR block or PAX rec
 
 - `mtime: i64`: Whole seconds since the epoch, rounded down. `mtime_nsec` is always 0..999999999.
 
-<div class="ref-item" id="tar-Options"><a class="ref-name" href="#tar-Options">tar.Options</a></div>
+<div class="ref-item" id="tar-Options"><a class="ref-name" href="#tar-Options">tar.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L146" target="_blank" rel="noopener" aria-label="tar.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Options { members: Members, max_entry_bytes: u64, max_tracked_paths: u64, max_pax_bytes: u64, max_global_bytes: u64, max_pax_records: u64, max_longlink_bytes: u64, max_path_bytes: u64, max_link_bytes: u64, max_metadata_bytes: u64, max_tracked_path_bytes: u64, validate_paths: bool, allow_backslash: bool, fold_ascii_case: bool, allow_v7: bool, allow_signed_checksum: bool, skip_root_entry: bool }
@@ -177,7 +179,7 @@ entry paths and link targets instead of returning them verbatim.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="tar-Blob"><a class="ref-name" href="#tar-Blob">tar.Blob</a></div>
+<div class="ref-item" id="tar-Blob"><a class="ref-name" href="#tar-Blob">tar.Blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L48" target="_blank" rel="noopener" aria-label="tar.Blob on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Blob { Pax, Global, LongName, LongLink, Path, Link, Entry, Keys, Owner }
@@ -185,7 +187,7 @@ pub enum Blob { Pax, Global, LongName, LongLink, Path, Link, Entry, Keys, Owner 
 
 Out-of-band metadata blob a `Error.TooLarge` names.
 
-<div class="ref-item" id="tar-Error"><a class="ref-name" href="#tar-Error">tar.Error</a></div>
+<div class="ref-item" id="tar-Error"><a class="ref-name" href="#tar-Error">tar.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L63" target="_blank" rel="noopener" aria-label="tar.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { Truncated { at: u64 }, Checksum { at: u64 }, BadNumber { at: u64, field: Field }, NumberOverflow { at: u64, field: Field }, BadMagic { at: u64 }, UnsupportedType { at: u64, flag: u8 }, EntryOverrun { declared: u64, written: u64 }, EntryUnderrun { declared: u64, written: u64 }, TooLarge { at: u64, what: Blob, len: u64, cap: u64 }, PaxMalformed { at: u64 }, PathRejected { at: u64, fault: PathFault }, LinkRejected { at: u64, fault: PathFault }, WrongState { at: u64 } }
@@ -194,7 +196,7 @@ pub enum Error { Truncated { at: u64 }, Checksum { at: u64 }, BadNumber { at: u6
 Why an archive cannot be read. Every variant carries the byte offset of the block it started
 at (except the entry-size mismatches, which carry the declared and written byte counts).
 
-<div class="ref-item" id="tar-Field"><a class="ref-name" href="#tar-Field">tar.Field</a></div>
+<div class="ref-item" id="tar-Field"><a class="ref-name" href="#tar-Field">tar.Field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L37" target="_blank" rel="noopener" aria-label="tar.Field on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Field { Mode, Uid, Gid, Size, Mtime, Checksum }
@@ -202,7 +204,7 @@ pub enum Field { Mode, Uid, Gid, Size, Mtime, Checksum }
 
 Numeric header field a `Error.BadNumber` or `Error.NumberOverflow` names.
 
-<div class="ref-item" id="tar-Format"><a class="ref-name" href="#tar-Format">tar.Format</a></div>
+<div class="ref-item" id="tar-Format"><a class="ref-name" href="#tar-Format">tar.Format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L21" target="_blank" rel="noopener" aria-label="tar.Format on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Format { Pax, Ustar, Gnu }
@@ -211,7 +213,7 @@ pub enum Format { Pax, Ustar, Gnu }
 Output policy. PAX (the default) emits a USTAR header alone whenever
 lossless. The two whole-second formats refuse subsecond timestamps.
 
-<div class="ref-item" id="tar-Kind"><a class="ref-name" href="#tar-Kind">tar.Kind</a></div>
+<div class="ref-item" id="tar-Kind"><a class="ref-name" href="#tar-Kind">tar.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L28" target="_blank" rel="noopener" aria-label="tar.Kind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Kind { Regular, Directory, Symlink, Hardlink }
@@ -219,7 +221,7 @@ pub enum Kind { Regular, Directory, Symlink, Hardlink }
 
 Entry type as the codec sees it, independent of the on-disk typeflag spelling.
 
-<div class="ref-item" id="tar-Members"><a class="ref-name" href="#tar-Members">tar.Members</a></div>
+<div class="ref-item" id="tar-Members"><a class="ref-name" href="#tar-Members">tar.Members</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L141" target="_blank" rel="noopener" aria-label="tar.Members on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Members { Stream, Extract, DirectoryIndex }
@@ -232,7 +234,7 @@ sources are existing regular files under the root, without following links.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="tar-BLOCK_SIZE"><a class="ref-name" href="#tar-BLOCK_SIZE">tar.BLOCK_SIZE</a></div>
+<div class="ref-item" id="tar-BLOCK_SIZE"><a class="ref-name" href="#tar-BLOCK_SIZE">tar.BLOCK_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L10" target="_blank" rel="noopener" aria-label="tar.BLOCK_SIZE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const BLOCK_SIZE: u64
@@ -240,7 +242,7 @@ pub const BLOCK_SIZE: u64
 
 Bytes in a tar header or padding quantum.
 
-<div class="ref-item" id="tar-MAX_OCTAL_SIZE"><a class="ref-name" href="#tar-MAX_OCTAL_SIZE">tar.MAX_OCTAL_SIZE</a></div>
+<div class="ref-item" id="tar-MAX_OCTAL_SIZE"><a class="ref-name" href="#tar-MAX_OCTAL_SIZE">tar.MAX_OCTAL_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L13" target="_blank" rel="noopener" aria-label="tar.MAX_OCTAL_SIZE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_OCTAL_SIZE: u64
@@ -248,7 +250,7 @@ pub const MAX_OCTAL_SIZE: u64
 
 Largest value an 11-digit octal field (`size`, `mtime`) can hold.
 
-<div class="ref-item" id="tar-MAX_OCTAL_UID"><a class="ref-name" href="#tar-MAX_OCTAL_UID">tar.MAX_OCTAL_UID</a></div>
+<div class="ref-item" id="tar-MAX_OCTAL_UID"><a class="ref-name" href="#tar-MAX_OCTAL_UID">tar.MAX_OCTAL_UID</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L16" target="_blank" rel="noopener" aria-label="tar.MAX_OCTAL_UID on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_OCTAL_UID: u64
@@ -258,13 +260,13 @@ Largest value a 7-digit octal field (`uid`, `gid`) can hold.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="tar-Globals-empty"><a class="ref-name" href="#tar-Globals-empty">tar.Globals.empty</a></div>
+<div class="ref-item" id="tar-Globals-empty"><a class="ref-name" href="#tar-Globals-empty">tar.Globals.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L124" target="_blank" rel="noopener" aria-label="tar.Globals.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Globals.empty() -> Globals
 ```
 
-<div class="ref-item" id="tar-Header-dir"><a class="ref-name" href="#tar-Header-dir">tar.Header.dir</a></div>
+<div class="ref-item" id="tar-Header-dir"><a class="ref-name" href="#tar-Header-dir">tar.Header.dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L99" target="_blank" rel="noopener" aria-label="tar.Header.dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Header.dir(path: str) -> Header
@@ -272,7 +274,7 @@ pub fn Header.dir(path: str) -> Header
 
 A directory with mode 0755 and no payload.
 
-<div class="ref-item" id="tar-Header-file"><a class="ref-name" href="#tar-Header-file">tar.Header.file</a></div>
+<div class="ref-item" id="tar-Header-file"><a class="ref-name" href="#tar-Header-file">tar.Header.file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L96" target="_blank" rel="noopener" aria-label="tar.Header.file on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Header.file(path: str, size: u64) -> Header
@@ -280,7 +282,7 @@ pub fn Header.file(path: str, size: u64) -> Header
 
 A regular file with mode 0644.
 
-<div class="ref-item" id="tar-Header-hardlink"><a class="ref-name" href="#tar-Header-hardlink">tar.Header.hardlink</a></div>
+<div class="ref-item" id="tar-Header-hardlink"><a class="ref-name" href="#tar-Header-hardlink">tar.Header.hardlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L107" target="_blank" rel="noopener" aria-label="tar.Header.hardlink on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Header.hardlink(path: str, target: str) -> Header
@@ -288,7 +290,7 @@ pub fn Header.hardlink(path: str, target: str) -> Header
 
 A hard link with mode 0644; `target` is the archive-relative path it points at.
 
-<div class="ref-item" id="tar-Header-symlink"><a class="ref-name" href="#tar-Header-symlink">tar.Header.symlink</a></div>
+<div class="ref-item" id="tar-Header-symlink"><a class="ref-name" href="#tar-Header-symlink">tar.Header.symlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L102" target="_blank" rel="noopener" aria-label="tar.Header.symlink on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Header.symlink(path: str, target: str) -> Header
@@ -296,7 +298,7 @@ pub fn Header.symlink(path: str, target: str) -> Header
 
 A symbolic link with mode 0777; `target` is the link text.
 
-<div class="ref-item" id="tar-Options-extract"><a class="ref-name" href="#tar-Options-extract">tar.Options.extract</a></div>
+<div class="ref-item" id="tar-Options-extract"><a class="ref-name" href="#tar-Options-extract">tar.Options.extract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L180" target="_blank" rel="noopener" aria-label="tar.Options.extract on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.extract() -> Options
@@ -304,7 +306,7 @@ pub fn Options.extract() -> Options
 
 Safe streaming extraction: one assignment per path and only backward file hardlinks.
 
-<div class="ref-item" id="tar-Options-raw"><a class="ref-name" href="#tar-Options-raw">tar.Options.raw</a></div>
+<div class="ref-item" id="tar-Options-raw"><a class="ref-name" href="#tar-Options-raw">tar.Options.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L183" target="_blank" rel="noopener" aria-label="tar.Options.raw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.raw() -> Options
@@ -312,7 +314,7 @@ pub fn Options.raw() -> Options
 
 Accept whatever bytes the archive carries: no path checks and no root-entry skipping.
 
-<div class="ref-item" id="tar-Options-standard"><a class="ref-name" href="#tar-Options-standard">tar.Options.standard</a></div>
+<div class="ref-item" id="tar-Options-standard"><a class="ref-name" href="#tar-Options-standard">tar.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/header.blood#L177" target="_blank" rel="noopener" aria-label="tar.Options.standard on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.standard() -> Options
@@ -325,9 +327,11 @@ pub fn Options.standard() -> Options
 
 ## pkg/tar/path.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/path.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="tar-PathFault"><a class="ref-name" href="#tar-PathFault">tar.PathFault</a></div>
+<div class="ref-item" id="tar-PathFault"><a class="ref-name" href="#tar-PathFault">tar.PathFault</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/path.blood#L10" target="_blank" rel="noopener" aria-label="tar.PathFault on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum PathFault { Empty, TooLong, NulByte, Backslash, Absolute, DrivePrefix, ParentEscape, Duplicate, Conflict, NotPriorFile, Root }
@@ -342,9 +346,11 @@ Why a path or link target cannot be used.
 
 ## pkg/tar/reader.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="tar-Reader"><a class="ref-name" href="#tar-Reader">tar.Reader</a></div>
+<div class="ref-item" id="tar-Reader"><a class="ref-name" href="#tar-Reader">tar.Reader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L44" target="_blank" rel="noopener" aria-label="tar.Reader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Reader { buf: std.bytes.Bytes, .. }
@@ -363,7 +369,7 @@ in chunks is refused instead of silently reading only the first archive.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="tar-Step"><a class="ref-name" href="#tar-Step">tar.Step</a></div>
+<div class="ref-item" id="tar-Step"><a class="ref-name" href="#tar-Step">tar.Step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L10" target="_blank" rel="noopener" aria-label="tar.Step on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Step { Entry { header: Header }, Data { at: u64, len: u64 }, EntryEnd, End, NeedMore }
@@ -379,7 +385,7 @@ closed on any trailing non-zero byte.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="tar-Reader-buffer"><a class="ref-name" href="#tar-Reader-buffer">tar.Reader.buffer</a></div>
+<div class="ref-item" id="tar-Reader-buffer"><a class="ref-name" href="#tar-Reader-buffer">tar.Reader.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L139" target="_blank" rel="noopener" aria-label="tar.Reader.buffer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.buffer(r: Reader) -> [u8]
@@ -388,7 +394,7 @@ pub fn Reader.buffer(r: Reader) -> [u8]
 The bytes currently buffered from the stream. A `Data { at, len }` step indexes this slice
 until the next `Reader.push` or `Reader.next`.
 
-<div class="ref-item" id="tar-Reader-expect_end"><a class="ref-name" href="#tar-Reader-expect_end">tar.Reader.expect_end</a></div>
+<div class="ref-item" id="tar-Reader-expect_end"><a class="ref-name" href="#tar-Reader-expect_end">tar.Reader.expect_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L980" target="_blank" rel="noopener" aria-label="tar.Reader.expect_end on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.expect_end(mut r: Reader) fails { Error }
@@ -398,7 +404,7 @@ Reads to end of input and verifies the archive ends cleanly: only whole 512-byte
 blocks (and a short all-zero tail) may follow the end-of-archive marker; any extra entry,
 non-zero trailing byte or non-zero block fails closed with `Error.WrongState`.
 
-<div class="ref-item" id="tar-Reader-fill"><a class="ref-name" href="#tar-Reader-fill">tar.Reader.fill</a></div>
+<div class="ref-item" id="tar-Reader-fill"><a class="ref-name" href="#tar-Reader-fill">tar.Reader.fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L118" target="_blank" rel="noopener" aria-label="tar.Reader.fill on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.fill(mut r: Reader, append: |mut std.bytes.Bytes| -> u64 from { append } fails E) -> u64 fails E
@@ -408,7 +414,7 @@ Let a streaming source append directly to the reader's carry buffer. The
 closure must preserve the unread prefix and return the number appended.
 Like `push`, this invalidates any `Data` offsets handed out previously.
 
-<div class="ref-item" id="tar-Reader-finish"><a class="ref-name" href="#tar-Reader-finish">tar.Reader.finish</a></div>
+<div class="ref-item" id="tar-Reader-finish"><a class="ref-name" href="#tar-Reader-finish">tar.Reader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L132" target="_blank" rel="noopener" aria-label="tar.Reader.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.finish(mut r: Reader)
@@ -416,7 +422,7 @@ pub fn Reader.finish(mut r: Reader)
 
 Marks end of input so a trailing partial block or entry fails instead of waiting forever.
 
-<div class="ref-item" id="tar-Reader-new"><a class="ref-name" href="#tar-Reader-new">tar.Reader.new</a></div>
+<div class="ref-item" id="tar-Reader-new"><a class="ref-name" href="#tar-Reader-new">tar.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L66" target="_blank" rel="noopener" aria-label="tar.Reader.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.new() -> Reader
@@ -424,7 +430,7 @@ pub fn Reader.new() -> Reader
 
 A reader with the fail-closed defaults of `Options.standard`.
 
-<div class="ref-item" id="tar-Reader-next"><a class="ref-name" href="#tar-Reader-next">tar.Reader.next</a></div>
+<div class="ref-item" id="tar-Reader-next"><a class="ref-name" href="#tar-Reader-next">tar.Reader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L187" target="_blank" rel="noopener" aria-label="tar.Reader.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.next(mut r: Reader) -> Step fails { Error }
@@ -435,7 +441,7 @@ Errors are terminal: once `Reader.next` fails, the reader enters a poisoned stat
 subsequent call fails with `Error.WrongState` so rejected payload bytes can never be
 reinterpreted as archive headers.
 
-<div class="ref-item" id="tar-Reader-offset"><a class="ref-name" href="#tar-Reader-offset">tar.Reader.offset</a></div>
+<div class="ref-item" id="tar-Reader-offset"><a class="ref-name" href="#tar-Reader-offset">tar.Reader.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L145" target="_blank" rel="noopener" aria-label="tar.Reader.offset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.offset(r: Reader) -> u64
@@ -443,7 +449,7 @@ pub fn Reader.offset(r: Reader) -> u64
 
 Absolute byte offset of the next unconsumed byte.
 
-<div class="ref-item" id="tar-Reader-push"><a class="ref-name" href="#tar-Reader-push">tar.Reader.push</a></div>
+<div class="ref-item" id="tar-Reader-push"><a class="ref-name" href="#tar-Reader-push">tar.Reader.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L126" target="_blank" rel="noopener" aria-label="tar.Reader.push on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.push(mut r: Reader, chunk: [u8])
@@ -453,7 +459,7 @@ Appends `chunk` to the carry buffer, compacting the consumed prefix once drained
 least half the buffer (and at least 4 KiB) has been consumed. Any `Data { at, .. }` taken from
 `Reader.buffer` before this call no longer indexes it.
 
-<div class="ref-item" id="tar-Reader-skip_data"><a class="ref-name" href="#tar-Reader-skip_data">tar.Reader.skip_data</a></div>
+<div class="ref-item" id="tar-Reader-skip_data"><a class="ref-name" href="#tar-Reader-skip_data">tar.Reader.skip_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L820" target="_blank" rel="noopener" aria-label="tar.Reader.skip_data on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.skip_data(mut r: Reader) -> u64
@@ -464,7 +470,7 @@ responsibility for the unread payload to the caller. Seek forward by the
 returned count before the next push. The reader still consumes padding and
 requires both complete end blocks, so a seek past EOF fails at finish.
 
-<div class="ref-item" id="tar-Reader-with_options"><a class="ref-name" href="#tar-Reader-with_options">tar.Reader.with_options</a></div>
+<div class="ref-item" id="tar-Reader-with_options"><a class="ref-name" href="#tar-Reader-with_options">tar.Reader.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/reader.blood#L71" target="_blank" rel="noopener" aria-label="tar.Reader.with_options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Reader.with_options(opts: Options) -> Reader
@@ -475,9 +481,11 @@ A reader with explicit `Options`.
 
 ## pkg/tar/writer.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="tar-Writer"><a class="ref-name" href="#tar-Writer">tar.Writer</a></div>
+<div class="ref-item" id="tar-Writer"><a class="ref-name" href="#tar-Writer">tar.Writer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L16" target="_blank" rel="noopener" aria-label="tar.Writer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Writer
@@ -490,7 +498,7 @@ whole archive is never buffered. Lifecycle: `Writer.new`, then per entry
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="tar-Writer-begin_entry"><a class="ref-name" href="#tar-Writer-begin_entry">tar.Writer.begin_entry</a></div>
+<div class="ref-item" id="tar-Writer-begin_entry"><a class="ref-name" href="#tar-Writer-begin_entry">tar.Writer.begin_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L425" target="_blank" rel="noopener" aria-label="tar.Writer.begin_entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.begin_entry(mut w: Writer, h: Header, mut out: Vec<u8>) fails { Error }
@@ -499,7 +507,7 @@ pub fn Writer.begin_entry(mut w: Writer, h: Header, mut out: Vec<u8>) fails { Er
 Check the entire representation before admitting the name. In particular,
 a rejected extension does not reserve the name or emit a partial prelude.
 
-<div class="ref-item" id="tar-Writer-bytes_written"><a class="ref-name" href="#tar-Writer-bytes_written">tar.Writer.bytes_written</a></div>
+<div class="ref-item" id="tar-Writer-bytes_written"><a class="ref-name" href="#tar-Writer-bytes_written">tar.Writer.bytes_written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L107" target="_blank" rel="noopener" aria-label="tar.Writer.bytes_written on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.bytes_written(w: Writer) -> u64
@@ -507,7 +515,7 @@ pub fn Writer.bytes_written(w: Writer) -> u64
 
 Total bytes appended so far, including headers, PAX metadata bodies and padding.
 
-<div class="ref-item" id="tar-Writer-end_entry"><a class="ref-name" href="#tar-Writer-end_entry">tar.Writer.end_entry</a></div>
+<div class="ref-item" id="tar-Writer-end_entry"><a class="ref-name" href="#tar-Writer-end_entry">tar.Writer.end_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L481" target="_blank" rel="noopener" aria-label="tar.Writer.end_entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.end_entry(mut w: Writer, mut out: Vec<u8>) fails { Error }
@@ -515,7 +523,7 @@ pub fn Writer.end_entry(mut w: Writer, mut out: Vec<u8>) fails { Error }
 
 Closes the open entry: requires exactly the declared data size, then pads to the next block.
 
-<div class="ref-item" id="tar-Writer-finish"><a class="ref-name" href="#tar-Writer-finish">tar.Writer.finish</a></div>
+<div class="ref-item" id="tar-Writer-finish"><a class="ref-name" href="#tar-Writer-finish">tar.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L518" target="_blank" rel="noopener" aria-label="tar.Writer.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.finish(move w: Writer, mut out: Vec<u8>) fails { Error }
@@ -524,7 +532,7 @@ pub fn Writer.finish(move w: Writer, mut out: Vec<u8>) fails { Error }
 Ends the archive with two 512-byte zero blocks. Fails rather than silently truncating an entry
 that is still open.
 
-<div class="ref-item" id="tar-Writer-for_format"><a class="ref-name" href="#tar-Writer-for_format">tar.Writer.for_format</a></div>
+<div class="ref-item" id="tar-Writer-for_format"><a class="ref-name" href="#tar-Writer-for_format">tar.Writer.for_format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L40" target="_blank" rel="noopener" aria-label="tar.Writer.for_format on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.for_format(format: Format, opts: Options) -> Writer
@@ -533,13 +541,13 @@ pub fn Writer.for_format(format: Format, opts: Options) -> Writer
 Choose the wire format. GNU and USTAR are whole-second formats.
 A member that cannot be represented is refused before writing any bytes.
 
-<div class="ref-item" id="tar-Writer-format"><a class="ref-name" href="#tar-Writer-format">tar.Writer.format</a></div>
+<div class="ref-item" id="tar-Writer-format"><a class="ref-name" href="#tar-Writer-format">tar.Writer.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L103" target="_blank" rel="noopener" aria-label="tar.Writer.format on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.format(w: Writer) -> Format
 ```
 
-<div class="ref-item" id="tar-Writer-new"><a class="ref-name" href="#tar-Writer-new">tar.Writer.new</a></div>
+<div class="ref-item" id="tar-Writer-new"><a class="ref-name" href="#tar-Writer-new">tar.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L29" target="_blank" rel="noopener" aria-label="tar.Writer.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.new() -> Writer
@@ -547,7 +555,7 @@ pub fn Writer.new() -> Writer
 
 A writer with the fail-closed defaults of `Options.standard` and no global PAX defaults.
 
-<div class="ref-item" id="tar-Writer-pass_data"><a class="ref-name" href="#tar-Writer-pass_data">tar.Writer.pass_data</a></div>
+<div class="ref-item" id="tar-Writer-pass_data"><a class="ref-name" href="#tar-Writer-pass_data">tar.Writer.pass_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L461" target="_blank" rel="noopener" aria-label="tar.Writer.pass_data on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.pass_data(mut w: Writer, chunk: [u8]) -> [u8] fails { Error }
@@ -557,7 +565,7 @@ Validate a payload slice for immediate forwarding to a stream, without
 allocating or copying it. The caller must send the returned bytes before
 emitting the next piece of the archive.
 
-<div class="ref-item" id="tar-Writer-with_globals"><a class="ref-name" href="#tar-Writer-with_globals">tar.Writer.with_globals</a></div>
+<div class="ref-item" id="tar-Writer-with_globals"><a class="ref-name" href="#tar-Writer-with_globals">tar.Writer.with_globals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L53" target="_blank" rel="noopener" aria-label="tar.Writer.with_globals on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.with_globals(move globals: Globals, opts: Options) -> Writer
@@ -565,7 +573,7 @@ pub fn Writer.with_globals(move globals: Globals, opts: Options) -> Writer
 
 A writer whose first entry is preceded by one global PAX header (`g`) carrying `globals`.
 
-<div class="ref-item" id="tar-Writer-with_options"><a class="ref-name" href="#tar-Writer-with_options">tar.Writer.with_options</a></div>
+<div class="ref-item" id="tar-Writer-with_options"><a class="ref-name" href="#tar-Writer-with_options">tar.Writer.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L34" target="_blank" rel="noopener" aria-label="tar.Writer.with_options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.with_options(opts: Options) -> Writer
@@ -573,7 +581,7 @@ pub fn Writer.with_options(opts: Options) -> Writer
 
 A writer with explicit `Options`, using USTAR plus lossless PAX extensions.
 
-<div class="ref-item" id="tar-Writer-write_data"><a class="ref-name" href="#tar-Writer-write_data">tar.Writer.write_data</a></div>
+<div class="ref-item" id="tar-Writer-write_data"><a class="ref-name" href="#tar-Writer-write_data">tar.Writer.write_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L476" target="_blank" rel="noopener" aria-label="tar.Writer.write_data on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.write_data(mut w: Writer, chunk: [u8], mut out: Vec<u8>) fails { Error }
@@ -581,7 +589,7 @@ pub fn Writer.write_data(mut w: Writer, chunk: [u8], mut out: Vec<u8>) fails { E
 
 Append checked bytes to a batch, e.g. for subsequent compression.
 
-<div class="ref-item" id="tar-Writer-write_entry"><a class="ref-name" href="#tar-Writer-write_entry">tar.Writer.write_entry</a></div>
+<div class="ref-item" id="tar-Writer-write_entry"><a class="ref-name" href="#tar-Writer-write_entry">tar.Writer.write_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tar/writer.blood#L498" target="_blank" rel="noopener" aria-label="tar.Writer.write_entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Writer.write_entry(mut w: Writer, h: Header, data: [u8], mut out: Vec<u8>) fails { Error }

@@ -7,7 +7,7 @@ description: Early. Graphs, traversals and shortest paths. 225 public items.
 blood pkg add graph
 ```
 
-This page has the README from [pkg/graph](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/graph) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/graph](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/graph) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 `graph` provides directed and undirected graphs and core graph algorithms in pure Blood: `caps: []`, no FFI, and zero `unsafe`.
 
@@ -61,7 +61,7 @@ blood test pkg/graph/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -73,9 +73,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/graph/csr.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="graph-CsrDiGraph"><a class="ref-name" href="#graph-CsrDiGraph">graph.CsrDiGraph</a></div>
+<div class="ref-item" id="graph-CsrDiGraph"><a class="ref-name" href="#graph-CsrDiGraph">graph.CsrDiGraph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L10" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CsrDiGraph<N, E>
@@ -83,7 +85,7 @@ pub struct CsrDiGraph<N, E>
 
 Static directed graph in Compressed Sparse Row (CSR) layout.
 
-<div class="ref-item" id="graph-CsrUnGraph"><a class="ref-name" href="#graph-CsrUnGraph">graph.CsrUnGraph</a></div>
+<div class="ref-item" id="graph-CsrUnGraph"><a class="ref-name" href="#graph-CsrUnGraph">graph.CsrUnGraph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L295" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CsrUnGraph<N, E>
@@ -95,7 +97,7 @@ each self-loop `{u, u}` appears once in `u`'s slice.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="graph-CsrDiGraph-contains_edge"><a class="ref-name" href="#graph-CsrDiGraph-contains_edge">graph.CsrDiGraph.contains_edge</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-contains_edge"><a class="ref-name" href="#graph-CsrDiGraph-contains_edge">graph.CsrDiGraph.contains_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L217" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.contains_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.contains_edge<N, E>(g: CsrDiGraph<N, E>, from: NodeId, to: NodeId) -> bool
@@ -103,13 +105,13 @@ pub fn CsrDiGraph.contains_edge<N, E>(g: CsrDiGraph<N, E>, from: NodeId, to: Nod
 
 Whether `g` contains an edge `from -> to`.
 
-<div class="ref-item" id="graph-CsrDiGraph-edge_count"><a class="ref-name" href="#graph-CsrDiGraph-edge_count">graph.CsrDiGraph.edge_count</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-edge_count"><a class="ref-name" href="#graph-CsrDiGraph-edge_count">graph.CsrDiGraph.edge_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L159" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.edge_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.edge_count<N, E>(g: CsrDiGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-edge_weights_of"><a class="ref-name" href="#graph-CsrDiGraph-edge_weights_of">graph.CsrDiGraph.edge_weights_of</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-edge_weights_of"><a class="ref-name" href="#graph-CsrDiGraph-edge_weights_of">graph.CsrDiGraph.edge_weights_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L190" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.edge_weights_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.edge_weights_of<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> [E] fails { Error }
@@ -117,7 +119,7 @@ pub fn CsrDiGraph.edge_weights_of<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> [E
 
 Zero-copy slice of outgoing edge weights for `node`, aligned with `CsrDiGraph.neighbor_ids_raw`.
 
-<div class="ref-item" id="graph-CsrDiGraph-for_each_neighbor"><a class="ref-name" href="#graph-CsrDiGraph-for_each_neighbor">graph.CsrDiGraph.for_each_neighbor</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-for_each_neighbor"><a class="ref-name" href="#graph-CsrDiGraph-for_each_neighbor">graph.CsrDiGraph.for_each_neighbor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L209" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.for_each_neighbor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.for_each_neighbor<N, E>(g: CsrDiGraph<N, E>, node: NodeId, f: |NodeId| -> () from { f }) fails { Error }
@@ -125,7 +127,7 @@ pub fn CsrDiGraph.for_each_neighbor<N, E>(g: CsrDiGraph<N, E>, node: NodeId, f: 
 
 Invokes `f(neighbor)` for each outgoing neighbor of `node` without allocating.
 
-<div class="ref-item" id="graph-CsrDiGraph-from_edges"><a class="ref-name" href="#graph-CsrDiGraph-from_edges">graph.CsrDiGraph.from_edges</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-from_edges"><a class="ref-name" href="#graph-CsrDiGraph-from_edges">graph.CsrDiGraph.from_edges</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L19" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.from_edges on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.from_edges(node_count: u64, edges: [(NodeId, NodeId)]) -> CsrDiGraph<(), ()> fails { Error }
@@ -134,7 +136,7 @@ pub fn CsrDiGraph.from_edges(node_count: u64, edges: [(NodeId, NodeId)]) -> CsrD
 Builds an unweighted `CsrDiGraph<(), ()>` from `node_count` nodes and an edge list in
 `O(V + E)` time via counting sort. Parallel edges and self-loops are preserved.
 
-<div class="ref-item" id="graph-CsrDiGraph-from_weighted_edges"><a class="ref-name" href="#graph-CsrDiGraph-from_weighted_edges">graph.CsrDiGraph.from_weighted_edges</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-from_weighted_edges"><a class="ref-name" href="#graph-CsrDiGraph-from_weighted_edges">graph.CsrDiGraph.from_weighted_edges</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L65" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.from_weighted_edges on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.from_weighted_edges<E: std.Clone>(node_count: u64, edges: [(NodeId, NodeId, E)]) -> CsrDiGraph<(), E> fails { Error }
@@ -143,13 +145,13 @@ pub fn CsrDiGraph.from_weighted_edges<E: std.Clone>(node_count: u64, edges: [(No
 Builds a weighted `CsrDiGraph<(), E>` from `node_count` nodes and weighted edges in `O(V + E)`
 time via counting sort. Parallel edges and self-loops are preserved.
 
-<div class="ref-item" id="graph-CsrDiGraph-is_empty"><a class="ref-name" href="#graph-CsrDiGraph-is_empty">graph.CsrDiGraph.is_empty</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-is_empty"><a class="ref-name" href="#graph-CsrDiGraph-is_empty">graph.CsrDiGraph.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L164" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.is_empty<N, E>(g: CsrDiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-neighbor_ids_raw"><a class="ref-name" href="#graph-CsrDiGraph-neighbor_ids_raw">graph.CsrDiGraph.neighbor_ids_raw</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-neighbor_ids_raw"><a class="ref-name" href="#graph-CsrDiGraph-neighbor_ids_raw">graph.CsrDiGraph.neighbor_ids_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L181" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.neighbor_ids_raw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.neighbor_ids_raw<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> [u32] fails { Error }
@@ -157,7 +159,7 @@ pub fn CsrDiGraph.neighbor_ids_raw<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> [
 
 Zero-copy slice of raw neighbor node indices (`u32`) for `node`.
 
-<div class="ref-item" id="graph-CsrDiGraph-neighbors"><a class="ref-name" href="#graph-CsrDiGraph-neighbors">graph.CsrDiGraph.neighbors</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-neighbors"><a class="ref-name" href="#graph-CsrDiGraph-neighbors">graph.CsrDiGraph.neighbors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L198" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.neighbors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.neighbors<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> Vec<NodeId> fails { Error }
@@ -165,25 +167,25 @@ pub fn CsrDiGraph.neighbors<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> Vec<Node
 
 Collects all outgoing neighbors of `node`.
 
-<div class="ref-item" id="graph-CsrDiGraph-node_count"><a class="ref-name" href="#graph-CsrDiGraph-node_count">graph.CsrDiGraph.node_count</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-node_count"><a class="ref-name" href="#graph-CsrDiGraph-node_count">graph.CsrDiGraph.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L154" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.node_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.node_count<N, E>(g: CsrDiGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-node_weight"><a class="ref-name" href="#graph-CsrDiGraph-node_weight">graph.CsrDiGraph.node_weight</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-node_weight"><a class="ref-name" href="#graph-CsrDiGraph-node_weight">graph.CsrDiGraph.node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L169" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.node_weight<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> Option<view N>
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-out_degree"><a class="ref-name" href="#graph-CsrDiGraph-out_degree">graph.CsrDiGraph.out_degree</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-out_degree"><a class="ref-name" href="#graph-CsrDiGraph-out_degree">graph.CsrDiGraph.out_degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L174" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.out_degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.out_degree<N, E>(g: CsrDiGraph<N, E>, node: NodeId) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-reversed"><a class="ref-name" href="#graph-CsrDiGraph-reversed">graph.CsrDiGraph.reversed</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-reversed"><a class="ref-name" href="#graph-CsrDiGraph-reversed">graph.CsrDiGraph.reversed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L236" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.reversed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.reversed<N: std.Clone, E: std.Clone>(g: CsrDiGraph<N, E>) -> CsrDiGraph<N, E>
@@ -191,37 +193,37 @@ pub fn CsrDiGraph.reversed<N: std.Clone, E: std.Clone>(g: CsrDiGraph<N, E>) -> C
 
 Returns a new `CsrDiGraph` with every directed edge reversed in `O(V + E)` time.
 
-<div class="ref-item" id="graph-CsrUnGraph-contains_edge"><a class="ref-name" href="#graph-CsrUnGraph-contains_edge">graph.CsrUnGraph.contains_edge</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-contains_edge"><a class="ref-name" href="#graph-CsrUnGraph-contains_edge">graph.CsrUnGraph.contains_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L521" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.contains_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.contains_edge<N, E>(g: CsrUnGraph<N, E>, a: NodeId, b: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-degree"><a class="ref-name" href="#graph-CsrUnGraph-degree">graph.CsrUnGraph.degree</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-degree"><a class="ref-name" href="#graph-CsrUnGraph-degree">graph.CsrUnGraph.degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L483" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.degree<N, E>(g: CsrUnGraph<N, E>, node: NodeId) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-edge_count"><a class="ref-name" href="#graph-CsrUnGraph-edge_count">graph.CsrUnGraph.edge_count</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-edge_count"><a class="ref-name" href="#graph-CsrUnGraph-edge_count">graph.CsrUnGraph.edge_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L468" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.edge_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.edge_count<N, E>(g: CsrUnGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-edge_weights_of"><a class="ref-name" href="#graph-CsrUnGraph-edge_weights_of">graph.CsrUnGraph.edge_weights_of</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-edge_weights_of"><a class="ref-name" href="#graph-CsrUnGraph-edge_weights_of">graph.CsrUnGraph.edge_weights_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L497" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.edge_weights_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.edge_weights_of<N, E>(g: CsrUnGraph<N, E>, node: NodeId) -> [E] fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-for_each_neighbor"><a class="ref-name" href="#graph-CsrUnGraph-for_each_neighbor">graph.CsrUnGraph.for_each_neighbor</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-for_each_neighbor"><a class="ref-name" href="#graph-CsrUnGraph-for_each_neighbor">graph.CsrUnGraph.for_each_neighbor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L514" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.for_each_neighbor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.for_each_neighbor<N, E>(g: CsrUnGraph<N, E>, node: NodeId, f: |NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-from_edges"><a class="ref-name" href="#graph-CsrUnGraph-from_edges">graph.CsrUnGraph.from_edges</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-from_edges"><a class="ref-name" href="#graph-CsrUnGraph-from_edges">graph.CsrUnGraph.from_edges</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L304" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.from_edges on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.from_edges(node_count: u64, edges: [(NodeId, NodeId)]) -> CsrUnGraph<(), ()> fails { Error }
@@ -229,7 +231,7 @@ pub fn CsrUnGraph.from_edges(node_count: u64, edges: [(NodeId, NodeId)]) -> CsrU
 
 Builds an unweighted `CsrUnGraph` from `node_count` nodes and undirected edges in `O(V + E)`.
 
-<div class="ref-item" id="graph-CsrUnGraph-from_weighted_edges"><a class="ref-name" href="#graph-CsrUnGraph-from_weighted_edges">graph.CsrUnGraph.from_weighted_edges</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-from_weighted_edges"><a class="ref-name" href="#graph-CsrUnGraph-from_weighted_edges">graph.CsrUnGraph.from_weighted_edges</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L361" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.from_weighted_edges on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.from_weighted_edges<E: std.Clone>(node_count: u64, edges: [(NodeId, NodeId, E)]) -> CsrUnGraph<(), E> fails { Error }
@@ -237,37 +239,37 @@ pub fn CsrUnGraph.from_weighted_edges<E: std.Clone>(node_count: u64, edges: [(No
 
 Builds a weighted `CsrUnGraph` from `node_count` nodes and undirected weighted edges.
 
-<div class="ref-item" id="graph-CsrUnGraph-is_empty"><a class="ref-name" href="#graph-CsrUnGraph-is_empty">graph.CsrUnGraph.is_empty</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-is_empty"><a class="ref-name" href="#graph-CsrUnGraph-is_empty">graph.CsrUnGraph.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L473" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.is_empty<N, E>(g: CsrUnGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-neighbor_ids_raw"><a class="ref-name" href="#graph-CsrUnGraph-neighbor_ids_raw">graph.CsrUnGraph.neighbor_ids_raw</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-neighbor_ids_raw"><a class="ref-name" href="#graph-CsrUnGraph-neighbor_ids_raw">graph.CsrUnGraph.neighbor_ids_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L489" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.neighbor_ids_raw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.neighbor_ids_raw<N, E>(g: CsrUnGraph<N, E>, node: NodeId) -> [u32] fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-neighbors"><a class="ref-name" href="#graph-CsrUnGraph-neighbors">graph.CsrUnGraph.neighbors</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-neighbors"><a class="ref-name" href="#graph-CsrUnGraph-neighbors">graph.CsrUnGraph.neighbors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L504" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.neighbors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.neighbors<N, E>(g: CsrUnGraph<N, E>, node: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-node_count"><a class="ref-name" href="#graph-CsrUnGraph-node_count">graph.CsrUnGraph.node_count</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-node_count"><a class="ref-name" href="#graph-CsrUnGraph-node_count">graph.CsrUnGraph.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L463" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.node_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.node_count<N, E>(g: CsrUnGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-node_weight"><a class="ref-name" href="#graph-CsrUnGraph-node_weight">graph.CsrUnGraph.node_weight</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-node_weight"><a class="ref-name" href="#graph-CsrUnGraph-node_weight">graph.CsrUnGraph.node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L478" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.node_weight<N, E>(g: CsrUnGraph<N, E>, node: NodeId) -> Option<view N>
 ```
 
-<div class="ref-item" id="graph-DiGraph-to_csr"><a class="ref-name" href="#graph-DiGraph-to_csr">graph.DiGraph.to_csr</a></div>
+<div class="ref-item" id="graph-DiGraph-to_csr"><a class="ref-name" href="#graph-DiGraph-to_csr">graph.DiGraph.to_csr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L124" target="_blank" rel="noopener" aria-label="graph.DiGraph.to_csr on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.to_csr<N: std.Clone, E: std.Clone>(g: DiGraph<N, E>) -> CsrDiGraph<N, E>
@@ -276,7 +278,7 @@ pub fn DiGraph.to_csr<N: std.Clone, E: std.Clone>(g: DiGraph<N, E>) -> CsrDiGrap
 Converts a dynamic `DiGraph` into a compact `CsrDiGraph` in `O(V + E)` time, cloning
 node and edge weights.
 
-<div class="ref-item" id="graph-UnGraph-to_csr"><a class="ref-name" href="#graph-UnGraph-to_csr">graph.UnGraph.to_csr</a></div>
+<div class="ref-item" id="graph-UnGraph-to_csr"><a class="ref-name" href="#graph-UnGraph-to_csr">graph.UnGraph.to_csr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/csr.blood#L432" target="_blank" rel="noopener" aria-label="graph.UnGraph.to_csr on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.to_csr<N: std.Clone, E: std.Clone>(g: UnGraph<N, E>) -> CsrUnGraph<N, E>
@@ -287,9 +289,11 @@ Converts a dynamic `UnGraph` into a compact `CsrUnGraph` in `O(V + E)` time.
 
 ## pkg/graph/graph.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="graph-BfsTree"><a class="ref-name" href="#graph-BfsTree">graph.BfsTree</a></div>
+<div class="ref-item" id="graph-BfsTree"><a class="ref-name" href="#graph-BfsTree">graph.BfsTree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L266" target="_blank" rel="noopener" aria-label="graph.BfsTree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct BfsTree
@@ -297,7 +301,7 @@ pub struct BfsTree
 
 Unweighted shortest-path tree computed by BFS from a single `start` node.
 
-<div class="ref-item" id="graph-Components"><a class="ref-name" href="#graph-Components">graph.Components</a></div>
+<div class="ref-item" id="graph-Components"><a class="ref-name" href="#graph-Components">graph.Components</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L184" target="_blank" rel="noopener" aria-label="graph.Components on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Components
@@ -310,7 +314,7 @@ components for `UnGraph.connected_components`).
 All components are stored flat in a single contiguous `nodes` buffer indexed by `offsets`
 (zero per-component heap allocations).
 
-<div class="ref-item" id="graph-DiGraph"><a class="ref-name" href="#graph-DiGraph">graph.DiGraph</a></div>
+<div class="ref-item" id="graph-DiGraph"><a class="ref-name" href="#graph-DiGraph">graph.DiGraph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L680" target="_blank" rel="noopener" aria-label="graph.DiGraph on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DiGraph<N, E>
@@ -324,7 +328,7 @@ Packs `(head, deg)` into symmetric 8-byte `out_adj` / `in_adj` arrays so `add_ed
 `remove_edge` touch only two node cache lines, `add_node` pushes to three node vectors,
 and `DiGraph.reverse` swaps two `Vec` handles in `O(1)`.
 
-<div class="ref-item" id="graph-DistancesF64"><a class="ref-name" href="#graph-DistancesF64">graph.DistancesF64</a></div>
+<div class="ref-item" id="graph-DistancesF64"><a class="ref-name" href="#graph-DistancesF64">graph.DistancesF64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L411" target="_blank" rel="noopener" aria-label="graph.DistancesF64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DistancesF64
@@ -332,7 +336,7 @@ pub struct DistancesF64
 
 Distance-only single-source shortest-path result for `f64` weights.
 
-<div class="ref-item" id="graph-DistancesU64"><a class="ref-name" href="#graph-DistancesU64">graph.DistancesU64</a></div>
+<div class="ref-item" id="graph-DistancesU64"><a class="ref-name" href="#graph-DistancesU64">graph.DistancesU64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L314" target="_blank" rel="noopener" aria-label="graph.DistancesU64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DistancesU64
@@ -340,15 +344,16 @@ pub struct DistancesU64
 
 Distance-only single-source shortest-path result for `u64` weights (no predecessor array).
 
-<div class="ref-item" id="graph-EdgeId"><a class="ref-name" href="#graph-EdgeId">graph.EdgeId</a></div>
+<div class="ref-item" id="graph-EdgeId"><a class="ref-name" href="#graph-EdgeId">graph.EdgeId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L61" target="_blank" rel="noopener" aria-label="graph.EdgeId on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct EdgeId { raw: u32 }
 ```
 
-Compact `u32` edge identifier (`0..edge_count`).
+Compact `u32` edge identifier (`0..edge_count` on dynamic graphs; on CSR `f64`
+shortest-path errors, holds the CSR adjacency slot index instead, see `Error.NegativeWeight`).
 
-<div class="ref-item" id="graph-EdgeRef"><a class="ref-name" href="#graph-EdgeRef">graph.EdgeRef</a></div>
+<div class="ref-item" id="graph-EdgeRef"><a class="ref-name" href="#graph-EdgeRef">graph.EdgeRef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L89" target="_blank" rel="noopener" aria-label="graph.EdgeRef on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct EdgeRef { id: EdgeId, from: NodeId, to: NodeId }
@@ -356,7 +361,7 @@ pub struct EdgeRef { id: EdgeId, from: NodeId, to: NodeId }
 
 Snapshot of an edge's identifier and endpoints `(from, to)`.
 
-<div class="ref-item" id="graph-NodeId"><a class="ref-name" href="#graph-NodeId">graph.NodeId</a></div>
+<div class="ref-item" id="graph-NodeId"><a class="ref-name" href="#graph-NodeId">graph.NodeId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L32" target="_blank" rel="noopener" aria-label="graph.NodeId on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct NodeId { raw: u32 }
@@ -364,7 +369,7 @@ pub struct NodeId { raw: u32 }
 
 Compact `u32` node identifier (`0..node_count`).
 
-<div class="ref-item" id="graph-PathF64"><a class="ref-name" href="#graph-PathF64">graph.PathF64</a></div>
+<div class="ref-item" id="graph-PathF64"><a class="ref-name" href="#graph-PathF64">graph.PathF64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L563" target="_blank" rel="noopener" aria-label="graph.PathF64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct PathF64 { cost: f64, nodes: std.Vec<NodeId> }
@@ -372,7 +377,7 @@ pub struct PathF64 { cost: f64, nodes: std.Vec<NodeId> }
 
 A single shortest path with `f64` total cost.
 
-<div class="ref-item" id="graph-PathU64"><a class="ref-name" href="#graph-PathU64">graph.PathU64</a></div>
+<div class="ref-item" id="graph-PathU64"><a class="ref-name" href="#graph-PathU64">graph.PathU64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L556" target="_blank" rel="noopener" aria-label="graph.PathU64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct PathU64 { cost: u64, nodes: std.Vec<NodeId> }
@@ -380,7 +385,7 @@ pub struct PathU64 { cost: u64, nodes: std.Vec<NodeId> }
 
 A single shortest path with `u64` total cost.
 
-<div class="ref-item" id="graph-ShortestPathsF64"><a class="ref-name" href="#graph-ShortestPathsF64">graph.ShortestPathsF64</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64"><a class="ref-name" href="#graph-ShortestPathsF64">graph.ShortestPathsF64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L449" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ShortestPathsF64
@@ -388,7 +393,7 @@ pub struct ShortestPathsF64
 
 Single-source shortest paths with `f64` edge weights (Dijkstra or Bellman-Ford).
 
-<div class="ref-item" id="graph-ShortestPathsI64"><a class="ref-name" href="#graph-ShortestPathsI64">graph.ShortestPathsI64</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64"><a class="ref-name" href="#graph-ShortestPathsI64">graph.ShortestPathsI64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L502" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ShortestPathsI64
@@ -396,7 +401,7 @@ pub struct ShortestPathsI64
 
 Single-source shortest paths with signed `i64` edge weights (Bellman-Ford).
 
-<div class="ref-item" id="graph-ShortestPathsU64"><a class="ref-name" href="#graph-ShortestPathsU64">graph.ShortestPathsU64</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64"><a class="ref-name" href="#graph-ShortestPathsU64">graph.ShortestPathsU64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L358" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ShortestPathsU64
@@ -405,7 +410,7 @@ pub struct ShortestPathsU64
 Single-source shortest paths with `u64` edge weights, supporting `O(1)` distance lookup
 and full path reconstruction.
 
-<div class="ref-item" id="graph-UnGraph"><a class="ref-name" href="#graph-UnGraph">graph.UnGraph</a></div>
+<div class="ref-item" id="graph-UnGraph"><a class="ref-name" href="#graph-UnGraph">graph.UnGraph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1048" target="_blank" rel="noopener" aria-label="graph.UnGraph on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct UnGraph<N, E>
@@ -413,7 +418,7 @@ pub struct UnGraph<N, E>
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="graph-Error"><a class="ref-name" href="#graph-Error">graph.Error</a></div>
+<div class="ref-item" id="graph-Error"><a class="ref-name" href="#graph-Error">graph.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L97" target="_blank" rel="noopener" aria-label="graph.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { InvalidNode { node: NodeId, node_count: u64 }, InvalidEdge { edge: EdgeId, edge_count: u64 }, CapacityExceeded, Cycle { node: NodeId }, NegativeWeight { edge: EdgeId }, NonFiniteWeight { edge: EdgeId }, NegativeCycle { node: NodeId }, DistanceOverflow }
@@ -425,14 +430,14 @@ Typed failure modes for graph construction, mutation, and algorithms.
 - `InvalidEdge { edge: EdgeId, edge_count: u64 }`: Edge identifier is outside `0..edge_count`.
 - `CapacityExceeded`: Graph size would exceed the 32-bit index sentinel limit.
 - `Cycle { node: NodeId }`: Directed graph contains a cycle; `node` belongs to a directed cycle.
-- `NegativeWeight { edge: EdgeId }`: Dijkstra encountered a negative edge weight.
-- `NonFiniteWeight { edge: EdgeId }`: Floating-point shortest-path algorithm encountered a NaN or infinite weight.
+- `NegativeWeight { edge: EdgeId }`: Dijkstra encountered a negative edge weight. On `CsrDiGraph` and `CsrUnGraph`, `edge` is the CSR adjacency slot index (not the original insertion ID), so on `CsrUnGraph` it can be `>= edge_count()` (up to `2 * edge_count() - 1`).
+- `NonFiniteWeight { edge: EdgeId }`: Floating-point shortest-path algorithm encountered a NaN or infinite weight. On `CsrDiGraph` and `CsrUnGraph`, `edge` is the CSR adjacency slot index as in `Error.NegativeWeight`.
 - `NegativeCycle { node: NodeId }`: Bellman-Ford detected a reachable negative-weight cycle involving `node`.
 - `DistanceOverflow`: Accumulated shortest-path distance overflowed its numeric representation.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="graph-MAX_DIRECTED_EDGES"><a class="ref-name" href="#graph-MAX_DIRECTED_EDGES">graph.MAX_DIRECTED_EDGES</a></div>
+<div class="ref-item" id="graph-MAX_DIRECTED_EDGES"><a class="ref-name" href="#graph-MAX_DIRECTED_EDGES">graph.MAX_DIRECTED_EDGES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L24" target="_blank" rel="noopener" aria-label="graph.MAX_DIRECTED_EDGES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_DIRECTED_EDGES: u64
@@ -440,7 +445,7 @@ pub const MAX_DIRECTED_EDGES: u64
 
 Maximum number of edges in a directed graph (`u32.MAX`).
 
-<div class="ref-item" id="graph-MAX_NODES"><a class="ref-name" href="#graph-MAX_NODES">graph.MAX_NODES</a></div>
+<div class="ref-item" id="graph-MAX_NODES"><a class="ref-name" href="#graph-MAX_NODES">graph.MAX_NODES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L21" target="_blank" rel="noopener" aria-label="graph.MAX_NODES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_NODES: u64
@@ -448,7 +453,7 @@ pub const MAX_NODES: u64
 
 Maximum number of nodes in any graph (`u32.MAX`, leaving `NONE_IDX` as sentinel).
 
-<div class="ref-item" id="graph-MAX_UNDIRECTED_EDGES"><a class="ref-name" href="#graph-MAX_UNDIRECTED_EDGES">graph.MAX_UNDIRECTED_EDGES</a></div>
+<div class="ref-item" id="graph-MAX_UNDIRECTED_EDGES"><a class="ref-name" href="#graph-MAX_UNDIRECTED_EDGES">graph.MAX_UNDIRECTED_EDGES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L28" target="_blank" rel="noopener" aria-label="graph.MAX_UNDIRECTED_EDGES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_UNDIRECTED_EDGES: u64
@@ -459,43 +464,43 @@ two half-edges).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="graph-BfsTree-distance"><a class="ref-name" href="#graph-BfsTree-distance">graph.BfsTree.distance</a></div>
+<div class="ref-item" id="graph-BfsTree-distance"><a class="ref-name" href="#graph-BfsTree-distance">graph.BfsTree.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L290" target="_blank" rel="noopener" aria-label="graph.BfsTree.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.distance(t: BfsTree, node: NodeId) -> Option<u64>
 ```
 
-<div class="ref-item" id="graph-BfsTree-is_reachable"><a class="ref-name" href="#graph-BfsTree-is_reachable">graph.BfsTree.is_reachable</a></div>
+<div class="ref-item" id="graph-BfsTree-is_reachable"><a class="ref-name" href="#graph-BfsTree-is_reachable">graph.BfsTree.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L284" target="_blank" rel="noopener" aria-label="graph.BfsTree.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.is_reachable(t: BfsTree, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-BfsTree-path_to"><a class="ref-name" href="#graph-BfsTree-path_to">graph.BfsTree.path_to</a></div>
+<div class="ref-item" id="graph-BfsTree-path_to"><a class="ref-name" href="#graph-BfsTree-path_to">graph.BfsTree.path_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L309" target="_blank" rel="noopener" aria-label="graph.BfsTree.path_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.path_to(t: BfsTree, target: NodeId) -> Option<Vec<NodeId>>
 ```
 
-<div class="ref-item" id="graph-BfsTree-predecessor"><a class="ref-name" href="#graph-BfsTree-predecessor">graph.BfsTree.predecessor</a></div>
+<div class="ref-item" id="graph-BfsTree-predecessor"><a class="ref-name" href="#graph-BfsTree-predecessor">graph.BfsTree.predecessor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L300" target="_blank" rel="noopener" aria-label="graph.BfsTree.predecessor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.predecessor(t: BfsTree, node: NodeId) -> Option<NodeId>
 ```
 
-<div class="ref-item" id="graph-BfsTree-reached_count"><a class="ref-name" href="#graph-BfsTree-reached_count">graph.BfsTree.reached_count</a></div>
+<div class="ref-item" id="graph-BfsTree-reached_count"><a class="ref-name" href="#graph-BfsTree-reached_count">graph.BfsTree.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L279" target="_blank" rel="noopener" aria-label="graph.BfsTree.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.reached_count(t: BfsTree) -> u64
 ```
 
-<div class="ref-item" id="graph-BfsTree-start"><a class="ref-name" href="#graph-BfsTree-start">graph.BfsTree.start</a></div>
+<div class="ref-item" id="graph-BfsTree-start"><a class="ref-name" href="#graph-BfsTree-start">graph.BfsTree.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L274" target="_blank" rel="noopener" aria-label="graph.BfsTree.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BfsTree.start(t: BfsTree) -> NodeId
 ```
 
-<div class="ref-item" id="graph-Components-component"><a class="ref-name" href="#graph-Components-component">graph.Components.component</a></div>
+<div class="ref-item" id="graph-Components-component"><a class="ref-name" href="#graph-Components-component">graph.Components.component</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L212" target="_blank" rel="noopener" aria-label="graph.Components.component on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.component(c: Components, index: u64) -> [NodeId]
@@ -504,7 +509,7 @@ pub fn Components.component(c: Components, index: u64) -> [NodeId]
 Zero-copy slice of nodes belonging to component `index`.
 Traps `bounds_check` if `index >= c.len()`.
 
-<div class="ref-item" id="graph-Components-component_of"><a class="ref-name" href="#graph-Components-component_of">graph.Components.component_of</a></div>
+<div class="ref-item" id="graph-Components-component_of"><a class="ref-name" href="#graph-Components-component_of">graph.Components.component_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L231" target="_blank" rel="noopener" aria-label="graph.Components.component_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.component_of(c: Components, node: NodeId) -> u64 fails { Error }
@@ -512,7 +517,7 @@ pub fn Components.component_of(c: Components, node: NodeId) -> u64 fails { Error
 
 Component index (`0..c.len()`) containing `node`.
 
-<div class="ref-item" id="graph-Components-component_view"><a class="ref-name" href="#graph-Components-component_view">graph.Components.component_view</a></div>
+<div class="ref-item" id="graph-Components-component_view"><a class="ref-name" href="#graph-Components-component_view">graph.Components.component_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L220" target="_blank" rel="noopener" aria-label="graph.Components.component_view on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.component_view(c: Components, index: u64) -> Option<[NodeId]>
@@ -520,7 +525,7 @@ pub fn Components.component_view(c: Components, index: u64) -> Option<[NodeId]>
 
 Zero-copy slice of nodes belonging to component `index`, or `None` when out of range.
 
-<div class="ref-item" id="graph-Components-is_empty"><a class="ref-name" href="#graph-Components-is_empty">graph.Components.is_empty</a></div>
+<div class="ref-item" id="graph-Components-is_empty"><a class="ref-name" href="#graph-Components-is_empty">graph.Components.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L199" target="_blank" rel="noopener" aria-label="graph.Components.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.is_empty(c: Components) -> bool
@@ -528,7 +533,7 @@ pub fn Components.is_empty(c: Components) -> bool
 
 Whether the graph had zero nodes (and therefore zero components).
 
-<div class="ref-item" id="graph-Components-len"><a class="ref-name" href="#graph-Components-len">graph.Components.len</a></div>
+<div class="ref-item" id="graph-Components-len"><a class="ref-name" href="#graph-Components-len">graph.Components.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L192" target="_blank" rel="noopener" aria-label="graph.Components.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.len(c: Components) -> u64
@@ -536,7 +541,7 @@ pub fn Components.len(c: Components) -> u64
 
 Number of components in `c`.
 
-<div class="ref-item" id="graph-Components-node_count"><a class="ref-name" href="#graph-Components-node_count">graph.Components.node_count</a></div>
+<div class="ref-item" id="graph-Components-node_count"><a class="ref-name" href="#graph-Components-node_count">graph.Components.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L205" target="_blank" rel="noopener" aria-label="graph.Components.node_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.node_count(c: Components) -> u64
@@ -544,7 +549,7 @@ pub fn Components.node_count(c: Components) -> u64
 
 Total number of nodes partitioned by `c`.
 
-<div class="ref-item" id="graph-Components-same_component"><a class="ref-name" href="#graph-Components-same_component">graph.Components.same_component</a></div>
+<div class="ref-item" id="graph-Components-same_component"><a class="ref-name" href="#graph-Components-same_component">graph.Components.same_component</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L241" target="_blank" rel="noopener" aria-label="graph.Components.same_component on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.same_component(c: Components, a: NodeId, b: NodeId) -> bool fails { Error }
@@ -552,7 +557,7 @@ pub fn Components.same_component(c: Components, a: NodeId, b: NodeId) -> bool fa
 
 Whether `a` and `b` belong to the same component.
 
-<div class="ref-item" id="graph-Components-to_vecs"><a class="ref-name" href="#graph-Components-to_vecs">graph.Components.to_vecs</a></div>
+<div class="ref-item" id="graph-Components-to_vecs"><a class="ref-name" href="#graph-Components-to_vecs">graph.Components.to_vecs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L248" target="_blank" rel="noopener" aria-label="graph.Components.to_vecs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Components.to_vecs(c: Components) -> Vec<Vec<NodeId>>
@@ -560,145 +565,145 @@ pub fn Components.to_vecs(c: Components) -> Vec<Vec<NodeId>>
 
 Materializes every component as an owned `Vec<Vec<NodeId>>`.
 
-<div class="ref-item" id="graph-DiGraph-add_edge"><a class="ref-name" href="#graph-DiGraph-add_edge">graph.DiGraph.add_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-add_edge"><a class="ref-name" href="#graph-DiGraph-add_edge">graph.DiGraph.add_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L750" target="_blank" rel="noopener" aria-label="graph.DiGraph.add_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.add_edge<N, E>(mut g: DiGraph<N, E>, from: NodeId, to: NodeId, move weight: E) -> EdgeId fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-add_node"><a class="ref-name" href="#graph-DiGraph-add_node">graph.DiGraph.add_node</a></div>
+<div class="ref-item" id="graph-DiGraph-add_node"><a class="ref-name" href="#graph-DiGraph-add_node">graph.DiGraph.add_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L736" target="_blank" rel="noopener" aria-label="graph.DiGraph.add_node on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.add_node<N, E>(mut g: DiGraph<N, E>, move weight: N) -> NodeId fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-clear"><a class="ref-name" href="#graph-DiGraph-clear">graph.DiGraph.clear</a></div>
+<div class="ref-item" id="graph-DiGraph-clear"><a class="ref-name" href="#graph-DiGraph-clear">graph.DiGraph.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L726" target="_blank" rel="noopener" aria-label="graph.DiGraph.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.clear<N, E>(mut g: DiGraph<N, E>)
 ```
 
-<div class="ref-item" id="graph-DiGraph-contains_edge"><a class="ref-name" href="#graph-DiGraph-contains_edge">graph.DiGraph.contains_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-contains_edge"><a class="ref-name" href="#graph-DiGraph-contains_edge">graph.DiGraph.contains_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L948" target="_blank" rel="noopener" aria-label="graph.DiGraph.contains_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.contains_edge<N, E>(g: DiGraph<N, E>, from: NodeId, to: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-DiGraph-edge_count"><a class="ref-name" href="#graph-DiGraph-edge_count">graph.DiGraph.edge_count</a></div>
+<div class="ref-item" id="graph-DiGraph-edge_count"><a class="ref-name" href="#graph-DiGraph-edge_count">graph.DiGraph.edge_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L717" target="_blank" rel="noopener" aria-label="graph.DiGraph.edge_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.edge_count<N, E>(g: DiGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-DiGraph-edge_endpoints"><a class="ref-name" href="#graph-DiGraph-edge_endpoints">graph.DiGraph.edge_endpoints</a></div>
+<div class="ref-item" id="graph-DiGraph-edge_endpoints"><a class="ref-name" href="#graph-DiGraph-edge_endpoints">graph.DiGraph.edge_endpoints</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L886" target="_blank" rel="noopener" aria-label="graph.DiGraph.edge_endpoints on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.edge_endpoints<N, E>(g: DiGraph<N, E>, edge: EdgeId) -> Option<(NodeId, NodeId)>
 ```
 
-<div class="ref-item" id="graph-DiGraph-edge_weight"><a class="ref-name" href="#graph-DiGraph-edge_weight">graph.DiGraph.edge_weight</a></div>
+<div class="ref-item" id="graph-DiGraph-edge_weight"><a class="ref-name" href="#graph-DiGraph-edge_weight">graph.DiGraph.edge_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L872" target="_blank" rel="noopener" aria-label="graph.DiGraph.edge_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.edge_weight<N, E>(g: DiGraph<N, E>, edge: EdgeId) -> Option<view E>
 ```
 
-<div class="ref-item" id="graph-DiGraph-edges_from"><a class="ref-name" href="#graph-DiGraph-edges_from">graph.DiGraph.edges_from</a></div>
+<div class="ref-item" id="graph-DiGraph-edges_from"><a class="ref-name" href="#graph-DiGraph-edges_from">graph.DiGraph.edges_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L980" target="_blank" rel="noopener" aria-label="graph.DiGraph.edges_from on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.edges_from<N, E>(g: DiGraph<N, E>, node: NodeId) -> Vec<EdgeRef> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-edges_to"><a class="ref-name" href="#graph-DiGraph-edges_to">graph.DiGraph.edges_to</a></div>
+<div class="ref-item" id="graph-DiGraph-edges_to"><a class="ref-name" href="#graph-DiGraph-edges_to">graph.DiGraph.edges_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L994" target="_blank" rel="noopener" aria-label="graph.DiGraph.edges_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.edges_to<N, E>(g: DiGraph<N, E>, node: NodeId) -> Vec<EdgeRef> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-find_edge"><a class="ref-name" href="#graph-DiGraph-find_edge">graph.DiGraph.find_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-find_edge"><a class="ref-name" href="#graph-DiGraph-find_edge">graph.DiGraph.find_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L914" target="_blank" rel="noopener" aria-label="graph.DiGraph.find_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.find_edge<N, E>(g: DiGraph<N, E>, from: NodeId, to: NodeId) -> Option<EdgeId>
 ```
 
-<div class="ref-item" id="graph-DiGraph-for_each_in_edge"><a class="ref-name" href="#graph-DiGraph-for_each_in_edge">graph.DiGraph.for_each_in_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-for_each_in_edge"><a class="ref-name" href="#graph-DiGraph-for_each_in_edge">graph.DiGraph.for_each_in_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1033" target="_blank" rel="noopener" aria-label="graph.DiGraph.for_each_in_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.for_each_in_edge<N, E>(g: DiGraph<N, E>, node: NodeId, f: |EdgeId, NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-for_each_neighbor"><a class="ref-name" href="#graph-DiGraph-for_each_neighbor">graph.DiGraph.for_each_neighbor</a></div>
+<div class="ref-item" id="graph-DiGraph-for_each_neighbor"><a class="ref-name" href="#graph-DiGraph-for_each_neighbor">graph.DiGraph.for_each_neighbor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1009" target="_blank" rel="noopener" aria-label="graph.DiGraph.for_each_neighbor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.for_each_neighbor<N, E>(g: DiGraph<N, E>, node: NodeId, f: |NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-for_each_out_edge"><a class="ref-name" href="#graph-DiGraph-for_each_out_edge">graph.DiGraph.for_each_out_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-for_each_out_edge"><a class="ref-name" href="#graph-DiGraph-for_each_out_edge">graph.DiGraph.for_each_out_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1021" target="_blank" rel="noopener" aria-label="graph.DiGraph.for_each_out_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.for_each_out_edge<N, E>(g: DiGraph<N, E>, node: NodeId, f: |EdgeId, NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-in_degree"><a class="ref-name" href="#graph-DiGraph-in_degree">graph.DiGraph.in_degree</a></div>
+<div class="ref-item" id="graph-DiGraph-in_degree"><a class="ref-name" href="#graph-DiGraph-in_degree">graph.DiGraph.in_degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L905" target="_blank" rel="noopener" aria-label="graph.DiGraph.in_degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.in_degree<N, E>(g: DiGraph<N, E>, node: NodeId) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-in_neighbors"><a class="ref-name" href="#graph-DiGraph-in_neighbors">graph.DiGraph.in_neighbors</a></div>
+<div class="ref-item" id="graph-DiGraph-in_neighbors"><a class="ref-name" href="#graph-DiGraph-in_neighbors">graph.DiGraph.in_neighbors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L966" target="_blank" rel="noopener" aria-label="graph.DiGraph.in_neighbors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.in_neighbors<N, E>(g: DiGraph<N, E>, node: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-is_empty"><a class="ref-name" href="#graph-DiGraph-is_empty">graph.DiGraph.is_empty</a></div>
+<div class="ref-item" id="graph-DiGraph-is_empty"><a class="ref-name" href="#graph-DiGraph-is_empty">graph.DiGraph.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L722" target="_blank" rel="noopener" aria-label="graph.DiGraph.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.is_empty<N, E>(g: DiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-DiGraph-neighbors"><a class="ref-name" href="#graph-DiGraph-neighbors">graph.DiGraph.neighbors</a></div>
+<div class="ref-item" id="graph-DiGraph-neighbors"><a class="ref-name" href="#graph-DiGraph-neighbors">graph.DiGraph.neighbors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L952" target="_blank" rel="noopener" aria-label="graph.DiGraph.neighbors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.neighbors<N, E>(g: DiGraph<N, E>, node: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-new"><a class="ref-name" href="#graph-DiGraph-new">graph.DiGraph.new</a></div>
+<div class="ref-item" id="graph-DiGraph-new"><a class="ref-name" href="#graph-DiGraph-new">graph.DiGraph.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L689" target="_blank" rel="noopener" aria-label="graph.DiGraph.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.new<N, E>() -> DiGraph<N, E>
 ```
 
-<div class="ref-item" id="graph-DiGraph-node_count"><a class="ref-name" href="#graph-DiGraph-node_count">graph.DiGraph.node_count</a></div>
+<div class="ref-item" id="graph-DiGraph-node_count"><a class="ref-name" href="#graph-DiGraph-node_count">graph.DiGraph.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L712" target="_blank" rel="noopener" aria-label="graph.DiGraph.node_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.node_count<N, E>(g: DiGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-DiGraph-node_weight"><a class="ref-name" href="#graph-DiGraph-node_weight">graph.DiGraph.node_weight</a></div>
+<div class="ref-item" id="graph-DiGraph-node_weight"><a class="ref-name" href="#graph-DiGraph-node_weight">graph.DiGraph.node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L862" target="_blank" rel="noopener" aria-label="graph.DiGraph.node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.node_weight<N, E>(g: DiGraph<N, E>, node: NodeId) -> Option<view N>
 ```
 
-<div class="ref-item" id="graph-DiGraph-out_degree"><a class="ref-name" href="#graph-DiGraph-out_degree">graph.DiGraph.out_degree</a></div>
+<div class="ref-item" id="graph-DiGraph-out_degree"><a class="ref-name" href="#graph-DiGraph-out_degree">graph.DiGraph.out_degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L895" target="_blank" rel="noopener" aria-label="graph.DiGraph.out_degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.out_degree<N, E>(g: DiGraph<N, E>, node: NodeId) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-remove_edge"><a class="ref-name" href="#graph-DiGraph-remove_edge">graph.DiGraph.remove_edge</a></div>
+<div class="ref-item" id="graph-DiGraph-remove_edge"><a class="ref-name" href="#graph-DiGraph-remove_edge">graph.DiGraph.remove_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L777" target="_blank" rel="noopener" aria-label="graph.DiGraph.remove_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.remove_edge<N, E>(mut g: DiGraph<N, E>, edge: EdgeId) -> E fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-remove_node"><a class="ref-name" href="#graph-DiGraph-remove_node">graph.DiGraph.remove_node</a></div>
+<div class="ref-item" id="graph-DiGraph-remove_node"><a class="ref-name" href="#graph-DiGraph-remove_node">graph.DiGraph.remove_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L812" target="_blank" rel="noopener" aria-label="graph.DiGraph.remove_node on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.remove_node<N, E>(mut g: DiGraph<N, E>, node: NodeId) -> N fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-reverse"><a class="ref-name" href="#graph-DiGraph-reverse">graph.DiGraph.reverse</a></div>
+<div class="ref-item" id="graph-DiGraph-reverse"><a class="ref-name" href="#graph-DiGraph-reverse">graph.DiGraph.reverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L851" target="_blank" rel="noopener" aria-label="graph.DiGraph.reverse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.reverse<N, E>(mut g: DiGraph<N, E>)
@@ -706,79 +711,79 @@ pub fn DiGraph.reverse<N, E>(mut g: DiGraph<N, E>)
 
 Reverses every edge in `g` in place in `O(1)` time and zero allocations.
 
-<div class="ref-item" id="graph-DiGraph-set_edge_weight"><a class="ref-name" href="#graph-DiGraph-set_edge_weight">graph.DiGraph.set_edge_weight</a></div>
+<div class="ref-item" id="graph-DiGraph-set_edge_weight"><a class="ref-name" href="#graph-DiGraph-set_edge_weight">graph.DiGraph.set_edge_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L876" target="_blank" rel="noopener" aria-label="graph.DiGraph.set_edge_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.set_edge_weight<N, E>(mut g: DiGraph<N, E>, edge: EdgeId, move weight: E) -> E fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-set_node_weight"><a class="ref-name" href="#graph-DiGraph-set_node_weight">graph.DiGraph.set_node_weight</a></div>
+<div class="ref-item" id="graph-DiGraph-set_node_weight"><a class="ref-name" href="#graph-DiGraph-set_node_weight">graph.DiGraph.set_node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L866" target="_blank" rel="noopener" aria-label="graph.DiGraph.set_node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.set_node_weight<N, E>(mut g: DiGraph<N, E>, node: NodeId, move weight: N) -> N fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-with_capacity"><a class="ref-name" href="#graph-DiGraph-with_capacity">graph.DiGraph.with_capacity</a></div>
+<div class="ref-item" id="graph-DiGraph-with_capacity"><a class="ref-name" href="#graph-DiGraph-with_capacity">graph.DiGraph.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L700" target="_blank" rel="noopener" aria-label="graph.DiGraph.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.with_capacity<N, E>(node_cap: u64, edge_cap: u64) -> DiGraph<N, E>
 ```
 
-<div class="ref-item" id="graph-DistancesF64-distance"><a class="ref-name" href="#graph-DistancesF64-distance">graph.DistancesF64.distance</a></div>
+<div class="ref-item" id="graph-DistancesF64-distance"><a class="ref-name" href="#graph-DistancesF64-distance">graph.DistancesF64.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L428" target="_blank" rel="noopener" aria-label="graph.DistancesF64.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesF64.distance(d: DistancesF64, node: NodeId) -> Option<f64>
 ```
 
-<div class="ref-item" id="graph-DistancesF64-is_reachable"><a class="ref-name" href="#graph-DistancesF64-is_reachable">graph.DistancesF64.is_reachable</a></div>
+<div class="ref-item" id="graph-DistancesF64-is_reachable"><a class="ref-name" href="#graph-DistancesF64-is_reachable">graph.DistancesF64.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L422" target="_blank" rel="noopener" aria-label="graph.DistancesF64.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesF64.is_reachable(d: DistancesF64, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-DistancesF64-reached_count"><a class="ref-name" href="#graph-DistancesF64-reached_count">graph.DistancesF64.reached_count</a></div>
+<div class="ref-item" id="graph-DistancesF64-reached_count"><a class="ref-name" href="#graph-DistancesF64-reached_count">graph.DistancesF64.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L437" target="_blank" rel="noopener" aria-label="graph.DistancesF64.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesF64.reached_count(d: DistancesF64) -> u64
 ```
 
-<div class="ref-item" id="graph-DistancesF64-start"><a class="ref-name" href="#graph-DistancesF64-start">graph.DistancesF64.start</a></div>
+<div class="ref-item" id="graph-DistancesF64-start"><a class="ref-name" href="#graph-DistancesF64-start">graph.DistancesF64.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L417" target="_blank" rel="noopener" aria-label="graph.DistancesF64.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesF64.start(d: DistancesF64) -> NodeId
 ```
 
-<div class="ref-item" id="graph-DistancesU64-distance"><a class="ref-name" href="#graph-DistancesU64-distance">graph.DistancesU64.distance</a></div>
+<div class="ref-item" id="graph-DistancesU64-distance"><a class="ref-name" href="#graph-DistancesU64-distance">graph.DistancesU64.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L331" target="_blank" rel="noopener" aria-label="graph.DistancesU64.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesU64.distance(d: DistancesU64, node: NodeId) -> Option<u64>
 ```
 
-<div class="ref-item" id="graph-DistancesU64-is_reachable"><a class="ref-name" href="#graph-DistancesU64-is_reachable">graph.DistancesU64.is_reachable</a></div>
+<div class="ref-item" id="graph-DistancesU64-is_reachable"><a class="ref-name" href="#graph-DistancesU64-is_reachable">graph.DistancesU64.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L325" target="_blank" rel="noopener" aria-label="graph.DistancesU64.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesU64.is_reachable(d: DistancesU64, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-DistancesU64-raw"><a class="ref-name" href="#graph-DistancesU64-raw">graph.DistancesU64.raw</a></div>
+<div class="ref-item" id="graph-DistancesU64-raw"><a class="ref-name" href="#graph-DistancesU64-raw">graph.DistancesU64.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L352" target="_blank" rel="noopener" aria-label="graph.DistancesU64.raw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesU64.raw(d: DistancesU64) -> [u64]
 ```
 
-<div class="ref-item" id="graph-DistancesU64-reached_count"><a class="ref-name" href="#graph-DistancesU64-reached_count">graph.DistancesU64.reached_count</a></div>
+<div class="ref-item" id="graph-DistancesU64-reached_count"><a class="ref-name" href="#graph-DistancesU64-reached_count">graph.DistancesU64.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L340" target="_blank" rel="noopener" aria-label="graph.DistancesU64.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesU64.reached_count(d: DistancesU64) -> u64
 ```
 
-<div class="ref-item" id="graph-DistancesU64-start"><a class="ref-name" href="#graph-DistancesU64-start">graph.DistancesU64.start</a></div>
+<div class="ref-item" id="graph-DistancesU64-start"><a class="ref-name" href="#graph-DistancesU64-start">graph.DistancesU64.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L320" target="_blank" rel="noopener" aria-label="graph.DistancesU64.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DistancesU64.start(d: DistancesU64) -> NodeId
 ```
 
-<div class="ref-item" id="graph-EdgeId-from_u32"><a class="ref-name" href="#graph-EdgeId-from_u32">graph.EdgeId.from_u32</a></div>
+<div class="ref-item" id="graph-EdgeId-from_u32"><a class="ref-name" href="#graph-EdgeId-from_u32">graph.EdgeId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L77" target="_blank" rel="noopener" aria-label="graph.EdgeId.from_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EdgeId.from_u32(raw: u32) -> EdgeId
@@ -786,7 +791,7 @@ pub fn EdgeId.from_u32(raw: u32) -> EdgeId
 
 Constructs an `EdgeId` directly from a `u32` raw index.
 
-<div class="ref-item" id="graph-EdgeId-index"><a class="ref-name" href="#graph-EdgeId-index">graph.EdgeId.index</a></div>
+<div class="ref-item" id="graph-EdgeId-index"><a class="ref-name" href="#graph-EdgeId-index">graph.EdgeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L83" target="_blank" rel="noopener" aria-label="graph.EdgeId.index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EdgeId.index(id: EdgeId) -> u64
@@ -794,7 +799,7 @@ pub fn EdgeId.index(id: EdgeId) -> u64
 
 Returns the zero-based `u64` index of `id`.
 
-<div class="ref-item" id="graph-EdgeId-new"><a class="ref-name" href="#graph-EdgeId-new">graph.EdgeId.new</a></div>
+<div class="ref-item" id="graph-EdgeId-new"><a class="ref-name" href="#graph-EdgeId-new">graph.EdgeId.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L68" target="_blank" rel="noopener" aria-label="graph.EdgeId.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EdgeId.new(index: u64) -> EdgeId fails { Error }
@@ -803,7 +808,7 @@ pub fn EdgeId.new(index: u64) -> EdgeId fails { Error }
 Constructs an `EdgeId` from a `u64` index, failing `Error.CapacityExceeded` when
 `index >= MAX_DIRECTED_EDGES`.
 
-<div class="ref-item" id="graph-NodeId-from_u32"><a class="ref-name" href="#graph-NodeId-from_u32">graph.NodeId.from_u32</a></div>
+<div class="ref-item" id="graph-NodeId-from_u32"><a class="ref-name" href="#graph-NodeId-from_u32">graph.NodeId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L48" target="_blank" rel="noopener" aria-label="graph.NodeId.from_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn NodeId.from_u32(raw: u32) -> NodeId
@@ -811,7 +816,7 @@ pub fn NodeId.from_u32(raw: u32) -> NodeId
 
 Constructs a `NodeId` directly from a `u32` raw index.
 
-<div class="ref-item" id="graph-NodeId-index"><a class="ref-name" href="#graph-NodeId-index">graph.NodeId.index</a></div>
+<div class="ref-item" id="graph-NodeId-index"><a class="ref-name" href="#graph-NodeId-index">graph.NodeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L54" target="_blank" rel="noopener" aria-label="graph.NodeId.index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn NodeId.index(id: NodeId) -> u64
@@ -819,7 +824,7 @@ pub fn NodeId.index(id: NodeId) -> u64
 
 Returns the zero-based `u64` index of `id`.
 
-<div class="ref-item" id="graph-NodeId-new"><a class="ref-name" href="#graph-NodeId-new">graph.NodeId.new</a></div>
+<div class="ref-item" id="graph-NodeId-new"><a class="ref-name" href="#graph-NodeId-new">graph.NodeId.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L39" target="_blank" rel="noopener" aria-label="graph.NodeId.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn NodeId.new(index: u64) -> NodeId fails { Error }
@@ -828,241 +833,241 @@ pub fn NodeId.new(index: u64) -> NodeId fails { Error }
 Constructs a `NodeId` from a `u64` index, failing `Error.CapacityExceeded` when
 `index >= MAX_NODES`.
 
-<div class="ref-item" id="graph-ShortestPathsF64-distance"><a class="ref-name" href="#graph-ShortestPathsF64-distance">graph.ShortestPathsF64.distance</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-distance"><a class="ref-name" href="#graph-ShortestPathsF64-distance">graph.ShortestPathsF64.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L467" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.distance(sp: ShortestPathsF64, node: NodeId) -> Option<f64>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsF64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsF64-is_reachable">graph.ShortestPathsF64.is_reachable</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsF64-is_reachable">graph.ShortestPathsF64.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L461" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.is_reachable(sp: ShortestPathsF64, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-ShortestPathsF64-path_to"><a class="ref-name" href="#graph-ShortestPathsF64-path_to">graph.ShortestPathsF64.path_to</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-path_to"><a class="ref-name" href="#graph-ShortestPathsF64-path_to">graph.ShortestPathsF64.path_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L497" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.path_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.path_to(sp: ShortestPathsF64, target: NodeId) -> Option<Vec<NodeId>>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsF64-predecessor"><a class="ref-name" href="#graph-ShortestPathsF64-predecessor">graph.ShortestPathsF64.predecessor</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-predecessor"><a class="ref-name" href="#graph-ShortestPathsF64-predecessor">graph.ShortestPathsF64.predecessor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L477" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.predecessor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.predecessor(sp: ShortestPathsF64, node: NodeId) -> Option<NodeId>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsF64-reached_count"><a class="ref-name" href="#graph-ShortestPathsF64-reached_count">graph.ShortestPathsF64.reached_count</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-reached_count"><a class="ref-name" href="#graph-ShortestPathsF64-reached_count">graph.ShortestPathsF64.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L486" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.reached_count(sp: ShortestPathsF64) -> u64
 ```
 
-<div class="ref-item" id="graph-ShortestPathsF64-start"><a class="ref-name" href="#graph-ShortestPathsF64-start">graph.ShortestPathsF64.start</a></div>
+<div class="ref-item" id="graph-ShortestPathsF64-start"><a class="ref-name" href="#graph-ShortestPathsF64-start">graph.ShortestPathsF64.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L456" target="_blank" rel="noopener" aria-label="graph.ShortestPathsF64.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsF64.start(sp: ShortestPathsF64) -> NodeId
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-distance"><a class="ref-name" href="#graph-ShortestPathsI64-distance">graph.ShortestPathsI64.distance</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-distance"><a class="ref-name" href="#graph-ShortestPathsI64-distance">graph.ShortestPathsI64.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L521" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.distance(sp: ShortestPathsI64, node: NodeId) -> Option<i64>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsI64-is_reachable">graph.ShortestPathsI64.is_reachable</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsI64-is_reachable">graph.ShortestPathsI64.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L515" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.is_reachable(sp: ShortestPathsI64, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-path_to"><a class="ref-name" href="#graph-ShortestPathsI64-path_to">graph.ShortestPathsI64.path_to</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-path_to"><a class="ref-name" href="#graph-ShortestPathsI64-path_to">graph.ShortestPathsI64.path_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L550" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.path_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.path_to(sp: ShortestPathsI64, target: NodeId) -> Option<Vec<NodeId>>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-predecessor"><a class="ref-name" href="#graph-ShortestPathsI64-predecessor">graph.ShortestPathsI64.predecessor</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-predecessor"><a class="ref-name" href="#graph-ShortestPathsI64-predecessor">graph.ShortestPathsI64.predecessor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L530" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.predecessor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.predecessor(sp: ShortestPathsI64, node: NodeId) -> Option<NodeId>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-reached_count"><a class="ref-name" href="#graph-ShortestPathsI64-reached_count">graph.ShortestPathsI64.reached_count</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-reached_count"><a class="ref-name" href="#graph-ShortestPathsI64-reached_count">graph.ShortestPathsI64.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L539" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.reached_count(sp: ShortestPathsI64) -> u64
 ```
 
-<div class="ref-item" id="graph-ShortestPathsI64-start"><a class="ref-name" href="#graph-ShortestPathsI64-start">graph.ShortestPathsI64.start</a></div>
+<div class="ref-item" id="graph-ShortestPathsI64-start"><a class="ref-name" href="#graph-ShortestPathsI64-start">graph.ShortestPathsI64.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L510" target="_blank" rel="noopener" aria-label="graph.ShortestPathsI64.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsI64.start(sp: ShortestPathsI64) -> NodeId
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-distance"><a class="ref-name" href="#graph-ShortestPathsU64-distance">graph.ShortestPathsU64.distance</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-distance"><a class="ref-name" href="#graph-ShortestPathsU64-distance">graph.ShortestPathsU64.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L376" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.distance on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.distance(sp: ShortestPathsU64, node: NodeId) -> Option<u64>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsU64-is_reachable">graph.ShortestPathsU64.is_reachable</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-is_reachable"><a class="ref-name" href="#graph-ShortestPathsU64-is_reachable">graph.ShortestPathsU64.is_reachable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L370" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.is_reachable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.is_reachable(sp: ShortestPathsU64, node: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-path_to"><a class="ref-name" href="#graph-ShortestPathsU64-path_to">graph.ShortestPathsU64.path_to</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-path_to"><a class="ref-name" href="#graph-ShortestPathsU64-path_to">graph.ShortestPathsU64.path_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L406" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.path_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.path_to(sp: ShortestPathsU64, target: NodeId) -> Option<Vec<NodeId>>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-predecessor"><a class="ref-name" href="#graph-ShortestPathsU64-predecessor">graph.ShortestPathsU64.predecessor</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-predecessor"><a class="ref-name" href="#graph-ShortestPathsU64-predecessor">graph.ShortestPathsU64.predecessor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L386" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.predecessor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.predecessor(sp: ShortestPathsU64, node: NodeId) -> Option<NodeId>
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-reached_count"><a class="ref-name" href="#graph-ShortestPathsU64-reached_count">graph.ShortestPathsU64.reached_count</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-reached_count"><a class="ref-name" href="#graph-ShortestPathsU64-reached_count">graph.ShortestPathsU64.reached_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L395" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.reached_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.reached_count(sp: ShortestPathsU64) -> u64
 ```
 
-<div class="ref-item" id="graph-ShortestPathsU64-start"><a class="ref-name" href="#graph-ShortestPathsU64-start">graph.ShortestPathsU64.start</a></div>
+<div class="ref-item" id="graph-ShortestPathsU64-start"><a class="ref-name" href="#graph-ShortestPathsU64-start">graph.ShortestPathsU64.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L365" target="_blank" rel="noopener" aria-label="graph.ShortestPathsU64.start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ShortestPathsU64.start(sp: ShortestPathsU64) -> NodeId
 ```
 
-<div class="ref-item" id="graph-UnGraph-add_edge"><a class="ref-name" href="#graph-UnGraph-add_edge">graph.UnGraph.add_edge</a></div>
+<div class="ref-item" id="graph-UnGraph-add_edge"><a class="ref-name" href="#graph-UnGraph-add_edge">graph.UnGraph.add_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1108" target="_blank" rel="noopener" aria-label="graph.UnGraph.add_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.add_edge<N, E>(mut g: UnGraph<N, E>, a: NodeId, b: NodeId, move weight: E) -> EdgeId fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-add_node"><a class="ref-name" href="#graph-UnGraph-add_node">graph.UnGraph.add_node</a></div>
+<div class="ref-item" id="graph-UnGraph-add_node"><a class="ref-name" href="#graph-UnGraph-add_node">graph.UnGraph.add_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1096" target="_blank" rel="noopener" aria-label="graph.UnGraph.add_node on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.add_node<N, E>(mut g: UnGraph<N, E>, move weight: N) -> NodeId fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-clear"><a class="ref-name" href="#graph-UnGraph-clear">graph.UnGraph.clear</a></div>
+<div class="ref-item" id="graph-UnGraph-clear"><a class="ref-name" href="#graph-UnGraph-clear">graph.UnGraph.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1088" target="_blank" rel="noopener" aria-label="graph.UnGraph.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.clear<N, E>(mut g: UnGraph<N, E>)
 ```
 
-<div class="ref-item" id="graph-UnGraph-contains_edge"><a class="ref-name" href="#graph-UnGraph-contains_edge">graph.UnGraph.contains_edge</a></div>
+<div class="ref-item" id="graph-UnGraph-contains_edge"><a class="ref-name" href="#graph-UnGraph-contains_edge">graph.UnGraph.contains_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1279" target="_blank" rel="noopener" aria-label="graph.UnGraph.contains_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.contains_edge<N, E>(g: UnGraph<N, E>, a: NodeId, b: NodeId) -> bool
 ```
 
-<div class="ref-item" id="graph-UnGraph-degree"><a class="ref-name" href="#graph-UnGraph-degree">graph.UnGraph.degree</a></div>
+<div class="ref-item" id="graph-UnGraph-degree"><a class="ref-name" href="#graph-UnGraph-degree">graph.UnGraph.degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1247" target="_blank" rel="noopener" aria-label="graph.UnGraph.degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.degree<N, E>(g: UnGraph<N, E>, node: NodeId) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-edge_count"><a class="ref-name" href="#graph-UnGraph-edge_count">graph.UnGraph.edge_count</a></div>
+<div class="ref-item" id="graph-UnGraph-edge_count"><a class="ref-name" href="#graph-UnGraph-edge_count">graph.UnGraph.edge_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1079" target="_blank" rel="noopener" aria-label="graph.UnGraph.edge_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.edge_count<N, E>(g: UnGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-UnGraph-edge_endpoints"><a class="ref-name" href="#graph-UnGraph-edge_endpoints">graph.UnGraph.edge_endpoints</a></div>
+<div class="ref-item" id="graph-UnGraph-edge_endpoints"><a class="ref-name" href="#graph-UnGraph-edge_endpoints">graph.UnGraph.edge_endpoints</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1237" target="_blank" rel="noopener" aria-label="graph.UnGraph.edge_endpoints on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.edge_endpoints<N, E>(g: UnGraph<N, E>, edge: EdgeId) -> Option<(NodeId, NodeId)>
 ```
 
-<div class="ref-item" id="graph-UnGraph-edge_weight"><a class="ref-name" href="#graph-UnGraph-edge_weight">graph.UnGraph.edge_weight</a></div>
+<div class="ref-item" id="graph-UnGraph-edge_weight"><a class="ref-name" href="#graph-UnGraph-edge_weight">graph.UnGraph.edge_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1223" target="_blank" rel="noopener" aria-label="graph.UnGraph.edge_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.edge_weight<N, E>(g: UnGraph<N, E>, edge: EdgeId) -> Option<view E>
 ```
 
-<div class="ref-item" id="graph-UnGraph-edges_of"><a class="ref-name" href="#graph-UnGraph-edges_of">graph.UnGraph.edges_of</a></div>
+<div class="ref-item" id="graph-UnGraph-edges_of"><a class="ref-name" href="#graph-UnGraph-edges_of">graph.UnGraph.edges_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1297" target="_blank" rel="noopener" aria-label="graph.UnGraph.edges_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.edges_of<N, E>(g: UnGraph<N, E>, node: NodeId) -> Vec<EdgeRef> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-find_edge"><a class="ref-name" href="#graph-UnGraph-find_edge">graph.UnGraph.find_edge</a></div>
+<div class="ref-item" id="graph-UnGraph-find_edge"><a class="ref-name" href="#graph-UnGraph-find_edge">graph.UnGraph.find_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1256" target="_blank" rel="noopener" aria-label="graph.UnGraph.find_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.find_edge<N, E>(g: UnGraph<N, E>, a: NodeId, b: NodeId) -> Option<EdgeId>
 ```
 
-<div class="ref-item" id="graph-UnGraph-for_each_edge"><a class="ref-name" href="#graph-UnGraph-for_each_edge">graph.UnGraph.for_each_edge</a></div>
+<div class="ref-item" id="graph-UnGraph-for_each_edge"><a class="ref-name" href="#graph-UnGraph-for_each_edge">graph.UnGraph.for_each_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1324" target="_blank" rel="noopener" aria-label="graph.UnGraph.for_each_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.for_each_edge<N, E>(g: UnGraph<N, E>, node: NodeId, f: |EdgeId, NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-for_each_neighbor"><a class="ref-name" href="#graph-UnGraph-for_each_neighbor">graph.UnGraph.for_each_neighbor</a></div>
+<div class="ref-item" id="graph-UnGraph-for_each_neighbor"><a class="ref-name" href="#graph-UnGraph-for_each_neighbor">graph.UnGraph.for_each_neighbor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1312" target="_blank" rel="noopener" aria-label="graph.UnGraph.for_each_neighbor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.for_each_neighbor<N, E>(g: UnGraph<N, E>, node: NodeId, f: |NodeId| -> () from { f }) fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-is_empty"><a class="ref-name" href="#graph-UnGraph-is_empty">graph.UnGraph.is_empty</a></div>
+<div class="ref-item" id="graph-UnGraph-is_empty"><a class="ref-name" href="#graph-UnGraph-is_empty">graph.UnGraph.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1084" target="_blank" rel="noopener" aria-label="graph.UnGraph.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.is_empty<N, E>(g: UnGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-UnGraph-neighbors"><a class="ref-name" href="#graph-UnGraph-neighbors">graph.UnGraph.neighbors</a></div>
+<div class="ref-item" id="graph-UnGraph-neighbors"><a class="ref-name" href="#graph-UnGraph-neighbors">graph.UnGraph.neighbors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1283" target="_blank" rel="noopener" aria-label="graph.UnGraph.neighbors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.neighbors<N, E>(g: UnGraph<N, E>, node: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-new"><a class="ref-name" href="#graph-UnGraph-new">graph.UnGraph.new</a></div>
+<div class="ref-item" id="graph-UnGraph-new"><a class="ref-name" href="#graph-UnGraph-new">graph.UnGraph.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1055" target="_blank" rel="noopener" aria-label="graph.UnGraph.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.new<N, E>() -> UnGraph<N, E>
 ```
 
-<div class="ref-item" id="graph-UnGraph-node_count"><a class="ref-name" href="#graph-UnGraph-node_count">graph.UnGraph.node_count</a></div>
+<div class="ref-item" id="graph-UnGraph-node_count"><a class="ref-name" href="#graph-UnGraph-node_count">graph.UnGraph.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1074" target="_blank" rel="noopener" aria-label="graph.UnGraph.node_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.node_count<N, E>(g: UnGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-UnGraph-node_weight"><a class="ref-name" href="#graph-UnGraph-node_weight">graph.UnGraph.node_weight</a></div>
+<div class="ref-item" id="graph-UnGraph-node_weight"><a class="ref-name" href="#graph-UnGraph-node_weight">graph.UnGraph.node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1213" target="_blank" rel="noopener" aria-label="graph.UnGraph.node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.node_weight<N, E>(g: UnGraph<N, E>, node: NodeId) -> Option<view N>
 ```
 
-<div class="ref-item" id="graph-UnGraph-remove_edge"><a class="ref-name" href="#graph-UnGraph-remove_edge">graph.UnGraph.remove_edge</a></div>
+<div class="ref-item" id="graph-UnGraph-remove_edge"><a class="ref-name" href="#graph-UnGraph-remove_edge">graph.UnGraph.remove_edge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1142" target="_blank" rel="noopener" aria-label="graph.UnGraph.remove_edge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.remove_edge<N, E>(mut g: UnGraph<N, E>, edge: EdgeId) -> E fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-remove_node"><a class="ref-name" href="#graph-UnGraph-remove_node">graph.UnGraph.remove_node</a></div>
+<div class="ref-item" id="graph-UnGraph-remove_node"><a class="ref-name" href="#graph-UnGraph-remove_node">graph.UnGraph.remove_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1182" target="_blank" rel="noopener" aria-label="graph.UnGraph.remove_node on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.remove_node<N, E>(mut g: UnGraph<N, E>, node: NodeId) -> N fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-set_edge_weight"><a class="ref-name" href="#graph-UnGraph-set_edge_weight">graph.UnGraph.set_edge_weight</a></div>
+<div class="ref-item" id="graph-UnGraph-set_edge_weight"><a class="ref-name" href="#graph-UnGraph-set_edge_weight">graph.UnGraph.set_edge_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1227" target="_blank" rel="noopener" aria-label="graph.UnGraph.set_edge_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.set_edge_weight<N, E>(mut g: UnGraph<N, E>, edge: EdgeId, move weight: E) -> E fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-set_node_weight"><a class="ref-name" href="#graph-UnGraph-set_node_weight">graph.UnGraph.set_node_weight</a></div>
+<div class="ref-item" id="graph-UnGraph-set_node_weight"><a class="ref-name" href="#graph-UnGraph-set_node_weight">graph.UnGraph.set_node_weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1217" target="_blank" rel="noopener" aria-label="graph.UnGraph.set_node_weight on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.set_node_weight<N, E>(mut g: UnGraph<N, E>, node: NodeId, move weight: N) -> N fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-with_capacity"><a class="ref-name" href="#graph-UnGraph-with_capacity">graph.UnGraph.with_capacity</a></div>
+<div class="ref-item" id="graph-UnGraph-with_capacity"><a class="ref-name" href="#graph-UnGraph-with_capacity">graph.UnGraph.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/graph.blood#L1064" target="_blank" rel="noopener" aria-label="graph.UnGraph.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.with_capacity<N, E>(node_cap: u64, edge_cap: u64) -> UnGraph<N, E>
@@ -1070,17 +1075,19 @@ pub fn UnGraph.with_capacity<N, E>(node_cap: u64, edge_cap: u64) -> UnGraph<N, E
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="graph-Eq_for_EdgeId">Eq for graph.EdgeId</code> <code id="graph-Eq_for_EdgeRef">Eq for graph.EdgeRef</code> <code id="graph-Eq_for_Error">Eq for graph.Error</code> <code id="graph-Eq_for_Link">Eq for graph.Link</code> <code id="graph-Eq_for_NodeHead">Eq for graph.NodeHead</code> <code id="graph-Eq_for_NodeId">Eq for graph.NodeId</code> <code id="graph-Eq_for_PathF64">Eq for graph.PathF64</code> <code id="graph-Eq_for_PathU64">Eq for graph.PathU64</code> <code id="graph-Hash_for_EdgeId">Hash for graph.EdgeId</code> <code id="graph-Hash_for_EdgeRef">Hash for graph.EdgeRef</code> <code id="graph-Hash_for_NodeId">Hash for graph.NodeId</code> <code id="graph-Ord_for_EdgeId">Ord for graph.EdgeId</code> <code id="graph-Ord_for_EdgeRef">Ord for graph.EdgeRef</code> <code id="graph-Ord_for_NodeId">Ord for graph.NodeId</code> <code id="graph-Show_for_EdgeId">Show for graph.EdgeId</code> <code id="graph-Show_for_EdgeRef">Show for graph.EdgeRef</code> <code id="graph-Show_for_Error">Show for graph.Error</code> <code id="graph-Show_for_NodeId">Show for graph.NodeId</code> <code id="graph-Show_for_PathF64">Show for graph.PathF64</code> <code id="graph-Show_for_PathU64">Show for graph.PathU64</code></p>
+<p class="ref-impls"><code id="graph-Eq_for_EdgeId">Eq for graph.EdgeId</code> <code id="graph-Eq_for_EdgeRef">Eq for graph.EdgeRef</code> <code id="graph-Eq_for_Error">Eq for graph.Error</code> <code id="graph-Eq_for_Link">Eq for graph.Link</code> <code id="graph-Eq_for_NodeHead">Eq for graph.NodeHead</code> <code id="graph-Eq_for_NodeId">Eq for graph.NodeId</code> <code id="graph-Eq_for_PathF64">Eq for graph.PathF64</code> <code id="graph-Eq_for_PathU64">Eq for graph.PathU64</code> <code id="graph-Hash_for_EdgeId">Hash for graph.EdgeId</code> <code id="graph-Hash_for_EdgeRef">Hash for graph.EdgeRef</code> <code id="graph-Hash_for_NodeId">Hash for graph.NodeId</code> <code id="graph-Ord_for_EdgeId">Ord for graph.EdgeId</code> <code id="graph-Ord_for_EdgeRef">Ord for graph.EdgeRef</code> <code id="graph-Ord_for_NodeId">Ord for graph.NodeId</code> <code id="graph-PredecessorLookup_for_PredecessorTable">PredecessorLookup for graph.PredecessorTable</code> <code id="graph-Show_for_EdgeId">Show for graph.EdgeId</code> <code id="graph-Show_for_EdgeRef">Show for graph.EdgeRef</code> <code id="graph-Show_for_Error">Show for graph.Error</code> <code id="graph-Show_for_NodeId">Show for graph.NodeId</code> <code id="graph-Show_for_PathF64">Show for graph.PathF64</code> <code id="graph-Show_for_PathU64">Show for graph.PathU64</code></p>
 
 
 ## pkg/graph/shortest.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="graph-CsrDiGraph-astar_u64"><a class="ref-name" href="#graph-CsrDiGraph-astar_u64">graph.CsrDiGraph.astar_u64</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-astar_u64"><a class="ref-name" href="#graph-CsrDiGraph-astar_u64">graph.CsrDiGraph.astar_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2191" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.astar_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn CsrDiGraph.astar_u64<N>(g: CsrDiGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: |NodeId| -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
+pub fn CsrDiGraph.astar_u64<N>(g: CsrDiGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: NodeId -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
 ```
 
 Finds a shortest `u64`-weighted path from `start` to `goal` using A*.
@@ -1092,37 +1099,47 @@ with a consistent heuristic, nodes reopen only when `g + h` saturates at `u64.MA
 creates a priority tie. Fails `Error.DistanceOverflow` only when `goal` is reachable and
 every path overflows `u64.MAX - 1`.
 
-<div class="ref-item" id="graph-CsrDiGraph-bellman_ford_f64"><a class="ref-name" href="#graph-CsrDiGraph-bellman_ford_f64">graph.CsrDiGraph.bellman_ford_f64</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-bellman_ford_f64"><a class="ref-name" href="#graph-CsrDiGraph-bellman_ford_f64">graph.CsrDiGraph.bellman_ford_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2235" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.bellman_ford_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.bellman_ford_f64<N>(g: CsrDiGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-bellman_ford_i64"><a class="ref-name" href="#graph-CsrDiGraph-bellman_ford_i64">graph.CsrDiGraph.bellman_ford_i64</a></div>
+Computes single-source `f64` shortest paths via Bellman-Ford. Relaxations run in rounded
+binary64 first; a reachable negative cycle completely absorbed by rounding (so `dist[u] + w`
+never strictly decreases `dist[v]`, such as `2^60 + (-1.0)`) does not trigger the exact
+cycle-resolution fallback.
+`Error.NonFiniteWeight` reports the CSR adjacency slot index in `edge`.
+
+<div class="ref-item" id="graph-CsrDiGraph-bellman_ford_i64"><a class="ref-name" href="#graph-CsrDiGraph-bellman_ford_i64">graph.CsrDiGraph.bellman_ford_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2226" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.bellman_ford_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.bellman_ford_i64<N>(g: CsrDiGraph<N, i64>, start: NodeId) -> ShortestPathsI64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_distances_f64">graph.CsrDiGraph.dijkstra_distances_f64</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_distances_f64">graph.CsrDiGraph.dijkstra_distances_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2201" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_distances_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_distances_f64<N>(g: CsrDiGraph<N, f64>, start: NodeId) -> DistancesF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_distances_u64">graph.CsrDiGraph.dijkstra_distances_u64</a></div>
+Computes single-source `f64` Dijkstra distances; weight errors report the CSR slot index in `edge`.
+
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_distances_u64">graph.CsrDiGraph.dijkstra_distances_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2167" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_distances_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_distances_u64<N>(g: CsrDiGraph<N, u64>, start: NodeId) -> DistancesU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_f64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_f64">graph.CsrDiGraph.dijkstra_f64</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_f64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_f64">graph.CsrDiGraph.dijkstra_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2206" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_f64<N>(g: CsrDiGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_f64_to">graph.CsrDiGraph.dijkstra_f64_to</a></div>
+Computes single-source `f64` Dijkstra paths; weight errors report the CSR slot index in `edge`.
+
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_f64_to">graph.CsrDiGraph.dijkstra_f64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2218" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_f64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_f64_to<N>(g: CsrDiGraph<N, f64>, start: NodeId, goal: NodeId) -> Option<PathF64> fails { Error }
@@ -1134,24 +1151,25 @@ weights, stopping early when `start == goal` or as soon as `goal` is popped.
 Only edges scanned before stopping are checked for `Error.NegativeWeight`,
 `Error.NonFiniteWeight`, and `Error.DistanceOverflow`; negative or non-finite edges outside
 the settled prefix are not inspected. Use `dijkstra_f64` to validate the full reachable
-subgraph, or `bellman_ford_f64` when negative weights may be present.
+subgraph, or `bellman_ford_f64` when negative weights may be present. Weight errors report
+the CSR adjacency slot index in `edge`.
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_u64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_u64">graph.CsrDiGraph.dijkstra_u64</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_u64"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_u64">graph.CsrDiGraph.dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2171" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_u64<N>(g: CsrDiGraph<N, u64>, start: NodeId) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_u64_to">graph.CsrDiGraph.dijkstra_u64_to</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-CsrDiGraph-dijkstra_u64_to">graph.CsrDiGraph.dijkstra_u64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2175" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dijkstra_u64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dijkstra_u64_to<N>(g: CsrDiGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-astar_u64"><a class="ref-name" href="#graph-CsrUnGraph-astar_u64">graph.CsrUnGraph.astar_u64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-astar_u64"><a class="ref-name" href="#graph-CsrUnGraph-astar_u64">graph.CsrUnGraph.astar_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2284" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.astar_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn CsrUnGraph.astar_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: |NodeId| -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
+pub fn CsrUnGraph.astar_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: NodeId -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
 ```
 
 Finds a shortest `u64`-weighted path from `start` to `goal` using A*.
@@ -1163,19 +1181,26 @@ with a consistent heuristic, nodes reopen only when `g + h` saturates at `u64.MA
 creates a priority tie. Fails `Error.DistanceOverflow` only when `goal` is reachable and
 every path overflows `u64.MAX - 1`.
 
-<div class="ref-item" id="graph-CsrUnGraph-bellman_ford_f64"><a class="ref-name" href="#graph-CsrUnGraph-bellman_ford_f64">graph.CsrUnGraph.bellman_ford_f64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-bellman_ford_f64"><a class="ref-name" href="#graph-CsrUnGraph-bellman_ford_f64">graph.CsrUnGraph.bellman_ford_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2331" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bellman_ford_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bellman_ford_f64<N>(g: CsrUnGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-bellman_ford_i64"><a class="ref-name" href="#graph-CsrUnGraph-bellman_ford_i64">graph.CsrUnGraph.bellman_ford_i64</a></div>
+Computes single-source `f64` shortest paths via Bellman-Ford. Relaxations run in rounded
+binary64 first; a reachable negative cycle completely absorbed by rounding (so `dist[u] + w`
+never strictly decreases `dist[v]`, such as `2^60 + (-1.0)`) does not trigger the exact
+cycle-resolution fallback.
+`Error.NonFiniteWeight` reports the CSR adjacency slot index in `edge` (which can be
+`>= edge_count()`).
+
+<div class="ref-item" id="graph-CsrUnGraph-bellman_ford_i64"><a class="ref-name" href="#graph-CsrUnGraph-bellman_ford_i64">graph.CsrUnGraph.bellman_ford_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2321" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bellman_ford_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bellman_ford_i64<N>(g: CsrUnGraph<N, i64>, start: NodeId) -> ShortestPathsI64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-CsrUnGraph-bidirectional_dijkstra_cost_u64">graph.CsrUnGraph.bidirectional_dijkstra_cost_u64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-CsrUnGraph-bidirectional_dijkstra_cost_u64">graph.CsrUnGraph.bidirectional_dijkstra_cost_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2267" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bidirectional_dijkstra_cost_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bidirectional_dijkstra_cost_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<u64> fails { Error }
@@ -1183,31 +1208,37 @@ pub fn CsrUnGraph.bidirectional_dijkstra_cost_u64<N>(g: CsrUnGraph<N, u64>, star
 
 Cost-only bidirectional Dijkstra on `CsrUnGraph<N, u64>` (skips path reconstruction).
 
-<div class="ref-item" id="graph-CsrUnGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-CsrUnGraph-bidirectional_dijkstra_u64">graph.CsrUnGraph.bidirectional_dijkstra_u64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-CsrUnGraph-bidirectional_dijkstra_u64">graph.CsrUnGraph.bidirectional_dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2257" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bidirectional_dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bidirectional_dijkstra_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_distances_f64">graph.CsrUnGraph.dijkstra_distances_f64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_distances_f64">graph.CsrUnGraph.dijkstra_distances_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2295" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_distances_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_distances_f64<N>(g: CsrUnGraph<N, f64>, start: NodeId) -> DistancesF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_distances_u64">graph.CsrUnGraph.dijkstra_distances_u64</a></div>
+Computes single-source `f64` Dijkstra distances; weight errors report the CSR slot index in
+`edge` (which can be `>= edge_count()`).
+
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_distances_u64">graph.CsrUnGraph.dijkstra_distances_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2241" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_distances_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_distances_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId) -> DistancesU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_f64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_f64">graph.CsrUnGraph.dijkstra_f64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_f64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_f64">graph.CsrUnGraph.dijkstra_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2301" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_f64<N>(g: CsrUnGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_f64_to">graph.CsrUnGraph.dijkstra_f64_to</a></div>
+Computes single-source `f64` Dijkstra paths; weight errors report the CSR slot index in
+`edge` (which can be `>= edge_count()`).
+
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_f64_to">graph.CsrUnGraph.dijkstra_f64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2313" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_f64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_f64_to<N>(g: CsrUnGraph<N, f64>, start: NodeId, goal: NodeId) -> Option<PathF64> fails { Error }
@@ -1219,24 +1250,25 @@ weights, stopping early when `start == goal` or as soon as `goal` is popped.
 Only edges scanned before stopping are checked for `Error.NegativeWeight`,
 `Error.NonFiniteWeight`, and `Error.DistanceOverflow`; negative or non-finite edges outside
 the settled prefix are not inspected. Use `dijkstra_f64` to validate the full reachable
-subgraph, or `bellman_ford_f64` when negative weights may be present.
+subgraph, or `bellman_ford_f64` when negative weights may be present. Weight errors report
+the CSR adjacency slot index in `edge` (which can be `>= edge_count()`).
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_u64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_u64">graph.CsrUnGraph.dijkstra_u64</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_u64"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_u64">graph.CsrUnGraph.dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2245" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_u64<N>(g: CsrUnGraph<N, u64>, start: NodeId) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_u64_to">graph.CsrUnGraph.dijkstra_u64_to</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-CsrUnGraph-dijkstra_u64_to">graph.CsrUnGraph.dijkstra_u64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2249" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dijkstra_u64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dijkstra_u64_to<N>(g: CsrUnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-astar_u64"><a class="ref-name" href="#graph-DiGraph-astar_u64">graph.DiGraph.astar_u64</a></div>
+<div class="ref-item" id="graph-DiGraph-astar_u64"><a class="ref-name" href="#graph-DiGraph-astar_u64">graph.DiGraph.astar_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2028" target="_blank" rel="noopener" aria-label="graph.DiGraph.astar_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn DiGraph.astar_u64<N>(g: DiGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: |NodeId| -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
+pub fn DiGraph.astar_u64<N>(g: DiGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: NodeId -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
 ```
 
 Finds a shortest `u64`-weighted path from `start` to `goal` using A*.
@@ -1248,19 +1280,24 @@ with a consistent heuristic, nodes reopen only when `g + h` saturates at `u64.MA
 creates a priority tie. Fails `Error.DistanceOverflow` only when `goal` is reachable and
 every path overflows `u64.MAX - 1`.
 
-<div class="ref-item" id="graph-DiGraph-bellman_ford_f64"><a class="ref-name" href="#graph-DiGraph-bellman_ford_f64">graph.DiGraph.bellman_ford_f64</a></div>
+<div class="ref-item" id="graph-DiGraph-bellman_ford_f64"><a class="ref-name" href="#graph-DiGraph-bellman_ford_f64">graph.DiGraph.bellman_ford_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2072" target="_blank" rel="noopener" aria-label="graph.DiGraph.bellman_ford_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bellman_ford_f64<N>(g: DiGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-bellman_ford_i64"><a class="ref-name" href="#graph-DiGraph-bellman_ford_i64">graph.DiGraph.bellman_ford_i64</a></div>
+Computes single-source `f64` shortest paths via Bellman-Ford. Relaxations run in rounded
+binary64 first; a reachable negative cycle completely absorbed by rounding (so `dist[u] + w`
+never strictly decreases `dist[v]`, such as `2^60 + (-1.0)`) does not trigger the exact
+cycle-resolution fallback.
+
+<div class="ref-item" id="graph-DiGraph-bellman_ford_i64"><a class="ref-name" href="#graph-DiGraph-bellman_ford_i64">graph.DiGraph.bellman_ford_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2064" target="_blank" rel="noopener" aria-label="graph.DiGraph.bellman_ford_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bellman_ford_i64<N>(g: DiGraph<N, i64>, start: NodeId) -> ShortestPathsI64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-DiGraph-bidirectional_dijkstra_cost_u64">graph.DiGraph.bidirectional_dijkstra_cost_u64</a></div>
+<div class="ref-item" id="graph-DiGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-DiGraph-bidirectional_dijkstra_cost_u64">graph.DiGraph.bidirectional_dijkstra_cost_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2012" target="_blank" rel="noopener" aria-label="graph.DiGraph.bidirectional_dijkstra_cost_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bidirectional_dijkstra_cost_u64<N>(g: DiGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<u64> fails { Error }
@@ -1268,31 +1305,31 @@ pub fn DiGraph.bidirectional_dijkstra_cost_u64<N>(g: DiGraph<N, u64>, start: Nod
 
 Cost-only bidirectional Dijkstra on `DiGraph<N, u64>` (skips path reconstruction).
 
-<div class="ref-item" id="graph-DiGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-DiGraph-bidirectional_dijkstra_u64">graph.DiGraph.bidirectional_dijkstra_u64</a></div>
+<div class="ref-item" id="graph-DiGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-DiGraph-bidirectional_dijkstra_u64">graph.DiGraph.bidirectional_dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2003" target="_blank" rel="noopener" aria-label="graph.DiGraph.bidirectional_dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bidirectional_dijkstra_u64<N>(g: DiGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-DiGraph-dijkstra_distances_f64">graph.DiGraph.dijkstra_distances_f64</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-DiGraph-dijkstra_distances_f64">graph.DiGraph.dijkstra_distances_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2037" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_distances_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_distances_f64<N>(g: DiGraph<N, f64>, start: NodeId) -> DistancesF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-DiGraph-dijkstra_distances_u64">graph.DiGraph.dijkstra_distances_u64</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-DiGraph-dijkstra_distances_u64">graph.DiGraph.dijkstra_distances_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L1991" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_distances_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_distances_u64<N>(g: DiGraph<N, u64>, start: NodeId) -> DistancesU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_f64"><a class="ref-name" href="#graph-DiGraph-dijkstra_f64">graph.DiGraph.dijkstra_f64</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_f64"><a class="ref-name" href="#graph-DiGraph-dijkstra_f64">graph.DiGraph.dijkstra_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2041" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_f64<N>(g: DiGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-DiGraph-dijkstra_f64_to">graph.DiGraph.dijkstra_f64_to</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-DiGraph-dijkstra_f64_to">graph.DiGraph.dijkstra_f64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2052" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_f64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_f64_to<N>(g: DiGraph<N, f64>, start: NodeId, goal: NodeId) -> Option<PathF64> fails { Error }
@@ -1306,28 +1343,28 @@ Only edges scanned before stopping are checked for `Error.NegativeWeight`,
 the settled prefix are not inspected. Use `dijkstra_f64` to validate the full reachable
 subgraph, or `bellman_ford_f64` when negative weights may be present.
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_u64"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64">graph.DiGraph.dijkstra_u64</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_u64"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64">graph.DiGraph.dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L1995" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_u64<N>(g: DiGraph<N, u64>, start: NodeId) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_u64_by"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64_by">graph.DiGraph.dijkstra_u64_by</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_u64_by"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64_by">graph.DiGraph.dijkstra_u64_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2056" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_u64_by on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn DiGraph.dijkstra_u64_by<N, E>(g: DiGraph<N, E>, start: NodeId, weight_of: |view E| -> u64 from { weight_of }) -> ShortestPathsU64 fails { Error }
+pub fn DiGraph.dijkstra_u64_by<N, E>(g: DiGraph<N, E>, start: NodeId, weight_of: (view E) -> u64 from { weight_of }) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64_to">graph.DiGraph.dijkstra_u64_to</a></div>
+<div class="ref-item" id="graph-DiGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-DiGraph-dijkstra_u64_to">graph.DiGraph.dijkstra_u64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L1999" target="_blank" rel="noopener" aria-label="graph.DiGraph.dijkstra_u64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dijkstra_u64_to<N>(g: DiGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-astar_u64"><a class="ref-name" href="#graph-UnGraph-astar_u64">graph.UnGraph.astar_u64</a></div>
+<div class="ref-item" id="graph-UnGraph-astar_u64"><a class="ref-name" href="#graph-UnGraph-astar_u64">graph.UnGraph.astar_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2117" target="_blank" rel="noopener" aria-label="graph.UnGraph.astar_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn UnGraph.astar_u64<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: |NodeId| -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
+pub fn UnGraph.astar_u64<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeId, heuristic: NodeId -> u64 from { heuristic }) -> Option<PathU64> fails { Error }
 ```
 
 Finds a shortest `u64`-weighted path from `start` to `goal` using A*.
@@ -1339,19 +1376,24 @@ with a consistent heuristic, nodes reopen only when `g + h` saturates at `u64.MA
 creates a priority tie. Fails `Error.DistanceOverflow` only when `goal` is reachable and
 every path overflows `u64.MAX - 1`.
 
-<div class="ref-item" id="graph-UnGraph-bellman_ford_f64"><a class="ref-name" href="#graph-UnGraph-bellman_ford_f64">graph.UnGraph.bellman_ford_f64</a></div>
+<div class="ref-item" id="graph-UnGraph-bellman_ford_f64"><a class="ref-name" href="#graph-UnGraph-bellman_ford_f64">graph.UnGraph.bellman_ford_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2161" target="_blank" rel="noopener" aria-label="graph.UnGraph.bellman_ford_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bellman_ford_f64<N>(g: UnGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-bellman_ford_i64"><a class="ref-name" href="#graph-UnGraph-bellman_ford_i64">graph.UnGraph.bellman_ford_i64</a></div>
+Computes single-source `f64` shortest paths via Bellman-Ford. Relaxations run in rounded
+binary64 first; a reachable negative cycle completely absorbed by rounding (so `dist[u] + w`
+never strictly decreases `dist[v]`, such as `2^60 + (-1.0)`) does not trigger the exact
+cycle-resolution fallback.
+
+<div class="ref-item" id="graph-UnGraph-bellman_ford_i64"><a class="ref-name" href="#graph-UnGraph-bellman_ford_i64">graph.UnGraph.bellman_ford_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2153" target="_blank" rel="noopener" aria-label="graph.UnGraph.bellman_ford_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bellman_ford_i64<N>(g: UnGraph<N, i64>, start: NodeId) -> ShortestPathsI64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-UnGraph-bidirectional_dijkstra_cost_u64">graph.UnGraph.bidirectional_dijkstra_cost_u64</a></div>
+<div class="ref-item" id="graph-UnGraph-bidirectional_dijkstra_cost_u64"><a class="ref-name" href="#graph-UnGraph-bidirectional_dijkstra_cost_u64">graph.UnGraph.bidirectional_dijkstra_cost_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2100" target="_blank" rel="noopener" aria-label="graph.UnGraph.bidirectional_dijkstra_cost_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bidirectional_dijkstra_cost_u64<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<u64> fails { Error }
@@ -1359,31 +1401,31 @@ pub fn UnGraph.bidirectional_dijkstra_cost_u64<N>(g: UnGraph<N, u64>, start: Nod
 
 Cost-only bidirectional Dijkstra on `UnGraph<N, u64>` (skips path reconstruction).
 
-<div class="ref-item" id="graph-UnGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-UnGraph-bidirectional_dijkstra_u64">graph.UnGraph.bidirectional_dijkstra_u64</a></div>
+<div class="ref-item" id="graph-UnGraph-bidirectional_dijkstra_u64"><a class="ref-name" href="#graph-UnGraph-bidirectional_dijkstra_u64">graph.UnGraph.bidirectional_dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2090" target="_blank" rel="noopener" aria-label="graph.UnGraph.bidirectional_dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bidirectional_dijkstra_u64<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-UnGraph-dijkstra_distances_f64">graph.UnGraph.dijkstra_distances_f64</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_distances_f64"><a class="ref-name" href="#graph-UnGraph-dijkstra_distances_f64">graph.UnGraph.dijkstra_distances_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2126" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_distances_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_distances_f64<N>(g: UnGraph<N, f64>, start: NodeId) -> DistancesF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-UnGraph-dijkstra_distances_u64">graph.UnGraph.dijkstra_distances_u64</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_distances_u64"><a class="ref-name" href="#graph-UnGraph-dijkstra_distances_u64">graph.UnGraph.dijkstra_distances_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2078" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_distances_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_distances_u64<N>(g: UnGraph<N, u64>, start: NodeId) -> DistancesU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_f64"><a class="ref-name" href="#graph-UnGraph-dijkstra_f64">graph.UnGraph.dijkstra_f64</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_f64"><a class="ref-name" href="#graph-UnGraph-dijkstra_f64">graph.UnGraph.dijkstra_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2130" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_f64<N>(g: UnGraph<N, f64>, start: NodeId) -> ShortestPathsF64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-UnGraph-dijkstra_f64_to">graph.UnGraph.dijkstra_f64_to</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_f64_to"><a class="ref-name" href="#graph-UnGraph-dijkstra_f64_to">graph.UnGraph.dijkstra_f64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2141" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_f64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_f64_to<N>(g: UnGraph<N, f64>, start: NodeId, goal: NodeId) -> Option<PathF64> fails { Error }
@@ -1397,19 +1439,19 @@ Only edges scanned before stopping are checked for `Error.NegativeWeight`,
 the settled prefix are not inspected. Use `dijkstra_f64` to validate the full reachable
 subgraph, or `bellman_ford_f64` when negative weights may be present.
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_u64"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64">graph.UnGraph.dijkstra_u64</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_u64"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64">graph.UnGraph.dijkstra_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2082" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_u64<N>(g: UnGraph<N, u64>, start: NodeId) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_u64_by"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64_by">graph.UnGraph.dijkstra_u64_by</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_u64_by"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64_by">graph.UnGraph.dijkstra_u64_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2145" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_u64_by on GitHub">source ↗</a></div>
 
 ```blood sig
-pub fn UnGraph.dijkstra_u64_by<N, E>(g: UnGraph<N, E>, start: NodeId, weight_of: |view E| -> u64 from { weight_of }) -> ShortestPathsU64 fails { Error }
+pub fn UnGraph.dijkstra_u64_by<N, E>(g: UnGraph<N, E>, start: NodeId, weight_of: (view E) -> u64 from { weight_of }) -> ShortestPathsU64 fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64_to">graph.UnGraph.dijkstra_u64_to</a></div>
+<div class="ref-item" id="graph-UnGraph-dijkstra_u64_to"><a class="ref-name" href="#graph-UnGraph-dijkstra_u64_to">graph.UnGraph.dijkstra_u64_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/shortest.blood#L2086" target="_blank" rel="noopener" aria-label="graph.UnGraph.dijkstra_u64_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dijkstra_u64_to<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeId) -> Option<PathU64> fails { Error }
@@ -1417,56 +1459,58 @@ pub fn UnGraph.dijkstra_u64_to<N>(g: UnGraph<N, u64>, start: NodeId, goal: NodeI
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="graph-Eq_for_SparseSlot">Eq for graph.SparseSlot</code></p>
+<p class="ref-impls"><code id="graph-Eq_for_PairOutcome">Eq for graph.PairOutcome</code> <code id="graph-Eq_for_PathMode">Eq for graph.PathMode</code> <code id="graph-HeapKey_for_f64">HeapKey for f64</code> <code id="graph-HeapKey_for_u64">HeapKey for u64</code> <code id="graph-PredecessorLookup_for_SparseDistMap">PredecessorLookup for graph.SparseDistMap</code> <code id="graph-PredecessorSink_for_NoPredecessors">PredecessorSink for graph.NoPredecessors</code> <code id="graph-PredecessorSink_for_PredecessorTable">PredecessorSink for graph.PredecessorTable</code> <code id="graph-SparseDistMap-Eq_for_Slot">Eq for graph.SparseDistMap.Slot</code> <code id="graph-WeightedAdj_for_CsrWeightedAdj">impl&lt;W> WeightedAdj&lt;W> for graph.CsrWeightedAdj&lt;W></code> <code id="graph-WeightedAdj_for_LinkedWeightedAdj">impl&lt;W> WeightedAdj&lt;W> for graph.LinkedWeightedAdj&lt;W></code></p>
 
 
 ## pkg/graph/topo_scc.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="graph-CsrDiGraph-is_acyclic"><a class="ref-name" href="#graph-CsrDiGraph-is_acyclic">graph.CsrDiGraph.is_acyclic</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-is_acyclic"><a class="ref-name" href="#graph-CsrDiGraph-is_acyclic">graph.CsrDiGraph.is_acyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L295" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.is_acyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.is_acyclic<N, E>(g: CsrDiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-is_cyclic"><a class="ref-name" href="#graph-CsrDiGraph-is_cyclic">graph.CsrDiGraph.is_cyclic</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-is_cyclic"><a class="ref-name" href="#graph-CsrDiGraph-is_cyclic">graph.CsrDiGraph.is_cyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L306" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.is_cyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.is_cyclic<N, E>(g: CsrDiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-tarjan_scc"><a class="ref-name" href="#graph-CsrDiGraph-tarjan_scc">graph.CsrDiGraph.tarjan_scc</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-tarjan_scc"><a class="ref-name" href="#graph-CsrDiGraph-tarjan_scc">graph.CsrDiGraph.tarjan_scc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L310" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.tarjan_scc on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.tarjan_scc<N, E>(g: CsrDiGraph<N, E>) -> Components
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-toposort"><a class="ref-name" href="#graph-CsrDiGraph-toposort">graph.CsrDiGraph.toposort</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-toposort"><a class="ref-name" href="#graph-CsrDiGraph-toposort">graph.CsrDiGraph.toposort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L280" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.toposort on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.toposort<N, E>(g: CsrDiGraph<N, E>) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-is_acyclic"><a class="ref-name" href="#graph-DiGraph-is_acyclic">graph.DiGraph.is_acyclic</a></div>
+<div class="ref-item" id="graph-DiGraph-is_acyclic"><a class="ref-name" href="#graph-DiGraph-is_acyclic">graph.DiGraph.is_acyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L261" target="_blank" rel="noopener" aria-label="graph.DiGraph.is_acyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.is_acyclic<N, E>(g: DiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-DiGraph-is_cyclic"><a class="ref-name" href="#graph-DiGraph-is_cyclic">graph.DiGraph.is_cyclic</a></div>
+<div class="ref-item" id="graph-DiGraph-is_cyclic"><a class="ref-name" href="#graph-DiGraph-is_cyclic">graph.DiGraph.is_cyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L272" target="_blank" rel="noopener" aria-label="graph.DiGraph.is_cyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.is_cyclic<N, E>(g: DiGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-DiGraph-tarjan_scc"><a class="ref-name" href="#graph-DiGraph-tarjan_scc">graph.DiGraph.tarjan_scc</a></div>
+<div class="ref-item" id="graph-DiGraph-tarjan_scc"><a class="ref-name" href="#graph-DiGraph-tarjan_scc">graph.DiGraph.tarjan_scc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L276" target="_blank" rel="noopener" aria-label="graph.DiGraph.tarjan_scc on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.tarjan_scc<N, E>(g: DiGraph<N, E>) -> Components
 ```
 
-<div class="ref-item" id="graph-DiGraph-toposort"><a class="ref-name" href="#graph-DiGraph-toposort">graph.DiGraph.toposort</a></div>
+<div class="ref-item" id="graph-DiGraph-toposort"><a class="ref-name" href="#graph-DiGraph-toposort">graph.DiGraph.toposort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/topo_scc.blood#L246" target="_blank" rel="noopener" aria-label="graph.DiGraph.toposort on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.toposort<N, E>(g: DiGraph<N, E>) -> Vec<NodeId> fails { Error }
@@ -1479,111 +1523,113 @@ pub fn DiGraph.toposort<N, E>(g: DiGraph<N, E>) -> Vec<NodeId> fails { Error }
 
 ## pkg/graph/traversal.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="graph-CsrDiGraph-bfs"><a class="ref-name" href="#graph-CsrDiGraph-bfs">graph.CsrDiGraph.bfs</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-bfs"><a class="ref-name" href="#graph-CsrDiGraph-bfs">graph.CsrDiGraph.bfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L593" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.bfs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.bfs<N, E>(g: CsrDiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-bfs_tree"><a class="ref-name" href="#graph-CsrDiGraph-bfs_tree">graph.CsrDiGraph.bfs_tree</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-bfs_tree"><a class="ref-name" href="#graph-CsrDiGraph-bfs_tree">graph.CsrDiGraph.bfs_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L597" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.bfs_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.bfs_tree<N, E>(g: CsrDiGraph<N, E>, start: NodeId) -> BfsTree fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-connected_component_count"><a class="ref-name" href="#graph-CsrDiGraph-connected_component_count">graph.CsrDiGraph.connected_component_count</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-connected_component_count"><a class="ref-name" href="#graph-CsrDiGraph-connected_component_count">graph.CsrDiGraph.connected_component_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L613" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.connected_component_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.connected_component_count<N, E>(g: CsrDiGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-connected_components"><a class="ref-name" href="#graph-CsrDiGraph-connected_components">graph.CsrDiGraph.connected_components</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-connected_components"><a class="ref-name" href="#graph-CsrDiGraph-connected_components">graph.CsrDiGraph.connected_components</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L621" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.connected_components on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.connected_components<N, E>(g: CsrDiGraph<N, E>) -> Components
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dfs_postorder"><a class="ref-name" href="#graph-CsrDiGraph-dfs_postorder">graph.CsrDiGraph.dfs_postorder</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dfs_postorder"><a class="ref-name" href="#graph-CsrDiGraph-dfs_postorder">graph.CsrDiGraph.dfs_postorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L605" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dfs_postorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dfs_postorder<N, E>(g: CsrDiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-dfs_preorder"><a class="ref-name" href="#graph-CsrDiGraph-dfs_preorder">graph.CsrDiGraph.dfs_preorder</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-dfs_preorder"><a class="ref-name" href="#graph-CsrDiGraph-dfs_preorder">graph.CsrDiGraph.dfs_preorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L601" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.dfs_preorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.dfs_preorder<N, E>(g: CsrDiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrDiGraph-has_path"><a class="ref-name" href="#graph-CsrDiGraph-has_path">graph.CsrDiGraph.has_path</a></div>
+<div class="ref-item" id="graph-CsrDiGraph-has_path"><a class="ref-name" href="#graph-CsrDiGraph-has_path">graph.CsrDiGraph.has_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L609" target="_blank" rel="noopener" aria-label="graph.CsrDiGraph.has_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrDiGraph.has_path<N, E>(g: CsrDiGraph<N, E>, from: NodeId, to: NodeId) -> bool fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-bfs"><a class="ref-name" href="#graph-CsrUnGraph-bfs">graph.CsrUnGraph.bfs</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-bfs"><a class="ref-name" href="#graph-CsrUnGraph-bfs">graph.CsrUnGraph.bfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L626" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bfs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bfs<N, E>(g: CsrUnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-bfs_tree"><a class="ref-name" href="#graph-CsrUnGraph-bfs_tree">graph.CsrUnGraph.bfs_tree</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-bfs_tree"><a class="ref-name" href="#graph-CsrUnGraph-bfs_tree">graph.CsrUnGraph.bfs_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L630" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.bfs_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.bfs_tree<N, E>(g: CsrUnGraph<N, E>, start: NodeId) -> BfsTree fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-connected_component_count"><a class="ref-name" href="#graph-CsrUnGraph-connected_component_count">graph.CsrUnGraph.connected_component_count</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-connected_component_count"><a class="ref-name" href="#graph-CsrUnGraph-connected_component_count">graph.CsrUnGraph.connected_component_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L646" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.connected_component_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.connected_component_count<N, E>(g: CsrUnGraph<N, E>) -> u64
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-connected_components"><a class="ref-name" href="#graph-CsrUnGraph-connected_components">graph.CsrUnGraph.connected_components</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-connected_components"><a class="ref-name" href="#graph-CsrUnGraph-connected_components">graph.CsrUnGraph.connected_components</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L654" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.connected_components on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.connected_components<N, E>(g: CsrUnGraph<N, E>) -> Components
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dfs_postorder"><a class="ref-name" href="#graph-CsrUnGraph-dfs_postorder">graph.CsrUnGraph.dfs_postorder</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dfs_postorder"><a class="ref-name" href="#graph-CsrUnGraph-dfs_postorder">graph.CsrUnGraph.dfs_postorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L638" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dfs_postorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dfs_postorder<N, E>(g: CsrUnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-dfs_preorder"><a class="ref-name" href="#graph-CsrUnGraph-dfs_preorder">graph.CsrUnGraph.dfs_preorder</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-dfs_preorder"><a class="ref-name" href="#graph-CsrUnGraph-dfs_preorder">graph.CsrUnGraph.dfs_preorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L634" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.dfs_preorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.dfs_preorder<N, E>(g: CsrUnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-has_path"><a class="ref-name" href="#graph-CsrUnGraph-has_path">graph.CsrUnGraph.has_path</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-has_path"><a class="ref-name" href="#graph-CsrUnGraph-has_path">graph.CsrUnGraph.has_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L642" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.has_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.has_path<N, E>(g: CsrUnGraph<N, E>, from: NodeId, to: NodeId) -> bool fails { Error }
 ```
 
-<div class="ref-item" id="graph-CsrUnGraph-is_cyclic"><a class="ref-name" href="#graph-CsrUnGraph-is_cyclic">graph.CsrUnGraph.is_cyclic</a></div>
+<div class="ref-item" id="graph-CsrUnGraph-is_cyclic"><a class="ref-name" href="#graph-CsrUnGraph-is_cyclic">graph.CsrUnGraph.is_cyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L659" target="_blank" rel="noopener" aria-label="graph.CsrUnGraph.is_cyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CsrUnGraph.is_cyclic<N, E>(g: CsrUnGraph<N, E>) -> bool
 ```
 
-<div class="ref-item" id="graph-DiGraph-bfs"><a class="ref-name" href="#graph-DiGraph-bfs">graph.DiGraph.bfs</a></div>
+<div class="ref-item" id="graph-DiGraph-bfs"><a class="ref-name" href="#graph-DiGraph-bfs">graph.DiGraph.bfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L518" target="_blank" rel="noopener" aria-label="graph.DiGraph.bfs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bfs<N, E>(g: DiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-bfs_tree"><a class="ref-name" href="#graph-DiGraph-bfs_tree">graph.DiGraph.bfs_tree</a></div>
+<div class="ref-item" id="graph-DiGraph-bfs_tree"><a class="ref-name" href="#graph-DiGraph-bfs_tree">graph.DiGraph.bfs_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L522" target="_blank" rel="noopener" aria-label="graph.DiGraph.bfs_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.bfs_tree<N, E>(g: DiGraph<N, E>, start: NodeId) -> BfsTree fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-connected_component_count"><a class="ref-name" href="#graph-DiGraph-connected_component_count">graph.DiGraph.connected_component_count</a></div>
+<div class="ref-item" id="graph-DiGraph-connected_component_count"><a class="ref-name" href="#graph-DiGraph-connected_component_count">graph.DiGraph.connected_component_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L539" target="_blank" rel="noopener" aria-label="graph.DiGraph.connected_component_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.connected_component_count<N, E>(g: DiGraph<N, E>) -> u64
@@ -1591,7 +1637,7 @@ pub fn DiGraph.connected_component_count<N, E>(g: DiGraph<N, E>) -> u64
 
 Number of weakly connected components in `g` via sequential Union-Find.
 
-<div class="ref-item" id="graph-DiGraph-connected_components"><a class="ref-name" href="#graph-DiGraph-connected_components">graph.DiGraph.connected_components</a></div>
+<div class="ref-item" id="graph-DiGraph-connected_components"><a class="ref-name" href="#graph-DiGraph-connected_components">graph.DiGraph.connected_components</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L548" target="_blank" rel="noopener" aria-label="graph.DiGraph.connected_components on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.connected_components<N, E>(g: DiGraph<N, E>) -> Components
@@ -1599,37 +1645,37 @@ pub fn DiGraph.connected_components<N, E>(g: DiGraph<N, E>) -> Components
 
 Weakly connected components of `g` (treating edges as undirected).
 
-<div class="ref-item" id="graph-DiGraph-dfs_postorder"><a class="ref-name" href="#graph-DiGraph-dfs_postorder">graph.DiGraph.dfs_postorder</a></div>
+<div class="ref-item" id="graph-DiGraph-dfs_postorder"><a class="ref-name" href="#graph-DiGraph-dfs_postorder">graph.DiGraph.dfs_postorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L530" target="_blank" rel="noopener" aria-label="graph.DiGraph.dfs_postorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dfs_postorder<N, E>(g: DiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-dfs_preorder"><a class="ref-name" href="#graph-DiGraph-dfs_preorder">graph.DiGraph.dfs_preorder</a></div>
+<div class="ref-item" id="graph-DiGraph-dfs_preorder"><a class="ref-name" href="#graph-DiGraph-dfs_preorder">graph.DiGraph.dfs_preorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L526" target="_blank" rel="noopener" aria-label="graph.DiGraph.dfs_preorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.dfs_preorder<N, E>(g: DiGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-DiGraph-has_path"><a class="ref-name" href="#graph-DiGraph-has_path">graph.DiGraph.has_path</a></div>
+<div class="ref-item" id="graph-DiGraph-has_path"><a class="ref-name" href="#graph-DiGraph-has_path">graph.DiGraph.has_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L534" target="_blank" rel="noopener" aria-label="graph.DiGraph.has_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DiGraph.has_path<N, E>(g: DiGraph<N, E>, from: NodeId, to: NodeId) -> bool fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-bfs"><a class="ref-name" href="#graph-UnGraph-bfs">graph.UnGraph.bfs</a></div>
+<div class="ref-item" id="graph-UnGraph-bfs"><a class="ref-name" href="#graph-UnGraph-bfs">graph.UnGraph.bfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L553" target="_blank" rel="noopener" aria-label="graph.UnGraph.bfs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bfs<N, E>(g: UnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-bfs_tree"><a class="ref-name" href="#graph-UnGraph-bfs_tree">graph.UnGraph.bfs_tree</a></div>
+<div class="ref-item" id="graph-UnGraph-bfs_tree"><a class="ref-name" href="#graph-UnGraph-bfs_tree">graph.UnGraph.bfs_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L557" target="_blank" rel="noopener" aria-label="graph.UnGraph.bfs_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.bfs_tree<N, E>(g: UnGraph<N, E>, start: NodeId) -> BfsTree fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-connected_component_count"><a class="ref-name" href="#graph-UnGraph-connected_component_count">graph.UnGraph.connected_component_count</a></div>
+<div class="ref-item" id="graph-UnGraph-connected_component_count"><a class="ref-name" href="#graph-UnGraph-connected_component_count">graph.UnGraph.connected_component_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L574" target="_blank" rel="noopener" aria-label="graph.UnGraph.connected_component_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.connected_component_count<N, E>(g: UnGraph<N, E>) -> u64
@@ -1637,7 +1683,7 @@ pub fn UnGraph.connected_component_count<N, E>(g: UnGraph<N, E>) -> u64
 
 Number of connected components in `UnGraph` via sequential Union-Find.
 
-<div class="ref-item" id="graph-UnGraph-connected_components"><a class="ref-name" href="#graph-UnGraph-connected_components">graph.UnGraph.connected_components</a></div>
+<div class="ref-item" id="graph-UnGraph-connected_components"><a class="ref-name" href="#graph-UnGraph-connected_components">graph.UnGraph.connected_components</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L583" target="_blank" rel="noopener" aria-label="graph.UnGraph.connected_components on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.connected_components<N, E>(g: UnGraph<N, E>) -> Components
@@ -1645,25 +1691,25 @@ pub fn UnGraph.connected_components<N, E>(g: UnGraph<N, E>) -> Components
 
 Connected components of `UnGraph`.
 
-<div class="ref-item" id="graph-UnGraph-dfs_postorder"><a class="ref-name" href="#graph-UnGraph-dfs_postorder">graph.UnGraph.dfs_postorder</a></div>
+<div class="ref-item" id="graph-UnGraph-dfs_postorder"><a class="ref-name" href="#graph-UnGraph-dfs_postorder">graph.UnGraph.dfs_postorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L565" target="_blank" rel="noopener" aria-label="graph.UnGraph.dfs_postorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dfs_postorder<N, E>(g: UnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-dfs_preorder"><a class="ref-name" href="#graph-UnGraph-dfs_preorder">graph.UnGraph.dfs_preorder</a></div>
+<div class="ref-item" id="graph-UnGraph-dfs_preorder"><a class="ref-name" href="#graph-UnGraph-dfs_preorder">graph.UnGraph.dfs_preorder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L561" target="_blank" rel="noopener" aria-label="graph.UnGraph.dfs_preorder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.dfs_preorder<N, E>(g: UnGraph<N, E>, start: NodeId) -> Vec<NodeId> fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-has_path"><a class="ref-name" href="#graph-UnGraph-has_path">graph.UnGraph.has_path</a></div>
+<div class="ref-item" id="graph-UnGraph-has_path"><a class="ref-name" href="#graph-UnGraph-has_path">graph.UnGraph.has_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L569" target="_blank" rel="noopener" aria-label="graph.UnGraph.has_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.has_path<N, E>(g: UnGraph<N, E>, from: NodeId, to: NodeId) -> bool fails { Error }
 ```
 
-<div class="ref-item" id="graph-UnGraph-is_cyclic"><a class="ref-name" href="#graph-UnGraph-is_cyclic">graph.UnGraph.is_cyclic</a></div>
+<div class="ref-item" id="graph-UnGraph-is_cyclic"><a class="ref-name" href="#graph-UnGraph-is_cyclic">graph.UnGraph.is_cyclic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/graph/traversal.blood#L589" target="_blank" rel="noopener" aria-label="graph.UnGraph.is_cyclic on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn UnGraph.is_cyclic<N, E>(g: UnGraph<N, E>) -> bool

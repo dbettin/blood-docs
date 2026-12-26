@@ -7,9 +7,9 @@ description: Early. GGUF model headers, metadata and tensor tables. 74 public it
 blood pkg add gguf
 ```
 
-This page has the README from [pkg/gguf](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/gguf) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/gguf](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/gguf) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
-Pure-Blood, zero-copy GGUF v2/v3 header, KV metadata, and tensor-table validator and reader (`namespace gguf`, `caps: []`, zero `unsafe`, zero FFI, zero dependencies). `inspect`, tensor lookup/iteration, and all KV readers except `Span.to_str`, `KvEntry.to_str`, and `get_str` allocate zero heap memory (`@budget(max_heap_allocs: 0)`).
+Pure-Blood, zero-copy GGUF v2/v3 header, KV metadata, and tensor-table validator and reader (`namespace gguf`, `caps: []`, zero `unsafe`, zero FFI, zero dependencies). `inspect`, tensor lookup/iteration, and all KV readers except `Span.to_str`, `KvEntry.to_str`, and `get_str` allocate zero heap memory (verified with `@budget(max_heap_allocs: 0)` test wrappers in `gguf_tests.blood`).
 
 Every read is bounds-checked and integer-overflow-safe against `u64` wraparound, nested array depth bombs, excessive counts/lengths, invalid booleans, non-power-of-two alignments, and malformed tensor descriptors. Callers pass a `[u8]` slice (full file or leading header prefix) and receive typed values or `None` instead of traps.
 
@@ -41,7 +41,7 @@ blood lint pkg/gguf/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -50,9 +50,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/gguf/gguf_kv.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="gguf-ArrayInfo"><a class="ref-name" href="#gguf-ArrayInfo">gguf.ArrayInfo</a></div>
+<div class="ref-item" id="gguf-ArrayInfo"><a class="ref-name" href="#gguf-ArrayInfo">gguf.ArrayInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L19" target="_blank" rel="noopener" aria-label="gguf.ArrayInfo on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ArrayInfo { elem_type: ValueType, count: u64, data_offset: u64 }
@@ -61,7 +63,7 @@ pub struct ArrayInfo { elem_type: ValueType, count: u64, data_offset: u64 }
 Header of a GGUF `Array` KV entry. `data_offset` points to the first element in `buf`;
 `data_offset <= buf.len()`, and element payloads are not eagerly scanned.
 
-<div class="ref-item" id="gguf-KvEntry"><a class="ref-name" href="#gguf-KvEntry">gguf.KvEntry</a></div>
+<div class="ref-item" id="gguf-KvEntry"><a class="ref-name" href="#gguf-KvEntry">gguf.KvEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L10" target="_blank" rel="noopener" aria-label="gguf.KvEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct KvEntry { key: Span, value_type: ValueType, value_offset: u64 }
@@ -70,7 +72,7 @@ pub struct KvEntry { key: Span, value_type: ValueType, value_offset: u64 }
 Located GGUF KV metadata entry: its key byte span, decoded wire type, and starting byte
 offset of the value payload in `buf`.
 
-<div class="ref-item" id="gguf-KvIter"><a class="ref-name" href="#gguf-KvIter">gguf.KvIter</a></div>
+<div class="ref-item" id="gguf-KvIter"><a class="ref-name" href="#gguf-KvIter">gguf.KvIter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L39" target="_blank" rel="noopener" aria-label="gguf.KvIter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct KvIter
@@ -83,7 +85,7 @@ and yields the next `KvEntry` in wire order in a single `O(header)` pass. The pr
 entry's value payload is skipped lazily on the next call so stopping early on a match (such as
 in `find_kv_bytes`) does not scan a large matched array.
 
-<div class="ref-item" id="gguf-StrRead"><a class="ref-name" href="#gguf-StrRead">gguf.StrRead</a></div>
+<div class="ref-item" id="gguf-StrRead"><a class="ref-name" href="#gguf-StrRead">gguf.StrRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L27" target="_blank" rel="noopener" aria-label="gguf.StrRead on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct StrRead { span: Span, next: u64 }
@@ -93,7 +95,7 @@ Result of reading a length-prefixed GGUF string at a byte offset.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="gguf-find_kv"><a class="ref-name" href="#gguf-find_kv">gguf.find_kv</a></div>
+<div class="ref-item" id="gguf-find_kv"><a class="ref-name" href="#gguf-find_kv">gguf.find_kv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L138" target="_blank" rel="noopener" aria-label="gguf.find_kv on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn find_kv(buf: [u8], key: str) -> Option<KvEntry>
@@ -101,7 +103,7 @@ pub fn find_kv(buf: [u8], key: str) -> Option<KvEntry>
 
 Locates a GGUF KV entry by exact UTF-8 key name without allocating.
 
-<div class="ref-item" id="gguf-find_kv_bytes"><a class="ref-name" href="#gguf-find_kv_bytes">gguf.find_kv_bytes</a></div>
+<div class="ref-item" id="gguf-find_kv_bytes"><a class="ref-name" href="#gguf-find_kv_bytes">gguf.find_kv_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L123" target="_blank" rel="noopener" aria-label="gguf.find_kv_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn find_kv_bytes(buf: [u8], key: [u8]) -> Option<KvEntry>
@@ -110,7 +112,7 @@ pub fn find_kv_bytes(buf: [u8], key: [u8]) -> Option<KvEntry>
 Locates a GGUF KV entry by exact key bytes without allocating, stopping as soon as the key
 matches (without scanning a large matched array payload).
 
-<div class="ref-item" id="gguf-get_array_info"><a class="ref-name" href="#gguf-get_array_info">gguf.get_array_info</a></div>
+<div class="ref-item" id="gguf-get_array_info"><a class="ref-name" href="#gguf-get_array_info">gguf.get_array_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L390" target="_blank" rel="noopener" aria-label="gguf.get_array_info on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_array_info(buf: [u8], key: str) -> Option<ArrayInfo>
@@ -119,7 +121,7 @@ pub fn get_array_info(buf: [u8], key: str) -> Option<ArrayInfo>
 Reads the header of an `Array` KV entry in O(1), returning `None` if absent, wrong type,
 truncated, unknown element type, or `count > MAX_ARRAY_LEN`.
 
-<div class="ref-item" id="gguf-get_bool"><a class="ref-name" href="#gguf-get_bool">gguf.get_bool</a></div>
+<div class="ref-item" id="gguf-get_bool"><a class="ref-name" href="#gguf-get_bool">gguf.get_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L371" target="_blank" rel="noopener" aria-label="gguf.get_bool on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_bool(buf: [u8], key: str) -> Option<bool>
@@ -127,7 +129,7 @@ pub fn get_bool(buf: [u8], key: str) -> Option<bool>
 
 Reads a `Bool` KV entry (`0` = `false`, `1` = `true`; any other byte returns `None`).
 
-<div class="ref-item" id="gguf-get_f32"><a class="ref-name" href="#gguf-get_f32">gguf.get_f32</a></div>
+<div class="ref-item" id="gguf-get_f32"><a class="ref-name" href="#gguf-get_f32">gguf.get_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L359" target="_blank" rel="noopener" aria-label="gguf.get_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_f32(buf: [u8], key: str) -> Option<f32>
@@ -135,7 +137,7 @@ pub fn get_f32(buf: [u8], key: str) -> Option<f32>
 
 Reads a `Float32` KV entry as an IEEE-754 `f32` (preserving bit patterns).
 
-<div class="ref-item" id="gguf-get_f64"><a class="ref-name" href="#gguf-get_f64">gguf.get_f64</a></div>
+<div class="ref-item" id="gguf-get_f64"><a class="ref-name" href="#gguf-get_f64">gguf.get_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L365" target="_blank" rel="noopener" aria-label="gguf.get_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_f64(buf: [u8], key: str) -> Option<f64>
@@ -143,7 +145,7 @@ pub fn get_f64(buf: [u8], key: str) -> Option<f64>
 
 Reads a `Float64` KV entry as an IEEE-754 `f64` (preserving bit patterns).
 
-<div class="ref-item" id="gguf-get_i16"><a class="ref-name" href="#gguf-get_i16">gguf.get_i16</a></div>
+<div class="ref-item" id="gguf-get_i16"><a class="ref-name" href="#gguf-get_i16">gguf.get_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L329" target="_blank" rel="noopener" aria-label="gguf.get_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_i16(buf: [u8], key: str) -> Option<i16>
@@ -151,7 +153,7 @@ pub fn get_i16(buf: [u8], key: str) -> Option<i16>
 
 Reads an `i16` KV entry (accepting `Int16`, or `Uint16` when `<= 0x7FFF`).
 
-<div class="ref-item" id="gguf-get_i32"><a class="ref-name" href="#gguf-get_i32">gguf.get_i32</a></div>
+<div class="ref-item" id="gguf-get_i32"><a class="ref-name" href="#gguf-get_i32">gguf.get_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L341" target="_blank" rel="noopener" aria-label="gguf.get_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_i32(buf: [u8], key: str) -> Option<i32>
@@ -159,7 +161,7 @@ pub fn get_i32(buf: [u8], key: str) -> Option<i32>
 
 Reads an `i32` KV entry (accepting `Int32`, or `Uint32` when `<= 0x7FFF_FFFF`).
 
-<div class="ref-item" id="gguf-get_i64"><a class="ref-name" href="#gguf-get_i64">gguf.get_i64</a></div>
+<div class="ref-item" id="gguf-get_i64"><a class="ref-name" href="#gguf-get_i64">gguf.get_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L353" target="_blank" rel="noopener" aria-label="gguf.get_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_i64(buf: [u8], key: str) -> Option<i64>
@@ -167,7 +169,7 @@ pub fn get_i64(buf: [u8], key: str) -> Option<i64>
 
 Reads an `i64` KV entry (accepting `Int64`, or `Uint64` when `<= 0x7FFF_FFFF_FFFF_FFFF`).
 
-<div class="ref-item" id="gguf-get_i8"><a class="ref-name" href="#gguf-get_i8">gguf.get_i8</a></div>
+<div class="ref-item" id="gguf-get_i8"><a class="ref-name" href="#gguf-get_i8">gguf.get_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L317" target="_blank" rel="noopener" aria-label="gguf.get_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_i8(buf: [u8], key: str) -> Option<i8>
@@ -175,7 +177,7 @@ pub fn get_i8(buf: [u8], key: str) -> Option<i8>
 
 Reads an `i8` KV entry (accepting `Int8`, or `Uint8` when `<= 0x7F`).
 
-<div class="ref-item" id="gguf-get_str"><a class="ref-name" href="#gguf-get_str">gguf.get_str</a></div>
+<div class="ref-item" id="gguf-get_str"><a class="ref-name" href="#gguf-get_str">gguf.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L383" target="_blank" rel="noopener" aria-label="gguf.get_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_str(buf: [u8], key: str) -> Option<str>
@@ -183,7 +185,7 @@ pub fn get_str(buf: [u8], key: str) -> Option<str>
 
 Reads and UTF-8-validates a `String` KV entry into an owned `str`.
 
-<div class="ref-item" id="gguf-get_str_span"><a class="ref-name" href="#gguf-get_str_span">gguf.get_str_span</a></div>
+<div class="ref-item" id="gguf-get_str_span"><a class="ref-name" href="#gguf-get_str_span">gguf.get_str_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L377" target="_blank" rel="noopener" aria-label="gguf.get_str_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_str_span(buf: [u8], key: str) -> Option<Span>
@@ -191,7 +193,7 @@ pub fn get_str_span(buf: [u8], key: str) -> Option<Span>
 
 Returns the byte `Span` of a `String` KV entry without allocating or validating UTF-8.
 
-<div class="ref-item" id="gguf-get_u16"><a class="ref-name" href="#gguf-get_u16">gguf.get_u16</a></div>
+<div class="ref-item" id="gguf-get_u16"><a class="ref-name" href="#gguf-get_u16">gguf.get_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L323" target="_blank" rel="noopener" aria-label="gguf.get_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_u16(buf: [u8], key: str) -> Option<u16>
@@ -199,7 +201,7 @@ pub fn get_u16(buf: [u8], key: str) -> Option<u16>
 
 Reads a `u16` KV entry (accepting `Uint16`, or `Int16` when non-negative).
 
-<div class="ref-item" id="gguf-get_u32"><a class="ref-name" href="#gguf-get_u32">gguf.get_u32</a></div>
+<div class="ref-item" id="gguf-get_u32"><a class="ref-name" href="#gguf-get_u32">gguf.get_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L335" target="_blank" rel="noopener" aria-label="gguf.get_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_u32(buf: [u8], key: str) -> Option<u32>
@@ -207,7 +209,7 @@ pub fn get_u32(buf: [u8], key: str) -> Option<u32>
 
 Reads a `u32` KV entry (accepting `Uint32`, or `Int32` when non-negative).
 
-<div class="ref-item" id="gguf-get_u64"><a class="ref-name" href="#gguf-get_u64">gguf.get_u64</a></div>
+<div class="ref-item" id="gguf-get_u64"><a class="ref-name" href="#gguf-get_u64">gguf.get_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L347" target="_blank" rel="noopener" aria-label="gguf.get_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_u64(buf: [u8], key: str) -> Option<u64>
@@ -215,7 +217,7 @@ pub fn get_u64(buf: [u8], key: str) -> Option<u64>
 
 Reads a `u64` KV entry (accepting `Uint64`, or `Int64` when non-negative).
 
-<div class="ref-item" id="gguf-get_u8"><a class="ref-name" href="#gguf-get_u8">gguf.get_u8</a></div>
+<div class="ref-item" id="gguf-get_u8"><a class="ref-name" href="#gguf-get_u8">gguf.get_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L311" target="_blank" rel="noopener" aria-label="gguf.get_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn get_u8(buf: [u8], key: str) -> Option<u8>
@@ -223,7 +225,7 @@ pub fn get_u8(buf: [u8], key: str) -> Option<u8>
 
 Reads a `u8` KV entry (accepting `Uint8`, or `Int8` when non-negative).
 
-<div class="ref-item" id="gguf-KvEntry-as_array_info"><a class="ref-name" href="#gguf-KvEntry-as_array_info">gguf.KvEntry.as_array_info</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_array_info"><a class="ref-name" href="#gguf-KvEntry-as_array_info">gguf.KvEntry.as_array_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L294" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_array_info on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_array_info(entry: KvEntry, buf: [u8]) -> Option<ArrayInfo>
@@ -232,7 +234,7 @@ pub fn KvEntry.as_array_info(entry: KvEntry, buf: [u8]) -> Option<ArrayInfo>
 Reads the header of an `Array` entry in O(1), returning `None` if wrong type,
 truncated, unknown element type, or `count > MAX_ARRAY_LEN`.
 
-<div class="ref-item" id="gguf-KvEntry-as_bool"><a class="ref-name" href="#gguf-KvEntry-as_bool">gguf.KvEntry.as_bool</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_bool"><a class="ref-name" href="#gguf-KvEntry-as_bool">gguf.KvEntry.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L269" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_bool on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_bool(entry: KvEntry, buf: [u8]) -> Option<bool>
@@ -240,7 +242,7 @@ pub fn KvEntry.as_bool(entry: KvEntry, buf: [u8]) -> Option<bool>
 
 Decodes a `Bool` value from `entry` (`0` = `false`, `1` = `true`; any other byte returns `None`).
 
-<div class="ref-item" id="gguf-KvEntry-as_f32"><a class="ref-name" href="#gguf-KvEntry-as_f32">gguf.KvEntry.as_f32</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_f32"><a class="ref-name" href="#gguf-KvEntry-as_f32">gguf.KvEntry.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L251" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_f32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_f32(entry: KvEntry, buf: [u8]) -> Option<f32>
@@ -248,7 +250,7 @@ pub fn KvEntry.as_f32(entry: KvEntry, buf: [u8]) -> Option<f32>
 
 Decodes a `Float32` value from `entry` as an IEEE-754 `f32` (preserving bit patterns).
 
-<div class="ref-item" id="gguf-KvEntry-as_f64"><a class="ref-name" href="#gguf-KvEntry-as_f64">gguf.KvEntry.as_f64</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_f64"><a class="ref-name" href="#gguf-KvEntry-as_f64">gguf.KvEntry.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L260" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_f64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_f64(entry: KvEntry, buf: [u8]) -> Option<f64>
@@ -256,7 +258,7 @@ pub fn KvEntry.as_f64(entry: KvEntry, buf: [u8]) -> Option<f64>
 
 Decodes a `Float64` value from `entry` as an IEEE-754 `f64` (preserving bit patterns).
 
-<div class="ref-item" id="gguf-KvEntry-as_i16"><a class="ref-name" href="#gguf-KvEntry-as_i16">gguf.KvEntry.as_i16</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_i16"><a class="ref-name" href="#gguf-KvEntry-as_i16">gguf.KvEntry.as_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L182" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_i16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_i16(entry: KvEntry, buf: [u8]) -> Option<i16>
@@ -264,7 +266,7 @@ pub fn KvEntry.as_i16(entry: KvEntry, buf: [u8]) -> Option<i16>
 
 Decodes an `i16` value from `entry` (accepting `Int16`, or `Uint16` when `<= 0x7FFF`).
 
-<div class="ref-item" id="gguf-KvEntry-as_i32"><a class="ref-name" href="#gguf-KvEntry-as_i32">gguf.KvEntry.as_i32</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_i32"><a class="ref-name" href="#gguf-KvEntry-as_i32">gguf.KvEntry.as_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L209" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_i32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_i32(entry: KvEntry, buf: [u8]) -> Option<i32>
@@ -272,7 +274,7 @@ pub fn KvEntry.as_i32(entry: KvEntry, buf: [u8]) -> Option<i32>
 
 Decodes an `i32` value from `entry` (accepting `Int32`, or `Uint32` when `<= 0x7FFF_FFFF`).
 
-<div class="ref-item" id="gguf-KvEntry-as_i64"><a class="ref-name" href="#gguf-KvEntry-as_i64">gguf.KvEntry.as_i64</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_i64"><a class="ref-name" href="#gguf-KvEntry-as_i64">gguf.KvEntry.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L236" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_i64(entry: KvEntry, buf: [u8]) -> Option<i64>
@@ -280,7 +282,7 @@ pub fn KvEntry.as_i64(entry: KvEntry, buf: [u8]) -> Option<i64>
 
 Decodes an `i64` value from `entry` (accepting `Int64`, or `Uint64` when `<= 0x7FFF_FFFF_FFFF_FFFF`).
 
-<div class="ref-item" id="gguf-KvEntry-as_i8"><a class="ref-name" href="#gguf-KvEntry-as_i8">gguf.KvEntry.as_i8</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_i8"><a class="ref-name" href="#gguf-KvEntry-as_i8">gguf.KvEntry.as_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L155" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_i8(entry: KvEntry, buf: [u8]) -> Option<i8>
@@ -288,7 +290,7 @@ pub fn KvEntry.as_i8(entry: KvEntry, buf: [u8]) -> Option<i8>
 
 Decodes an `i8` value from `entry` (accepting `Int8`, or `Uint8` when `<= 0x7F`).
 
-<div class="ref-item" id="gguf-KvEntry-as_str_span"><a class="ref-name" href="#gguf-KvEntry-as_str_span">gguf.KvEntry.as_str_span</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_str_span"><a class="ref-name" href="#gguf-KvEntry-as_str_span">gguf.KvEntry.as_str_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L278" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_str_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_str_span(entry: KvEntry, buf: [u8]) -> Option<Span>
@@ -296,7 +298,7 @@ pub fn KvEntry.as_str_span(entry: KvEntry, buf: [u8]) -> Option<Span>
 
 Returns the byte `Span` of a `String` entry without allocating or validating UTF-8.
 
-<div class="ref-item" id="gguf-KvEntry-as_u16"><a class="ref-name" href="#gguf-KvEntry-as_u16">gguf.KvEntry.as_u16</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_u16"><a class="ref-name" href="#gguf-KvEntry-as_u16">gguf.KvEntry.as_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L170" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_u16 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_u16(entry: KvEntry, buf: [u8]) -> Option<u16>
@@ -304,7 +306,7 @@ pub fn KvEntry.as_u16(entry: KvEntry, buf: [u8]) -> Option<u16>
 
 Decodes a `u16` value from `entry` (accepting `Uint16`, or `Int16` when non-negative).
 
-<div class="ref-item" id="gguf-KvEntry-as_u32"><a class="ref-name" href="#gguf-KvEntry-as_u32">gguf.KvEntry.as_u32</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_u32"><a class="ref-name" href="#gguf-KvEntry-as_u32">gguf.KvEntry.as_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L197" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_u32(entry: KvEntry, buf: [u8]) -> Option<u32>
@@ -312,7 +314,7 @@ pub fn KvEntry.as_u32(entry: KvEntry, buf: [u8]) -> Option<u32>
 
 Decodes a `u32` value from `entry` (accepting `Uint32`, or `Int32` when non-negative).
 
-<div class="ref-item" id="gguf-KvEntry-as_u64"><a class="ref-name" href="#gguf-KvEntry-as_u64">gguf.KvEntry.as_u64</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_u64"><a class="ref-name" href="#gguf-KvEntry-as_u64">gguf.KvEntry.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L224" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_u64(entry: KvEntry, buf: [u8]) -> Option<u64>
@@ -320,7 +322,7 @@ pub fn KvEntry.as_u64(entry: KvEntry, buf: [u8]) -> Option<u64>
 
 Decodes a `u64` value from `entry` (accepting `Uint64`, or `Int64` when non-negative).
 
-<div class="ref-item" id="gguf-KvEntry-as_u8"><a class="ref-name" href="#gguf-KvEntry-as_u8">gguf.KvEntry.as_u8</a></div>
+<div class="ref-item" id="gguf-KvEntry-as_u8"><a class="ref-name" href="#gguf-KvEntry-as_u8">gguf.KvEntry.as_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L143" target="_blank" rel="noopener" aria-label="gguf.KvEntry.as_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.as_u8(entry: KvEntry, buf: [u8]) -> Option<u8>
@@ -328,7 +330,7 @@ pub fn KvEntry.as_u8(entry: KvEntry, buf: [u8]) -> Option<u8>
 
 Decodes a `u8` value from `entry` (accepting `Uint8`, or `Int8` when non-negative).
 
-<div class="ref-item" id="gguf-KvEntry-to_str"><a class="ref-name" href="#gguf-KvEntry-to_str">gguf.KvEntry.to_str</a></div>
+<div class="ref-item" id="gguf-KvEntry-to_str"><a class="ref-name" href="#gguf-KvEntry-to_str">gguf.KvEntry.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L287" target="_blank" rel="noopener" aria-label="gguf.KvEntry.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvEntry.to_str(entry: KvEntry, buf: [u8]) -> Option<str>
@@ -336,7 +338,7 @@ pub fn KvEntry.to_str(entry: KvEntry, buf: [u8]) -> Option<str>
 
 Reads and UTF-8-validates a `String` entry into an owned `str`.
 
-<div class="ref-item" id="gguf-KvIter-new"><a class="ref-name" href="#gguf-KvIter-new">gguf.KvIter.new</a></div>
+<div class="ref-item" id="gguf-KvIter-new"><a class="ref-name" href="#gguf-KvIter-new">gguf.KvIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L52" target="_blank" rel="noopener" aria-label="gguf.KvIter.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvIter.new(info: Info) -> KvIter
@@ -346,7 +348,7 @@ Creates a `KvIter` positioned at the first KV entry (byte offset 24).
 
 Returns an empty iterator if `info.status != Status.Ok` or `info.kv_count > MAX_KV`.
 
-<div class="ref-item" id="gguf-KvIter-next"><a class="ref-name" href="#gguf-KvIter-next">gguf.KvIter.next</a></div>
+<div class="ref-item" id="gguf-KvIter-next"><a class="ref-name" href="#gguf-KvIter-next">gguf.KvIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L69" target="_blank" rel="noopener" aria-label="gguf.KvIter.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvIter.next(mut it: KvIter, buf: [u8]) -> Option<KvEntry>
@@ -358,7 +360,7 @@ Skips the previous entry's value payload lazily before decoding the next key and
 Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or malformed
 before the next entry.
 
-<div class="ref-item" id="gguf-KvIter-remaining"><a class="ref-name" href="#gguf-KvIter-remaining">gguf.KvIter.remaining</a></div>
+<div class="ref-item" id="gguf-KvIter-remaining"><a class="ref-name" href="#gguf-KvIter-remaining">gguf.KvIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L60" target="_blank" rel="noopener" aria-label="gguf.KvIter.remaining on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn KvIter.remaining(it: KvIter) -> u64
@@ -366,7 +368,7 @@ pub fn KvIter.remaining(it: KvIter) -> u64
 
 Returns how many KV entries remain unread (drops to `0` on exhaustion or error).
 
-<div class="ref-item" id="gguf-read_str_span"><a class="ref-name" href="#gguf-read_str_span">gguf.read_str_span</a></div>
+<div class="ref-item" id="gguf-read_str_span"><a class="ref-name" href="#gguf-read_str_span">gguf.read_str_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L103" target="_blank" rel="noopener" aria-label="gguf.read_str_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_str_span(buf: [u8], pos: u64, max_len: u64) -> Option<StrRead>
@@ -375,7 +377,7 @@ pub fn read_str_span(buf: [u8], pos: u64, max_len: u64) -> Option<StrRead>
 Reads a GGUF `u64`-length-prefixed string starting at `pos` in `buf`, enforcing `max_len`.
 Returns `None` if `pos` is out of bounds, the prefix is truncated, or `len > max_len`.
 
-<div class="ref-item" id="gguf-skip_value"><a class="ref-name" href="#gguf-skip_value">gguf.skip_value</a></div>
+<div class="ref-item" id="gguf-skip_value"><a class="ref-name" href="#gguf-skip_value">gguf.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L113" target="_blank" rel="noopener" aria-label="gguf.skip_value on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn skip_value(buf: [u8], pos: u64, ty: ValueType) -> Option<u64>
@@ -391,9 +393,11 @@ Returns the byte offset immediately after the value, or `None` on malformed/trun
 
 ## pkg/gguf/gguf.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="gguf-BlockLayout"><a class="ref-name" href="#gguf-BlockLayout">gguf.BlockLayout</a></div>
+<div class="ref-item" id="gguf-BlockLayout"><a class="ref-name" href="#gguf-BlockLayout">gguf.BlockLayout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L163" target="_blank" rel="noopener" aria-label="gguf.BlockLayout on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct BlockLayout { elements: u64, bytes: u64 }
@@ -401,7 +405,7 @@ pub struct BlockLayout { elements: u64, bytes: u64 }
 
 Quantization or element block geometry `(elements, bytes)` for a `ggml_type`.
 
-<div class="ref-item" id="gguf-Info"><a class="ref-name" href="#gguf-Info">gguf.Info</a></div>
+<div class="ref-item" id="gguf-Info"><a class="ref-name" href="#gguf-Info">gguf.Info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L170" target="_blank" rel="noopener" aria-label="gguf.Info on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Info { status: Status, version: u32, file_type: std.Option<u32>, tensors_checked: u32, tensor_count: u64, kv_count: u64, kv_parsed: u64, alignment: u64, tensor_table_offset: u64, header_end: u64, data_offset: u64, arch: std.Option<Span>, name: std.Option<Span> }
@@ -409,7 +413,7 @@ pub struct Info { status: Status, version: u32, file_type: std.Option<u32>, tens
 
 Zero-copy summary of an inspected GGUF header (`arch` and `name` index directly into `buf`).
 
-<div class="ref-item" id="gguf-Span"><a class="ref-name" href="#gguf-Span">gguf.Span</a></div>
+<div class="ref-item" id="gguf-Span"><a class="ref-name" href="#gguf-Span">gguf.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L139" target="_blank" rel="noopener" aria-label="gguf.Span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Span { offset: u64, len: u64 }
@@ -417,7 +421,7 @@ pub struct Span { offset: u64, len: u64 }
 
 Half-open byte span `[offset, offset + len)` indexing into a caller-supplied GGUF buffer.
 
-<div class="ref-item" id="gguf-TensorInfo"><a class="ref-name" href="#gguf-TensorInfo">gguf.TensorInfo</a></div>
+<div class="ref-item" id="gguf-TensorInfo"><a class="ref-name" href="#gguf-TensorInfo">gguf.TensorInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L198" target="_blank" rel="noopener" aria-label="gguf.TensorInfo on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TensorInfo { name: Span, n_dims: u32, elem_type: u32, dims: [u64; 4], offset: u64, byte_len: u64 }
@@ -430,7 +434,7 @@ Unused trailing entries in `dims` (indices `>= n_dims.to_u64()`) are set to `1` 
 `offset` is relative to `Info.data_offset`, and `byte_len` is the unpadded on-disk payload
 size in bytes computed from `block_layout` with overflow checks.
 
-<div class="ref-item" id="gguf-TensorIter"><a class="ref-name" href="#gguf-TensorIter">gguf.TensorIter</a></div>
+<div class="ref-item" id="gguf-TensorIter"><a class="ref-name" href="#gguf-TensorIter">gguf.TensorIter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L213" target="_blank" rel="noopener" aria-label="gguf.TensorIter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TensorIter
@@ -444,7 +448,7 @@ or on any truncated/malformed descriptor.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="gguf-Status"><a class="ref-name" href="#gguf-Status">gguf.Status</a></div>
+<div class="ref-item" id="gguf-Status"><a class="ref-name" href="#gguf-Status">gguf.Status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L48" target="_blank" rel="noopener" aria-label="gguf.Status on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Status { Ok, BadMagic, BadVersion, LimitExceeded, BadType, BadAlignment, BadTensor, TruncatedFile, NeedMoreBytes }
@@ -462,7 +466,7 @@ Outcome of validating a GGUF header and tensor table via `inspect` or `inspect_s
 - `TruncatedFile`: Tensor payload or aligned data section extends past `file_size` or overflows `u64`.
 - `NeedMoreBytes`: Prefix is valid so far, but the header or tensor table continues past `buf.len()`.
 
-<div class="ref-item" id="gguf-ValueType"><a class="ref-name" href="#gguf-ValueType">gguf.ValueType</a></div>
+<div class="ref-item" id="gguf-ValueType"><a class="ref-name" href="#gguf-ValueType">gguf.ValueType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L71" target="_blank" rel="noopener" aria-label="gguf.ValueType on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ValueType { Uint8, Int8, Uint16, Int16, Uint32, Int32, Float32, Bool, String, Array, Uint64, Int64, Float64 }
@@ -472,7 +476,7 @@ GGUF metadata value type tags (`enum gguf_type`).
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="gguf-DEFAULT_ALIGNMENT"><a class="ref-name" href="#gguf-DEFAULT_ALIGNMENT">gguf.DEFAULT_ALIGNMENT</a></div>
+<div class="ref-item" id="gguf-DEFAULT_ALIGNMENT"><a class="ref-name" href="#gguf-DEFAULT_ALIGNMENT">gguf.DEFAULT_ALIGNMENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L17" target="_blank" rel="noopener" aria-label="gguf.DEFAULT_ALIGNMENT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_ALIGNMENT: u64
@@ -480,7 +484,7 @@ pub const DEFAULT_ALIGNMENT: u64
 
 Default byte alignment for the tensor data section and tensor offsets.
 
-<div class="ref-item" id="gguf-MAGIC_LE"><a class="ref-name" href="#gguf-MAGIC_LE">gguf.MAGIC_LE</a></div>
+<div class="ref-item" id="gguf-MAGIC_LE"><a class="ref-name" href="#gguf-MAGIC_LE">gguf.MAGIC_LE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L15" target="_blank" rel="noopener" aria-label="gguf.MAGIC_LE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAGIC_LE: u32
@@ -488,7 +492,7 @@ pub const MAGIC_LE: u32
 
 Little-endian 4-byte file magic `"GGUF"`.
 
-<div class="ref-item" id="gguf-MAX_ALIGNMENT"><a class="ref-name" href="#gguf-MAX_ALIGNMENT">gguf.MAX_ALIGNMENT</a></div>
+<div class="ref-item" id="gguf-MAX_ALIGNMENT"><a class="ref-name" href="#gguf-MAX_ALIGNMENT">gguf.MAX_ALIGNMENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L19" target="_blank" rel="noopener" aria-label="gguf.MAX_ALIGNMENT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_ALIGNMENT: u64
@@ -496,7 +500,7 @@ pub const MAX_ALIGNMENT: u64
 
 Maximum accepted `general.alignment` value (must also be a power of two).
 
-<div class="ref-item" id="gguf-MAX_ARRAY_DEPTH"><a class="ref-name" href="#gguf-MAX_ARRAY_DEPTH">gguf.MAX_ARRAY_DEPTH</a></div>
+<div class="ref-item" id="gguf-MAX_ARRAY_DEPTH"><a class="ref-name" href="#gguf-MAX_ARRAY_DEPTH">gguf.MAX_ARRAY_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L25" target="_blank" rel="noopener" aria-label="gguf.MAX_ARRAY_DEPTH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_ARRAY_DEPTH: u32
@@ -504,7 +508,7 @@ pub const MAX_ARRAY_DEPTH: u32
 
 Maximum accepted array nesting depth when skipping KV values.
 
-<div class="ref-item" id="gguf-MAX_ARRAY_LEN"><a class="ref-name" href="#gguf-MAX_ARRAY_LEN">gguf.MAX_ARRAY_LEN</a></div>
+<div class="ref-item" id="gguf-MAX_ARRAY_LEN"><a class="ref-name" href="#gguf-MAX_ARRAY_LEN">gguf.MAX_ARRAY_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L27" target="_blank" rel="noopener" aria-label="gguf.MAX_ARRAY_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_ARRAY_LEN: u64
@@ -512,7 +516,7 @@ pub const MAX_ARRAY_LEN: u64
 
 Maximum accepted element count in a single KV array.
 
-<div class="ref-item" id="gguf-MAX_DIMS"><a class="ref-name" href="#gguf-MAX_DIMS">gguf.MAX_DIMS</a></div>
+<div class="ref-item" id="gguf-MAX_DIMS"><a class="ref-name" href="#gguf-MAX_DIMS">gguf.MAX_DIMS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L37" target="_blank" rel="noopener" aria-label="gguf.MAX_DIMS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_DIMS: u32
@@ -520,7 +524,7 @@ pub const MAX_DIMS: u32
 
 Maximum accepted tensor rank (`n_dimensions`).
 
-<div class="ref-item" id="gguf-MAX_GGML_TYPE"><a class="ref-name" href="#gguf-MAX_GGML_TYPE">gguf.MAX_GGML_TYPE</a></div>
+<div class="ref-item" id="gguf-MAX_GGML_TYPE"><a class="ref-name" href="#gguf-MAX_GGML_TYPE">gguf.MAX_GGML_TYPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L39" target="_blank" rel="noopener" aria-label="gguf.MAX_GGML_TYPE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_GGML_TYPE: u32
@@ -528,7 +532,7 @@ pub const MAX_GGML_TYPE: u32
 
 Highest supported `ggml_type` numeric tag.
 
-<div class="ref-item" id="gguf-MAX_KEY_LEN"><a class="ref-name" href="#gguf-MAX_KEY_LEN">gguf.MAX_KEY_LEN</a></div>
+<div class="ref-item" id="gguf-MAX_KEY_LEN"><a class="ref-name" href="#gguf-MAX_KEY_LEN">gguf.MAX_KEY_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L31" target="_blank" rel="noopener" aria-label="gguf.MAX_KEY_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_KEY_LEN: u64
@@ -536,7 +540,7 @@ pub const MAX_KEY_LEN: u64
 
 Maximum accepted byte length of a KV key string.
 
-<div class="ref-item" id="gguf-MAX_KV"><a class="ref-name" href="#gguf-MAX_KV">gguf.MAX_KV</a></div>
+<div class="ref-item" id="gguf-MAX_KV"><a class="ref-name" href="#gguf-MAX_KV">gguf.MAX_KV</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L23" target="_blank" rel="noopener" aria-label="gguf.MAX_KV on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_KV: u64
@@ -544,7 +548,7 @@ pub const MAX_KV: u64
 
 Maximum accepted KV metadata entry count in a single GGUF file.
 
-<div class="ref-item" id="gguf-MAX_STR_LEN"><a class="ref-name" href="#gguf-MAX_STR_LEN">gguf.MAX_STR_LEN</a></div>
+<div class="ref-item" id="gguf-MAX_STR_LEN"><a class="ref-name" href="#gguf-MAX_STR_LEN">gguf.MAX_STR_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L29" target="_blank" rel="noopener" aria-label="gguf.MAX_STR_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_STR_LEN: u64
@@ -552,7 +556,7 @@ pub const MAX_STR_LEN: u64
 
 Maximum accepted byte length of a generic KV string value.
 
-<div class="ref-item" id="gguf-MAX_TENSOR_NAME_LEN"><a class="ref-name" href="#gguf-MAX_TENSOR_NAME_LEN">gguf.MAX_TENSOR_NAME_LEN</a></div>
+<div class="ref-item" id="gguf-MAX_TENSOR_NAME_LEN"><a class="ref-name" href="#gguf-MAX_TENSOR_NAME_LEN">gguf.MAX_TENSOR_NAME_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L33" target="_blank" rel="noopener" aria-label="gguf.MAX_TENSOR_NAME_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_TENSOR_NAME_LEN: u64
@@ -560,7 +564,7 @@ pub const MAX_TENSOR_NAME_LEN: u64
 
 Maximum accepted byte length of a tensor name in `inspect`.
 
-<div class="ref-item" id="gguf-MAX_TENSORS"><a class="ref-name" href="#gguf-MAX_TENSORS">gguf.MAX_TENSORS</a></div>
+<div class="ref-item" id="gguf-MAX_TENSORS"><a class="ref-name" href="#gguf-MAX_TENSORS">gguf.MAX_TENSORS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L21" target="_blank" rel="noopener" aria-label="gguf.MAX_TENSORS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_TENSORS: u64
@@ -568,7 +572,7 @@ pub const MAX_TENSORS: u64
 
 Maximum accepted tensor count in a single GGUF file.
 
-<div class="ref-item" id="gguf-STRICT_MAX_TENSOR_NAME_LEN"><a class="ref-name" href="#gguf-STRICT_MAX_TENSOR_NAME_LEN">gguf.STRICT_MAX_TENSOR_NAME_LEN</a></div>
+<div class="ref-item" id="gguf-STRICT_MAX_TENSOR_NAME_LEN"><a class="ref-name" href="#gguf-STRICT_MAX_TENSOR_NAME_LEN">gguf.STRICT_MAX_TENSOR_NAME_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L35" target="_blank" rel="noopener" aria-label="gguf.STRICT_MAX_TENSOR_NAME_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const STRICT_MAX_TENSOR_NAME_LEN: u64
@@ -578,7 +582,7 @@ Maximum accepted byte length of a tensor name in `inspect_strict` (`GGML_MAX_NAM
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="gguf-block_layout"><a class="ref-name" href="#gguf-block_layout">gguf.block_layout</a></div>
+<div class="ref-item" id="gguf-block_layout"><a class="ref-name" href="#gguf-block_layout">gguf.block_layout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L463" target="_blank" rel="noopener" aria-label="gguf.block_layout on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn block_layout(ggml_type: u32) -> Option<BlockLayout>
@@ -587,7 +591,7 @@ pub fn block_layout(ggml_type: u32) -> Option<BlockLayout>
 Returns the on-disk block geometry for `ggml_type` from `ggml.h` / `ggml-common.h`, or `None`
 for retired and unknown types. Every returned layout has `elements >= 1` and `bytes >= 1`.
 
-<div class="ref-item" id="gguf-find_tensor"><a class="ref-name" href="#gguf-find_tensor">gguf.find_tensor</a></div>
+<div class="ref-item" id="gguf-find_tensor"><a class="ref-name" href="#gguf-find_tensor">gguf.find_tensor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L922" target="_blank" rel="noopener" aria-label="gguf.find_tensor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn find_tensor(buf: [u8], info: Info, name: str) -> Option<TensorInfo>
@@ -595,7 +599,7 @@ pub fn find_tensor(buf: [u8], info: Info, name: str) -> Option<TensorInfo>
 
 Locates the first tensor descriptor whose exact UTF-8 name equals `name` without allocating.
 
-<div class="ref-item" id="gguf-find_tensor_bytes"><a class="ref-name" href="#gguf-find_tensor_bytes">gguf.find_tensor_bytes</a></div>
+<div class="ref-item" id="gguf-find_tensor_bytes"><a class="ref-name" href="#gguf-find_tensor_bytes">gguf.find_tensor_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L908" target="_blank" rel="noopener" aria-label="gguf.find_tensor_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn find_tensor_bytes(buf: [u8], info: Info, name: [u8]) -> Option<TensorInfo>
@@ -606,7 +610,7 @@ Locates the first tensor descriptor whose exact name bytes equal `name` without 
 Returns `None` if `info.status != Status.Ok`, no tensor matches, or a truncated/malformed
 descriptor is encountered before a match.
 
-<div class="ref-item" id="gguf-Info-is_ok"><a class="ref-name" href="#gguf-Info-is_ok">gguf.Info.is_ok</a></div>
+<div class="ref-item" id="gguf-Info-is_ok"><a class="ref-name" href="#gguf-Info-is_ok">gguf.Info.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L187" target="_blank" rel="noopener" aria-label="gguf.Info.is_ok on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Info.is_ok(info: Info) -> bool
@@ -614,7 +618,7 @@ pub fn Info.is_ok(info: Info) -> bool
 
 True iff `info.status` is `Status.Ok`.
 
-<div class="ref-item" id="gguf-inspect"><a class="ref-name" href="#gguf-inspect">gguf.inspect</a></div>
+<div class="ref-item" id="gguf-inspect"><a class="ref-name" href="#gguf-inspect">gguf.inspect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L765" target="_blank" rel="noopener" aria-label="gguf.inspect on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn inspect(buf: [u8], file_size: u64) -> Info
@@ -628,7 +632,7 @@ Returns `Status.Ok` when the header, KV table, and full tensor table are verifie
 `kv_parsed`, `tensor_table_offset` once KV parsing completes, `tensors_checked`, and any
 already-read `general.*` fields remain populated), or a specific error `Status` on malformed input.
 
-<div class="ref-item" id="gguf-inspect_strict"><a class="ref-name" href="#gguf-inspect_strict">gguf.inspect_strict</a></div>
+<div class="ref-item" id="gguf-inspect_strict"><a class="ref-name" href="#gguf-inspect_strict">gguf.inspect_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L805" target="_blank" rel="noopener" aria-label="gguf.inspect_strict on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn inspect_strict(buf: [u8], file_size: u64) -> Info
@@ -650,7 +654,7 @@ proportional to parsed KV entries and tensor descriptors (nothing when counts ar
 first entry is parsed) to detect duplicates in `O(n log n)` worst-case time without string copies.
 Duplicate checks run on early exits too so `kv_parsed` / `tensors_checked` reflect the earliest duplicate.
 
-<div class="ref-item" id="gguf-Span-slice"><a class="ref-name" href="#gguf-Span-slice">gguf.Span.slice</a></div>
+<div class="ref-item" id="gguf-Span-slice"><a class="ref-name" href="#gguf-Span-slice">gguf.Span.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L145" target="_blank" rel="noopener" aria-label="gguf.Span.slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Span.slice(sp: Span, buf: [u8]) -> Option<[u8]>
@@ -658,7 +662,7 @@ pub fn Span.slice(sp: Span, buf: [u8]) -> Option<[u8]>
 
 Borrows `buf[sp.offset .. sp.offset + sp.len]`, or returns `None` if out of bounds.
 
-<div class="ref-item" id="gguf-Span-to_str"><a class="ref-name" href="#gguf-Span-to_str">gguf.Span.to_str</a></div>
+<div class="ref-item" id="gguf-Span-to_str"><a class="ref-name" href="#gguf-Span-to_str">gguf.Span.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L153" target="_blank" rel="noopener" aria-label="gguf.Span.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Span.to_str(sp: Span, buf: [u8]) -> Option<str>
@@ -666,7 +670,7 @@ pub fn Span.to_str(sp: Span, buf: [u8]) -> Option<str>
 
 Decodes `sp` inside `buf` as an owned UTF-8 `str`, or returns `None` if out of bounds or invalid UTF-8.
 
-<div class="ref-item" id="gguf-tensor_data_span"><a class="ref-name" href="#gguf-tensor_data_span">gguf.tensor_data_span</a></div>
+<div class="ref-item" id="gguf-tensor_data_span"><a class="ref-name" href="#gguf-tensor_data_span">gguf.tensor_data_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L931" target="_blank" rel="noopener" aria-label="gguf.tensor_data_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn tensor_data_span(info: Info, t: TensorInfo) -> Option<Span>
@@ -678,7 +682,7 @@ overflows `u64`.
 
 Pass the returned `Span` to `Span.slice` to bounds-check against a concrete `[u8]` slice.
 
-<div class="ref-item" id="gguf-TensorIter-new"><a class="ref-name" href="#gguf-TensorIter-new">gguf.TensorIter.new</a></div>
+<div class="ref-item" id="gguf-TensorIter-new"><a class="ref-name" href="#gguf-TensorIter-new">gguf.TensorIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L861" target="_blank" rel="noopener" aria-label="gguf.TensorIter.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TensorIter.new(info: Info) -> TensorIter
@@ -689,7 +693,7 @@ Creates a `TensorIter` positioned at `info.tensor_table_offset`.
 Returns an empty iterator if `info.status != Status.Ok` or `info` carries an invalid
 alignment, tensor count, or tensor-table offset.
 
-<div class="ref-item" id="gguf-TensorIter-next"><a class="ref-name" href="#gguf-TensorIter-next">gguf.TensorIter.next</a></div>
+<div class="ref-item" id="gguf-TensorIter-next"><a class="ref-name" href="#gguf-TensorIter-next">gguf.TensorIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L883" target="_blank" rel="noopener" aria-label="gguf.TensorIter.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TensorIter.next(mut it: TensorIter, buf: [u8]) -> Option<TensorInfo>
@@ -700,7 +704,7 @@ Decodes and returns the next tensor descriptor from `buf`, advancing `it`.
 Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or contains a
 malformed descriptor at the current offset.
 
-<div class="ref-item" id="gguf-TensorIter-remaining"><a class="ref-name" href="#gguf-TensorIter-remaining">gguf.TensorIter.remaining</a></div>
+<div class="ref-item" id="gguf-TensorIter-remaining"><a class="ref-name" href="#gguf-TensorIter-remaining">gguf.TensorIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L875" target="_blank" rel="noopener" aria-label="gguf.TensorIter.remaining on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TensorIter.remaining(it: TensorIter) -> u64
@@ -708,7 +712,7 @@ pub fn TensorIter.remaining(it: TensorIter) -> u64
 
 Returns how many tensor descriptors remain unread (drops to `0` on exhaustion or error).
 
-<div class="ref-item" id="gguf-ValueType-from_u32"><a class="ref-name" href="#gguf-ValueType-from_u32">gguf.ValueType.from_u32</a></div>
+<div class="ref-item" id="gguf-ValueType-from_u32"><a class="ref-name" href="#gguf-ValueType-from_u32">gguf.ValueType.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L88" target="_blank" rel="noopener" aria-label="gguf.ValueType.from_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ValueType.from_u32(tag: u32) -> Option<ValueType>
@@ -716,7 +720,7 @@ pub fn ValueType.from_u32(tag: u32) -> Option<ValueType>
 
 Decodes a raw little-endian `gguf_type` wire tag, or `None` for unknown tags.
 
-<div class="ref-item" id="gguf-ValueType-scalar_size"><a class="ref-name" href="#gguf-ValueType-scalar_size">gguf.ValueType.scalar_size</a></div>
+<div class="ref-item" id="gguf-ValueType-scalar_size"><a class="ref-name" href="#gguf-ValueType-scalar_size">gguf.ValueType.scalar_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L127" target="_blank" rel="noopener" aria-label="gguf.ValueType.scalar_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ValueType.scalar_size(ty: ValueType) -> u64
@@ -724,7 +728,7 @@ pub fn ValueType.scalar_size(ty: ValueType) -> u64
 
 Fixed wire width in bytes for scalar value types, or `0` for `String` and `Array`.
 
-<div class="ref-item" id="gguf-ValueType-to_u32"><a class="ref-name" href="#gguf-ValueType-to_u32">gguf.ValueType.to_u32</a></div>
+<div class="ref-item" id="gguf-ValueType-to_u32"><a class="ref-name" href="#gguf-ValueType-to_u32">gguf.ValueType.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L108" target="_blank" rel="noopener" aria-label="gguf.ValueType.to_u32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ValueType.to_u32(ty: ValueType) -> u32

@@ -7,7 +7,7 @@ description: Early. Merkle trees and inclusion proofs. 60 public items.
 blood pkg add merkle
 ```
 
-This page has the README from [pkg/merkle](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/merkle) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/merkle](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/merkle) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/merkle` package is early pre-alpha and unaudited. Do not use it in production.** APIs will change.
@@ -102,7 +102,9 @@ pub fn expected_proof_len(leaf_index: u64, tree_size: u64) -> u64 fails { Error 
 ### Streaming Root Computation (`O(log n)` stack space, zero heap allocations)
 
 ```blood show
-pub struct RootHasher { /* private 64-slot power-of-two frontier */ }
+pub struct RootHasher {
+    // private: a 64-slot power-of-two frontier
+}
 
 pub fn RootHasher.new(alg: HashAlg) -> RootHasher
 pub fn RootHasher.alg(h: RootHasher) -> HashAlg
@@ -121,7 +123,9 @@ pub fn root_from_strs(alg: HashAlg, leaves: [str]) -> Digest
 ### Tree Construction & Inclusion Proof Generation
 
 ```blood show
-pub struct Builder { /* private flat leaf/node buffer */ }
+pub struct Builder {
+    // private: a flat leaf/node buffer
+}
 
 pub fn Builder.new(alg: HashAlg) -> Builder
 pub fn Builder.with_capacity(alg: HashAlg, leaf_cap: u64) -> Builder
@@ -132,7 +136,9 @@ pub fn Builder.push_leaf(mut b: Builder, data: [u8])
 pub fn Builder.push_leaf_hash(mut b: Builder, leaf_hash: Digest)
 pub fn Builder.finish(move b: Builder) -> Tree
 
-pub struct Tree { /* private single-allocation flat-level digest storage */ }
+pub struct Tree {
+    // private: all levels' digests in a single allocation
+}
 
 pub fn Tree.new(alg: HashAlg) -> Tree
 pub fn Tree.from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -> Tree
@@ -216,7 +222,7 @@ blood lint pkg/merkle/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -226,9 +232,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/merkle/merkle.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="merkle-Digest"><a class="ref-name" href="#merkle-Digest">merkle.Digest</a></div>
+<div class="ref-item" id="merkle-Digest"><a class="ref-name" href="#merkle-Digest">merkle.Digest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L64" target="_blank" rel="noopener" aria-label="merkle.Digest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Digest { bytes: [u8; 32] }
@@ -238,7 +246,7 @@ A 32-byte Merkle digest (leaf hash, interior node hash, or tree root).
 
 Equality (`==`) compares all 32 bytes in constant time via `std.crypto.ct_eq_fixed`.
 
-<div class="ref-item" id="merkle-TreeHead"><a class="ref-name" href="#merkle-TreeHead">merkle.TreeHead</a></div>
+<div class="ref-item" id="merkle-TreeHead"><a class="ref-name" href="#merkle-TreeHead">merkle.TreeHead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L88" target="_blank" rel="noopener" aria-label="merkle.TreeHead on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TreeHead { alg: HashAlg, tree_size: u64, root: Digest }
@@ -253,7 +261,7 @@ a complete left power-of-two subtree, nor does it identify `alg`. Passing a trus
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="merkle-Error"><a class="ref-name" href="#merkle-Error">merkle.Error</a></div>
+<div class="ref-item" id="merkle-Error"><a class="ref-name" href="#merkle-Error">merkle.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L96" target="_blank" rel="noopener" aria-label="merkle.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { EmptyTree, IndexOutOfRange { index: u64, tree_size: u64 }, InvalidProofLength { expected: u64, actual: u64 }, AlgorithmMismatch { expected: HashAlg, actual: HashAlg }, TreeSizeMismatch { expected: u64, actual: u64 }, LeafIndexMismatch { expected: u64, actual: u64 }, RootMismatch, InvalidDigestLength { actual: u64 }, InvalidHex { at: u64 }, MalformedEncoding { at: u64 } }
@@ -272,7 +280,7 @@ Typed failure modes for Merkle operations, strict proof verification, and decodi
 - `InvalidHex { at: u64 }`: Hex-encoded digest was not 64 valid ASCII hexadecimal digits.
 - `MalformedEncoding { at: u64 }`: Binary-encoded proof is truncated, has trailing bytes, or carries an invalid header field.
 
-<div class="ref-item" id="merkle-HashAlg"><a class="ref-name" href="#merkle-HashAlg">merkle.HashAlg</a></div>
+<div class="ref-item" id="merkle-HashAlg"><a class="ref-name" href="#merkle-HashAlg">merkle.HashAlg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L55" target="_blank" rel="noopener" aria-label="merkle.HashAlg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum HashAlg { Sha256, Blake3 }
@@ -286,7 +294,7 @@ Cryptographic hash algorithm paired with RFC 6962 / RFC 9162 domain separation.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="merkle-DIGEST_LEN"><a class="ref-name" href="#merkle-DIGEST_LEN">merkle.DIGEST_LEN</a></div>
+<div class="ref-item" id="merkle-DIGEST_LEN"><a class="ref-name" href="#merkle-DIGEST_LEN">merkle.DIGEST_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L21" target="_blank" rel="noopener" aria-label="merkle.DIGEST_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DIGEST_LEN: u64
@@ -294,7 +302,7 @@ pub const DIGEST_LEN: u64
 
 Byte length of every Merkle digest (SHA-256 and BLAKE3 both produce 32-byte digests).
 
-<div class="ref-item" id="merkle-LEAF_PREFIX"><a class="ref-name" href="#merkle-LEAF_PREFIX">merkle.LEAF_PREFIX</a></div>
+<div class="ref-item" id="merkle-LEAF_PREFIX"><a class="ref-name" href="#merkle-LEAF_PREFIX">merkle.LEAF_PREFIX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L24" target="_blank" rel="noopener" aria-label="merkle.LEAF_PREFIX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const LEAF_PREFIX: u8
@@ -302,7 +310,7 @@ pub const LEAF_PREFIX: u8
 
 Domain-separation prefix byte prepended to every leaf payload: `H(0x00 || leaf_data)`.
 
-<div class="ref-item" id="merkle-MAX_PROOF_DEPTH"><a class="ref-name" href="#merkle-MAX_PROOF_DEPTH">merkle.MAX_PROOF_DEPTH</a></div>
+<div class="ref-item" id="merkle-MAX_PROOF_DEPTH"><a class="ref-name" href="#merkle-MAX_PROOF_DEPTH">merkle.MAX_PROOF_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L31" target="_blank" rel="noopener" aria-label="merkle.MAX_PROOF_DEPTH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_PROOF_DEPTH: u64
@@ -310,7 +318,7 @@ pub const MAX_PROOF_DEPTH: u64
 
 Maximum valid inclusion proof sibling count for any `u64` tree size (`tree_size <= 2^64 - 1`).
 
-<div class="ref-item" id="merkle-NODE_PREFIX"><a class="ref-name" href="#merkle-NODE_PREFIX">merkle.NODE_PREFIX</a></div>
+<div class="ref-item" id="merkle-NODE_PREFIX"><a class="ref-name" href="#merkle-NODE_PREFIX">merkle.NODE_PREFIX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L28" target="_blank" rel="noopener" aria-label="merkle.NODE_PREFIX on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const NODE_PREFIX: u8
@@ -321,7 +329,7 @@ Domain-separation prefix byte prepended to every interior node pair:
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="merkle-Digest-from_bytes"><a class="ref-name" href="#merkle-Digest-from_bytes">merkle.Digest.from_bytes</a></div>
+<div class="ref-item" id="merkle-Digest-from_bytes"><a class="ref-name" href="#merkle-Digest-from_bytes">merkle.Digest.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L127" target="_blank" rel="noopener" aria-label="merkle.Digest.from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Digest.from_bytes(bytes: [u8]) -> Digest fails { Error }
@@ -330,7 +338,7 @@ pub fn Digest.from_bytes(bytes: [u8]) -> Digest fails { Error }
 Copies a 32-byte slice into a `Digest`, failing `Error.InvalidDigestLength` for any
 other length.
 
-<div class="ref-item" id="merkle-Digest-from_hex"><a class="ref-name" href="#merkle-Digest-from_hex">merkle.Digest.from_hex</a></div>
+<div class="ref-item" id="merkle-Digest-from_hex"><a class="ref-name" href="#merkle-Digest-from_hex">merkle.Digest.from_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L139" target="_blank" rel="noopener" aria-label="merkle.Digest.from_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Digest.from_hex(hex: str) -> Digest fails { Error }
@@ -338,7 +346,7 @@ pub fn Digest.from_hex(hex: str) -> Digest fails { Error }
 
 Parses a 64-character hexadecimal string (lower or upper case) into a `Digest`.
 
-<div class="ref-item" id="merkle-Digest-to_hex"><a class="ref-name" href="#merkle-Digest-to_hex">merkle.Digest.to_hex</a></div>
+<div class="ref-item" id="merkle-Digest-to_hex"><a class="ref-name" href="#merkle-Digest-to_hex">merkle.Digest.to_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L152" target="_blank" rel="noopener" aria-label="merkle.Digest.to_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Digest.to_hex(d: Digest) -> str
@@ -346,7 +354,7 @@ pub fn Digest.to_hex(d: Digest) -> str
 
 Formats `d` as 64 lowercase hexadecimal digits.
 
-<div class="ref-item" id="merkle-Digest-zero"><a class="ref-name" href="#merkle-Digest-zero">merkle.Digest.zero</a></div>
+<div class="ref-item" id="merkle-Digest-zero"><a class="ref-name" href="#merkle-Digest-zero">merkle.Digest.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L121" target="_blank" rel="noopener" aria-label="merkle.Digest.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Digest.zero() -> Digest
@@ -354,7 +362,7 @@ pub fn Digest.zero() -> Digest
 
 Returns the all-zero 32-byte digest.
 
-<div class="ref-item" id="merkle-expected_proof_len"><a class="ref-name" href="#merkle-expected_proof_len">merkle.expected_proof_len</a></div>
+<div class="ref-item" id="merkle-expected_proof_len"><a class="ref-name" href="#merkle-expected_proof_len">merkle.expected_proof_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L345" target="_blank" rel="noopener" aria-label="merkle.expected_proof_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn expected_proof_len(leaf_index: u64, tree_size: u64) -> u64 fails { Error }
@@ -366,7 +374,7 @@ Unique canonical inclusion proof length (sibling count) for `leaf_index` in a tr
 Fails `Error.EmptyTree` when `tree_size == 0` and `Error.IndexOutOfRange` when
 `leaf_index >= tree_size`.
 
-<div class="ref-item" id="merkle-HashAlg-empty_root"><a class="ref-name" href="#merkle-HashAlg-empty_root">merkle.HashAlg.empty_root</a></div>
+<div class="ref-item" id="merkle-HashAlg-empty_root"><a class="ref-name" href="#merkle-HashAlg-empty_root">merkle.HashAlg.empty_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L158" target="_blank" rel="noopener" aria-label="merkle.HashAlg.empty_root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HashAlg.empty_root(alg: HashAlg) -> Digest
@@ -374,7 +382,7 @@ pub fn HashAlg.empty_root(alg: HashAlg) -> Digest
 
 Canonical root digest of an empty tree (`H("")`) under `alg`.
 
-<div class="ref-item" id="merkle-HashAlg-hash_leaf"><a class="ref-name" href="#merkle-HashAlg-hash_leaf">merkle.HashAlg.hash_leaf</a></div>
+<div class="ref-item" id="merkle-HashAlg-hash_leaf"><a class="ref-name" href="#merkle-HashAlg-hash_leaf">merkle.HashAlg.hash_leaf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L296" target="_blank" rel="noopener" aria-label="merkle.HashAlg.hash_leaf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HashAlg.hash_leaf(alg: HashAlg, data: [u8]) -> Digest
@@ -386,7 +394,7 @@ Uses a zero-allocation stack fast path for short leaves (`<= 127` bytes for SHA-
 `<= 1023` bytes for BLAKE3) to avoid initializing streaming hasher state, and falls back to
 outlined streaming (SHA-256) or SIMD-aligned subtree composition (BLAKE3) for larger payloads.
 
-<div class="ref-item" id="merkle-HashAlg-hash_node"><a class="ref-name" href="#merkle-HashAlg-hash_node">merkle.HashAlg.hash_node</a></div>
+<div class="ref-item" id="merkle-HashAlg-hash_node"><a class="ref-name" href="#merkle-HashAlg-hash_node">merkle.HashAlg.hash_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/merkle.blood#L327" target="_blank" rel="noopener" aria-label="merkle.HashAlg.hash_node on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HashAlg.hash_node(alg: HashAlg, left: Digest, right: Digest) -> Digest
@@ -403,9 +411,11 @@ Assembles the 65-byte preimage on the stack without heap allocation.
 
 ## pkg/merkle/proof.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="merkle-Proof"><a class="ref-name" href="#merkle-Proof">merkle.Proof</a></div>
+<div class="ref-item" id="merkle-Proof"><a class="ref-name" href="#merkle-Proof">merkle.Proof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L29" target="_blank" rel="noopener" aria-label="merkle.Proof on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Proof { alg: HashAlg, leaf_index: u64, tree_size: u64, siblings: std.Vec<Digest> }
@@ -421,7 +431,7 @@ was constructed.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="merkle-Proof-compute_root"><a class="ref-name" href="#merkle-Proof-compute_root">merkle.Proof.compute_root</a></div>
+<div class="ref-item" id="merkle-Proof-compute_root"><a class="ref-name" href="#merkle-Proof-compute_root">merkle.Proof.compute_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L111" target="_blank" rel="noopener" aria-label="merkle.Proof.compute_root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.compute_root(p: Proof, leaf_data: [u8]) -> Digest fails { Error }
@@ -430,7 +440,7 @@ pub fn Proof.compute_root(p: Proof, leaf_data: [u8]) -> Digest fails { Error }
 Validates proof shape first, then hashes `leaf_data` with `p.alg.hash_leaf` and recomputes the
 Merkle root implied by `p`.
 
-<div class="ref-item" id="merkle-Proof-compute_root_from_leaf_hash"><a class="ref-name" href="#merkle-Proof-compute_root_from_leaf_hash">merkle.Proof.compute_root_from_leaf_hash</a></div>
+<div class="ref-item" id="merkle-Proof-compute_root_from_leaf_hash"><a class="ref-name" href="#merkle-Proof-compute_root_from_leaf_hash">merkle.Proof.compute_root_from_leaf_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L104" target="_blank" rel="noopener" aria-label="merkle.Proof.compute_root_from_leaf_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.compute_root_from_leaf_hash(p: Proof, leaf_hash: Digest) -> Digest fails { Error }
@@ -446,7 +456,7 @@ Callers must pass a domain-separated leaf digest computed by `HashAlg.hash_leaf`
 raw unprefixed bytes or an interior node digest; prefer `Proof.compute_root` when raw
 leaf bytes are available.
 
-<div class="ref-item" id="merkle-Proof-decode"><a class="ref-name" href="#merkle-Proof-decode">merkle.Proof.decode</a></div>
+<div class="ref-item" id="merkle-Proof-decode"><a class="ref-name" href="#merkle-Proof-decode">merkle.Proof.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L234" target="_blank" rel="noopener" aria-label="merkle.Proof.decode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.decode(bytes: [u8]) -> Proof fails { Error }
@@ -458,7 +468,7 @@ Rejects truncated buffers, unknown version or algorithm tags, sibling counts exc
 `MAX_PROOF_DEPTH` or mismatching `expected_proof_len`, invalid `(leaf_index, tree_size)`,
 and any trailing bytes.
 
-<div class="ref-item" id="merkle-Proof-depth"><a class="ref-name" href="#merkle-Proof-depth">merkle.Proof.depth</a></div>
+<div class="ref-item" id="merkle-Proof-depth"><a class="ref-name" href="#merkle-Proof-depth">merkle.Proof.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L46" target="_blank" rel="noopener" aria-label="merkle.Proof.depth on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.depth(p: Proof) -> u64
@@ -466,7 +476,7 @@ pub fn Proof.depth(p: Proof) -> u64
 
 Number of sibling digests carried by `p`.
 
-<div class="ref-item" id="merkle-Proof-encode"><a class="ref-name" href="#merkle-Proof-encode">merkle.Proof.encode</a></div>
+<div class="ref-item" id="merkle-Proof-encode"><a class="ref-name" href="#merkle-Proof-encode">merkle.Proof.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L207" target="_blank" rel="noopener" aria-label="merkle.Proof.encode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.encode(p: Proof) -> Vec<u8> fails { Error }
@@ -477,7 +487,7 @@ Encodes `p` into its canonical binary wire format after validating its shape.
 Wire layout (all integers big-endian):
 `version: u8 (= 1) || alg: u8 (1 = Sha256, 2 = Blake3) || leaf_index: u64 || tree_size: u64 || sibling_count: u16 || siblings[sibling_count] (32 B each)`.
 
-<div class="ref-item" id="merkle-Proof-new"><a class="ref-name" href="#merkle-Proof-new">merkle.Proof.new</a></div>
+<div class="ref-item" id="merkle-Proof-new"><a class="ref-name" href="#merkle-Proof-new">merkle.Proof.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L40" target="_blank" rel="noopener" aria-label="merkle.Proof.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.new(alg: HashAlg, leaf_index: u64, tree_size: u64, move siblings: Vec<Digest>) -> Proof
@@ -488,7 +498,7 @@ Constructs a `Proof` from its components.
 Construction does not trust or skip checks; call `Proof.validate_shape` or a `verify*`
 method to validate invariants.
 
-<div class="ref-item" id="merkle-Proof-validate_shape"><a class="ref-name" href="#merkle-Proof-validate_shape">merkle.Proof.validate_shape</a></div>
+<div class="ref-item" id="merkle-Proof-validate_shape"><a class="ref-name" href="#merkle-Proof-validate_shape">merkle.Proof.validate_shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L52" target="_blank" rel="noopener" aria-label="merkle.Proof.validate_shape on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.validate_shape(p: Proof) fails { Error }
@@ -497,7 +507,7 @@ pub fn Proof.validate_shape(p: Proof) fails { Error }
 Validates structural invariants of `p` without hashing:
 `tree_size > 0`, `leaf_index < tree_size`, and `siblings.len() == expected_proof_len(...)`.
 
-<div class="ref-item" id="merkle-Proof-verify"><a class="ref-name" href="#merkle-Proof-verify">merkle.Proof.verify</a></div>
+<div class="ref-item" id="merkle-Proof-verify"><a class="ref-name" href="#merkle-Proof-verify">merkle.Proof.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L143" target="_blank" rel="noopener" aria-label="merkle.Proof.verify on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.verify(p: Proof, head: TreeHead, leaf_data: [u8]) fails { Error }
@@ -509,7 +519,7 @@ Pins `head.alg`, `head.tree_size`, canonical proof depth, domain-separated leaf 
 hashing, and constant-time root equality (`Digest ==`). Use `Proof.verify_at` when the
 caller also expects a specific `leaf_index`.
 
-<div class="ref-item" id="merkle-Proof-verify_at"><a class="ref-name" href="#merkle-Proof-verify_at">merkle.Proof.verify_at</a></div>
+<div class="ref-item" id="merkle-Proof-verify_at"><a class="ref-name" href="#merkle-Proof-verify_at">merkle.Proof.verify_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L155" target="_blank" rel="noopener" aria-label="merkle.Proof.verify_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.verify_at(p: Proof, head: TreeHead, leaf_index: u64, leaf_data: [u8]) fails { Error }
@@ -520,7 +530,7 @@ Strictly verifies that `leaf_data` is included at the pinned `leaf_index` in `he
 Enforces every check of `Proof.verify` plus `leaf_index < head.tree_size` and
 `p.leaf_index == leaf_index`.
 
-<div class="ref-item" id="merkle-Proof-verify_leaf_hash"><a class="ref-name" href="#merkle-Proof-verify_leaf_hash">merkle.Proof.verify_leaf_hash</a></div>
+<div class="ref-item" id="merkle-Proof-verify_leaf_hash"><a class="ref-name" href="#merkle-Proof-verify_leaf_hash">merkle.Proof.verify_leaf_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L165" target="_blank" rel="noopener" aria-label="merkle.Proof.verify_leaf_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.verify_leaf_hash(p: Proof, head: TreeHead, leaf_hash: Digest) fails { Error }
@@ -529,7 +539,7 @@ pub fn Proof.verify_leaf_hash(p: Proof, head: TreeHead, leaf_hash: Digest) fails
 Strictly verifies that a pre-hashed, domain-separated `leaf_hash` (`head.alg.hash_leaf(data)`)
 is included at `p.leaf_index` in the committed `head`.
 
-<div class="ref-item" id="merkle-Proof-verify_leaf_hash_at"><a class="ref-name" href="#merkle-Proof-verify_leaf_hash_at">merkle.Proof.verify_leaf_hash_at</a></div>
+<div class="ref-item" id="merkle-Proof-verify_leaf_hash_at"><a class="ref-name" href="#merkle-Proof-verify_leaf_hash_at">merkle.Proof.verify_leaf_hash_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/proof.blood#L175" target="_blank" rel="noopener" aria-label="merkle.Proof.verify_leaf_hash_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.verify_leaf_hash_at(p: Proof, head: TreeHead, leaf_index: u64, leaf_hash: Digest) fails { Error }
@@ -545,9 +555,11 @@ is included at the pinned `leaf_index` in `head`.
 
 ## pkg/merkle/tree.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="merkle-Builder"><a class="ref-name" href="#merkle-Builder">merkle.Builder</a></div>
+<div class="ref-item" id="merkle-Builder"><a class="ref-name" href="#merkle-Builder">merkle.Builder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L183" target="_blank" rel="noopener" aria-label="merkle.Builder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Builder
@@ -560,7 +572,7 @@ When created via `Builder.with_capacity`, reserves the exact flat storage for al
 of a `leaf_cap`-leaf tree so `Builder.finish` performs zero reallocations when at most
 `leaf_cap` leaves are pushed.
 
-<div class="ref-item" id="merkle-RootHasher"><a class="ref-name" href="#merkle-RootHasher">merkle.RootHasher</a></div>
+<div class="ref-item" id="merkle-RootHasher"><a class="ref-name" href="#merkle-RootHasher">merkle.RootHasher</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L19" target="_blank" rel="noopener" aria-label="merkle.RootHasher on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct RootHasher
@@ -572,7 +584,7 @@ Maintains the frontier of complete power-of-two subtrees on the stack (at most 6
 supporting up to `2^64 - 1` leaves). Calling `RootHasher.root` or `RootHasher.head` is
 non-destructive: callers may snapshot intermediate roots and continue pushing leaves.
 
-<div class="ref-item" id="merkle-Tree"><a class="ref-name" href="#merkle-Tree">merkle.Tree</a></div>
+<div class="ref-item" id="merkle-Tree"><a class="ref-name" href="#merkle-Tree">merkle.Tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L237" target="_blank" rel="noopener" aria-label="merkle.Tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Tree
@@ -583,7 +595,7 @@ head, and leaf-hash lookups and `O(log n)` zero-rehash inclusion proof generatio
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="merkle-Builder-alg"><a class="ref-name" href="#merkle-Builder-alg">merkle.Builder.alg</a></div>
+<div class="ref-item" id="merkle-Builder-alg"><a class="ref-name" href="#merkle-Builder-alg">merkle.Builder.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L204" target="_blank" rel="noopener" aria-label="merkle.Builder.alg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.alg(b: Builder) -> HashAlg
@@ -591,7 +603,7 @@ pub fn Builder.alg(b: Builder) -> HashAlg
 
 Hash algorithm configured on `b`.
 
-<div class="ref-item" id="merkle-Builder-finish"><a class="ref-name" href="#merkle-Builder-finish">merkle.Builder.finish</a></div>
+<div class="ref-item" id="merkle-Builder-finish"><a class="ref-name" href="#merkle-Builder-finish">merkle.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L231" target="_blank" rel="noopener" aria-label="merkle.Builder.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.finish(move b: Builder) -> Tree
@@ -599,7 +611,7 @@ pub fn Builder.finish(move b: Builder) -> Tree
 
 Consumes `b` and builds the immutable binary Merkle `Tree`.
 
-<div class="ref-item" id="merkle-Builder-is_empty"><a class="ref-name" href="#merkle-Builder-is_empty">merkle.Builder.is_empty</a></div>
+<div class="ref-item" id="merkle-Builder-is_empty"><a class="ref-name" href="#merkle-Builder-is_empty">merkle.Builder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L216" target="_blank" rel="noopener" aria-label="merkle.Builder.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.is_empty(b: Builder) -> bool
@@ -607,7 +619,7 @@ pub fn Builder.is_empty(b: Builder) -> bool
 
 Whether no leaves have been pushed yet.
 
-<div class="ref-item" id="merkle-Builder-len"><a class="ref-name" href="#merkle-Builder-len">merkle.Builder.len</a></div>
+<div class="ref-item" id="merkle-Builder-len"><a class="ref-name" href="#merkle-Builder-len">merkle.Builder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L210" target="_blank" rel="noopener" aria-label="merkle.Builder.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.len(b: Builder) -> u64
@@ -615,7 +627,7 @@ pub fn Builder.len(b: Builder) -> u64
 
 Number of leaves pushed so far.
 
-<div class="ref-item" id="merkle-Builder-new"><a class="ref-name" href="#merkle-Builder-new">merkle.Builder.new</a></div>
+<div class="ref-item" id="merkle-Builder-new"><a class="ref-name" href="#merkle-Builder-new">merkle.Builder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L189" target="_blank" rel="noopener" aria-label="merkle.Builder.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.new(alg: HashAlg) -> Builder
@@ -623,7 +635,7 @@ pub fn Builder.new(alg: HashAlg) -> Builder
 
 Starts an empty `Builder` for `alg`.
 
-<div class="ref-item" id="merkle-Builder-push_leaf"><a class="ref-name" href="#merkle-Builder-push_leaf">merkle.Builder.push_leaf</a></div>
+<div class="ref-item" id="merkle-Builder-push_leaf"><a class="ref-name" href="#merkle-Builder-push_leaf">merkle.Builder.push_leaf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L221" target="_blank" rel="noopener" aria-label="merkle.Builder.push_leaf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.push_leaf(mut b: Builder, data: [u8])
@@ -631,7 +643,7 @@ pub fn Builder.push_leaf(mut b: Builder, data: [u8])
 
 Hashes `data` with `b.alg.hash_leaf(data)` and appends it to `b`.
 
-<div class="ref-item" id="merkle-Builder-push_leaf_hash"><a class="ref-name" href="#merkle-Builder-push_leaf_hash">merkle.Builder.push_leaf_hash</a></div>
+<div class="ref-item" id="merkle-Builder-push_leaf_hash"><a class="ref-name" href="#merkle-Builder-push_leaf_hash">merkle.Builder.push_leaf_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L226" target="_blank" rel="noopener" aria-label="merkle.Builder.push_leaf_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.push_leaf_hash(mut b: Builder, leaf_hash: Digest)
@@ -639,7 +651,7 @@ pub fn Builder.push_leaf_hash(mut b: Builder, leaf_hash: Digest)
 
 Appends an already domain-separated leaf digest (`alg.hash_leaf(data)`) to `b`.
 
-<div class="ref-item" id="merkle-Builder-with_capacity"><a class="ref-name" href="#merkle-Builder-with_capacity">merkle.Builder.with_capacity</a></div>
+<div class="ref-item" id="merkle-Builder-with_capacity"><a class="ref-name" href="#merkle-Builder-with_capacity">merkle.Builder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L195" target="_blank" rel="noopener" aria-label="merkle.Builder.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Builder.with_capacity(alg: HashAlg, leaf_cap: u64) -> Builder
@@ -648,7 +660,7 @@ pub fn Builder.with_capacity(alg: HashAlg, leaf_cap: u64) -> Builder
 Starts a `Builder` pre-reserved for all levels of a tree with up to `leaf_cap` leaves,
 avoiding reallocation in `Builder.finish`.
 
-<div class="ref-item" id="merkle-root_from_leaf_hashes"><a class="ref-name" href="#merkle-root_from_leaf_hashes">merkle.root_from_leaf_hashes</a></div>
+<div class="ref-item" id="merkle-root_from_leaf_hashes"><a class="ref-name" href="#merkle-root_from_leaf_hashes">merkle.root_from_leaf_hashes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L124" target="_blank" rel="noopener" aria-label="merkle.root_from_leaf_hashes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn root_from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -> Digest
@@ -657,7 +669,7 @@ pub fn root_from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -> Digest
 Computes the Merkle root of pre-hashed, domain-separated leaf digests in `O(log n)` stack
 space and zero heap allocations.
 
-<div class="ref-item" id="merkle-root_from_strs"><a class="ref-name" href="#merkle-root_from_strs">merkle.root_from_strs</a></div>
+<div class="ref-item" id="merkle-root_from_strs"><a class="ref-name" href="#merkle-root_from_strs">merkle.root_from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L144" target="_blank" rel="noopener" aria-label="merkle.root_from_strs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn root_from_strs(alg: HashAlg, leaves: [str]) -> Digest
@@ -666,7 +678,7 @@ pub fn root_from_strs(alg: HashAlg, leaves: [str]) -> Digest
 Computes the Merkle root of UTF-8 string leaves in `O(log n)` stack space and zero heap
 allocations.
 
-<div class="ref-item" id="merkle-RootHasher-alg"><a class="ref-name" href="#merkle-RootHasher-alg">merkle.RootHasher.alg</a></div>
+<div class="ref-item" id="merkle-RootHasher-alg"><a class="ref-name" href="#merkle-RootHasher-alg">merkle.RootHasher.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L36" target="_blank" rel="noopener" aria-label="merkle.RootHasher.alg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.alg(h: RootHasher) -> HashAlg
@@ -674,7 +686,7 @@ pub fn RootHasher.alg(h: RootHasher) -> HashAlg
 
 Hash algorithm configured on `h`.
 
-<div class="ref-item" id="merkle-RootHasher-head"><a class="ref-name" href="#merkle-RootHasher-head">merkle.RootHasher.head</a></div>
+<div class="ref-item" id="merkle-RootHasher-head"><a class="ref-name" href="#merkle-RootHasher-head">merkle.RootHasher.head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L114" target="_blank" rel="noopener" aria-label="merkle.RootHasher.head on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.head(h: RootHasher) -> TreeHead
@@ -683,7 +695,7 @@ pub fn RootHasher.head(h: RootHasher) -> TreeHead
 Snapshots the current committed `TreeHead` (`alg`, `tree_size`, `root`) without
 modifying `h`.
 
-<div class="ref-item" id="merkle-RootHasher-is_empty"><a class="ref-name" href="#merkle-RootHasher-is_empty">merkle.RootHasher.is_empty</a></div>
+<div class="ref-item" id="merkle-RootHasher-is_empty"><a class="ref-name" href="#merkle-RootHasher-is_empty">merkle.RootHasher.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L48" target="_blank" rel="noopener" aria-label="merkle.RootHasher.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.is_empty(h: RootHasher) -> bool
@@ -691,7 +703,7 @@ pub fn RootHasher.is_empty(h: RootHasher) -> bool
 
 Whether no leaves have been absorbed yet.
 
-<div class="ref-item" id="merkle-RootHasher-len"><a class="ref-name" href="#merkle-RootHasher-len">merkle.RootHasher.len</a></div>
+<div class="ref-item" id="merkle-RootHasher-len"><a class="ref-name" href="#merkle-RootHasher-len">merkle.RootHasher.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L42" target="_blank" rel="noopener" aria-label="merkle.RootHasher.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.len(h: RootHasher) -> u64
@@ -699,7 +711,7 @@ pub fn RootHasher.len(h: RootHasher) -> u64
 
 Number of leaves absorbed so far.
 
-<div class="ref-item" id="merkle-RootHasher-new"><a class="ref-name" href="#merkle-RootHasher-new">merkle.RootHasher.new</a></div>
+<div class="ref-item" id="merkle-RootHasher-new"><a class="ref-name" href="#merkle-RootHasher-new">merkle.RootHasher.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L26" target="_blank" rel="noopener" aria-label="merkle.RootHasher.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.new(alg: HashAlg) -> RootHasher
@@ -707,7 +719,7 @@ pub fn RootHasher.new(alg: HashAlg) -> RootHasher
 
 Starts an empty streaming `RootHasher` for `alg`.
 
-<div class="ref-item" id="merkle-RootHasher-push_leaf"><a class="ref-name" href="#merkle-RootHasher-push_leaf">merkle.RootHasher.push_leaf</a></div>
+<div class="ref-item" id="merkle-RootHasher-push_leaf"><a class="ref-name" href="#merkle-RootHasher-push_leaf">merkle.RootHasher.push_leaf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L80" target="_blank" rel="noopener" aria-label="merkle.RootHasher.push_leaf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.push_leaf(mut h: RootHasher, data: [u8]) requires h.count < 0xffff_ffff_ffff_ffffu64
@@ -715,7 +727,7 @@ pub fn RootHasher.push_leaf(mut h: RootHasher, data: [u8]) requires h.count < 0x
 
 Hashes `data` with `h.alg.hash_leaf(data)` and appends it to `h`.
 
-<div class="ref-item" id="merkle-RootHasher-push_leaf_hash"><a class="ref-name" href="#merkle-RootHasher-push_leaf_hash">merkle.RootHasher.push_leaf_hash</a></div>
+<div class="ref-item" id="merkle-RootHasher-push_leaf_hash"><a class="ref-name" href="#merkle-RootHasher-push_leaf_hash">merkle.RootHasher.push_leaf_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L58" target="_blank" rel="noopener" aria-label="merkle.RootHasher.push_leaf_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.push_leaf_hash(mut h: RootHasher, leaf_hash: Digest) requires h.count < 0xffff_ffff_ffff_ffffu64
@@ -723,7 +735,7 @@ pub fn RootHasher.push_leaf_hash(mut h: RootHasher, leaf_hash: Digest) requires 
 
 Appends one pre-hashed, domain-separated leaf digest (`alg.hash_leaf(data)`) to `h`.
 
-<div class="ref-item" id="merkle-RootHasher-reset"><a class="ref-name" href="#merkle-RootHasher-reset">merkle.RootHasher.reset</a></div>
+<div class="ref-item" id="merkle-RootHasher-reset"><a class="ref-name" href="#merkle-RootHasher-reset">merkle.RootHasher.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L53" target="_blank" rel="noopener" aria-label="merkle.RootHasher.reset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.reset(mut h: RootHasher)
@@ -731,7 +743,7 @@ pub fn RootHasher.reset(mut h: RootHasher)
 
 Resets `h` to an empty tree while keeping its `HashAlg`.
 
-<div class="ref-item" id="merkle-RootHasher-root"><a class="ref-name" href="#merkle-RootHasher-root">merkle.RootHasher.root</a></div>
+<div class="ref-item" id="merkle-RootHasher-root"><a class="ref-name" href="#merkle-RootHasher-root">merkle.RootHasher.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L88" target="_blank" rel="noopener" aria-label="merkle.RootHasher.root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RootHasher.root(h: RootHasher) -> Digest
@@ -741,7 +753,7 @@ Computes the current Merkle root without modifying `h`.
 
 Returns `h.alg.empty_root()` when `h.len() == 0`.
 
-<div class="ref-item" id="merkle-Tree-alg"><a class="ref-name" href="#merkle-Tree-alg">merkle.Tree.alg</a></div>
+<div class="ref-item" id="merkle-Tree-alg"><a class="ref-name" href="#merkle-Tree-alg">merkle.Tree.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L325" target="_blank" rel="noopener" aria-label="merkle.Tree.alg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.alg(t: Tree) -> HashAlg
@@ -749,7 +761,7 @@ pub fn Tree.alg(t: Tree) -> HashAlg
 
 Hash algorithm used to build `t`.
 
-<div class="ref-item" id="merkle-Tree-from_leaf_hashes"><a class="ref-name" href="#merkle-Tree-from_leaf_hashes">merkle.Tree.from_leaf_hashes</a></div>
+<div class="ref-item" id="merkle-Tree-from_leaf_hashes"><a class="ref-name" href="#merkle-Tree-from_leaf_hashes">merkle.Tree.from_leaf_hashes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L254" target="_blank" rel="noopener" aria-label="merkle.Tree.from_leaf_hashes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -> Tree
@@ -758,7 +770,7 @@ pub fn Tree.from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -> Tree
 Builds a `Tree` from pre-hashed, domain-separated leaf digests (`alg.hash_leaf(data)`)
 in a single heap allocation.
 
-<div class="ref-item" id="merkle-Tree-from_strs"><a class="ref-name" href="#merkle-Tree-from_strs">merkle.Tree.from_strs</a></div>
+<div class="ref-item" id="merkle-Tree-from_strs"><a class="ref-name" href="#merkle-Tree-from_strs">merkle.Tree.from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L268" target="_blank" rel="noopener" aria-label="merkle.Tree.from_strs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.from_strs(alg: HashAlg, leaves: [str]) -> Tree
@@ -767,7 +779,7 @@ pub fn Tree.from_strs(alg: HashAlg, leaves: [str]) -> Tree
 Builds a `Tree` from UTF-8 string leaves, hashing each leaf with `alg.hash_leaf` in a
 single heap allocation.
 
-<div class="ref-item" id="merkle-Tree-head"><a class="ref-name" href="#merkle-Tree-head">merkle.Tree.head</a></div>
+<div class="ref-item" id="merkle-Tree-head"><a class="ref-name" href="#merkle-Tree-head">merkle.Tree.head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L352" target="_blank" rel="noopener" aria-label="merkle.Tree.head on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.head(t: Tree) -> TreeHead
@@ -775,7 +787,7 @@ pub fn Tree.head(t: Tree) -> TreeHead
 
 Returns the committed `TreeHead` (`alg`, `tree_size`, `root`) of `t`.
 
-<div class="ref-item" id="merkle-Tree-is_empty"><a class="ref-name" href="#merkle-Tree-is_empty">merkle.Tree.is_empty</a></div>
+<div class="ref-item" id="merkle-Tree-is_empty"><a class="ref-name" href="#merkle-Tree-is_empty">merkle.Tree.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L337" target="_blank" rel="noopener" aria-label="merkle.Tree.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.is_empty(t: Tree) -> bool
@@ -783,7 +795,7 @@ pub fn Tree.is_empty(t: Tree) -> bool
 
 Whether `t` contains zero leaves.
 
-<div class="ref-item" id="merkle-Tree-leaf_hash"><a class="ref-name" href="#merkle-Tree-leaf_hash">merkle.Tree.leaf_hash</a></div>
+<div class="ref-item" id="merkle-Tree-leaf_hash"><a class="ref-name" href="#merkle-Tree-leaf_hash">merkle.Tree.leaf_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L364" target="_blank" rel="noopener" aria-label="merkle.Tree.leaf_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.leaf_hash(t: Tree, index: u64) -> Digest fails { Error }
@@ -794,7 +806,7 @@ Returns the domain-separated leaf digest at `index`.
 Fails `Error.EmptyTree` when `t` is empty and `Error.IndexOutOfRange` when
 `index >= t.len()`.
 
-<div class="ref-item" id="merkle-Tree-len"><a class="ref-name" href="#merkle-Tree-len">merkle.Tree.len</a></div>
+<div class="ref-item" id="merkle-Tree-len"><a class="ref-name" href="#merkle-Tree-len">merkle.Tree.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L331" target="_blank" rel="noopener" aria-label="merkle.Tree.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.len(t: Tree) -> u64
@@ -802,7 +814,7 @@ pub fn Tree.len(t: Tree) -> u64
 
 Number of leaves in `t`.
 
-<div class="ref-item" id="merkle-Tree-new"><a class="ref-name" href="#merkle-Tree-new">merkle.Tree.new</a></div>
+<div class="ref-item" id="merkle-Tree-new"><a class="ref-name" href="#merkle-Tree-new">merkle.Tree.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L244" target="_blank" rel="noopener" aria-label="merkle.Tree.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.new(alg: HashAlg) -> Tree
@@ -810,7 +822,7 @@ pub fn Tree.new(alg: HashAlg) -> Tree
 
 Constructs an empty `Tree` for `alg`.
 
-<div class="ref-item" id="merkle-Tree-proof"><a class="ref-name" href="#merkle-Tree-proof">merkle.Tree.proof</a></div>
+<div class="ref-item" id="merkle-Tree-proof"><a class="ref-name" href="#merkle-Tree-proof">merkle.Tree.proof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L379" target="_blank" rel="noopener" aria-label="merkle.Tree.proof on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.proof(t: Tree, index: u64) -> Proof fails { Error }
@@ -821,7 +833,7 @@ Generates the canonical RFC 6962 / RFC 9162 inclusion proof for the leaf at `ind
 Fails `Error.EmptyTree` when `t` is empty and `Error.IndexOutOfRange` when
 `index >= t.len()`.
 
-<div class="ref-item" id="merkle-Tree-root"><a class="ref-name" href="#merkle-Tree-root">merkle.Tree.root</a></div>
+<div class="ref-item" id="merkle-Tree-root"><a class="ref-name" href="#merkle-Tree-root">merkle.Tree.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/merkle/tree.blood#L343" target="_blank" rel="noopener" aria-label="merkle.Tree.root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.root(t: Tree) -> Digest

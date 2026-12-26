@@ -7,7 +7,7 @@ description: Early. Snappy blocks and frames. 38 public items.
 blood pkg add snappy
 ```
 
-This page has the README from [pkg/snappy](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/snappy) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/snappy](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/snappy) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` Snappy raw block and Snappy framing format (`.sz`, 2013-10-25 spec)
 compression and decompression with masked Castagnoli CRC-32C checksums, bounded decoding, no
@@ -44,9 +44,12 @@ capabilities (`caps: []`), and no FFI.
 
 - Every allocating decoder enforces a hard caller-supplied `max_out` cap (`0` admits only empty
   output; on any error, `*_into` helpers restore `out` to its prior length).
-- Raw decoding validates the declared uncompressed length against Snappy's theoretical maximum
-  expansion (`1 + 64 * ((body_len - 2) / 3) + tail`, where `tail` is `0`/`1`/`11` for remainder `0`/`1`/`2`) before allocating, rejecting crafted varint bombs
-  even when `max_out == std.u64.MAX`.
+- Allocating raw decoding validates declared uncompressed lengths above `4,096` bytes against
+  Snappy's theoretical maximum expansion (`1 + 64 * ((body_len - 2) / 3) + tail`, where `tail` is
+  `0`/`1`/`11` for remainder `0`/`1`/`2`) before allocating, rejecting crafted varint bombs even
+  when `max_out == std.u64.MAX`. Declarations of `<= 4,096` bytes skip that pre-check and remain
+  bounded by `max_out` (cold `DecompressScratch` allocates at least `4,096` bytes); framed
+  compressed-chunk header validation applies the same `> 4,096`-byte threshold.
 - Framed decoding enforces `<= 65,536` uncompressed bytes per chunk, skips padding and skippable
   chunks without buffering their payloads in streaming mode, and verifies every chunk's masked
   CRC-32C. Streaming `FrameDecoder` enforces the hard wire-length ceiling (`393,225` bytes) and
@@ -66,7 +69,7 @@ including rejection of official `baddata1/2/3.snappy`) and **`golang/snappy` v1.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -75,9 +78,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/snappy/frame.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="snappy-FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder">snappy.FrameDecoder</a></div>
+<div class="ref-item" id="snappy-FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder">snappy.FrameDecoder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L359" target="_blank" rel="noopener" aria-label="snappy.FrameDecoder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FrameDecoder
@@ -88,7 +93,7 @@ to 1 byte per call), concatenated streams, padding/skippable chunks, per-chunk m
 verification, early header/varint rejection, and a hard aggregate `max_out` cap across the
 stream.
 
-<div class="ref-item" id="snappy-FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder">snappy.FrameEncoder</a></div>
+<div class="ref-item" id="snappy-FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder">snappy.FrameEncoder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L272" target="_blank" rel="noopener" aria-label="snappy.FrameEncoder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FrameEncoder
@@ -100,7 +105,7 @@ masked CRC-32C checksums.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="snappy-compress_frame_with_scratch_into"><a class="ref-name" href="#snappy-compress_frame_with_scratch_into">snappy.compress_frame_with_scratch_into</a></div>
+<div class="ref-item" id="snappy-compress_frame_with_scratch_into"><a class="ref-name" href="#snappy-compress_frame_with_scratch_into">snappy.compress_frame_with_scratch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L142" target="_blank" rel="noopener" aria-label="snappy.compress_frame_with_scratch_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame_with_scratch_into(src: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
@@ -109,7 +114,7 @@ pub fn compress_frame_with_scratch_into(src: [u8], mut scratch: CompressScratch,
 Appends one Snappy framed stream containing `src` onto `out` using reusable `scratch`,
 returning total framed bytes appended.
 
-<div class="ref-item" id="snappy-decompress_frame_slice"><a class="ref-name" href="#snappy-decompress_frame_slice">snappy.decompress_frame_slice</a></div>
+<div class="ref-item" id="snappy-decompress_frame_slice"><a class="ref-name" href="#snappy-decompress_frame_slice">snappy.decompress_frame_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L214" target="_blank" rel="noopener" aria-label="snappy.decompress_frame_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_slice(src: [u8], mut dst: [u8]) -> u64 fails { Error }
@@ -120,7 +125,7 @@ intermediate allocations or zero-filling, returning total decoded bytes written.
 Fails with `Error.OutputTooLarge` when `dst` is too small. On error, `dst` may be partially
 overwritten.
 
-<div class="ref-item" id="snappy-decompress_frame_with_scratch_into"><a class="ref-name" href="#snappy-decompress_frame_with_scratch_into">snappy.decompress_frame_with_scratch_into</a></div>
+<div class="ref-item" id="snappy-decompress_frame_with_scratch_into"><a class="ref-name" href="#snappy-decompress_frame_with_scratch_into">snappy.decompress_frame_with_scratch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L162" target="_blank" rel="noopener" aria-label="snappy.decompress_frame_with_scratch_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_with_scratch_into(src: [u8], max_out: u64, mut scratch: DecompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -130,7 +135,7 @@ Decodes one or more concatenated Snappy framed streams from `src` onto `out` usi
 `scratch`, verifying stream identifier and per-chunk masked CRC-32C checksums.
 `max_out` is a hard cap on total appended bytes. Restores `out.len()` on any error.
 
-<div class="ref-item" id="snappy-FrameDecoder-feed_into"><a class="ref-name" href="#snappy-FrameDecoder-feed_into">snappy.FrameDecoder.feed_into</a></div>
+<div class="ref-item" id="snappy-FrameDecoder-feed_into"><a class="ref-name" href="#snappy-FrameDecoder-feed_into">snappy.FrameDecoder.feed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L420" target="_blank" rel="noopener" aria-label="snappy.FrameDecoder.feed_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameDecoder.feed_into(mut dec: FrameDecoder, src: [u8], mut out: Vec<u8>) -> u64 fails { Error }
@@ -139,7 +144,7 @@ pub fn FrameDecoder.feed_into(mut dec: FrameDecoder, src: [u8], mut out: Vec<u8>
 Feeds framed input bytes `src`, appending decoded output onto `out` and returning bytes
 appended during this call. Restores both `out.len()` and `total_written()` on error.
 
-<div class="ref-item" id="snappy-FrameDecoder-finish"><a class="ref-name" href="#snappy-FrameDecoder-finish">snappy.FrameDecoder.finish</a></div>
+<div class="ref-item" id="snappy-FrameDecoder-finish"><a class="ref-name" href="#snappy-FrameDecoder-finish">snappy.FrameDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L541" target="_blank" rel="noopener" aria-label="snappy.FrameDecoder.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameDecoder.finish(move dec: FrameDecoder) fails { Error }
@@ -148,7 +153,7 @@ pub fn FrameDecoder.finish(move dec: FrameDecoder) fails { Error }
 Verifies that the framed stream saw a valid stream identifier and ended on a clean chunk
 boundary, consuming the decoder.
 
-<div class="ref-item" id="snappy-FrameDecoder-new"><a class="ref-name" href="#snappy-FrameDecoder-new">snappy.FrameDecoder.new</a></div>
+<div class="ref-item" id="snappy-FrameDecoder-new"><a class="ref-name" href="#snappy-FrameDecoder-new">snappy.FrameDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L376" target="_blank" rel="noopener" aria-label="snappy.FrameDecoder.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameDecoder.new(max_out: u64) -> FrameDecoder
@@ -156,7 +161,7 @@ pub fn FrameDecoder.new(max_out: u64) -> FrameDecoder
 
 Creates a fresh streaming `FrameDecoder` capped at `max_out` total decoded bytes.
 
-<div class="ref-item" id="snappy-FrameDecoder-total_written"><a class="ref-name" href="#snappy-FrameDecoder-total_written">snappy.FrameDecoder.total_written</a></div>
+<div class="ref-item" id="snappy-FrameDecoder-total_written"><a class="ref-name" href="#snappy-FrameDecoder-total_written">snappy.FrameDecoder.total_written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L395" target="_blank" rel="noopener" aria-label="snappy.FrameDecoder.total_written on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameDecoder.total_written(dec: FrameDecoder) -> u64
@@ -164,7 +169,7 @@ pub fn FrameDecoder.total_written(dec: FrameDecoder) -> u64
 
 Total decoded bytes produced by this decoder so far.
 
-<div class="ref-item" id="snappy-FrameEncoder-finish_into"><a class="ref-name" href="#snappy-FrameEncoder-finish_into">snappy.FrameEncoder.finish_into</a></div>
+<div class="ref-item" id="snappy-FrameEncoder-finish_into"><a class="ref-name" href="#snappy-FrameEncoder-finish_into">snappy.FrameEncoder.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L344" target="_blank" rel="noopener" aria-label="snappy.FrameEncoder.finish_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameEncoder.finish_into(move enc: FrameEncoder, mut out: Vec<u8>) -> u64
@@ -173,7 +178,7 @@ pub fn FrameEncoder.finish_into(move enc: FrameEncoder, mut out: Vec<u8>) -> u64
 Emits the stream identifier (if not yet written) and flushes any buffered bytes, consuming the
 encoder and returning bytes appended to `out`.
 
-<div class="ref-item" id="snappy-FrameEncoder-flush_into"><a class="ref-name" href="#snappy-FrameEncoder-flush_into">snappy.FrameEncoder.flush_into</a></div>
+<div class="ref-item" id="snappy-FrameEncoder-flush_into"><a class="ref-name" href="#snappy-FrameEncoder-flush_into">snappy.FrameEncoder.flush_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L332" target="_blank" rel="noopener" aria-label="snappy.FrameEncoder.flush_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameEncoder.flush_into(mut enc: FrameEncoder, mut out: Vec<u8>) -> u64
@@ -181,7 +186,7 @@ pub fn FrameEncoder.flush_into(mut enc: FrameEncoder, mut out: Vec<u8>) -> u64
 
 Flushes any buffered bytes (< 64 KiB) as a framed chunk onto `out`, returning bytes appended.
 
-<div class="ref-item" id="snappy-FrameEncoder-new"><a class="ref-name" href="#snappy-FrameEncoder-new">snappy.FrameEncoder.new</a></div>
+<div class="ref-item" id="snappy-FrameEncoder-new"><a class="ref-name" href="#snappy-FrameEncoder-new">snappy.FrameEncoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L279" target="_blank" rel="noopener" aria-label="snappy.FrameEncoder.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameEncoder.new() -> FrameEncoder
@@ -189,7 +194,7 @@ pub fn FrameEncoder.new() -> FrameEncoder
 
 Creates a fresh streaming `FrameEncoder`.
 
-<div class="ref-item" id="snappy-FrameEncoder-write_into"><a class="ref-name" href="#snappy-FrameEncoder-write_into">snappy.FrameEncoder.write_into</a></div>
+<div class="ref-item" id="snappy-FrameEncoder-write_into"><a class="ref-name" href="#snappy-FrameEncoder-write_into">snappy.FrameEncoder.write_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L296" target="_blank" rel="noopener" aria-label="snappy.FrameEncoder.write_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameEncoder.write_into(mut enc: FrameEncoder, src: [u8], mut out: Vec<u8>) -> u64
@@ -205,9 +210,11 @@ bytes appended to `out`.
 
 ## pkg/snappy/snappy.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="snappy-CompressScratch"><a class="ref-name" href="#snappy-CompressScratch">snappy.CompressScratch</a></div>
+<div class="ref-item" id="snappy-CompressScratch"><a class="ref-name" href="#snappy-CompressScratch">snappy.CompressScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L33" target="_blank" rel="noopener" aria-label="snappy.CompressScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CompressScratch
@@ -215,7 +222,7 @@ pub struct CompressScratch
 
 Reusable scratch buffers for allocation-free steady-state Snappy compression.
 
-<div class="ref-item" id="snappy-DecompressScratch"><a class="ref-name" href="#snappy-DecompressScratch">snappy.DecompressScratch</a></div>
+<div class="ref-item" id="snappy-DecompressScratch"><a class="ref-name" href="#snappy-DecompressScratch">snappy.DecompressScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L47" target="_blank" rel="noopener" aria-label="snappy.DecompressScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DecompressScratch
@@ -225,7 +232,7 @@ Reusable scratch buffer for allocation-free steady-state Snappy decompression.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="snappy-Error"><a class="ref-name" href="#snappy-Error">snappy.Error</a></div>
+<div class="ref-item" id="snappy-Error"><a class="ref-name" href="#snappy-Error">snappy.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L23" target="_blank" rel="noopener" aria-label="snappy.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { Truncated, Corrupt, OutputTooLarge, BadMagic, UnsupportedChunk, ChecksumMismatch }
@@ -235,7 +242,7 @@ Why Snappy compression or decompression failed.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="snappy-DEFAULT_MAX_OUT"><a class="ref-name" href="#snappy-DEFAULT_MAX_OUT">snappy.DEFAULT_MAX_OUT</a></div>
+<div class="ref-item" id="snappy-DEFAULT_MAX_OUT"><a class="ref-name" href="#snappy-DEFAULT_MAX_OUT">snappy.DEFAULT_MAX_OUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L8" target="_blank" rel="noopener" aria-label="snappy.DEFAULT_MAX_OUT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_OUT: u64
@@ -244,7 +251,7 @@ pub const DEFAULT_MAX_OUT: u64
 Default hard cap on decoded output (64 MiB), matching `pkg/lz4`, `pkg/brotli`, and
 `std.compress.zstd`.
 
-<div class="ref-item" id="snappy-FRAME_STREAM_IDENTIFIER"><a class="ref-name" href="#snappy-FRAME_STREAM_IDENTIFIER">snappy.FRAME_STREAM_IDENTIFIER</a></div>
+<div class="ref-item" id="snappy-FRAME_STREAM_IDENTIFIER"><a class="ref-name" href="#snappy-FRAME_STREAM_IDENTIFIER">snappy.FRAME_STREAM_IDENTIFIER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L17" target="_blank" rel="noopener" aria-label="snappy.FRAME_STREAM_IDENTIFIER on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const FRAME_STREAM_IDENTIFIER: [u8; 10]
@@ -252,7 +259,7 @@ pub const FRAME_STREAM_IDENTIFIER: [u8; 10]
 
 Canonical 10-byte Snappy framed stream identifier chunk (`0xff`, length `6`, `"sNaPpY"`).
 
-<div class="ref-item" id="snappy-MAX_FRAME_CHUNK"><a class="ref-name" href="#snappy-MAX_FRAME_CHUNK">snappy.MAX_FRAME_CHUNK</a></div>
+<div class="ref-item" id="snappy-MAX_FRAME_CHUNK"><a class="ref-name" href="#snappy-MAX_FRAME_CHUNK">snappy.MAX_FRAME_CHUNK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L14" target="_blank" rel="noopener" aria-label="snappy.MAX_FRAME_CHUNK on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_FRAME_CHUNK: u64
@@ -260,7 +267,7 @@ pub const MAX_FRAME_CHUNK: u64
 
 Maximum uncompressed payload bytes in a single Snappy framed stream chunk (`64 KiB`, spec §4.2–4.3).
 
-<div class="ref-item" id="snappy-MAX_RAW_INPUT"><a class="ref-name" href="#snappy-MAX_RAW_INPUT">snappy.MAX_RAW_INPUT</a></div>
+<div class="ref-item" id="snappy-MAX_RAW_INPUT"><a class="ref-name" href="#snappy-MAX_RAW_INPUT">snappy.MAX_RAW_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L11" target="_blank" rel="noopener" aria-label="snappy.MAX_RAW_INPUT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_RAW_INPUT: u64
@@ -270,7 +277,7 @@ Maximum uncompressed length representable by the raw Snappy 32-bit varint preamb
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="snappy-compress"><a class="ref-name" href="#snappy-compress">snappy.compress</a></div>
+<div class="ref-item" id="snappy-compress"><a class="ref-name" href="#snappy-compress">snappy.compress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L118" target="_blank" rel="noopener" aria-label="snappy.compress on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress(src: [u8]) -> Vec<u8> fails { Error }
@@ -278,7 +285,7 @@ pub fn compress(src: [u8]) -> Vec<u8> fails { Error }
 
 Compresses `src` into a fresh `Vec<u8>` in the raw Snappy format.
 
-<div class="ref-item" id="snappy-compress_bound"><a class="ref-name" href="#snappy-compress_bound">snappy.compress_bound</a></div>
+<div class="ref-item" id="snappy-compress_bound"><a class="ref-name" href="#snappy-compress_bound">snappy.compress_bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L80" target="_blank" rel="noopener" aria-label="snappy.compress_bound on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_bound(input_len: u64) -> u64
@@ -288,7 +295,7 @@ Worst-case compressed byte length for a raw Snappy block of `input_len` bytes, m
 Google Snappy's `MaxCompressedLength` (`32 + input_len + input_len / 6`, or `0` if
 `input_len > MAX_RAW_INPUT`).
 
-<div class="ref-item" id="snappy-compress_frame"><a class="ref-name" href="#snappy-compress_frame">snappy.compress_frame</a></div>
+<div class="ref-item" id="snappy-compress_frame"><a class="ref-name" href="#snappy-compress_frame">snappy.compress_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L184" target="_blank" rel="noopener" aria-label="snappy.compress_frame on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame(src: [u8]) -> Vec<u8>
@@ -296,7 +303,7 @@ pub fn compress_frame(src: [u8]) -> Vec<u8>
 
 Compresses `src` into a fresh Snappy framed stream `Vec<u8>`.
 
-<div class="ref-item" id="snappy-compress_frame_into"><a class="ref-name" href="#snappy-compress_frame_into">snappy.compress_frame_into</a></div>
+<div class="ref-item" id="snappy-compress_frame_into"><a class="ref-name" href="#snappy-compress_frame_into">snappy.compress_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L192" target="_blank" rel="noopener" aria-label="snappy.compress_frame_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame_into(src: [u8], mut out: Vec<u8>) -> u64
@@ -304,7 +311,7 @@ pub fn compress_frame_into(src: [u8], mut out: Vec<u8>) -> u64
 
 Appends one Snappy framed stream containing `src` onto `out`, returning bytes written.
 
-<div class="ref-item" id="snappy-compress_into"><a class="ref-name" href="#snappy-compress_into">snappy.compress_into</a></div>
+<div class="ref-item" id="snappy-compress_into"><a class="ref-name" href="#snappy-compress_into">snappy.compress_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L103" target="_blank" rel="noopener" aria-label="snappy.compress_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_into(src: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -313,7 +320,7 @@ pub fn compress_into(src: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) 
 Compresses `src` in the raw Snappy format, appending onto `out` using reusable `scratch` and
 returning the number of compressed bytes appended.
 
-<div class="ref-item" id="snappy-compress_slice"><a class="ref-name" href="#snappy-compress_slice">snappy.compress_slice</a></div>
+<div class="ref-item" id="snappy-compress_slice"><a class="ref-name" href="#snappy-compress_slice">snappy.compress_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L95" target="_blank" rel="noopener" aria-label="snappy.compress_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_slice(src: [u8], mut dst: [u8], mut scratch: CompressScratch) -> u64 fails { Error }
@@ -323,7 +330,7 @@ Compresses `src` into `dst[0..]` in the raw Snappy format using reusable `scratc
 the number of compressed bytes written. Fails with `Error.OutputTooLarge` if `src.len() > MAX_RAW_INPUT`
 or `dst` is too small.
 
-<div class="ref-item" id="snappy-CompressScratch-new"><a class="ref-name" href="#snappy-CompressScratch-new">snappy.CompressScratch.new</a></div>
+<div class="ref-item" id="snappy-CompressScratch-new"><a class="ref-name" href="#snappy-CompressScratch-new">snappy.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L39" target="_blank" rel="noopener" aria-label="snappy.CompressScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CompressScratch.new() -> CompressScratch
@@ -331,7 +338,7 @@ pub fn CompressScratch.new() -> CompressScratch
 
 Allocates an empty reusable compression scratch state (buffers grow lazily on first use).
 
-<div class="ref-item" id="snappy-decompress"><a class="ref-name" href="#snappy-decompress">snappy.decompress</a></div>
+<div class="ref-item" id="snappy-decompress"><a class="ref-name" href="#snappy-decompress">snappy.decompress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L177" target="_blank" rel="noopener" aria-label="snappy.decompress on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
@@ -339,7 +346,7 @@ pub fn decompress(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
 
 Decompresses a raw Snappy block `src` into a fresh `Vec<u8>`, bounded by `max_out`.
 
-<div class="ref-item" id="snappy-decompress_frame"><a class="ref-name" href="#snappy-decompress_frame">snappy.decompress_frame</a></div>
+<div class="ref-item" id="snappy-decompress_frame"><a class="ref-name" href="#snappy-decompress_frame">snappy.decompress_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L206" target="_blank" rel="noopener" aria-label="snappy.decompress_frame on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
@@ -348,7 +355,7 @@ pub fn decompress_frame(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
 Decompresses one or more concatenated Snappy framed streams into a fresh `Vec<u8>`, bounded by
 `max_out`.
 
-<div class="ref-item" id="snappy-decompress_frame_into"><a class="ref-name" href="#snappy-decompress_frame_into">snappy.decompress_frame_into</a></div>
+<div class="ref-item" id="snappy-decompress_frame_into"><a class="ref-name" href="#snappy-decompress_frame_into">snappy.decompress_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L199" target="_blank" rel="noopener" aria-label="snappy.decompress_frame_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
@@ -357,7 +364,7 @@ pub fn decompress_frame_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 f
 Decodes one or more concatenated Snappy framed streams from `src` onto `out`, bounded by
 `max_out` total appended bytes. Restores `out.len()` on error.
 
-<div class="ref-item" id="snappy-decompress_into"><a class="ref-name" href="#snappy-decompress_into">snappy.decompress_into</a></div>
+<div class="ref-item" id="snappy-decompress_into"><a class="ref-name" href="#snappy-decompress_into">snappy.decompress_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L162" target="_blank" rel="noopener" aria-label="snappy.decompress_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
@@ -367,7 +374,7 @@ Decompresses a raw Snappy block `src` onto the end of `out`, bounded by `max_out
 Rejects impossible declared expansion ratios before allocating when the declared length exceeds
 4,096 bytes (smaller declarations still obey `max_out`), and restores `out.len()` on error.
 
-<div class="ref-item" id="snappy-decompress_slice"><a class="ref-name" href="#snappy-decompress_slice">snappy.decompress_slice</a></div>
+<div class="ref-item" id="snappy-decompress_slice"><a class="ref-name" href="#snappy-decompress_slice">snappy.decompress_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L130" target="_blank" rel="noopener" aria-label="snappy.decompress_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_slice(src: [u8], mut dst: [u8]) -> u64 fails { Error }
@@ -377,7 +384,7 @@ Decompresses a raw Snappy block `src` directly into `dst[0..]`, returning decode
 Fails with `Error.OutputTooLarge` when `dst.len()` is smaller than the declared uncompressed
 length. Never writes past `target_len` (strictly within `dst[0..target_len]`).
 
-<div class="ref-item" id="snappy-decompress_with_scratch_into"><a class="ref-name" href="#snappy-decompress_with_scratch_into">snappy.decompress_with_scratch_into</a></div>
+<div class="ref-item" id="snappy-decompress_with_scratch_into"><a class="ref-name" href="#snappy-decompress_with_scratch_into">snappy.decompress_with_scratch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L138" target="_blank" rel="noopener" aria-label="snappy.decompress_with_scratch_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_with_scratch_into(src: [u8], max_out: u64, mut scratch: DecompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -388,7 +395,7 @@ by `max_out`. Rejects impossible declared expansion ratios before allocating whe
 length exceeds 4,096 bytes (smaller declarations still obey `max_out`), and restores `out.len()`
 on any error.
 
-<div class="ref-item" id="snappy-DecompressScratch-new"><a class="ref-name" href="#snappy-DecompressScratch-new">snappy.DecompressScratch.new</a></div>
+<div class="ref-item" id="snappy-DecompressScratch-new"><a class="ref-name" href="#snappy-DecompressScratch-new">snappy.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L52" target="_blank" rel="noopener" aria-label="snappy.DecompressScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DecompressScratch.new() -> DecompressScratch
@@ -396,7 +403,7 @@ pub fn DecompressScratch.new() -> DecompressScratch
 
 Allocates an empty reusable decompression scratch state.
 
-<div class="ref-item" id="snappy-mask_checksum"><a class="ref-name" href="#snappy-mask_checksum">snappy.mask_checksum</a></div>
+<div class="ref-item" id="snappy-mask_checksum"><a class="ref-name" href="#snappy-mask_checksum">snappy.mask_checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L59" target="_blank" rel="noopener" aria-label="snappy.mask_checksum on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn mask_checksum(crc: u32) -> u32
@@ -404,7 +411,7 @@ pub fn mask_checksum(crc: u32) -> u32
 
 Applies the Snappy framing format checksum mask (`((crc >> 15) | (crc << 17)) + 0xa282ead8`).
 
-<div class="ref-item" id="snappy-masked_crc32c"><a class="ref-name" href="#snappy-masked_crc32c">snappy.masked_crc32c</a></div>
+<div class="ref-item" id="snappy-masked_crc32c"><a class="ref-name" href="#snappy-masked_crc32c">snappy.masked_crc32c</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L73" target="_blank" rel="noopener" aria-label="snappy.masked_crc32c on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn masked_crc32c(data: [u8]) -> u32
@@ -412,7 +419,7 @@ pub fn masked_crc32c(data: [u8]) -> u32
 
 Computes the masked Castagnoli CRC-32C used by Snappy framing format chunks via [`std.hash.crc32c`](std-hash.html#std-hash-crc32c).
 
-<div class="ref-item" id="snappy-uncompressed_length"><a class="ref-name" href="#snappy-uncompressed_length">snappy.uncompressed_length</a></div>
+<div class="ref-item" id="snappy-uncompressed_length"><a class="ref-name" href="#snappy-uncompressed_length">snappy.uncompressed_length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L87" target="_blank" rel="noopener" aria-label="snappy.uncompressed_length on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn uncompressed_length(src: [u8]) -> u64 fails { Error }
@@ -421,7 +428,7 @@ pub fn uncompressed_length(src: [u8]) -> u64 fails { Error }
 Reads the declared uncompressed byte length from a raw Snappy stream's leading 32-bit varint
 without decompressing the body.
 
-<div class="ref-item" id="snappy-unmask_checksum"><a class="ref-name" href="#snappy-unmask_checksum">snappy.unmask_checksum</a></div>
+<div class="ref-item" id="snappy-unmask_checksum"><a class="ref-name" href="#snappy-unmask_checksum">snappy.unmask_checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L66" target="_blank" rel="noopener" aria-label="snappy.unmask_checksum on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn unmask_checksum(masked: u32) -> u32

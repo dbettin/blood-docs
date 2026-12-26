@@ -7,7 +7,7 @@ description: Constrains model output to a JSON Schema, regex or EBNF grammar. 40
 blood pkg add grammar
 ```
 
-This page has the README from [pkg/grammar](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/grammar) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/grammar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/grammar) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood constrained-decoding engine with a C11 shared-library ABI (`bg_*`) supporting JSON Schema, regular expressions, EBNF grammars, and structural tags.
 
@@ -53,14 +53,17 @@ blood test pkg/grammar/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
 | [pkg/grammar/dfa/subset.blood](#pkg-grammar-dfa-subset-blood) | 0 |
 | [pkg/grammar/ffi.blood](#pkg-grammar-ffi-blood) | 40 |
+| [pkg/grammar/types/simd_and_str.blood](#pkg-grammar-types-simd-and-str-blood) | 0 |
 
 ## pkg/grammar/dfa/subset.blood
+
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/dfa/subset.blood)
 
 <p class="ref-kind">Trait implementations</p>
 
@@ -69,245 +72,256 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/grammar/ffi.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="grammar-bg_abi_version"><a class="ref-name" href="#grammar-bg_abi_version">grammar.bg_abi_version</a></div>
+<div class="ref-item" id="grammar-bg_abi_version"><a class="ref-name" href="#grammar-bg_abi_version">grammar.bg_abi_version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L116" target="_blank" rel="noopener" aria-label="grammar.bg_abi_version on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_abi_version() -> u32
 ```
 
-<div class="ref-item" id="grammar-bg_accept_and_fill_batch"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch">grammar.bg_accept_and_fill_batch</a></div>
+<div class="ref-item" id="grammar-bg_accept_and_fill_batch"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch">grammar.bg_accept_and_fill_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L314" target="_blank" rel="noopener" aria-label="grammar.bg_accept_and_fill_batch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_accept_and_fill_batch(matcher_handles: [u64], accepted_tokens: [i32], mut out_bitmasks: [u32], row_stride_words: u32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_accept_and_fill_batch_flags"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch_flags">grammar.bg_accept_and_fill_batch_flags</a></div>
+<div class="ref-item" id="grammar-bg_accept_and_fill_batch_flags"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch_flags">grammar.bg_accept_and_fill_batch_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L324" target="_blank" rel="noopener" aria-label="grammar.bg_accept_and_fill_batch_flags on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_accept_and_fill_batch_flags(matcher_handles: [u64], accepted_tokens: [i32], mut out_bitmasks: [u32], row_stride_words: u32, mut out_accepted: [u8]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_accept_and_fill_batch_indexed"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch_indexed">grammar.bg_accept_and_fill_batch_indexed</a></div>
+<div class="ref-item" id="grammar-bg_accept_and_fill_batch_indexed"><a class="ref-name" href="#grammar-bg_accept_and_fill_batch_indexed">grammar.bg_accept_and_fill_batch_indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L335" target="_blank" rel="noopener" aria-label="grammar.bg_accept_and_fill_batch_indexed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_accept_and_fill_batch_indexed(matcher_handles: [u64], accepted_tokens: [i32], row_indices: [i32], mut out_bitmasks: [u32], row_stride_words: u32, mut out_accepted: [u8]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_batch_fill_bitmask"><a class="ref-name" href="#grammar-bg_batch_fill_bitmask">grammar.bg_batch_fill_bitmask</a></div>
+<div class="ref-item" id="grammar-bg_batch_fill_bitmask"><a class="ref-name" href="#grammar-bg_batch_fill_bitmask">grammar.bg_batch_fill_bitmask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L227" target="_blank" rel="noopener" aria-label="grammar.bg_batch_fill_bitmask on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_batch_fill_bitmask(matcher_handles: [u64], mut out_bitmasks: [u32], row_stride_words: u32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_compile_ebnf"><a class="ref-name" href="#grammar-bg_compile_ebnf">grammar.bg_compile_ebnf</a></div>
+<div class="ref-item" id="grammar-bg_compile_ebnf"><a class="ref-name" href="#grammar-bg_compile_ebnf">grammar.bg_compile_ebnf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L178" target="_blank" rel="noopener" aria-label="grammar.bg_compile_ebnf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_ebnf(vocab_h: u64, ebnf_utf8: [u8], root_rule_utf8: [u8]) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_compile_ebnf_ex"><a class="ref-name" href="#grammar-bg_compile_ebnf_ex">grammar.bg_compile_ebnf_ex</a></div>
+<div class="ref-item" id="grammar-bg_compile_ebnf_ex"><a class="ref-name" href="#grammar-bg_compile_ebnf_ex">grammar.bg_compile_ebnf_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L173" target="_blank" rel="noopener" aria-label="grammar.bg_compile_ebnf_ex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_ebnf_ex(vocab_h: u64, ebnf_utf8: [u8], root_rule_utf8: [u8], mut out_err: [i32]) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_compile_json_schema"><a class="ref-name" href="#grammar-bg_compile_json_schema">grammar.bg_compile_json_schema</a></div>
+<div class="ref-item" id="grammar-bg_compile_json_schema"><a class="ref-name" href="#grammar-bg_compile_json_schema">grammar.bg_compile_json_schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L152" target="_blank" rel="noopener" aria-label="grammar.bg_compile_json_schema on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_json_schema(vocab_h: u64, schema_json: [u8], flags: u32) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_compile_json_schema_ex"><a class="ref-name" href="#grammar-bg_compile_json_schema_ex">grammar.bg_compile_json_schema_ex</a></div>
+<div class="ref-item" id="grammar-bg_compile_json_schema_ex"><a class="ref-name" href="#grammar-bg_compile_json_schema_ex">grammar.bg_compile_json_schema_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L157" target="_blank" rel="noopener" aria-label="grammar.bg_compile_json_schema_ex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_json_schema_ex(vocab_h: u64, schema_json: [u8], flags: u32, dialect_override: i32, mut out_err: [i32]) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_compile_regex"><a class="ref-name" href="#grammar-bg_compile_regex">grammar.bg_compile_regex</a></div>
+<div class="ref-item" id="grammar-bg_compile_regex"><a class="ref-name" href="#grammar-bg_compile_regex">grammar.bg_compile_regex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L168" target="_blank" rel="noopener" aria-label="grammar.bg_compile_regex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_regex(vocab_h: u64, pattern_utf8: [u8], flags: u32, mut out_err: [i32]) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_compile_structural_tag"><a class="ref-name" href="#grammar-bg_compile_structural_tag">grammar.bg_compile_structural_tag</a></div>
+<div class="ref-item" id="grammar-bg_compile_structural_tag"><a class="ref-name" href="#grammar-bg_compile_structural_tag">grammar.bg_compile_structural_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L183" target="_blank" rel="noopener" aria-label="grammar.bg_compile_structural_tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_compile_structural_tag(vocab_h: u64, tag_json: [u8], flags: u32) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_grammar_free"><a class="ref-name" href="#grammar-bg_grammar_free">grammar.bg_grammar_free</a></div>
+<div class="ref-item" id="grammar-bg_grammar_free"><a class="ref-name" href="#grammar-bg_grammar_free">grammar.bg_grammar_free</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L194" target="_blank" rel="noopener" aria-label="grammar.bg_grammar_free on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_grammar_free(grammar_h: u64)
 ```
 
-<div class="ref-item" id="grammar-bg_grammar_has_forks"><a class="ref-name" href="#grammar-bg_grammar_has_forks">grammar.bg_grammar_has_forks</a></div>
+<div class="ref-item" id="grammar-bg_grammar_has_forks"><a class="ref-name" href="#grammar-bg_grammar_has_forks">grammar.bg_grammar_has_forks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L191" target="_blank" rel="noopener" aria-label="grammar.bg_grammar_has_forks on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_grammar_has_forks(grammar_h: u64) -> u32
 ```
 
-<div class="ref-item" id="grammar-bg_grammar_inst_count"><a class="ref-name" href="#grammar-bg_grammar_inst_count">grammar.bg_grammar_inst_count</a></div>
+<div class="ref-item" id="grammar-bg_grammar_inst_count"><a class="ref-name" href="#grammar-bg_grammar_inst_count">grammar.bg_grammar_inst_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L188" target="_blank" rel="noopener" aria-label="grammar.bg_grammar_inst_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_grammar_inst_count(grammar_h: u64) -> u32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_accept_bytes"><a class="ref-name" href="#grammar-bg_matcher_accept_bytes">grammar.bg_matcher_accept_bytes</a></div>
+<div class="ref-item" id="grammar-bg_matcher_accept_bytes"><a class="ref-name" href="#grammar-bg_matcher_accept_bytes">grammar.bg_matcher_accept_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L241" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_accept_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_accept_bytes(matcher_h: u64, raw_bytes: [u8]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_accept_token"><a class="ref-name" href="#grammar-bg_matcher_accept_token">grammar.bg_matcher_accept_token</a></div>
+<div class="ref-item" id="grammar-bg_matcher_accept_token"><a class="ref-name" href="#grammar-bg_matcher_accept_token">grammar.bg_matcher_accept_token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L236" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_accept_token on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_accept_token(matcher_h: u64, token_id: i32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_clone_reset"><a class="ref-name" href="#grammar-bg_matcher_clone_reset">grammar.bg_matcher_clone_reset</a></div>
+<div class="ref-item" id="grammar-bg_matcher_clone_reset"><a class="ref-name" href="#grammar-bg_matcher_clone_reset">grammar.bg_matcher_clone_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L251" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_clone_reset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_clone_reset(matcher_h: u64) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_fill_bitmask"><a class="ref-name" href="#grammar-bg_matcher_fill_bitmask">grammar.bg_matcher_fill_bitmask</a></div>
+<div class="ref-item" id="grammar-bg_matcher_fill_bitmask"><a class="ref-name" href="#grammar-bg_matcher_fill_bitmask">grammar.bg_matcher_fill_bitmask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L222" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_fill_bitmask on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_fill_bitmask(matcher_h: u64, mut out_bitmask: [u32]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_find_jump_forward"><a class="ref-name" href="#grammar-bg_matcher_find_jump_forward">grammar.bg_matcher_find_jump_forward</a></div>
+<div class="ref-item" id="grammar-bg_matcher_find_jump_forward"><a class="ref-name" href="#grammar-bg_matcher_find_jump_forward">grammar.bg_matcher_find_jump_forward</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L283" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_find_jump_forward on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_find_jump_forward(matcher_h: u64, mut out_buf: [u8]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_free"><a class="ref-name" href="#grammar-bg_matcher_free">grammar.bg_matcher_free</a></div>
+<div class="ref-item" id="grammar-bg_matcher_free"><a class="ref-name" href="#grammar-bg_matcher_free">grammar.bg_matcher_free</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L210" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_free on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_free(matcher_h: u64)
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_is_complete"><a class="ref-name" href="#grammar-bg_matcher_is_complete">grammar.bg_matcher_is_complete</a></div>
+<div class="ref-item" id="grammar-bg_matcher_is_complete"><a class="ref-name" href="#grammar-bg_matcher_is_complete">grammar.bg_matcher_is_complete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L219" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_is_complete on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_is_complete(matcher_h: u64) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_is_terminated"><a class="ref-name" href="#grammar-bg_matcher_is_terminated">grammar.bg_matcher_is_terminated</a></div>
+<div class="ref-item" id="grammar-bg_matcher_is_terminated"><a class="ref-name" href="#grammar-bg_matcher_is_terminated">grammar.bg_matcher_is_terminated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L216" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_is_terminated on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_is_terminated(matcher_h: u64) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_new"><a class="ref-name" href="#grammar-bg_matcher_new">grammar.bg_matcher_new</a></div>
+<div class="ref-item" id="grammar-bg_matcher_new"><a class="ref-name" href="#grammar-bg_matcher_new">grammar.bg_matcher_new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L197" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_new(grammar_h: u64) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_new_ex"><a class="ref-name" href="#grammar-bg_matcher_new_ex">grammar.bg_matcher_new_ex</a></div>
+<div class="ref-item" id="grammar-bg_matcher_new_ex"><a class="ref-name" href="#grammar-bg_matcher_new_ex">grammar.bg_matcher_new_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L200" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_new_ex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_new_ex(grammar_h: u64, override_stops: [u32], has_override: u32, terminate_without_stop: u32) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_probe_token"><a class="ref-name" href="#grammar-bg_matcher_probe_token">grammar.bg_matcher_probe_token</a></div>
+<div class="ref-item" id="grammar-bg_matcher_probe_token"><a class="ref-name" href="#grammar-bg_matcher_probe_token">grammar.bg_matcher_probe_token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L246" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_probe_token on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_probe_token(matcher_h: u64, token_id: i32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_reset"><a class="ref-name" href="#grammar-bg_matcher_reset">grammar.bg_matcher_reset</a></div>
+<div class="ref-item" id="grammar-bg_matcher_reset"><a class="ref-name" href="#grammar-bg_matcher_reset">grammar.bg_matcher_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L213" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_reset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_reset(matcher_h: u64) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_rollback"><a class="ref-name" href="#grammar-bg_matcher_rollback">grammar.bg_matcher_rollback</a></div>
+<div class="ref-item" id="grammar-bg_matcher_rollback"><a class="ref-name" href="#grammar-bg_matcher_rollback">grammar.bg_matcher_rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L278" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_rollback on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_rollback(matcher_h: u64, num_tokens: u32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_set_trigger"><a class="ref-name" href="#grammar-bg_matcher_set_trigger">grammar.bg_matcher_set_trigger</a></div>
+<div class="ref-item" id="grammar-bg_matcher_set_trigger"><a class="ref-name" href="#grammar-bg_matcher_set_trigger">grammar.bg_matcher_set_trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L254" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_set_trigger on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_set_trigger(matcher_h: u64, trigger_token: i32, bound_token_id: i32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_set_trigger_tokens"><a class="ref-name" href="#grammar-bg_matcher_set_trigger_tokens">grammar.bg_matcher_set_trigger_tokens</a></div>
+<div class="ref-item" id="grammar-bg_matcher_set_trigger_tokens"><a class="ref-name" href="#grammar-bg_matcher_set_trigger_tokens">grammar.bg_matcher_set_trigger_tokens</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L259" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_set_trigger_tokens on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_set_trigger_tokens(matcher_h: u64, trigger_ids: [i32], bound_token_id: i32) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_speculative_step"><a class="ref-name" href="#grammar-bg_matcher_speculative_step">grammar.bg_matcher_speculative_step</a></div>
+<div class="ref-item" id="grammar-bg_matcher_speculative_step"><a class="ref-name" href="#grammar-bg_matcher_speculative_step">grammar.bg_matcher_speculative_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L288" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_speculative_step on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_speculative_step(matcher_h: u64, accepted_token: i32, draft_tokens: [i32], mut out_bitmasks: [u32], mut out_validated_drafts: [i32]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_step"><a class="ref-name" href="#grammar-bg_matcher_step">grammar.bg_matcher_step</a></div>
+<div class="ref-item" id="grammar-bg_matcher_step"><a class="ref-name" href="#grammar-bg_matcher_step">grammar.bg_matcher_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L299" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_step on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_step(matcher_h: u64, accepted_token: i32, mut out_bitmask: [u32]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_matcher_verify_draft"><a class="ref-name" href="#grammar-bg_matcher_verify_draft">grammar.bg_matcher_verify_draft</a></div>
+<div class="ref-item" id="grammar-bg_matcher_verify_draft"><a class="ref-name" href="#grammar-bg_matcher_verify_draft">grammar.bg_matcher_verify_draft</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L304" target="_blank" rel="noopener" aria-label="grammar.bg_matcher_verify_draft on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_matcher_verify_draft(matcher_h: u64, draft_tokens: [i32], mut out_bitmask: [u32], mut out_accepted_count: [i32]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_shadow_compare_step"><a class="ref-name" href="#grammar-bg_shadow_compare_step">grammar.bg_shadow_compare_step</a></div>
+<div class="ref-item" id="grammar-bg_shadow_compare_step"><a class="ref-name" href="#grammar-bg_shadow_compare_step">grammar.bg_shadow_compare_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L268" target="_blank" rel="noopener" aria-label="grammar.bg_shadow_compare_step on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_shadow_compare_step(bg_mask: [u32], ref_mask: [u32], vocab_size: u32, mut out_first_diff_token: [i32]) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_free"><a class="ref-name" href="#grammar-bg_vocab_free">grammar.bg_vocab_free</a></div>
+<div class="ref-item" id="grammar-bg_vocab_free"><a class="ref-name" href="#grammar-bg_vocab_free">grammar.bg_vocab_free</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L137" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_free on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_free(vocab_h: u64)
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_last_error"><a class="ref-name" href="#grammar-bg_vocab_last_error">grammar.bg_vocab_last_error</a></div>
+<div class="ref-item" id="grammar-bg_vocab_last_error"><a class="ref-name" href="#grammar-bg_vocab_last_error">grammar.bg_vocab_last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L149" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_last_error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_last_error(vocab_h: u64) -> i32
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_logits_size"><a class="ref-name" href="#grammar-bg_vocab_logits_size">grammar.bg_vocab_logits_size</a></div>
+<div class="ref-item" id="grammar-bg_vocab_logits_size"><a class="ref-name" href="#grammar-bg_vocab_logits_size">grammar.bg_vocab_logits_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L143" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_logits_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_logits_size(vocab_h: u64) -> u32
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_mask_words"><a class="ref-name" href="#grammar-bg_vocab_mask_words">grammar.bg_vocab_mask_words</a></div>
+<div class="ref-item" id="grammar-bg_vocab_mask_words"><a class="ref-name" href="#grammar-bg_vocab_mask_words">grammar.bg_vocab_mask_words</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L146" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_mask_words on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_mask_words(vocab_h: u64) -> u32
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_new"><a class="ref-name" href="#grammar-bg_vocab_new">grammar.bg_vocab_new</a></div>
+<div class="ref-item" id="grammar-bg_vocab_new"><a class="ref-name" href="#grammar-bg_vocab_new">grammar.bg_vocab_new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L119" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_new(offsets: [u32], data: [u8], stop_ids: [u32], dialect: u32) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_new_ex"><a class="ref-name" href="#grammar-bg_vocab_new_ex">grammar.bg_vocab_new_ex</a></div>
+<div class="ref-item" id="grammar-bg_vocab_new_ex"><a class="ref-name" href="#grammar-bg_vocab_new_ex">grammar.bg_vocab_new_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L124" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_new_ex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_new_ex(offsets: [u32], data: [u8], stop_ids: [u32], special_ids: [u32], logits_vocab_size: u32, flags: u32, dialect: u32) -> u64
 ```
 
-<div class="ref-item" id="grammar-bg_vocab_size"><a class="ref-name" href="#grammar-bg_vocab_size">grammar.bg_vocab_size</a></div>
+<div class="ref-item" id="grammar-bg_vocab_size"><a class="ref-name" href="#grammar-bg_vocab_size">grammar.bg_vocab_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/ffi.blood#L140" target="_blank" rel="noopener" aria-label="grammar.bg_vocab_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn bg_vocab_size(vocab_h: u64) -> u32
 ```
+
+
+## pkg/grammar/types/simd_and_str.blood
+
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grammar/types/simd_and_str.blood)
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="grammar-Eq_for_StrStep">Eq for grammar.StrStep</code></p>
 

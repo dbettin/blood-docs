@@ -7,7 +7,7 @@ description: Early. Reads Apache Parquet files. 49 public items.
 blood pkg add parquet
 ```
 
-This page has the README from [pkg/parquet](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/parquet) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/parquet](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/parquet) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, byte-slice Apache Parquet columnar reader (`namespace parquet`) with Thrift
 TCompactProtocol metadata decoding, row-group statistics pruning, and bounded allocation guards.
@@ -74,7 +74,7 @@ Integer predicate literals are signed 64-bit values. For non-null unsigned value
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -86,9 +86,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/parquet/meta.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="parquet-ColumnChunk"><a class="ref-name" href="#parquet-ColumnChunk">parquet.ColumnChunk</a></div>
+<div class="ref-item" id="parquet-ColumnChunk"><a class="ref-name" href="#parquet-ColumnChunk">parquet.ColumnChunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L276" target="_blank" rel="noopener" aria-label="parquet.ColumnChunk on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ColumnChunk { file_path: std.Option<str>, file_offset: i64, meta_data: std.Option<ColumnMetaData> }
@@ -96,7 +98,7 @@ pub struct ColumnChunk { file_path: std.Option<str>, file_offset: i64, meta_data
 
 Parquet `ColumnChunk`.
 
-<div class="ref-item" id="parquet-ColumnMetaData"><a class="ref-name" href="#parquet-ColumnMetaData">parquet.ColumnMetaData</a></div>
+<div class="ref-item" id="parquet-ColumnMetaData"><a class="ref-name" href="#parquet-ColumnMetaData">parquet.ColumnMetaData</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L259" target="_blank" rel="noopener" aria-label="parquet.ColumnMetaData on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ColumnMetaData { phys_type: PhysicalType, encodings: std.Vec<Encoding>, path_in_schema: std.Vec<str>, codec: CompressionCodec, num_values: i64, total_uncompressed_size: i64, total_compressed_size: i64, data_page_offset: i64, index_page_offset: std.Option<i64>, dictionary_page_offset: std.Option<i64>, statistics: std.Option<Statistics> }
@@ -106,7 +108,7 @@ Parquet `ColumnMetaData`.
 
 - `dictionary_page_offset: std.Option<i64>`: Preserves the file's offset, including zero when parquet-mr omits the dictionary.
 
-<div class="ref-item" id="parquet-DataPageHeader"><a class="ref-name" href="#parquet-DataPageHeader">parquet.DataPageHeader</a></div>
+<div class="ref-item" id="parquet-DataPageHeader"><a class="ref-name" href="#parquet-DataPageHeader">parquet.DataPageHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L306" target="_blank" rel="noopener" aria-label="parquet.DataPageHeader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DataPageHeader { num_values: i32, encoding: Encoding, def_level_encoding: Encoding, rep_level_encoding: Encoding }
@@ -114,7 +116,7 @@ pub struct DataPageHeader { num_values: i32, encoding: Encoding, def_level_encod
 
 Parquet `DataPageHeader` (V1).
 
-<div class="ref-item" id="parquet-DataPageHeaderV2"><a class="ref-name" href="#parquet-DataPageHeaderV2">parquet.DataPageHeaderV2</a></div>
+<div class="ref-item" id="parquet-DataPageHeaderV2"><a class="ref-name" href="#parquet-DataPageHeaderV2">parquet.DataPageHeaderV2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L315" target="_blank" rel="noopener" aria-label="parquet.DataPageHeaderV2 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DataPageHeaderV2 { num_values: i32, num_nulls: i32, num_rows: i32, encoding: Encoding, def_levels_byte_length: i32, rep_levels_byte_length: i32, is_compressed: bool }
@@ -122,7 +124,7 @@ pub struct DataPageHeaderV2 { num_values: i32, num_nulls: i32, num_rows: i32, en
 
 Parquet `DataPageHeaderV2` (V2).
 
-<div class="ref-item" id="parquet-DictionaryPageHeader"><a class="ref-name" href="#parquet-DictionaryPageHeader">parquet.DictionaryPageHeader</a></div>
+<div class="ref-item" id="parquet-DictionaryPageHeader"><a class="ref-name" href="#parquet-DictionaryPageHeader">parquet.DictionaryPageHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L327" target="_blank" rel="noopener" aria-label="parquet.DictionaryPageHeader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DictionaryPageHeader { num_values: i32, encoding: Encoding, is_sorted: bool }
@@ -130,7 +132,7 @@ pub struct DictionaryPageHeader { num_values: i32, encoding: Encoding, is_sorted
 
 Parquet `DictionaryPageHeader`.
 
-<div class="ref-item" id="parquet-FileMetaData"><a class="ref-name" href="#parquet-FileMetaData">parquet.FileMetaData</a></div>
+<div class="ref-item" id="parquet-FileMetaData"><a class="ref-name" href="#parquet-FileMetaData">parquet.FileMetaData</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L294" target="_blank" rel="noopener" aria-label="parquet.FileMetaData on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FileMetaData { version: i32, schema: std.Vec<SchemaElement>, leaves: std.Vec<LeafColumn>, num_rows: i64, row_groups: std.Vec<RowGroup>, key_value_metadata: std.Vec<KeyValue>, created_by: std.Option<str> }
@@ -138,7 +140,7 @@ pub struct FileMetaData { version: i32, schema: std.Vec<SchemaElement>, leaves: 
 
 Parquet `FileMetaData`.
 
-<div class="ref-item" id="parquet-KeyValue"><a class="ref-name" href="#parquet-KeyValue">parquet.KeyValue</a></div>
+<div class="ref-item" id="parquet-KeyValue"><a class="ref-name" href="#parquet-KeyValue">parquet.KeyValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L189" target="_blank" rel="noopener" aria-label="parquet.KeyValue on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct KeyValue { key: str, value: std.Option<str> }
@@ -146,7 +148,7 @@ pub struct KeyValue { key: str, value: std.Option<str> }
 
 Parquet `KeyValue` metadata entry.
 
-<div class="ref-item" id="parquet-LeafColumn"><a class="ref-name" href="#parquet-LeafColumn">parquet.LeafColumn</a></div>
+<div class="ref-item" id="parquet-LeafColumn"><a class="ref-name" href="#parquet-LeafColumn">parquet.LeafColumn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L246" target="_blank" rel="noopener" aria-label="parquet.LeafColumn on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct LeafColumn { col_index: u64, name: str, phys_type: PhysicalType, repetition: RepetitionType, type_length: i32, is_unsigned: bool, is_non_lex_bytes: bool, has_type_defined_order: bool }
@@ -154,7 +156,7 @@ pub struct LeafColumn { col_index: u64, name: str, phys_type: PhysicalType, repe
 
 Resolved flat leaf column descriptor.
 
-<div class="ref-item" id="parquet-PageHeader"><a class="ref-name" href="#parquet-PageHeader">parquet.PageHeader</a></div>
+<div class="ref-item" id="parquet-PageHeader"><a class="ref-name" href="#parquet-PageHeader">parquet.PageHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L335" target="_blank" rel="noopener" aria-label="parquet.PageHeader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct PageHeader { page_type: PageType, uncompressed_page_size: i32, compressed_page_size: i32, crc: std.Option<i32>, data_v1: std.Option<DataPageHeader>, data_v2: std.Option<DataPageHeaderV2>, dictionary: std.Option<DictionaryPageHeader> }
@@ -162,7 +164,7 @@ pub struct PageHeader { page_type: PageType, uncompressed_page_size: i32, compre
 
 Parquet `PageHeader`.
 
-<div class="ref-item" id="parquet-RowGroup"><a class="ref-name" href="#parquet-RowGroup">parquet.RowGroup</a></div>
+<div class="ref-item" id="parquet-RowGroup"><a class="ref-name" href="#parquet-RowGroup">parquet.RowGroup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L284" target="_blank" rel="noopener" aria-label="parquet.RowGroup on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct RowGroup { columns: std.Vec<ColumnChunk>, total_byte_size: i64, num_rows: i64, file_offset: std.Option<i64>, total_compressed_size: std.Option<i64> }
@@ -170,7 +172,7 @@ pub struct RowGroup { columns: std.Vec<ColumnChunk>, total_byte_size: i64, num_r
 
 Parquet `RowGroup`.
 
-<div class="ref-item" id="parquet-SchemaElement"><a class="ref-name" href="#parquet-SchemaElement">parquet.SchemaElement</a></div>
+<div class="ref-item" id="parquet-SchemaElement"><a class="ref-name" href="#parquet-SchemaElement">parquet.SchemaElement</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L230" target="_blank" rel="noopener" aria-label="parquet.SchemaElement on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct SchemaElement { phys_type: std.Option<PhysicalType>, type_length: std.Option<i32>, repetition: std.Option<RepetitionType>, name: str, num_children: std.Option<i32>, converted_type: std.Option<i32>, scale: std.Option<i32>, precision: std.Option<i32>, field_id: std.Option<i32>, is_unsigned: bool, is_non_lex_bytes: bool }
@@ -178,7 +180,7 @@ pub struct SchemaElement { phys_type: std.Option<PhysicalType>, type_length: std
 
 Parquet `SchemaElement`.
 
-<div class="ref-item" id="parquet-Statistics"><a class="ref-name" href="#parquet-Statistics">parquet.Statistics</a></div>
+<div class="ref-item" id="parquet-Statistics"><a class="ref-name" href="#parquet-Statistics">parquet.Statistics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L196" target="_blank" rel="noopener" aria-label="parquet.Statistics on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Statistics { has_min_value: bool, has_max_value: bool, min_value: std.Vec<u8>, max_value: std.Vec<u8>, has_legacy_min: bool, has_legacy_max: bool, legacy_min: std.Vec<u8>, legacy_max: std.Vec<u8>, null_count: std.Option<i64>, distinct_count: std.Option<i64>, is_min_value_exact: std.Option<bool>, is_max_value_exact: std.Option<bool> }
@@ -188,7 +190,7 @@ Parquet `Statistics` for a column chunk or data page.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="parquet-CompressionCodec"><a class="ref-name" href="#parquet-CompressionCodec">parquet.CompressionCodec</a></div>
+<div class="ref-item" id="parquet-CompressionCodec"><a class="ref-name" href="#parquet-CompressionCodec">parquet.CompressionCodec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L134" target="_blank" rel="noopener" aria-label="parquet.CompressionCodec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum CompressionCodec { Uncompressed, Snappy, Gzip, Lzo, Brotli, Lz4, Zstd, Lz4Raw }
@@ -196,7 +198,7 @@ pub enum CompressionCodec { Uncompressed, Snappy, Gzip, Lzo, Brotli, Lz4, Zstd, 
 
 Parquet compression codecs (`parquet.thrift` `CompressionCodec`).
 
-<div class="ref-item" id="parquet-Encoding"><a class="ref-name" href="#parquet-Encoding">parquet.Encoding</a></div>
+<div class="ref-item" id="parquet-Encoding"><a class="ref-name" href="#parquet-Encoding">parquet.Encoding</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L93" target="_blank" rel="noopener" aria-label="parquet.Encoding on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Encoding { Plain, PlainDictionary, Rle, BitPacked, DeltaBinaryPacked, DeltaLengthByteArray, DeltaByteArray, RleDictionary, ByteStreamSplit }
@@ -204,7 +206,7 @@ pub enum Encoding { Plain, PlainDictionary, Rle, BitPacked, DeltaBinaryPacked, D
 
 Parquet page/value encodings (`parquet.thrift` `Encoding`).
 
-<div class="ref-item" id="parquet-PageType"><a class="ref-name" href="#parquet-PageType">parquet.PageType</a></div>
+<div class="ref-item" id="parquet-PageType"><a class="ref-name" href="#parquet-PageType">parquet.PageType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L172" target="_blank" rel="noopener" aria-label="parquet.PageType on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum PageType { DataPage, IndexPage, DictionaryPage, DataPageV2 }
@@ -212,7 +214,7 @@ pub enum PageType { DataPage, IndexPage, DictionaryPage, DataPageV2 }
 
 Parquet page types (`parquet.thrift` `PageType`).
 
-<div class="ref-item" id="parquet-PhysicalType"><a class="ref-name" href="#parquet-PhysicalType">parquet.PhysicalType</a></div>
+<div class="ref-item" id="parquet-PhysicalType"><a class="ref-name" href="#parquet-PhysicalType">parquet.PhysicalType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L19" target="_blank" rel="noopener" aria-label="parquet.PhysicalType on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum PhysicalType { Boolean, Int32, Int64, Int96, Float, Double, ByteArray, FixedLenByteArray }
@@ -220,7 +222,7 @@ pub enum PhysicalType { Boolean, Int32, Int64, Int96, Float, Double, ByteArray, 
 
 Parquet physical column types (`parquet.thrift` `Type`).
 
-<div class="ref-item" id="parquet-RepetitionType"><a class="ref-name" href="#parquet-RepetitionType">parquet.RepetitionType</a></div>
+<div class="ref-item" id="parquet-RepetitionType"><a class="ref-name" href="#parquet-RepetitionType">parquet.RepetitionType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L70" target="_blank" rel="noopener" aria-label="parquet.RepetitionType on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum RepetitionType { Required, Optional, Repeated }
@@ -230,7 +232,7 @@ Parquet field repetition types (`parquet.thrift` `FieldRepetitionType`).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="parquet-find_column"><a class="ref-name" href="#parquet-find_column">parquet.find_column</a></div>
+<div class="ref-item" id="parquet-find_column"><a class="ref-name" href="#parquet-find_column">parquet.find_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L939" target="_blank" rel="noopener" aria-label="parquet.find_column on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn find_column(meta: FileMetaData, name: str) -> u64 fails { Error }
@@ -238,19 +240,19 @@ pub fn find_column(meta: FileMetaData, name: str) -> u64 fails { Error }
 
 Find a leaf column index by exact column name.
 
-<div class="ref-item" id="parquet-PhysicalType-label"><a class="ref-name" href="#parquet-PhysicalType-label">parquet.PhysicalType.label</a></div>
+<div class="ref-item" id="parquet-PhysicalType-label"><a class="ref-name" href="#parquet-PhysicalType-label">parquet.PhysicalType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L55" target="_blank" rel="noopener" aria-label="parquet.PhysicalType.label on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn PhysicalType.label(pt: PhysicalType) -> str
 ```
 
-<div class="ref-item" id="parquet-RepetitionType-label"><a class="ref-name" href="#parquet-RepetitionType-label">parquet.RepetitionType.label</a></div>
+<div class="ref-item" id="parquet-RepetitionType-label"><a class="ref-name" href="#parquet-RepetitionType-label">parquet.RepetitionType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L83" target="_blank" rel="noopener" aria-label="parquet.RepetitionType.label on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn RepetitionType.label(rt: RepetitionType) -> str
 ```
 
-<div class="ref-item" id="parquet-Statistics-empty"><a class="ref-name" href="#parquet-Statistics-empty">parquet.Statistics.empty</a></div>
+<div class="ref-item" id="parquet-Statistics-empty"><a class="ref-name" href="#parquet-Statistics-empty">parquet.Statistics.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L211" target="_blank" rel="noopener" aria-label="parquet.Statistics.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Statistics.empty() -> Statistics
@@ -263,9 +265,11 @@ pub fn Statistics.empty() -> Statistics
 
 ## pkg/parquet/reader.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="parquet-ColStatsResult"><a class="ref-name" href="#parquet-ColStatsResult">parquet.ColStatsResult</a></div>
+<div class="ref-item" id="parquet-ColStatsResult"><a class="ref-name" href="#parquet-ColStatsResult">parquet.ColStatsResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L76" target="_blank" rel="noopener" aria-label="parquet.ColStatsResult on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ColStatsResult { count: u64, nulls: u64, has_int: bool, min_int: i64, max_int: i64, has_uint: bool, min_uint: u64, max_uint: u64, has_bytes: bool, min_bytes: std.Vec<u8>, max_bytes: std.Vec<u8>, has_float: bool, min_float: f64, max_float: f64 }
@@ -276,7 +280,7 @@ Result of exact `stats` over a single column.
 - `has_int: bool`: Signed bounds are available when both extrema fit in i64.
 - `has_uint: bool`: Exact bounds for any non-empty unsigned integer column.
 
-<div class="ref-item" id="parquet-FilterSumResult"><a class="ref-name" href="#parquet-FilterSumResult">parquet.FilterSumResult</a></div>
+<div class="ref-item" id="parquet-FilterSumResult"><a class="ref-name" href="#parquet-FilterSumResult">parquet.FilterSumResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L97" target="_blank" rel="noopener" aria-label="parquet.FilterSumResult on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FilterSumResult { count: u64, sums: std.Vec<I128>, has_val: std.Vec<bool> }
@@ -284,7 +288,7 @@ pub struct FilterSumResult { count: u64, sums: std.Vec<I128>, has_val: std.Vec<b
 
 Result of `filter-sum`.
 
-<div class="ref-item" id="parquet-Predicate"><a class="ref-name" href="#parquet-Predicate">parquet.Predicate</a></div>
+<div class="ref-item" id="parquet-Predicate"><a class="ref-name" href="#parquet-Predicate">parquet.Predicate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L27" target="_blank" rel="noopener" aria-label="parquet.Predicate on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Predicate { col_index: u64, op: CmpOp, value: PredValue }
@@ -292,7 +296,7 @@ pub struct Predicate { col_index: u64, op: CmpOp, value: PredValue }
 
 Resolved predicate bound to a leaf column index.
 
-<div class="ref-item" id="parquet-QueryScratch"><a class="ref-name" href="#parquet-QueryScratch">parquet.QueryScratch</a></div>
+<div class="ref-item" id="parquet-QueryScratch"><a class="ref-name" href="#parquet-QueryScratch">parquet.QueryScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L34" target="_blank" rel="noopener" aria-label="parquet.QueryScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct QueryScratch
@@ -300,7 +304,7 @@ pub struct QueryScratch
 
 Reusable scratch buffers shared across row groups and pages to avoid heap churn.
 
-<div class="ref-item" id="parquet-SumResult"><a class="ref-name" href="#parquet-SumResult">parquet.SumResult</a></div>
+<div class="ref-item" id="parquet-SumResult"><a class="ref-name" href="#parquet-SumResult">parquet.SumResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L68" target="_blank" rel="noopener" aria-label="parquet.SumResult on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct SumResult { count: u64, nulls: u64, sum: I128 }
@@ -310,7 +314,7 @@ Result of `sum` over a single integer column.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="parquet-CmpOp"><a class="ref-name" href="#parquet-CmpOp">parquet.CmpOp</a></div>
+<div class="ref-item" id="parquet-CmpOp"><a class="ref-name" href="#parquet-CmpOp">parquet.CmpOp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L8" target="_blank" rel="noopener" aria-label="parquet.CmpOp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum CmpOp { Eq, Ne, Lt, Le, Gt, Ge }
@@ -318,7 +322,7 @@ pub enum CmpOp { Eq, Ne, Lt, Le, Gt, Ge }
 
 Comparison operator for `filter-sum` predicates.
 
-<div class="ref-item" id="parquet-PredValue"><a class="ref-name" href="#parquet-PredValue">parquet.PredValue</a></div>
+<div class="ref-item" id="parquet-PredValue"><a class="ref-name" href="#parquet-PredValue">parquet.PredValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L19" target="_blank" rel="noopener" aria-label="parquet.PredValue on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum PredValue { Int { v: i64 }, Float { v: f64 }, Bytes { v: std.Vec<u8> } }
@@ -328,7 +332,7 @@ Typed scalar literal for a filter predicate.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="parquet-filter_sum_slice"><a class="ref-name" href="#parquet-filter_sum_slice">parquet.filter_sum_slice</a></div>
+<div class="ref-item" id="parquet-filter_sum_slice"><a class="ref-name" href="#parquet-filter_sum_slice">parquet.filter_sum_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L217" target="_blank" rel="noopener" aria-label="parquet.filter_sum_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn filter_sum_slice(file: [u8], meta: FileMetaData, preds: Vec<Predicate>, sum_cols: Vec<u64>) -> FilterSumResult fails { Error }
@@ -336,13 +340,13 @@ pub fn filter_sum_slice(file: [u8], meta: FileMetaData, preds: Vec<Predicate>, s
 
 Execute `filter-sum` over an in-memory Parquet file slice.
 
-<div class="ref-item" id="parquet-QueryScratch-new"><a class="ref-name" href="#parquet-QueryScratch-new">parquet.QueryScratch.new</a></div>
+<div class="ref-item" id="parquet-QueryScratch-new"><a class="ref-name" href="#parquet-QueryScratch-new">parquet.QueryScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L49" target="_blank" rel="noopener" aria-label="parquet.QueryScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn QueryScratch.new() -> QueryScratch
 ```
 
-<div class="ref-item" id="parquet-read_metadata_slice"><a class="ref-name" href="#parquet-read_metadata_slice">parquet.read_metadata_slice</a></div>
+<div class="ref-item" id="parquet-read_metadata_slice"><a class="ref-name" href="#parquet-read_metadata_slice">parquet.read_metadata_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L104" target="_blank" rel="noopener" aria-label="parquet.read_metadata_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_metadata_slice(file: [u8]) -> FileMetaData fails { Error }
@@ -350,7 +354,7 @@ pub fn read_metadata_slice(file: [u8]) -> FileMetaData fails { Error }
 
 Read and validate `FileMetaData` from an in-memory Parquet file byte slice.
 
-<div class="ref-item" id="parquet-stats_column_slice"><a class="ref-name" href="#parquet-stats_column_slice">parquet.stats_column_slice</a></div>
+<div class="ref-item" id="parquet-stats_column_slice"><a class="ref-name" href="#parquet-stats_column_slice">parquet.stats_column_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L172" target="_blank" rel="noopener" aria-label="parquet.stats_column_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn stats_column_slice(file: [u8], meta: FileMetaData, col_idx: u64) -> ColStatsResult fails { Error }
@@ -358,7 +362,7 @@ pub fn stats_column_slice(file: [u8], meta: FileMetaData, col_idx: u64) -> ColSt
 
 Compute exact `count`/`nulls`/`min`/`max` for a column over a byte slice.
 
-<div class="ref-item" id="parquet-sum_column_slice"><a class="ref-name" href="#parquet-sum_column_slice">parquet.sum_column_slice</a></div>
+<div class="ref-item" id="parquet-sum_column_slice"><a class="ref-name" href="#parquet-sum_column_slice">parquet.sum_column_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L147" target="_blank" rel="noopener" aria-label="parquet.sum_column_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn sum_column_slice(file: [u8], meta: FileMetaData, col_idx: u64) -> SumResult fails { Error }
@@ -373,6 +377,8 @@ Sum an `INT32` or `INT64` column over an in-memory Parquet file slice.
 
 ## pkg/parquet/reader/page.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader/page.blood)
+
 <p class="ref-kind">Trait implementations</p>
 
 <p class="ref-impls"><code id="parquet-Eq_for_PreparedPage">Eq for parquet.PreparedPage</code> <code id="parquet-Show_for_PreparedPage">Show for parquet.PreparedPage</code></p>
@@ -380,9 +386,11 @@ Sum an `INT32` or `INT64` column over an in-memory Parquet file slice.
 
 ## pkg/parquet/reader/stats.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader/stats.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="parquet-row_group_can_match"><a class="ref-name" href="#parquet-row_group_can_match">parquet.row_group_can_match</a></div>
+<div class="ref-item" id="parquet-row_group_can_match"><a class="ref-name" href="#parquet-row_group_can_match">parquet.row_group_can_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader/stats.blood#L203" target="_blank" rel="noopener" aria-label="parquet.row_group_can_match on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn row_group_can_match(meta: FileMetaData, rg_idx: u64, preds: Vec<Predicate>) -> bool fails { Error }
@@ -390,7 +398,7 @@ pub fn row_group_can_match(meta: FileMetaData, rg_idx: u64, preds: Vec<Predicate
 
 Return true if row group `rg_idx` survives all predicate statistics checks.
 
-<div class="ref-item" id="parquet-stats_can_match"><a class="ref-name" href="#parquet-stats_can_match">parquet.stats_can_match</a></div>
+<div class="ref-item" id="parquet-stats_can_match"><a class="ref-name" href="#parquet-stats_can_match">parquet.stats_can_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader/stats.blood#L108" target="_blank" rel="noopener" aria-label="parquet.stats_can_match on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn stats_can_match(st: Statistics, num_rows: i64, leaf: LeafColumn, pred: Predicate) -> bool
@@ -409,9 +417,11 @@ Returns `false` only when pruning is provably sound:
 
 ## pkg/parquet/thrift.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="parquet-I128"><a class="ref-name" href="#parquet-I128">parquet.I128</a></div>
+<div class="ref-item" id="parquet-I128"><a class="ref-name" href="#parquet-I128">parquet.I128</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L67" target="_blank" rel="noopener" aria-label="parquet.I128 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct I128 { hi: i64, lo: u64 }
@@ -419,7 +429,7 @@ pub struct I128 { hi: i64, lo: u64 }
 
 Exact two's-complement signed 128-bit integer accumulator (`hi * 2^64 + lo`).
 
-<div class="ref-item" id="parquet-ThriftCursor"><a class="ref-name" href="#parquet-ThriftCursor">parquet.ThriftCursor</a></div>
+<div class="ref-item" id="parquet-ThriftCursor"><a class="ref-name" href="#parquet-ThriftCursor">parquet.ThriftCursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L153" target="_blank" rel="noopener" aria-label="parquet.ThriftCursor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ThriftCursor
@@ -429,7 +439,7 @@ Cursor tracking the current offset within a byte slice for TCompactProtocol deco
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="parquet-Error"><a class="ref-name" href="#parquet-Error">parquet.Error</a></div>
+<div class="ref-item" id="parquet-Error"><a class="ref-name" href="#parquet-Error">parquet.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L41" target="_blank" rel="noopener" aria-label="parquet.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { InvalidMagic, Truncated, InvalidFooterLength, InvalidThrift, DepthLimit, Overflow, UnsupportedCodec { code: i32 }, UnsupportedEncoding { code: i32 }, UnsupportedType { code: i32 }, UnsupportedSchema { msg: str }, InvalidSnappy, InvalidZstd, InvalidGzip, InvalidBitWidth { width: u64 }, InvalidRle, InvalidDictionary, InvalidPage, InvalidDelta, ColumnNotFound { name: str }, InvalidQuery { msg: str }, SizeLimit }
@@ -439,7 +449,7 @@ Typed errors returned by `parquet` on malformed files or unsupported features.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="parquet-MAX_FOOTER_BYTES"><a class="ref-name" href="#parquet-MAX_FOOTER_BYTES">parquet.MAX_FOOTER_BYTES</a></div>
+<div class="ref-item" id="parquet-MAX_FOOTER_BYTES"><a class="ref-name" href="#parquet-MAX_FOOTER_BYTES">parquet.MAX_FOOTER_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L9" target="_blank" rel="noopener" aria-label="parquet.MAX_FOOTER_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_FOOTER_BYTES: u64
@@ -447,7 +457,7 @@ pub const MAX_FOOTER_BYTES: u64
 
 Maximum footer length accepted (128 MiB).
 
-<div class="ref-item" id="parquet-MAX_LIST_LEN"><a class="ref-name" href="#parquet-MAX_LIST_LEN">parquet.MAX_LIST_LEN</a></div>
+<div class="ref-item" id="parquet-MAX_LIST_LEN"><a class="ref-name" href="#parquet-MAX_LIST_LEN">parquet.MAX_LIST_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L21" target="_blank" rel="noopener" aria-label="parquet.MAX_LIST_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_LIST_LEN: u64
@@ -455,7 +465,7 @@ pub const MAX_LIST_LEN: u64
 
 Maximum number of elements allowed in a single Thrift list or map.
 
-<div class="ref-item" id="parquet-MAX_PAGE_BYTES"><a class="ref-name" href="#parquet-MAX_PAGE_BYTES">parquet.MAX_PAGE_BYTES</a></div>
+<div class="ref-item" id="parquet-MAX_PAGE_BYTES"><a class="ref-name" href="#parquet-MAX_PAGE_BYTES">parquet.MAX_PAGE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L12" target="_blank" rel="noopener" aria-label="parquet.MAX_PAGE_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_PAGE_BYTES: u64
@@ -463,7 +473,7 @@ pub const MAX_PAGE_BYTES: u64
 
 Maximum uncompressed or compressed page size accepted (64 MiB).
 
-<div class="ref-item" id="parquet-MAX_PAGE_VALUES"><a class="ref-name" href="#parquet-MAX_PAGE_VALUES">parquet.MAX_PAGE_VALUES</a></div>
+<div class="ref-item" id="parquet-MAX_PAGE_VALUES"><a class="ref-name" href="#parquet-MAX_PAGE_VALUES">parquet.MAX_PAGE_VALUES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L18" target="_blank" rel="noopener" aria-label="parquet.MAX_PAGE_VALUES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_PAGE_VALUES: u64
@@ -471,7 +481,7 @@ pub const MAX_PAGE_VALUES: u64
 
 Maximum number of values allowed in a single data or dictionary page (16M).
 
-<div class="ref-item" id="parquet-MAX_RG_ROWS"><a class="ref-name" href="#parquet-MAX_RG_ROWS">parquet.MAX_RG_ROWS</a></div>
+<div class="ref-item" id="parquet-MAX_RG_ROWS"><a class="ref-name" href="#parquet-MAX_RG_ROWS">parquet.MAX_RG_ROWS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L15" target="_blank" rel="noopener" aria-label="parquet.MAX_RG_ROWS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_RG_ROWS: u64
@@ -479,7 +489,7 @@ pub const MAX_RG_ROWS: u64
 
 Maximum number of rows allowed in a single row group (64M; caps selection bitset at 8 MiB).
 
-<div class="ref-item" id="parquet-MAX_THRIFT_DEPTH"><a class="ref-name" href="#parquet-MAX_THRIFT_DEPTH">parquet.MAX_THRIFT_DEPTH</a></div>
+<div class="ref-item" id="parquet-MAX_THRIFT_DEPTH"><a class="ref-name" href="#parquet-MAX_THRIFT_DEPTH">parquet.MAX_THRIFT_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L6" target="_blank" rel="noopener" aria-label="parquet.MAX_THRIFT_DEPTH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_THRIFT_DEPTH: u64
@@ -489,19 +499,19 @@ Maximum Thrift struct/container nesting depth allowed during decode/skip.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="parquet-I128-add_assign"><a class="ref-name" href="#parquet-I128-add_assign">parquet.I128.add_assign</a></div>
+<div class="ref-item" id="parquet-I128-add_assign"><a class="ref-name" href="#parquet-I128-add_assign">parquet.I128.add_assign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L89" target="_blank" rel="noopener" aria-label="parquet.I128.add_assign on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn I128.add_assign(mut a: I128, other: I128)
 ```
 
-<div class="ref-item" id="parquet-I128-add_i64"><a class="ref-name" href="#parquet-I128-add_i64">parquet.I128.add_i64</a></div>
+<div class="ref-item" id="parquet-I128-add_i64"><a class="ref-name" href="#parquet-I128-add_i64">parquet.I128.add_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L78" target="_blank" rel="noopener" aria-label="parquet.I128.add_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn I128.add_i64(mut a: I128, x: i64)
 ```
 
-<div class="ref-item" id="parquet-I128-push_decimal"><a class="ref-name" href="#parquet-I128-push_decimal">parquet.I128.push_decimal</a></div>
+<div class="ref-item" id="parquet-I128-push_decimal"><a class="ref-name" href="#parquet-I128-push_decimal">parquet.I128.push_decimal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L113" target="_blank" rel="noopener" aria-label="parquet.I128.push_decimal on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn I128.push_decimal(a: I128, mut out: std.bytes.Bytes)
@@ -509,13 +519,13 @@ pub fn I128.push_decimal(a: I128, mut out: std.bytes.Bytes)
 
 Append the canonical base-10 decimal representation of `a` to `out`.
 
-<div class="ref-item" id="parquet-I128-zero"><a class="ref-name" href="#parquet-I128-zero">parquet.I128.zero</a></div>
+<div class="ref-item" id="parquet-I128-zero"><a class="ref-name" href="#parquet-I128-zero">parquet.I128.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L72" target="_blank" rel="noopener" aria-label="parquet.I128.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn I128.zero() -> I128
 ```
 
-<div class="ref-item" id="parquet-ThriftCursor-new"><a class="ref-name" href="#parquet-ThriftCursor-new">parquet.ThriftCursor.new</a></div>
+<div class="ref-item" id="parquet-ThriftCursor-new"><a class="ref-name" href="#parquet-ThriftCursor-new">parquet.ThriftCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L158" target="_blank" rel="noopener" aria-label="parquet.ThriftCursor.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ThriftCursor.new(start: u64, end: u64) -> ThriftCursor

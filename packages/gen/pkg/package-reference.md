@@ -1,6 +1,6 @@
 ---
 title: Package reference
-description: Every package that ships with Blood, with its README and all 19121 public items.
+description: Every package that ships with Blood, with its README and all 19086 public items.
 ---
 
 Blood's own packages live in its repository and are versioned with the compiler. [Batteries included](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.
@@ -12,54 +12,57 @@ Packages marked early have had the least testing. Blood's cryptography and TLS a
 | [abi](pkg-abi) | C, Metal, WGSL and HLSL headers from Blood structs. | 20 |
 | [ansi](pkg-ansi) | Finds terminal control sequences in text. | 6 |
 | [arrow](pkg-arrow) | Early. Apache Arrow arrays, record batches, compute kernels and IPC files. | 526 |
-| [audio](pkg-audio) | Sound synthesis, scores and ready-made effects. | 795 |
-| [binfmt](pkg-binfmt) | ELF, Mach-O, PE, archives and DWARF line tables. | 414 |
+| [audio](pkg-audio) | Sound synthesis, scores and ready-made effects. | 796 |
+| [binfmt](pkg-binfmt) | ELF, Mach-O, PE, archives and DWARF line tables. | 415 |
 | [bitmap](pkg-bitmap) | Early. Dense and Roaring bitmaps. | 144 |
 | [blas](pkg-blas) | Early. Vector and matrix routines, in Blood or on Accelerate and OpenBLAS. | 31 |
 | [bls](pkg-bls) | Early. BLS12-381 signatures, through the native `blst` library. | 61 |
 | [brotli](pkg-brotli) | Decodes Brotli. | 11 |
-| [bsqlite](pkg-bsqlite) | Reads and writes SQLite 3 files, also from C and WebAssembly. | 448 |
+| [bsqlite](pkg-bsqlite) | Reads and writes SQLite 3 files, also from C and WebAssembly. | 447 |
 | [cache](pkg-cache) | Early. Bounded caches with LRU or TinyLFU eviction and expiry. | 109 |
 | [cbor](pkg-cbor) | Early. CBOR encoding and decoding. | 175 |
-| [color](pkg-color) | Color spaces, corrections and `.cube` LUTs. | 59 |
+| [color](pkg-color) | Color spaces, corrections and `.cube` LUTs. | 61 |
 | [config](pkg-config) | Settings merged from `.env` and TOML, with secrets kept out of errors. | 66 |
 | [blood_core](pkg-core) | Shared types for assets, snapshots and caches. | 97 |
 | [csv](pkg-csv) | CSV and TSV reading and writing. | 84 |
 | [decimal](pkg-decimal) | Early. Exact decimal arithmetic for money. | 98 |
-| [diff](pkg-diff) | Diffs, patches and three-way merges. | 147 |
+| [diff](pkg-diff) | Diffs, patches and three-way merges. | 151 |
 | [ffv1](pkg-ffv1) | Early. Reads and writes FFV1 lossless video frames. | 24 |
 | [flac](pkg-flac) | Early. Reads and writes FLAC audio. | 30 |
 | [fuzzy](pkg-fuzzy) | Scored fuzzy matching for pickers. | 39 |
 | [gguf](pkg-gguf) | Early. GGUF model headers, metadata and tensor tables. | 74 |
-| [git](pkg-git) | Early. Reads a local Git repository: index, objects, refs, history, diffs and status. | 202 |
-| [gpu](pkg-gpu) | Building blocks for GPU hosts, with a simulator for tests. | 226 |
+| [git](pkg-git) | Early. Reads a local Git repository: index, objects, refs, history, diffs and status. | 207 |
+| [gpu](pkg-gpu) | Building blocks for GPU hosts, with a simulator for tests. | 228 |
 | [grammar](pkg-grammar) | Constrains model output to a JSON Schema, regex or EBNF grammar. | 40 |
 | [graph](pkg-graph) | Early. Graphs, traversals and shortest paths. | 225 |
 | [grpc](pkg-grpc) | GRPC clients and servers. | 263 |
-| [http](pkg-http) | HTTP/1.1 and HTTP/2 clients and servers, routing, SSE and WebSockets. | 1901 |
-| [image](pkg-image) | Decodes, resizes and encodes images, also from C and WebAssembly. | 393 |
+| [html](pkg-html) | Early. Entities and escaping. | 198 |
+| [http](pkg-http) | HTTP/1.1 and HTTP/2 clients and servers, routing, SSE and WebSockets. | 1864 |
+| [image](pkg-image) | Decodes, resizes and encodes images, also from C and WebAssembly. | 388 |
 | [jni](pkg-jni) | Early. Java Native Interface bindings. | 186 |
 | [jsonrpc](pkg-jsonrpc) | Early. JSON-RPC 2.0 messages, clients and servers. | 183 |
 | [jwt](pkg-jwt) | Early. Signs and verifies JSON Web Tokens. | 72 |
-| [kmeans](pkg-kmeans) | K-means clustering. | 112 |
+| [kmeans](pkg-kmeans) | K-means clustering. | 83 |
 | [kv](pkg-kv) | An embedded key-value store. | 207 |
 | [kzg](pkg-kzg) | Early. KZG polynomial commitments, through `blst`. | 126 |
-| [log](pkg-log) | Where `std.Log` output goes: stderr, files or memory. | 74 |
+| [log](pkg-log) | Where `std.Log` output goes: stderr, files or memory. | 95 |
+| [lua](pkg-lua) | Early. Sandboxed Lua 5.1 interpreter. | 44 |
 | [lz4](pkg-lz4) | Early. LZ4 blocks and frames. | 36 |
 | [materials](pkg-materials) | Twenty OpenPBR materials and procedural surfaces. | 10 |
-| [math](pkg-math) | 2D and 3D vectors, matrices and quaternions. | 328 |
+| [math](pkg-math) | 2D and 3D vectors, matrices and quaternions. | 349 |
+| [mcp](pkg-mcp) | Early. MCP server and stdio. | 120 |
 | [md](pkg-md) | Markdown and GFM to HTML or terminal text. | 63 |
 | [merkle](pkg-merkle) | Early. Merkle trees and inclusion proofs. | 60 |
-| [mermaid](pkg-mermaid) | Mermaid diagrams, laid out and exported as SVG. | 102 |
+| [mermaid](pkg-mermaid) | Mermaid diagrams, laid out and exported as SVG. | 128 |
 | [metrics](pkg-metrics) | Early. Prometheus counters, gauges and histograms. | 174 |
 | [motion](pkg-motion) | Springs, easing curves and sequences. | 66 |
 | [msgpack](pkg-msgpack) | Early. MessagePack encoding and decoding. | 210 |
 | [noise](pkg-noise) | Seeded procedural noise. | 51 |
 | [objc](pkg-objc) | Objective-C interop. | 153 |
-| [otel](pkg-otel) | Early. OpenTelemetry tracing. | 248 |
+| [otel](pkg-otel) | Early. OpenTelemetry tracing. | 211 |
 | [parquet](pkg-parquet) | Early. Reads Apache Parquet files. | 49 |
 | [pdf](pkg-pdf) | Reads, splits and merges PDFs, and extracts raw text. | 58 |
-| [pg](pkg-pg) | A PostgreSQL client. | 222 |
+| [pg](pkg-pg) | A PostgreSQL client. | 223 |
 | [pool](pkg-pool) | Bounded pools for connections and other resources. | 47 |
 | [proto](pkg-proto) | Protobuf encoding, decoding and code generation. | 244 |
 | [pty](pkg-pty) | Starts programs in a pseudo-terminal. | 35 |
@@ -67,29 +70,29 @@ Packages marked early have had the least testing. Blood's cryptography and TLS a
 | [ratelimit](pkg-ratelimit) | Early. Token-bucket rate limits. | 129 |
 | [rational](pkg-rational) | Early. Exact fractions. | 64 |
 | [redis](pkg-redis) | Early. A Redis client. | 211 |
-| [regex](pkg-regex) | Regular expressions. | 236 |
+| [regex](pkg-regex) | Regular expressions. | 241 |
 | [schedule](pkg-schedule) | Retry and repeat schedules with jitter. | 83 |
 | [secp256k1](pkg-secp256k1) | Early. ECDSA verification and key recovery, through `libsecp256k1`. | 40 |
 | [semver](pkg-semver) | Early. Semantic versions and version requirements. | 49 |
-| [shader](pkg-shader) | WGSL fragment shaders that also run on the CPU. | 161 |
+| [shader](pkg-shader) | WGSL fragment shaders that also run on the CPU. | 167 |
 | [sketch](pkg-sketch) | Early. Bloom and cuckoo filters, HyperLogLog, Count-Min and KLL. | 132 |
 | [snappy](pkg-snappy) | Early. Snappy blocks and frames. | 38 |
 | [sql](pkg-sql) | One interface for SQL databases, on `bsqlite` or `pg`. | 371 |
 | [svg](pkg-svg) | Parses SVG and draws it on the CPU. | 87 |
-| [syntax](pkg-syntax) | A fast lexer for highlighting ten languages. | 11 |
+| [syntax](pkg-syntax) | A fast lexer for highlighting ten languages. | 12 |
 | [tar](pkg-tar) | Tar archives (USTAR, PAX and GNU). | 46 |
-| [terminal](pkg-terminal) | Terminal screens, input decoding and drawing, under `tui`. | 365 |
+| [terminal](pkg-terminal) | Terminal screens, input decoding and drawing, under `tui`. | 441 |
 | [time](pkg-time) | Time zones. | 21 |
 | [timeline](pkg-timeline) | Frame and shutter timing for video. | 81 |
-| [tls](pkg-tls) | TLS 1.3 and certificate checks; only `tls.io` uses sockets. | 328 |
+| [tls](pkg-tls) | TLS 1.3 and certificate checks; only `tls.io` uses sockets. | 330 |
 | [toml](pkg-toml) | Parses, edits and formats TOML, keeping comments. | 265 |
 | [tree_sitter](pkg-tree_sitter) | Runs Tree-sitter grammars, with incremental edits. | 248 |
 | [trie](pkg-trie) | Early. Radix tries and IP routing tables. | 143 |
 | [tui](pkg-tui) | Full-screen and inline terminal apps. | 432 |
-| [ui](pkg-ui) | Native windows on macOS, Linux and Windows, plus iOS, Android and the web. | 3871 |
+| [ui](pkg-ui) | Native windows on macOS, Linux and Windows, plus iOS, Android and the web. | 3482 |
 | [uint](pkg-uint) | Early. 128, 256 and 512-bit unsigned integers. | 358 |
-| [verify](pkg-verify) | Property tests, model checking and simulation. | 266 |
-| [vt](pkg-vt) | A terminal emulator without a window. | 668 |
+| [verify](pkg-verify) | Property tests, model checking and simulation. | 190 |
+| [vt](pkg-vt) | A terminal emulator without a window. | 671 |
 | [walk](pkg-walk) | Walks directories, following `.gitignore`. | 160 |
 | [watch](pkg-watch) | Watches a directory tree for changes, also from C. | 100 |
 | [xml](pkg-xml) | Scans XML 1.0 a chunk at a time. | 39 |
