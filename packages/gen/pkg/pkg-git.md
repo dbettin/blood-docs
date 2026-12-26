@@ -1,13 +1,13 @@
 ---
 title: git
-description: Early. Reads a local Git repository: index, objects, refs, history, diffs and status. 202 public items.
+description: Early. Reads a local Git repository: index, objects, refs, history, diffs and status. 207 public items.
 ---
 
 ```sh
 blood pkg add git
 ```
 
-This page has the README from [pkg/git](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/git) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/git](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/git) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 A modular, read-only local Git library in pure Blood (`caps: [.Env, .Fs]` for `walk` monotonicity; library functions need at most `std.sys.Fs`, no own FFI (`diff` and `walk` declare `ffi` and carry `allow_ffi: true`), zero `unsafe`, zero
 shell-outs). Every filesystem operation declares granular `needs { std.sys.Fs }`, pure decoders
@@ -67,11 +67,11 @@ let entries: Vec<git.status.Entry> = git.status.status(repo, git.status.Options.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
-| [pkg/git/diff.blood](#pkg-git-diff-blood) | 13 |
+| [pkg/git/diff.blood](#pkg-git-diff-blood) | 14 |
 | [pkg/git/index/format.blood](#pkg-git-index-format-blood) | 48 |
 | [pkg/git/index/parse.blood](#pkg-git-index-parse-blood) | 2 |
 | [pkg/git/index/repo.blood](#pkg-git-index-repo-blood) | 5 |
@@ -79,15 +79,17 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 | [pkg/git/oid.blood](#pkg-git-oid-blood) | 28 |
 | [pkg/git/pack.blood](#pkg-git-pack-blood) | 22 |
 | [pkg/git/refs.blood](#pkg-git-refs-blood) | 17 |
-| [pkg/git/repo.blood](#pkg-git-repo-blood) | 8 |
+| [pkg/git/repo.blood](#pkg-git-repo-blood) | 12 |
 | [pkg/git/rev.blood](#pkg-git-rev-blood) | 14 |
 | [pkg/git/status.blood](#pkg-git-status-blood) | 8 |
 
 ## pkg/git/diff.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-diff-BlobDiff"><a class="ref-name" href="#git-diff-BlobDiff">git.diff.BlobDiff</a></div>
+<div class="ref-item" id="git-diff-BlobDiff"><a class="ref-name" href="#git-diff-BlobDiff">git.diff.BlobDiff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L39" target="_blank" rel="noopener" aria-label="git.diff.BlobDiff on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct BlobDiff { is_binary: bool, stats: diff.Stats, edits: std.Vec<diff.Edit>, hunks: std.Vec<diff.Hunk> }
@@ -95,7 +97,7 @@ pub struct BlobDiff { is_binary: bool, stats: diff.Stats, edits: std.Vec<diff.Ed
 
 Line-level diff summary between two blobs, reusing `pkg/diff`.
 
-<div class="ref-item" id="git-diff-FileDiff"><a class="ref-name" href="#git-diff-FileDiff">git.diff.FileDiff</a></div>
+<div class="ref-item" id="git-diff-FileDiff"><a class="ref-name" href="#git-diff-FileDiff">git.diff.FileDiff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L20" target="_blank" rel="noopener" aria-label="git.diff.FileDiff on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FileDiff { path: str, kind: DeltaKind, old_mode: u32, new_mode: u32, old_oid: std.Option<git.Oid>, new_oid: std.Option<git.Oid> }
@@ -103,7 +105,7 @@ pub struct FileDiff { path: str, kind: DeltaKind, old_mode: u32, new_mode: u32, 
 
 One changed path between two Git snapshots (trees, index, or worktree).
 
-<div class="ref-item" id="git-diff-TreeDiffOptions"><a class="ref-name" href="#git-diff-TreeDiffOptions">git.diff.TreeDiffOptions</a></div>
+<div class="ref-item" id="git-diff-TreeDiffOptions"><a class="ref-name" href="#git-diff-TreeDiffOptions">git.diff.TreeDiffOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L31" target="_blank" rel="noopener" aria-label="git.diff.TreeDiffOptions on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TreeDiffOptions { prefix: str }
@@ -115,7 +117,7 @@ Filter options for tree/index/worktree diffs.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-diff-DeltaKind"><a class="ref-name" href="#git-diff-DeltaKind">git.diff.DeltaKind</a></div>
+<div class="ref-item" id="git-diff-DeltaKind"><a class="ref-name" href="#git-diff-DeltaKind">git.diff.DeltaKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L11" target="_blank" rel="noopener" aria-label="git.diff.DeltaKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum DeltaKind { Added, Deleted, Modified, TypeChanged }
@@ -125,26 +127,31 @@ Kind of change for one file path between two snapshots.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-diff-check_worktree_entry"><a class="ref-name" href="#git-diff-check_worktree_entry">git.diff.check_worktree_entry</a></div>
+<div class="ref-item" id="git-diff-check_worktree_entry"><a class="ref-name" href="#git-diff-check_worktree_entry">git.diff.check_worktree_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L1028" target="_blank" rel="noopener" aria-label="git.diff.check_worktree_entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn check_worktree_entry(repo: git.Repo, ix: git.index.Index, idx: u64, index_mtime_s: i64) -> Option<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
 ```
 
-Compares one stage-0 index entry against the working tree, using stat-cache fast-path with
-racy-git protection (`index_mtime_s`). Returns `None` when clean.
+Compares one stage-0 index entry against the working tree, honoring `repo`'s `core.filemode`
+(defaulting to ignored on Windows, tracked on POSIX) and using stat-cache fast-path with
+racy-git protection (`index_mtime_s`). Reads `<common_dir>/config` per call; prefer
+`diff_index_to_worktree` when checking multiple entries. Returns `None` when clean or bare.
 
-<div class="ref-item" id="git-diff-check_worktree_entry_at"><a class="ref-name" href="#git-diff-check_worktree_entry_at">git.diff.check_worktree_entry_at</a></div>
+<div class="ref-item" id="git-diff-check_worktree_entry_at"><a class="ref-name" href="#git-diff-check_worktree_entry_at">git.diff.check_worktree_entry_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L874" target="_blank" rel="noopener" aria-label="git.diff.check_worktree_entry_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn check_worktree_entry_at(abs_path: str, ix: git.index.Index, idx: u64, index_mtime_s: i64) -> Option<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
 ```
 
 Compares one stage-0 index entry at an already-constructed `abs_path` against the working tree,
-using stat-cache fast-path with racy-git protection (`index_mtime_s`). Allocates no relative
-path string when the entry is clean.
+using stat-cache fast-path with racy-git protection (`index_mtime_s`). Because this entry point
+takes no `Repo`, it does not read repository `config` and always applies the host default
+`core.filemode` policy (ignored on Windows, tracked on POSIX); call `check_worktree_entry` or
+`diff_index_to_worktree` to honor an explicit `core.filemode`. Allocates no relative path
+string when the entry is clean.
 
-<div class="ref-item" id="git-diff-diff_blobs"><a class="ref-name" href="#git-diff-diff_blobs">git.diff.diff_blobs</a></div>
+<div class="ref-item" id="git-diff-diff_blobs"><a class="ref-name" href="#git-diff-diff_blobs">git.diff.diff_blobs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L48" target="_blank" rel="noopener" aria-label="git.diff.diff_blobs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn diff_blobs(a: [u8], b: [u8], context: u64) -> BlobDiff
@@ -153,15 +160,16 @@ pub fn diff_blobs(a: [u8], b: [u8], context: u64) -> BlobDiff
 Compares two raw blob payloads using `pkg/diff` (`diff.is_binary`, `diff.diff_lines`,
 `diff.stats`, `diff.group_hunks`).
 
-<div class="ref-item" id="git-diff-diff_index_to_worktree"><a class="ref-name" href="#git-diff-diff_index_to_worktree">git.diff.diff_index_to_worktree</a></div>
+<div class="ref-item" id="git-diff-diff_index_to_worktree"><a class="ref-name" href="#git-diff-diff_index_to_worktree">git.diff.diff_index_to_worktree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L1048" target="_blank" rel="noopener" aria-label="git.diff.diff_index_to_worktree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn diff_index_to_worktree(repo: git.Repo, ix: git.index.Index, options: TreeDiffOptions) -> Vec<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
 ```
 
-Diffs stage-0 entries in `ix` (parsed with `include_oids: true`) against the working tree.
+Diffs stage-0 entries in `ix` (parsed with `include_oids: true`) against the working tree,
+honoring `repo`'s `core.filemode` (defaulting to ignored on Windows, tracked on POSIX).
 
-<div class="ref-item" id="git-diff-diff_tree_to_index"><a class="ref-name" href="#git-diff-diff_tree_to_index">git.diff.diff_tree_to_index</a></div>
+<div class="ref-item" id="git-diff-diff_tree_to_index"><a class="ref-name" href="#git-diff-diff_tree_to_index">git.diff.diff_tree_to_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L693" target="_blank" rel="noopener" aria-label="git.diff.diff_tree_to_index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn diff_tree_to_index(mut store: git.object.Store, tree: Option<git.Oid>, ix: git.index.Index, options: TreeDiffOptions) -> Vec<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -170,7 +178,7 @@ pub fn diff_tree_to_index(mut store: git.object.Store, tree: Option<git.Oid>, ix
 Diffs a tree (e.g. `HEAD^{tree}`, or `None` for unborn HEAD) against an index parsed with
 `git.index.Options { include_oids: true }`. Only stage-0, non-intent-to-add entries are staged.
 
-<div class="ref-item" id="git-diff-diff_trees"><a class="ref-name" href="#git-diff-diff_trees">git.diff.diff_trees</a></div>
+<div class="ref-item" id="git-diff-diff_trees"><a class="ref-name" href="#git-diff-diff_trees">git.diff.diff_trees</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L305" target="_blank" rel="noopener" aria-label="git.diff.diff_trees on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn diff_trees(mut store: git.object.Store, old_tree: Option<git.Oid>, new_tree: Option<git.Oid>, options: TreeDiffOptions) -> Vec<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -178,7 +186,7 @@ pub fn diff_trees(mut store: git.object.Store, old_tree: Option<git.Oid>, new_tr
 
 Diffs two tree OIDs (`None` represents the empty tree), returning changed files sorted by path.
 
-<div class="ref-item" id="git-diff-format_file_patch"><a class="ref-name" href="#git-diff-format_file_patch">git.diff.format_file_patch</a></div>
+<div class="ref-item" id="git-diff-format_file_patch"><a class="ref-name" href="#git-diff-format_file_patch">git.diff.format_file_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L65" target="_blank" rel="noopener" aria-label="git.diff.format_file_patch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn format_file_patch(path: str, old_mode: u32, new_mode: u32, old_oid: Option<git.Oid>, new_oid: Option<git.Oid>, old_data: [u8], new_data: [u8], context: u64) -> std.bytes.Bytes
@@ -187,7 +195,7 @@ pub fn format_file_patch(path: str, old_mode: u32, new_mode: u32, old_oid: Optio
 Formats one file diff in standard `diff --git a/<path> b/<path>` unified patch format, reusing
 `diff.format_unified_raw` for text hunks.
 
-<div class="ref-item" id="git-diff-format_octal_mode"><a class="ref-name" href="#git-diff-format_octal_mode">git.diff.format_octal_mode</a></div>
+<div class="ref-item" id="git-diff-format_octal_mode"><a class="ref-name" href="#git-diff-format_octal_mode">git.diff.format_octal_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L107" target="_blank" rel="noopener" aria-label="git.diff.format_octal_mode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn format_octal_mode(mode: u32) -> str
@@ -195,11 +203,20 @@ pub fn format_octal_mode(mode: u32) -> str
 
 Formats a Git mode (e.g. `0o100644` -> `"100644"`).
 
-<div class="ref-item" id="git-diff-TreeDiffOptions-default"><a class="ref-name" href="#git-diff-TreeDiffOptions-default">git.diff.TreeDiffOptions.default</a></div>
+<div class="ref-item" id="git-diff-TreeDiffOptions-default"><a class="ref-name" href="#git-diff-TreeDiffOptions-default">git.diff.TreeDiffOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood#L36" target="_blank" rel="noopener" aria-label="git.diff.TreeDiffOptions.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeDiffOptions.default() -> TreeDiffOptions
 ```
+
+<div class="ref-item" id="git-internal-check_worktree_entry_at"><a class="ref-name" href="#git-internal-check_worktree_entry_at">git.internal.check_worktree_entry_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/diff.blood" target="_blank" rel="noopener" aria-label="git.internal.check_worktree_entry_at on GitHub">source ↗</a></div>
+
+```blood sig
+pub fn git.internal.check_worktree_entry_at(abs_path: str, ix: git.index.Index, idx: u64, index_mtime_s: i64, file_mode: git.internal.FileMode) -> Option<FileDiff> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
+```
+
+Compares one stage-0 index entry at `abs_path` against the working tree under `file_mode`.
+Package-internal for `git.diff` and `git.status`; not public API.
 
 <p class="ref-kind">Trait implementations</p>
 
@@ -208,9 +225,11 @@ pub fn TreeDiffOptions.default() -> TreeDiffOptions
 
 ## pkg/git/index/format.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-index-CacheTree"><a class="ref-name" href="#git-index-CacheTree">git.index.CacheTree</a></div>
+<div class="ref-item" id="git-index-CacheTree"><a class="ref-name" href="#git-index-CacheTree">git.index.CacheTree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L139" target="_blank" rel="noopener" aria-label="git.index.CacheTree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CacheTree
@@ -218,7 +237,7 @@ pub struct CacheTree
 
 Decoded `TREE` cache-tree extension decoded on demand via `Index.cache_tree`.
 
-<div class="ref-item" id="git-index-CacheTreeEntry"><a class="ref-name" href="#git-index-CacheTreeEntry">git.index.CacheTreeEntry</a></div>
+<div class="ref-item" id="git-index-CacheTreeEntry"><a class="ref-name" href="#git-index-CacheTreeEntry">git.index.CacheTreeEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L129" target="_blank" rel="noopener" aria-label="git.index.CacheTreeEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CacheTreeEntry { path: str, entry_count: i32, oid: git.Oid }
@@ -230,7 +249,7 @@ One decoded node from Git's optional `TREE` cache-tree index extension.
 - `entry_count: i32`: Valid covered stage-0 entry count (`>= 0`), or `-1` when invalidated.
 - `oid: git.Oid`: Cached tree object ID (meaningful only when `entry_count >= 0`).
 
-<div class="ref-item" id="git-index-Entry"><a class="ref-name" href="#git-index-Entry">git.index.Entry</a></div>
+<div class="ref-item" id="git-index-Entry"><a class="ref-name" href="#git-index-Entry">git.index.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L106" target="_blank" rel="noopener" aria-label="git.index.Entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Entry { mode: u32, mtime_s: u32, size: u32, flags: u16, extended: u16, stage: u8, .. }
@@ -238,7 +257,7 @@ pub struct Entry { mode: u32, mtime_s: u32, size: u32, flags: u16, extended: u16
 
 One decoded index entry; its path is `index.paths[path_off .. path_off + path_len]`.
 
-<div class="ref-item" id="git-index-Index"><a class="ref-name" href="#git-index-Index">git.index.Index</a></div>
+<div class="ref-item" id="git-index-Index"><a class="ref-name" href="#git-index-Index">git.index.Index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L181" target="_blank" rel="noopener" aria-label="git.index.Index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Index { version: u32, declared: u32, object: git.ObjectFormat, .. }
@@ -252,7 +271,7 @@ optional parallel OID, `mtime_ns`, and raw `TREE` cache-tree bytes when parsed w
 - `declared: u32`: How many entries the file declared, before the options dropped any.
 - `object: git.ObjectFormat`: The hash layout the buffer decoded with — never `git.ObjectFormat.Auto`.
 
-<div class="ref-item" id="git-index-Listed"><a class="ref-name" href="#git-index-Listed">git.index.Listed</a></div>
+<div class="ref-item" id="git-index-Listed"><a class="ref-name" href="#git-index-Listed">git.index.Listed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L303" target="_blank" rel="noopener" aria-label="git.index.Listed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Listed
@@ -261,7 +280,7 @@ pub struct Listed
 One tracked path selected for listing: the entry it came from and the `[off, len)` its path
 occupies in `Index.paths`, with the caller's directory prefix already stripped.
 
-<div class="ref-item" id="git-index-Options"><a class="ref-name" href="#git-index-Options">git.index.Options</a></div>
+<div class="ref-item" id="git-index-Options"><a class="ref-name" href="#git-index-Options">git.index.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L72" target="_blank" rel="noopener" aria-label="git.index.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Options { stages: StagePolicy, include_intent_to_add: bool, include_skip_worktree: bool, object: git.ObjectFormat, include_oids: bool }
@@ -278,7 +297,7 @@ consumers such as `bfd --tracked` pay zero extra allocation or copy cost).
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-index-Error"><a class="ref-name" href="#git-index-Error">git.index.Error</a></div>
+<div class="ref-item" id="git-index-Error"><a class="ref-name" href="#git-index-Error">git.index.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L33" target="_blank" rel="noopener" aria-label="git.index.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { TooShort { at: u64 }, BadMagic, UnsupportedVersion { version: u32 }, Truncated { at: u64 }, BadEntry { at: u64 }, BadPath { at: u64 }, BadExtension { at: u64 }, BadChecksum { at: u64 }, UnsupportedExtension { code: u32 }, NotARepo, BadGitFile }
@@ -299,7 +318,7 @@ these is returned, never a trap and never a silently short list.
 - `NotARepo`: No ancestor of the start directory holds a `.git`.
 - `BadGitFile`: A `.git` file or a `commondir` file does not hold a usable path.
 
-<div class="ref-item" id="git-index-StagePolicy"><a class="ref-name" href="#git-index-StagePolicy">git.index.StagePolicy</a></div>
+<div class="ref-item" id="git-index-StagePolicy"><a class="ref-name" href="#git-index-StagePolicy">git.index.StagePolicy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L66" target="_blank" rel="noopener" aria-label="git.index.StagePolicy on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum StagePolicy { Stage0, All }
@@ -312,7 +331,7 @@ path until it is resolved, while `StagePolicy.All` keeps them, which is what
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="git-index-EXT_INTENT_TO_ADD"><a class="ref-name" href="#git-index-EXT_INTENT_TO_ADD">git.index.EXT_INTENT_TO_ADD</a></div>
+<div class="ref-item" id="git-index-EXT_INTENT_TO_ADD"><a class="ref-name" href="#git-index-EXT_INTENT_TO_ADD">git.index.EXT_INTENT_TO_ADD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L25" target="_blank" rel="noopener" aria-label="git.index.EXT_INTENT_TO_ADD on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const EXT_INTENT_TO_ADD: u16
@@ -320,7 +339,7 @@ pub const EXT_INTENT_TO_ADD: u16
 
 Extended bit 13: added with `git add -N`, so no blob exists yet.
 
-<div class="ref-item" id="git-index-EXT_SKIP_WORKTREE"><a class="ref-name" href="#git-index-EXT_SKIP_WORKTREE">git.index.EXT_SKIP_WORKTREE</a></div>
+<div class="ref-item" id="git-index-EXT_SKIP_WORKTREE"><a class="ref-name" href="#git-index-EXT_SKIP_WORKTREE">git.index.EXT_SKIP_WORKTREE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L23" target="_blank" rel="noopener" aria-label="git.index.EXT_SKIP_WORKTREE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const EXT_SKIP_WORKTREE: u16
@@ -328,7 +347,7 @@ pub const EXT_SKIP_WORKTREE: u16
 
 Extended bit 14: the worktree copy is deliberately absent (sparse checkout).
 
-<div class="ref-item" id="git-index-FLAG_EXTENDED"><a class="ref-name" href="#git-index-FLAG_EXTENDED">git.index.FLAG_EXTENDED</a></div>
+<div class="ref-item" id="git-index-FLAG_EXTENDED"><a class="ref-name" href="#git-index-FLAG_EXTENDED">git.index.FLAG_EXTENDED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L15" target="_blank" rel="noopener" aria-label="git.index.FLAG_EXTENDED on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const FLAG_EXTENDED: u16
@@ -336,7 +355,7 @@ pub const FLAG_EXTENDED: u16
 
 `flags` bit 14: a version 3+ entry carries a second 16-bit flags word.
 
-<div class="ref-item" id="git-index-FLAG_NAME_MASK"><a class="ref-name" href="#git-index-FLAG_NAME_MASK">git.index.FLAG_NAME_MASK</a></div>
+<div class="ref-item" id="git-index-FLAG_NAME_MASK"><a class="ref-name" href="#git-index-FLAG_NAME_MASK">git.index.FLAG_NAME_MASK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L19" target="_blank" rel="noopener" aria-label="git.index.FLAG_NAME_MASK on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const FLAG_NAME_MASK: u16
@@ -344,7 +363,7 @@ pub const FLAG_NAME_MASK: u16
 
 The 12-bit name-length hint, saturated at `0xFFF` for a longer path.
 
-<div class="ref-item" id="git-index-FLAG_STAGE_SHIFT"><a class="ref-name" href="#git-index-FLAG_STAGE_SHIFT">git.index.FLAG_STAGE_SHIFT</a></div>
+<div class="ref-item" id="git-index-FLAG_STAGE_SHIFT"><a class="ref-name" href="#git-index-FLAG_STAGE_SHIFT">git.index.FLAG_STAGE_SHIFT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L17" target="_blank" rel="noopener" aria-label="git.index.FLAG_STAGE_SHIFT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const FLAG_STAGE_SHIFT: u16
@@ -352,7 +371,7 @@ pub const FLAG_STAGE_SHIFT: u16
 
 The 2-bit conflict stage, bits 12-13 of `flags`.
 
-<div class="ref-item" id="git-index-MAX_PATH"><a class="ref-name" href="#git-index-MAX_PATH">git.index.MAX_PATH</a></div>
+<div class="ref-item" id="git-index-MAX_PATH"><a class="ref-name" href="#git-index-MAX_PATH">git.index.MAX_PATH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L12" target="_blank" rel="noopener" aria-label="git.index.MAX_PATH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_PATH: u64
@@ -360,13 +379,13 @@ pub const MAX_PATH: u64
 
 The longest tracked path this reader accepts, the `PATH_MAX` every host can hold.
 
-<div class="ref-item" id="git-index-MAX_VERSION"><a class="ref-name" href="#git-index-MAX_VERSION">git.index.MAX_VERSION</a></div>
+<div class="ref-item" id="git-index-MAX_VERSION"><a class="ref-name" href="#git-index-MAX_VERSION">git.index.MAX_VERSION</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L9" target="_blank" rel="noopener" aria-label="git.index.MAX_VERSION on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_VERSION: u32
 ```
 
-<div class="ref-item" id="git-index-MIN_VERSION"><a class="ref-name" href="#git-index-MIN_VERSION">git.index.MIN_VERSION</a></div>
+<div class="ref-item" id="git-index-MIN_VERSION"><a class="ref-name" href="#git-index-MIN_VERSION">git.index.MIN_VERSION</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L8" target="_blank" rel="noopener" aria-label="git.index.MIN_VERSION on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MIN_VERSION: u32
@@ -375,7 +394,7 @@ pub const MIN_VERSION: u32
 The index versions this reader accepts. A buffer declaring anything outside 2..=4 (a v5, or a
 pre-2 index) is refused rather than guessed at.
 
-<div class="ref-item" id="git-index-MODE_GITLINK"><a class="ref-name" href="#git-index-MODE_GITLINK">git.index.MODE_GITLINK</a></div>
+<div class="ref-item" id="git-index-MODE_GITLINK"><a class="ref-name" href="#git-index-MODE_GITLINK">git.index.MODE_GITLINK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L28" target="_blank" rel="noopener" aria-label="git.index.MODE_GITLINK on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MODE_GITLINK: u32
@@ -383,7 +402,7 @@ pub const MODE_GITLINK: u32
 
 `S_IFGITLINK`: the entry names a submodule commit, not a file in this worktree.
 
-<div class="ref-item" id="git-index-NAME_SATURATED"><a class="ref-name" href="#git-index-NAME_SATURATED">git.index.NAME_SATURATED</a></div>
+<div class="ref-item" id="git-index-NAME_SATURATED"><a class="ref-name" href="#git-index-NAME_SATURATED">git.index.NAME_SATURATED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L20" target="_blank" rel="noopener" aria-label="git.index.NAME_SATURATED on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const NAME_SATURATED: u64
@@ -391,13 +410,13 @@ pub const NAME_SATURATED: u64
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-index-CacheTree-empty"><a class="ref-name" href="#git-index-CacheTree-empty">git.index.CacheTree.empty</a></div>
+<div class="ref-item" id="git-index-CacheTree-empty"><a class="ref-name" href="#git-index-CacheTree-empty">git.index.CacheTree.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L143" target="_blank" rel="noopener" aria-label="git.index.CacheTree.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CacheTree.empty() -> CacheTree
 ```
 
-<div class="ref-item" id="git-index-CacheTree-find"><a class="ref-name" href="#git-index-CacheTree-find">git.index.CacheTree.find</a></div>
+<div class="ref-item" id="git-index-CacheTree-find"><a class="ref-name" href="#git-index-CacheTree-find">git.index.CacheTree.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L156" target="_blank" rel="noopener" aria-label="git.index.CacheTree.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CacheTree.find(ct: CacheTree, dir_path: [u8]) -> Option<(u32, git.Oid)>
@@ -406,7 +425,7 @@ pub fn CacheTree.find(ct: CacheTree, dir_path: [u8]) -> Option<(u32, git.Oid)>
 Looks up a valid (`entry_count >= 0`) `TREE` cache-tree entry for `dir_path` (`""` for root,
 `"pkg/git"` for a subdirectory without trailing slash).
 
-<div class="ref-item" id="git-index-CacheTree-root"><a class="ref-name" href="#git-index-CacheTree-root">git.index.CacheTree.root</a></div>
+<div class="ref-item" id="git-index-CacheTree-root"><a class="ref-name" href="#git-index-CacheTree-root">git.index.CacheTree.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L146" target="_blank" rel="noopener" aria-label="git.index.CacheTree.root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CacheTree.root(ct: CacheTree) -> Option<(u32, git.Oid)>
@@ -414,13 +433,13 @@ pub fn CacheTree.root(ct: CacheTree) -> Option<(u32, git.Oid)>
 
 Returns `(entry_count, tree_oid)` for the root directory when present and valid (`entry_count >= 0`).
 
-<div class="ref-item" id="git-index-Entry-intent_to_add"><a class="ref-name" href="#git-index-Entry-intent_to_add">git.index.Entry.intent_to_add</a></div>
+<div class="ref-item" id="git-index-Entry-intent_to_add"><a class="ref-name" href="#git-index-Entry-intent_to_add">git.index.Entry.intent_to_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L119" target="_blank" rel="noopener" aria-label="git.index.Entry.intent_to_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Entry.intent_to_add(e: Entry) -> bool
 ```
 
-<div class="ref-item" id="git-index-Entry-path"><a class="ref-name" href="#git-index-Entry-path">git.index.Entry.path</a></div>
+<div class="ref-item" id="git-index-Entry-path"><a class="ref-name" href="#git-index-Entry-path">git.index.Entry.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L122" target="_blank" rel="noopener" aria-label="git.index.Entry.path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Entry.path(e: Entry, ix: Index) -> [u8]
@@ -428,19 +447,19 @@ pub fn Entry.path(e: Entry, ix: Index) -> [u8]
 
 The entry's path, borrowed from the index's path slab.
 
-<div class="ref-item" id="git-index-Entry-skip_worktree"><a class="ref-name" href="#git-index-Entry-skip_worktree">git.index.Entry.skip_worktree</a></div>
+<div class="ref-item" id="git-index-Entry-skip_worktree"><a class="ref-name" href="#git-index-Entry-skip_worktree">git.index.Entry.skip_worktree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L118" target="_blank" rel="noopener" aria-label="git.index.Entry.skip_worktree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Entry.skip_worktree(e: Entry) -> bool
 ```
 
-<div class="ref-item" id="git-index-Entry-stage0"><a class="ref-name" href="#git-index-Entry-stage0">git.index.Entry.stage0</a></div>
+<div class="ref-item" id="git-index-Entry-stage0"><a class="ref-name" href="#git-index-Entry-stage0">git.index.Entry.stage0</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L117" target="_blank" rel="noopener" aria-label="git.index.Entry.stage0 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Entry.stage0(e: Entry) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-cache_tree"><a class="ref-name" href="#git-index-Index-cache_tree">git.index.Index.cache_tree</a></div>
+<div class="ref-item" id="git-index-Index-cache_tree"><a class="ref-name" href="#git-index-Index-cache_tree">git.index.Index.cache_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L219" target="_blank" rel="noopener" aria-label="git.index.Index.cache_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.cache_tree(ix: Index) -> CacheTree
@@ -451,7 +470,7 @@ if absent, parsed without `include_oids`, or malformed). Keeping decoding on dem
 path-only consumers such as `bfd --tracked` never pull cache-tree or `git.Oid` code into
 their binaries.
 
-<div class="ref-item" id="git-index-Index-empty"><a class="ref-name" href="#git-index-Index-empty">git.index.Index.empty</a></div>
+<div class="ref-item" id="git-index-Index-empty"><a class="ref-name" href="#git-index-Index-empty">git.index.Index.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L200" target="_blank" rel="noopener" aria-label="git.index.Index.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.empty() -> Index
@@ -459,7 +478,7 @@ pub fn Index.empty() -> Index
 
 The index of a repository whose `git init` has not staged anything: no entries, version `0`.
 
-<div class="ref-item" id="git-index-Index-entry"><a class="ref-name" href="#git-index-Index-entry">git.index.Index.entry</a></div>
+<div class="ref-item" id="git-index-Index-entry"><a class="ref-name" href="#git-index-Index-entry">git.index.Index.entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L229" target="_blank" rel="noopener" aria-label="git.index.Index.entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.entry(ix: Index, i: u64) -> Option<Entry>
@@ -467,7 +486,7 @@ pub fn Index.entry(ix: Index, i: u64) -> Option<Entry>
 
 The entry at `i`, or `None` outside the list.
 
-<div class="ref-item" id="git-index-Index-entry_mtime_ns"><a class="ref-name" href="#git-index-Index-entry_mtime_ns">git.index.Index.entry_mtime_ns</a></div>
+<div class="ref-item" id="git-index-Index-entry_mtime_ns"><a class="ref-name" href="#git-index-Index-entry_mtime_ns">git.index.Index.entry_mtime_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L245" target="_blank" rel="noopener" aria-label="git.index.Index.entry_mtime_ns on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.entry_mtime_ns(ix: Index, i: u64) -> Option<u32>
@@ -475,7 +494,7 @@ pub fn Index.entry_mtime_ns(ix: Index, i: u64) -> Option<u32>
 
 The nanosecond fraction of `mtime` for entry `i`, or `None` when unavailable.
 
-<div class="ref-item" id="git-index-Index-entry_oid"><a class="ref-name" href="#git-index-Index-entry_oid">git.index.Index.entry_oid</a></div>
+<div class="ref-item" id="git-index-Index-entry_oid"><a class="ref-name" href="#git-index-Index-entry_oid">git.index.Index.entry_oid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L235" target="_blank" rel="noopener" aria-label="git.index.Index.entry_oid on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.entry_oid(ix: Index, i: u64) -> Option<git.Oid>
@@ -483,7 +502,7 @@ pub fn Index.entry_oid(ix: Index, i: u64) -> Option<git.Oid>
 
 The object ID of entry `i`, or `None` when out of bounds or parsed without `include_oids`.
 
-<div class="ref-item" id="git-index-Index-find"><a class="ref-name" href="#git-index-Index-find">git.index.Index.find</a></div>
+<div class="ref-item" id="git-index-Index-find"><a class="ref-name" href="#git-index-Index-find">git.index.Index.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L251" target="_blank" rel="noopener" aria-label="git.index.Index.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.find(ix: Index, path: [u8]) -> Option<u64>
@@ -491,13 +510,13 @@ pub fn Index.find(ix: Index, path: [u8]) -> Option<u64>
 
 Finds the first entry index whose path equals `path`, using binary search when sorted.
 
-<div class="ref-item" id="git-index-Index-has_conflicts"><a class="ref-name" href="#git-index-Index-has_conflicts">git.index.Index.has_conflicts</a></div>
+<div class="ref-item" id="git-index-Index-has_conflicts"><a class="ref-name" href="#git-index-Index-has_conflicts">git.index.Index.has_conflicts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L211" target="_blank" rel="noopener" aria-label="git.index.Index.has_conflicts on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.has_conflicts(ix: Index) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-has_dir_prefix"><a class="ref-name" href="#git-index-Index-has_dir_prefix">git.index.Index.has_dir_prefix</a></div>
+<div class="ref-item" id="git-index-Index-has_dir_prefix"><a class="ref-name" href="#git-index-Index-has_dir_prefix">git.index.Index.has_dir_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L285" target="_blank" rel="noopener" aria-label="git.index.Index.has_dir_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.has_dir_prefix(ix: Index, dir: [u8]) -> bool
@@ -505,37 +524,37 @@ pub fn Index.has_dir_prefix(ix: Index, dir: [u8]) -> bool
 
 Whether any entry in `ix` resides under directory `dir` (without trailing slash).
 
-<div class="ref-item" id="git-index-Index-has_gitlinks"><a class="ref-name" href="#git-index-Index-has_gitlinks">git.index.Index.has_gitlinks</a></div>
+<div class="ref-item" id="git-index-Index-has_gitlinks"><a class="ref-name" href="#git-index-Index-has_gitlinks">git.index.Index.has_gitlinks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L213" target="_blank" rel="noopener" aria-label="git.index.Index.has_gitlinks on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.has_gitlinks(ix: Index) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-has_intent_to_add"><a class="ref-name" href="#git-index-Index-has_intent_to_add">git.index.Index.has_intent_to_add</a></div>
+<div class="ref-item" id="git-index-Index-has_intent_to_add"><a class="ref-name" href="#git-index-Index-has_intent_to_add">git.index.Index.has_intent_to_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L212" target="_blank" rel="noopener" aria-label="git.index.Index.has_intent_to_add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.has_intent_to_add(ix: Index) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-is_empty"><a class="ref-name" href="#git-index-Index-is_empty">git.index.Index.is_empty</a></div>
+<div class="ref-item" id="git-index-Index-is_empty"><a class="ref-name" href="#git-index-Index-is_empty">git.index.Index.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L209" target="_blank" rel="noopener" aria-label="git.index.Index.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.is_empty(ix: Index) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-is_sorted"><a class="ref-name" href="#git-index-Index-is_sorted">git.index.Index.is_sorted</a></div>
+<div class="ref-item" id="git-index-Index-is_sorted"><a class="ref-name" href="#git-index-Index-is_sorted">git.index.Index.is_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L210" target="_blank" rel="noopener" aria-label="git.index.Index.is_sorted on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.is_sorted(ix: Index) -> bool
 ```
 
-<div class="ref-item" id="git-index-Index-len"><a class="ref-name" href="#git-index-Index-len">git.index.Index.len</a></div>
+<div class="ref-item" id="git-index-Index-len"><a class="ref-name" href="#git-index-Index-len">git.index.Index.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L208" target="_blank" rel="noopener" aria-label="git.index.Index.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.len(ix: Index) -> u64
 ```
 
-<div class="ref-item" id="git-index-Index-path_slab"><a class="ref-name" href="#git-index-Index-path_slab">git.index.Index.path_slab</a></div>
+<div class="ref-item" id="git-index-Index-path_slab"><a class="ref-name" href="#git-index-Index-path_slab">git.index.Index.path_slab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L226" target="_blank" rel="noopener" aria-label="git.index.Index.path_slab on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.path_slab(ix: Index) -> [u8]
@@ -543,7 +562,7 @@ pub fn Index.path_slab(ix: Index) -> [u8]
 
 The raw path slab backing all entries and `Listed` slices.
 
-<div class="ref-item" id="git-index-Listed-entry"><a class="ref-name" href="#git-index-Listed-entry">git.index.Listed.entry</a></div>
+<div class="ref-item" id="git-index-Listed-entry"><a class="ref-name" href="#git-index-Listed-entry">git.index.Listed.entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L329" target="_blank" rel="noopener" aria-label="git.index.Listed.entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Listed.entry(l: Listed) -> Entry
@@ -551,7 +570,7 @@ pub fn Listed.entry(l: Listed) -> Entry
 
 The underlying index entry.
 
-<div class="ref-item" id="git-index-Listed-mode"><a class="ref-name" href="#git-index-Listed-mode">git.index.Listed.mode</a></div>
+<div class="ref-item" id="git-index-Listed-mode"><a class="ref-name" href="#git-index-Listed-mode">git.index.Listed.mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L325" target="_blank" rel="noopener" aria-label="git.index.Listed.mode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Listed.mode(l: Listed) -> u32
@@ -559,7 +578,7 @@ pub fn Listed.mode(l: Listed) -> u32
 
 The entry's POSIX file mode word.
 
-<div class="ref-item" id="git-index-Listed-path"><a class="ref-name" href="#git-index-Listed-path">git.index.Listed.path</a></div>
+<div class="ref-item" id="git-index-Listed-path"><a class="ref-name" href="#git-index-Listed-path">git.index.Listed.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L310" target="_blank" rel="noopener" aria-label="git.index.Listed.path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Listed.path(l: Listed, ix: Index) -> [u8]
@@ -567,7 +586,7 @@ pub fn Listed.path(l: Listed, ix: Index) -> [u8]
 
 The listed path, relative to the prefix the list was built with.
 
-<div class="ref-item" id="git-index-Listed-path_in"><a class="ref-name" href="#git-index-Listed-path_in">git.index.Listed.path_in</a></div>
+<div class="ref-item" id="git-index-Listed-path_in"><a class="ref-name" href="#git-index-Listed-path_in">git.index.Listed.path_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L318" target="_blank" rel="noopener" aria-label="git.index.Listed.path_in on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Listed.path_in(l: Listed, slab: [u8]) -> [u8]
@@ -575,7 +594,7 @@ pub fn Listed.path_in(l: Listed, slab: [u8]) -> [u8]
 
 The listed path borrowed directly from a pre-fetched `ix.path_slab()`.
 
-<div class="ref-item" id="git-index-Options-all"><a class="ref-name" href="#git-index-Options-all">git.index.Options.all</a></div>
+<div class="ref-item" id="git-index-Options-all"><a class="ref-name" href="#git-index-Options-all">git.index.Options.all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L88" target="_blank" rel="noopener" aria-label="git.index.Options.all on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.all() -> Options
@@ -583,7 +602,7 @@ pub fn Options.all() -> Options
 
 Every entry, conflicts included: the view `git ls-files` prints.
 
-<div class="ref-item" id="git-index-Options-all_with_oids"><a class="ref-name" href="#git-index-Options-all_with_oids">git.index.Options.all_with_oids</a></div>
+<div class="ref-item" id="git-index-Options-all_with_oids"><a class="ref-name" href="#git-index-Options-all_with_oids">git.index.Options.all_with_oids</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L94" target="_blank" rel="noopener" aria-label="git.index.Options.all_with_oids on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.all_with_oids() -> Options
@@ -591,13 +610,13 @@ pub fn Options.all_with_oids() -> Options
 
 Every entry including conflicts, with OIDs and `mtime_ns` retained (for `git.status`).
 
-<div class="ref-item" id="git-index-Options-default"><a class="ref-name" href="#git-index-Options-default">git.index.Options.default</a></div>
+<div class="ref-item" id="git-index-Options-default"><a class="ref-name" href="#git-index-Options-default">git.index.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L85" target="_blank" rel="noopener" aria-label="git.index.Options.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.default() -> Options
 ```
 
-<div class="ref-item" id="git-index-Options-keeps"><a class="ref-name" href="#git-index-Options-keeps">git.index.Options.keeps</a></div>
+<div class="ref-item" id="git-index-Options-keeps"><a class="ref-name" href="#git-index-Options-keeps">git.index.Options.keeps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L97" target="_blank" rel="noopener" aria-label="git.index.Options.keeps on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.keeps(o: Options, e: Entry) -> bool
@@ -605,7 +624,7 @@ pub fn Options.keeps(o: Options, e: Entry) -> bool
 
 Whether `e` survives these options' stage and flag filters.
 
-<div class="ref-item" id="git-index-Options-with_oids"><a class="ref-name" href="#git-index-Options-with_oids">git.index.Options.with_oids</a></div>
+<div class="ref-item" id="git-index-Options-with_oids"><a class="ref-name" href="#git-index-Options-with_oids">git.index.Options.with_oids</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/format.blood#L91" target="_blank" rel="noopener" aria-label="git.index.Options.with_oids on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.with_oids() -> Options
@@ -620,9 +639,11 @@ Stage-0 entries with OIDs and `mtime_ns` retained (for tree-to-index and worktre
 
 ## pkg/git/index/parse.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/parse.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-index-parse"><a class="ref-name" href="#git-index-parse">git.index.parse</a></div>
+<div class="ref-item" id="git-index-parse"><a class="ref-name" href="#git-index-parse">git.index.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/parse.blood#L6" target="_blank" rel="noopener" aria-label="git.index.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse(bytes: [u8]) -> Index fails { Error }
@@ -630,7 +651,7 @@ pub fn parse(bytes: [u8]) -> Index fails { Error }
 
 Decodes one `.git/index` buffer with the default `Options`.
 
-<div class="ref-item" id="git-index-parse_with"><a class="ref-name" href="#git-index-parse_with">git.index.parse_with</a></div>
+<div class="ref-item" id="git-index-parse_with"><a class="ref-name" href="#git-index-parse_with">git.index.parse_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/parse.blood#L13" target="_blank" rel="noopener" aria-label="git.index.parse_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_with(bytes: [u8], options: Options) -> Index fails { Error }
@@ -643,9 +664,11 @@ a buffer that fails any of those becomes one typed `Error`.
 
 ## pkg/git/index/repo.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-index-Index-list"><a class="ref-name" href="#git-index-Index-list">git.index.Index.list</a></div>
+<div class="ref-item" id="git-index-Index-list"><a class="ref-name" href="#git-index-Index-list">git.index.Index.list</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood#L221" target="_blank" rel="noopener" aria-label="git.index.Index.list on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.list(ix: Index, prefix: str, options: Options) -> Vec<Listed>
@@ -655,7 +678,7 @@ Selects the entries under `prefix` (repo-relative, with or without a trailing `/
 for the whole repository) in index order, with each path already stripped of that directory
 prefix. A non-empty `prefix` without a trailing `/` matches only at a `/` segment boundary.
 
-<div class="ref-item" id="git-index-open_with"><a class="ref-name" href="#git-index-open_with">git.index.open_with</a></div>
+<div class="ref-item" id="git-index-open_with"><a class="ref-name" href="#git-index-open_with">git.index.open_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood#L82" target="_blank" rel="noopener" aria-label="git.index.open_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn open_with(start: str, options: Options) -> (git.Repo, Index) needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -663,7 +686,7 @@ pub fn open_with(start: str, options: Options) -> (git.Repo, Index) needs { std.
 
 Resolves and reads in one call.
 
-<div class="ref-item" id="git-index-read_with"><a class="ref-name" href="#git-index-read_with">git.index.read_with</a></div>
+<div class="ref-item" id="git-index-read_with"><a class="ref-name" href="#git-index-read_with">git.index.read_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood#L189" target="_blank" rel="noopener" aria-label="git.index.read_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_with(git_dir: str, options: Options) -> Index needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -672,7 +695,7 @@ pub fn read_with(git_dir: str, options: Options) -> Index needs { std.sys.Fs } f
 Reads `<git_dir>/index` (bounded to `MAX_INDEX_BYTES`); a repository that has never staged
 anything has no index and answers an empty `Index` (matching `opts.object` when not `Auto`).
 
-<div class="ref-item" id="git-index-resolve"><a class="ref-name" href="#git-index-resolve">git.index.resolve</a></div>
+<div class="ref-item" id="git-index-resolve"><a class="ref-name" href="#git-index-resolve">git.index.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood#L76" target="_blank" rel="noopener" aria-label="git.index.resolve on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn resolve(start: str) -> git.Repo needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -681,7 +704,7 @@ pub fn resolve(start: str) -> git.Repo needs { std.sys.Fs } fails { Error, std.s
 Resolves the repository that contains `start` (a directory), walking up until an ancestor holds
 a `.git` directory or a `.git` file, and reads its `gitdir` and `commondir` pointers.
 
-<div class="ref-item" id="git-index-tracked_under"><a class="ref-name" href="#git-index-tracked_under">git.index.tracked_under</a></div>
+<div class="ref-item" id="git-index-tracked_under"><a class="ref-name" href="#git-index-tracked_under">git.index.tracked_under</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/index/repo.blood#L205" target="_blank" rel="noopener" aria-label="git.index.tracked_under on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn tracked_under(start: str, options: Options) -> Vec<str> needs { std.sys.Fs } fails { Error, std.sys.IoError, std.Malformed }
@@ -694,9 +717,11 @@ Paths that are not valid UTF-8 fail [`std.Malformed`](std-num.html#std-Malformed
 
 ## pkg/git/object.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-object-Commit"><a class="ref-name" href="#git-object-Commit">git.object.Commit</a></div>
+<div class="ref-item" id="git-object-Commit"><a class="ref-name" href="#git-object-Commit">git.object.Commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L63" target="_blank" rel="noopener" aria-label="git.object.Commit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Commit { tree: git.Oid, parents: std.Vec<git.Oid>, author: Signature, committer: Signature, message: str, summary: str }
@@ -704,7 +729,7 @@ pub struct Commit { tree: git.Oid, parents: std.Vec<git.Oid>, author: Signature,
 
 A parsed Git commit object.
 
-<div class="ref-item" id="git-object-Header"><a class="ref-name" href="#git-object-Header">git.object.Header</a></div>
+<div class="ref-item" id="git-object-Header"><a class="ref-name" href="#git-object-Header">git.object.Header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L19" target="_blank" rel="noopener" aria-label="git.object.Header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Header { kind: git.ObjectKind, size: u64 }
@@ -712,7 +737,7 @@ pub struct Header { kind: git.ObjectKind, size: u64 }
 
 An object's type and uncompressed byte length.
 
-<div class="ref-item" id="git-object-Object"><a class="ref-name" href="#git-object-Object">git.object.Object</a></div>
+<div class="ref-item" id="git-object-Object"><a class="ref-name" href="#git-object-Object">git.object.Object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L12" target="_blank" rel="noopener" aria-label="git.object.Object on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Object { kind: git.ObjectKind, data: std.Vec<u8> }
@@ -720,7 +745,7 @@ pub struct Object { kind: git.ObjectKind, data: std.Vec<u8> }
 
 A raw decoded Git object (`kind` + uncompressed payload bytes).
 
-<div class="ref-item" id="git-object-Signature"><a class="ref-name" href="#git-object-Signature">git.object.Signature</a></div>
+<div class="ref-item" id="git-object-Signature"><a class="ref-name" href="#git-object-Signature">git.object.Signature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L55" target="_blank" rel="noopener" aria-label="git.object.Signature on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Signature { name: str, email: str, timestamp: i64, tz_offset_min: i32 }
@@ -728,7 +753,7 @@ pub struct Signature { name: str, email: str, timestamp: i64, tz_offset_min: i32
 
 Author, committer, or tagger identity + Unix timestamp + timezone offset in minutes.
 
-<div class="ref-item" id="git-object-Store"><a class="ref-name" href="#git-object-Store">git.object.Store</a></div>
+<div class="ref-item" id="git-object-Store"><a class="ref-name" href="#git-object-Store">git.object.Store</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L370" target="_blank" rel="noopener" aria-label="git.object.Store on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Store { format: git.ObjectFormat, objects_dir: str, max_object_bytes: u64, .. }
@@ -737,7 +762,7 @@ pub struct Store { format: git.ObjectFormat, objects_dir: str, max_object_bytes:
 Unified read-only object database covering loose objects under `objects/xx/yyyy...` and all
 `.idx`/`.pack` pairs under `objects/pack/`, plus 1-level `objects/info/alternates`.
 
-<div class="ref-item" id="git-object-Tag"><a class="ref-name" href="#git-object-Tag">git.object.Tag</a></div>
+<div class="ref-item" id="git-object-Tag"><a class="ref-name" href="#git-object-Tag">git.object.Tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L73" target="_blank" rel="noopener" aria-label="git.object.Tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Tag { target: git.Oid, target_kind: git.ObjectKind, name: str, tagger: std.Option<Signature>, message: str }
@@ -745,7 +770,7 @@ pub struct Tag { target: git.Oid, target_kind: git.ObjectKind, name: str, tagger
 
 A parsed annotated Git tag object.
 
-<div class="ref-item" id="git-object-Tree"><a class="ref-name" href="#git-object-Tree">git.object.Tree</a></div>
+<div class="ref-item" id="git-object-Tree"><a class="ref-name" href="#git-object-Tree">git.object.Tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L39" target="_blank" rel="noopener" aria-label="git.object.Tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Tree { entries: std.Vec<TreeEntry> }
@@ -753,7 +778,7 @@ pub struct Tree { entries: std.Vec<TreeEntry> }
 
 A parsed Git tree object.
 
-<div class="ref-item" id="git-object-TreeEntry"><a class="ref-name" href="#git-object-TreeEntry">git.object.TreeEntry</a></div>
+<div class="ref-item" id="git-object-TreeEntry"><a class="ref-name" href="#git-object-TreeEntry">git.object.TreeEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L26" target="_blank" rel="noopener" aria-label="git.object.TreeEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TreeEntry { mode: u32, name: str, oid: git.Oid }
@@ -763,7 +788,7 @@ One entry inside a Git tree object.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-object-parse_commit"><a class="ref-name" href="#git-object-parse_commit">git.object.parse_commit</a></div>
+<div class="ref-item" id="git-object-parse_commit"><a class="ref-name" href="#git-object-parse_commit">git.object.parse_commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L255" target="_blank" rel="noopener" aria-label="git.object.parse_commit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_commit(fmt: git.ObjectFormat, data: [u8]) -> Commit fails { git.Error }
@@ -771,7 +796,7 @@ pub fn parse_commit(fmt: git.ObjectFormat, data: [u8]) -> Commit fails { git.Err
 
 Parses raw Git commit payload bytes.
 
-<div class="ref-item" id="git-object-parse_header_bytes"><a class="ref-name" href="#git-object-parse_header_bytes">git.object.parse_header_bytes</a></div>
+<div class="ref-item" id="git-object-parse_header_bytes"><a class="ref-name" href="#git-object-parse_header_bytes">git.object.parse_header_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L87" target="_blank" rel="noopener" aria-label="git.object.parse_header_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_header_bytes(buf: [u8]) -> (Header, u64) fails { git.Error }
@@ -780,7 +805,7 @@ pub fn parse_header_bytes(buf: [u8]) -> (Header, u64) fails { git.Error }
 Parses `"<type> <decimal-size>\0"` at the start of an inflated loose object buffer, returning
 `(Header, payload_start)`.
 
-<div class="ref-item" id="git-object-parse_loose"><a class="ref-name" href="#git-object-parse_loose">git.object.parse_loose</a></div>
+<div class="ref-item" id="git-object-parse_loose"><a class="ref-name" href="#git-object-parse_loose">git.object.parse_loose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L115" target="_blank" rel="noopener" aria-label="git.object.parse_loose on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_loose(raw_zlib: [u8], max_bytes: u64) -> Object fails { git.Error }
@@ -788,7 +813,7 @@ pub fn parse_loose(raw_zlib: [u8], max_bytes: u64) -> Object fails { git.Error }
 
 Decompresses and parses a loose Git object buffer, enforcing `max_bytes` on the payload.
 
-<div class="ref-item" id="git-object-parse_loose_header"><a class="ref-name" href="#git-object-parse_loose_header">git.object.parse_loose_header</a></div>
+<div class="ref-item" id="git-object-parse_loose_header"><a class="ref-name" href="#git-object-parse_loose_header">git.object.parse_loose_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L143" target="_blank" rel="noopener" aria-label="git.object.parse_loose_header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_loose_header(raw_zlib: [u8]) -> Header fails { git.Error }
@@ -796,7 +821,7 @@ pub fn parse_loose_header(raw_zlib: [u8]) -> Header fails { git.Error }
 
 Decompresses only the leading 64 bytes of a loose object to read its `(kind, size)` header.
 
-<div class="ref-item" id="git-object-parse_loose_with_scratch"><a class="ref-name" href="#git-object-parse_loose_with_scratch">git.object.parse_loose_with_scratch</a></div>
+<div class="ref-item" id="git-object-parse_loose_with_scratch"><a class="ref-name" href="#git-object-parse_loose_with_scratch">git.object.parse_loose_with_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L121" target="_blank" rel="noopener" aria-label="git.object.parse_loose_with_scratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_loose_with_scratch(raw_zlib: [u8], max_bytes: u64, mut scratch: std.compress.deflate.InflateScratch) -> Object fails { git.Error }
@@ -804,7 +829,7 @@ pub fn parse_loose_with_scratch(raw_zlib: [u8], max_bytes: u64, mut scratch: std
 
 Decompresses and parses a loose Git object buffer using a reusable inflate scratch.
 
-<div class="ref-item" id="git-object-parse_signature"><a class="ref-name" href="#git-object-parse_signature">git.object.parse_signature</a></div>
+<div class="ref-item" id="git-object-parse_signature"><a class="ref-name" href="#git-object-parse_signature">git.object.parse_signature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L197" target="_blank" rel="noopener" aria-label="git.object.parse_signature on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_signature(raw: [u8]) -> Signature fails { git.Error }
@@ -812,7 +837,7 @@ pub fn parse_signature(raw: [u8]) -> Signature fails { git.Error }
 
 Parses a Git `"Name <email> <unix_ts> <+HHMM|-HHMM>"` signature line.
 
-<div class="ref-item" id="git-object-parse_tag"><a class="ref-name" href="#git-object-parse_tag">git.object.parse_tag</a></div>
+<div class="ref-item" id="git-object-parse_tag"><a class="ref-name" href="#git-object-parse_tag">git.object.parse_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L317" target="_blank" rel="noopener" aria-label="git.object.parse_tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_tag(fmt: git.ObjectFormat, data: [u8]) -> Tag fails { git.Error }
@@ -820,7 +845,7 @@ pub fn parse_tag(fmt: git.ObjectFormat, data: [u8]) -> Tag fails { git.Error }
 
 Parses raw Git annotated tag payload bytes.
 
-<div class="ref-item" id="git-object-parse_tree"><a class="ref-name" href="#git-object-parse_tree">git.object.parse_tree</a></div>
+<div class="ref-item" id="git-object-parse_tree"><a class="ref-name" href="#git-object-parse_tree">git.object.parse_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L156" target="_blank" rel="noopener" aria-label="git.object.parse_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_tree(fmt: git.ObjectFormat, data: [u8]) -> Tree fails { git.Error }
@@ -828,7 +853,7 @@ pub fn parse_tree(fmt: git.ObjectFormat, data: [u8]) -> Tree fails { git.Error }
 
 Parses raw Git tree payload bytes (`"<octal-mode> <name>\0<raw-oid>"*`).
 
-<div class="ref-item" id="git-object-Store-exists"><a class="ref-name" href="#git-object-Store-exists">git.object.Store.exists</a></div>
+<div class="ref-item" id="git-object-Store-exists"><a class="ref-name" href="#git-object-Store-exists">git.object.Store.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L580" target="_blank" rel="noopener" aria-label="git.object.Store.exists on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.exists(store: Store, oid: git.Oid) -> bool needs { std.sys.Fs }
@@ -836,7 +861,7 @@ pub fn Store.exists(store: Store, oid: git.Oid) -> bool needs { std.sys.Fs }
 
 Checks whether `oid` exists in packs or loose storage without decompressing it.
 
-<div class="ref-item" id="git-object-Store-is_shallow"><a class="ref-name" href="#git-object-Store-is_shallow">git.object.Store.is_shallow</a></div>
+<div class="ref-item" id="git-object-Store-is_shallow"><a class="ref-name" href="#git-object-Store-is_shallow">git.object.Store.is_shallow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L456" target="_blank" rel="noopener" aria-label="git.object.Store.is_shallow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.is_shallow(store: Store, oid: git.Oid) -> bool
@@ -844,15 +869,17 @@ pub fn Store.is_shallow(store: Store, oid: git.Oid) -> bool
 
 Whether `oid` is listed in `<common_dir>/shallow` (a grafted root whose parents are absent).
 
-<div class="ref-item" id="git-object-Store-open"><a class="ref-name" href="#git-object-Store-open">git.object.Store.open</a></div>
+<div class="ref-item" id="git-object-Store-open"><a class="ref-name" href="#git-object-Store-open">git.object.Store.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L418" target="_blank" rel="noopener" aria-label="git.object.Store.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.open(repo: git.Repo) -> Store needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
 ```
 
 Opens the object database for `repo` (auto-detecting SHA-1 vs SHA-256 from repo config).
+A filesystem without directory IDs uses resolved paths and allows up to 256 unidentified
+object directories and 256 unidentified pack directories; exceeding either fails `IoKind.Invalid`.
 
-<div class="ref-item" id="git-object-Store-open_dir"><a class="ref-name" href="#git-object-Store-open_dir">git.object.Store.open_dir</a></div>
+<div class="ref-item" id="git-object-Store-open_dir"><a class="ref-name" href="#git-object-Store-open_dir">git.object.Store.open_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L442" target="_blank" rel="noopener" aria-label="git.object.Store.open_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.open_dir(objects_dir: str, fmt: git.ObjectFormat) -> Store needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -860,7 +887,7 @@ pub fn Store.open_dir(objects_dir: str, fmt: git.ObjectFormat) -> Store needs { 
 
 Opens an object database directly at `objects_dir` with explicit `fmt`.
 
-<div class="ref-item" id="git-object-Store-peel_non_tag"><a class="ref-name" href="#git-object-Store-peel_non_tag">git.object.Store.peel_non_tag</a></div>
+<div class="ref-item" id="git-object-Store-peel_non_tag"><a class="ref-name" href="#git-object-Store-peel_non_tag">git.object.Store.peel_non_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L622" target="_blank" rel="noopener" aria-label="git.object.Store.peel_non_tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.peel_non_tag(mut store: Store, oid: git.Oid) -> (git.Oid, git.ObjectKind) needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -868,7 +895,7 @@ pub fn Store.peel_non_tag(mut store: Store, oid: git.Oid) -> (git.Oid, git.Objec
 
 Peels annotated tags until reaching a non-tag object (returning its OID and kind).
 
-<div class="ref-item" id="git-object-Store-peel_to_commit"><a class="ref-name" href="#git-object-Store-peel_to_commit">git.object.Store.peel_to_commit</a></div>
+<div class="ref-item" id="git-object-Store-peel_to_commit"><a class="ref-name" href="#git-object-Store-peel_to_commit">git.object.Store.peel_to_commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L637" target="_blank" rel="noopener" aria-label="git.object.Store.peel_to_commit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.peel_to_commit(mut store: Store, oid: git.Oid) -> (git.Oid, Commit) needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -876,7 +903,7 @@ pub fn Store.peel_to_commit(mut store: Store, oid: git.Oid) -> (git.Oid, Commit)
 
 Peels annotated tags to a commit, returning `(commit_oid, Commit)`.
 
-<div class="ref-item" id="git-object-Store-peel_to_tree"><a class="ref-name" href="#git-object-Store-peel_to_tree">git.object.Store.peel_to_tree</a></div>
+<div class="ref-item" id="git-object-Store-peel_to_tree"><a class="ref-name" href="#git-object-Store-peel_to_tree">git.object.Store.peel_to_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L654" target="_blank" rel="noopener" aria-label="git.object.Store.peel_to_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.peel_to_tree(mut store: Store, oid: git.Oid) -> git.Oid needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -884,7 +911,7 @@ pub fn Store.peel_to_tree(mut store: Store, oid: git.Oid) -> git.Oid needs { std
 
 Peels annotated tags / commits to a tree OID.
 
-<div class="ref-item" id="git-object-Store-read"><a class="ref-name" href="#git-object-Store-read">git.object.Store.read</a></div>
+<div class="ref-item" id="git-object-Store-read"><a class="ref-name" href="#git-object-Store-read">git.object.Store.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L544" target="_blank" rel="noopener" aria-label="git.object.Store.read on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read(mut store: Store, oid: git.Oid) -> Object needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -892,7 +919,7 @@ pub fn Store.read(mut store: Store, oid: git.Oid) -> Object needs { std.sys.Fs }
 
 Reads an object by `oid` (checks loaded packs first, then loose object storage).
 
-<div class="ref-item" id="git-object-Store-read_blob"><a class="ref-name" href="#git-object-Store-read_blob">git.object.Store.read_blob</a></div>
+<div class="ref-item" id="git-object-Store-read_blob"><a class="ref-name" href="#git-object-Store-read_blob">git.object.Store.read_blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L594" target="_blank" rel="noopener" aria-label="git.object.Store.read_blob on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_blob(mut store: Store, oid: git.Oid) -> Vec<u8> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -900,7 +927,7 @@ pub fn Store.read_blob(mut store: Store, oid: git.Oid) -> Vec<u8> needs { std.sy
 
 Reads a blob payload by `oid`, failing `BadObject` if the object is not a blob.
 
-<div class="ref-item" id="git-object-Store-read_commit"><a class="ref-name" href="#git-object-Store-read_commit">git.object.Store.read_commit</a></div>
+<div class="ref-item" id="git-object-Store-read_commit"><a class="ref-name" href="#git-object-Store-read_commit">git.object.Store.read_commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L608" target="_blank" rel="noopener" aria-label="git.object.Store.read_commit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_commit(mut store: Store, oid: git.Oid) -> Commit needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -908,7 +935,7 @@ pub fn Store.read_commit(mut store: Store, oid: git.Oid) -> Commit needs { std.s
 
 Reads and parses a commit by `oid`.
 
-<div class="ref-item" id="git-object-Store-read_header"><a class="ref-name" href="#git-object-Store-read_header">git.object.Store.read_header</a></div>
+<div class="ref-item" id="git-object-Store-read_header"><a class="ref-name" href="#git-object-Store-read_header">git.object.Store.read_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L562" target="_blank" rel="noopener" aria-label="git.object.Store.read_header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_header(mut store: Store, oid: git.Oid) -> Header needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -916,7 +943,7 @@ pub fn Store.read_header(mut store: Store, oid: git.Oid) -> Header needs { std.s
 
 Reads an object's `(kind, size)` header.
 
-<div class="ref-item" id="git-object-Store-read_tag"><a class="ref-name" href="#git-object-Store-read_tag">git.object.Store.read_tag</a></div>
+<div class="ref-item" id="git-object-Store-read_tag"><a class="ref-name" href="#git-object-Store-read_tag">git.object.Store.read_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L615" target="_blank" rel="noopener" aria-label="git.object.Store.read_tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_tag(mut store: Store, oid: git.Oid) -> Tag needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -924,7 +951,7 @@ pub fn Store.read_tag(mut store: Store, oid: git.Oid) -> Tag needs { std.sys.Fs 
 
 Reads and parses an annotated tag by `oid`.
 
-<div class="ref-item" id="git-object-Store-read_tree"><a class="ref-name" href="#git-object-Store-read_tree">git.object.Store.read_tree</a></div>
+<div class="ref-item" id="git-object-Store-read_tree"><a class="ref-name" href="#git-object-Store-read_tree">git.object.Store.read_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L601" target="_blank" rel="noopener" aria-label="git.object.Store.read_tree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_tree(mut store: Store, oid: git.Oid) -> Tree needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -932,7 +959,7 @@ pub fn Store.read_tree(mut store: Store, oid: git.Oid) -> Tree needs { std.sys.F
 
 Reads and parses a tree by `oid`.
 
-<div class="ref-item" id="git-object-Store-read_tree_path"><a class="ref-name" href="#git-object-Store-read_tree_path">git.object.Store.read_tree_path</a></div>
+<div class="ref-item" id="git-object-Store-read_tree_path"><a class="ref-name" href="#git-object-Store-read_tree_path">git.object.Store.read_tree_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L669" target="_blank" rel="noopener" aria-label="git.object.Store.read_tree_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.read_tree_path(mut store: Store, tree_oid: git.Oid, rel_path: str) -> TreeEntry needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -940,7 +967,7 @@ pub fn Store.read_tree_path(mut store: Store, tree_oid: git.Oid, rel_path: str) 
 
 Resolves a `/`-separated relative path inside `tree_oid`, returning its `TreeEntry`.
 
-<div class="ref-item" id="git-object-Store-resolve_prefix"><a class="ref-name" href="#git-object-Store-resolve_prefix">git.object.Store.resolve_prefix</a></div>
+<div class="ref-item" id="git-object-Store-resolve_prefix"><a class="ref-name" href="#git-object-Store-resolve_prefix">git.object.Store.resolve_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L690" target="_blank" rel="noopener" aria-label="git.object.Store.resolve_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Store.resolve_prefix(store: Store, hex_prefix: str) -> git.Oid needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -949,7 +976,7 @@ pub fn Store.resolve_prefix(store: Store, hex_prefix: str) -> git.Oid needs { st
 Resolves an abbreviated or full hex object prefix (minimum 4 hex characters) across loaded packs
 and loose object fanout directories. Fails `AmbiguousPrefix` if more than one distinct OID matches.
 
-<div class="ref-item" id="git-object-Tree-find"><a class="ref-name" href="#git-object-Tree-find">git.object.Tree.find</a></div>
+<div class="ref-item" id="git-object-Tree-find"><a class="ref-name" href="#git-object-Tree-find">git.object.Tree.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L44" target="_blank" rel="noopener" aria-label="git.object.Tree.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Tree.find(t: Tree, name: str) -> Option<TreeEntry>
@@ -957,31 +984,31 @@ pub fn Tree.find(t: Tree, name: str) -> Option<TreeEntry>
 
 Looks up an immediate child by exact `name`.
 
-<div class="ref-item" id="git-object-TreeEntry-is_dir"><a class="ref-name" href="#git-object-TreeEntry-is_dir">git.object.TreeEntry.is_dir</a></div>
+<div class="ref-item" id="git-object-TreeEntry-is_dir"><a class="ref-name" href="#git-object-TreeEntry-is_dir">git.object.TreeEntry.is_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L32" target="_blank" rel="noopener" aria-label="git.object.TreeEntry.is_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeEntry.is_dir(e: TreeEntry) -> bool
 ```
 
-<div class="ref-item" id="git-object-TreeEntry-is_executable"><a class="ref-name" href="#git-object-TreeEntry-is_executable">git.object.TreeEntry.is_executable</a></div>
+<div class="ref-item" id="git-object-TreeEntry-is_executable"><a class="ref-name" href="#git-object-TreeEntry-is_executable">git.object.TreeEntry.is_executable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L34" target="_blank" rel="noopener" aria-label="git.object.TreeEntry.is_executable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeEntry.is_executable(e: TreeEntry) -> bool
 ```
 
-<div class="ref-item" id="git-object-TreeEntry-is_file"><a class="ref-name" href="#git-object-TreeEntry-is_file">git.object.TreeEntry.is_file</a></div>
+<div class="ref-item" id="git-object-TreeEntry-is_file"><a class="ref-name" href="#git-object-TreeEntry-is_file">git.object.TreeEntry.is_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L33" target="_blank" rel="noopener" aria-label="git.object.TreeEntry.is_file on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeEntry.is_file(e: TreeEntry) -> bool
 ```
 
-<div class="ref-item" id="git-object-TreeEntry-is_gitlink"><a class="ref-name" href="#git-object-TreeEntry-is_gitlink">git.object.TreeEntry.is_gitlink</a></div>
+<div class="ref-item" id="git-object-TreeEntry-is_gitlink"><a class="ref-name" href="#git-object-TreeEntry-is_gitlink">git.object.TreeEntry.is_gitlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L36" target="_blank" rel="noopener" aria-label="git.object.TreeEntry.is_gitlink on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeEntry.is_gitlink(e: TreeEntry) -> bool
 ```
 
-<div class="ref-item" id="git-object-TreeEntry-is_symlink"><a class="ref-name" href="#git-object-TreeEntry-is_symlink">git.object.TreeEntry.is_symlink</a></div>
+<div class="ref-item" id="git-object-TreeEntry-is_symlink"><a class="ref-name" href="#git-object-TreeEntry-is_symlink">git.object.TreeEntry.is_symlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/object.blood#L35" target="_blank" rel="noopener" aria-label="git.object.TreeEntry.is_symlink on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TreeEntry.is_symlink(e: TreeEntry) -> bool
@@ -994,9 +1021,11 @@ pub fn TreeEntry.is_symlink(e: TreeEntry) -> bool
 
 ## pkg/git/oid.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-Oid"><a class="ref-name" href="#git-Oid">git.Oid</a></div>
+<div class="ref-item" id="git-Oid"><a class="ref-name" href="#git-Oid">git.Oid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L122" target="_blank" rel="noopener" aria-label="git.Oid on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Oid
@@ -1007,7 +1036,7 @@ Unused trailing bytes (`20..32` for SHA-1) are always zero so derived `Eq` and `
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-Error"><a class="ref-name" href="#git-Error">git.Error</a></div>
+<div class="ref-item" id="git-Error"><a class="ref-name" href="#git-Error">git.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L74" target="_blank" rel="noopener" aria-label="git.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { NotARepo, BadGitFile, InvalidOid, ObjectNotFound, AmbiguousPrefix, BadObject { at: u64 }, BadPack { at: u64 }, BadPackIndex { at: u64 }, BadDelta { at: u64 }, DeltaDepthExceeded, DeltaCycle, ObjectTooLarge { size: u64 }, ChecksumMismatch, DecompressFailed, RefNotFound, BadRef, RefLoop, BadRevSpec, PathNotFound, UnsupportedFormat, Index { error: git.index.Error } }
@@ -1038,7 +1067,7 @@ Fail-closed error enum for local Git operations (`git.object`, `git.pack`, `git.
 - `UnsupportedFormat`: An unsupported repository, pack, or index version/format.
 - `Index { error: git.index.Error }`: An index parse or resolution error surfaced from `git.index`.
 
-<div class="ref-item" id="git-ObjectFormat"><a class="ref-name" href="#git-ObjectFormat">git.ObjectFormat</a></div>
+<div class="ref-item" id="git-ObjectFormat"><a class="ref-name" href="#git-ObjectFormat">git.ObjectFormat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L10" target="_blank" rel="noopener" aria-label="git.ObjectFormat on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ObjectFormat { Auto, Sha1, Sha256 }
@@ -1049,7 +1078,7 @@ standard repository, or SHA-256 (32-byte OIDs, 64 hex chars) under
 `extensions.objectFormat = sha256`. `Auto` is a request for index auto-detection, never a
 concrete object format.
 
-<div class="ref-item" id="git-ObjectKind"><a class="ref-name" href="#git-ObjectKind">git.ObjectKind</a></div>
+<div class="ref-item" id="git-ObjectKind"><a class="ref-name" href="#git-ObjectKind">git.ObjectKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L39" target="_blank" rel="noopener" aria-label="git.ObjectKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ObjectKind { Blob, Tree, Commit, Tag }
@@ -1059,7 +1088,7 @@ The four Git object types.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-ObjectFormat-checksum"><a class="ref-name" href="#git-ObjectFormat-checksum">git.ObjectFormat.checksum</a></div>
+<div class="ref-item" id="git-ObjectFormat-checksum"><a class="ref-name" href="#git-ObjectFormat-checksum">git.ObjectFormat.checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L33" target="_blank" rel="noopener" aria-label="git.ObjectFormat.checksum on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectFormat.checksum(f: ObjectFormat) -> u64
@@ -1067,7 +1096,7 @@ pub fn ObjectFormat.checksum(f: ObjectFormat) -> u64
 
 Trailing checksum width of an index or packfile: `20` under SHA-1, `32` under SHA-256.
 
-<div class="ref-item" id="git-ObjectFormat-entry_header"><a class="ref-name" href="#git-ObjectFormat-entry_header">git.ObjectFormat.entry_header</a></div>
+<div class="ref-item" id="git-ObjectFormat-entry_header"><a class="ref-name" href="#git-ObjectFormat-entry_header">git.ObjectFormat.entry_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L27" target="_blank" rel="noopener" aria-label="git.ObjectFormat.entry_header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectFormat.entry_header(f: ObjectFormat) -> u64
@@ -1076,7 +1105,7 @@ pub fn ObjectFormat.entry_header(f: ObjectFormat) -> u64
 Bytes before an index entry's path: ten 32-bit stat words, one object name, and the 16-bit
 flags word — `62` under SHA-1 and `74` under SHA-256.
 
-<div class="ref-item" id="git-ObjectFormat-hash_len"><a class="ref-name" href="#git-ObjectFormat-hash_len">git.ObjectFormat.hash_len</a></div>
+<div class="ref-item" id="git-ObjectFormat-hash_len"><a class="ref-name" href="#git-ObjectFormat-hash_len">git.ObjectFormat.hash_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L14" target="_blank" rel="noopener" aria-label="git.ObjectFormat.hash_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectFormat.hash_len(f: ObjectFormat) -> u64
@@ -1084,7 +1113,7 @@ pub fn ObjectFormat.hash_len(f: ObjectFormat) -> u64
 
 Raw digest width in bytes: `20` for SHA-1 (and `Auto` fallback), `32` for SHA-256.
 
-<div class="ref-item" id="git-ObjectFormat-hex_len"><a class="ref-name" href="#git-ObjectFormat-hex_len">git.ObjectFormat.hex_len</a></div>
+<div class="ref-item" id="git-ObjectFormat-hex_len"><a class="ref-name" href="#git-ObjectFormat-hex_len">git.ObjectFormat.hex_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L20" target="_blank" rel="noopener" aria-label="git.ObjectFormat.hex_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectFormat.hex_len(f: ObjectFormat) -> u64
@@ -1092,7 +1121,7 @@ pub fn ObjectFormat.hex_len(f: ObjectFormat) -> u64
 
 Hex digest length in ASCII characters: `40` for SHA-1, `64` for SHA-256.
 
-<div class="ref-item" id="git-ObjectKind-from_name"><a class="ref-name" href="#git-ObjectKind-from_name">git.ObjectKind.from_name</a></div>
+<div class="ref-item" id="git-ObjectKind-from_name"><a class="ref-name" href="#git-ObjectKind-from_name">git.ObjectKind.from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L52" target="_blank" rel="noopener" aria-label="git.ObjectKind.from_name on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectKind.from_name(raw: [u8]) -> Option<ObjectKind>
@@ -1100,7 +1129,7 @@ pub fn ObjectKind.from_name(raw: [u8]) -> Option<ObjectKind>
 
 Parses a Git object header type token (`"blob"`, `"tree"`, `"commit"`, `"tag"`).
 
-<div class="ref-item" id="git-ObjectKind-from_pack_type"><a class="ref-name" href="#git-ObjectKind-from_pack_type">git.ObjectKind.from_pack_type</a></div>
+<div class="ref-item" id="git-ObjectKind-from_pack_type"><a class="ref-name" href="#git-ObjectKind-from_pack_type">git.ObjectKind.from_pack_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L61" target="_blank" rel="noopener" aria-label="git.ObjectKind.from_pack_type on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectKind.from_pack_type(code: u8) -> Option<ObjectKind>
@@ -1108,7 +1137,7 @@ pub fn ObjectKind.from_pack_type(code: u8) -> Option<ObjectKind>
 
 Packfile 3-bit object type number (1=commit, 2=tree, 3=blob, 4=tag).
 
-<div class="ref-item" id="git-ObjectKind-name"><a class="ref-name" href="#git-ObjectKind-name">git.ObjectKind.name</a></div>
+<div class="ref-item" id="git-ObjectKind-name"><a class="ref-name" href="#git-ObjectKind-name">git.ObjectKind.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L42" target="_blank" rel="noopener" aria-label="git.ObjectKind.name on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ObjectKind.name(kind: ObjectKind) -> str
@@ -1116,7 +1145,7 @@ pub fn ObjectKind.name(kind: ObjectKind) -> str
 
 Canonical lowercase Git header name for `kind`.
 
-<div class="ref-item" id="git-Oid-byte"><a class="ref-name" href="#git-Oid-byte">git.Oid.byte</a></div>
+<div class="ref-item" id="git-Oid-byte"><a class="ref-name" href="#git-Oid-byte">git.Oid.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L208" target="_blank" rel="noopener" aria-label="git.Oid.byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.byte(id: Oid, i: u64) -> u8 requires i < 32u64
@@ -1124,7 +1153,7 @@ pub fn Oid.byte(id: Oid, i: u64) -> u8 requires i < 32u64
 
 Returns raw byte `i` (`0 <= i < raw_len()`).
 
-<div class="ref-item" id="git-Oid-cmp"><a class="ref-name" href="#git-Oid-cmp">git.Oid.cmp</a></div>
+<div class="ref-item" id="git-Oid-cmp"><a class="ref-name" href="#git-Oid-cmp">git.Oid.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L234" target="_blank" rel="noopener" aria-label="git.Oid.cmp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.cmp(a: Oid, b: Oid) -> std.Ordering
@@ -1132,7 +1161,7 @@ pub fn Oid.cmp(a: Oid, b: Oid) -> std.Ordering
 
 Lexicographic unsigned byte ordering over raw OID bytes.
 
-<div class="ref-item" id="git-Oid-format"><a class="ref-name" href="#git-Oid-format">git.Oid.format</a></div>
+<div class="ref-item" id="git-Oid-format"><a class="ref-name" href="#git-Oid-format">git.Oid.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L200" target="_blank" rel="noopener" aria-label="git.Oid.format on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.format(id: Oid) -> ObjectFormat
@@ -1140,7 +1169,7 @@ pub fn Oid.format(id: Oid) -> ObjectFormat
 
 The concrete object format of this OID (`Sha1` or `Sha256`).
 
-<div class="ref-item" id="git-Oid-from_bytes"><a class="ref-name" href="#git-Oid-from_bytes">git.Oid.from_bytes</a></div>
+<div class="ref-item" id="git-Oid-from_bytes"><a class="ref-name" href="#git-Oid-from_bytes">git.Oid.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L163" target="_blank" rel="noopener" aria-label="git.Oid.from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.from_bytes(fmt: ObjectFormat, raw: [u8]) -> Oid fails { Error }
@@ -1148,7 +1177,7 @@ pub fn Oid.from_bytes(fmt: ObjectFormat, raw: [u8]) -> Oid fails { Error }
 
 Constructs an OID from raw bytes of the exact width required by `fmt` (20 for SHA-1, 32 for SHA-256).
 
-<div class="ref-item" id="git-Oid-from_hex"><a class="ref-name" href="#git-Oid-from_hex">git.Oid.from_hex</a></div>
+<div class="ref-item" id="git-Oid-from_hex"><a class="ref-name" href="#git-Oid-from_hex">git.Oid.from_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L188" target="_blank" rel="noopener" aria-label="git.Oid.from_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.from_hex(hex: [u8]) -> Oid fails { Error }
@@ -1156,7 +1185,7 @@ pub fn Oid.from_hex(hex: [u8]) -> Oid fails { Error }
 
 Parses a full hexadecimal OID (40 hex chars -> SHA-1, 64 hex chars -> SHA-256).
 
-<div class="ref-item" id="git-Oid-from_sha1"><a class="ref-name" href="#git-Oid-from_sha1">git.Oid.from_sha1</a></div>
+<div class="ref-item" id="git-Oid-from_sha1"><a class="ref-name" href="#git-Oid-from_sha1">git.Oid.from_sha1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L141" target="_blank" rel="noopener" aria-label="git.Oid.from_sha1 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.from_sha1(raw: [u8; 20]) -> Oid
@@ -1164,7 +1193,7 @@ pub fn Oid.from_sha1(raw: [u8; 20]) -> Oid
 
 Constructs a SHA-1 OID from its 20 raw digest bytes.
 
-<div class="ref-item" id="git-Oid-from_sha256"><a class="ref-name" href="#git-Oid-from_sha256">git.Oid.from_sha256</a></div>
+<div class="ref-item" id="git-Oid-from_sha256"><a class="ref-name" href="#git-Oid-from_sha256">git.Oid.from_sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L148" target="_blank" rel="noopener" aria-label="git.Oid.from_sha256 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.from_sha256(raw: [u8; 32]) -> Oid
@@ -1172,7 +1201,7 @@ pub fn Oid.from_sha256(raw: [u8; 32]) -> Oid
 
 Constructs a SHA-256 OID from its 32 raw digest bytes.
 
-<div class="ref-item" id="git-Oid-hash_object"><a class="ref-name" href="#git-Oid-hash_object">git.Oid.hash_object</a></div>
+<div class="ref-item" id="git-Oid-hash_object"><a class="ref-name" href="#git-Oid-hash_object">git.Oid.hash_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L268" target="_blank" rel="noopener" aria-label="git.Oid.hash_object on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.hash_object(fmt: ObjectFormat, kind: ObjectKind, payload: [u8]) -> Oid
@@ -1181,7 +1210,7 @@ pub fn Oid.hash_object(fmt: ObjectFormat, kind: ObjectKind, payload: [u8]) -> Oi
 Computes the Git object ID for `(kind, payload)` without copying `payload`:
 `hash("<kind> <payload.len>\0" || payload)` under SHA-1 or SHA-256.
 
-<div class="ref-item" id="git-Oid-is_zero"><a class="ref-name" href="#git-Oid-is_zero">git.Oid.is_zero</a></div>
+<div class="ref-item" id="git-Oid-is_zero"><a class="ref-name" href="#git-Oid-is_zero">git.Oid.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L211" target="_blank" rel="noopener" aria-label="git.Oid.is_zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.is_zero(id: Oid) -> bool
@@ -1189,7 +1218,7 @@ pub fn Oid.is_zero(id: Oid) -> bool
 
 Whether every byte of `id` is zero.
 
-<div class="ref-item" id="git-Oid-matches_prefix"><a class="ref-name" href="#git-Oid-matches_prefix">git.Oid.matches_prefix</a></div>
+<div class="ref-item" id="git-Oid-matches_prefix"><a class="ref-name" href="#git-Oid-matches_prefix">git.Oid.matches_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L252" target="_blank" rel="noopener" aria-label="git.Oid.matches_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.matches_prefix(id: Oid, hex_prefix: [u8]) -> bool
@@ -1197,7 +1226,7 @@ pub fn Oid.matches_prefix(id: Oid, hex_prefix: [u8]) -> bool
 
 Whether `id`'s hex representation starts with `hex_prefix` (ASCII hex, case-insensitive).
 
-<div class="ref-item" id="git-Oid-parse"><a class="ref-name" href="#git-Oid-parse">git.Oid.parse</a></div>
+<div class="ref-item" id="git-Oid-parse"><a class="ref-name" href="#git-Oid-parse">git.Oid.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L194" target="_blank" rel="noopener" aria-label="git.Oid.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.parse(text: str) -> Oid fails { Error }
@@ -1205,7 +1234,7 @@ pub fn Oid.parse(text: str) -> Oid fails { Error }
 
 Parses a full hexadecimal OID from a string.
 
-<div class="ref-item" id="git-Oid-raw_len"><a class="ref-name" href="#git-Oid-raw_len">git.Oid.raw_len</a></div>
+<div class="ref-item" id="git-Oid-raw_len"><a class="ref-name" href="#git-Oid-raw_len">git.Oid.raw_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L204" target="_blank" rel="noopener" aria-label="git.Oid.raw_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.raw_len(id: Oid) -> u64
@@ -1213,7 +1242,7 @@ pub fn Oid.raw_len(id: Oid) -> u64
 
 Raw byte length (`20` or `32`).
 
-<div class="ref-item" id="git-Oid-short_hex"><a class="ref-name" href="#git-Oid-short_hex">git.Oid.short_hex</a></div>
+<div class="ref-item" id="git-Oid-short_hex"><a class="ref-name" href="#git-Oid-short_hex">git.Oid.short_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L227" target="_blank" rel="noopener" aria-label="git.Oid.short_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.short_hex(id: Oid, len: u64) -> str
@@ -1221,7 +1250,7 @@ pub fn Oid.short_hex(id: Oid, len: u64) -> str
 
 Lowercase abbreviated hex prefix of length `min(len, hex_len)`.
 
-<div class="ref-item" id="git-Oid-to_hex"><a class="ref-name" href="#git-Oid-to_hex">git.Oid.to_hex</a></div>
+<div class="ref-item" id="git-Oid-to_hex"><a class="ref-name" href="#git-Oid-to_hex">git.Oid.to_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L220" target="_blank" rel="noopener" aria-label="git.Oid.to_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.to_hex(id: Oid) -> str
@@ -1229,7 +1258,7 @@ pub fn Oid.to_hex(id: Oid) -> str
 
 Lowercase hex string (40 or 64 chars).
 
-<div class="ref-item" id="git-Oid-try_from_bytes"><a class="ref-name" href="#git-Oid-try_from_bytes">git.Oid.try_from_bytes</a></div>
+<div class="ref-item" id="git-Oid-try_from_bytes"><a class="ref-name" href="#git-Oid-try_from_bytes">git.Oid.try_from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L153" target="_blank" rel="noopener" aria-label="git.Oid.try_from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.try_from_bytes(fmt: ObjectFormat, raw: [u8]) -> Option<Oid>
@@ -1237,7 +1266,7 @@ pub fn Oid.try_from_bytes(fmt: ObjectFormat, raw: [u8]) -> Option<Oid>
 
 Constructs an OID from raw bytes of the exact width required by `fmt`, or `None` on length mismatch.
 
-<div class="ref-item" id="git-Oid-try_from_hex"><a class="ref-name" href="#git-Oid-try_from_hex">git.Oid.try_from_hex</a></div>
+<div class="ref-item" id="git-Oid-try_from_hex"><a class="ref-name" href="#git-Oid-try_from_hex">git.Oid.try_from_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L169" target="_blank" rel="noopener" aria-label="git.Oid.try_from_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.try_from_hex(hex: [u8]) -> Option<Oid>
@@ -1245,7 +1274,7 @@ pub fn Oid.try_from_hex(hex: [u8]) -> Option<Oid>
 
 Parses a full hexadecimal OID (40 or 64 hex chars), returning `None` on invalid input.
 
-<div class="ref-item" id="git-Oid-zero"><a class="ref-name" href="#git-Oid-zero">git.Oid.zero</a></div>
+<div class="ref-item" id="git-Oid-zero"><a class="ref-name" href="#git-Oid-zero">git.Oid.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/oid.blood#L135" target="_blank" rel="noopener" aria-label="git.Oid.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Oid.zero(fmt: ObjectFormat) -> Oid
@@ -1255,14 +1284,16 @@ The all-zero null OID for `fmt` (never `Auto`; `Auto` normalizes to `Sha1`).
 
 <p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="git-Eq_for_Error">Eq for git.Error</code> <code id="git-Eq_for_ObjectFormat">Eq for git.ObjectFormat</code> <code id="git-Eq_for_ObjectKind">Eq for git.ObjectKind</code> <code id="git-Eq_for_Oid">Eq for git.Oid</code> <code id="git-Hash_for_ObjectFormat">Hash for git.ObjectFormat</code> <code id="git-Hash_for_ObjectKind">Hash for git.ObjectKind</code> <code id="git-Hash_for_Oid">Hash for git.Oid</code> <code id="git-Show_for_Error">Show for git.Error</code> <code id="git-Show_for_ObjectFormat">Show for git.ObjectFormat</code> <code id="git-Show_for_ObjectKind">Show for git.ObjectKind</code> <code id="git-Show_for_Oid">std.Show for git.Oid</code></p>
+<p class="ref-impls"><code id="git-Eq_for_Error">Eq for git.Error</code> <code id="git-Eq_for_ObjectFormat">Eq for git.ObjectFormat</code> <code id="git-Eq_for_ObjectKind">Eq for git.ObjectKind</code> <code id="git-Eq_for_Oid">Eq for git.Oid</code> <code id="git-Hash_for_ObjectFormat">Hash for git.ObjectFormat</code> <code id="git-Hash_for_ObjectKind">Hash for git.ObjectKind</code> <code id="git-Hash_for_Oid">Hash for git.Oid</code> <code id="git-Ord_for_Oid">std.Ord for git.Oid</code> <code id="git-Show_for_Error">Show for git.Error</code> <code id="git-Show_for_ObjectFormat">Show for git.ObjectFormat</code> <code id="git-Show_for_ObjectKind">Show for git.ObjectKind</code> <code id="git-Show_for_Oid">std.Show for git.Oid</code></p>
 
 
 ## pkg/git/pack.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-pack-Index"><a class="ref-name" href="#git-pack-Index">git.pack.Index</a></div>
+<div class="ref-item" id="git-pack-Index"><a class="ref-name" href="#git-pack-Index">git.pack.Index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L57" target="_blank" rel="noopener" aria-label="git.pack.Index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Index { format: git.ObjectFormat, count: u32, .. }
@@ -1271,7 +1302,7 @@ pub struct Index { format: git.ObjectFormat, count: u32, .. }
 A parsed Git pack index (`.idx` v2), keeping the raw `.idx` bytes so OID binary search
 allocates zero per-object heap structs.
 
-<div class="ref-item" id="git-pack-RawObject"><a class="ref-name" href="#git-pack-RawObject">git.pack.RawObject</a></div>
+<div class="ref-item" id="git-pack-RawObject"><a class="ref-name" href="#git-pack-RawObject">git.pack.RawObject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L50" target="_blank" rel="noopener" aria-label="git.pack.RawObject on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct RawObject { kind: git.ObjectKind, data: std.Vec<u8> }
@@ -1279,7 +1310,7 @@ pub struct RawObject { kind: git.ObjectKind, data: std.Vec<u8> }
 
 A decoded pack object (after resolving any delta chain).
 
-<div class="ref-item" id="git-pack-Set"><a class="ref-name" href="#git-pack-Set">git.pack.Set</a></div>
+<div class="ref-item" id="git-pack-Set"><a class="ref-name" href="#git-pack-Set">git.pack.Set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L501" target="_blank" rel="noopener" aria-label="git.pack.Set on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Set { format: git.ObjectFormat, max_object_bytes: u64, max_delta_depth: u64, .. }
@@ -1290,7 +1321,7 @@ packs, and a bounded 256-slot delta base cache.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="git-pack-DEFAULT_MAX_DELTA_DEPTH"><a class="ref-name" href="#git-pack-DEFAULT_MAX_DELTA_DEPTH">git.pack.DEFAULT_MAX_DELTA_DEPTH</a></div>
+<div class="ref-item" id="git-pack-DEFAULT_MAX_DELTA_DEPTH"><a class="ref-name" href="#git-pack-DEFAULT_MAX_DELTA_DEPTH">git.pack.DEFAULT_MAX_DELTA_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L21" target="_blank" rel="noopener" aria-label="git.pack.DEFAULT_MAX_DELTA_DEPTH on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_DELTA_DEPTH: u64
@@ -1298,7 +1329,7 @@ pub const DEFAULT_MAX_DELTA_DEPTH: u64
 
 Default maximum delta chain depth (matches Git's typical 50-depth packs with headroom).
 
-<div class="ref-item" id="git-pack-DEFAULT_MAX_OBJECT_BYTES"><a class="ref-name" href="#git-pack-DEFAULT_MAX_OBJECT_BYTES">git.pack.DEFAULT_MAX_OBJECT_BYTES</a></div>
+<div class="ref-item" id="git-pack-DEFAULT_MAX_OBJECT_BYTES"><a class="ref-name" href="#git-pack-DEFAULT_MAX_OBJECT_BYTES">git.pack.DEFAULT_MAX_OBJECT_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L18" target="_blank" rel="noopener" aria-label="git.pack.DEFAULT_MAX_OBJECT_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_OBJECT_BYTES: u64
@@ -1308,7 +1339,7 @@ Default upper bound on one inflated object or delta result (64 MiB).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-pack-apply_delta"><a class="ref-name" href="#git-pack-apply_delta">git.pack.apply_delta</a></div>
+<div class="ref-item" id="git-pack-apply_delta"><a class="ref-name" href="#git-pack-apply_delta">git.pack.apply_delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L266" target="_blank" rel="noopener" aria-label="git.pack.apply_delta on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn apply_delta(base: [u8], delta: [u8], max_out: u64) -> Vec<u8> fails { git.Error }
@@ -1317,7 +1348,7 @@ pub fn apply_delta(base: [u8], delta: [u8], max_out: u64) -> Vec<u8> fails { git
 Applies a Git pack delta instruction stream to `base`, enforcing `max_out` and bounding
 initial reservation before decoding.
 
-<div class="ref-item" id="git-pack-Index-find"><a class="ref-name" href="#git-pack-Index-find">git.pack.Index.find</a></div>
+<div class="ref-item" id="git-pack-Index-find"><a class="ref-name" href="#git-pack-Index-find">git.pack.Index.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L185" target="_blank" rel="noopener" aria-label="git.pack.Index.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.find(ix: Index, oid: git.Oid) -> Option<u64>
@@ -1325,15 +1356,16 @@ pub fn Index.find(ix: Index, oid: git.Oid) -> Option<u64>
 
 Looks up `oid` in this `.idx` via fanout + binary search, returning its byte offset in `.pack`.
 
-<div class="ref-item" id="git-pack-Index-find_prefix"><a class="ref-name" href="#git-pack-Index-find_prefix">git.pack.Index.find_prefix</a></div>
+<div class="ref-item" id="git-pack-Index-find_prefix"><a class="ref-name" href="#git-pack-Index-find_prefix">git.pack.Index.find_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L204" target="_blank" rel="noopener" aria-label="git.pack.Index.find_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.find_prefix(ix: Index, hex_prefix: [u8], limit: u64, mut out: Vec<git.Oid>)
 ```
 
-Appends up to `limit` OIDs matching lowercase/uppercase ASCII `hex_prefix` (`len >= 2`).
+Appends distinct OIDs matching lowercase/uppercase ASCII `hex_prefix` (`len >= 2`) until
+`out` contains `limit` entries.
 
-<div class="ref-item" id="git-pack-Index-len"><a class="ref-name" href="#git-pack-Index-len">git.pack.Index.len</a></div>
+<div class="ref-item" id="git-pack-Index-len"><a class="ref-name" href="#git-pack-Index-len">git.pack.Index.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L170" target="_blank" rel="noopener" aria-label="git.pack.Index.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.len(ix: Index) -> u64
@@ -1341,7 +1373,7 @@ pub fn Index.len(ix: Index) -> u64
 
 Number of objects indexed.
 
-<div class="ref-item" id="git-pack-Index-oid_at"><a class="ref-name" href="#git-pack-Index-oid_at">git.pack.Index.oid_at</a></div>
+<div class="ref-item" id="git-pack-Index-oid_at"><a class="ref-name" href="#git-pack-Index-oid_at">git.pack.Index.oid_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L161" target="_blank" rel="noopener" aria-label="git.pack.Index.oid_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Index.oid_at(ix: Index, idx: u64) -> Option<git.Oid>
@@ -1349,7 +1381,7 @@ pub fn Index.oid_at(ix: Index, idx: u64) -> Option<git.Oid>
 
 Returns the `Oid` at sorted position `idx`.
 
-<div class="ref-item" id="git-pack-parse_idx"><a class="ref-name" href="#git-pack-parse_idx">git.pack.parse_idx</a></div>
+<div class="ref-item" id="git-pack-parse_idx"><a class="ref-name" href="#git-pack-parse_idx">git.pack.parse_idx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L70" target="_blank" rel="noopener" aria-label="git.pack.parse_idx on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_idx(fmt: git.ObjectFormat, bytes: [u8]) -> Index fails { git.Error }
@@ -1358,7 +1390,7 @@ pub fn parse_idx(fmt: git.ObjectFormat, bytes: [u8]) -> Index fails { git.Error 
 Parses a `.idx` v2 buffer for `fmt` (`Sha1` or `Sha256`), validating header magic, version,
 monotonic fanout table, exact section framing, and trailing checksum.
 
-<div class="ref-item" id="git-pack-parse_idx_options"><a class="ref-name" href="#git-pack-parse_idx_options">git.pack.parse_idx_options</a></div>
+<div class="ref-item" id="git-pack-parse_idx_options"><a class="ref-name" href="#git-pack-parse_idx_options">git.pack.parse_idx_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L75" target="_blank" rel="noopener" aria-label="git.pack.parse_idx_options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_idx_options(fmt: git.ObjectFormat, bytes: [u8], verify_checksum: bool) -> Index fails { git.Error }
@@ -1366,7 +1398,7 @@ pub fn parse_idx_options(fmt: git.ObjectFormat, bytes: [u8], verify_checksum: bo
 
 Parses a `.idx` v2 buffer, optionally verifying the trailing SHA-1/SHA-256 checksum.
 
-<div class="ref-item" id="git-pack-Set-add_memory"><a class="ref-name" href="#git-pack-Set-add_memory">git.pack.Set.add_memory</a></div>
+<div class="ref-item" id="git-pack-Set-add_memory"><a class="ref-name" href="#git-pack-Set-add_memory">git.pack.Set.add_memory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L545" target="_blank" rel="noopener" aria-label="git.pack.Set.add_memory on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.add_memory(mut ps: Set, idx_bytes: [u8], pack_bytes: [u8]) fails { git.Error }
@@ -1374,15 +1406,20 @@ pub fn Set.add_memory(mut ps: Set, idx_bytes: [u8], pack_bytes: [u8]) fails { gi
 
 Adds an in-memory `(.idx, .pack)` pair (useful for unit tests and fuzzing without disk I/O).
 
-<div class="ref-item" id="git-pack-Set-append_dir"><a class="ref-name" href="#git-pack-Set-append_dir">git.pack.Set.append_dir</a></div>
+<div class="ref-item" id="git-pack-Set-append_dir"><a class="ref-name" href="#git-pack-Set-append_dir">git.pack.Set.append_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L576" target="_blank" rel="noopener" aria-label="git.pack.Set.append_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.append_dir(mut ps: Set, packs_dir: str) needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
 ```
 
-Appends every `*.idx` + matching `*.pack` in `packs_dir` to `ps`. Missing directories are ignored.
+Appends new `*.idx` + matching `*.pack` pairs in `packs_dir`; missing directories are ignored.
+Reuses physical indexes and pack data independently while length, modification time, and
+change time match. A changed version is appended, retaining first-match lookup order.
+Reopen to discard stale entries after GC or to observe metadata-indistinguishable rewrites.
+There is no snapshot during concurrent mutation. Without file IDs, retains at most
+256 MiB total bytes of indexes to bound alias amplification.
 
-<div class="ref-item" id="git-pack-Set-empty"><a class="ref-name" href="#git-pack-Set-empty">git.pack.Set.empty</a></div>
+<div class="ref-item" id="git-pack-Set-empty"><a class="ref-name" href="#git-pack-Set-empty">git.pack.Set.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L522" target="_blank" rel="noopener" aria-label="git.pack.Set.empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.empty(fmt: git.ObjectFormat) -> Set
@@ -1390,7 +1427,7 @@ pub fn Set.empty(fmt: git.ObjectFormat) -> Set
 
 Creates an empty `Set` for `fmt`.
 
-<div class="ref-item" id="git-pack-Set-find_prefix"><a class="ref-name" href="#git-pack-Set-find_prefix">git.pack.Set.find_prefix</a></div>
+<div class="ref-item" id="git-pack-Set-find_prefix"><a class="ref-name" href="#git-pack-Set-find_prefix">git.pack.Set.find_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L673" target="_blank" rel="noopener" aria-label="git.pack.Set.find_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.find_prefix(ps: Set, hex_prefix: [u8], limit: u64, mut out: Vec<git.Oid>)
@@ -1398,7 +1435,7 @@ pub fn Set.find_prefix(ps: Set, hex_prefix: [u8], limit: u64, mut out: Vec<git.O
 
 Appends OIDs matching `hex_prefix` across all loaded packs (up to `limit`).
 
-<div class="ref-item" id="git-pack-Set-locate"><a class="ref-name" href="#git-pack-Set-locate">git.pack.Set.locate</a></div>
+<div class="ref-item" id="git-pack-Set-locate"><a class="ref-name" href="#git-pack-Set-locate">git.pack.Set.locate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L658" target="_blank" rel="noopener" aria-label="git.pack.Set.locate on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.locate(ps: Set, oid: git.Oid) -> Option<(u64, u64)>
@@ -1406,7 +1443,7 @@ pub fn Set.locate(ps: Set, oid: git.Oid) -> Option<(u64, u64)>
 
 Looks up `oid` across all loaded packs, returning `(pack_index, pack_offset)`.
 
-<div class="ref-item" id="git-pack-Set-open_dir"><a class="ref-name" href="#git-pack-Set-open_dir">git.pack.Set.open_dir</a></div>
+<div class="ref-item" id="git-pack-Set-open_dir"><a class="ref-name" href="#git-pack-Set-open_dir">git.pack.Set.open_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L564" target="_blank" rel="noopener" aria-label="git.pack.Set.open_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.open_dir(fmt: git.ObjectFormat, packs_dir: str) -> Set needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1415,15 +1452,15 @@ pub fn Set.open_dir(fmt: git.ObjectFormat, packs_dir: str) -> Set needs { std.sy
 Discovers and opens every `*.idx` + matching `*.pack` in `packs_dir` (e.g. `<common_dir>/objects/pack`).
 Missing `packs_dir` returns an empty `Set`.
 
-<div class="ref-item" id="git-pack-Set-pack_count"><a class="ref-name" href="#git-pack-Set-pack_count">git.pack.Set.pack_count</a></div>
+<div class="ref-item" id="git-pack-Set-pack_count"><a class="ref-name" href="#git-pack-Set-pack_count">git.pack.Set.pack_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L655" target="_blank" rel="noopener" aria-label="git.pack.Set.pack_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.pack_count(ps: Set) -> u64
 ```
 
-Number of loaded packs.
+Number of distinct index/pack pairs.
 
-<div class="ref-item" id="git-pack-Set-read"><a class="ref-name" href="#git-pack-Set-read">git.pack.Set.read</a></div>
+<div class="ref-item" id="git-pack-Set-read"><a class="ref-name" href="#git-pack-Set-read">git.pack.Set.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L931" target="_blank" rel="noopener" aria-label="git.pack.Set.read on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.read(mut ps: Set, oid: git.Oid) -> RawObject needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1431,7 +1468,7 @@ pub fn Set.read(mut ps: Set, oid: git.Oid) -> RawObject needs { std.sys.Fs } fai
 
 Reads an object by `oid` from the loaded packs, or fails `git.Error.ObjectNotFound`.
 
-<div class="ref-item" id="git-pack-Set-read_header"><a class="ref-name" href="#git-pack-Set-read_header">git.pack.Set.read_header</a></div>
+<div class="ref-item" id="git-pack-Set-read_header"><a class="ref-name" href="#git-pack-Set-read_header">git.pack.Set.read_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L939" target="_blank" rel="noopener" aria-label="git.pack.Set.read_header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Set.read_header(mut ps: Set, oid: git.Oid) -> (git.ObjectKind, u64) needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1441,7 +1478,7 @@ Reads the `(kind, uncompressed_size)` header of a packed object without inflatin
 payload when it is a non-delta object; for delta objects, reads the target size from the delta
 header or resolves the base kind.
 
-<div class="ref-item" id="git-pack-validate_pack_header"><a class="ref-name" href="#git-pack-validate_pack_header">git.pack.validate_pack_header</a></div>
+<div class="ref-item" id="git-pack-validate_pack_header"><a class="ref-name" href="#git-pack-validate_pack_header">git.pack.validate_pack_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/pack.blood#L335" target="_blank" rel="noopener" aria-label="git.pack.validate_pack_header on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn validate_pack_header(fmt: git.ObjectFormat, header: [u8], file_size: u64) -> u32 fails { git.Error }
@@ -1449,12 +1486,18 @@ pub fn validate_pack_header(fmt: git.ObjectFormat, header: [u8], file_size: u64)
 
 Validates the 12-byte `PACK` header (`"PACK"`, version 2 or 3) and minimum packfile length.
 
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="git-pack-Ord_for_DiskKey">Ord for git.pack.DiskKey</code></p>
+
 
 ## pkg/git/refs.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-refs-Ref"><a class="ref-name" href="#git-refs-Ref">git.refs.Ref</a></div>
+<div class="ref-item" id="git-refs-Ref"><a class="ref-name" href="#git-refs-Ref">git.refs.Ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L20" target="_blank" rel="noopener" aria-label="git.refs.Ref on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Ref { name: str, target: RefTarget, peeled: std.Option<git.Oid> }
@@ -1464,7 +1507,7 @@ One Git reference with its full name, target, and optional peeled OID from `pack
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-refs-RefTarget"><a class="ref-name" href="#git-refs-RefTarget">git.refs.RefTarget</a></div>
+<div class="ref-item" id="git-refs-RefTarget"><a class="ref-name" href="#git-refs-RefTarget">git.refs.RefTarget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L13" target="_blank" rel="noopener" aria-label="git.refs.RefTarget on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum RefTarget { Direct { oid: git.Oid }, Symbolic { target: str } }
@@ -1474,7 +1517,7 @@ What a Git ref points to: a concrete object ID or another ref name (`ref: ...`).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-refs-head_branch"><a class="ref-name" href="#git-refs-head_branch">git.refs.head_branch</a></div>
+<div class="ref-item" id="git-refs-head_branch"><a class="ref-name" href="#git-refs-head_branch">git.refs.head_branch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L240" target="_blank" rel="noopener" aria-label="git.refs.head_branch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn head_branch(repo: git.Repo) -> Option<str> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1482,7 +1525,7 @@ pub fn head_branch(repo: git.Repo) -> Option<str> needs { std.sys.Fs } fails { g
 
 Returns the short branch name when `HEAD` points to `refs/heads/<name>`, or `.None` if detached.
 
-<div class="ref-item" id="git-refs-is_safe_ref_name"><a class="ref-name" href="#git-refs-is_safe_ref_name">git.refs.is_safe_ref_name</a></div>
+<div class="ref-item" id="git-refs-is_safe_ref_name"><a class="ref-name" href="#git-refs-is_safe_ref_name">git.refs.is_safe_ref_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L27" target="_blank" rel="noopener" aria-label="git.refs.is_safe_ref_name on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn is_safe_ref_name(name: str) -> bool
@@ -1490,7 +1533,7 @@ pub fn is_safe_ref_name(name: str) -> bool
 
 Validates a Git ref name against path traversal and control bytes (fail-closed).
 
-<div class="ref-item" id="git-refs-is_worktree_ref"><a class="ref-name" href="#git-refs-is_worktree_ref">git.refs.is_worktree_ref</a></div>
+<div class="ref-item" id="git-refs-is_worktree_ref"><a class="ref-name" href="#git-refs-is_worktree_ref">git.refs.is_worktree_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L57" target="_blank" rel="noopener" aria-label="git.refs.is_worktree_ref on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn is_worktree_ref(name: str) -> bool
@@ -1499,7 +1542,7 @@ pub fn is_worktree_ref(name: str) -> bool
 Whether `name` is a per-worktree ref living under `repo.git_dir` rather than `repo.common_dir`
 (per `git-worktree(1)`).
 
-<div class="ref-item" id="git-refs-list_branches"><a class="ref-name" href="#git-refs-list_branches">git.refs.list_branches</a></div>
+<div class="ref-item" id="git-refs-list_branches"><a class="ref-name" href="#git-refs-list_branches">git.refs.list_branches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L336" target="_blank" rel="noopener" aria-label="git.refs.list_branches on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn list_branches(repo: git.Repo) -> Vec<Ref> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1507,7 +1550,7 @@ pub fn list_branches(repo: git.Repo) -> Vec<Ref> needs { std.sys.Fs } fails { gi
 
 Lists local branches (`refs/heads/*`).
 
-<div class="ref-item" id="git-refs-list_refs"><a class="ref-name" href="#git-refs-list_refs">git.refs.list_refs</a></div>
+<div class="ref-item" id="git-refs-list_refs"><a class="ref-name" href="#git-refs-list_refs">git.refs.list_refs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L301" target="_blank" rel="noopener" aria-label="git.refs.list_refs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn list_refs(repo: git.Repo, prefix: str) -> Vec<Ref> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1516,7 +1559,7 @@ pub fn list_refs(repo: git.Repo, prefix: str) -> Vec<Ref> needs { std.sys.Fs } f
 Lists all refs whose full name starts with `prefix` (pass `""` or `"refs/"` for all refs),
 merging loose refs over `packed-refs` and returning them sorted by ref name.
 
-<div class="ref-item" id="git-refs-list_tags"><a class="ref-name" href="#git-refs-list_tags">git.refs.list_tags</a></div>
+<div class="ref-item" id="git-refs-list_tags"><a class="ref-name" href="#git-refs-list_tags">git.refs.list_tags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L341" target="_blank" rel="noopener" aria-label="git.refs.list_tags on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn list_tags(repo: git.Repo) -> Vec<Ref> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1524,7 +1567,7 @@ pub fn list_tags(repo: git.Repo) -> Vec<Ref> needs { std.sys.Fs } fails { git.Er
 
 Lists tags (`refs/tags/*`).
 
-<div class="ref-item" id="git-refs-parse_loose_ref"><a class="ref-name" href="#git-refs-parse_loose_ref">git.refs.parse_loose_ref</a></div>
+<div class="ref-item" id="git-refs-parse_loose_ref"><a class="ref-name" href="#git-refs-parse_loose_ref">git.refs.parse_loose_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L92" target="_blank" rel="noopener" aria-label="git.refs.parse_loose_ref on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_loose_ref(fmt: git.ObjectFormat, raw: [u8]) -> RefTarget fails { git.Error }
@@ -1532,7 +1575,7 @@ pub fn parse_loose_ref(fmt: git.ObjectFormat, raw: [u8]) -> RefTarget fails { gi
 
 Parses a loose ref file body (`"ref: <target>\n"` or `"<hex-oid>\n"`).
 
-<div class="ref-item" id="git-refs-parse_packed_refs"><a class="ref-name" href="#git-refs-parse_packed_refs">git.refs.parse_packed_refs</a></div>
+<div class="ref-item" id="git-refs-parse_packed_refs"><a class="ref-name" href="#git-refs-parse_packed_refs">git.refs.parse_packed_refs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L98" target="_blank" rel="noopener" aria-label="git.refs.parse_packed_refs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_packed_refs(fmt: git.ObjectFormat, data: [u8]) -> Vec<Ref> fails { git.Error }
@@ -1540,7 +1583,7 @@ pub fn parse_packed_refs(fmt: git.ObjectFormat, data: [u8]) -> Vec<Ref> fails { 
 
 Parses a `packed-refs` buffer, attaching `^<peeled-oid>` lines to the preceding ref.
 
-<div class="ref-item" id="git-refs-read_head"><a class="ref-name" href="#git-refs-read_head">git.refs.read_head</a></div>
+<div class="ref-item" id="git-refs-read_head"><a class="ref-name" href="#git-refs-read_head">git.refs.read_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L196" target="_blank" rel="noopener" aria-label="git.refs.read_head on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_head(repo: git.Repo) -> Ref needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1548,7 +1591,7 @@ pub fn read_head(repo: git.Repo) -> Ref needs { std.sys.Fs } fails { git.Error, 
 
 Reads `HEAD` directly (may be symbolic or detached direct OID).
 
-<div class="ref-item" id="git-refs-read_ref"><a class="ref-name" href="#git-refs-read_ref">git.refs.read_ref</a></div>
+<div class="ref-item" id="git-refs-read_ref"><a class="ref-name" href="#git-refs-read_ref">git.refs.read_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L178" target="_blank" rel="noopener" aria-label="git.refs.read_ref on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_ref(repo: git.Repo, name: str) -> Ref needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1556,7 +1599,7 @@ pub fn read_ref(repo: git.Repo, name: str) -> Ref needs { std.sys.Fs } fails { g
 
 Reads one ref by exact name (loose first, then `packed-refs`).
 
-<div class="ref-item" id="git-refs-read_ref_fmt"><a class="ref-name" href="#git-refs-read_ref_fmt">git.refs.read_ref_fmt</a></div>
+<div class="ref-item" id="git-refs-read_ref_fmt"><a class="ref-name" href="#git-refs-read_ref_fmt">git.refs.read_ref_fmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L184" target="_blank" rel="noopener" aria-label="git.refs.read_ref_fmt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn read_ref_fmt(repo: git.Repo, fmt: git.ObjectFormat, name: str) -> Ref needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1564,7 +1607,7 @@ pub fn read_ref_fmt(repo: git.Repo, fmt: git.ObjectFormat, name: str) -> Ref nee
 
 Reads one ref by exact name using an already-detected `ObjectFormat`.
 
-<div class="ref-item" id="git-refs-resolve_head"><a class="ref-name" href="#git-refs-resolve_head">git.refs.resolve_head</a></div>
+<div class="ref-item" id="git-refs-resolve_head"><a class="ref-name" href="#git-refs-resolve_head">git.refs.resolve_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L220" target="_blank" rel="noopener" aria-label="git.refs.resolve_head on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn resolve_head(repo: git.Repo) -> Option<git.Oid> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1572,7 +1615,7 @@ pub fn resolve_head(repo: git.Repo) -> Option<git.Oid> needs { std.sys.Fs } fail
 
 Resolves `HEAD` to `.Some(oid)`, or `.None` on an unborn branch (e.g. fresh `git init`).
 
-<div class="ref-item" id="git-refs-resolve_head_fmt"><a class="ref-name" href="#git-refs-resolve_head_fmt">git.refs.resolve_head_fmt</a></div>
+<div class="ref-item" id="git-refs-resolve_head_fmt"><a class="ref-name" href="#git-refs-resolve_head_fmt">git.refs.resolve_head_fmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L226" target="_blank" rel="noopener" aria-label="git.refs.resolve_head_fmt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn resolve_head_fmt(repo: git.Repo, fmt: git.ObjectFormat) -> Option<git.Oid> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1580,7 +1623,7 @@ pub fn resolve_head_fmt(repo: git.Repo, fmt: git.ObjectFormat) -> Option<git.Oid
 
 Resolves `HEAD` using an already-detected `ObjectFormat`.
 
-<div class="ref-item" id="git-refs-resolve_ref"><a class="ref-name" href="#git-refs-resolve_ref">git.refs.resolve_ref</a></div>
+<div class="ref-item" id="git-refs-resolve_ref"><a class="ref-name" href="#git-refs-resolve_ref">git.refs.resolve_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L201" target="_blank" rel="noopener" aria-label="git.refs.resolve_ref on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn resolve_ref(repo: git.Repo, name: str) -> git.Oid needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1588,7 +1631,7 @@ pub fn resolve_ref(repo: git.Repo, name: str) -> git.Oid needs { std.sys.Fs } fa
 
 Resolves `name` through symbolic refs (up to 16 hops) to its target OID.
 
-<div class="ref-item" id="git-refs-resolve_ref_fmt"><a class="ref-name" href="#git-refs-resolve_ref_fmt">git.refs.resolve_ref_fmt</a></div>
+<div class="ref-item" id="git-refs-resolve_ref_fmt"><a class="ref-name" href="#git-refs-resolve_ref_fmt">git.refs.resolve_ref_fmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/refs.blood#L207" target="_blank" rel="noopener" aria-label="git.refs.resolve_ref_fmt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn resolve_ref_fmt(repo: git.Repo, fmt: git.ObjectFormat, name: str) -> git.Oid needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1603,9 +1646,11 @@ Resolves `name` using an already-detected `ObjectFormat`.
 
 ## pkg/git/repo.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-Repo"><a class="ref-name" href="#git-Repo">git.Repo</a></div>
+<div class="ref-item" id="git-Repo"><a class="ref-name" href="#git-Repo">git.Repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L33" target="_blank" rel="noopener" aria-label="git.Repo on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Repo { root: str, git_dir: str, common_dir: str, prefix: str, bare: bool }
@@ -1619,9 +1664,20 @@ One resolved Git repository location.
 - `prefix: str`: Caller's start directory relative to `root`, ending in `/`; `""` at the root or for a bare repo.
 - `bare: bool`: `true` when opened as a bare repository with no working tree.
 
+<p class="ref-kind">Enums</p>
+
+<div class="ref-item" id="git-internal-FileMode"><a class="ref-name" href="#git-internal-FileMode">git.internal.FileMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood" target="_blank" rel="noopener" aria-label="git.internal.FileMode on GitHub">source ↗</a></div>
+
+```blood sig
+pub enum git.internal.FileMode { Track, Ignore }
+```
+
+How working-tree comparisons handle the regular-file executable bit (`0o100755` vs
+`0o100644`). Package-internal across `git`, `git.diff`, and `git.status`; not public API.
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-discover"><a class="ref-name" href="#git-discover">git.discover</a></div>
+<div class="ref-item" id="git-discover"><a class="ref-name" href="#git-discover">git.discover</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L565" target="_blank" rel="noopener" aria-label="git.discover on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn discover(start: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -1630,7 +1686,31 @@ pub fn discover(start: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.
 Discovers the working-tree Git repository containing `start` (a directory), walking up until an
 ancestor holds a `.git` directory, file, or symlink.
 
-<div class="ref-item" id="git-open"><a class="ref-name" href="#git-open">git.open</a></div>
+<div class="ref-item" id="git-internal-default_file_mode"><a class="ref-name" href="#git-internal-default_file_mode">git.internal.default_file_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood" target="_blank" rel="noopener" aria-label="git.internal.default_file_mode on GitHub">source ↗</a></div>
+
+```blood sig
+pub fn git.internal.default_file_mode() -> git.internal.FileMode
+```
+
+Default `core.filemode` policy when absent from config (`Ignore` on Windows, `Track` on
+POSIX and other targets). Unlike upstream Git (which sets `trust_executable_bit = 1` and writes
+`core.filemode = false` during `git init`/`clone` on Windows), `pkg/git` defaults to `Ignore`
+on Windows when unset because `Fs.lstat` exposes no POSIX executable bit there and callers may
+open repositories without a config file. Package-internal; not public API.
+
+<div class="ref-item" id="git-internal-repo_file_mode"><a class="ref-name" href="#git-internal-repo_file_mode">git.internal.repo_file_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood" target="_blank" rel="noopener" aria-label="git.internal.repo_file_mode on GitHub">source ↗</a></div>
+
+```blood sig
+pub fn git.internal.repo_file_mode(repo: Repo) -> git.internal.FileMode needs { std.sys.Fs } fails { Error, std.sys.IoError }
+```
+
+Reads `core.filemode` from `<common_dir>/config` (bounded to 1 MiB), falling back to
+[`git.internal.default_file_mode`](pkg-git.html#git-internal-default_file_mode) when the file or key is absent. Does not read
+`extensions.worktreeConfig`, `[include]` / `[includeIf]`, or global/system configs (matching
+`Repo.object_format`). Malformed syntax or invalid `core.filemode` values fail
+`Error.BadGitFile`. Package-internal; not public API.
+
+<div class="ref-item" id="git-open"><a class="ref-name" href="#git-open">git.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L634" target="_blank" rel="noopener" aria-label="git.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn open(start: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -1639,7 +1719,7 @@ pub fn open(start: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.IoEr
 Opens a Git repository starting from `start`: discovers a working tree first, falling back to a
 bare repository at `start`.
 
-<div class="ref-item" id="git-open_bare"><a class="ref-name" href="#git-open_bare">git.open_bare</a></div>
+<div class="ref-item" id="git-open_bare"><a class="ref-name" href="#git-open_bare">git.open_bare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L586" target="_blank" rel="noopener" aria-label="git.open_bare on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn open_bare(path: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -1648,7 +1728,7 @@ pub fn open_bare(path: str) -> Repo needs { std.sys.Fs } fails { Error, std.sys.
 Opens a bare repository rooted directly at `path` (requiring a `HEAD` file and an `objects`
 directory).
 
-<div class="ref-item" id="git-Repo-index_path"><a class="ref-name" href="#git-Repo-index_path">git.Repo.index_path</a></div>
+<div class="ref-item" id="git-Repo-index_path"><a class="ref-name" href="#git-Repo-index_path">git.Repo.index_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L65" target="_blank" rel="noopener" aria-label="git.Repo.index_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Repo.index_path(repo: Repo) -> str
@@ -1656,7 +1736,7 @@ pub fn Repo.index_path(repo: Repo) -> str
 
 Path to `<git_dir>/index`.
 
-<div class="ref-item" id="git-Repo-object_format"><a class="ref-name" href="#git-Repo-object_format">git.Repo.object_format</a></div>
+<div class="ref-item" id="git-Repo-object_format"><a class="ref-name" href="#git-Repo-object_format">git.Repo.object_format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L108" target="_blank" rel="noopener" aria-label="git.Repo.object_format on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Repo.object_format(repo: Repo) -> ObjectFormat needs { std.sys.Fs } fails { Error, std.sys.IoError }
@@ -1676,13 +1756,17 @@ comments on bare keys, or invalid
 section/key names) and empty, valueless, or non-ASCII-digit `core.repositoryformatversion`
 values fail `Error.BadGitFile`; decimal overflow past `std.u64.MAX` fails
 `Error.UnsupportedFormat` immediately. Absent or `0` ignores `[extensions]` and returns `Sha1` (in-range
-`u64` versions are last-wins). Version `1` accepts only `extensions.objectformat`
-(`sha1` or `sha256`, ASCII case-insensitive, last-wins) and `extensions.noop`; any other
-`extensions.*` key (including inside `[extensions "sub"]` or `[extensions.sub]`) or
-unsupported format value fails `Error.UnsupportedFormat`. Final version `>= 2` fails
-`Error.UnsupportedFormat`.
+`u64` versions are last-wins). Version `1` accepts `extensions.objectformat` (`sha1` or
+`sha256`, ASCII case-insensitive, last-wins), `extensions.noop`, and
+`extensions.relativeworktrees` (bare implicit `true`, or ASCII case-insensitive
+`true`/`yes`/`on`, `""`/`false`/`no`/`off`, or signed 32-bit integer with optional `k`/`m`/`g`
+suffix, matching `core.filemode`; any invalid assigned value fails `Error.BadGitFile`, even if
+overridden later); any other `extensions.*` key (including inside `[extensions "sub"]` or
+`[extensions.sub]`) or unsupported format value fails `Error.UnsupportedFormat`. Final version
+`>= 2` fails `Error.UnsupportedFormat`, and `Error.UnsupportedFormat` takes precedence over
+`Error.BadGitFile` when paired with an invalid `extensions.relativeworktrees` value.
 
-<div class="ref-item" id="git-Repo-objects_dir"><a class="ref-name" href="#git-Repo-objects_dir">git.Repo.objects_dir</a></div>
+<div class="ref-item" id="git-Repo-objects_dir"><a class="ref-name" href="#git-Repo-objects_dir">git.Repo.objects_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L49" target="_blank" rel="noopener" aria-label="git.Repo.objects_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Repo.objects_dir(repo: Repo) -> str
@@ -1690,7 +1774,7 @@ pub fn Repo.objects_dir(repo: Repo) -> str
 
 Path to `<common_dir>/objects`.
 
-<div class="ref-item" id="git-Repo-packs_dir"><a class="ref-name" href="#git-Repo-packs_dir">git.Repo.packs_dir</a></div>
+<div class="ref-item" id="git-Repo-packs_dir"><a class="ref-name" href="#git-Repo-packs_dir">git.Repo.packs_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L54" target="_blank" rel="noopener" aria-label="git.Repo.packs_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Repo.packs_dir(repo: Repo) -> str
@@ -1698,12 +1782,27 @@ pub fn Repo.packs_dir(repo: Repo) -> str
 
 Path to `<common_dir>/objects/pack`.
 
+<div class="ref-item" id="git-resolve_object_path"><a class="ref-name" href="#git-resolve_object_path">git.resolve_object_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/repo.blood#L60" target="_blank" rel="noopener" aria-label="git.resolve_object_path on GitHub">source ↗</a></div>
+
+```blood sig
+pub fn resolve_object_path(path: str) -> str needs { std.sys.Fs }
+```
+
+Resolves an object-store path through symlinks, preserving the original path if resolution
+fails so the filesystem still interprets components such as a symlink followed by `..`.
+
+<p class="ref-kind">Trait implementations</p>
+
+<p class="ref-impls"><code id="git-internal-Eq_for_FileMode">Eq for git.internal.FileMode</code> <code id="git-internal-Show_for_FileMode">Show for git.internal.FileMode</code></p>
+
 
 ## pkg/git/rev.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-rev-Entry"><a class="ref-name" href="#git-rev-Entry">git.rev.Entry</a></div>
+<div class="ref-item" id="git-rev-Entry"><a class="ref-name" href="#git-rev-Entry">git.rev.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L37" target="_blank" rel="noopener" aria-label="git.rev.Entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Entry { oid: git.Oid, commit: git.object.Commit }
@@ -1711,7 +1810,7 @@ pub struct Entry { oid: git.Oid, commit: git.object.Commit }
 
 One commit yielded by `Walk.walk`.
 
-<div class="ref-item" id="git-rev-Walk"><a class="ref-name" href="#git-rev-Walk">git.rev.Walk</a></div>
+<div class="ref-item" id="git-rev-Walk"><a class="ref-name" href="#git-rev-Walk">git.rev.Walk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L378" target="_blank" rel="noopener" aria-label="git.rev.Walk on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Walk { options: WalkOptions, .. }
@@ -1720,7 +1819,7 @@ pub struct Walk { options: WalkOptions, .. }
 Stateful commit graph walker supporting `push`, `hide`, `A..B` / `A...B` ranges,
 `CommitDate` and `Topo` ordering, and `--first-parent`.
 
-<div class="ref-item" id="git-rev-WalkOptions"><a class="ref-name" href="#git-rev-WalkOptions">git.rev.WalkOptions</a></div>
+<div class="ref-item" id="git-rev-WalkOptions"><a class="ref-name" href="#git-rev-WalkOptions">git.rev.WalkOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L24" target="_blank" rel="noopener" aria-label="git.rev.WalkOptions on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct WalkOptions { order: SortOrder, first_parent: bool, max_count: u64, max_visited: u64 }
@@ -1734,7 +1833,7 @@ Configuration for a `Walk`.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-rev-SortOrder"><a class="ref-name" href="#git-rev-SortOrder">git.rev.SortOrder</a></div>
+<div class="ref-item" id="git-rev-SortOrder"><a class="ref-name" href="#git-rev-SortOrder">git.rev.SortOrder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L13" target="_blank" rel="noopener" aria-label="git.rev.SortOrder on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum SortOrder { CommitDate, Topo }
@@ -1743,11 +1842,11 @@ pub enum SortOrder { CommitDate, Topo }
 Ordering of commits returned by `Walk.walk`.
 
 - `CommitDate`: Descending committer timestamp (default `git log` / `git rev-list` order).
-- `Topo`: Topological order: every child appears before all of its parents, with committer timestamp tie-breaking (`git rev-list --topo-order`).
+- `Topo`: Topological order (`git rev-list --topo-order`): every child appears before all of its parents, expanding newly ready parents in LIFO order to avoid interleaving separate lines of history, with initial tips ordered by committer timestamp descending.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="git-rev-DEFAULT_MAX_VISITED"><a class="ref-name" href="#git-rev-DEFAULT_MAX_VISITED">git.rev.DEFAULT_MAX_VISITED</a></div>
+<div class="ref-item" id="git-rev-DEFAULT_MAX_VISITED"><a class="ref-name" href="#git-rev-DEFAULT_MAX_VISITED">git.rev.DEFAULT_MAX_VISITED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L6" target="_blank" rel="noopener" aria-label="git.rev.DEFAULT_MAX_VISITED on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_VISITED: u64
@@ -1757,7 +1856,7 @@ Maximum commits visited in a single traversal or merge-base search by default.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-rev-merge_base"><a class="ref-name" href="#git-rev-merge_base">git.rev.merge_base</a></div>
+<div class="ref-item" id="git-rev-merge_base"><a class="ref-name" href="#git-rev-merge_base">git.rev.merge_base</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L1049" target="_blank" rel="noopener" aria-label="git.rev.merge_base on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn merge_base(mut store: git.object.Store, a: git.Oid, b: git.Oid) -> Option<git.Oid> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1765,7 +1864,7 @@ pub fn merge_base(mut store: git.object.Store, a: git.Oid, b: git.Oid) -> Option
 
 Returns the primary merge base of commits `a` and `b`, or `.None` for disjoint histories.
 
-<div class="ref-item" id="git-rev-merge_bases"><a class="ref-name" href="#git-rev-merge_bases">git.rev.merge_bases</a></div>
+<div class="ref-item" id="git-rev-merge_bases"><a class="ref-name" href="#git-rev-merge_bases">git.rev.merge_bases</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L976" target="_blank" rel="noopener" aria-label="git.rev.merge_bases on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn merge_bases(mut store: git.object.Store, a_raw: git.Oid, b_raw: git.Oid) -> Vec<git.Oid> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1785,7 +1884,7 @@ single-sided earlier, `X`'s parents are still read. When multiple common ancesto
 `prune_redundant_bases` removes any candidate that is an ancestor of another, bounded by
 `DEFAULT_MAX_VISITED`.
 
-<div class="ref-item" id="git-rev-rev_parse"><a class="ref-name" href="#git-rev-rev_parse">git.rev.rev_parse</a></div>
+<div class="ref-item" id="git-rev-rev_parse"><a class="ref-name" href="#git-rev-rev_parse">git.rev.rev_parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L65" target="_blank" rel="noopener" aria-label="git.rev.rev_parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn rev_parse(repo: git.Repo, mut store: git.object.Store, spec: str) -> git.Oid needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1811,7 +1910,7 @@ visited ordered `BTreeSet`, failing `git.Error.BadRevSpec` when any previously s
 revisited. The set stays unpopulated until the first tag dereference, parent hop, or
 commit-to-tree peel and provides `O(log n)` worst-case lookup.
 
-<div class="ref-item" id="git-rev-Walk-hide"><a class="ref-name" href="#git-rev-Walk-hide">git.rev.Walk.hide</a></div>
+<div class="ref-item" id="git-rev-Walk-hide"><a class="ref-name" href="#git-rev-Walk-hide">git.rev.Walk.hide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L394" target="_blank" rel="noopener" aria-label="git.rev.Walk.hide on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Walk.hide(mut w: Walk, oid: git.Oid)
@@ -1819,13 +1918,13 @@ pub fn Walk.hide(mut w: Walk, oid: git.Oid)
 
 Marks a commit and all its ancestors as excluded (`^oid`).
 
-<div class="ref-item" id="git-rev-Walk-new"><a class="ref-name" href="#git-rev-Walk-new">git.rev.Walk.new</a></div>
+<div class="ref-item" id="git-rev-Walk-new"><a class="ref-name" href="#git-rev-Walk-new">git.rev.Walk.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L384" target="_blank" rel="noopener" aria-label="git.rev.Walk.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Walk.new(options: WalkOptions) -> Walk
 ```
 
-<div class="ref-item" id="git-rev-Walk-push"><a class="ref-name" href="#git-rev-Walk-push">git.rev.Walk.push</a></div>
+<div class="ref-item" id="git-rev-Walk-push"><a class="ref-name" href="#git-rev-Walk-push">git.rev.Walk.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L389" target="_blank" rel="noopener" aria-label="git.rev.Walk.push on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Walk.push(mut w: Walk, oid: git.Oid)
@@ -1833,7 +1932,7 @@ pub fn Walk.push(mut w: Walk, oid: git.Oid)
 
 Adds a starting commit (or tag peeling to commit) to include.
 
-<div class="ref-item" id="git-rev-Walk-push_range"><a class="ref-name" href="#git-rev-Walk-push_range">git.rev.Walk.push_range</a></div>
+<div class="ref-item" id="git-rev-Walk-push_range"><a class="ref-name" href="#git-rev-Walk-push_range">git.rev.Walk.push_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L399" target="_blank" rel="noopener" aria-label="git.rev.Walk.push_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Walk.push_range(mut w: Walk, repo: git.Repo, mut store: git.object.Store, expr: str) needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1841,7 +1940,7 @@ pub fn Walk.push_range(mut w: Walk, repo: git.Repo, mut store: git.object.Store,
 
 Parses a single rev, `^rev`, `A..B`, or `A...B` expression and updates `w`.
 
-<div class="ref-item" id="git-rev-Walk-walk"><a class="ref-name" href="#git-rev-Walk-walk">git.rev.Walk.walk</a></div>
+<div class="ref-item" id="git-rev-Walk-walk"><a class="ref-name" href="#git-rev-Walk-walk">git.rev.Walk.walk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L667" target="_blank" rel="noopener" aria-label="git.rev.Walk.walk on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Walk.walk(w: Walk, mut store: git.object.Store) -> Vec<Entry> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }
@@ -1863,7 +1962,7 @@ filtering `kept`, `close_cached_exclusions` propagates exclusions across cached 
 remaining queued excluded commits without reading disk. Excluded commits are filtered out
 before ordering and `max_count` are applied, bounded by `max_visited`.
 
-<div class="ref-item" id="git-rev-WalkOptions-default"><a class="ref-name" href="#git-rev-WalkOptions-default">git.rev.WalkOptions.default</a></div>
+<div class="ref-item" id="git-rev-WalkOptions-default"><a class="ref-name" href="#git-rev-WalkOptions-default">git.rev.WalkOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/rev.blood#L34" target="_blank" rel="noopener" aria-label="git.rev.WalkOptions.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WalkOptions.default() -> WalkOptions
@@ -1876,9 +1975,11 @@ pub fn WalkOptions.default() -> WalkOptions
 
 ## pkg/git/status.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="git-status-Entry"><a class="ref-name" href="#git-status-Entry">git.status.Entry</a></div>
+<div class="ref-item" id="git-status-Entry"><a class="ref-name" href="#git-status-Entry">git.status.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L61" target="_blank" rel="noopener" aria-label="git.status.Entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Entry { path: str, index: IndexState, worktree: WorktreeState, conflict: ConflictState }
@@ -1890,7 +1991,7 @@ Tracked paths combine staged (`index`) and unstaged (`worktree`) changes into on
 A staged deletion whose file still exists on disk as untracked or ignored emits two entries
 for the same path (`D  <path>` and `?? <path>` or `!! <path>`), matching Git.
 
-<div class="ref-item" id="git-status-Options"><a class="ref-name" href="#git-status-Options">git.status.Options</a></div>
+<div class="ref-item" id="git-status-Options"><a class="ref-name" href="#git-status-Options">git.status.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L103" target="_blank" rel="noopener" aria-label="git.status.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Options { include_untracked: bool, include_ignored: bool, respect_ignore: bool, recurse_untracked_dirs: bool }
@@ -1905,7 +2006,7 @@ Configuration for `status`.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="git-status-ConflictState"><a class="ref-name" href="#git-status-ConflictState">git.status.ConflictState</a></div>
+<div class="ref-item" id="git-status-ConflictState"><a class="ref-name" href="#git-status-ConflictState">git.status.ConflictState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L37" target="_blank" rel="noopener" aria-label="git.status.ConflictState on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ConflictState { None, BothDeleted, AddedByUs, DeletedByThem, AddedByThem, DeletedByUs, BothAdded, BothModified }
@@ -1921,7 +2022,7 @@ Unmerged conflict state (stages 1, 2, 3 in the index), matching Git's `wt-status
 - `BothAdded`: Both added (`AA`, stages 2 + 3).
 - `BothModified`: Both modified (`UU`, stages 1 + 2 + 3).
 
-<div class="ref-item" id="git-status-IndexState"><a class="ref-name" href="#git-status-IndexState">git.status.IndexState</a></div>
+<div class="ref-item" id="git-status-IndexState"><a class="ref-name" href="#git-status-IndexState">git.status.IndexState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L14" target="_blank" rel="noopener" aria-label="git.status.IndexState on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum IndexState { Unchanged, Added, Modified, Deleted, TypeChanged }
@@ -1929,7 +2030,7 @@ pub enum IndexState { Unchanged, Added, Modified, Deleted, TypeChanged }
 
 Staged state (`HEAD` vs index).
 
-<div class="ref-item" id="git-status-WorktreeState"><a class="ref-name" href="#git-status-WorktreeState">git.status.WorktreeState</a></div>
+<div class="ref-item" id="git-status-WorktreeState"><a class="ref-name" href="#git-status-WorktreeState">git.status.WorktreeState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L24" target="_blank" rel="noopener" aria-label="git.status.WorktreeState on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum WorktreeState { Unchanged, Added, Modified, Deleted, TypeChanged, Untracked, Ignored }
@@ -1941,7 +2042,7 @@ Unstaged / worktree state (index vs working tree).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="git-status-Entry-xy"><a class="ref-name" href="#git-status-Entry-xy">git.status.Entry.xy</a></div>
+<div class="ref-item" id="git-status-Entry-xy"><a class="ref-name" href="#git-status-Entry-xy">git.status.Entry.xy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L69" target="_blank" rel="noopener" aria-label="git.status.Entry.xy on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Entry.xy(e: Entry) -> str
@@ -1949,13 +2050,13 @@ pub fn Entry.xy(e: Entry) -> str
 
 Formats the exact two-character `git status --porcelain=v1` status code (`XY`).
 
-<div class="ref-item" id="git-status-Options-default"><a class="ref-name" href="#git-status-Options-default">git.status.Options.default</a></div>
+<div class="ref-item" id="git-status-Options-default"><a class="ref-name" href="#git-status-Options-default">git.status.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L116" target="_blank" rel="noopener" aria-label="git.status.Options.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.default() -> Options
 ```
 
-<div class="ref-item" id="git-status-status"><a class="ref-name" href="#git-status-status">git.status.status</a></div>
+<div class="ref-item" id="git-status-status"><a class="ref-name" href="#git-status-status">git.status.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/git/status.blood#L182" target="_blank" rel="noopener" aria-label="git.status.status on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn status(repo: git.Repo, options: Options) -> Vec<Entry> needs { std.sys.Fs } fails { git.Error, std.sys.IoError }

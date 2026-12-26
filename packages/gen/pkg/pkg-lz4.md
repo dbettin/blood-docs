@@ -7,7 +7,7 @@ description: Early. LZ4 blocks and frames. 36 public items.
 blood pkg add lz4
 ```
 
-This page has the README from [pkg/lz4](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/lz4) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/lz4](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/lz4) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` LZ4 block and LZ4 Frame Format v1.6.4 compression and decompression,
 with one-shot and streaming XXH32 checksums (no capabilities required, no FFI).
@@ -22,13 +22,15 @@ with one-shot and streaming XXH32 checksums (no capabilities required, no FFI).
 - **Frames (v1.6.4):** `compress_frame`, `compress_frame_into`, `compress_frame_with_options`,
   `compress_frame_with_scratch_into`, `decompress_frame`, `decompress_frame_into`,
   `decompress_frame_with_scratch_into`, `decompress_frame_slice` (decodes into a caller slice
-  without zero-filling; wildcopy scratch bytes past the returned length stay strictly within `dst`)
+  without zero-filling; wildcopy scratch bytes past the returned length stay strictly within `dst`).
+  All frame decoders also accept legacy `lz4 -l` frames (`0x184c_2102`, including the v1.6.5
+  zero-size end marker) and skippable frames.
 - **Types & checksums:** `CompressScratch`, `DecompressScratch`, `FrameOptions`, `BlockSize`,
   `Error`, `Xxh32`, `xxh32`
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -39,9 +41,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/lz4/block.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/block.blood)
+
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="lz4-MAX_BLOCK_INPUT"><a class="ref-name" href="#lz4-MAX_BLOCK_INPUT">lz4.MAX_BLOCK_INPUT</a></div>
+<div class="ref-item" id="lz4-MAX_BLOCK_INPUT"><a class="ref-name" href="#lz4-MAX_BLOCK_INPUT">lz4.MAX_BLOCK_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/block.blood#L68" target="_blank" rel="noopener" aria-label="lz4.MAX_BLOCK_INPUT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_BLOCK_INPUT: u64
@@ -51,7 +55,7 @@ Maximum single-block input length matching `LZ4_MAX_INPUT_SIZE` (`0x7e00_0000`).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="lz4-compress_block_slice_accel"><a class="ref-name" href="#lz4-compress_block_slice_accel">lz4.compress_block_slice_accel</a></div>
+<div class="ref-item" id="lz4-compress_block_slice_accel"><a class="ref-name" href="#lz4-compress_block_slice_accel">lz4.compress_block_slice_accel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/block.blood#L808" target="_blank" rel="noopener" aria-label="lz4.compress_block_slice_accel on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_slice_accel(src: [u8], mut dst: [u8], acceleration: u32, mut scratch: CompressScratch) -> u64 fails { Error }
@@ -62,7 +66,7 @@ Empty input emits the canonical 1-byte `0x00` token (matching `liblz4`). Uses
 `acceleration >= 1` (`1` matches `LZ4_compress_default`). Fails with `Error.OutputTooLarge`
 if `dst` is too small.
 
-<div class="ref-item" id="lz4-decompress_block_slice_at"><a class="ref-name" href="#lz4-decompress_block_slice_at">lz4.decompress_block_slice_at</a></div>
+<div class="ref-item" id="lz4-decompress_block_slice_at"><a class="ref-name" href="#lz4-decompress_block_slice_at">lz4.decompress_block_slice_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/block.blood#L1113" target="_blank" rel="noopener" aria-label="lz4.decompress_block_slice_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_block_slice_at(src: [u8], mut dst: [u8], base: u64) -> u64 fails { Error }
@@ -78,9 +82,11 @@ bytes past `base + returned_len` (always strictly inside `dst[base..dst.len()]`)
 
 ## pkg/lz4/frame.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/frame.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="lz4-compress_frame_with_scratch_into"><a class="ref-name" href="#lz4-compress_frame_with_scratch_into">lz4.compress_frame_with_scratch_into</a></div>
+<div class="ref-item" id="lz4-compress_frame_with_scratch_into"><a class="ref-name" href="#lz4-compress_frame_with_scratch_into">lz4.compress_frame_with_scratch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/frame.blood#L116" target="_blank" rel="noopener" aria-label="lz4.compress_frame_with_scratch_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame_with_scratch_into(src: [u8], options: FrameOptions, mut scratch: CompressScratch, mut out: Vec<u8>) -> u64
@@ -88,13 +94,13 @@ pub fn compress_frame_with_scratch_into(src: [u8], options: FrameOptions, mut sc
 
 Appends one LZ4 Frame Format v1.6.4 frame containing `src` onto `out`, returning bytes written.
 
-<div class="ref-item" id="lz4-decompress_frame_slice"><a class="ref-name" href="#lz4-decompress_frame_slice">lz4.decompress_frame_slice</a></div>
+<div class="ref-item" id="lz4-decompress_frame_slice"><a class="ref-name" href="#lz4-decompress_frame_slice">lz4.decompress_frame_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/frame.blood#L442" target="_blank" rel="noopener" aria-label="lz4.decompress_frame_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_slice(src: [u8], mut dst: [u8]) -> u64 fails { Error }
 ```
 
-Decodes one or more concatenated LZ4 Frame Format v1.6.4 frames (and skippable frames) from
+Decodes one or more concatenated LZ4 frames (v1.6.4, legacy `0x184c_2102`, and skippable) from
 `src` directly into `dst[0..]`, returning total bytes written.
 Both independent and linked-block frames decode in place without allocating scratch memory
 or zero-filling `dst`. Fails with `Error.OutputTooLarge` when `dst` is too small for the
@@ -102,22 +108,24 @@ decoded output (or a frame's declared content size). May write wildcopy scratch 
 the returned length (always strictly within `dst`), and on failure `dst` may be partially
 overwritten.
 
-<div class="ref-item" id="lz4-decompress_frame_with_scratch_into"><a class="ref-name" href="#lz4-decompress_frame_with_scratch_into">lz4.decompress_frame_with_scratch_into</a></div>
+<div class="ref-item" id="lz4-decompress_frame_with_scratch_into"><a class="ref-name" href="#lz4-decompress_frame_with_scratch_into">lz4.decompress_frame_with_scratch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/frame.blood#L342" target="_blank" rel="noopener" aria-label="lz4.decompress_frame_with_scratch_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_with_scratch_into(src: [u8], max_out: u64, mut scratch: DecompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
 ```
 
-Decodes one or more concatenated LZ4 frames (and skippable frames) from `src` onto `out`
-using reusable `scratch`, returning total bytes appended. On failure, `out` is truncated back
-to its prior length. `max_out` is a hard cap on appended bytes.
+Decodes one or more concatenated LZ4 frames (v1.6.4, legacy `0x184c_2102`, and skippable) from
+`src` onto `out` using reusable `scratch`, returning total bytes appended. On failure, `out` is
+truncated back to its prior length. `max_out` is a hard cap on appended bytes.
 
 
 ## pkg/lz4/lz4.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="lz4-CompressScratch"><a class="ref-name" href="#lz4-CompressScratch">lz4.CompressScratch</a></div>
+<div class="ref-item" id="lz4-CompressScratch"><a class="ref-name" href="#lz4-CompressScratch">lz4.CompressScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L43" target="_blank" rel="noopener" aria-label="lz4.CompressScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CompressScratch
@@ -125,7 +133,7 @@ pub struct CompressScratch
 
 Reusable scratch buffers for allocation-free steady-state LZ4 compression.
 
-<div class="ref-item" id="lz4-DecompressScratch"><a class="ref-name" href="#lz4-DecompressScratch">lz4.DecompressScratch</a></div>
+<div class="ref-item" id="lz4-DecompressScratch"><a class="ref-name" href="#lz4-DecompressScratch">lz4.DecompressScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L58" target="_blank" rel="noopener" aria-label="lz4.DecompressScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DecompressScratch
@@ -133,7 +141,7 @@ pub struct DecompressScratch
 
 Reusable scratch buffer for allocation-free steady-state LZ4 frame decompression.
 
-<div class="ref-item" id="lz4-FrameOptions"><a class="ref-name" href="#lz4-FrameOptions">lz4.FrameOptions</a></div>
+<div class="ref-item" id="lz4-FrameOptions"><a class="ref-name" href="#lz4-FrameOptions">lz4.FrameOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L32" target="_blank" rel="noopener" aria-label="lz4.FrameOptions on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct FrameOptions { block_size: BlockSize, content_size: bool, content_checksum: bool, block_checksum: bool, acceleration: u32 }
@@ -143,7 +151,7 @@ Options controlling LZ4 Frame Format v1.6.4 encoding.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="lz4-BlockSize"><a class="ref-name" href="#lz4-BlockSize">lz4.BlockSize</a></div>
+<div class="ref-item" id="lz4-BlockSize"><a class="ref-name" href="#lz4-BlockSize">lz4.BlockSize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L23" target="_blank" rel="noopener" aria-label="lz4.BlockSize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum BlockSize { K64, K256, M1, M4 }
@@ -151,7 +159,7 @@ pub enum BlockSize { K64, K256, M1, M4 }
 
 Maximum uncompressed block size inside an LZ4 frame.
 
-<div class="ref-item" id="lz4-Error"><a class="ref-name" href="#lz4-Error">lz4.Error</a></div>
+<div class="ref-item" id="lz4-Error"><a class="ref-name" href="#lz4-Error">lz4.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L10" target="_blank" rel="noopener" aria-label="lz4.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { Truncated, Corrupt, OutputTooLarge, BadMagic, UnsupportedVersion, UnsupportedFeature, HeaderChecksumMismatch, ChecksumMismatch }
@@ -161,7 +169,7 @@ Why LZ4 compression or decompression failed.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="lz4-DEFAULT_MAX_OUT"><a class="ref-name" href="#lz4-DEFAULT_MAX_OUT">lz4.DEFAULT_MAX_OUT</a></div>
+<div class="ref-item" id="lz4-DEFAULT_MAX_OUT"><a class="ref-name" href="#lz4-DEFAULT_MAX_OUT">lz4.DEFAULT_MAX_OUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L6" target="_blank" rel="noopener" aria-label="lz4.DEFAULT_MAX_OUT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_OUT: u64
@@ -171,7 +179,7 @@ Default hard cap on decoded output (64 MiB), matching `std.compress.zstd` and `p
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="lz4-compress_block"><a class="ref-name" href="#lz4-compress_block">lz4.compress_block</a></div>
+<div class="ref-item" id="lz4-compress_block"><a class="ref-name" href="#lz4-compress_block">lz4.compress_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L86" target="_blank" rel="noopener" aria-label="lz4.compress_block on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block(src: [u8]) -> Vec<u8> fails { Error }
@@ -179,7 +187,7 @@ pub fn compress_block(src: [u8]) -> Vec<u8> fails { Error }
 
 Compresses `src` into a fresh `Vec<u8>` (raw LZ4 block; empty input emits `[0x00]`).
 
-<div class="ref-item" id="lz4-compress_block_into"><a class="ref-name" href="#lz4-compress_block_into">lz4.compress_block_into</a></div>
+<div class="ref-item" id="lz4-compress_block_into"><a class="ref-name" href="#lz4-compress_block_into">lz4.compress_block_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L81" target="_blank" rel="noopener" aria-label="lz4.compress_block_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_into(src: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -188,7 +196,7 @@ pub fn compress_block_into(src: [u8], mut scratch: CompressScratch, mut out: Vec
 Compresses `src` as a raw LZ4 block, appending to `out` and returning bytes written.
 Empty input appends the canonical 1-byte `[0x00]` token and returns `1`.
 
-<div class="ref-item" id="lz4-compress_block_slice"><a class="ref-name" href="#lz4-compress_block_slice">lz4.compress_block_slice</a></div>
+<div class="ref-item" id="lz4-compress_block_slice"><a class="ref-name" href="#lz4-compress_block_slice">lz4.compress_block_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L75" target="_blank" rel="noopener" aria-label="lz4.compress_block_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_slice(src: [u8], mut dst: [u8], mut scratch: CompressScratch) -> u64 fails { Error }
@@ -197,7 +205,7 @@ pub fn compress_block_slice(src: [u8], mut dst: [u8], mut scratch: CompressScrat
 Compresses `src` into `dst` (raw LZ4 block) at default acceleration (`1`).
 Empty input emits the canonical 1-byte `[0x00]` token (requiring `dst.len() >= 1`).
 
-<div class="ref-item" id="lz4-compress_block_slice_with_dict"><a class="ref-name" href="#lz4-compress_block_slice_with_dict">lz4.compress_block_slice_with_dict</a></div>
+<div class="ref-item" id="lz4-compress_block_slice_with_dict"><a class="ref-name" href="#lz4-compress_block_slice_with_dict">lz4.compress_block_slice_with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L105" target="_blank" rel="noopener" aria-label="lz4.compress_block_slice_with_dict on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_slice_with_dict(src: [u8], dict: [u8], mut dst: [u8], mut scratch: CompressScratch) -> u64 fails { Error }
@@ -205,7 +213,7 @@ pub fn compress_block_slice_with_dict(src: [u8], dict: [u8], mut dst: [u8], mut 
 
 Compresses `src` into `dst[0..]` as a raw LZ4 block using `dict` at default acceleration (`1`).
 
-<div class="ref-item" id="lz4-compress_block_slice_with_dict_accel"><a class="ref-name" href="#lz4-compress_block_slice_with_dict_accel">lz4.compress_block_slice_with_dict_accel</a></div>
+<div class="ref-item" id="lz4-compress_block_slice_with_dict_accel"><a class="ref-name" href="#lz4-compress_block_slice_with_dict_accel">lz4.compress_block_slice_with_dict_accel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L96" target="_blank" rel="noopener" aria-label="lz4.compress_block_slice_with_dict_accel on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_slice_with_dict_accel(src: [u8], dict: [u8], mut dst: [u8], acceleration: u32, mut scratch: CompressScratch) -> u64 fails { Error }
@@ -215,7 +223,7 @@ Compresses `src` into `dst[0..]` as a raw LZ4 block using the trailing 65,535 by
 as an external history prefix, at `acceleration >= 1`. An empty `dict` matches
 `compress_block_slice_accel`. Decode with `decompress_block_slice_at` using the same prefix.
 
-<div class="ref-item" id="lz4-compress_block_with_dict"><a class="ref-name" href="#lz4-compress_block_with_dict">lz4.compress_block_with_dict</a></div>
+<div class="ref-item" id="lz4-compress_block_with_dict"><a class="ref-name" href="#lz4-compress_block_with_dict">lz4.compress_block_with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L129" target="_blank" rel="noopener" aria-label="lz4.compress_block_with_dict on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_with_dict(src: [u8], dict: [u8]) -> Vec<u8> fails { Error }
@@ -223,7 +231,7 @@ pub fn compress_block_with_dict(src: [u8], dict: [u8]) -> Vec<u8> fails { Error 
 
 Compresses `src` into a fresh `Vec<u8>` as a raw LZ4 block using `dict` as a history prefix.
 
-<div class="ref-item" id="lz4-compress_block_with_dict_into"><a class="ref-name" href="#lz4-compress_block_with_dict_into">lz4.compress_block_with_dict_into</a></div>
+<div class="ref-item" id="lz4-compress_block_with_dict_into"><a class="ref-name" href="#lz4-compress_block_with_dict_into">lz4.compress_block_with_dict_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L112" target="_blank" rel="noopener" aria-label="lz4.compress_block_with_dict_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_block_with_dict_into(src: [u8], dict: [u8], mut scratch: CompressScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -231,7 +239,7 @@ pub fn compress_block_with_dict_into(src: [u8], dict: [u8], mut scratch: Compres
 
 Compresses `src` as a raw LZ4 block using `dict`, appending to `out` and returning bytes written.
 
-<div class="ref-item" id="lz4-compress_bound"><a class="ref-name" href="#lz4-compress_bound">lz4.compress_bound</a></div>
+<div class="ref-item" id="lz4-compress_bound"><a class="ref-name" href="#lz4-compress_bound">lz4.compress_bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L68" target="_blank" rel="noopener" aria-label="lz4.compress_bound on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_bound(input_len: u64) -> u64
@@ -240,7 +248,7 @@ pub fn compress_bound(input_len: u64) -> u64
 Worst-case compressed byte length for a raw LZ4 block of `input_len` bytes, matching
 `LZ4_compressBound` (`0` if `input_len > MAX_BLOCK_INPUT`).
 
-<div class="ref-item" id="lz4-compress_frame"><a class="ref-name" href="#lz4-compress_frame">lz4.compress_frame</a></div>
+<div class="ref-item" id="lz4-compress_frame"><a class="ref-name" href="#lz4-compress_frame">lz4.compress_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L160" target="_blank" rel="noopener" aria-label="lz4.compress_frame on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame(src: [u8]) -> Vec<u8>
@@ -248,7 +256,7 @@ pub fn compress_frame(src: [u8]) -> Vec<u8>
 
 Compresses `src` into a fresh LZ4 Frame Format v1.6.4 `Vec<u8>` with default options.
 
-<div class="ref-item" id="lz4-compress_frame_into"><a class="ref-name" href="#lz4-compress_frame_into">lz4.compress_frame_into</a></div>
+<div class="ref-item" id="lz4-compress_frame_into"><a class="ref-name" href="#lz4-compress_frame_into">lz4.compress_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L176" target="_blank" rel="noopener" aria-label="lz4.compress_frame_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame_into(src: [u8], mut out: Vec<u8>) -> u64
@@ -256,7 +264,7 @@ pub fn compress_frame_into(src: [u8], mut out: Vec<u8>) -> u64
 
 Appends one default-option LZ4 frame onto `out`, returning bytes written.
 
-<div class="ref-item" id="lz4-compress_frame_with_options"><a class="ref-name" href="#lz4-compress_frame_with_options">lz4.compress_frame_with_options</a></div>
+<div class="ref-item" id="lz4-compress_frame_with_options"><a class="ref-name" href="#lz4-compress_frame_with_options">lz4.compress_frame_with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L168" target="_blank" rel="noopener" aria-label="lz4.compress_frame_with_options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn compress_frame_with_options(src: [u8], options: FrameOptions) -> Vec<u8>
@@ -264,13 +272,13 @@ pub fn compress_frame_with_options(src: [u8], options: FrameOptions) -> Vec<u8>
 
 Compresses `src` into a fresh LZ4 frame using `options`.
 
-<div class="ref-item" id="lz4-CompressScratch-new"><a class="ref-name" href="#lz4-CompressScratch-new">lz4.CompressScratch.new</a></div>
+<div class="ref-item" id="lz4-CompressScratch-new"><a class="ref-name" href="#lz4-CompressScratch-new">lz4.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L49" target="_blank" rel="noopener" aria-label="lz4.CompressScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn CompressScratch.new() -> CompressScratch
 ```
 
-<div class="ref-item" id="lz4-decompress_block"><a class="ref-name" href="#lz4-decompress_block">lz4.decompress_block</a></div>
+<div class="ref-item" id="lz4-decompress_block"><a class="ref-name" href="#lz4-decompress_block">lz4.decompress_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L153" target="_blank" rel="noopener" aria-label="lz4.decompress_block on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_block(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
@@ -279,7 +287,7 @@ pub fn decompress_block(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
 Decompresses a raw LZ4 block `src` into a fresh `Vec<u8>`, bounded by `max_out`.
 Accepts both `[0x00]` and `b""` as empty blocks.
 
-<div class="ref-item" id="lz4-decompress_block_into"><a class="ref-name" href="#lz4-decompress_block_into">lz4.decompress_block_into</a></div>
+<div class="ref-item" id="lz4-decompress_block_into"><a class="ref-name" href="#lz4-decompress_block_into">lz4.decompress_block_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L147" target="_blank" rel="noopener" aria-label="lz4.decompress_block_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_block_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
@@ -290,7 +298,7 @@ proportional to decoded output (never pre-allocating untrusted `max_out` or trap
 `max_out = std.u64.MAX`). Accepts both `[0x00]` and `b""` as empty blocks. Restores
 `out.len()` on error.
 
-<div class="ref-item" id="lz4-decompress_block_slice"><a class="ref-name" href="#lz4-decompress_block_slice">lz4.decompress_block_slice</a></div>
+<div class="ref-item" id="lz4-decompress_block_slice"><a class="ref-name" href="#lz4-decompress_block_slice">lz4.decompress_block_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L139" target="_blank" rel="noopener" aria-label="lz4.decompress_block_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_block_slice(src: [u8], mut dst: [u8]) -> u64 fails { Error }
@@ -300,7 +308,7 @@ Decompresses a raw LZ4 block `src` into `dst[0..]`, returning bytes written.
 Accepts both `[0x00]` and `b""` as empty blocks. May write wildcopy scratch bytes past the
 returned length (always strictly within `dst`).
 
-<div class="ref-item" id="lz4-decompress_frame"><a class="ref-name" href="#lz4-decompress_frame">lz4.decompress_frame</a></div>
+<div class="ref-item" id="lz4-decompress_frame"><a class="ref-name" href="#lz4-decompress_frame">lz4.decompress_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L189" target="_blank" rel="noopener" aria-label="lz4.decompress_frame on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
@@ -308,7 +316,7 @@ pub fn decompress_frame(src: [u8], max_out: u64) -> Vec<u8> fails { Error }
 
 Decompresses one or more concatenated LZ4 frames into a fresh `Vec<u8>`, bounded by `max_out`.
 
-<div class="ref-item" id="lz4-decompress_frame_into"><a class="ref-name" href="#lz4-decompress_frame_into">lz4.decompress_frame_into</a></div>
+<div class="ref-item" id="lz4-decompress_frame_into"><a class="ref-name" href="#lz4-decompress_frame_into">lz4.decompress_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L183" target="_blank" rel="noopener" aria-label="lz4.decompress_frame_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn decompress_frame_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails { Error }
@@ -317,13 +325,13 @@ pub fn decompress_frame_into(src: [u8], max_out: u64, mut out: Vec<u8>) -> u64 f
 Decodes one or more concatenated LZ4 frames from `src` onto `out`, returning bytes appended.
 On failure, `out` is truncated back to its prior length. `max_out` caps appended bytes.
 
-<div class="ref-item" id="lz4-DecompressScratch-new"><a class="ref-name" href="#lz4-DecompressScratch-new">lz4.DecompressScratch.new</a></div>
+<div class="ref-item" id="lz4-DecompressScratch-new"><a class="ref-name" href="#lz4-DecompressScratch-new">lz4.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L62" target="_blank" rel="noopener" aria-label="lz4.DecompressScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DecompressScratch.new() -> DecompressScratch
 ```
 
-<div class="ref-item" id="lz4-FrameOptions-default"><a class="ref-name" href="#lz4-FrameOptions-default">lz4.FrameOptions.default</a></div>
+<div class="ref-item" id="lz4-FrameOptions-default"><a class="ref-name" href="#lz4-FrameOptions-default">lz4.FrameOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L40" target="_blank" rel="noopener" aria-label="lz4.FrameOptions.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn FrameOptions.default() -> FrameOptions
@@ -336,9 +344,11 @@ pub fn FrameOptions.default() -> FrameOptions
 
 ## pkg/lz4/xxh32.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="lz4-Xxh32"><a class="ref-name" href="#lz4-Xxh32">lz4.Xxh32</a></div>
+<div class="ref-item" id="lz4-Xxh32"><a class="ref-name" href="#lz4-Xxh32">lz4.Xxh32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L94" target="_blank" rel="noopener" aria-label="lz4.Xxh32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Xxh32
@@ -348,7 +358,7 @@ Streaming XXH32 state for multi-block LZ4 frame content checksums.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="lz4-xxh32"><a class="ref-name" href="#lz4-xxh32">lz4.xxh32</a></div>
+<div class="ref-item" id="lz4-xxh32"><a class="ref-name" href="#lz4-xxh32">lz4.xxh32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L36" target="_blank" rel="noopener" aria-label="lz4.xxh32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn xxh32(data: [u8], seed: u32) -> u32
@@ -356,19 +366,19 @@ pub fn xxh32(data: [u8], seed: u32) -> u32
 
 Computes the 32-bit XXH32 digest of `data` with `seed`.
 
-<div class="ref-item" id="lz4-Xxh32-finish"><a class="ref-name" href="#lz4-Xxh32-finish">lz4.Xxh32.finish</a></div>
+<div class="ref-item" id="lz4-Xxh32-finish"><a class="ref-name" href="#lz4-Xxh32-finish">lz4.Xxh32.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L183" target="_blank" rel="noopener" aria-label="lz4.Xxh32.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Xxh32.finish(st: Xxh32) -> u32
 ```
 
-<div class="ref-item" id="lz4-Xxh32-new"><a class="ref-name" href="#lz4-Xxh32-new">lz4.Xxh32.new</a></div>
+<div class="ref-item" id="lz4-Xxh32-new"><a class="ref-name" href="#lz4-Xxh32-new">lz4.Xxh32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L105" target="_blank" rel="noopener" aria-label="lz4.Xxh32.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Xxh32.new(seed: u32) -> Xxh32
 ```
 
-<div class="ref-item" id="lz4-Xxh32-update"><a class="ref-name" href="#lz4-Xxh32-update">lz4.Xxh32.update</a></div>
+<div class="ref-item" id="lz4-Xxh32-update"><a class="ref-name" href="#lz4-Xxh32-update">lz4.Xxh32.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L118" target="_blank" rel="noopener" aria-label="lz4.Xxh32.update on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Xxh32.update(mut st: Xxh32, data: [u8])

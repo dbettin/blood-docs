@@ -7,7 +7,7 @@ description: Early. KZG polynomial commitments, through `blst`. 126 public items
 blood pkg add kzg
 ```
 
-This page has the README from [pkg/kzg](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/kzg) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/kzg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kzg) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/kzg` package is early pre-alpha and unaudited. Do not use it in production.** APIs will change.
@@ -134,7 +134,7 @@ KZG10 security relies on a **Structured Reference String (SRS)** of monomial pow
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -147,9 +147,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/kzg/kzg.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-commit"><a class="ref-name" href="#kzg-commit">kzg.commit</a></div>
+<div class="ref-item" id="kzg-commit"><a class="ref-name" href="#kzg-commit">kzg.commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L10" target="_blank" rel="noopener" aria-label="kzg.commit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn commit(setup: Setup, poly: Polynomial) -> Commitment needs { BlstSys } fails { Error }
@@ -158,7 +160,7 @@ pub fn commit(setup: Setup, poly: Polynomial) -> Commitment needs { BlstSys } fa
 Commits to a canonical `Polynomial` `f(X)` under `setup`, returning `C = [f(tau)]_1`.
 Fails with `Error.DegreeTooLarge` when `poly.coeff_count() > setup.max_coeffs()`.
 
-<div class="ref-item" id="kzg-commit_coeffs"><a class="ref-name" href="#kzg-commit_coeffs">kzg.commit_coeffs</a></div>
+<div class="ref-item" id="kzg-commit_coeffs"><a class="ref-name" href="#kzg-commit_coeffs">kzg.commit_coeffs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L16" target="_blank" rel="noopener" aria-label="kzg.commit_coeffs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn commit_coeffs(setup: Setup, coeffs: [Scalar]) -> Commitment needs { BlstSys } fails { Error }
@@ -167,7 +169,7 @@ pub fn commit_coeffs(setup: Setup, coeffs: [Scalar]) -> Commitment needs { BlstS
 Commits to raw monomial coefficients `[c_0, c_1, ..., c_d]` under `setup`.
 Strictly rejects `coeffs.len > setup.max_coeffs()` with `Error.DegreeTooLarge`.
 
-<div class="ref-item" id="kzg-open"><a class="ref-name" href="#kzg-open">kzg.open</a></div>
+<div class="ref-item" id="kzg-open"><a class="ref-name" href="#kzg-open">kzg.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L26" target="_blank" rel="noopener" aria-label="kzg.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn open(setup: Setup, poly: Polynomial, point: Scalar) -> Opening needs { BlstSys } fails { Error }
@@ -177,7 +179,7 @@ Opens `poly` at evaluation point `point`, returning `Opening { point, value: pol
 where `proof = [(poly(tau) - poly(point)) / (tau - point)]_1`.
 Fails with `Error.DegreeTooLarge` when `poly.coeff_count() > setup.max_coeffs()`.
 
-<div class="ref-item" id="kzg-open_multi"><a class="ref-name" href="#kzg-open_multi">kzg.open_multi</a></div>
+<div class="ref-item" id="kzg-open_multi"><a class="ref-name" href="#kzg-open_multi">kzg.open_multi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L205" target="_blank" rel="noopener" aria-label="kzg.open_multi on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn open_multi(setup: Setup, poly: Polynomial, points: [Scalar]) -> MultiOpening needs { BlstSys } fails { Error }
@@ -190,7 +192,7 @@ producing one `G1` witness `proof = [(poly(tau) - I(tau)) / Z(tau)]_1` where `I`
 Requires `points.len >= 1`, all points pairwise distinct, `poly.coeff_count() <= setup.max_coeffs()`,
 and `points.len <= setup.max_g2_degree()` (so verifiers can commit `Z(X)` in `G2`).
 
-<div class="ref-item" id="kzg-verify"><a class="ref-name" href="#kzg-verify">kzg.verify</a></div>
+<div class="ref-item" id="kzg-verify"><a class="ref-name" href="#kzg-verify">kzg.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L35" target="_blank" rel="noopener" aria-label="kzg.verify on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify(setup: Setup, commitment: Commitment, point: Scalar, value: Scalar, proof: Proof) -> VerifyResult needs { BlstSys }
@@ -199,7 +201,7 @@ pub fn verify(setup: Setup, commitment: Commitment, point: Scalar, value: Scalar
 Verifies a single KZG10 opening claim:
 `e(commitment - [value]G1, G2) == e(proof, [tau]G2 - [point]G2)`.
 
-<div class="ref-item" id="kzg-verify_batch"><a class="ref-name" href="#kzg-verify_batch">kzg.verify_batch</a></div>
+<div class="ref-item" id="kzg-verify_batch"><a class="ref-name" href="#kzg-verify_batch">kzg.verify_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L124" target="_blank" rel="noopener" aria-label="kzg.verify_batch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify_batch(setup: Setup, items: [BatchOpening]) -> VerifyResult needs { BlstSys } fails { Error }
@@ -214,7 +216,7 @@ Fails with `Error.InvalidInput` when `items.len > MAX_BATCH_OPENINGS`.
 For callers requiring an interactive/randomized linear combination, use
 `verify_batch_with_challenge` with a fresh non-zero random `Scalar`.
 
-<div class="ref-item" id="kzg-verify_batch_with_challenge"><a class="ref-name" href="#kzg-verify_batch_with_challenge">kzg.verify_batch_with_challenge</a></div>
+<div class="ref-item" id="kzg-verify_batch_with_challenge"><a class="ref-name" href="#kzg-verify_batch_with_challenge">kzg.verify_batch_with_challenge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L140" target="_blank" rel="noopener" aria-label="kzg.verify_batch_with_challenge on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify_batch_with_challenge(setup: Setup, items: [BatchOpening], challenge: Scalar) -> VerifyResult needs { BlstSys } fails { Error }
@@ -227,7 +229,7 @@ Fails with `Error.InvalidScalar` if `challenge == 0` (checked even when `items.l
 and with `Error.InvalidInput` when `items.len > MAX_BATCH_OPENINGS`. Returns
 `VerifyResult.Valid` for an empty slice and delegates 1-item slices to `verify`.
 
-<div class="ref-item" id="kzg-verify_multi"><a class="ref-name" href="#kzg-verify_multi">kzg.verify_multi</a></div>
+<div class="ref-item" id="kzg-verify_multi"><a class="ref-name" href="#kzg-verify_multi">kzg.verify_multi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L241" target="_blank" rel="noopener" aria-label="kzg.verify_multi on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify_multi(setup: Setup, commitment: Commitment, points: [Scalar], values: [Scalar], proof: Proof) -> VerifyResult needs { BlstSys } fails { Error }
@@ -241,7 +243,7 @@ Fails with `Error.InvalidPolynomial` on empty, mismatched, or duplicate `points`
 polynomial `I(X)` exceeds `setup.max_degree()`, returns `VerifyResult.Invalid` because no
 polynomial within the setup's degree bound can produce those evaluations.
 
-<div class="ref-item" id="kzg-verify_multi_opening"><a class="ref-name" href="#kzg-verify_multi_opening">kzg.verify_multi_opening</a></div>
+<div class="ref-item" id="kzg-verify_multi_opening"><a class="ref-name" href="#kzg-verify_multi_opening">kzg.verify_multi_opening</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L283" target="_blank" rel="noopener" aria-label="kzg.verify_multi_opening on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify_multi_opening(setup: Setup, commitment: Commitment, opening: MultiOpening) -> VerifyResult needs { BlstSys } fails { Error }
@@ -249,7 +251,7 @@ pub fn verify_multi_opening(setup: Setup, commitment: Commitment, opening: Multi
 
 Convenience wrapper for `verify_multi` taking a `MultiOpening`.
 
-<div class="ref-item" id="kzg-verify_opening"><a class="ref-name" href="#kzg-verify_opening">kzg.verify_opening</a></div>
+<div class="ref-item" id="kzg-verify_opening"><a class="ref-name" href="#kzg-verify_opening">kzg.verify_opening</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/kzg.blood#L73" target="_blank" rel="noopener" aria-label="kzg.verify_opening on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn verify_opening(setup: Setup, commitment: Commitment, opening: Opening) -> VerifyResult needs { BlstSys }
@@ -260,9 +262,11 @@ Convenience wrapper for `verify` taking an `Opening`.
 
 ## pkg/kzg/poly.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="kzg-Polynomial"><a class="ref-name" href="#kzg-Polynomial">kzg.Polynomial</a></div>
+<div class="ref-item" id="kzg-Polynomial"><a class="ref-name" href="#kzg-Polynomial">kzg.Polynomial</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L12" target="_blank" rel="noopener" aria-label="kzg.Polynomial on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Polynomial
@@ -272,7 +276,7 @@ A canonical univariate polynomial `f(X) = c_0 + c_1*X + ... + c_d*X^d` over `Fr`
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-Polynomial-add"><a class="ref-name" href="#kzg-Polynomial-add">kzg.Polynomial.add</a></div>
+<div class="ref-item" id="kzg-Polynomial-add"><a class="ref-name" href="#kzg-Polynomial-add">kzg.Polynomial.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L88" target="_blank" rel="noopener" aria-label="kzg.Polynomial.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.add(a: Polynomial, b: Polynomial) -> Polynomial
@@ -280,7 +284,7 @@ pub fn Polynomial.add(a: Polynomial, b: Polynomial) -> Polynomial
 
 Polynomial addition `a(X) + b(X)`.
 
-<div class="ref-item" id="kzg-Polynomial-coeff"><a class="ref-name" href="#kzg-Polynomial-coeff">kzg.Polynomial.coeff</a></div>
+<div class="ref-item" id="kzg-Polynomial-coeff"><a class="ref-name" href="#kzg-Polynomial-coeff">kzg.Polynomial.coeff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L64" target="_blank" rel="noopener" aria-label="kzg.Polynomial.coeff on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.coeff(p: Polynomial, i: u64) -> Scalar
@@ -288,7 +292,7 @@ pub fn Polynomial.coeff(p: Polynomial, i: u64) -> Scalar
 
 Returns the coefficient of `X^i` (`Scalar.zero()` when `i >= p.coeff_count()`).
 
-<div class="ref-item" id="kzg-Polynomial-coeff_count"><a class="ref-name" href="#kzg-Polynomial-coeff_count">kzg.Polynomial.coeff_count</a></div>
+<div class="ref-item" id="kzg-Polynomial-coeff_count"><a class="ref-name" href="#kzg-Polynomial-coeff_count">kzg.Polynomial.coeff_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L59" target="_blank" rel="noopener" aria-label="kzg.Polynomial.coeff_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.coeff_count(p: Polynomial) -> u64
@@ -296,7 +300,7 @@ pub fn Polynomial.coeff_count(p: Polynomial) -> u64
 
 Returns the number of canonical coefficients (`0` for zero polynomial, `degree + 1` otherwise).
 
-<div class="ref-item" id="kzg-Polynomial-coeffs"><a class="ref-name" href="#kzg-Polynomial-coeffs">kzg.Polynomial.coeffs</a></div>
+<div class="ref-item" id="kzg-Polynomial-coeffs"><a class="ref-name" href="#kzg-Polynomial-coeffs">kzg.Polynomial.coeffs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L70" target="_blank" rel="noopener" aria-label="kzg.Polynomial.coeffs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.coeffs(p: Polynomial) -> [Scalar] from { p }
@@ -304,7 +308,7 @@ pub fn Polynomial.coeffs(p: Polynomial) -> [Scalar] from { p }
 
 Borrows the canonical monomial coefficient slice `[c_0, ..., c_d]`.
 
-<div class="ref-item" id="kzg-Polynomial-constant"><a class="ref-name" href="#kzg-Polynomial-constant">kzg.Polynomial.constant</a></div>
+<div class="ref-item" id="kzg-Polynomial-constant"><a class="ref-name" href="#kzg-Polynomial-constant">kzg.Polynomial.constant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L29" target="_blank" rel="noopener" aria-label="kzg.Polynomial.constant on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.constant(c: Scalar) -> Polynomial
@@ -312,7 +316,7 @@ pub fn Polynomial.constant(c: Scalar) -> Polynomial
 
 Returns the constant polynomial `f(X) = c`.
 
-<div class="ref-item" id="kzg-Polynomial-degree"><a class="ref-name" href="#kzg-Polynomial-degree">kzg.Polynomial.degree</a></div>
+<div class="ref-item" id="kzg-Polynomial-degree"><a class="ref-name" href="#kzg-Polynomial-degree">kzg.Polynomial.degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L53" target="_blank" rel="noopener" aria-label="kzg.Polynomial.degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.degree(p: Polynomial) -> Option<u64>
@@ -320,7 +324,7 @@ pub fn Polynomial.degree(p: Polynomial) -> Option<u64>
 
 Returns `Option.None` for the zero polynomial, or `Option.Some(d)` for a degree-`d` polynomial.
 
-<div class="ref-item" id="kzg-Polynomial-div_linear"><a class="ref-name" href="#kzg-Polynomial-div_linear">kzg.Polynomial.div_linear</a></div>
+<div class="ref-item" id="kzg-Polynomial-div_linear"><a class="ref-name" href="#kzg-Polynomial-div_linear">kzg.Polynomial.div_linear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L152" target="_blank" rel="noopener" aria-label="kzg.Polynomial.div_linear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.div_linear(p: Polynomial, z: Scalar) -> (Polynomial, Scalar)
@@ -329,7 +333,7 @@ pub fn Polynomial.div_linear(p: Polynomial, z: Scalar) -> (Polynomial, Scalar)
 Exact synthetic (Ruffini) division by `(X - z)`: returns `(q, y)` satisfying
 `p(X) = q(X) * (X - z) + y` with `y = p(z)`.
 
-<div class="ref-item" id="kzg-Polynomial-div_rem"><a class="ref-name" href="#kzg-Polynomial-div_rem">kzg.Polynomial.div_rem</a></div>
+<div class="ref-item" id="kzg-Polynomial-div_rem"><a class="ref-name" href="#kzg-Polynomial-div_rem">kzg.Polynomial.div_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L175" target="_blank" rel="noopener" aria-label="kzg.Polynomial.div_rem on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.div_rem(p: Polynomial, divisor: Polynomial) -> (Polynomial, Polynomial) fails { Error }
@@ -339,7 +343,7 @@ Euclidean polynomial division over `Fr[X]`: returns `(quotient, remainder)` sati
 `p(X) = quotient(X) * divisor(X) + remainder(X)` with `deg(remainder) < deg(divisor)`.
 Fails with `Error.InvalidPolynomial` when `divisor` is the zero polynomial.
 
-<div class="ref-item" id="kzg-Polynomial-evaluate"><a class="ref-name" href="#kzg-Polynomial-evaluate">kzg.Polynomial.evaluate</a></div>
+<div class="ref-item" id="kzg-Polynomial-evaluate"><a class="ref-name" href="#kzg-Polynomial-evaluate">kzg.Polynomial.evaluate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L75" target="_blank" rel="noopener" aria-label="kzg.Polynomial.evaluate on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.evaluate(p: Polynomial, x: Scalar) -> Scalar
@@ -347,7 +351,7 @@ pub fn Polynomial.evaluate(p: Polynomial, x: Scalar) -> Scalar
 
 Evaluates `p(x)` in `O(d)` using Horner's method.
 
-<div class="ref-item" id="kzg-Polynomial-from_coeffs"><a class="ref-name" href="#kzg-Polynomial-from_coeffs">kzg.Polynomial.from_coeffs</a></div>
+<div class="ref-item" id="kzg-Polynomial-from_coeffs"><a class="ref-name" href="#kzg-Polynomial-from_coeffs">kzg.Polynomial.from_coeffs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L35" target="_blank" rel="noopener" aria-label="kzg.Polynomial.from_coeffs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.from_coeffs(coeffs: [Scalar]) -> Polynomial
@@ -355,7 +359,7 @@ pub fn Polynomial.from_coeffs(coeffs: [Scalar]) -> Polynomial
 
 Constructs a canonical polynomial from monomial coefficients `[c_0, c_1, ..., c_d]`.
 
-<div class="ref-item" id="kzg-Polynomial-interpolate"><a class="ref-name" href="#kzg-Polynomial-interpolate">kzg.Polynomial.interpolate</a></div>
+<div class="ref-item" id="kzg-Polynomial-interpolate"><a class="ref-name" href="#kzg-Polynomial-interpolate">kzg.Polynomial.interpolate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L285" target="_blank" rel="noopener" aria-label="kzg.Polynomial.interpolate on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.interpolate(points: [Scalar], values: [Scalar]) -> Polynomial fails { Error }
@@ -365,7 +369,7 @@ Lagrange interpolation: returns the unique polynomial `I(X)` of degree `< points
 satisfying `I(points[i]) = values[i]` for all `i`.
 Fails with `Error.InvalidPolynomial` on empty input, mismatched lengths, or duplicate points.
 
-<div class="ref-item" id="kzg-Polynomial-is_zero"><a class="ref-name" href="#kzg-Polynomial-is_zero">kzg.Polynomial.is_zero</a></div>
+<div class="ref-item" id="kzg-Polynomial-is_zero"><a class="ref-name" href="#kzg-Polynomial-is_zero">kzg.Polynomial.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L48" target="_blank" rel="noopener" aria-label="kzg.Polynomial.is_zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.is_zero(p: Polynomial) -> bool
@@ -373,7 +377,7 @@ pub fn Polynomial.is_zero(p: Polynomial) -> bool
 
 Returns `true` when `p` is the zero polynomial.
 
-<div class="ref-item" id="kzg-Polynomial-mul"><a class="ref-name" href="#kzg-Polynomial-mul">kzg.Polynomial.mul</a></div>
+<div class="ref-item" id="kzg-Polynomial-mul"><a class="ref-name" href="#kzg-Polynomial-mul">kzg.Polynomial.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L130" target="_blank" rel="noopener" aria-label="kzg.Polynomial.mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.mul(a: Polynomial, b: Polynomial) -> Polynomial
@@ -381,7 +385,7 @@ pub fn Polynomial.mul(a: Polynomial, b: Polynomial) -> Polynomial
 
 Polynomial multiplication `a(X) * b(X)`.
 
-<div class="ref-item" id="kzg-Polynomial-neg"><a class="ref-name" href="#kzg-Polynomial-neg">kzg.Polynomial.neg</a></div>
+<div class="ref-item" id="kzg-Polynomial-neg"><a class="ref-name" href="#kzg-Polynomial-neg">kzg.Polynomial.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L110" target="_blank" rel="noopener" aria-label="kzg.Polynomial.neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.neg(a: Polynomial) -> Polynomial
@@ -389,7 +393,7 @@ pub fn Polynomial.neg(a: Polynomial) -> Polynomial
 
 Polynomial negation `-a(X)`.
 
-<div class="ref-item" id="kzg-Polynomial-scale"><a class="ref-name" href="#kzg-Polynomial-scale">kzg.Polynomial.scale</a></div>
+<div class="ref-item" id="kzg-Polynomial-scale"><a class="ref-name" href="#kzg-Polynomial-scale">kzg.Polynomial.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L119" target="_blank" rel="noopener" aria-label="kzg.Polynomial.scale on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.scale(a: Polynomial, s: Scalar) -> Polynomial
@@ -397,7 +401,7 @@ pub fn Polynomial.scale(a: Polynomial, s: Scalar) -> Polynomial
 
 Scalar multiplication `s * a(X)`.
 
-<div class="ref-item" id="kzg-Polynomial-sub"><a class="ref-name" href="#kzg-Polynomial-sub">kzg.Polynomial.sub</a></div>
+<div class="ref-item" id="kzg-Polynomial-sub"><a class="ref-name" href="#kzg-Polynomial-sub">kzg.Polynomial.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L99" target="_blank" rel="noopener" aria-label="kzg.Polynomial.sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.sub(a: Polynomial, b: Polynomial) -> Polynomial
@@ -405,7 +409,7 @@ pub fn Polynomial.sub(a: Polynomial, b: Polynomial) -> Polynomial
 
 Polynomial subtraction `a(X) - b(X)`.
 
-<div class="ref-item" id="kzg-Polynomial-vanishing"><a class="ref-name" href="#kzg-Polynomial-vanishing">kzg.Polynomial.vanishing</a></div>
+<div class="ref-item" id="kzg-Polynomial-vanishing"><a class="ref-name" href="#kzg-Polynomial-vanishing">kzg.Polynomial.vanishing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L241" target="_blank" rel="noopener" aria-label="kzg.Polynomial.vanishing on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.vanishing(points: [Scalar]) -> Polynomial fails { Error }
@@ -414,7 +418,7 @@ pub fn Polynomial.vanishing(points: [Scalar]) -> Polynomial fails { Error }
 Computes the monic vanishing polynomial `Z(X) = prod_i (X - points[i])`.
 Fails with `Error.InvalidPolynomial` when `points` is empty or contains duplicates.
 
-<div class="ref-item" id="kzg-Polynomial-zero"><a class="ref-name" href="#kzg-Polynomial-zero">kzg.Polynomial.zero</a></div>
+<div class="ref-item" id="kzg-Polynomial-zero"><a class="ref-name" href="#kzg-Polynomial-zero">kzg.Polynomial.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/poly.blood#L24" target="_blank" rel="noopener" aria-label="kzg.Polynomial.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Polynomial.zero() -> Polynomial
@@ -429,9 +433,11 @@ Returns the zero polynomial `0`.
 
 ## pkg/kzg/scalar.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="kzg-Scalar"><a class="ref-name" href="#kzg-Scalar">kzg.Scalar</a></div>
+<div class="ref-item" id="kzg-Scalar"><a class="ref-name" href="#kzg-Scalar">kzg.Scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L44" target="_blank" rel="noopener" aria-label="kzg.Scalar on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Scalar
@@ -444,7 +450,7 @@ matches mathematical field equality.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-Scalar-add"><a class="ref-name" href="#kzg-Scalar-add">kzg.Scalar.add</a></div>
+<div class="ref-item" id="kzg-Scalar-add"><a class="ref-name" href="#kzg-Scalar-add">kzg.Scalar.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L237" target="_blank" rel="noopener" aria-label="kzg.Scalar.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.add(a: Scalar, b: Scalar) -> Scalar
@@ -452,7 +458,7 @@ pub fn Scalar.add(a: Scalar, b: Scalar) -> Scalar
 
 Field addition `(a + b) mod r`.
 
-<div class="ref-item" id="kzg-Scalar-from_be_bytes"><a class="ref-name" href="#kzg-Scalar-from_be_bytes">kzg.Scalar.from_be_bytes</a></div>
+<div class="ref-item" id="kzg-Scalar-from_be_bytes"><a class="ref-name" href="#kzg-Scalar-from_be_bytes">kzg.Scalar.from_be_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L160" target="_blank" rel="noopener" aria-label="kzg.Scalar.from_be_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.from_be_bytes(bytes: [u8]) -> Scalar fails { Error }
@@ -461,7 +467,7 @@ pub fn Scalar.from_be_bytes(bytes: [u8]) -> Scalar fails { Error }
 Strictly decodes 32 big-endian bytes into a canonical `Scalar` (`0 <= x < r`).
 Fails with `Error.InvalidScalar` if `bytes.len != 32` or the integer is `>= r`.
 
-<div class="ref-item" id="kzg-Scalar-from_be_bytes_mod_order"><a class="ref-name" href="#kzg-Scalar-from_be_bytes_mod_order">kzg.Scalar.from_be_bytes_mod_order</a></div>
+<div class="ref-item" id="kzg-Scalar-from_be_bytes_mod_order"><a class="ref-name" href="#kzg-Scalar-from_be_bytes_mod_order">kzg.Scalar.from_be_bytes_mod_order</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L177" target="_blank" rel="noopener" aria-label="kzg.Scalar.from_be_bytes_mod_order on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.from_be_bytes_mod_order(bytes: [u8]) -> Scalar
@@ -473,7 +479,7 @@ Use for wide-reduction of hash outputs (e.g. 64-byte digests for near-uniform Fi
 challenges). For strict wire decoding where non-canonical values must be rejected, use
 `Scalar.from_be_bytes`.
 
-<div class="ref-item" id="kzg-Scalar-from_le_bytes"><a class="ref-name" href="#kzg-Scalar-from_le_bytes">kzg.Scalar.from_le_bytes</a></div>
+<div class="ref-item" id="kzg-Scalar-from_le_bytes"><a class="ref-name" href="#kzg-Scalar-from_le_bytes">kzg.Scalar.from_le_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L146" target="_blank" rel="noopener" aria-label="kzg.Scalar.from_le_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.from_le_bytes(bytes: [u8]) -> Scalar fails { Error }
@@ -482,7 +488,7 @@ pub fn Scalar.from_le_bytes(bytes: [u8]) -> Scalar fails { Error }
 Strictly decodes 32 little-endian bytes into a canonical `Scalar` (`0 <= x < r`).
 Fails with `Error.InvalidScalar` if `bytes.len != 32` or the integer is `>= r`.
 
-<div class="ref-item" id="kzg-Scalar-from_le_bytes_mod_order"><a class="ref-name" href="#kzg-Scalar-from_le_bytes_mod_order">kzg.Scalar.from_le_bytes_mod_order</a></div>
+<div class="ref-item" id="kzg-Scalar-from_le_bytes_mod_order"><a class="ref-name" href="#kzg-Scalar-from_le_bytes_mod_order">kzg.Scalar.from_le_bytes_mod_order</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L197" target="_blank" rel="noopener" aria-label="kzg.Scalar.from_le_bytes_mod_order on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.from_le_bytes_mod_order(bytes: [u8]) -> Scalar
@@ -492,7 +498,7 @@ Reduces an arbitrary-length little-endian unsigned integer modulo `r`.
 
 For strict wire decoding where non-canonical values must be rejected, use `Scalar.from_le_bytes`.
 
-<div class="ref-item" id="kzg-Scalar-from_u64"><a class="ref-name" href="#kzg-Scalar-from_u64">kzg.Scalar.from_u64</a></div>
+<div class="ref-item" id="kzg-Scalar-from_u64"><a class="ref-name" href="#kzg-Scalar-from_u64">kzg.Scalar.from_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L134" target="_blank" rel="noopener" aria-label="kzg.Scalar.from_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.from_u64(v: u64) -> Scalar
@@ -500,7 +506,7 @@ pub fn Scalar.from_u64(v: u64) -> Scalar
 
 Constructs a `Scalar` from an unsigned 64-bit integer.
 
-<div class="ref-item" id="kzg-Scalar-hash_to_scalar"><a class="ref-name" href="#kzg-Scalar-hash_to_scalar">kzg.Scalar.hash_to_scalar</a></div>
+<div class="ref-item" id="kzg-Scalar-hash_to_scalar"><a class="ref-name" href="#kzg-Scalar-hash_to_scalar">kzg.Scalar.hash_to_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L319" target="_blank" rel="noopener" aria-label="kzg.Scalar.hash_to_scalar on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.hash_to_scalar(domain: [u8], data: [u8]) -> Scalar
@@ -510,7 +516,7 @@ Derives a domain-separated scalar from `(domain, data)` using 64-byte SHA-256 wi
 (`SHA256(0x00 || len(domain) || domain || data) || SHA256(0x01 || len(domain) || domain || data)`),
 keeping modular bias below `2^-256`.
 
-<div class="ref-item" id="kzg-Scalar-inv"><a class="ref-name" href="#kzg-Scalar-inv">kzg.Scalar.inv</a></div>
+<div class="ref-item" id="kzg-Scalar-inv"><a class="ref-name" href="#kzg-Scalar-inv">kzg.Scalar.inv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L297" target="_blank" rel="noopener" aria-label="kzg.Scalar.inv on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.inv(a: Scalar) -> Scalar fails { Error }
@@ -519,7 +525,7 @@ pub fn Scalar.inv(a: Scalar) -> Scalar fails { Error }
 Field multiplicative inverse `a^{-1} mod r` (Fermat's little theorem `a^(r-2) mod r`).
 Fails with `Error.InvalidScalar` when `a == 0`.
 
-<div class="ref-item" id="kzg-Scalar-is_zero"><a class="ref-name" href="#kzg-Scalar-is_zero">kzg.Scalar.is_zero</a></div>
+<div class="ref-item" id="kzg-Scalar-is_zero"><a class="ref-name" href="#kzg-Scalar-is_zero">kzg.Scalar.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L140" target="_blank" rel="noopener" aria-label="kzg.Scalar.is_zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.is_zero(s: Scalar) -> bool
@@ -527,7 +533,7 @@ pub fn Scalar.is_zero(s: Scalar) -> bool
 
 Returns `true` when `s == 0`.
 
-<div class="ref-item" id="kzg-Scalar-mul"><a class="ref-name" href="#kzg-Scalar-mul">kzg.Scalar.mul</a></div>
+<div class="ref-item" id="kzg-Scalar-mul"><a class="ref-name" href="#kzg-Scalar-mul">kzg.Scalar.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L271" target="_blank" rel="noopener" aria-label="kzg.Scalar.mul on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.mul(a: Scalar, b: Scalar) -> Scalar
@@ -535,7 +541,7 @@ pub fn Scalar.mul(a: Scalar, b: Scalar) -> Scalar
 
 Field multiplication `(a * b) mod r`.
 
-<div class="ref-item" id="kzg-Scalar-neg"><a class="ref-name" href="#kzg-Scalar-neg">kzg.Scalar.neg</a></div>
+<div class="ref-item" id="kzg-Scalar-neg"><a class="ref-name" href="#kzg-Scalar-neg">kzg.Scalar.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L261" target="_blank" rel="noopener" aria-label="kzg.Scalar.neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.neg(a: Scalar) -> Scalar
@@ -543,7 +549,7 @@ pub fn Scalar.neg(a: Scalar) -> Scalar
 
 Field additive inverse `(-a) mod r`.
 
-<div class="ref-item" id="kzg-Scalar-one"><a class="ref-name" href="#kzg-Scalar-one">kzg.Scalar.one</a></div>
+<div class="ref-item" id="kzg-Scalar-one"><a class="ref-name" href="#kzg-Scalar-one">kzg.Scalar.one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L129" target="_blank" rel="noopener" aria-label="kzg.Scalar.one on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.one() -> Scalar
@@ -551,7 +557,7 @@ pub fn Scalar.one() -> Scalar
 
 Multiplicative identity `1` in `Fr`.
 
-<div class="ref-item" id="kzg-Scalar-pow_u64"><a class="ref-name" href="#kzg-Scalar-pow_u64">kzg.Scalar.pow_u64</a></div>
+<div class="ref-item" id="kzg-Scalar-pow_u64"><a class="ref-name" href="#kzg-Scalar-pow_u64">kzg.Scalar.pow_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L281" target="_blank" rel="noopener" aria-label="kzg.Scalar.pow_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.pow_u64(a: Scalar, exp: u64) -> Scalar
@@ -559,7 +565,7 @@ pub fn Scalar.pow_u64(a: Scalar, exp: u64) -> Scalar
 
 Exponentiation `a^exp mod r` by binary square-and-multiply.
 
-<div class="ref-item" id="kzg-Scalar-square"><a class="ref-name" href="#kzg-Scalar-square">kzg.Scalar.square</a></div>
+<div class="ref-item" id="kzg-Scalar-square"><a class="ref-name" href="#kzg-Scalar-square">kzg.Scalar.square</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L276" target="_blank" rel="noopener" aria-label="kzg.Scalar.square on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.square(a: Scalar) -> Scalar
@@ -567,7 +573,7 @@ pub fn Scalar.square(a: Scalar) -> Scalar
 
 Field squaring `a^2 mod r`.
 
-<div class="ref-item" id="kzg-Scalar-sub"><a class="ref-name" href="#kzg-Scalar-sub">kzg.Scalar.sub</a></div>
+<div class="ref-item" id="kzg-Scalar-sub"><a class="ref-name" href="#kzg-Scalar-sub">kzg.Scalar.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L246" target="_blank" rel="noopener" aria-label="kzg.Scalar.sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.sub(a: Scalar, b: Scalar) -> Scalar
@@ -575,7 +581,7 @@ pub fn Scalar.sub(a: Scalar, b: Scalar) -> Scalar
 
 Field subtraction `(a - b) mod r`.
 
-<div class="ref-item" id="kzg-Scalar-to_be_bytes"><a class="ref-name" href="#kzg-Scalar-to_be_bytes">kzg.Scalar.to_be_bytes</a></div>
+<div class="ref-item" id="kzg-Scalar-to_be_bytes"><a class="ref-name" href="#kzg-Scalar-to_be_bytes">kzg.Scalar.to_be_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L226" target="_blank" rel="noopener" aria-label="kzg.Scalar.to_be_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.to_be_bytes(s: Scalar) -> [u8; 32]
@@ -583,7 +589,7 @@ pub fn Scalar.to_be_bytes(s: Scalar) -> [u8; 32]
 
 Encodes `s` as 32 canonical big-endian bytes (`0 <= value < r`).
 
-<div class="ref-item" id="kzg-Scalar-to_le_bytes"><a class="ref-name" href="#kzg-Scalar-to_le_bytes">kzg.Scalar.to_le_bytes</a></div>
+<div class="ref-item" id="kzg-Scalar-to_le_bytes"><a class="ref-name" href="#kzg-Scalar-to_le_bytes">kzg.Scalar.to_le_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L215" target="_blank" rel="noopener" aria-label="kzg.Scalar.to_le_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.to_le_bytes(s: Scalar) -> [u8; 32]
@@ -591,7 +597,7 @@ pub fn Scalar.to_le_bytes(s: Scalar) -> [u8; 32]
 
 Encodes `s` as 32 canonical little-endian bytes (`0 <= value < r`).
 
-<div class="ref-item" id="kzg-Scalar-zero"><a class="ref-name" href="#kzg-Scalar-zero">kzg.Scalar.zero</a></div>
+<div class="ref-item" id="kzg-Scalar-zero"><a class="ref-name" href="#kzg-Scalar-zero">kzg.Scalar.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/scalar.blood#L124" target="_blank" rel="noopener" aria-label="kzg.Scalar.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Scalar.zero() -> Scalar
@@ -606,9 +612,11 @@ Additive identity `0` in `Fr`.
 
 ## pkg/kzg/setup.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="kzg-Setup"><a class="ref-name" href="#kzg-Setup">kzg.Setup</a></div>
+<div class="ref-item" id="kzg-Setup"><a class="ref-name" href="#kzg-Setup">kzg.Setup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L20" target="_blank" rel="noopener" aria-label="kzg.Setup on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Setup
@@ -621,7 +629,7 @@ management and zero cleanup handles required.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-Setup-export_compressed"><a class="ref-name" href="#kzg-Setup-export_compressed">kzg.Setup.export_compressed</a></div>
+<div class="ref-item" id="kzg-Setup-export_compressed"><a class="ref-name" href="#kzg-Setup-export_compressed">kzg.Setup.export_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L242" target="_blank" rel="noopener" aria-label="kzg.Setup.export_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.export_compressed(setup: Setup) -> (Vec<u8>, Vec<u8>) needs { BlstSys }
@@ -629,7 +637,7 @@ pub fn Setup.export_compressed(setup: Setup) -> (Vec<u8>, Vec<u8>) needs { BlstS
 
 Exports the compressed `G1` and `G2` power tables of `setup`.
 
-<div class="ref-item" id="kzg-Setup-fingerprint"><a class="ref-name" href="#kzg-Setup-fingerprint">kzg.Setup.fingerprint</a></div>
+<div class="ref-item" id="kzg-Setup-fingerprint"><a class="ref-name" href="#kzg-Setup-fingerprint">kzg.Setup.fingerprint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L353" target="_blank" rel="noopener" aria-label="kzg.Setup.fingerprint on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.fingerprint(s: Setup) -> [u8; 32]
@@ -637,7 +645,7 @@ pub fn Setup.fingerprint(s: Setup) -> [u8; 32]
 
 Domain-separated SHA-256 fingerprint of this setup's canonical compressed `G1` and `G2` points.
 
-<div class="ref-item" id="kzg-Setup-from_bytes"><a class="ref-name" href="#kzg-Setup-from_bytes">kzg.Setup.from_bytes</a></div>
+<div class="ref-item" id="kzg-Setup-from_bytes"><a class="ref-name" href="#kzg-Setup-from_bytes">kzg.Setup.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L202" target="_blank" rel="noopener" aria-label="kzg.Setup.from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.from_bytes(data: [u8]) -> Setup needs { BlstSys } fails { Error }
@@ -651,7 +659,7 @@ Container framing, magic, reserved-byte, count-limit, length, and SHA-256 checks
 return `Error.InvalidSetup`; point-decoding failures from the embedded points propagate as
 `Error.MalformedEncoding`, `Error.PointNotOnCurve`, or `Error.PointNotInSubgroup`.
 
-<div class="ref-item" id="kzg-Setup-from_bytes_with"><a class="ref-name" href="#kzg-Setup-from_bytes_with">kzg.Setup.from_bytes_with</a></div>
+<div class="ref-item" id="kzg-Setup-from_bytes_with"><a class="ref-name" href="#kzg-Setup-from_bytes_with">kzg.Setup.from_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L208" target="_blank" rel="noopener" aria-label="kzg.Setup.from_bytes_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.from_bytes_with(data: [u8], validation: SetupValidation, entropy: [u8]) -> Setup needs { BlstSys } fails { Error }
@@ -660,7 +668,7 @@ pub fn Setup.from_bytes_with(data: [u8], validation: SetupValidation, entropy: [
 Loads and validates a trusted setup from `BKZG01` bytes with an explicit validation policy and
 optional caller-supplied `entropy`.
 
-<div class="ref-item" id="kzg-Setup-from_compressed"><a class="ref-name" href="#kzg-Setup-from_compressed">kzg.Setup.from_compressed</a></div>
+<div class="ref-item" id="kzg-Setup-from_compressed"><a class="ref-name" href="#kzg-Setup-from_compressed">kzg.Setup.from_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L90" target="_blank" rel="noopener" aria-label="kzg.Setup.from_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.from_compressed(g1_bytes: [u8], g2_bytes: [u8]) -> Setup needs { BlstSys } fails { Error }
@@ -679,7 +687,7 @@ membership, prime-order subgroup, generators, `tau != 0`, and pairing consistenc
 `Error.PointNotOnCurve`, or `Error.PointNotInSubgroup`; structural, generator, zero-`tau`,
 and pairing-consistency failures return `Error.InvalidSetup`.
 
-<div class="ref-item" id="kzg-Setup-from_compressed_with"><a class="ref-name" href="#kzg-Setup-from_compressed_with">kzg.Setup.from_compressed_with</a></div>
+<div class="ref-item" id="kzg-Setup-from_compressed_with"><a class="ref-name" href="#kzg-Setup-from_compressed_with">kzg.Setup.from_compressed_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L99" target="_blank" rel="noopener" aria-label="kzg.Setup.from_compressed_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.from_compressed_with(g1_bytes: [u8], g2_bytes: [u8], validation: SetupValidation, entropy: [u8]) -> Setup needs { BlstSys } fails { Error }
@@ -688,7 +696,7 @@ pub fn Setup.from_compressed_with(g1_bytes: [u8], g2_bytes: [u8], validation: Se
 Loads and validates a trusted setup from compressed points with an explicit `SetupValidation`
 policy and optional caller-supplied `entropy` (mixed into the batched pairing challenge).
 
-<div class="ref-item" id="kzg-Setup-g1_count"><a class="ref-name" href="#kzg-Setup-g1_count">kzg.Setup.g1_count</a></div>
+<div class="ref-item" id="kzg-Setup-g1_count"><a class="ref-name" href="#kzg-Setup-g1_count">kzg.Setup.g1_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L347" target="_blank" rel="noopener" aria-label="kzg.Setup.g1_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.g1_count(s: Setup) -> u64
@@ -696,7 +704,7 @@ pub fn Setup.g1_count(s: Setup) -> u64
 
 Number of `G1` powers of `tau` in this setup.
 
-<div class="ref-item" id="kzg-Setup-g2_count"><a class="ref-name" href="#kzg-Setup-g2_count">kzg.Setup.g2_count</a></div>
+<div class="ref-item" id="kzg-Setup-g2_count"><a class="ref-name" href="#kzg-Setup-g2_count">kzg.Setup.g2_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L350" target="_blank" rel="noopener" aria-label="kzg.Setup.g2_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.g2_count(s: Setup) -> u64
@@ -704,7 +712,7 @@ pub fn Setup.g2_count(s: Setup) -> u64
 
 Number of `G2` powers of `tau` in this setup.
 
-<div class="ref-item" id="kzg-Setup-insecure_for_testing"><a class="ref-name" href="#kzg-Setup-insecure_for_testing">kzg.Setup.insecure_for_testing</a></div>
+<div class="ref-item" id="kzg-Setup-insecure_for_testing"><a class="ref-name" href="#kzg-Setup-insecure_for_testing">kzg.Setup.insecure_for_testing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L291" target="_blank" rel="noopener" aria-label="kzg.Setup.insecure_for_testing on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.insecure_for_testing(max_degree: u64, max_g2_degree: u64, tau: Scalar) -> Setup needs { BlstSys } fails { Error }
@@ -720,7 +728,7 @@ Preconditions: `tau != 0` (else `Error.InvalidScalar`), `max_degree < MAX_SRS_G1
 for any commitment. Never use this constructor in production; load an externally generated
 MPC Powers-of-Tau ceremony via `Setup.from_compressed` or `Setup.from_bytes` instead.
 
-<div class="ref-item" id="kzg-Setup-max_coeffs"><a class="ref-name" href="#kzg-Setup-max_coeffs">kzg.Setup.max_coeffs</a></div>
+<div class="ref-item" id="kzg-Setup-max_coeffs"><a class="ref-name" href="#kzg-Setup-max_coeffs">kzg.Setup.max_coeffs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L341" target="_blank" rel="noopener" aria-label="kzg.Setup.max_coeffs on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.max_coeffs(s: Setup) -> u64
@@ -728,7 +736,7 @@ pub fn Setup.max_coeffs(s: Setup) -> u64
 
 Maximum number of monomial coefficients supported (`g1_count()`).
 
-<div class="ref-item" id="kzg-Setup-max_degree"><a class="ref-name" href="#kzg-Setup-max_degree">kzg.Setup.max_degree</a></div>
+<div class="ref-item" id="kzg-Setup-max_degree"><a class="ref-name" href="#kzg-Setup-max_degree">kzg.Setup.max_degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L338" target="_blank" rel="noopener" aria-label="kzg.Setup.max_degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.max_degree(s: Setup) -> u64
@@ -736,7 +744,7 @@ pub fn Setup.max_degree(s: Setup) -> u64
 
 Maximum polynomial degree supported for `G1` commitments (`g1_count() - 1`).
 
-<div class="ref-item" id="kzg-Setup-max_g2_degree"><a class="ref-name" href="#kzg-Setup-max_g2_degree">kzg.Setup.max_g2_degree</a></div>
+<div class="ref-item" id="kzg-Setup-max_g2_degree"><a class="ref-name" href="#kzg-Setup-max_g2_degree">kzg.Setup.max_g2_degree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L344" target="_blank" rel="noopener" aria-label="kzg.Setup.max_g2_degree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.max_g2_degree(s: Setup) -> u64
@@ -744,7 +752,7 @@ pub fn Setup.max_g2_degree(s: Setup) -> u64
 
 Maximum vanishing-polynomial degree supported in `G2` (`g2_count() - 1`, at least `1`).
 
-<div class="ref-item" id="kzg-Setup-to_bytes"><a class="ref-name" href="#kzg-Setup-to_bytes">kzg.Setup.to_bytes</a></div>
+<div class="ref-item" id="kzg-Setup-to_bytes"><a class="ref-name" href="#kzg-Setup-to_bytes">kzg.Setup.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/setup.blood#L258" target="_blank" rel="noopener" aria-label="kzg.Setup.to_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Setup.to_bytes(setup: Setup) -> Vec<u8> needs { BlstSys }
@@ -756,9 +764,11 @@ single output buffer allocation.
 
 ## pkg/kzg/sys.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood)
+
 <p class="ref-kind">Services</p>
 
-<div class="ref-item" id="kzg-BlstSys"><a class="ref-name" href="#kzg-BlstSys">kzg.BlstSys</a></div>
+<div class="ref-item" id="kzg-BlstSys"><a class="ref-name" href="#kzg-BlstSys">kzg.BlstSys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L124" target="_blank" rel="noopener" aria-label="kzg.BlstSys on GitHub">source ↗</a></div>
 
 ```blood sig
 pub shareable extern service BlstSys
@@ -772,7 +782,7 @@ computation across `Tasks` workers safe.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-Commitment-add"><a class="ref-name" href="#kzg-Commitment-add">kzg.Commitment.add</a></div>
+<div class="ref-item" id="kzg-Commitment-add"><a class="ref-name" href="#kzg-Commitment-add">kzg.Commitment.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L653" target="_blank" rel="noopener" aria-label="kzg.Commitment.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.add(a: Commitment, b: Commitment) -> Commitment needs { BlstSys }
@@ -780,7 +790,7 @@ pub fn Commitment.add(a: Commitment, b: Commitment) -> Commitment needs { BlstSy
 
 Homomorphic commitment addition: `commit(f) + commit(g) == commit(f + g)`.
 
-<div class="ref-item" id="kzg-Commitment-from_compressed"><a class="ref-name" href="#kzg-Commitment-from_compressed">kzg.Commitment.from_compressed</a></div>
+<div class="ref-item" id="kzg-Commitment-from_compressed"><a class="ref-name" href="#kzg-Commitment-from_compressed">kzg.Commitment.from_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L638" target="_blank" rel="noopener" aria-label="kzg.Commitment.from_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.from_compressed(bytes: [u8]) -> Commitment needs { BlstSys } fails { Error }
@@ -788,7 +798,7 @@ pub fn Commitment.from_compressed(bytes: [u8]) -> Commitment needs { BlstSys } f
 
 Strictly validates and decodes a 48-byte compressed KZG `Commitment`.
 
-<div class="ref-item" id="kzg-Commitment-from_uncompressed"><a class="ref-name" href="#kzg-Commitment-from_uncompressed">kzg.Commitment.from_uncompressed</a></div>
+<div class="ref-item" id="kzg-Commitment-from_uncompressed"><a class="ref-name" href="#kzg-Commitment-from_uncompressed">kzg.Commitment.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L643" target="_blank" rel="noopener" aria-label="kzg.Commitment.from_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.from_uncompressed(bytes: [u8]) -> Commitment needs { BlstSys } fails { Error }
@@ -796,7 +806,7 @@ pub fn Commitment.from_uncompressed(bytes: [u8]) -> Commitment needs { BlstSys }
 
 Strictly validates and decodes a 96-byte uncompressed KZG `Commitment`.
 
-<div class="ref-item" id="kzg-Commitment-neg"><a class="ref-name" href="#kzg-Commitment-neg">kzg.Commitment.neg</a></div>
+<div class="ref-item" id="kzg-Commitment-neg"><a class="ref-name" href="#kzg-Commitment-neg">kzg.Commitment.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L663" target="_blank" rel="noopener" aria-label="kzg.Commitment.neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.neg(a: Commitment) -> Commitment needs { BlstSys }
@@ -804,7 +814,7 @@ pub fn Commitment.neg(a: Commitment) -> Commitment needs { BlstSys }
 
 Homomorphic commitment negation: `-commit(f) == commit(-f)`.
 
-<div class="ref-item" id="kzg-Commitment-scale"><a class="ref-name" href="#kzg-Commitment-scale">kzg.Commitment.scale</a></div>
+<div class="ref-item" id="kzg-Commitment-scale"><a class="ref-name" href="#kzg-Commitment-scale">kzg.Commitment.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L668" target="_blank" rel="noopener" aria-label="kzg.Commitment.scale on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.scale(a: Commitment, s: Scalar) -> Commitment needs { BlstSys }
@@ -812,7 +822,7 @@ pub fn Commitment.scale(a: Commitment, s: Scalar) -> Commitment needs { BlstSys 
 
 Homomorphic scalar multiplication: `[s] commit(f) == commit(s * f)`.
 
-<div class="ref-item" id="kzg-Commitment-sub"><a class="ref-name" href="#kzg-Commitment-sub">kzg.Commitment.sub</a></div>
+<div class="ref-item" id="kzg-Commitment-sub"><a class="ref-name" href="#kzg-Commitment-sub">kzg.Commitment.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L658" target="_blank" rel="noopener" aria-label="kzg.Commitment.sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.sub(a: Commitment, b: Commitment) -> Commitment needs { BlstSys }
@@ -820,7 +830,7 @@ pub fn Commitment.sub(a: Commitment, b: Commitment) -> Commitment needs { BlstSy
 
 Homomorphic commitment subtraction: `commit(f) - commit(g) == commit(f - g)`.
 
-<div class="ref-item" id="kzg-Commitment-to_uncompressed"><a class="ref-name" href="#kzg-Commitment-to_uncompressed">kzg.Commitment.to_uncompressed</a></div>
+<div class="ref-item" id="kzg-Commitment-to_uncompressed"><a class="ref-name" href="#kzg-Commitment-to_uncompressed">kzg.Commitment.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L648" target="_blank" rel="noopener" aria-label="kzg.Commitment.to_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.to_uncompressed(c: Commitment) -> [u8; 96] needs { BlstSys }
@@ -828,7 +838,7 @@ pub fn Commitment.to_uncompressed(c: Commitment) -> [u8; 96] needs { BlstSys }
 
 Encodes a `Commitment` into 96-byte Zcash uncompressed form.
 
-<div class="ref-item" id="kzg-G1Point-add"><a class="ref-name" href="#kzg-G1Point-add">kzg.G1Point.add</a></div>
+<div class="ref-item" id="kzg-G1Point-add"><a class="ref-name" href="#kzg-G1Point-add">kzg.G1Point.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L570" target="_blank" rel="noopener" aria-label="kzg.G1Point.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.add(a: G1Point, b: G1Point) -> G1Point needs { BlstSys }
@@ -836,7 +846,7 @@ pub fn G1Point.add(a: G1Point, b: G1Point) -> G1Point needs { BlstSys }
 
 Group addition `a + b` in `G1`.
 
-<div class="ref-item" id="kzg-G1Point-from_compressed"><a class="ref-name" href="#kzg-G1Point-from_compressed">kzg.G1Point.from_compressed</a></div>
+<div class="ref-item" id="kzg-G1Point-from_compressed"><a class="ref-name" href="#kzg-G1Point-from_compressed">kzg.G1Point.from_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L547" target="_blank" rel="noopener" aria-label="kzg.G1Point.from_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.from_compressed(bytes: [u8]) -> G1Point needs { BlstSys } fails { Error }
@@ -845,7 +855,7 @@ pub fn G1Point.from_compressed(bytes: [u8]) -> G1Point needs { BlstSys } fails {
 Strictly validates and decodes a 48-byte Zcash-compressed `G1` point (encoding, curve, and
 prime-order subgroup check).
 
-<div class="ref-item" id="kzg-G1Point-from_uncompressed"><a class="ref-name" href="#kzg-G1Point-from_uncompressed">kzg.G1Point.from_uncompressed</a></div>
+<div class="ref-item" id="kzg-G1Point-from_uncompressed"><a class="ref-name" href="#kzg-G1Point-from_uncompressed">kzg.G1Point.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L556" target="_blank" rel="noopener" aria-label="kzg.G1Point.from_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.from_uncompressed(bytes: [u8]) -> G1Point needs { BlstSys } fails { Error }
@@ -854,7 +864,7 @@ pub fn G1Point.from_uncompressed(bytes: [u8]) -> G1Point needs { BlstSys } fails
 Strictly validates and decodes a 96-byte Zcash-uncompressed `G1` point (rejecting compressed
 flag, non-canonical coordinates, off-curve points, and cofactor points).
 
-<div class="ref-item" id="kzg-G1Point-generator"><a class="ref-name" href="#kzg-G1Point-generator">kzg.G1Point.generator</a></div>
+<div class="ref-item" id="kzg-G1Point-generator"><a class="ref-name" href="#kzg-G1Point-generator">kzg.G1Point.generator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L541" target="_blank" rel="noopener" aria-label="kzg.G1Point.generator on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.generator() -> G1Point
@@ -862,7 +872,7 @@ pub fn G1Point.generator() -> G1Point
 
 Returns the canonical BLS12-381 `G1` generator point.
 
-<div class="ref-item" id="kzg-G1Point-neg"><a class="ref-name" href="#kzg-G1Point-neg">kzg.G1Point.neg</a></div>
+<div class="ref-item" id="kzg-G1Point-neg"><a class="ref-name" href="#kzg-G1Point-neg">kzg.G1Point.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L595" target="_blank" rel="noopener" aria-label="kzg.G1Point.neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.neg(a: G1Point) -> G1Point needs { BlstSys }
@@ -870,7 +880,7 @@ pub fn G1Point.neg(a: G1Point) -> G1Point needs { BlstSys }
 
 Group negation `-a` in `G1`.
 
-<div class="ref-item" id="kzg-G1Point-scale"><a class="ref-name" href="#kzg-G1Point-scale">kzg.G1Point.scale</a></div>
+<div class="ref-item" id="kzg-G1Point-scale"><a class="ref-name" href="#kzg-G1Point-scale">kzg.G1Point.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L604" target="_blank" rel="noopener" aria-label="kzg.G1Point.scale on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.scale(a: G1Point, s: Scalar) -> G1Point needs { BlstSys }
@@ -878,7 +888,7 @@ pub fn G1Point.scale(a: G1Point, s: Scalar) -> G1Point needs { BlstSys }
 
 Scalar multiplication `[s] a` in `G1`.
 
-<div class="ref-item" id="kzg-G1Point-sub"><a class="ref-name" href="#kzg-G1Point-sub">kzg.G1Point.sub</a></div>
+<div class="ref-item" id="kzg-G1Point-sub"><a class="ref-name" href="#kzg-G1Point-sub">kzg.G1Point.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L581" target="_blank" rel="noopener" aria-label="kzg.G1Point.sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.sub(a: G1Point, b: G1Point) -> G1Point needs { BlstSys }
@@ -886,7 +896,7 @@ pub fn G1Point.sub(a: G1Point, b: G1Point) -> G1Point needs { BlstSys }
 
 Group subtraction `a - b` in `G1`.
 
-<div class="ref-item" id="kzg-G1Point-to_uncompressed"><a class="ref-name" href="#kzg-G1Point-to_uncompressed">kzg.G1Point.to_uncompressed</a></div>
+<div class="ref-item" id="kzg-G1Point-to_uncompressed"><a class="ref-name" href="#kzg-G1Point-to_uncompressed">kzg.G1Point.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L562" target="_blank" rel="noopener" aria-label="kzg.G1Point.to_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.to_uncompressed(p: G1Point) -> [u8; 96] needs { BlstSys }
@@ -894,7 +904,7 @@ pub fn G1Point.to_uncompressed(p: G1Point) -> [u8; 96] needs { BlstSys }
 
 Encodes a validated `G1Point` into 96-byte Zcash uncompressed form.
 
-<div class="ref-item" id="kzg-G2Point-from_compressed"><a class="ref-name" href="#kzg-G2Point-from_compressed">kzg.G2Point.from_compressed</a></div>
+<div class="ref-item" id="kzg-G2Point-from_compressed"><a class="ref-name" href="#kzg-G2Point-from_compressed">kzg.G2Point.from_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L616" target="_blank" rel="noopener" aria-label="kzg.G2Point.from_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.from_compressed(bytes: [u8]) -> G2Point needs { BlstSys } fails { Error }
@@ -903,7 +913,7 @@ pub fn G2Point.from_compressed(bytes: [u8]) -> G2Point needs { BlstSys } fails {
 Strictly validates and decodes a 96-byte Zcash-compressed `G2` point (encoding, curve, and
 prime-order subgroup check).
 
-<div class="ref-item" id="kzg-G2Point-from_uncompressed"><a class="ref-name" href="#kzg-G2Point-from_uncompressed">kzg.G2Point.from_uncompressed</a></div>
+<div class="ref-item" id="kzg-G2Point-from_uncompressed"><a class="ref-name" href="#kzg-G2Point-from_uncompressed">kzg.G2Point.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L624" target="_blank" rel="noopener" aria-label="kzg.G2Point.from_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.from_uncompressed(bytes: [u8]) -> G2Point needs { BlstSys } fails { Error }
@@ -911,7 +921,7 @@ pub fn G2Point.from_uncompressed(bytes: [u8]) -> G2Point needs { BlstSys } fails
 
 Strictly validates and decodes a 192-byte Zcash-uncompressed `G2` point.
 
-<div class="ref-item" id="kzg-G2Point-generator"><a class="ref-name" href="#kzg-G2Point-generator">kzg.G2Point.generator</a></div>
+<div class="ref-item" id="kzg-G2Point-generator"><a class="ref-name" href="#kzg-G2Point-generator">kzg.G2Point.generator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L610" target="_blank" rel="noopener" aria-label="kzg.G2Point.generator on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.generator() -> G2Point
@@ -919,7 +929,7 @@ pub fn G2Point.generator() -> G2Point
 
 Returns the canonical BLS12-381 `G2` generator point.
 
-<div class="ref-item" id="kzg-G2Point-to_uncompressed"><a class="ref-name" href="#kzg-G2Point-to_uncompressed">kzg.G2Point.to_uncompressed</a></div>
+<div class="ref-item" id="kzg-G2Point-to_uncompressed"><a class="ref-name" href="#kzg-G2Point-to_uncompressed">kzg.G2Point.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L630" target="_blank" rel="noopener" aria-label="kzg.G2Point.to_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.to_uncompressed(p: G2Point) -> [u8; 192] needs { BlstSys }
@@ -927,7 +937,7 @@ pub fn G2Point.to_uncompressed(p: G2Point) -> [u8; 192] needs { BlstSys }
 
 Encodes a validated `G2Point` into 192-byte Zcash uncompressed form.
 
-<div class="ref-item" id="kzg-Proof-add"><a class="ref-name" href="#kzg-Proof-add">kzg.Proof.add</a></div>
+<div class="ref-item" id="kzg-Proof-add"><a class="ref-name" href="#kzg-Proof-add">kzg.Proof.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L688" target="_blank" rel="noopener" aria-label="kzg.Proof.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.add(a: Proof, b: Proof) -> Proof needs { BlstSys }
@@ -935,7 +945,7 @@ pub fn Proof.add(a: Proof, b: Proof) -> Proof needs { BlstSys }
 
 Homomorphic proof addition in `G1`.
 
-<div class="ref-item" id="kzg-Proof-from_compressed"><a class="ref-name" href="#kzg-Proof-from_compressed">kzg.Proof.from_compressed</a></div>
+<div class="ref-item" id="kzg-Proof-from_compressed"><a class="ref-name" href="#kzg-Proof-from_compressed">kzg.Proof.from_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L673" target="_blank" rel="noopener" aria-label="kzg.Proof.from_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.from_compressed(bytes: [u8]) -> Proof needs { BlstSys } fails { Error }
@@ -943,7 +953,7 @@ pub fn Proof.from_compressed(bytes: [u8]) -> Proof needs { BlstSys } fails { Err
 
 Strictly validates and decodes a 48-byte compressed KZG `Proof`.
 
-<div class="ref-item" id="kzg-Proof-from_uncompressed"><a class="ref-name" href="#kzg-Proof-from_uncompressed">kzg.Proof.from_uncompressed</a></div>
+<div class="ref-item" id="kzg-Proof-from_uncompressed"><a class="ref-name" href="#kzg-Proof-from_uncompressed">kzg.Proof.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L678" target="_blank" rel="noopener" aria-label="kzg.Proof.from_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.from_uncompressed(bytes: [u8]) -> Proof needs { BlstSys } fails { Error }
@@ -951,7 +961,7 @@ pub fn Proof.from_uncompressed(bytes: [u8]) -> Proof needs { BlstSys } fails { E
 
 Strictly validates and decodes a 96-byte uncompressed KZG `Proof`.
 
-<div class="ref-item" id="kzg-Proof-neg"><a class="ref-name" href="#kzg-Proof-neg">kzg.Proof.neg</a></div>
+<div class="ref-item" id="kzg-Proof-neg"><a class="ref-name" href="#kzg-Proof-neg">kzg.Proof.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L698" target="_blank" rel="noopener" aria-label="kzg.Proof.neg on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.neg(a: Proof) -> Proof needs { BlstSys }
@@ -959,7 +969,7 @@ pub fn Proof.neg(a: Proof) -> Proof needs { BlstSys }
 
 Homomorphic proof negation in `G1`.
 
-<div class="ref-item" id="kzg-Proof-scale"><a class="ref-name" href="#kzg-Proof-scale">kzg.Proof.scale</a></div>
+<div class="ref-item" id="kzg-Proof-scale"><a class="ref-name" href="#kzg-Proof-scale">kzg.Proof.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L703" target="_blank" rel="noopener" aria-label="kzg.Proof.scale on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.scale(a: Proof, s: Scalar) -> Proof needs { BlstSys }
@@ -967,7 +977,7 @@ pub fn Proof.scale(a: Proof, s: Scalar) -> Proof needs { BlstSys }
 
 Homomorphic proof scalar multiplication in `G1`.
 
-<div class="ref-item" id="kzg-Proof-sub"><a class="ref-name" href="#kzg-Proof-sub">kzg.Proof.sub</a></div>
+<div class="ref-item" id="kzg-Proof-sub"><a class="ref-name" href="#kzg-Proof-sub">kzg.Proof.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L693" target="_blank" rel="noopener" aria-label="kzg.Proof.sub on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.sub(a: Proof, b: Proof) -> Proof needs { BlstSys }
@@ -975,7 +985,7 @@ pub fn Proof.sub(a: Proof, b: Proof) -> Proof needs { BlstSys }
 
 Homomorphic proof subtraction in `G1`.
 
-<div class="ref-item" id="kzg-Proof-to_uncompressed"><a class="ref-name" href="#kzg-Proof-to_uncompressed">kzg.Proof.to_uncompressed</a></div>
+<div class="ref-item" id="kzg-Proof-to_uncompressed"><a class="ref-name" href="#kzg-Proof-to_uncompressed">kzg.Proof.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/sys.blood#L683" target="_blank" rel="noopener" aria-label="kzg.Proof.to_uncompressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.to_uncompressed(p: Proof) -> [u8; 96] needs { BlstSys }
@@ -990,9 +1000,11 @@ Encodes a `Proof` into 96-byte Zcash uncompressed form.
 
 ## pkg/kzg/types.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="kzg-BatchOpening"><a class="ref-name" href="#kzg-BatchOpening">kzg.BatchOpening</a></div>
+<div class="ref-item" id="kzg-BatchOpening"><a class="ref-name" href="#kzg-BatchOpening">kzg.BatchOpening</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L121" target="_blank" rel="noopener" aria-label="kzg.BatchOpening on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct BatchOpening { commitment: Commitment, point: Scalar, value: Scalar, proof: Proof }
@@ -1000,7 +1012,7 @@ pub struct BatchOpening { commitment: Commitment, point: Scalar, value: Scalar, 
 
 One claim `(commitment, point, value, proof)` inside a `verify_batch` call.
 
-<div class="ref-item" id="kzg-Commitment"><a class="ref-name" href="#kzg-Commitment">kzg.Commitment</a></div>
+<div class="ref-item" id="kzg-Commitment"><a class="ref-name" href="#kzg-Commitment">kzg.Commitment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L101" target="_blank" rel="noopener" aria-label="kzg.Commitment on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Commitment
@@ -1008,7 +1020,7 @@ pub struct Commitment
 
 Sealed, validated KZG polynomial commitment (`[f(tau)]_1` in canonical 48-byte compressed `G1`).
 
-<div class="ref-item" id="kzg-G1Point"><a class="ref-name" href="#kzg-G1Point">kzg.G1Point</a></div>
+<div class="ref-item" id="kzg-G1Point"><a class="ref-name" href="#kzg-G1Point">kzg.G1Point</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L89" target="_blank" rel="noopener" aria-label="kzg.G1Point on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct G1Point
@@ -1016,7 +1028,7 @@ pub struct G1Point
 
 Sealed, validated BLS12-381 `G1` prime-order subgroup point in canonical 48-byte Zcash compressed form.
 
-<div class="ref-item" id="kzg-G2Point"><a class="ref-name" href="#kzg-G2Point">kzg.G2Point</a></div>
+<div class="ref-item" id="kzg-G2Point"><a class="ref-name" href="#kzg-G2Point">kzg.G2Point</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L95" target="_blank" rel="noopener" aria-label="kzg.G2Point on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct G2Point
@@ -1024,7 +1036,7 @@ pub struct G2Point
 
 Sealed, validated BLS12-381 `G2` prime-order subgroup point in canonical 96-byte Zcash compressed form.
 
-<div class="ref-item" id="kzg-MultiOpening"><a class="ref-name" href="#kzg-MultiOpening">kzg.MultiOpening</a></div>
+<div class="ref-item" id="kzg-MultiOpening"><a class="ref-name" href="#kzg-MultiOpening">kzg.MultiOpening</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L129" target="_blank" rel="noopener" aria-label="kzg.MultiOpening on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct MultiOpening { points: std.Vec<Scalar>, values: std.Vec<Scalar>, proof: Proof }
@@ -1032,7 +1044,7 @@ pub struct MultiOpening { points: std.Vec<Scalar>, values: std.Vec<Scalar>, proo
 
 Result of opening a single polynomial at multiple distinct points with one `G1` proof.
 
-<div class="ref-item" id="kzg-Opening"><a class="ref-name" href="#kzg-Opening">kzg.Opening</a></div>
+<div class="ref-item" id="kzg-Opening"><a class="ref-name" href="#kzg-Opening">kzg.Opening</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L113" target="_blank" rel="noopener" aria-label="kzg.Opening on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Opening { point: Scalar, value: Scalar, proof: Proof }
@@ -1040,7 +1052,7 @@ pub struct Opening { point: Scalar, value: Scalar, proof: Proof }
 
 Result of opening a polynomial at a single point `point`: `value = f(point)` and witness `proof`.
 
-<div class="ref-item" id="kzg-Proof"><a class="ref-name" href="#kzg-Proof">kzg.Proof</a></div>
+<div class="ref-item" id="kzg-Proof"><a class="ref-name" href="#kzg-Proof">kzg.Proof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L107" target="_blank" rel="noopener" aria-label="kzg.Proof on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Proof
@@ -1050,7 +1062,7 @@ Sealed, validated KZG evaluation proof (`[q(tau)]_1` in canonical 48-byte compre
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="kzg-Error"><a class="ref-name" href="#kzg-Error">kzg.Error</a></div>
+<div class="ref-item" id="kzg-Error"><a class="ref-name" href="#kzg-Error">kzg.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L39" target="_blank" rel="noopener" aria-label="kzg.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { MalformedEncoding, PointNotOnCurve, PointNotInSubgroup, InvalidScalar, InvalidSetup, DegreeTooLarge, InvalidPolynomial, InvalidInput }
@@ -1067,7 +1079,7 @@ Closed failure set for `pkg/kzg` operations.
 - `InvalidPolynomial`: Polynomial operation preconditions violated (zero divisor, empty or duplicate evaluation points).
 - `InvalidInput`: Structural argument error (e.g. batch count exceeds `MAX_BATCH_OPENINGS`).
 
-<div class="ref-item" id="kzg-SetupValidation"><a class="ref-name" href="#kzg-SetupValidation">kzg.SetupValidation</a></div>
+<div class="ref-item" id="kzg-SetupValidation"><a class="ref-name" href="#kzg-SetupValidation">kzg.SetupValidation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L77" target="_blank" rel="noopener" aria-label="kzg.SetupValidation on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum SetupValidation { FullPairingCheck, BasePairingOnly }
@@ -1078,7 +1090,7 @@ Validation policy applied when loading an externally supplied trusted setup (SRS
 - `FullPairingCheck`: Validates every `G1`/`G2` encoding, curve membership, prime-order subgroup, canonical generators, non-zero `tau`, and batched pairing consistency across ALL `G1` and `G2` powers.
 - `BasePairingOnly`: Validates every `G1`/`G2` encoding, curve membership, prime-order subgroup, canonical generators, non-zero `tau`, and the base pairing `e([tau]G1, G2) == e(G1, [tau]G2)`. Use only when loading a ceremony file whose higher powers were already verified out-of-band.
 
-<div class="ref-item" id="kzg-VerifyResult"><a class="ref-name" href="#kzg-VerifyResult">kzg.VerifyResult</a></div>
+<div class="ref-item" id="kzg-VerifyResult"><a class="ref-name" href="#kzg-VerifyResult">kzg.VerifyResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L65" target="_blank" rel="noopener" aria-label="kzg.VerifyResult on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum VerifyResult { Valid, Invalid }
@@ -1092,7 +1104,7 @@ return `VerifyResult.Valid`, and well-formed inputs whose pairing equation does 
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="kzg-COMMITMENT_LEN"><a class="ref-name" href="#kzg-COMMITMENT_LEN">kzg.COMMITMENT_LEN</a></div>
+<div class="ref-item" id="kzg-COMMITMENT_LEN"><a class="ref-name" href="#kzg-COMMITMENT_LEN">kzg.COMMITMENT_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L23" target="_blank" rel="noopener" aria-label="kzg.COMMITMENT_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const COMMITMENT_LEN: u64
@@ -1100,7 +1112,7 @@ pub const COMMITMENT_LEN: u64
 
 Canonical byte length of a compressed KZG commitment (`G1`).
 
-<div class="ref-item" id="kzg-G1_COMPRESSED_LEN"><a class="ref-name" href="#kzg-G1_COMPRESSED_LEN">kzg.G1_COMPRESSED_LEN</a></div>
+<div class="ref-item" id="kzg-G1_COMPRESSED_LEN"><a class="ref-name" href="#kzg-G1_COMPRESSED_LEN">kzg.G1_COMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L11" target="_blank" rel="noopener" aria-label="kzg.G1_COMPRESSED_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const G1_COMPRESSED_LEN: u64
@@ -1108,7 +1120,7 @@ pub const G1_COMPRESSED_LEN: u64
 
 Canonical byte length of a Zcash-compressed BLS12-381 `G1` point.
 
-<div class="ref-item" id="kzg-G1_UNCOMPRESSED_LEN"><a class="ref-name" href="#kzg-G1_UNCOMPRESSED_LEN">kzg.G1_UNCOMPRESSED_LEN</a></div>
+<div class="ref-item" id="kzg-G1_UNCOMPRESSED_LEN"><a class="ref-name" href="#kzg-G1_UNCOMPRESSED_LEN">kzg.G1_UNCOMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L14" target="_blank" rel="noopener" aria-label="kzg.G1_UNCOMPRESSED_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const G1_UNCOMPRESSED_LEN: u64
@@ -1116,7 +1128,7 @@ pub const G1_UNCOMPRESSED_LEN: u64
 
 Byte length of a Zcash-uncompressed BLS12-381 `G1` point.
 
-<div class="ref-item" id="kzg-G2_COMPRESSED_LEN"><a class="ref-name" href="#kzg-G2_COMPRESSED_LEN">kzg.G2_COMPRESSED_LEN</a></div>
+<div class="ref-item" id="kzg-G2_COMPRESSED_LEN"><a class="ref-name" href="#kzg-G2_COMPRESSED_LEN">kzg.G2_COMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L17" target="_blank" rel="noopener" aria-label="kzg.G2_COMPRESSED_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const G2_COMPRESSED_LEN: u64
@@ -1124,7 +1136,7 @@ pub const G2_COMPRESSED_LEN: u64
 
 Canonical byte length of a Zcash-compressed BLS12-381 `G2` point.
 
-<div class="ref-item" id="kzg-G2_UNCOMPRESSED_LEN"><a class="ref-name" href="#kzg-G2_UNCOMPRESSED_LEN">kzg.G2_UNCOMPRESSED_LEN</a></div>
+<div class="ref-item" id="kzg-G2_UNCOMPRESSED_LEN"><a class="ref-name" href="#kzg-G2_UNCOMPRESSED_LEN">kzg.G2_UNCOMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L20" target="_blank" rel="noopener" aria-label="kzg.G2_UNCOMPRESSED_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const G2_UNCOMPRESSED_LEN: u64
@@ -1132,7 +1144,7 @@ pub const G2_UNCOMPRESSED_LEN: u64
 
 Byte length of a Zcash-uncompressed BLS12-381 `G2` point.
 
-<div class="ref-item" id="kzg-MAX_BATCH_OPENINGS"><a class="ref-name" href="#kzg-MAX_BATCH_OPENINGS">kzg.MAX_BATCH_OPENINGS</a></div>
+<div class="ref-item" id="kzg-MAX_BATCH_OPENINGS"><a class="ref-name" href="#kzg-MAX_BATCH_OPENINGS">kzg.MAX_BATCH_OPENINGS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L35" target="_blank" rel="noopener" aria-label="kzg.MAX_BATCH_OPENINGS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_BATCH_OPENINGS: u64
@@ -1140,7 +1152,7 @@ pub const MAX_BATCH_OPENINGS: u64
 
 Upper bound on openings admitted in a single `verify_batch` call.
 
-<div class="ref-item" id="kzg-MAX_SRS_G1_POINTS"><a class="ref-name" href="#kzg-MAX_SRS_G1_POINTS">kzg.MAX_SRS_G1_POINTS</a></div>
+<div class="ref-item" id="kzg-MAX_SRS_G1_POINTS"><a class="ref-name" href="#kzg-MAX_SRS_G1_POINTS">kzg.MAX_SRS_G1_POINTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L29" target="_blank" rel="noopener" aria-label="kzg.MAX_SRS_G1_POINTS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_SRS_G1_POINTS: u64
@@ -1148,7 +1160,7 @@ pub const MAX_SRS_G1_POINTS: u64
 
 Upper bound on `G1` SRS points admitted by `Setup` constructors (prevents OOM DoS).
 
-<div class="ref-item" id="kzg-MAX_SRS_G2_POINTS"><a class="ref-name" href="#kzg-MAX_SRS_G2_POINTS">kzg.MAX_SRS_G2_POINTS</a></div>
+<div class="ref-item" id="kzg-MAX_SRS_G2_POINTS"><a class="ref-name" href="#kzg-MAX_SRS_G2_POINTS">kzg.MAX_SRS_G2_POINTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L32" target="_blank" rel="noopener" aria-label="kzg.MAX_SRS_G2_POINTS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_SRS_G2_POINTS: u64
@@ -1156,7 +1168,7 @@ pub const MAX_SRS_G2_POINTS: u64
 
 Upper bound on `G2` SRS points admitted by `Setup` constructors (prevents OOM DoS).
 
-<div class="ref-item" id="kzg-PROOF_LEN"><a class="ref-name" href="#kzg-PROOF_LEN">kzg.PROOF_LEN</a></div>
+<div class="ref-item" id="kzg-PROOF_LEN"><a class="ref-name" href="#kzg-PROOF_LEN">kzg.PROOF_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L26" target="_blank" rel="noopener" aria-label="kzg.PROOF_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const PROOF_LEN: u64
@@ -1164,7 +1176,7 @@ pub const PROOF_LEN: u64
 
 Canonical byte length of a compressed KZG opening proof (`G1`).
 
-<div class="ref-item" id="kzg-SCALAR_LEN"><a class="ref-name" href="#kzg-SCALAR_LEN">kzg.SCALAR_LEN</a></div>
+<div class="ref-item" id="kzg-SCALAR_LEN"><a class="ref-name" href="#kzg-SCALAR_LEN">kzg.SCALAR_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L8" target="_blank" rel="noopener" aria-label="kzg.SCALAR_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const SCALAR_LEN: u64
@@ -1174,7 +1186,7 @@ Canonical byte length of a BLS12-381 scalar (`Fr`) element.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="kzg-Commitment-as_g1"><a class="ref-name" href="#kzg-Commitment-as_g1">kzg.Commitment.as_g1</a></div>
+<div class="ref-item" id="kzg-Commitment-as_g1"><a class="ref-name" href="#kzg-Commitment-as_g1">kzg.Commitment.as_g1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L195" target="_blank" rel="noopener" aria-label="kzg.Commitment.as_g1 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.as_g1(c: Commitment) -> G1Point
@@ -1182,7 +1194,7 @@ pub fn Commitment.as_g1(c: Commitment) -> G1Point
 
 Converts a `Commitment` to a `G1Point` without re-validating.
 
-<div class="ref-item" id="kzg-Commitment-from_g1"><a class="ref-name" href="#kzg-Commitment-from_g1">kzg.Commitment.from_g1</a></div>
+<div class="ref-item" id="kzg-Commitment-from_g1"><a class="ref-name" href="#kzg-Commitment-from_g1">kzg.Commitment.from_g1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L200" target="_blank" rel="noopener" aria-label="kzg.Commitment.from_g1 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.from_g1(p: G1Point) -> Commitment
@@ -1190,7 +1202,7 @@ pub fn Commitment.from_g1(p: G1Point) -> Commitment
 
 Wraps a validated `G1Point` as a `Commitment`.
 
-<div class="ref-item" id="kzg-Commitment-identity"><a class="ref-name" href="#kzg-Commitment-identity">kzg.Commitment.identity</a></div>
+<div class="ref-item" id="kzg-Commitment-identity"><a class="ref-name" href="#kzg-Commitment-identity">kzg.Commitment.identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L180" target="_blank" rel="noopener" aria-label="kzg.Commitment.identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.identity() -> Commitment
@@ -1198,7 +1210,7 @@ pub fn Commitment.identity() -> Commitment
 
 Returns the identity commitment (commitment to the zero polynomial).
 
-<div class="ref-item" id="kzg-Commitment-is_identity"><a class="ref-name" href="#kzg-Commitment-is_identity">kzg.Commitment.is_identity</a></div>
+<div class="ref-item" id="kzg-Commitment-is_identity"><a class="ref-name" href="#kzg-Commitment-is_identity">kzg.Commitment.is_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L185" target="_blank" rel="noopener" aria-label="kzg.Commitment.is_identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.is_identity(c: Commitment) -> bool
@@ -1206,7 +1218,7 @@ pub fn Commitment.is_identity(c: Commitment) -> bool
 
 Returns `true` when `c` is the identity commitment.
 
-<div class="ref-item" id="kzg-Commitment-to_compressed"><a class="ref-name" href="#kzg-Commitment-to_compressed">kzg.Commitment.to_compressed</a></div>
+<div class="ref-item" id="kzg-Commitment-to_compressed"><a class="ref-name" href="#kzg-Commitment-to_compressed">kzg.Commitment.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L190" target="_blank" rel="noopener" aria-label="kzg.Commitment.to_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Commitment.to_compressed(c: Commitment) -> [u8; 48]
@@ -1214,7 +1226,7 @@ pub fn Commitment.to_compressed(c: Commitment) -> [u8; 48]
 
 Returns the canonical 48-byte Zcash compressed representation of `c`.
 
-<div class="ref-item" id="kzg-G1Point-identity"><a class="ref-name" href="#kzg-G1Point-identity">kzg.G1Point.identity</a></div>
+<div class="ref-item" id="kzg-G1Point-identity"><a class="ref-name" href="#kzg-G1Point-identity">kzg.G1Point.identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L150" target="_blank" rel="noopener" aria-label="kzg.G1Point.identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.identity() -> G1Point
@@ -1222,7 +1234,7 @@ pub fn G1Point.identity() -> G1Point
 
 Returns the `G1` identity element (point at infinity).
 
-<div class="ref-item" id="kzg-G1Point-is_identity"><a class="ref-name" href="#kzg-G1Point-is_identity">kzg.G1Point.is_identity</a></div>
+<div class="ref-item" id="kzg-G1Point-is_identity"><a class="ref-name" href="#kzg-G1Point-is_identity">kzg.G1Point.is_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L155" target="_blank" rel="noopener" aria-label="kzg.G1Point.is_identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.is_identity(p: G1Point) -> bool
@@ -1230,7 +1242,7 @@ pub fn G1Point.is_identity(p: G1Point) -> bool
 
 Returns `true` when `p` is the `G1` point at infinity.
 
-<div class="ref-item" id="kzg-G1Point-to_compressed"><a class="ref-name" href="#kzg-G1Point-to_compressed">kzg.G1Point.to_compressed</a></div>
+<div class="ref-item" id="kzg-G1Point-to_compressed"><a class="ref-name" href="#kzg-G1Point-to_compressed">kzg.G1Point.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L160" target="_blank" rel="noopener" aria-label="kzg.G1Point.to_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G1Point.to_compressed(p: G1Point) -> [u8; 48]
@@ -1238,7 +1250,7 @@ pub fn G1Point.to_compressed(p: G1Point) -> [u8; 48]
 
 Returns the canonical 48-byte Zcash compressed representation of `p`.
 
-<div class="ref-item" id="kzg-G2Point-identity"><a class="ref-name" href="#kzg-G2Point-identity">kzg.G2Point.identity</a></div>
+<div class="ref-item" id="kzg-G2Point-identity"><a class="ref-name" href="#kzg-G2Point-identity">kzg.G2Point.identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L165" target="_blank" rel="noopener" aria-label="kzg.G2Point.identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.identity() -> G2Point
@@ -1246,7 +1258,7 @@ pub fn G2Point.identity() -> G2Point
 
 Returns the `G2` identity element (point at infinity).
 
-<div class="ref-item" id="kzg-G2Point-is_identity"><a class="ref-name" href="#kzg-G2Point-is_identity">kzg.G2Point.is_identity</a></div>
+<div class="ref-item" id="kzg-G2Point-is_identity"><a class="ref-name" href="#kzg-G2Point-is_identity">kzg.G2Point.is_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L170" target="_blank" rel="noopener" aria-label="kzg.G2Point.is_identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.is_identity(p: G2Point) -> bool
@@ -1254,7 +1266,7 @@ pub fn G2Point.is_identity(p: G2Point) -> bool
 
 Returns `true` when `p` is the `G2` point at infinity.
 
-<div class="ref-item" id="kzg-G2Point-to_compressed"><a class="ref-name" href="#kzg-G2Point-to_compressed">kzg.G2Point.to_compressed</a></div>
+<div class="ref-item" id="kzg-G2Point-to_compressed"><a class="ref-name" href="#kzg-G2Point-to_compressed">kzg.G2Point.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L175" target="_blank" rel="noopener" aria-label="kzg.G2Point.to_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn G2Point.to_compressed(p: G2Point) -> [u8; 96]
@@ -1262,7 +1274,7 @@ pub fn G2Point.to_compressed(p: G2Point) -> [u8; 96]
 
 Returns the canonical 96-byte Zcash compressed representation of `p`.
 
-<div class="ref-item" id="kzg-Proof-as_g1"><a class="ref-name" href="#kzg-Proof-as_g1">kzg.Proof.as_g1</a></div>
+<div class="ref-item" id="kzg-Proof-as_g1"><a class="ref-name" href="#kzg-Proof-as_g1">kzg.Proof.as_g1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L220" target="_blank" rel="noopener" aria-label="kzg.Proof.as_g1 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.as_g1(p: Proof) -> G1Point
@@ -1270,7 +1282,7 @@ pub fn Proof.as_g1(p: Proof) -> G1Point
 
 Converts a `Proof` to a `G1Point` without re-validating.
 
-<div class="ref-item" id="kzg-Proof-from_g1"><a class="ref-name" href="#kzg-Proof-from_g1">kzg.Proof.from_g1</a></div>
+<div class="ref-item" id="kzg-Proof-from_g1"><a class="ref-name" href="#kzg-Proof-from_g1">kzg.Proof.from_g1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L225" target="_blank" rel="noopener" aria-label="kzg.Proof.from_g1 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.from_g1(p: G1Point) -> Proof
@@ -1278,7 +1290,7 @@ pub fn Proof.from_g1(p: G1Point) -> Proof
 
 Wraps a validated `G1Point` as a `Proof`.
 
-<div class="ref-item" id="kzg-Proof-identity"><a class="ref-name" href="#kzg-Proof-identity">kzg.Proof.identity</a></div>
+<div class="ref-item" id="kzg-Proof-identity"><a class="ref-name" href="#kzg-Proof-identity">kzg.Proof.identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L205" target="_blank" rel="noopener" aria-label="kzg.Proof.identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.identity() -> Proof
@@ -1286,7 +1298,7 @@ pub fn Proof.identity() -> Proof
 
 Returns the identity proof (e.g. opening witness for any constant polynomial).
 
-<div class="ref-item" id="kzg-Proof-is_identity"><a class="ref-name" href="#kzg-Proof-is_identity">kzg.Proof.is_identity</a></div>
+<div class="ref-item" id="kzg-Proof-is_identity"><a class="ref-name" href="#kzg-Proof-is_identity">kzg.Proof.is_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L210" target="_blank" rel="noopener" aria-label="kzg.Proof.is_identity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.is_identity(p: Proof) -> bool
@@ -1294,7 +1306,7 @@ pub fn Proof.is_identity(p: Proof) -> bool
 
 Returns `true` when `p` is the identity proof.
 
-<div class="ref-item" id="kzg-Proof-to_compressed"><a class="ref-name" href="#kzg-Proof-to_compressed">kzg.Proof.to_compressed</a></div>
+<div class="ref-item" id="kzg-Proof-to_compressed"><a class="ref-name" href="#kzg-Proof-to_compressed">kzg.Proof.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L215" target="_blank" rel="noopener" aria-label="kzg.Proof.to_compressed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Proof.to_compressed(p: Proof) -> [u8; 48]
@@ -1302,7 +1314,7 @@ pub fn Proof.to_compressed(p: Proof) -> [u8; 48]
 
 Returns the canonical 48-byte Zcash compressed representation of `p`.
 
-<div class="ref-item" id="kzg-VerifyResult-is_valid"><a class="ref-name" href="#kzg-VerifyResult-is_valid">kzg.VerifyResult.is_valid</a></div>
+<div class="ref-item" id="kzg-VerifyResult-is_valid"><a class="ref-name" href="#kzg-VerifyResult-is_valid">kzg.VerifyResult.is_valid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kzg/types.blood#L71" target="_blank" rel="noopener" aria-label="kzg.VerifyResult.is_valid on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VerifyResult.is_valid(r: VerifyResult) -> bool

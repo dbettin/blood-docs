@@ -7,7 +7,7 @@ description: Early. Semantic versions and version requirements. 49 public items.
 blood pkg add semver
 ```
 
-This page has the README from [pkg/semver](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/semver) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/semver](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/semver) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Strict SemVer 2.0.0 parsing, ordering, formatting, and Cargo-dialect version requirements. Pure Blood: `caps: []`, no FFI, no `unsafe`, no dependencies beyond `std`.
 
@@ -60,7 +60,7 @@ Empty `Prerelease`/`BuildMetadata` tags have no runtime construction/drop; non-e
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -71,9 +71,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/semver/error.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/error.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="semver-Error"><a class="ref-name" href="#semver-Error">semver.Error</a></div>
+<div class="ref-item" id="semver-Error"><a class="ref-name" href="#semver-Error">semver.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/error.blood#L35" target="_blank" rel="noopener" aria-label="semver.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Error { kind: ErrorKind, position: Position, at: u64 }
@@ -84,7 +86,7 @@ or `VersionReq` fails. `at` is the 0-based byte offset in the input where failur
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="semver-ErrorKind"><a class="ref-name" href="#semver-ErrorKind">semver.ErrorKind</a></div>
+<div class="ref-item" id="semver-ErrorKind"><a class="ref-name" href="#semver-ErrorKind">semver.ErrorKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/error.blood#L18" target="_blank" rel="noopener" aria-label="semver.ErrorKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ErrorKind { Empty, UnexpectedEnd, UnexpectedChar, LeadingZero, Overflow, EmptySegment, IllegalCharacter, ExpectedComma, WildcardNotAlone, UnexpectedAfterWildcard, ExcessiveComparators }
@@ -92,7 +94,7 @@ pub enum ErrorKind { Empty, UnexpectedEnd, UnexpectedChar, LeadingZero, Overflow
 
 Classification of a SemVer 2.0.0 or Cargo-dialect requirement parse error.
 
-<div class="ref-item" id="semver-Position"><a class="ref-name" href="#semver-Position">semver.Position</a></div>
+<div class="ref-item" id="semver-Position"><a class="ref-name" href="#semver-Position">semver.Position</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/error.blood#L6" target="_blank" rel="noopener" aria-label="semver.Position on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Position { Major, Minor, Patch, Pre, Build, Op, Req }
@@ -107,9 +109,11 @@ Position within a version or requirement string where parsing failed.
 
 ## pkg/semver/ident.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="semver-BuildMetadata"><a class="ref-name" href="#semver-BuildMetadata">semver.BuildMetadata</a></div>
+<div class="ref-item" id="semver-BuildMetadata"><a class="ref-name" href="#semver-BuildMetadata">semver.BuildMetadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L50" target="_blank" rel="noopener" aria-label="semver.BuildMetadata on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct BuildMetadata
@@ -123,7 +127,7 @@ Stored as payload-niche `Option<str>` (24 bytes): `.None` constructs and drops w
 runtime calls, and non-empty tags up to 23 bytes stay inline in `str` SSO with zero heap
 allocations.
 
-<div class="ref-item" id="semver-Prerelease"><a class="ref-name" href="#semver-Prerelease">semver.Prerelease</a></div>
+<div class="ref-item" id="semver-Prerelease"><a class="ref-name" href="#semver-Prerelease">semver.Prerelease</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L36" target="_blank" rel="noopener" aria-label="semver.Prerelease on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Prerelease
@@ -139,7 +143,7 @@ allocations.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="semver-BuildMetadata-EMPTY"><a class="ref-name" href="#semver-BuildMetadata-EMPTY">semver.BuildMetadata.EMPTY</a></div>
+<div class="ref-item" id="semver-BuildMetadata-EMPTY"><a class="ref-name" href="#semver-BuildMetadata-EMPTY">semver.BuildMetadata.EMPTY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L55" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.EMPTY on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const BuildMetadata.EMPTY: BuildMetadata
@@ -147,7 +151,7 @@ pub const BuildMetadata.EMPTY: BuildMetadata
 
 The empty build metadata tag.
 
-<div class="ref-item" id="semver-Prerelease-EMPTY"><a class="ref-name" href="#semver-Prerelease-EMPTY">semver.Prerelease.EMPTY</a></div>
+<div class="ref-item" id="semver-Prerelease-EMPTY"><a class="ref-name" href="#semver-Prerelease-EMPTY">semver.Prerelease.EMPTY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L41" target="_blank" rel="noopener" aria-label="semver.Prerelease.EMPTY on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const Prerelease.EMPTY: Prerelease
@@ -157,7 +161,7 @@ The empty pre-release tag representing a normal (non-prerelease) version.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="semver-BuildMetadata-as_str"><a class="ref-name" href="#semver-BuildMetadata-as_str">semver.BuildMetadata.as_str</a></div>
+<div class="ref-item" id="semver-BuildMetadata-as_str"><a class="ref-name" href="#semver-BuildMetadata-as_str">semver.BuildMetadata.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L174" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.as_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BuildMetadata.as_str(b: BuildMetadata) -> view str
@@ -165,7 +169,7 @@ pub fn BuildMetadata.as_str(b: BuildMetadata) -> view str
 
 Returns the validated build metadata text without any leading `+` (`""` when empty).
 
-<div class="ref-item" id="semver-BuildMetadata-is_empty"><a class="ref-name" href="#semver-BuildMetadata-is_empty">semver.BuildMetadata.is_empty</a></div>
+<div class="ref-item" id="semver-BuildMetadata-is_empty"><a class="ref-name" href="#semver-BuildMetadata-is_empty">semver.BuildMetadata.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L183" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BuildMetadata.is_empty(b: BuildMetadata) -> bool
@@ -173,7 +177,7 @@ pub fn BuildMetadata.is_empty(b: BuildMetadata) -> bool
 
 Whether this build metadata tag is empty.
 
-<div class="ref-item" id="semver-BuildMetadata-len"><a class="ref-name" href="#semver-BuildMetadata-len">semver.BuildMetadata.len</a></div>
+<div class="ref-item" id="semver-BuildMetadata-len"><a class="ref-name" href="#semver-BuildMetadata-len">semver.BuildMetadata.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L187" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BuildMetadata.len(b: BuildMetadata) -> u64
@@ -181,7 +185,7 @@ pub fn BuildMetadata.len(b: BuildMetadata) -> u64
 
 Byte length of the build metadata tag (0 when empty).
 
-<div class="ref-item" id="semver-BuildMetadata-parse"><a class="ref-name" href="#semver-BuildMetadata-parse">semver.BuildMetadata.parse</a></div>
+<div class="ref-item" id="semver-BuildMetadata-parse"><a class="ref-name" href="#semver-BuildMetadata-parse">semver.BuildMetadata.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L127" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BuildMetadata.parse(input: str) -> BuildMetadata fails { Error }
@@ -189,7 +193,7 @@ pub fn BuildMetadata.parse(input: str) -> BuildMetadata fails { Error }
 
 Parses a `BuildMetadata` from `input`. An empty string returns `BuildMetadata.EMPTY`.
 
-<div class="ref-item" id="semver-BuildMetadata-parse_bytes"><a class="ref-name" href="#semver-BuildMetadata-parse_bytes">semver.BuildMetadata.parse_bytes</a></div>
+<div class="ref-item" id="semver-BuildMetadata-parse_bytes"><a class="ref-name" href="#semver-BuildMetadata-parse_bytes">semver.BuildMetadata.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L138" target="_blank" rel="noopener" aria-label="semver.BuildMetadata.parse_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn BuildMetadata.parse_bytes(bytes: [u8]) -> BuildMetadata fails { Error }
@@ -197,7 +201,7 @@ pub fn BuildMetadata.parse_bytes(bytes: [u8]) -> BuildMetadata fails { Error }
 
 Parses a `BuildMetadata` from raw ASCII bytes. An empty slice returns `BuildMetadata.EMPTY`.
 
-<div class="ref-item" id="semver-Prerelease-as_str"><a class="ref-name" href="#semver-Prerelease-as_str">semver.Prerelease.as_str</a></div>
+<div class="ref-item" id="semver-Prerelease-as_str"><a class="ref-name" href="#semver-Prerelease-as_str">semver.Prerelease.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L152" target="_blank" rel="noopener" aria-label="semver.Prerelease.as_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Prerelease.as_str(p: Prerelease) -> view str
@@ -205,7 +209,7 @@ pub fn Prerelease.as_str(p: Prerelease) -> view str
 
 Returns the validated pre-release text without any leading `-` (`""` when empty).
 
-<div class="ref-item" id="semver-Prerelease-is_empty"><a class="ref-name" href="#semver-Prerelease-is_empty">semver.Prerelease.is_empty</a></div>
+<div class="ref-item" id="semver-Prerelease-is_empty"><a class="ref-name" href="#semver-Prerelease-is_empty">semver.Prerelease.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L161" target="_blank" rel="noopener" aria-label="semver.Prerelease.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Prerelease.is_empty(p: Prerelease) -> bool
@@ -213,7 +217,7 @@ pub fn Prerelease.is_empty(p: Prerelease) -> bool
 
 Whether this pre-release tag is empty (normal release).
 
-<div class="ref-item" id="semver-Prerelease-len"><a class="ref-name" href="#semver-Prerelease-len">semver.Prerelease.len</a></div>
+<div class="ref-item" id="semver-Prerelease-len"><a class="ref-name" href="#semver-Prerelease-len">semver.Prerelease.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L165" target="_blank" rel="noopener" aria-label="semver.Prerelease.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Prerelease.len(p: Prerelease) -> u64
@@ -221,7 +225,7 @@ pub fn Prerelease.len(p: Prerelease) -> u64
 
 Byte length of the pre-release tag (0 when empty).
 
-<div class="ref-item" id="semver-Prerelease-parse"><a class="ref-name" href="#semver-Prerelease-parse">semver.Prerelease.parse</a></div>
+<div class="ref-item" id="semver-Prerelease-parse"><a class="ref-name" href="#semver-Prerelease-parse">semver.Prerelease.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L103" target="_blank" rel="noopener" aria-label="semver.Prerelease.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Prerelease.parse(input: str) -> Prerelease fails { Error }
@@ -229,7 +233,7 @@ pub fn Prerelease.parse(input: str) -> Prerelease fails { Error }
 
 Parses a `Prerelease` from `input`. An empty string returns `Prerelease.EMPTY`.
 
-<div class="ref-item" id="semver-Prerelease-parse_bytes"><a class="ref-name" href="#semver-Prerelease-parse_bytes">semver.Prerelease.parse_bytes</a></div>
+<div class="ref-item" id="semver-Prerelease-parse_bytes"><a class="ref-name" href="#semver-Prerelease-parse_bytes">semver.Prerelease.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/ident.blood#L114" target="_blank" rel="noopener" aria-label="semver.Prerelease.parse_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Prerelease.parse_bytes(bytes: [u8]) -> Prerelease fails { Error }
@@ -244,9 +248,11 @@ Parses a `Prerelease` from raw ASCII bytes. An empty slice returns `Prerelease.E
 
 ## pkg/semver/req.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="semver-Comparator"><a class="ref-name" href="#semver-Comparator">semver.Comparator</a></div>
+<div class="ref-item" id="semver-Comparator"><a class="ref-name" href="#semver-Comparator">semver.Comparator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L36" target="_blank" rel="noopener" aria-label="semver.Comparator on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Comparator { op: Op, major: u64, minor: std.Option<u64>, patch: std.Option<u64>, pre: Prerelease }
@@ -254,7 +260,7 @@ pub struct Comparator { op: Op, major: u64, minor: std.Option<u64>, patch: std.O
 
 One comparator inside a `VersionReq`, such as `>=1.2.3`, `^1.2`, `~0.4.0`, or `1.2.*`.
 
-<div class="ref-item" id="semver-VersionReq"><a class="ref-name" href="#semver-VersionReq">semver.VersionReq</a></div>
+<div class="ref-item" id="semver-VersionReq"><a class="ref-name" href="#semver-VersionReq">semver.VersionReq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L64" target="_blank" rel="noopener" aria-label="semver.VersionReq on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct VersionReq
@@ -264,7 +270,7 @@ A parsed SemVer version requirement (logical AND of 0..=32 comparators).
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="semver-Op"><a class="ref-name" href="#semver-Op">semver.Op</a></div>
+<div class="ref-item" id="semver-Op"><a class="ref-name" href="#semver-Op">semver.Op</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L24" target="_blank" rel="noopener" aria-label="semver.Op on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Op { Exact, Greater, GreaterEq, Less, LessEq, Tilde, Caret, Wildcard }
@@ -274,7 +280,7 @@ Version requirement comparison operator.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="semver-MAX_COMPARATORS"><a class="ref-name" href="#semver-MAX_COMPARATORS">semver.MAX_COMPARATORS</a></div>
+<div class="ref-item" id="semver-MAX_COMPARATORS"><a class="ref-name" href="#semver-MAX_COMPARATORS">semver.MAX_COMPARATORS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L16" target="_blank" rel="noopener" aria-label="semver.MAX_COMPARATORS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_COMPARATORS: u64
@@ -282,7 +288,7 @@ pub const MAX_COMPARATORS: u64
 
 Maximum number of comma-separated comparators accepted by `VersionReq.parse`.
 
-<div class="ref-item" id="semver-VersionReq-STAR"><a class="ref-name" href="#semver-VersionReq-STAR">semver.VersionReq.STAR</a></div>
+<div class="ref-item" id="semver-VersionReq-STAR"><a class="ref-name" href="#semver-VersionReq-STAR">semver.VersionReq.STAR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L70" target="_blank" rel="noopener" aria-label="semver.VersionReq.STAR on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const VersionReq.STAR: VersionReq
@@ -292,7 +298,7 @@ The wildcard requirement `*` matching any non-prerelease version.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="semver-Comparator-matches"><a class="ref-name" href="#semver-Comparator-matches">semver.Comparator.matches</a></div>
+<div class="ref-item" id="semver-Comparator-matches"><a class="ref-name" href="#semver-Comparator-matches">semver.Comparator.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L551" target="_blank" rel="noopener" aria-label="semver.Comparator.matches on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Comparator.matches(cmp: Comparator, ver: Version) -> bool
@@ -301,7 +307,7 @@ pub fn Comparator.matches(cmp: Comparator, ver: Version) -> bool
 Evaluates whether `ver` satisfies this single `Comparator`, enforcing the Cargo pre-release
 opt-in rule with zero clones and zero heap allocations.
 
-<div class="ref-item" id="semver-Comparator-parse"><a class="ref-name" href="#semver-Comparator-parse">semver.Comparator.parse</a></div>
+<div class="ref-item" id="semver-Comparator-parse"><a class="ref-name" href="#semver-Comparator-parse">semver.Comparator.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L251" target="_blank" rel="noopener" aria-label="semver.Comparator.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Comparator.parse(input: str) -> Comparator fails { Error }
@@ -309,7 +315,7 @@ pub fn Comparator.parse(input: str) -> Comparator fails { Error }
 
 Parses a single `Comparator` from `input`.
 
-<div class="ref-item" id="semver-Comparator-parse_bytes"><a class="ref-name" href="#semver-Comparator-parse_bytes">semver.Comparator.parse_bytes</a></div>
+<div class="ref-item" id="semver-Comparator-parse_bytes"><a class="ref-name" href="#semver-Comparator-parse_bytes">semver.Comparator.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L262" target="_blank" rel="noopener" aria-label="semver.Comparator.parse_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Comparator.parse_bytes(bytes: [u8]) -> Comparator fails { Error }
@@ -317,7 +323,7 @@ pub fn Comparator.parse_bytes(bytes: [u8]) -> Comparator fails { Error }
 
 Parses a single `Comparator` from raw ASCII bytes.
 
-<div class="ref-item" id="semver-Comparator-push_to"><a class="ref-name" href="#semver-Comparator-push_to">semver.Comparator.push_to</a></div>
+<div class="ref-item" id="semver-Comparator-push_to"><a class="ref-name" href="#semver-Comparator-push_to">semver.Comparator.push_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L622" target="_blank" rel="noopener" aria-label="semver.Comparator.push_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Comparator.push_to(cmp: Comparator, mut s: str)
@@ -325,7 +331,7 @@ pub fn Comparator.push_to(cmp: Comparator, mut s: str)
 
 Appends the canonical textual form of `cmp` onto `s`.
 
-<div class="ref-item" id="semver-Comparator-to_str"><a class="ref-name" href="#semver-Comparator-to_str">semver.Comparator.to_str</a></div>
+<div class="ref-item" id="semver-Comparator-to_str"><a class="ref-name" href="#semver-Comparator-to_str">semver.Comparator.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L627" target="_blank" rel="noopener" aria-label="semver.Comparator.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Comparator.to_str(cmp: Comparator) -> str
@@ -333,7 +339,7 @@ pub fn Comparator.to_str(cmp: Comparator) -> str
 
 Formats `cmp` into an owned `str`.
 
-<div class="ref-item" id="semver-VersionReq-comparator_cloned"><a class="ref-name" href="#semver-VersionReq-comparator_cloned">semver.VersionReq.comparator_cloned</a></div>
+<div class="ref-item" id="semver-VersionReq-comparator_cloned"><a class="ref-name" href="#semver-VersionReq-comparator_cloned">semver.VersionReq.comparator_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L416" target="_blank" rel="noopener" aria-label="semver.VersionReq.comparator_cloned on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.comparator_cloned(req: VersionReq, index: u64) -> Option<Comparator>
@@ -341,7 +347,7 @@ pub fn VersionReq.comparator_cloned(req: VersionReq, index: u64) -> Option<Compa
 
 Returns a clone of the `index`-th comparator, or `.None` if out of bounds.
 
-<div class="ref-item" id="semver-VersionReq-comparators"><a class="ref-name" href="#semver-VersionReq-comparators">semver.VersionReq.comparators</a></div>
+<div class="ref-item" id="semver-VersionReq-comparators"><a class="ref-name" href="#semver-VersionReq-comparators">semver.VersionReq.comparators</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L430" target="_blank" rel="noopener" aria-label="semver.VersionReq.comparators on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.comparators(req: VersionReq) -> Vec<Comparator>
@@ -349,7 +355,7 @@ pub fn VersionReq.comparators(req: VersionReq) -> Vec<Comparator>
 
 Returns all comparators as an owned `Vec<Comparator>`.
 
-<div class="ref-item" id="semver-VersionReq-from_comparators"><a class="ref-name" href="#semver-VersionReq-from_comparators">semver.VersionReq.from_comparators</a></div>
+<div class="ref-item" id="semver-VersionReq-from_comparators"><a class="ref-name" href="#semver-VersionReq-from_comparators">semver.VersionReq.from_comparators</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L370" target="_blank" rel="noopener" aria-label="semver.VersionReq.from_comparators on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.from_comparators(move comparators: Vec<Comparator>) -> VersionReq
@@ -357,7 +363,7 @@ pub fn VersionReq.from_comparators(move comparators: Vec<Comparator>) -> Version
 
 Builds a `VersionReq` from a list of comparators (empty list produces `VersionReq.STAR`).
 
-<div class="ref-item" id="semver-VersionReq-is_any"><a class="ref-name" href="#semver-VersionReq-is_any">semver.VersionReq.is_any</a></div>
+<div class="ref-item" id="semver-VersionReq-is_any"><a class="ref-name" href="#semver-VersionReq-is_any">semver.VersionReq.is_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L400" target="_blank" rel="noopener" aria-label="semver.VersionReq.is_any on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.is_any(req: VersionReq) -> bool
@@ -365,7 +371,7 @@ pub fn VersionReq.is_any(req: VersionReq) -> bool
 
 Whether `req` is the empty/wildcard requirement `*`.
 
-<div class="ref-item" id="semver-VersionReq-len"><a class="ref-name" href="#semver-VersionReq-len">semver.VersionReq.len</a></div>
+<div class="ref-item" id="semver-VersionReq-len"><a class="ref-name" href="#semver-VersionReq-len">semver.VersionReq.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L406" target="_blank" rel="noopener" aria-label="semver.VersionReq.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.len(req: VersionReq) -> u64
@@ -373,7 +379,7 @@ pub fn VersionReq.len(req: VersionReq) -> u64
 
 Number of comparators in `req` (`0` for `*`).
 
-<div class="ref-item" id="semver-VersionReq-matches"><a class="ref-name" href="#semver-VersionReq-matches">semver.VersionReq.matches</a></div>
+<div class="ref-item" id="semver-VersionReq-matches"><a class="ref-name" href="#semver-VersionReq-matches">semver.VersionReq.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L561" target="_blank" rel="noopener" aria-label="semver.VersionReq.matches on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.matches(req: VersionReq, ver: Version) -> bool
@@ -381,7 +387,7 @@ pub fn VersionReq.matches(req: VersionReq, ver: Version) -> bool
 
 Evaluates whether `ver` satisfies `req` under Cargo-dialect SemVer semantics.
 
-<div class="ref-item" id="semver-VersionReq-parse"><a class="ref-name" href="#semver-VersionReq-parse">semver.VersionReq.parse</a></div>
+<div class="ref-item" id="semver-VersionReq-parse"><a class="ref-name" href="#semver-VersionReq-parse">semver.VersionReq.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L359" target="_blank" rel="noopener" aria-label="semver.VersionReq.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.parse(input: str) -> VersionReq fails { Error }
@@ -389,7 +395,7 @@ pub fn VersionReq.parse(input: str) -> VersionReq fails { Error }
 
 Parses a Cargo-dialect `VersionReq` from `input`.
 
-<div class="ref-item" id="semver-VersionReq-parse_bytes"><a class="ref-name" href="#semver-VersionReq-parse_bytes">semver.VersionReq.parse_bytes</a></div>
+<div class="ref-item" id="semver-VersionReq-parse_bytes"><a class="ref-name" href="#semver-VersionReq-parse_bytes">semver.VersionReq.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L365" target="_blank" rel="noopener" aria-label="semver.VersionReq.parse_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.parse_bytes(bytes: [u8]) -> VersionReq fails { Error }
@@ -397,7 +403,7 @@ pub fn VersionReq.parse_bytes(bytes: [u8]) -> VersionReq fails { Error }
 
 Parses a Cargo-dialect `VersionReq` from raw ASCII bytes.
 
-<div class="ref-item" id="semver-VersionReq-push_to"><a class="ref-name" href="#semver-VersionReq-push_to">semver.VersionReq.push_to</a></div>
+<div class="ref-item" id="semver-VersionReq-push_to"><a class="ref-name" href="#semver-VersionReq-push_to">semver.VersionReq.push_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L634" target="_blank" rel="noopener" aria-label="semver.VersionReq.push_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.push_to(req: VersionReq, mut s: str)
@@ -405,7 +411,7 @@ pub fn VersionReq.push_to(req: VersionReq, mut s: str)
 
 Appends the canonical textual form of `req` onto `s` (`"*"` when empty).
 
-<div class="ref-item" id="semver-VersionReq-to_str"><a class="ref-name" href="#semver-VersionReq-to_str">semver.VersionReq.to_str</a></div>
+<div class="ref-item" id="semver-VersionReq-to_str"><a class="ref-name" href="#semver-VersionReq-to_str">semver.VersionReq.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/req.blood#L653" target="_blank" rel="noopener" aria-label="semver.VersionReq.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn VersionReq.to_str(req: VersionReq) -> str
@@ -420,9 +426,11 @@ Formats `req` into an owned `str`.
 
 ## pkg/semver/version.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="semver-Version"><a class="ref-name" href="#semver-Version">semver.Version</a></div>
+<div class="ref-item" id="semver-Version"><a class="ref-name" href="#semver-Version">semver.Version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L13" target="_blank" rel="noopener" aria-label="semver.Version on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Version { major: u64, minor: u64, patch: u64, pre: Prerelease, build: BuildMetadata }
@@ -440,7 +448,7 @@ while `pre` (`Prerelease`) and `build` (`BuildMetadata`) enforce their own synta
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="semver-Version-cmp_precedence"><a class="ref-name" href="#semver-Version-cmp_precedence">semver.Version.cmp_precedence</a></div>
+<div class="ref-item" id="semver-Version-cmp_precedence"><a class="ref-name" href="#semver-Version-cmp_precedence">semver.Version.cmp_precedence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L219" target="_blank" rel="noopener" aria-label="semver.Version.cmp_precedence on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.cmp_precedence(a: Version, b: Version) -> Ordering
@@ -448,7 +456,7 @@ pub fn Version.cmp_precedence(a: Version, b: Version) -> Ordering
 
 Compares `a` and `b` according to SemVer 2.0.0 §11 precedence, ignoring `build` metadata.
 
-<div class="ref-item" id="semver-Version-eq_precedence"><a class="ref-name" href="#semver-Version-eq_precedence">semver.Version.eq_precedence</a></div>
+<div class="ref-item" id="semver-Version-eq_precedence"><a class="ref-name" href="#semver-Version-eq_precedence">semver.Version.eq_precedence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L240" target="_blank" rel="noopener" aria-label="semver.Version.eq_precedence on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.eq_precedence(a: Version, b: Version) -> bool
@@ -456,7 +464,7 @@ pub fn Version.eq_precedence(a: Version, b: Version) -> bool
 
 Whether `a` and `b` have identical SemVer 2.0.0 §11 precedence (ignoring `build` metadata).
 
-<div class="ref-item" id="semver-Version-format_into"><a class="ref-name" href="#semver-Version-format_into">semver.Version.format_into</a></div>
+<div class="ref-item" id="semver-Version-format_into"><a class="ref-name" href="#semver-Version-format_into">semver.Version.format_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L264" target="_blank" rel="noopener" aria-label="semver.Version.format_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.format_into(v: Version, mut buf: [u8]) -> u64 fails { std.Overflow }
@@ -465,7 +473,7 @@ pub fn Version.format_into(v: Version, mut buf: [u8]) -> u64 fails { std.Overflo
 Formats `v` into `buf` with zero heap allocations, returning the number of bytes written.
 Fails with `std.Overflow` if `buf.len() < v.formatted_len()`.
 
-<div class="ref-item" id="semver-Version-formatted_len"><a class="ref-name" href="#semver-Version-formatted_len">semver.Version.formatted_len</a></div>
+<div class="ref-item" id="semver-Version-formatted_len"><a class="ref-name" href="#semver-Version-formatted_len">semver.Version.formatted_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L247" target="_blank" rel="noopener" aria-label="semver.Version.formatted_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.formatted_len(v: Version) -> u64
@@ -473,7 +481,7 @@ pub fn Version.formatted_len(v: Version) -> u64
 
 Exact formatted byte length of `v` in canonical `major.minor.patch[-pre][+build]` form.
 
-<div class="ref-item" id="semver-Version-has_build"><a class="ref-name" href="#semver-Version-has_build">semver.Version.has_build</a></div>
+<div class="ref-item" id="semver-Version-has_build"><a class="ref-name" href="#semver-Version-has_build">semver.Version.has_build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L215" target="_blank" rel="noopener" aria-label="semver.Version.has_build on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.has_build(v: Version) -> bool
@@ -481,7 +489,7 @@ pub fn Version.has_build(v: Version) -> bool
 
 Whether `v` carries non-empty build metadata.
 
-<div class="ref-item" id="semver-Version-is_prerelease"><a class="ref-name" href="#semver-Version-is_prerelease">semver.Version.is_prerelease</a></div>
+<div class="ref-item" id="semver-Version-is_prerelease"><a class="ref-name" href="#semver-Version-is_prerelease">semver.Version.is_prerelease</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L211" target="_blank" rel="noopener" aria-label="semver.Version.is_prerelease on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.is_prerelease(v: Version) -> bool
@@ -489,7 +497,7 @@ pub fn Version.is_prerelease(v: Version) -> bool
 
 Whether `v` carries a non-empty pre-release tag.
 
-<div class="ref-item" id="semver-Version-new"><a class="ref-name" href="#semver-Version-new">semver.Version.new</a></div>
+<div class="ref-item" id="semver-Version-new"><a class="ref-name" href="#semver-Version-new">semver.Version.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L23" target="_blank" rel="noopener" aria-label="semver.Version.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.new(major: u64, minor: u64, patch: u64) -> Version
@@ -497,7 +505,7 @@ pub fn Version.new(major: u64, minor: u64, patch: u64) -> Version
 
 Creates a normal release version `major.minor.patch` with empty pre-release and build metadata.
 
-<div class="ref-item" id="semver-Version-parse"><a class="ref-name" href="#semver-Version-parse">semver.Version.parse</a></div>
+<div class="ref-item" id="semver-Version-parse"><a class="ref-name" href="#semver-Version-parse">semver.Version.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L198" target="_blank" rel="noopener" aria-label="semver.Version.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.parse(input: str) -> Version fails { Error }
@@ -508,7 +516,7 @@ Parses a strict SemVer 2.0.0 version from `input`.
 Rejects leading/trailing whitespace, `v`/`V` prefixes, missing minor/patch, leading zeros in
 numeric identifiers, overflows past `u64.MAX`, empty dot-separated segments, and non-ASCII bytes.
 
-<div class="ref-item" id="semver-Version-parse_bytes"><a class="ref-name" href="#semver-Version-parse_bytes">semver.Version.parse_bytes</a></div>
+<div class="ref-item" id="semver-Version-parse_bytes"><a class="ref-name" href="#semver-Version-parse_bytes">semver.Version.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L205" target="_blank" rel="noopener" aria-label="semver.Version.parse_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.parse_bytes(bytes: [u8]) -> Version fails { Error }
@@ -516,7 +524,7 @@ pub fn Version.parse_bytes(bytes: [u8]) -> Version fails { Error }
 
 Parses a strict SemVer 2.0.0 version from raw ASCII bytes.
 
-<div class="ref-item" id="semver-Version-push_to"><a class="ref-name" href="#semver-Version-push_to">semver.Version.push_to</a></div>
+<div class="ref-item" id="semver-Version-push_to"><a class="ref-name" href="#semver-Version-push_to">semver.Version.push_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L293" target="_blank" rel="noopener" aria-label="semver.Version.push_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.push_to(v: Version, mut s: str)
@@ -524,7 +532,7 @@ pub fn Version.push_to(v: Version, mut s: str)
 
 Appends the canonical SemVer 2.0.0 string representation of `v` onto `s`.
 
-<div class="ref-item" id="semver-Version-to_str"><a class="ref-name" href="#semver-Version-to_str">semver.Version.to_str</a></div>
+<div class="ref-item" id="semver-Version-to_str"><a class="ref-name" href="#semver-Version-to_str">semver.Version.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/semver/version.blood#L314" target="_blank" rel="noopener" aria-label="semver.Version.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Version.to_str(v: Version) -> str

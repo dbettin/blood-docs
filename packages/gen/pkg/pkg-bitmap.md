@@ -7,7 +7,7 @@ description: Early. Dense and Roaring bitmaps. 144 public items.
 blood pkg add bitmap
 ```
 
-This page has the README from [pkg/bitmap](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/bitmap) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/bitmap](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bitmap) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood dense and Roaring (32-bit and 64-bit) bitmaps with SIMD-accelerated set operations and portable Roaring Format Specification wire interoperability. `caps: []`, zero FFI, zero `unsafe`, no dependencies beyond `std`.
 
@@ -71,7 +71,7 @@ assert decoded == b && inter.len() == 2u64
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -84,6 +84,8 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/bitmap/container.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/container.blood)
+
 <p class="ref-kind">Trait implementations</p>
 
 <p class="ref-impls"><code id="bitmap-Default_for_Container">std.Default for bitmap.Container</code></p>
@@ -91,9 +93,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/bitmap/dense.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="bitmap-Dense"><a class="ref-name" href="#bitmap-Dense">bitmap.Dense</a></div>
+<div class="ref-item" id="bitmap-Dense"><a class="ref-name" href="#bitmap-Dense">bitmap.Dense</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L18" target="_blank" rel="noopener" aria-label="bitmap.Dense on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Dense
@@ -104,7 +108,7 @@ Dynamically growing dense bitmap of `u64` indices packed 64 bits per `u64` word.
 Canonical invariant: `words` never retains trailing zero words (`words.len() == 0` or
 `words[words.len() - 1] != 0`).
 
-<div class="ref-item" id="bitmap-Dense-Iter"><a class="ref-name" href="#bitmap-Dense-Iter">bitmap.Dense.Iter</a></div>
+<div class="ref-item" id="bitmap-Dense-Iter"><a class="ref-name" href="#bitmap-Dense-Iter">bitmap.Dense.Iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L23" target="_blank" rel="noopener" aria-label="bitmap.Dense.Iter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Dense.Iter
@@ -114,7 +118,7 @@ Pull iterator over the set bit indices of a `Dense` bitmap in ascending order.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="bitmap-Dense-MAX_BITS"><a class="ref-name" href="#bitmap-Dense-MAX_BITS">bitmap.Dense.MAX_BITS</a></div>
+<div class="ref-item" id="bitmap-Dense-MAX_BITS"><a class="ref-name" href="#bitmap-Dense-MAX_BITS">bitmap.Dense.MAX_BITS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L9" target="_blank" rel="noopener" aria-label="bitmap.Dense.MAX_BITS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const Dense.MAX_BITS: u64
@@ -122,7 +126,7 @@ pub const Dense.MAX_BITS: u64
 
 Exclusive upper bound on valid bit indices (`1_073_741_824` bits, `0..Dense.MAX_BITS`).
 
-<div class="ref-item" id="bitmap-Dense-MAX_WORDS"><a class="ref-name" href="#bitmap-Dense-MAX_WORDS">bitmap.Dense.MAX_WORDS</a></div>
+<div class="ref-item" id="bitmap-Dense-MAX_WORDS"><a class="ref-name" href="#bitmap-Dense-MAX_WORDS">bitmap.Dense.MAX_WORDS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L6" target="_blank" rel="noopener" aria-label="bitmap.Dense.MAX_WORDS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const Dense.MAX_WORDS: u64
@@ -132,7 +136,7 @@ Maximum number of `u64` words a `Dense` bitmap may hold (`16_777_216` words = `1
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="bitmap-Dense-clear"><a class="ref-name" href="#bitmap-Dense-clear">bitmap.Dense.clear</a></div>
+<div class="ref-item" id="bitmap-Dense-clear"><a class="ref-name" href="#bitmap-Dense-clear">bitmap.Dense.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L354" target="_blank" rel="noopener" aria-label="bitmap.Dense.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.clear(mut d: Dense)
@@ -140,7 +144,7 @@ pub fn Dense.clear(mut d: Dense)
 
 Removes all bits while preserving allocated backing capacity.
 
-<div class="ref-item" id="bitmap-Dense-contains"><a class="ref-name" href="#bitmap-Dense-contains">bitmap.Dense.contains</a></div>
+<div class="ref-item" id="bitmap-Dense-contains"><a class="ref-name" href="#bitmap-Dense-contains">bitmap.Dense.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L184" target="_blank" rel="noopener" aria-label="bitmap.Dense.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.contains(d: Dense, bit: u64) -> bool
@@ -148,7 +152,7 @@ pub fn Dense.contains(d: Dense, bit: u64) -> bool
 
 Whether bit `bit` is set in `d`.
 
-<div class="ref-item" id="bitmap-Dense-contains_range"><a class="ref-name" href="#bitmap-Dense-contains_range">bitmap.Dense.contains_range</a></div>
+<div class="ref-item" id="bitmap-Dense-contains_range"><a class="ref-name" href="#bitmap-Dense-contains_range">bitmap.Dense.contains_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L481" target="_blank" rel="noopener" aria-label="bitmap.Dense.contains_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.contains_range(d: Dense, start: u64, end: u64) -> bool
@@ -156,7 +160,7 @@ pub fn Dense.contains_range(d: Dense, start: u64, end: u64) -> bool
 
 Whether every bit in half-open `[start, end)` is set in `d`.
 
-<div class="ref-item" id="bitmap-Dense-decode"><a class="ref-name" href="#bitmap-Dense-decode">bitmap.Dense.decode</a></div>
+<div class="ref-item" id="bitmap-Dense-decode"><a class="ref-name" href="#bitmap-Dense-decode">bitmap.Dense.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L942" target="_blank" rel="noopener" aria-label="bitmap.Dense.decode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.decode(bytes: [u8]) -> Dense fails { Error }
@@ -164,7 +168,7 @@ pub fn Dense.decode(bytes: [u8]) -> Dense fails { Error }
 
 Decodes a `Dense` bitmap from an exact byte slice, rejecting trailing bytes.
 
-<div class="ref-item" id="bitmap-Dense-decode_prefix"><a class="ref-name" href="#bitmap-Dense-decode_prefix">bitmap.Dense.decode_prefix</a></div>
+<div class="ref-item" id="bitmap-Dense-decode_prefix"><a class="ref-name" href="#bitmap-Dense-decode_prefix">bitmap.Dense.decode_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L913" target="_blank" rel="noopener" aria-label="bitmap.Dense.decode_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.decode_prefix(bytes: [u8]) -> (Dense, u64) fails { Error }
@@ -172,7 +176,7 @@ pub fn Dense.decode_prefix(bytes: [u8]) -> (Dense, u64) fails { Error }
 
 Decodes a `Dense` bitmap from the start of `bytes`, returning `(bitmap, bytes_consumed)`.
 
-<div class="ref-item" id="bitmap-Dense-difference"><a class="ref-name" href="#bitmap-Dense-difference">bitmap.Dense.difference</a></div>
+<div class="ref-item" id="bitmap-Dense-difference"><a class="ref-name" href="#bitmap-Dense-difference">bitmap.Dense.difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L697" target="_blank" rel="noopener" aria-label="bitmap.Dense.difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.difference(a: Dense, b: Dense) -> Dense
@@ -180,7 +184,7 @@ pub fn Dense.difference(a: Dense, b: Dense) -> Dense
 
 Returns `a \ b` as a new `Dense` bitmap.
 
-<div class="ref-item" id="bitmap-Dense-difference_count"><a class="ref-name" href="#bitmap-Dense-difference_count">bitmap.Dense.difference_count</a></div>
+<div class="ref-item" id="bitmap-Dense-difference_count"><a class="ref-name" href="#bitmap-Dense-difference_count">bitmap.Dense.difference_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L814" target="_blank" rel="noopener" aria-label="bitmap.Dense.difference_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.difference_count(a: Dense, b: Dense) -> u64
@@ -188,7 +192,7 @@ pub fn Dense.difference_count(a: Dense, b: Dense) -> u64
 
 Cardinality of `a \ b` without allocating.
 
-<div class="ref-item" id="bitmap-Dense-difference_with"><a class="ref-name" href="#bitmap-Dense-difference_with">bitmap.Dense.difference_with</a></div>
+<div class="ref-item" id="bitmap-Dense-difference_with"><a class="ref-name" href="#bitmap-Dense-difference_with">bitmap.Dense.difference_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L676" target="_blank" rel="noopener" aria-label="bitmap.Dense.difference_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.difference_with(mut a: Dense, b: Dense)
@@ -196,7 +200,7 @@ pub fn Dense.difference_with(mut a: Dense, b: Dense)
 
 Replaces `a` with `a \ b` in place.
 
-<div class="ref-item" id="bitmap-Dense-encode"><a class="ref-name" href="#bitmap-Dense-encode">bitmap.Dense.encode</a></div>
+<div class="ref-item" id="bitmap-Dense-encode"><a class="ref-name" href="#bitmap-Dense-encode">bitmap.Dense.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L906" target="_blank" rel="noopener" aria-label="bitmap.Dense.encode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.encode(d: Dense) -> Vec<u8>
@@ -204,7 +208,7 @@ pub fn Dense.encode(d: Dense) -> Vec<u8>
 
 Encodes `d` into a newly allocated portable little-endian byte vector.
 
-<div class="ref-item" id="bitmap-Dense-encode_into"><a class="ref-name" href="#bitmap-Dense-encode_into">bitmap.Dense.encode_into</a></div>
+<div class="ref-item" id="bitmap-Dense-encode_into"><a class="ref-name" href="#bitmap-Dense-encode_into">bitmap.Dense.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L887" target="_blank" rel="noopener" aria-label="bitmap.Dense.encode_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.encode_into(d: Dense, mut out: Vec<u8>)
@@ -212,7 +216,7 @@ pub fn Dense.encode_into(d: Dense, mut out: Vec<u8>)
 
 Encodes `d` into portable little-endian bytes (`magic: u32, version: u32, word_len: u64, words: [u64 LE]`).
 
-<div class="ref-item" id="bitmap-Dense-encoded_size"><a class="ref-name" href="#bitmap-Dense-encoded_size">bitmap.Dense.encoded_size</a></div>
+<div class="ref-item" id="bitmap-Dense-encoded_size"><a class="ref-name" href="#bitmap-Dense-encoded_size">bitmap.Dense.encoded_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L882" target="_blank" rel="noopener" aria-label="bitmap.Dense.encoded_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.encoded_size(d: Dense) -> u64
@@ -220,7 +224,7 @@ pub fn Dense.encoded_size(d: Dense) -> u64
 
 Encoded byte length of `d` in the portable little-endian `Dense` wire format.
 
-<div class="ref-item" id="bitmap-Dense-flip_range"><a class="ref-name" href="#bitmap-Dense-flip_range">bitmap.Dense.flip_range</a></div>
+<div class="ref-item" id="bitmap-Dense-flip_range"><a class="ref-name" href="#bitmap-Dense-flip_range">bitmap.Dense.flip_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L322" target="_blank" rel="noopener" aria-label="bitmap.Dense.flip_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.flip_range(mut d: Dense, start: u64, end: u64)
@@ -228,7 +232,7 @@ pub fn Dense.flip_range(mut d: Dense, start: u64, end: u64)
 
 Flips every bit in half-open `[start, end)` (clamped to `Dense.MAX_BITS`).
 
-<div class="ref-item" id="bitmap-Dense-for_each"><a class="ref-name" href="#bitmap-Dense-for_each">bitmap.Dense.for_each</a></div>
+<div class="ref-item" id="bitmap-Dense-for_each"><a class="ref-name" href="#bitmap-Dense-for_each">bitmap.Dense.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L514" target="_blank" rel="noopener" aria-label="bitmap.Dense.for_each on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.for_each(d: Dense, f: |u64| -> () fails E) fails E
@@ -236,7 +240,7 @@ pub fn Dense.for_each(d: Dense, f: |u64| -> () fails E) fails E
 
 Calls `f` on every set bit index in ascending order.
 
-<div class="ref-item" id="bitmap-Dense-from_range"><a class="ref-name" href="#bitmap-Dense-from_range">bitmap.Dense.from_range</a></div>
+<div class="ref-item" id="bitmap-Dense-from_range"><a class="ref-name" href="#bitmap-Dense-from_range">bitmap.Dense.from_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L125" target="_blank" rel="noopener" aria-label="bitmap.Dense.from_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.from_range(start: u64, end: u64) -> Dense fails { Error }
@@ -244,7 +248,7 @@ pub fn Dense.from_range(start: u64, end: u64) -> Dense fails { Error }
 
 Creates a dense bitmap with every bit in half-open `[start, end)` set.
 
-<div class="ref-item" id="bitmap-Dense-from_slice"><a class="ref-name" href="#bitmap-Dense-from_slice">bitmap.Dense.from_slice</a></div>
+<div class="ref-item" id="bitmap-Dense-from_slice"><a class="ref-name" href="#bitmap-Dense-from_slice">bitmap.Dense.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L135" target="_blank" rel="noopener" aria-label="bitmap.Dense.from_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.from_slice(bits: [u64]) -> Dense
@@ -252,7 +256,7 @@ pub fn Dense.from_slice(bits: [u64]) -> Dense
 
 Creates a dense bitmap containing all indices in `bits` (ignoring indices `>= Dense.MAX_BITS`).
 
-<div class="ref-item" id="bitmap-Dense-from_words"><a class="ref-name" href="#bitmap-Dense-from_words">bitmap.Dense.from_words</a></div>
+<div class="ref-item" id="bitmap-Dense-from_words"><a class="ref-name" href="#bitmap-Dense-from_words">bitmap.Dense.from_words</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L110" target="_blank" rel="noopener" aria-label="bitmap.Dense.from_words on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.from_words(src: [u64]) -> Dense fails { Error }
@@ -260,7 +264,7 @@ pub fn Dense.from_words(src: [u64]) -> Dense fails { Error }
 
 Creates a dense bitmap from raw little-endian `u64` words (trailing zero words are trimmed).
 
-<div class="ref-item" id="bitmap-Dense-insert"><a class="ref-name" href="#bitmap-Dense-insert">bitmap.Dense.insert</a></div>
+<div class="ref-item" id="bitmap-Dense-insert"><a class="ref-name" href="#bitmap-Dense-insert">bitmap.Dense.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L195" target="_blank" rel="noopener" aria-label="bitmap.Dense.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.insert(mut d: Dense, bit: u64) -> bool
@@ -269,7 +273,7 @@ pub fn Dense.insert(mut d: Dense, bit: u64) -> bool
 Sets `bit` in `d`, returning `true` iff `bit` was newly inserted (`false` if already set or
 `bit >= Dense.MAX_BITS`).
 
-<div class="ref-item" id="bitmap-Dense-insert_range"><a class="ref-name" href="#bitmap-Dense-insert_range">bitmap.Dense.insert_range</a></div>
+<div class="ref-item" id="bitmap-Dense-insert_range"><a class="ref-name" href="#bitmap-Dense-insert_range">bitmap.Dense.insert_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L259" target="_blank" rel="noopener" aria-label="bitmap.Dense.insert_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.insert_range(mut d: Dense, start: u64, end: u64)
@@ -277,7 +281,7 @@ pub fn Dense.insert_range(mut d: Dense, start: u64, end: u64)
 
 Sets every bit in half-open `[start, end)` (clamped to `Dense.MAX_BITS`; no-op when `start >= end`).
 
-<div class="ref-item" id="bitmap-Dense-intersection"><a class="ref-name" href="#bitmap-Dense-intersection">bitmap.Dense.intersection</a></div>
+<div class="ref-item" id="bitmap-Dense-intersection"><a class="ref-name" href="#bitmap-Dense-intersection">bitmap.Dense.intersection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L652" target="_blank" rel="noopener" aria-label="bitmap.Dense.intersection on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.intersection(a: Dense, b: Dense) -> Dense
@@ -285,7 +289,7 @@ pub fn Dense.intersection(a: Dense, b: Dense) -> Dense
 
 Returns `a ∩ b` as a new `Dense` bitmap.
 
-<div class="ref-item" id="bitmap-Dense-intersection_count"><a class="ref-name" href="#bitmap-Dense-intersection_count">bitmap.Dense.intersection_count</a></div>
+<div class="ref-item" id="bitmap-Dense-intersection_count"><a class="ref-name" href="#bitmap-Dense-intersection_count">bitmap.Dense.intersection_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L783" target="_blank" rel="noopener" aria-label="bitmap.Dense.intersection_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.intersection_count(a: Dense, b: Dense) -> u64
@@ -293,7 +297,7 @@ pub fn Dense.intersection_count(a: Dense, b: Dense) -> u64
 
 Cardinality of `a ∩ b` without allocating.
 
-<div class="ref-item" id="bitmap-Dense-intersection_with"><a class="ref-name" href="#bitmap-Dense-intersection_with">bitmap.Dense.intersection_with</a></div>
+<div class="ref-item" id="bitmap-Dense-intersection_with"><a class="ref-name" href="#bitmap-Dense-intersection_with">bitmap.Dense.intersection_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L629" target="_blank" rel="noopener" aria-label="bitmap.Dense.intersection_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.intersection_with(mut a: Dense, b: Dense)
@@ -301,7 +305,7 @@ pub fn Dense.intersection_with(mut a: Dense, b: Dense)
 
 Replaces `a` with `a ∩ b` in place.
 
-<div class="ref-item" id="bitmap-Dense-is_disjoint"><a class="ref-name" href="#bitmap-Dense-is_disjoint">bitmap.Dense.is_disjoint</a></div>
+<div class="ref-item" id="bitmap-Dense-is_disjoint"><a class="ref-name" href="#bitmap-Dense-is_disjoint">bitmap.Dense.is_disjoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L847" target="_blank" rel="noopener" aria-label="bitmap.Dense.is_disjoint on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.is_disjoint(a: Dense, b: Dense) -> bool
@@ -309,7 +313,7 @@ pub fn Dense.is_disjoint(a: Dense, b: Dense) -> bool
 
 Whether `a ∩ b` is empty without allocating.
 
-<div class="ref-item" id="bitmap-Dense-is_empty"><a class="ref-name" href="#bitmap-Dense-is_empty">bitmap.Dense.is_empty</a></div>
+<div class="ref-item" id="bitmap-Dense-is_empty"><a class="ref-name" href="#bitmap-Dense-is_empty">bitmap.Dense.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L171" target="_blank" rel="noopener" aria-label="bitmap.Dense.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.is_empty(d: Dense) -> bool
@@ -317,7 +321,7 @@ pub fn Dense.is_empty(d: Dense) -> bool
 
 Whether `d` contains zero set bits (`O(1)`).
 
-<div class="ref-item" id="bitmap-Dense-is_subset"><a class="ref-name" href="#bitmap-Dense-is_subset">bitmap.Dense.is_subset</a></div>
+<div class="ref-item" id="bitmap-Dense-is_subset"><a class="ref-name" href="#bitmap-Dense-is_subset">bitmap.Dense.is_subset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L860" target="_blank" rel="noopener" aria-label="bitmap.Dense.is_subset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.is_subset(a: Dense, b: Dense) -> bool
@@ -325,7 +329,7 @@ pub fn Dense.is_subset(a: Dense, b: Dense) -> bool
 
 Whether every bit in `a` is also set in `b`.
 
-<div class="ref-item" id="bitmap-Dense-is_superset"><a class="ref-name" href="#bitmap-Dense-is_superset">bitmap.Dense.is_superset</a></div>
+<div class="ref-item" id="bitmap-Dense-is_superset"><a class="ref-name" href="#bitmap-Dense-is_superset">bitmap.Dense.is_superset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L876" target="_blank" rel="noopener" aria-label="bitmap.Dense.is_superset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.is_superset(a: Dense, b: Dense) -> bool
@@ -333,7 +337,7 @@ pub fn Dense.is_superset(a: Dense, b: Dense) -> bool
 
 Whether every bit in `b` is also set in `a`.
 
-<div class="ref-item" id="bitmap-Dense-iter"><a class="ref-name" href="#bitmap-Dense-iter">bitmap.Dense.iter</a></div>
+<div class="ref-item" id="bitmap-Dense-iter"><a class="ref-name" href="#bitmap-Dense-iter">bitmap.Dense.iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L546" target="_blank" rel="noopener" aria-label="bitmap.Dense.iter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.iter(d: Dense) -> Dense.Iter
@@ -341,7 +345,7 @@ pub fn Dense.iter(d: Dense) -> Dense.Iter
 
 Returns a pull iterator over the set bits of `d` in ascending order.
 
-<div class="ref-item" id="bitmap-Dense-Iter-next"><a class="ref-name" href="#bitmap-Dense-Iter-next">bitmap.Dense.Iter.next</a></div>
+<div class="ref-item" id="bitmap-Dense-Iter-next"><a class="ref-name" href="#bitmap-Dense-Iter-next">bitmap.Dense.Iter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L554" target="_blank" rel="noopener" aria-label="bitmap.Dense.Iter.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.Iter.next(mut it: Dense.Iter) -> Option<u64>
@@ -349,7 +353,7 @@ pub fn Dense.Iter.next(mut it: Dense.Iter) -> Option<u64>
 
 Yields the next set bit index from `it`, or `None` when exhausted.
 
-<div class="ref-item" id="bitmap-Dense-len"><a class="ref-name" href="#bitmap-Dense-len">bitmap.Dense.len</a></div>
+<div class="ref-item" id="bitmap-Dense-len"><a class="ref-name" href="#bitmap-Dense-len">bitmap.Dense.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L177" target="_blank" rel="noopener" aria-label="bitmap.Dense.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.len(d: Dense) -> u64
@@ -357,7 +361,7 @@ pub fn Dense.len(d: Dense) -> u64
 
 Total number of set bits in `d`.
 
-<div class="ref-item" id="bitmap-Dense-max"><a class="ref-name" href="#bitmap-Dense-max">bitmap.Dense.max</a></div>
+<div class="ref-item" id="bitmap-Dense-max"><a class="ref-name" href="#bitmap-Dense-max">bitmap.Dense.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L383" target="_blank" rel="noopener" aria-label="bitmap.Dense.max on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.max(d: Dense) -> Option<u64>
@@ -365,7 +369,7 @@ pub fn Dense.max(d: Dense) -> Option<u64>
 
 Largest set bit index in `d`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Dense-min"><a class="ref-name" href="#bitmap-Dense-min">bitmap.Dense.min</a></div>
+<div class="ref-item" id="bitmap-Dense-min"><a class="ref-name" href="#bitmap-Dense-min">bitmap.Dense.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L370" target="_blank" rel="noopener" aria-label="bitmap.Dense.min on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.min(d: Dense) -> Option<u64>
@@ -373,7 +377,7 @@ pub fn Dense.min(d: Dense) -> Option<u64>
 
 Smallest set bit index in `d`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Dense-new"><a class="ref-name" href="#bitmap-Dense-new">bitmap.Dense.new</a></div>
+<div class="ref-item" id="bitmap-Dense-new"><a class="ref-name" href="#bitmap-Dense-new">bitmap.Dense.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L94" target="_blank" rel="noopener" aria-label="bitmap.Dense.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.new() -> Dense
@@ -381,7 +385,7 @@ pub fn Dense.new() -> Dense
 
 Creates an empty dense bitmap without allocating.
 
-<div class="ref-item" id="bitmap-Dense-next_set"><a class="ref-name" href="#bitmap-Dense-next_set">bitmap.Dense.next_set</a></div>
+<div class="ref-item" id="bitmap-Dense-next_set"><a class="ref-name" href="#bitmap-Dense-next_set">bitmap.Dense.next_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L394" target="_blank" rel="noopener" aria-label="bitmap.Dense.next_set on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.next_set(d: Dense, from: u64) -> Option<u64>
@@ -389,7 +393,7 @@ pub fn Dense.next_set(d: Dense, from: u64) -> Option<u64>
 
 Smallest set bit index `>= from`, or `None` if none exists.
 
-<div class="ref-item" id="bitmap-Dense-range_cardinality"><a class="ref-name" href="#bitmap-Dense-range_cardinality">bitmap.Dense.range_cardinality</a></div>
+<div class="ref-item" id="bitmap-Dense-range_cardinality"><a class="ref-name" href="#bitmap-Dense-range_cardinality">bitmap.Dense.range_cardinality</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L451" target="_blank" rel="noopener" aria-label="bitmap.Dense.range_cardinality on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.range_cardinality(d: Dense, start: u64, end: u64) -> u64
@@ -397,7 +401,7 @@ pub fn Dense.range_cardinality(d: Dense, start: u64, end: u64) -> u64
 
 Number of set bits in half-open `[start, end)`.
 
-<div class="ref-item" id="bitmap-Dense-rank"><a class="ref-name" href="#bitmap-Dense-rank">bitmap.Dense.rank</a></div>
+<div class="ref-item" id="bitmap-Dense-rank"><a class="ref-name" href="#bitmap-Dense-rank">bitmap.Dense.rank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L418" target="_blank" rel="noopener" aria-label="bitmap.Dense.rank on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.rank(d: Dense, x: u64) -> u64
@@ -405,7 +409,7 @@ pub fn Dense.rank(d: Dense, x: u64) -> u64
 
 Number of set bits `<= x` in `d`.
 
-<div class="ref-item" id="bitmap-Dense-remove"><a class="ref-name" href="#bitmap-Dense-remove">bitmap.Dense.remove</a></div>
+<div class="ref-item" id="bitmap-Dense-remove"><a class="ref-name" href="#bitmap-Dense-remove">bitmap.Dense.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L216" target="_blank" rel="noopener" aria-label="bitmap.Dense.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.remove(mut d: Dense, bit: u64) -> bool
@@ -413,7 +417,7 @@ pub fn Dense.remove(mut d: Dense, bit: u64) -> bool
 
 Clears `bit` in `d`, returning `true` iff `bit` was previously set.
 
-<div class="ref-item" id="bitmap-Dense-remove_range"><a class="ref-name" href="#bitmap-Dense-remove_range">bitmap.Dense.remove_range</a></div>
+<div class="ref-item" id="bitmap-Dense-remove_range"><a class="ref-name" href="#bitmap-Dense-remove_range">bitmap.Dense.remove_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L288" target="_blank" rel="noopener" aria-label="bitmap.Dense.remove_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.remove_range(mut d: Dense, start: u64, end: u64)
@@ -421,7 +425,7 @@ pub fn Dense.remove_range(mut d: Dense, start: u64, end: u64)
 
 Clears every bit in half-open `[start, end)`.
 
-<div class="ref-item" id="bitmap-Dense-select"><a class="ref-name" href="#bitmap-Dense-select">bitmap.Dense.select</a></div>
+<div class="ref-item" id="bitmap-Dense-select"><a class="ref-name" href="#bitmap-Dense-select">bitmap.Dense.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L435" target="_blank" rel="noopener" aria-label="bitmap.Dense.select on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.select(d: Dense, k: u64) -> Option<u64>
@@ -429,7 +433,7 @@ pub fn Dense.select(d: Dense, k: u64) -> Option<u64>
 
 0-based `k`-th smallest set bit in `d`, or `None` when `k >= d.len()`.
 
-<div class="ref-item" id="bitmap-Dense-shrink_to_fit"><a class="ref-name" href="#bitmap-Dense-shrink_to_fit">bitmap.Dense.shrink_to_fit</a></div>
+<div class="ref-item" id="bitmap-Dense-shrink_to_fit"><a class="ref-name" href="#bitmap-Dense-shrink_to_fit">bitmap.Dense.shrink_to_fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L359" target="_blank" rel="noopener" aria-label="bitmap.Dense.shrink_to_fit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.shrink_to_fit(mut d: Dense)
@@ -437,7 +441,7 @@ pub fn Dense.shrink_to_fit(mut d: Dense)
 
 Shrinks the backing word buffer to its active word length.
 
-<div class="ref-item" id="bitmap-Dense-symmetric_difference"><a class="ref-name" href="#bitmap-Dense-symmetric_difference">bitmap.Dense.symmetric_difference</a></div>
+<div class="ref-item" id="bitmap-Dense-symmetric_difference"><a class="ref-name" href="#bitmap-Dense-symmetric_difference">bitmap.Dense.symmetric_difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L751" target="_blank" rel="noopener" aria-label="bitmap.Dense.symmetric_difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.symmetric_difference(a: Dense, b: Dense) -> Dense
@@ -445,7 +449,7 @@ pub fn Dense.symmetric_difference(a: Dense, b: Dense) -> Dense
 
 Returns `a △ b` as a new `Dense` bitmap.
 
-<div class="ref-item" id="bitmap-Dense-symmetric_difference_count"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_count">bitmap.Dense.symmetric_difference_count</a></div>
+<div class="ref-item" id="bitmap-Dense-symmetric_difference_count"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_count">bitmap.Dense.symmetric_difference_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L830" target="_blank" rel="noopener" aria-label="bitmap.Dense.symmetric_difference_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.symmetric_difference_count(a: Dense, b: Dense) -> u64
@@ -453,7 +457,7 @@ pub fn Dense.symmetric_difference_count(a: Dense, b: Dense) -> u64
 
 Cardinality of `a △ b` without allocating.
 
-<div class="ref-item" id="bitmap-Dense-symmetric_difference_with"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_with">bitmap.Dense.symmetric_difference_with</a></div>
+<div class="ref-item" id="bitmap-Dense-symmetric_difference_with"><a class="ref-name" href="#bitmap-Dense-symmetric_difference_with">bitmap.Dense.symmetric_difference_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L726" target="_blank" rel="noopener" aria-label="bitmap.Dense.symmetric_difference_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.symmetric_difference_with(mut a: Dense, b: Dense)
@@ -461,7 +465,7 @@ pub fn Dense.symmetric_difference_with(mut a: Dense, b: Dense)
 
 Replaces `a` with `a △ b` in place.
 
-<div class="ref-item" id="bitmap-Dense-to_vec"><a class="ref-name" href="#bitmap-Dense-to_vec">bitmap.Dense.to_vec</a></div>
+<div class="ref-item" id="bitmap-Dense-to_vec"><a class="ref-name" href="#bitmap-Dense-to_vec">bitmap.Dense.to_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L527" target="_blank" rel="noopener" aria-label="bitmap.Dense.to_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.to_vec(d: Dense) -> Vec<u64>
@@ -469,7 +473,7 @@ pub fn Dense.to_vec(d: Dense) -> Vec<u64>
 
 Collects all set bit indices in ascending order into a `Vec<u64>`.
 
-<div class="ref-item" id="bitmap-Dense-toggle"><a class="ref-name" href="#bitmap-Dense-toggle">bitmap.Dense.toggle</a></div>
+<div class="ref-item" id="bitmap-Dense-toggle"><a class="ref-name" href="#bitmap-Dense-toggle">bitmap.Dense.toggle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L237" target="_blank" rel="noopener" aria-label="bitmap.Dense.toggle on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.toggle(mut d: Dense, bit: u64) -> bool
@@ -477,7 +481,7 @@ pub fn Dense.toggle(mut d: Dense, bit: u64) -> bool
 
 Flips `bit` in `d`, returning its new state (`true` if now set, `false` if now clear or out of bounds).
 
-<div class="ref-item" id="bitmap-Dense-union"><a class="ref-name" href="#bitmap-Dense-union">bitmap.Dense.union</a></div>
+<div class="ref-item" id="bitmap-Dense-union"><a class="ref-name" href="#bitmap-Dense-union">bitmap.Dense.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L599" target="_blank" rel="noopener" aria-label="bitmap.Dense.union on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.union(a: Dense, b: Dense) -> Dense
@@ -485,7 +489,7 @@ pub fn Dense.union(a: Dense, b: Dense) -> Dense
 
 Returns `a ∪ b` as a new `Dense` bitmap.
 
-<div class="ref-item" id="bitmap-Dense-union_count"><a class="ref-name" href="#bitmap-Dense-union_count">bitmap.Dense.union_count</a></div>
+<div class="ref-item" id="bitmap-Dense-union_count"><a class="ref-name" href="#bitmap-Dense-union_count">bitmap.Dense.union_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L796" target="_blank" rel="noopener" aria-label="bitmap.Dense.union_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.union_count(a: Dense, b: Dense) -> u64
@@ -493,7 +497,7 @@ pub fn Dense.union_count(a: Dense, b: Dense) -> u64
 
 Cardinality of `a ∪ b` without allocating.
 
-<div class="ref-item" id="bitmap-Dense-union_with"><a class="ref-name" href="#bitmap-Dense-union_with">bitmap.Dense.union_with</a></div>
+<div class="ref-item" id="bitmap-Dense-union_with"><a class="ref-name" href="#bitmap-Dense-union_with">bitmap.Dense.union_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L576" target="_blank" rel="noopener" aria-label="bitmap.Dense.union_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.union_with(mut a: Dense, b: Dense)
@@ -501,7 +505,7 @@ pub fn Dense.union_with(mut a: Dense, b: Dense)
 
 Replaces `a` with `a ∪ b` in place.
 
-<div class="ref-item" id="bitmap-Dense-with_capacity"><a class="ref-name" href="#bitmap-Dense-with_capacity">bitmap.Dense.with_capacity</a></div>
+<div class="ref-item" id="bitmap-Dense-with_capacity"><a class="ref-name" href="#bitmap-Dense-with_capacity">bitmap.Dense.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L100" target="_blank" rel="noopener" aria-label="bitmap.Dense.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.with_capacity(bits: u64) -> Dense
@@ -509,7 +513,7 @@ pub fn Dense.with_capacity(bits: u64) -> Dense
 
 Creates an empty dense bitmap with capacity pre-reserved for `bits` bits.
 
-<div class="ref-item" id="bitmap-Dense-word_len"><a class="ref-name" href="#bitmap-Dense-word_len">bitmap.Dense.word_len</a></div>
+<div class="ref-item" id="bitmap-Dense-word_len"><a class="ref-name" href="#bitmap-Dense-word_len">bitmap.Dense.word_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L165" target="_blank" rel="noopener" aria-label="bitmap.Dense.word_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.word_len(d: Dense) -> u64
@@ -517,7 +521,7 @@ pub fn Dense.word_len(d: Dense) -> u64
 
 Number of active `u64` backing words in `d`.
 
-<div class="ref-item" id="bitmap-Dense-words"><a class="ref-name" href="#bitmap-Dense-words">bitmap.Dense.words</a></div>
+<div class="ref-item" id="bitmap-Dense-words"><a class="ref-name" href="#bitmap-Dense-words">bitmap.Dense.words</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/dense.blood#L159" target="_blank" rel="noopener" aria-label="bitmap.Dense.words on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Dense.words(d: Dense) -> [u64]
@@ -532,9 +536,11 @@ Borrows the canonical trimmed backing `u64` words of `d`.
 
 ## pkg/bitmap/error.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="bitmap-Error"><a class="ref-name" href="#bitmap-Error">bitmap.Error</a></div>
+<div class="ref-item" id="bitmap-Error"><a class="ref-name" href="#bitmap-Error">bitmap.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L33" target="_blank" rel="noopener" aria-label="bitmap.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { UnexpectedEof { at: u64 }, InvalidCookie { cookie: u32 }, UnsupportedVersion { version: u32 }, TooManyContainers { count: u64 }, UnsortedKeys { index: u64 }, InvalidOffset { index: u64, offset: u64 }, InvalidContainerData { index: u64 }, CardinalityMismatch { index: u64, expected: u32, actual: u32 }, TrailingBytes { consumed: u64, total: u64 }, IndexOutOfRange { index: u64 }, InvalidRange { start: u64, end: u64 } }
@@ -556,7 +562,7 @@ Errors returned by bitmap codecs and validated operations.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="bitmap-ARRAY_MAX_LEN"><a class="ref-name" href="#bitmap-ARRAY_MAX_LEN">bitmap.ARRAY_MAX_LEN</a></div>
+<div class="ref-item" id="bitmap-ARRAY_MAX_LEN"><a class="ref-name" href="#bitmap-ARRAY_MAX_LEN">bitmap.ARRAY_MAX_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L5" target="_blank" rel="noopener" aria-label="bitmap.ARRAY_MAX_LEN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const ARRAY_MAX_LEN: u64
@@ -564,7 +570,7 @@ pub const ARRAY_MAX_LEN: u64
 
 Maximum number of elements stored in a Roaring array container before promoting to a bitset.
 
-<div class="ref-item" id="bitmap-BITSET_BYTES"><a class="ref-name" href="#bitmap-BITSET_BYTES">bitmap.BITSET_BYTES</a></div>
+<div class="ref-item" id="bitmap-BITSET_BYTES"><a class="ref-name" href="#bitmap-BITSET_BYTES">bitmap.BITSET_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L11" target="_blank" rel="noopener" aria-label="bitmap.BITSET_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const BITSET_BYTES: u64
@@ -572,7 +578,7 @@ pub const BITSET_BYTES: u64
 
 Number of bytes in a Roaring bitset container (`1024 * 8`).
 
-<div class="ref-item" id="bitmap-BITSET_WORDS"><a class="ref-name" href="#bitmap-BITSET_WORDS">bitmap.BITSET_WORDS</a></div>
+<div class="ref-item" id="bitmap-BITSET_WORDS"><a class="ref-name" href="#bitmap-BITSET_WORDS">bitmap.BITSET_WORDS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L8" target="_blank" rel="noopener" aria-label="bitmap.BITSET_WORDS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const BITSET_WORDS: u64
@@ -580,7 +586,7 @@ pub const BITSET_WORDS: u64
 
 Number of `u64` words in a Roaring bitset container (`65536 / 64`).
 
-<div class="ref-item" id="bitmap-DENSE_MAGIC"><a class="ref-name" href="#bitmap-DENSE_MAGIC">bitmap.DENSE_MAGIC</a></div>
+<div class="ref-item" id="bitmap-DENSE_MAGIC"><a class="ref-name" href="#bitmap-DENSE_MAGIC">bitmap.DENSE_MAGIC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L26" target="_blank" rel="noopener" aria-label="bitmap.DENSE_MAGIC on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DENSE_MAGIC: u32
@@ -588,7 +594,7 @@ pub const DENSE_MAGIC: u32
 
 Magic bytes for `Dense.encode` / `Dense.decode` (`"BDNS"` little-endian = `0x534E4442`).
 
-<div class="ref-item" id="bitmap-DENSE_VERSION"><a class="ref-name" href="#bitmap-DENSE_VERSION">bitmap.DENSE_VERSION</a></div>
+<div class="ref-item" id="bitmap-DENSE_VERSION"><a class="ref-name" href="#bitmap-DENSE_VERSION">bitmap.DENSE_VERSION</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L29" target="_blank" rel="noopener" aria-label="bitmap.DENSE_VERSION on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DENSE_VERSION: u32
@@ -596,7 +602,7 @@ pub const DENSE_VERSION: u32
 
 Current wire format version for `Dense.encode` / `Dense.decode`.
 
-<div class="ref-item" id="bitmap-MAX_CONTAINERS"><a class="ref-name" href="#bitmap-MAX_CONTAINERS">bitmap.MAX_CONTAINERS</a></div>
+<div class="ref-item" id="bitmap-MAX_CONTAINERS"><a class="ref-name" href="#bitmap-MAX_CONTAINERS">bitmap.MAX_CONTAINERS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L14" target="_blank" rel="noopener" aria-label="bitmap.MAX_CONTAINERS on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_CONTAINERS: u64
@@ -604,7 +610,7 @@ pub const MAX_CONTAINERS: u64
 
 Maximum number of containers in a 32-bit Roaring bitmap (`2^16`).
 
-<div class="ref-item" id="bitmap-NO_OFFSET_THRESHOLD"><a class="ref-name" href="#bitmap-NO_OFFSET_THRESHOLD">bitmap.NO_OFFSET_THRESHOLD</a></div>
+<div class="ref-item" id="bitmap-NO_OFFSET_THRESHOLD"><a class="ref-name" href="#bitmap-NO_OFFSET_THRESHOLD">bitmap.NO_OFFSET_THRESHOLD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L23" target="_blank" rel="noopener" aria-label="bitmap.NO_OFFSET_THRESHOLD on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const NO_OFFSET_THRESHOLD: u64
@@ -612,7 +618,7 @@ pub const NO_OFFSET_THRESHOLD: u64
 
 Container count threshold at which the portable run-format header includes the offset table.
 
-<div class="ref-item" id="bitmap-SERIAL_COOKIE"><a class="ref-name" href="#bitmap-SERIAL_COOKIE">bitmap.SERIAL_COOKIE</a></div>
+<div class="ref-item" id="bitmap-SERIAL_COOKIE"><a class="ref-name" href="#bitmap-SERIAL_COOKIE">bitmap.SERIAL_COOKIE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L20" target="_blank" rel="noopener" aria-label="bitmap.SERIAL_COOKIE on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const SERIAL_COOKIE: u32
@@ -620,7 +626,7 @@ pub const SERIAL_COOKIE: u32
 
 Portable Roaring format cookie (low 16 bits) when run containers may be present.
 
-<div class="ref-item" id="bitmap-SERIAL_COOKIE_NO_RUN"><a class="ref-name" href="#bitmap-SERIAL_COOKIE_NO_RUN">bitmap.SERIAL_COOKIE_NO_RUN</a></div>
+<div class="ref-item" id="bitmap-SERIAL_COOKIE_NO_RUN"><a class="ref-name" href="#bitmap-SERIAL_COOKIE_NO_RUN">bitmap.SERIAL_COOKIE_NO_RUN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/error.blood#L17" target="_blank" rel="noopener" aria-label="bitmap.SERIAL_COOKIE_NO_RUN on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const SERIAL_COOKIE_NO_RUN: u32
@@ -635,9 +641,11 @@ Portable Roaring format cookie when no run containers are present.
 
 ## pkg/bitmap/portable.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="bitmap-Roaring-decode_portable"><a class="ref-name" href="#bitmap-Roaring-decode_portable">bitmap.Roaring.decode_portable</a></div>
+<div class="ref-item" id="bitmap-Roaring-decode_portable"><a class="ref-name" href="#bitmap-Roaring-decode_portable">bitmap.Roaring.decode_portable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood#L454" target="_blank" rel="noopener" aria-label="bitmap.Roaring.decode_portable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.decode_portable(bytes: [u8]) -> Roaring fails { Error }
@@ -645,7 +653,7 @@ pub fn Roaring.decode_portable(bytes: [u8]) -> Roaring fails { Error }
 
 Strictly decodes a standard 32-bit Roaring portable bitmap, rejecting any trailing bytes.
 
-<div class="ref-item" id="bitmap-Roaring-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring-decode_portable_prefix">bitmap.Roaring.decode_portable_prefix</a></div>
+<div class="ref-item" id="bitmap-Roaring-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring-decode_portable_prefix">bitmap.Roaring.decode_portable_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood#L326" target="_blank" rel="noopener" aria-label="bitmap.Roaring.decode_portable_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.decode_portable_prefix(bytes: [u8]) -> (Roaring, u64) fails { Error }
@@ -658,7 +666,7 @@ Validates header cookies, container count bounds, strictly ascending keys, exact
 consistency (when present), strictly ascending array entries, disjoint non-adjacent runs within
 `0..=65535`, and exact cardinality parity with every container's header descriptor.
 
-<div class="ref-item" id="bitmap-Roaring-encode_portable"><a class="ref-name" href="#bitmap-Roaring-encode_portable">bitmap.Roaring.encode_portable</a></div>
+<div class="ref-item" id="bitmap-Roaring-encode_portable"><a class="ref-name" href="#bitmap-Roaring-encode_portable">bitmap.Roaring.encode_portable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood#L145" target="_blank" rel="noopener" aria-label="bitmap.Roaring.encode_portable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.encode_portable(r: Roaring) -> Vec<u8>
@@ -666,7 +674,7 @@ pub fn Roaring.encode_portable(r: Roaring) -> Vec<u8>
 
 Encodes `r` into a newly allocated standard 32-bit Roaring portable byte vector.
 
-<div class="ref-item" id="bitmap-Roaring-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring-encode_portable_into">bitmap.Roaring.encode_portable_into</a></div>
+<div class="ref-item" id="bitmap-Roaring-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring-encode_portable_into">bitmap.Roaring.encode_portable_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood#L38" target="_blank" rel="noopener" aria-label="bitmap.Roaring.encode_portable_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.encode_portable_into(r: Roaring, mut out: Vec<u8>)
@@ -674,7 +682,7 @@ pub fn Roaring.encode_portable_into(r: Roaring, mut out: Vec<u8>)
 
 Appends the standard 32-bit Roaring portable encoding of `r` onto `out`.
 
-<div class="ref-item" id="bitmap-Roaring-portable_size"><a class="ref-name" href="#bitmap-Roaring-portable_size">bitmap.Roaring.portable_size</a></div>
+<div class="ref-item" id="bitmap-Roaring-portable_size"><a class="ref-name" href="#bitmap-Roaring-portable_size">bitmap.Roaring.portable_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/portable.blood#L18" target="_blank" rel="noopener" aria-label="bitmap.Roaring.portable_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.portable_size(r: Roaring) -> u64
@@ -685,9 +693,11 @@ Exact serialized byte size of `r` in the standard 32-bit Roaring portable format
 
 ## pkg/bitmap/roaring.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="bitmap-Roaring"><a class="ref-name" href="#bitmap-Roaring">bitmap.Roaring</a></div>
+<div class="ref-item" id="bitmap-Roaring"><a class="ref-name" href="#bitmap-Roaring">bitmap.Roaring</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L8" target="_blank" rel="noopener" aria-label="bitmap.Roaring on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Roaring
@@ -696,7 +706,7 @@ pub struct Roaring
 A compressed 32-bit unsigned integer set (`0..=u32.MAX`) storing 16-bit chunks in
 adaptive `Array` (`<= 4096`), `Bitset` (`> 4096`), or `Run` (RLE) containers.
 
-<div class="ref-item" id="bitmap-Roaring-Iter"><a class="ref-name" href="#bitmap-Roaring-Iter">bitmap.Roaring.Iter</a></div>
+<div class="ref-item" id="bitmap-Roaring-Iter"><a class="ref-name" href="#bitmap-Roaring-Iter">bitmap.Roaring.Iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L28" target="_blank" rel="noopener" aria-label="bitmap.Roaring.Iter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Roaring.Iter
@@ -704,7 +714,7 @@ pub struct Roaring.Iter
 
 Pull iterator over the elements of a `Roaring` bitmap in ascending order.
 
-<div class="ref-item" id="bitmap-Roaring-Stats"><a class="ref-name" href="#bitmap-Roaring-Stats">bitmap.Roaring.Stats</a></div>
+<div class="ref-item" id="bitmap-Roaring-Stats"><a class="ref-name" href="#bitmap-Roaring-Stats">bitmap.Roaring.Stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L15" target="_blank" rel="noopener" aria-label="bitmap.Roaring.Stats on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Roaring.Stats { container_count: u64, array_containers: u64, bitset_containers: u64, run_containers: u64, array_values: u64, bitset_values: u64, run_values: u64, total_runs: u64, cardinality: u64 }
@@ -714,7 +724,7 @@ Summary statistics for a `Roaring` bitmap.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="bitmap-Roaring-clear"><a class="ref-name" href="#bitmap-Roaring-clear">bitmap.Roaring.clear</a></div>
+<div class="ref-item" id="bitmap-Roaring-clear"><a class="ref-name" href="#bitmap-Roaring-clear">bitmap.Roaring.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L636" target="_blank" rel="noopener" aria-label="bitmap.Roaring.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.clear(mut r: Roaring)
@@ -722,7 +732,7 @@ pub fn Roaring.clear(mut r: Roaring)
 
 Removes all elements from `r`.
 
-<div class="ref-item" id="bitmap-Roaring-container_count"><a class="ref-name" href="#bitmap-Roaring-container_count">bitmap.Roaring.container_count</a></div>
+<div class="ref-item" id="bitmap-Roaring-container_count"><a class="ref-name" href="#bitmap-Roaring-container_count">bitmap.Roaring.container_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L362" target="_blank" rel="noopener" aria-label="bitmap.Roaring.container_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.container_count(r: Roaring) -> u64
@@ -730,7 +740,7 @@ pub fn Roaring.container_count(r: Roaring) -> u64
 
 Number of active 16-bit containers in `r`.
 
-<div class="ref-item" id="bitmap-Roaring-contains"><a class="ref-name" href="#bitmap-Roaring-contains">bitmap.Roaring.contains</a></div>
+<div class="ref-item" id="bitmap-Roaring-contains"><a class="ref-name" href="#bitmap-Roaring-contains">bitmap.Roaring.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L426" target="_blank" rel="noopener" aria-label="bitmap.Roaring.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.contains(r: Roaring, x: u32) -> bool
@@ -738,7 +748,7 @@ pub fn Roaring.contains(r: Roaring, x: u32) -> bool
 
 Whether `x` is present in `r`.
 
-<div class="ref-item" id="bitmap-Roaring-contains_range"><a class="ref-name" href="#bitmap-Roaring-contains_range">bitmap.Roaring.contains_range</a></div>
+<div class="ref-item" id="bitmap-Roaring-contains_range"><a class="ref-name" href="#bitmap-Roaring-contains_range">bitmap.Roaring.contains_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L789" target="_blank" rel="noopener" aria-label="bitmap.Roaring.contains_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.contains_range(r: Roaring, start: u64, end: u64) -> bool
@@ -746,7 +756,7 @@ pub fn Roaring.contains_range(r: Roaring, start: u64, end: u64) -> bool
 
 Whether every value in half-open `[start, end)` is present in `r`.
 
-<div class="ref-item" id="bitmap-Roaring-difference"><a class="ref-name" href="#bitmap-Roaring-difference">bitmap.Roaring.difference</a></div>
+<div class="ref-item" id="bitmap-Roaring-difference"><a class="ref-name" href="#bitmap-Roaring-difference">bitmap.Roaring.difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1061" target="_blank" rel="noopener" aria-label="bitmap.Roaring.difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.difference(a: Roaring, b: Roaring) -> Roaring
@@ -754,7 +764,7 @@ pub fn Roaring.difference(a: Roaring, b: Roaring) -> Roaring
 
 Returns `a \ b` as a new `Roaring` bitmap.
 
-<div class="ref-item" id="bitmap-Roaring-difference_count"><a class="ref-name" href="#bitmap-Roaring-difference_count">bitmap.Roaring.difference_count</a></div>
+<div class="ref-item" id="bitmap-Roaring-difference_count"><a class="ref-name" href="#bitmap-Roaring-difference_count">bitmap.Roaring.difference_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1535" target="_blank" rel="noopener" aria-label="bitmap.Roaring.difference_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.difference_count(a: Roaring, b: Roaring) -> u64
@@ -762,7 +772,7 @@ pub fn Roaring.difference_count(a: Roaring, b: Roaring) -> u64
 
 Exact cardinality of `a \ b` without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-difference_with"><a class="ref-name" href="#bitmap-Roaring-difference_with">bitmap.Roaring.difference_with</a></div>
+<div class="ref-item" id="bitmap-Roaring-difference_with"><a class="ref-name" href="#bitmap-Roaring-difference_with">bitmap.Roaring.difference_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1270" target="_blank" rel="noopener" aria-label="bitmap.Roaring.difference_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.difference_with(mut a: Roaring, b: Roaring)
@@ -770,7 +780,7 @@ pub fn Roaring.difference_with(mut a: Roaring, b: Roaring)
 
 Replaces `a` with `a \ b` in place.
 
-<div class="ref-item" id="bitmap-Roaring-flip_range"><a class="ref-name" href="#bitmap-Roaring-flip_range">bitmap.Roaring.flip_range</a></div>
+<div class="ref-item" id="bitmap-Roaring-flip_range"><a class="ref-name" href="#bitmap-Roaring-flip_range">bitmap.Roaring.flip_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L599" target="_blank" rel="noopener" aria-label="bitmap.Roaring.flip_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.flip_range(mut r: Roaring, start: u64, end: u64)
@@ -778,7 +788,7 @@ pub fn Roaring.flip_range(mut r: Roaring, start: u64, end: u64)
 
 Flips every bit in half-open `[start, end)` (`0 <= start <= end <= 2^32`).
 
-<div class="ref-item" id="bitmap-Roaring-for_each"><a class="ref-name" href="#bitmap-Roaring-for_each">bitmap.Roaring.for_each</a></div>
+<div class="ref-item" id="bitmap-Roaring-for_each"><a class="ref-name" href="#bitmap-Roaring-for_each">bitmap.Roaring.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L822" target="_blank" rel="noopener" aria-label="bitmap.Roaring.for_each on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.for_each(r: Roaring, f: |u32| -> () fails E) fails E
@@ -786,7 +796,7 @@ pub fn Roaring.for_each(r: Roaring, f: |u32| -> () fails E) fails E
 
 Calls `f` on every element of `r` in ascending order.
 
-<div class="ref-item" id="bitmap-Roaring-from_dense"><a class="ref-name" href="#bitmap-Roaring-from_dense">bitmap.Roaring.from_dense</a></div>
+<div class="ref-item" id="bitmap-Roaring-from_dense"><a class="ref-name" href="#bitmap-Roaring-from_dense">bitmap.Roaring.from_dense</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L249" target="_blank" rel="noopener" aria-label="bitmap.Roaring.from_dense on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.from_dense(d: Dense) -> Roaring fails { Error }
@@ -794,7 +804,7 @@ pub fn Roaring.from_dense(d: Dense) -> Roaring fails { Error }
 
 Converts a `Dense` bitmap into a `Roaring` bitmap (failing `IndexOutOfRange` if any bit `>= 2^32`).
 
-<div class="ref-item" id="bitmap-Roaring-from_range"><a class="ref-name" href="#bitmap-Roaring-from_range">bitmap.Roaring.from_range</a></div>
+<div class="ref-item" id="bitmap-Roaring-from_range"><a class="ref-name" href="#bitmap-Roaring-from_range">bitmap.Roaring.from_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L214" target="_blank" rel="noopener" aria-label="bitmap.Roaring.from_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.from_range(start: u64, end: u64) -> Roaring fails { Error }
@@ -803,7 +813,7 @@ pub fn Roaring.from_range(start: u64, end: u64) -> Roaring fails { Error }
 Builds a `Roaring` bitmap containing every `u32` in half-open `[start, end)`
 (`0 <= start <= end <= 2^32`).
 
-<div class="ref-item" id="bitmap-Roaring-from_slice"><a class="ref-name" href="#bitmap-Roaring-from_slice">bitmap.Roaring.from_slice</a></div>
+<div class="ref-item" id="bitmap-Roaring-from_slice"><a class="ref-name" href="#bitmap-Roaring-from_slice">bitmap.Roaring.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L206" target="_blank" rel="noopener" aria-label="bitmap.Roaring.from_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.from_slice(xs: [u32]) -> Roaring
@@ -811,7 +821,7 @@ pub fn Roaring.from_slice(xs: [u32]) -> Roaring
 
 Builds a `Roaring` bitmap from an arbitrary (possibly unsorted) slice of `u32` values.
 
-<div class="ref-item" id="bitmap-Roaring-from_sorted"><a class="ref-name" href="#bitmap-Roaring-from_sorted">bitmap.Roaring.from_sorted</a></div>
+<div class="ref-item" id="bitmap-Roaring-from_sorted"><a class="ref-name" href="#bitmap-Roaring-from_sorted">bitmap.Roaring.from_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L128" target="_blank" rel="noopener" aria-label="bitmap.Roaring.from_sorted on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.from_sorted(xs: [u32]) -> Roaring
@@ -821,7 +831,7 @@ Builds a `Roaring` bitmap from a non-decreasing slice of `u32` values (duplicate
 linear `O(n)` time without per-element binary search.
 Traps if `xs` is not sorted in non-decreasing order; use `Roaring.from_slice` for unsorted input.
 
-<div class="ref-item" id="bitmap-Roaring-insert"><a class="ref-name" href="#bitmap-Roaring-insert">bitmap.Roaring.insert</a></div>
+<div class="ref-item" id="bitmap-Roaring-insert"><a class="ref-name" href="#bitmap-Roaring-insert">bitmap.Roaring.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L438" target="_blank" rel="noopener" aria-label="bitmap.Roaring.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.insert(mut r: Roaring, x: u32) -> bool
@@ -829,7 +839,7 @@ pub fn Roaring.insert(mut r: Roaring, x: u32) -> bool
 
 Inserts `x` into `r`, returning `true` iff `x` was newly inserted.
 
-<div class="ref-item" id="bitmap-Roaring-insert_many"><a class="ref-name" href="#bitmap-Roaring-insert_many">bitmap.Roaring.insert_many</a></div>
+<div class="ref-item" id="bitmap-Roaring-insert_many"><a class="ref-name" href="#bitmap-Roaring-insert_many">bitmap.Roaring.insert_many</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L471" target="_blank" rel="noopener" aria-label="bitmap.Roaring.insert_many on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.insert_many(mut r: Roaring, xs: [u32])
@@ -838,7 +848,7 @@ pub fn Roaring.insert_many(mut r: Roaring, xs: [u32])
 Inserts every value in `xs` into `r`, caching the most recently accessed container index to
 skip repeated high-key binary searches on clustered inputs.
 
-<div class="ref-item" id="bitmap-Roaring-insert_range"><a class="ref-name" href="#bitmap-Roaring-insert_range">bitmap.Roaring.insert_range</a></div>
+<div class="ref-item" id="bitmap-Roaring-insert_range"><a class="ref-name" href="#bitmap-Roaring-insert_range">bitmap.Roaring.insert_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L538" target="_blank" rel="noopener" aria-label="bitmap.Roaring.insert_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.insert_range(mut r: Roaring, start: u64, end: u64)
@@ -846,7 +856,7 @@ pub fn Roaring.insert_range(mut r: Roaring, start: u64, end: u64)
 
 Inserts every value in half-open `[start, end)` (`0 <= start <= end <= 2^32`).
 
-<div class="ref-item" id="bitmap-Roaring-intersection"><a class="ref-name" href="#bitmap-Roaring-intersection">bitmap.Roaring.intersection</a></div>
+<div class="ref-item" id="bitmap-Roaring-intersection"><a class="ref-name" href="#bitmap-Roaring-intersection">bitmap.Roaring.intersection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L983" target="_blank" rel="noopener" aria-label="bitmap.Roaring.intersection on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.intersection(a: Roaring, b: Roaring) -> Roaring
@@ -854,7 +864,7 @@ pub fn Roaring.intersection(a: Roaring, b: Roaring) -> Roaring
 
 Returns `a ∩ b` as a new `Roaring` bitmap, using galloping key search when container counts are skewed.
 
-<div class="ref-item" id="bitmap-Roaring-intersection_count"><a class="ref-name" href="#bitmap-Roaring-intersection_count">bitmap.Roaring.intersection_count</a></div>
+<div class="ref-item" id="bitmap-Roaring-intersection_count"><a class="ref-name" href="#bitmap-Roaring-intersection_count">bitmap.Roaring.intersection_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1471" target="_blank" rel="noopener" aria-label="bitmap.Roaring.intersection_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.intersection_count(a: Roaring, b: Roaring) -> u64
@@ -862,7 +872,7 @@ pub fn Roaring.intersection_count(a: Roaring, b: Roaring) -> u64
 
 Exact cardinality of `a ∩ b` without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-intersection_many"><a class="ref-name" href="#bitmap-Roaring-intersection_many">bitmap.Roaring.intersection_many</a></div>
+<div class="ref-item" id="bitmap-Roaring-intersection_many"><a class="ref-name" href="#bitmap-Roaring-intersection_many">bitmap.Roaring.intersection_many</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1425" target="_blank" rel="noopener" aria-label="bitmap.Roaring.intersection_many on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.intersection_many(bitmaps: [Roaring]) -> Roaring
@@ -871,7 +881,7 @@ pub fn Roaring.intersection_many(bitmaps: [Roaring]) -> Roaring
 Computes the intersection of a slice of `Roaring` bitmaps, intersecting smallest inputs first
 and short-circuiting immediately when the intersection becomes empty.
 
-<div class="ref-item" id="bitmap-Roaring-intersection_with"><a class="ref-name" href="#bitmap-Roaring-intersection_with">bitmap.Roaring.intersection_with</a></div>
+<div class="ref-item" id="bitmap-Roaring-intersection_with"><a class="ref-name" href="#bitmap-Roaring-intersection_with">bitmap.Roaring.intersection_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1232" target="_blank" rel="noopener" aria-label="bitmap.Roaring.intersection_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.intersection_with(mut a: Roaring, b: Roaring)
@@ -879,7 +889,7 @@ pub fn Roaring.intersection_with(mut a: Roaring, b: Roaring)
 
 Replaces `a` with `a ∩ b` in place.
 
-<div class="ref-item" id="bitmap-Roaring-is_disjoint"><a class="ref-name" href="#bitmap-Roaring-is_disjoint">bitmap.Roaring.is_disjoint</a></div>
+<div class="ref-item" id="bitmap-Roaring-is_disjoint"><a class="ref-name" href="#bitmap-Roaring-is_disjoint">bitmap.Roaring.is_disjoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1548" target="_blank" rel="noopener" aria-label="bitmap.Roaring.is_disjoint on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.is_disjoint(a: Roaring, b: Roaring) -> bool
@@ -887,7 +897,7 @@ pub fn Roaring.is_disjoint(a: Roaring, b: Roaring) -> bool
 
 Whether `a ∩ b == ∅` without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-is_empty"><a class="ref-name" href="#bitmap-Roaring-is_empty">bitmap.Roaring.is_empty</a></div>
+<div class="ref-item" id="bitmap-Roaring-is_empty"><a class="ref-name" href="#bitmap-Roaring-is_empty">bitmap.Roaring.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L368" target="_blank" rel="noopener" aria-label="bitmap.Roaring.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.is_empty(r: Roaring) -> bool
@@ -895,7 +905,7 @@ pub fn Roaring.is_empty(r: Roaring) -> bool
 
 Whether `r` contains zero elements (`O(1)`).
 
-<div class="ref-item" id="bitmap-Roaring-is_subset"><a class="ref-name" href="#bitmap-Roaring-is_subset">bitmap.Roaring.is_subset</a></div>
+<div class="ref-item" id="bitmap-Roaring-is_subset"><a class="ref-name" href="#bitmap-Roaring-is_subset">bitmap.Roaring.is_subset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1581" target="_blank" rel="noopener" aria-label="bitmap.Roaring.is_subset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.is_subset(a: Roaring, b: Roaring) -> bool
@@ -903,7 +913,7 @@ pub fn Roaring.is_subset(a: Roaring, b: Roaring) -> bool
 
 Whether every element of `a` is contained in `b` (`a ⊆ b`) without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-is_superset"><a class="ref-name" href="#bitmap-Roaring-is_superset">bitmap.Roaring.is_superset</a></div>
+<div class="ref-item" id="bitmap-Roaring-is_superset"><a class="ref-name" href="#bitmap-Roaring-is_superset">bitmap.Roaring.is_superset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1609" target="_blank" rel="noopener" aria-label="bitmap.Roaring.is_superset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.is_superset(a: Roaring, b: Roaring) -> bool
@@ -911,7 +921,7 @@ pub fn Roaring.is_superset(a: Roaring, b: Roaring) -> bool
 
 Whether every element of `b` is contained in `a` (`a ⊇ b`) without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-iter"><a class="ref-name" href="#bitmap-Roaring-iter">bitmap.Roaring.iter</a></div>
+<div class="ref-item" id="bitmap-Roaring-iter"><a class="ref-name" href="#bitmap-Roaring-iter">bitmap.Roaring.iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L846" target="_blank" rel="noopener" aria-label="bitmap.Roaring.iter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.iter(r: Roaring) -> Roaring.Iter
@@ -919,7 +929,7 @@ pub fn Roaring.iter(r: Roaring) -> Roaring.Iter
 
 Creates a pull iterator over `r` in ascending order.
 
-<div class="ref-item" id="bitmap-Roaring-Iter-next"><a class="ref-name" href="#bitmap-Roaring-Iter-next">bitmap.Roaring.Iter.next</a></div>
+<div class="ref-item" id="bitmap-Roaring-Iter-next"><a class="ref-name" href="#bitmap-Roaring-Iter-next">bitmap.Roaring.Iter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L864" target="_blank" rel="noopener" aria-label="bitmap.Roaring.Iter.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.Iter.next(mut it: Roaring.Iter) -> Option<u32>
@@ -927,7 +937,7 @@ pub fn Roaring.Iter.next(mut it: Roaring.Iter) -> Option<u32>
 
 Yields the next element from `it`, or `None` when exhausted.
 
-<div class="ref-item" id="bitmap-Roaring-len"><a class="ref-name" href="#bitmap-Roaring-len">bitmap.Roaring.len</a></div>
+<div class="ref-item" id="bitmap-Roaring-len"><a class="ref-name" href="#bitmap-Roaring-len">bitmap.Roaring.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L374" target="_blank" rel="noopener" aria-label="bitmap.Roaring.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.len(r: Roaring) -> u64
@@ -935,7 +945,7 @@ pub fn Roaring.len(r: Roaring) -> u64
 
 Exact total number of elements in `r` (`O(containers)`).
 
-<div class="ref-item" id="bitmap-Roaring-max"><a class="ref-name" href="#bitmap-Roaring-max">bitmap.Roaring.max</a></div>
+<div class="ref-item" id="bitmap-Roaring-max"><a class="ref-name" href="#bitmap-Roaring-max">bitmap.Roaring.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L692" target="_blank" rel="noopener" aria-label="bitmap.Roaring.max on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.max(r: Roaring) -> Option<u32>
@@ -943,7 +953,7 @@ pub fn Roaring.max(r: Roaring) -> Option<u32>
 
 Largest element in `r`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Roaring-min"><a class="ref-name" href="#bitmap-Roaring-min">bitmap.Roaring.min</a></div>
+<div class="ref-item" id="bitmap-Roaring-min"><a class="ref-name" href="#bitmap-Roaring-min">bitmap.Roaring.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L683" target="_blank" rel="noopener" aria-label="bitmap.Roaring.min on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.min(r: Roaring) -> Option<u32>
@@ -951,7 +961,7 @@ pub fn Roaring.min(r: Roaring) -> Option<u32>
 
 Smallest element in `r`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Roaring-new"><a class="ref-name" href="#bitmap-Roaring-new">bitmap.Roaring.new</a></div>
+<div class="ref-item" id="bitmap-Roaring-new"><a class="ref-name" href="#bitmap-Roaring-new">bitmap.Roaring.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L73" target="_blank" rel="noopener" aria-label="bitmap.Roaring.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.new() -> Roaring
@@ -959,7 +969,7 @@ pub fn Roaring.new() -> Roaring
 
 Creates an empty `Roaring` bitmap without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-next_set"><a class="ref-name" href="#bitmap-Roaring-next_set">bitmap.Roaring.next_set</a></div>
+<div class="ref-item" id="bitmap-Roaring-next_set"><a class="ref-name" href="#bitmap-Roaring-next_set">bitmap.Roaring.next_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L703" target="_blank" rel="noopener" aria-label="bitmap.Roaring.next_set on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.next_set(r: Roaring, from: u32) -> Option<u32>
@@ -967,7 +977,7 @@ pub fn Roaring.next_set(r: Roaring, from: u32) -> Option<u32>
 
 Smallest element `>= from` in `r`, or `None` if none exists.
 
-<div class="ref-item" id="bitmap-Roaring-range_cardinality"><a class="ref-name" href="#bitmap-Roaring-range_cardinality">bitmap.Roaring.range_cardinality</a></div>
+<div class="ref-item" id="bitmap-Roaring-range_cardinality"><a class="ref-name" href="#bitmap-Roaring-range_cardinality">bitmap.Roaring.range_cardinality</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L761" target="_blank" rel="noopener" aria-label="bitmap.Roaring.range_cardinality on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.range_cardinality(r: Roaring, start: u64, end: u64) -> u64
@@ -975,7 +985,7 @@ pub fn Roaring.range_cardinality(r: Roaring, start: u64, end: u64) -> u64
 
 Number of elements in half-open `[start, end)`.
 
-<div class="ref-item" id="bitmap-Roaring-rank"><a class="ref-name" href="#bitmap-Roaring-rank">bitmap.Roaring.rank</a></div>
+<div class="ref-item" id="bitmap-Roaring-rank"><a class="ref-name" href="#bitmap-Roaring-rank">bitmap.Roaring.rank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L727" target="_blank" rel="noopener" aria-label="bitmap.Roaring.rank on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.rank(r: Roaring, x: u32) -> u64
@@ -983,7 +993,7 @@ pub fn Roaring.rank(r: Roaring, x: u32) -> u64
 
 Number of elements `<= x` in `r` (matching CRoaring's `roaring_bitmap_rank`).
 
-<div class="ref-item" id="bitmap-Roaring-remove"><a class="ref-name" href="#bitmap-Roaring-remove">bitmap.Roaring.remove</a></div>
+<div class="ref-item" id="bitmap-Roaring-remove"><a class="ref-name" href="#bitmap-Roaring-remove">bitmap.Roaring.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L515" target="_blank" rel="noopener" aria-label="bitmap.Roaring.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.remove(mut r: Roaring, x: u32) -> bool
@@ -991,7 +1001,7 @@ pub fn Roaring.remove(mut r: Roaring, x: u32) -> bool
 
 Removes `x` from `r`, returning `true` iff `x` was present.
 
-<div class="ref-item" id="bitmap-Roaring-remove_range"><a class="ref-name" href="#bitmap-Roaring-remove_range">bitmap.Roaring.remove_range</a></div>
+<div class="ref-item" id="bitmap-Roaring-remove_range"><a class="ref-name" href="#bitmap-Roaring-remove_range">bitmap.Roaring.remove_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L566" target="_blank" rel="noopener" aria-label="bitmap.Roaring.remove_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.remove_range(mut r: Roaring, start: u64, end: u64)
@@ -999,7 +1009,7 @@ pub fn Roaring.remove_range(mut r: Roaring, start: u64, end: u64)
 
 Removes every value in half-open `[start, end)`.
 
-<div class="ref-item" id="bitmap-Roaring-remove_run_compression"><a class="ref-name" href="#bitmap-Roaring-remove_run_compression">bitmap.Roaring.remove_run_compression</a></div>
+<div class="ref-item" id="bitmap-Roaring-remove_run_compression"><a class="ref-name" href="#bitmap-Roaring-remove_run_compression">bitmap.Roaring.remove_run_compression</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L665" target="_blank" rel="noopener" aria-label="bitmap.Roaring.remove_run_compression on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.remove_run_compression(mut r: Roaring) -> bool
@@ -1007,7 +1017,7 @@ pub fn Roaring.remove_run_compression(mut r: Roaring) -> bool
 
 Converts every `Run` container back into `Array` or `Bitset`. Returns `true` iff any container changed.
 
-<div class="ref-item" id="bitmap-Roaring-run_optimize"><a class="ref-name" href="#bitmap-Roaring-run_optimize">bitmap.Roaring.run_optimize</a></div>
+<div class="ref-item" id="bitmap-Roaring-run_optimize"><a class="ref-name" href="#bitmap-Roaring-run_optimize">bitmap.Roaring.run_optimize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L643" target="_blank" rel="noopener" aria-label="bitmap.Roaring.run_optimize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.run_optimize(mut r: Roaring) -> bool
@@ -1016,7 +1026,7 @@ pub fn Roaring.run_optimize(mut r: Roaring) -> bool
 Optimizes every container to its smallest serialized representation (`Array`, `Bitset`, or `Run`).
 Returns `true` iff at least one container is a `Run` container after optimization.
 
-<div class="ref-item" id="bitmap-Roaring-select"><a class="ref-name" href="#bitmap-Roaring-select">bitmap.Roaring.select</a></div>
+<div class="ref-item" id="bitmap-Roaring-select"><a class="ref-name" href="#bitmap-Roaring-select">bitmap.Roaring.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L745" target="_blank" rel="noopener" aria-label="bitmap.Roaring.select on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.select(r: Roaring, k: u64) -> Option<u32>
@@ -1025,7 +1035,7 @@ pub fn Roaring.select(r: Roaring, k: u64) -> Option<u32>
 0-based `k`-th smallest element in `r`, or `None` when `k >= r.len()`
 (matching CRoaring's `roaring_bitmap_select`).
 
-<div class="ref-item" id="bitmap-Roaring-stats"><a class="ref-name" href="#bitmap-Roaring-stats">bitmap.Roaring.stats</a></div>
+<div class="ref-item" id="bitmap-Roaring-stats"><a class="ref-name" href="#bitmap-Roaring-stats">bitmap.Roaring.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L384" target="_blank" rel="noopener" aria-label="bitmap.Roaring.stats on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.stats(r: Roaring) -> Roaring.Stats
@@ -1033,7 +1043,7 @@ pub fn Roaring.stats(r: Roaring) -> Roaring.Stats
 
 Collects container-type and cardinality breakdown statistics for `r`.
 
-<div class="ref-item" id="bitmap-Roaring-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference">bitmap.Roaring.symmetric_difference</a></div>
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference">bitmap.Roaring.symmetric_difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1103" target="_blank" rel="noopener" aria-label="bitmap.Roaring.symmetric_difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.symmetric_difference(a: Roaring, b: Roaring) -> Roaring
@@ -1041,7 +1051,7 @@ pub fn Roaring.symmetric_difference(a: Roaring, b: Roaring) -> Roaring
 
 Returns `a △ b` as a new `Roaring` bitmap.
 
-<div class="ref-item" id="bitmap-Roaring-symmetric_difference_count"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_count">bitmap.Roaring.symmetric_difference_count</a></div>
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference_count"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_count">bitmap.Roaring.symmetric_difference_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1541" target="_blank" rel="noopener" aria-label="bitmap.Roaring.symmetric_difference_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.symmetric_difference_count(a: Roaring, b: Roaring) -> u64
@@ -1049,7 +1059,7 @@ pub fn Roaring.symmetric_difference_count(a: Roaring, b: Roaring) -> u64
 
 Exact cardinality of `a △ b` without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-symmetric_difference_with"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_with">bitmap.Roaring.symmetric_difference_with</a></div>
+<div class="ref-item" id="bitmap-Roaring-symmetric_difference_with"><a class="ref-name" href="#bitmap-Roaring-symmetric_difference_with">bitmap.Roaring.symmetric_difference_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1322" target="_blank" rel="noopener" aria-label="bitmap.Roaring.symmetric_difference_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.symmetric_difference_with(mut a: Roaring, b: Roaring)
@@ -1057,7 +1067,7 @@ pub fn Roaring.symmetric_difference_with(mut a: Roaring, b: Roaring)
 
 Replaces `a` with `a △ b` in place.
 
-<div class="ref-item" id="bitmap-Roaring-to_dense"><a class="ref-name" href="#bitmap-Roaring-to_dense">bitmap.Roaring.to_dense</a></div>
+<div class="ref-item" id="bitmap-Roaring-to_dense"><a class="ref-name" href="#bitmap-Roaring-to_dense">bitmap.Roaring.to_dense</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L297" target="_blank" rel="noopener" aria-label="bitmap.Roaring.to_dense on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.to_dense(r: Roaring) -> Dense fails { Error }
@@ -1065,7 +1075,7 @@ pub fn Roaring.to_dense(r: Roaring) -> Dense fails { Error }
 
 Converts a `Roaring` bitmap into a `Dense` bitmap (failing `IndexOutOfRange` if `max >= Dense.MAX_BITS`).
 
-<div class="ref-item" id="bitmap-Roaring-to_vec"><a class="ref-name" href="#bitmap-Roaring-to_vec">bitmap.Roaring.to_vec</a></div>
+<div class="ref-item" id="bitmap-Roaring-to_vec"><a class="ref-name" href="#bitmap-Roaring-to_vec">bitmap.Roaring.to_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L831" target="_blank" rel="noopener" aria-label="bitmap.Roaring.to_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.to_vec(r: Roaring) -> Vec<u32>
@@ -1073,7 +1083,7 @@ pub fn Roaring.to_vec(r: Roaring) -> Vec<u32>
 
 Collects all elements of `r` in ascending order into a `Vec<u32>`.
 
-<div class="ref-item" id="bitmap-Roaring-union"><a class="ref-name" href="#bitmap-Roaring-union">bitmap.Roaring.union</a></div>
+<div class="ref-item" id="bitmap-Roaring-union"><a class="ref-name" href="#bitmap-Roaring-union">bitmap.Roaring.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L930" target="_blank" rel="noopener" aria-label="bitmap.Roaring.union on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.union(a: Roaring, b: Roaring) -> Roaring
@@ -1081,7 +1091,7 @@ pub fn Roaring.union(a: Roaring, b: Roaring) -> Roaring
 
 Returns `a ∪ b` as a new `Roaring` bitmap.
 
-<div class="ref-item" id="bitmap-Roaring-union_count"><a class="ref-name" href="#bitmap-Roaring-union_count">bitmap.Roaring.union_count</a></div>
+<div class="ref-item" id="bitmap-Roaring-union_count"><a class="ref-name" href="#bitmap-Roaring-union_count">bitmap.Roaring.union_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1529" target="_blank" rel="noopener" aria-label="bitmap.Roaring.union_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.union_count(a: Roaring, b: Roaring) -> u64
@@ -1089,7 +1099,7 @@ pub fn Roaring.union_count(a: Roaring, b: Roaring) -> u64
 
 Exact cardinality of `a ∪ b` without allocating.
 
-<div class="ref-item" id="bitmap-Roaring-union_many"><a class="ref-name" href="#bitmap-Roaring-union_many">bitmap.Roaring.union_many</a></div>
+<div class="ref-item" id="bitmap-Roaring-union_many"><a class="ref-name" href="#bitmap-Roaring-union_many">bitmap.Roaring.union_many</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1399" target="_blank" rel="noopener" aria-label="bitmap.Roaring.union_many on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.union_many(bitmaps: [Roaring]) -> Roaring
@@ -1097,7 +1107,7 @@ pub fn Roaring.union_many(bitmaps: [Roaring]) -> Roaring
 
 Computes the union of a slice of `Roaring` bitmaps.
 
-<div class="ref-item" id="bitmap-Roaring-union_with"><a class="ref-name" href="#bitmap-Roaring-union_with">bitmap.Roaring.union_with</a></div>
+<div class="ref-item" id="bitmap-Roaring-union_with"><a class="ref-name" href="#bitmap-Roaring-union_with">bitmap.Roaring.union_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L1169" target="_blank" rel="noopener" aria-label="bitmap.Roaring.union_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.union_with(mut a: Roaring, b: Roaring)
@@ -1105,7 +1115,7 @@ pub fn Roaring.union_with(mut a: Roaring, b: Roaring)
 
 Replaces `a` with `a ∪ b` in place.
 
-<div class="ref-item" id="bitmap-Roaring-with_capacity"><a class="ref-name" href="#bitmap-Roaring-with_capacity">bitmap.Roaring.with_capacity</a></div>
+<div class="ref-item" id="bitmap-Roaring-with_capacity"><a class="ref-name" href="#bitmap-Roaring-with_capacity">bitmap.Roaring.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring.blood#L113" target="_blank" rel="noopener" aria-label="bitmap.Roaring.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring.with_capacity(containers: u64) -> Roaring
@@ -1120,9 +1130,11 @@ Creates an empty `Roaring` bitmap with capacity pre-reserved for `containers` 16
 
 ## pkg/bitmap/roaring64.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="bitmap-Roaring64"><a class="ref-name" href="#bitmap-Roaring64">bitmap.Roaring64</a></div>
+<div class="ref-item" id="bitmap-Roaring64"><a class="ref-name" href="#bitmap-Roaring64">bitmap.Roaring64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L13" target="_blank" rel="noopener" aria-label="bitmap.Roaring64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Roaring64
@@ -1133,7 +1145,7 @@ into canonical non-empty 32-bit `Roaring` bitmaps.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="bitmap-Roaring64-contains"><a class="ref-name" href="#bitmap-Roaring64-contains">bitmap.Roaring64.contains</a></div>
+<div class="ref-item" id="bitmap-Roaring64-contains"><a class="ref-name" href="#bitmap-Roaring64-contains">bitmap.Roaring64.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L155" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.contains(r: Roaring64, x: u64) -> bool
@@ -1141,7 +1153,7 @@ pub fn Roaring64.contains(r: Roaring64, x: u64) -> bool
 
 Whether `x` is present in `r`.
 
-<div class="ref-item" id="bitmap-Roaring64-decode_portable"><a class="ref-name" href="#bitmap-Roaring64-decode_portable">bitmap.Roaring64.decode_portable</a></div>
+<div class="ref-item" id="bitmap-Roaring64-decode_portable"><a class="ref-name" href="#bitmap-Roaring64-decode_portable">bitmap.Roaring64.decode_portable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L447" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.decode_portable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.decode_portable(bytes: [u8]) -> Roaring64 fails { Error }
@@ -1149,7 +1161,7 @@ pub fn Roaring64.decode_portable(bytes: [u8]) -> Roaring64 fails { Error }
 
 Strictly decodes a 64-bit Roaring portable bitmap, rejecting trailing bytes.
 
-<div class="ref-item" id="bitmap-Roaring64-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring64-decode_portable_prefix">bitmap.Roaring64.decode_portable_prefix</a></div>
+<div class="ref-item" id="bitmap-Roaring64-decode_portable_prefix"><a class="ref-name" href="#bitmap-Roaring64-decode_portable_prefix">bitmap.Roaring64.decode_portable_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L399" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.decode_portable_prefix on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.decode_portable_prefix(bytes: [u8]) -> (Roaring64, u64) fails { Error }
@@ -1157,7 +1169,7 @@ pub fn Roaring64.decode_portable_prefix(bytes: [u8]) -> (Roaring64, u64) fails {
 
 Strictly decodes a 64-bit Roaring portable bitmap from the prefix of `bytes`.
 
-<div class="ref-item" id="bitmap-Roaring64-difference"><a class="ref-name" href="#bitmap-Roaring64-difference">bitmap.Roaring64.difference</a></div>
+<div class="ref-item" id="bitmap-Roaring64-difference"><a class="ref-name" href="#bitmap-Roaring64-difference">bitmap.Roaring64.difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L340" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.difference(a: Roaring64, b: Roaring64) -> Roaring64
@@ -1165,7 +1177,7 @@ pub fn Roaring64.difference(a: Roaring64, b: Roaring64) -> Roaring64
 
 Returns `a \ b`.
 
-<div class="ref-item" id="bitmap-Roaring64-encode_portable"><a class="ref-name" href="#bitmap-Roaring64-encode_portable">bitmap.Roaring64.encode_portable</a></div>
+<div class="ref-item" id="bitmap-Roaring64-encode_portable"><a class="ref-name" href="#bitmap-Roaring64-encode_portable">bitmap.Roaring64.encode_portable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L392" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.encode_portable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.encode_portable(r: Roaring64) -> Vec<u8>
@@ -1173,7 +1185,7 @@ pub fn Roaring64.encode_portable(r: Roaring64) -> Vec<u8>
 
 Encodes `r` into a newly allocated 64-bit Roaring portable byte vector.
 
-<div class="ref-item" id="bitmap-Roaring64-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring64-encode_portable_into">bitmap.Roaring64.encode_portable_into</a></div>
+<div class="ref-item" id="bitmap-Roaring64-encode_portable_into"><a class="ref-name" href="#bitmap-Roaring64-encode_portable_into">bitmap.Roaring64.encode_portable_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L374" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.encode_portable_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.encode_portable_into(r: Roaring64, mut out: Vec<u8>)
@@ -1181,7 +1193,7 @@ pub fn Roaring64.encode_portable_into(r: Roaring64, mut out: Vec<u8>)
 
 Encodes `r` into the official 64-bit Roaring Format Specification portable wire format.
 
-<div class="ref-item" id="bitmap-Roaring64-for_each"><a class="ref-name" href="#bitmap-Roaring64-for_each">bitmap.Roaring64.for_each</a></div>
+<div class="ref-item" id="bitmap-Roaring64-for_each"><a class="ref-name" href="#bitmap-Roaring64-for_each">bitmap.Roaring64.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L350" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.for_each on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.for_each(r: Roaring64, f: |u64| -> () fails E) fails E
@@ -1189,7 +1201,7 @@ pub fn Roaring64.for_each(r: Roaring64, f: |u64| -> () fails E) fails E
 
 Calls `f` on every element in `r` in ascending order.
 
-<div class="ref-item" id="bitmap-Roaring64-from_sorted"><a class="ref-name" href="#bitmap-Roaring64-from_sorted">bitmap.Roaring64.from_sorted</a></div>
+<div class="ref-item" id="bitmap-Roaring64-from_sorted"><a class="ref-name" href="#bitmap-Roaring64-from_sorted">bitmap.Roaring64.from_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L45" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.from_sorted on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.from_sorted(xs: [u64]) -> Roaring64
@@ -1199,7 +1211,7 @@ Builds a `Roaring64` bitmap from a non-decreasing slice of `u64` values (duplica
 streaming directly by 16-bit container chunks without allocating an intermediate `Vec<u32>` copy.
 Traps if `xs` is not sorted in non-decreasing order.
 
-<div class="ref-item" id="bitmap-Roaring64-insert"><a class="ref-name" href="#bitmap-Roaring64-insert">bitmap.Roaring64.insert</a></div>
+<div class="ref-item" id="bitmap-Roaring64-insert"><a class="ref-name" href="#bitmap-Roaring64-insert">bitmap.Roaring64.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L164" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.insert(mut r: Roaring64, x: u64) -> bool
@@ -1207,7 +1219,7 @@ pub fn Roaring64.insert(mut r: Roaring64, x: u64) -> bool
 
 Inserts `x` into `r`, returning `true` iff `x` was newly inserted.
 
-<div class="ref-item" id="bitmap-Roaring64-intersection"><a class="ref-name" href="#bitmap-Roaring64-intersection">bitmap.Roaring64.intersection</a></div>
+<div class="ref-item" id="bitmap-Roaring64-intersection"><a class="ref-name" href="#bitmap-Roaring64-intersection">bitmap.Roaring64.intersection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L335" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.intersection on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.intersection(a: Roaring64, b: Roaring64) -> Roaring64
@@ -1215,7 +1227,7 @@ pub fn Roaring64.intersection(a: Roaring64, b: Roaring64) -> Roaring64
 
 Returns `a ∩ b`.
 
-<div class="ref-item" id="bitmap-Roaring64-is_empty"><a class="ref-name" href="#bitmap-Roaring64-is_empty">bitmap.Roaring64.is_empty</a></div>
+<div class="ref-item" id="bitmap-Roaring64-is_empty"><a class="ref-name" href="#bitmap-Roaring64-is_empty">bitmap.Roaring64.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L139" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.is_empty(r: Roaring64) -> bool
@@ -1223,7 +1235,7 @@ pub fn Roaring64.is_empty(r: Roaring64) -> bool
 
 Whether `r` contains zero elements (`O(1)`).
 
-<div class="ref-item" id="bitmap-Roaring64-len"><a class="ref-name" href="#bitmap-Roaring64-len">bitmap.Roaring64.len</a></div>
+<div class="ref-item" id="bitmap-Roaring64-len"><a class="ref-name" href="#bitmap-Roaring64-len">bitmap.Roaring64.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L144" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.len(r: Roaring64) -> u64
@@ -1231,7 +1243,7 @@ pub fn Roaring64.len(r: Roaring64) -> u64
 
 Exact total number of elements in `r`.
 
-<div class="ref-item" id="bitmap-Roaring64-max"><a class="ref-name" href="#bitmap-Roaring64-max">bitmap.Roaring64.max</a></div>
+<div class="ref-item" id="bitmap-Roaring64-max"><a class="ref-name" href="#bitmap-Roaring64-max">bitmap.Roaring64.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L226" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.max on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.max(r: Roaring64) -> Option<u64>
@@ -1239,7 +1251,7 @@ pub fn Roaring64.max(r: Roaring64) -> Option<u64>
 
 Largest element in `r`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Roaring64-min"><a class="ref-name" href="#bitmap-Roaring64-min">bitmap.Roaring64.min</a></div>
+<div class="ref-item" id="bitmap-Roaring64-min"><a class="ref-name" href="#bitmap-Roaring64-min">bitmap.Roaring64.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L215" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.min on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.min(r: Roaring64) -> Option<u64>
@@ -1247,7 +1259,7 @@ pub fn Roaring64.min(r: Roaring64) -> Option<u64>
 
 Smallest element in `r`, or `None` when empty.
 
-<div class="ref-item" id="bitmap-Roaring64-new"><a class="ref-name" href="#bitmap-Roaring64-new">bitmap.Roaring64.new</a></div>
+<div class="ref-item" id="bitmap-Roaring64-new"><a class="ref-name" href="#bitmap-Roaring64-new">bitmap.Roaring64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L38" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.new() -> Roaring64
@@ -1255,7 +1267,7 @@ pub fn Roaring64.new() -> Roaring64
 
 Creates an empty 64-bit Roaring bitmap without allocating.
 
-<div class="ref-item" id="bitmap-Roaring64-portable_size"><a class="ref-name" href="#bitmap-Roaring64-portable_size">bitmap.Roaring64.portable_size</a></div>
+<div class="ref-item" id="bitmap-Roaring64-portable_size"><a class="ref-name" href="#bitmap-Roaring64-portable_size">bitmap.Roaring64.portable_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L365" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.portable_size on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.portable_size(r: Roaring64) -> u64
@@ -1263,7 +1275,7 @@ pub fn Roaring64.portable_size(r: Roaring64) -> u64
 
 Exact serialized byte length in the official 64-bit Roaring portable format.
 
-<div class="ref-item" id="bitmap-Roaring64-rank"><a class="ref-name" href="#bitmap-Roaring64-rank">bitmap.Roaring64.rank</a></div>
+<div class="ref-item" id="bitmap-Roaring64-rank"><a class="ref-name" href="#bitmap-Roaring64-rank">bitmap.Roaring64.rank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L240" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.rank on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.rank(r: Roaring64, x: u64) -> u64
@@ -1271,7 +1283,7 @@ pub fn Roaring64.rank(r: Roaring64, x: u64) -> u64
 
 Number of elements `<= x` in `r`.
 
-<div class="ref-item" id="bitmap-Roaring64-remove"><a class="ref-name" href="#bitmap-Roaring64-remove">bitmap.Roaring64.remove</a></div>
+<div class="ref-item" id="bitmap-Roaring64-remove"><a class="ref-name" href="#bitmap-Roaring64-remove">bitmap.Roaring64.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L184" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.remove(mut r: Roaring64, x: u64) -> bool
@@ -1279,7 +1291,7 @@ pub fn Roaring64.remove(mut r: Roaring64, x: u64) -> bool
 
 Removes `x` from `r`, returning `true` iff `x` was present.
 
-<div class="ref-item" id="bitmap-Roaring64-run_optimize"><a class="ref-name" href="#bitmap-Roaring64-run_optimize">bitmap.Roaring64.run_optimize</a></div>
+<div class="ref-item" id="bitmap-Roaring64-run_optimize"><a class="ref-name" href="#bitmap-Roaring64-run_optimize">bitmap.Roaring64.run_optimize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L204" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.run_optimize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.run_optimize(mut r: Roaring64) -> bool
@@ -1287,7 +1299,7 @@ pub fn Roaring64.run_optimize(mut r: Roaring64) -> bool
 
 Optimizes all underlying 32-bit buckets for run compression.
 
-<div class="ref-item" id="bitmap-Roaring64-select"><a class="ref-name" href="#bitmap-Roaring64-select">bitmap.Roaring64.select</a></div>
+<div class="ref-item" id="bitmap-Roaring64-select"><a class="ref-name" href="#bitmap-Roaring64-select">bitmap.Roaring64.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L257" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.select on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.select(r: Roaring64, k: u64) -> Option<u64>
@@ -1295,7 +1307,7 @@ pub fn Roaring64.select(r: Roaring64, k: u64) -> Option<u64>
 
 0-based `k`-th smallest element in `r`, or `None` when `k >= r.len()`.
 
-<div class="ref-item" id="bitmap-Roaring64-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring64-symmetric_difference">bitmap.Roaring64.symmetric_difference</a></div>
+<div class="ref-item" id="bitmap-Roaring64-symmetric_difference"><a class="ref-name" href="#bitmap-Roaring64-symmetric_difference">bitmap.Roaring64.symmetric_difference</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L345" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.symmetric_difference on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.symmetric_difference(a: Roaring64, b: Roaring64) -> Roaring64
@@ -1303,7 +1315,7 @@ pub fn Roaring64.symmetric_difference(a: Roaring64, b: Roaring64) -> Roaring64
 
 Returns `a △ b`.
 
-<div class="ref-item" id="bitmap-Roaring64-to_vec"><a class="ref-name" href="#bitmap-Roaring64-to_vec">bitmap.Roaring64.to_vec</a></div>
+<div class="ref-item" id="bitmap-Roaring64-to_vec"><a class="ref-name" href="#bitmap-Roaring64-to_vec">bitmap.Roaring64.to_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L358" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.to_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.to_vec(r: Roaring64) -> Vec<u64>
@@ -1311,7 +1323,7 @@ pub fn Roaring64.to_vec(r: Roaring64) -> Vec<u64>
 
 Collects all elements of `r` in ascending order into a `Vec<u64>`.
 
-<div class="ref-item" id="bitmap-Roaring64-union"><a class="ref-name" href="#bitmap-Roaring64-union">bitmap.Roaring64.union</a></div>
+<div class="ref-item" id="bitmap-Roaring64-union"><a class="ref-name" href="#bitmap-Roaring64-union">bitmap.Roaring64.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bitmap/roaring64.blood#L330" target="_blank" rel="noopener" aria-label="bitmap.Roaring64.union on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Roaring64.union(a: Roaring64, b: Roaring64) -> Roaring64

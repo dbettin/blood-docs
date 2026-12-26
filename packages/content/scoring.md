@@ -52,7 +52,7 @@ This is mostly an honor system. Someone who wants to can clear their browser sto
 
 ## Where the facts come from
 
-Blood's own packages are read from Blood's repository at the `v0.0.21` tag. Their descriptions, categories and "early" marks come from `pkg/README.md` there, and so does the list of unaudited cryptography packages. A package that depends on one of those is marked unaudited too.
+Blood's own packages are read from Blood's repository at the `v0.0.24` tag. Their descriptions, categories and "early" marks come from `pkg/README.md` there, and so does the list of unaudited cryptography packages. A package that depends on one of those is marked unaudited too.
 
 Community packages are found with GitHub's code search for `package.blood` files, repository searches for Blood topics and README text, and the community lists in awesome-blood. Each repository's default branch is cloned and read as text. Forks, archived repositories and repositories with more than 40 packages are left out, and so are folders of examples, tests, benchmarks, templates, demos, exercises and other practice code. A program in a subfolder, such as a repository's own tools, isn't listed; a program at the root is, marked "app".
 

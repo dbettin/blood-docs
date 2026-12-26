@@ -7,7 +7,7 @@ description: Watches a directory tree for changes, also from C. 100 public items
 blood pkg add watch
 ```
 
-This page has the README from [pkg/watch](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/watch) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/watch](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/watch) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -75,7 +75,7 @@ defer watch.Watch.close(move w)
 let _root: Option<u32> = w.attach("/repo")
 let batch: Vec<watch.Event> = []
 let over: Vec<watch.Overflow> = []
-loop {
+while true {
     let n: u64 = w.next_batch(mut batch, 1000)?
     let _ = w.take_overflow(mut over)
     for e in batch {
@@ -122,7 +122,7 @@ Build as a shared library with:
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -139,9 +139,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/watch/cabi/ffi.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-cabi-c_abi_version"><a class="ref-name" href="#watch-cabi-c_abi_version">watch.cabi.c_abi_version</a></div>
+<div class="ref-item" id="watch-cabi-c_abi_version"><a class="ref-name" href="#watch-cabi-c_abi_version">watch.cabi.c_abi_version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood#L167" target="_blank" rel="noopener" aria-label="watch.cabi.c_abi_version on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn c_abi_version() -> u32
@@ -149,7 +151,7 @@ pub fn c_abi_version() -> u32
 
 ABI version (`1`).
 
-<div class="ref-item" id="watch-cabi-c_close"><a class="ref-name" href="#watch-cabi-c_close">watch.cabi.c_close</a></div>
+<div class="ref-item" id="watch-cabi-c_close"><a class="ref-name" href="#watch-cabi-c_close">watch.cabi.c_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood#L364" target="_blank" rel="noopener" aria-label="watch.cabi.c_close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn c_close(handle: u64)
@@ -158,7 +160,7 @@ pub fn c_close(handle: u64)
 Retires the handle immediately and closes all kernel handles (or marks the watch closed so an
 in-flight `blood_watch_next` closes it upon return). Safe on `0` and already-closed handles.
 
-<div class="ref-item" id="watch-cabi-c_count"><a class="ref-name" href="#watch-cabi-c_count">watch.cabi.c_count</a></div>
+<div class="ref-item" id="watch-cabi-c_count"><a class="ref-name" href="#watch-cabi-c_count">watch.cabi.c_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood#L341" target="_blank" rel="noopener" aria-label="watch.cabi.c_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn c_count(handle: u64) -> i32
@@ -167,7 +169,7 @@ pub fn c_count(handle: u64) -> i32
 The number of live kernel watches (`DirSlab.count()` on Linux; live root handles on Windows),
 or `-1` for a handle that is not live or currently busy in `blood_watch_next`.
 
-<div class="ref-item" id="watch-cabi-c_next"><a class="ref-name" href="#watch-cabi-c_next">watch.cabi.c_next</a></div>
+<div class="ref-item" id="watch-cabi-c_next"><a class="ref-name" href="#watch-cabi-c_next">watch.cabi.c_next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood#L314" target="_blank" rel="noopener" aria-label="watch.cabi.c_next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn c_next(handle: u64, timeout_ms: u32, mut out: [u8]) -> i64
@@ -178,7 +180,7 @@ count, or `-1` for a handle that is null, stale, closed, busy on another thread,
 or whose watcher reported a backend fault (a dead kernel descriptor fails here rather than
 masquerading as a quiet `0`).
 
-<div class="ref-item" id="watch-cabi-c_open"><a class="ref-name" href="#watch-cabi-c_open">watch.cabi.c_open</a></div>
+<div class="ref-item" id="watch-cabi-c_open"><a class="ref-name" href="#watch-cabi-c_open">watch.cabi.c_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/cabi/ffi.blood#L207" target="_blank" rel="noopener" aria-label="watch.cabi.c_open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn c_open(root: [u8], coalesce_ms: u32, ignore: [u8]) -> u64
@@ -196,9 +198,11 @@ burst window (`0` delivers immediately).
 
 ## pkg/watch/darwin.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="watch-DarwinWatch"><a class="ref-name" href="#watch-DarwinWatch">watch.DarwinWatch</a></div>
+<div class="ref-item" id="watch-DarwinWatch"><a class="ref-name" href="#watch-DarwinWatch">watch.DarwinWatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L41" target="_blank" rel="noopener" aria-label="watch.DarwinWatch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DarwinWatch
@@ -210,13 +214,13 @@ buffers a record is walked through.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-DarwinWatch-attach"><a class="ref-name" href="#watch-DarwinWatch-attach">watch.DarwinWatch.attach</a></div>
+<div class="ref-item" id="watch-DarwinWatch-attach"><a class="ref-name" href="#watch-DarwinWatch-attach">watch.DarwinWatch.attach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L151" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.attach on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.attach(mut dw: DarwinWatch, mut core: Core, root_arg: str) -> Option<u32> needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-DarwinWatch-check_root_moves"><a class="ref-name" href="#watch-DarwinWatch-check_root_moves">watch.DarwinWatch.check_root_moves</a></div>
+<div class="ref-item" id="watch-DarwinWatch-check_root_moves"><a class="ref-name" href="#watch-DarwinWatch-check_root_moves">watch.DarwinWatch.check_root_moves</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L389" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.check_root_moves on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.check_root_moves(dw: DarwinWatch, mut core: Core)
@@ -225,7 +229,7 @@ pub fn DarwinWatch.check_root_moves(dw: DarwinWatch, mut core: Core)
 Nothing to poll: `FSEvents` reports the root's move itself, as `RootChanged`, which `emit`
 turns into the root's overflow and `pump` follows by retiring the stream.
 
-<div class="ref-item" id="watch-DarwinWatch-close"><a class="ref-name" href="#watch-DarwinWatch-close">watch.DarwinWatch.close</a></div>
+<div class="ref-item" id="watch-DarwinWatch-close"><a class="ref-name" href="#watch-DarwinWatch-close">watch.DarwinWatch.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L397" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.close(mut dw: DarwinWatch) needs { std.sys.Fs }
@@ -235,19 +239,19 @@ Zero-UAF, idempotent teardown: clears `dw.h` once, stops and lets go every strea
 serial queue with one synchronous no-op (so no callback the framework already dispatched can
 still be running), and only then frees the pinned rings, releases the queue and closes the pipe.
 
-<div class="ref-item" id="watch-DarwinWatch-count"><a class="ref-name" href="#watch-DarwinWatch-count">watch.DarwinWatch.count</a></div>
+<div class="ref-item" id="watch-DarwinWatch-count"><a class="ref-name" href="#watch-DarwinWatch-count">watch.DarwinWatch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L59" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.count(dw: DarwinWatch) -> u64
 ```
 
-<div class="ref-item" id="watch-DarwinWatch-open"><a class="ref-name" href="#watch-DarwinWatch-open">watch.DarwinWatch.open</a></div>
+<div class="ref-item" id="watch-DarwinWatch-open"><a class="ref-name" href="#watch-DarwinWatch-open">watch.DarwinWatch.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L49" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.open() -> DarwinWatch needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-DarwinWatch-overflow"><a class="ref-name" href="#watch-DarwinWatch-overflow">watch.DarwinWatch.overflow</a></div>
+<div class="ref-item" id="watch-DarwinWatch-overflow"><a class="ref-name" href="#watch-DarwinWatch-overflow">watch.DarwinWatch.overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L371" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.overflow(mut dw: DarwinWatch, mut core: Core) needs { std.sys.Fs }
@@ -256,19 +260,19 @@ pub fn DarwinWatch.overflow(mut dw: DarwinWatch, mut core: Core) needs { std.sys
 Reports one `Overflow` per live root. An `FSEvents` stream keeps delivering after the
 kernel drops a batch, so there is nothing to re-arm: the consumer rescans.
 
-<div class="ref-item" id="watch-DarwinWatch-poll_once"><a class="ref-name" href="#watch-DarwinWatch-poll_once">watch.DarwinWatch.poll_once</a></div>
+<div class="ref-item" id="watch-DarwinWatch-poll_once"><a class="ref-name" href="#watch-DarwinWatch-poll_once">watch.DarwinWatch.poll_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L363" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.poll_once on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.poll_once(mut dw: DarwinWatch, mut core: Core, timeout_ns: u64) -> u64 needs { std.os.Libc, std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-DarwinWatch-pump"><a class="ref-name" href="#watch-DarwinWatch-pump">watch.DarwinWatch.pump</a></div>
+<div class="ref-item" id="watch-DarwinWatch-pump"><a class="ref-name" href="#watch-DarwinWatch-pump">watch.DarwinWatch.pump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L319" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.pump on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.pump(mut dw: DarwinWatch, mut core: Core) -> u64 needs { std.os.Libc, std.sys.Fs, std.sys.Clock }
 ```
 
-<div class="ref-item" id="watch-DarwinWatch-rescan"><a class="ref-name" href="#watch-DarwinWatch-rescan">watch.DarwinWatch.rescan</a></div>
+<div class="ref-item" id="watch-DarwinWatch-rescan"><a class="ref-name" href="#watch-DarwinWatch-rescan">watch.DarwinWatch.rescan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/darwin.blood#L382" target="_blank" rel="noopener" aria-label="watch.DarwinWatch.rescan on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DarwinWatch.rescan(dw: DarwinWatch) -> u64
@@ -284,9 +288,11 @@ an event flag rather than as a watch that has to be installed again.
 
 ## pkg/watch/linux.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="watch-LinuxWatch"><a class="ref-name" href="#watch-LinuxWatch">watch.LinuxWatch</a></div>
+<div class="ref-item" id="watch-LinuxWatch"><a class="ref-name" href="#watch-LinuxWatch">watch.LinuxWatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood#L319" target="_blank" rel="noopener" aria-label="watch.LinuxWatch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct LinuxWatch
@@ -296,25 +302,25 @@ Owned Linux backend state: one `inotify` fd, one `epoll` fd, `DirSlab`, and scra
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-LinuxWatch-close"><a class="ref-name" href="#watch-LinuxWatch-close">watch.LinuxWatch.close</a></div>
+<div class="ref-item" id="watch-LinuxWatch-close"><a class="ref-name" href="#watch-LinuxWatch-close">watch.LinuxWatch.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood#L661" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.close(mut lw: LinuxWatch) needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-count"><a class="ref-name" href="#watch-LinuxWatch-count">watch.LinuxWatch.count</a></div>
+<div class="ref-item" id="watch-LinuxWatch-count"><a class="ref-name" href="#watch-LinuxWatch-count">watch.LinuxWatch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood#L444" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.count(lw: LinuxWatch) -> u64
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-needs_recovery"><a class="ref-name" href="#watch-LinuxWatch-needs_recovery">watch.LinuxWatch.needs_recovery</a></div>
+<div class="ref-item" id="watch-LinuxWatch-needs_recovery"><a class="ref-name" href="#watch-LinuxWatch-needs_recovery">watch.LinuxWatch.needs_recovery</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood#L447" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.needs_recovery on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.needs_recovery(lw: LinuxWatch) -> bool
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-open"><a class="ref-name" href="#watch-LinuxWatch-open">watch.LinuxWatch.open</a></div>
+<div class="ref-item" id="watch-LinuxWatch-open"><a class="ref-name" href="#watch-LinuxWatch-open">watch.LinuxWatch.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux.blood#L395" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.open() -> LinuxWatch needs { std.sys.Fs } fails { std.sys.IoError }
@@ -323,9 +329,11 @@ pub fn LinuxWatch.open() -> LinuxWatch needs { std.sys.Fs } fails { std.sys.IoEr
 
 ## pkg/watch/linux/events.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/events.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-LinuxWatch-ingest"><a class="ref-name" href="#watch-LinuxWatch-ingest">watch.LinuxWatch.ingest</a></div>
+<div class="ref-item" id="watch-LinuxWatch-ingest"><a class="ref-name" href="#watch-LinuxWatch-ingest">watch.LinuxWatch.ingest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/events.blood#L547" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.ingest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.ingest(mut lw: LinuxWatch, mut core: Core, filled: [u8]) -> u64 needs { std.sys.Fs, std.sys.Clock }
@@ -334,21 +342,23 @@ pub fn LinuxWatch.ingest(mut lw: LinuxWatch, mut core: Core, filled: [u8]) -> u6
 
 ## pkg/watch/linux/recovery.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/recovery.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-LinuxWatch-overflow"><a class="ref-name" href="#watch-LinuxWatch-overflow">watch.LinuxWatch.overflow</a></div>
+<div class="ref-item" id="watch-LinuxWatch-overflow"><a class="ref-name" href="#watch-LinuxWatch-overflow">watch.LinuxWatch.overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/recovery.blood#L695" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.overflow(mut lw: LinuxWatch, mut core: Core) needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-poll_once"><a class="ref-name" href="#watch-LinuxWatch-poll_once">watch.LinuxWatch.poll_once</a></div>
+<div class="ref-item" id="watch-LinuxWatch-poll_once"><a class="ref-name" href="#watch-LinuxWatch-poll_once">watch.LinuxWatch.poll_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/recovery.blood#L182" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.poll_once on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.poll_once(mut lw: LinuxWatch, mut core: Core, timeout_ns: u64) -> u64 needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-pump"><a class="ref-name" href="#watch-LinuxWatch-pump">watch.LinuxWatch.pump</a></div>
+<div class="ref-item" id="watch-LinuxWatch-pump"><a class="ref-name" href="#watch-LinuxWatch-pump">watch.LinuxWatch.pump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/recovery.blood#L138" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.pump on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.pump(mut lw: LinuxWatch, mut core: Core, expect_data: bool) -> u64 needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
@@ -361,7 +371,7 @@ The Linux PAL collapses every `read` errno into `-1`, so an empty first read is 
 against the descriptor's identity as well: a dead watcher fails instead of idling at
 `0 events` forever.
 
-<div class="ref-item" id="watch-LinuxWatch-rescan"><a class="ref-name" href="#watch-LinuxWatch-rescan">watch.LinuxWatch.rescan</a></div>
+<div class="ref-item" id="watch-LinuxWatch-rescan"><a class="ref-name" href="#watch-LinuxWatch-rescan">watch.LinuxWatch.rescan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/recovery.blood#L699" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.rescan on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.rescan(mut lw: LinuxWatch, mut core: Core) -> u64 needs { std.sys.Fs }
@@ -370,9 +380,11 @@ pub fn LinuxWatch.rescan(mut lw: LinuxWatch, mut core: Core) -> u64 needs { std.
 
 ## pkg/watch/linux/rename.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/rename.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-LinuxWatch-drop_subtree"><a class="ref-name" href="#watch-LinuxWatch-drop_subtree">watch.LinuxWatch.drop_subtree</a></div>
+<div class="ref-item" id="watch-LinuxWatch-drop_subtree"><a class="ref-name" href="#watch-LinuxWatch-drop_subtree">watch.LinuxWatch.drop_subtree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/rename.blood#L727" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.drop_subtree on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.drop_subtree(mut lw: LinuxWatch, id: u32) needs { std.sys.Fs }
@@ -381,15 +393,17 @@ pub fn LinuxWatch.drop_subtree(mut lw: LinuxWatch, id: u32) needs { std.sys.Fs }
 
 ## pkg/watch/linux/walk.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/walk.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-LinuxWatch-attach"><a class="ref-name" href="#watch-LinuxWatch-attach">watch.LinuxWatch.attach</a></div>
+<div class="ref-item" id="watch-LinuxWatch-attach"><a class="ref-name" href="#watch-LinuxWatch-attach">watch.LinuxWatch.attach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/walk.blood#L4" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.attach on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.attach(mut lw: LinuxWatch, mut core: Core, root_arg: str) -> Option<u32> needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-LinuxWatch-new_dir"><a class="ref-name" href="#watch-LinuxWatch-new_dir">watch.LinuxWatch.new_dir</a></div>
+<div class="ref-item" id="watch-LinuxWatch-new_dir"><a class="ref-name" href="#watch-LinuxWatch-new_dir">watch.LinuxWatch.new_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/linux/walk.blood#L396" target="_blank" rel="noopener" aria-label="watch.LinuxWatch.new_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn LinuxWatch.new_dir(mut lw: LinuxWatch, mut core: Core, pub_root: u32, slab_root: u32, parent: u32, name: [u8]) -> Option<u32> needs { std.sys.Fs }
@@ -398,9 +412,11 @@ pub fn LinuxWatch.new_dir(mut lw: LinuxWatch, mut core: Core, pub_root: u32, sla
 
 ## pkg/watch/slab.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="watch-DirSlab"><a class="ref-name" href="#watch-DirSlab">watch.DirSlab</a></div>
+<div class="ref-item" id="watch-DirSlab"><a class="ref-name" href="#watch-DirSlab">watch.DirSlab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L194" target="_blank" rel="noopener" aria-label="watch.DirSlab on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DirSlab
@@ -409,7 +425,7 @@ pub struct DirSlab
 The directory table: name bytes in one arena plus a flat record vector. Ids are dense `u32`s
 and freed ids are reused, so a churning tree does not grow the record vector without bound.
 
-<div class="ref-item" id="watch-WdTable"><a class="ref-name" href="#watch-WdTable">watch.WdTable</a></div>
+<div class="ref-item" id="watch-WdTable"><a class="ref-name" href="#watch-WdTable">watch.WdTable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L69" target="_blank" rel="noopener" aria-label="watch.WdTable on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct WdTable
@@ -420,7 +436,7 @@ hashed `Map` and allocation-free on lookup.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-DirSlab-add"><a class="ref-name" href="#watch-DirSlab-add">watch.DirSlab.add</a></div>
+<div class="ref-item" id="watch-DirSlab-add"><a class="ref-name" href="#watch-DirSlab-add">watch.DirSlab.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L791" target="_blank" rel="noopener" aria-label="watch.DirSlab.add on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.add(mut s: DirSlab, parent: u32, name: [u8], flags: u16, wd: i32) -> u32
@@ -428,7 +444,7 @@ pub fn DirSlab.add(mut s: DirSlab, parent: u32, name: [u8], flags: u16, wd: i32)
 
 Adds a directory record and indexes its watch descriptor (when `wd >= 0`).
 
-<div class="ref-item" id="watch-DirSlab-add_root"><a class="ref-name" href="#watch-DirSlab-add_root">watch.DirSlab.add_root</a></div>
+<div class="ref-item" id="watch-DirSlab-add_root"><a class="ref-name" href="#watch-DirSlab-add_root">watch.DirSlab.add_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L831" target="_blank" rel="noopener" aria-label="watch.DirSlab.add_root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.add_root(mut s: DirSlab, path: [u8], wd: i32) -> u32
@@ -436,7 +452,7 @@ pub fn DirSlab.add_root(mut s: DirSlab, path: [u8], wd: i32) -> u32
 
 Adds a root directory (its name is the absolute root path).
 
-<div class="ref-item" id="watch-DirSlab-clear_seen"><a class="ref-name" href="#watch-DirSlab-clear_seen">watch.DirSlab.clear_seen</a></div>
+<div class="ref-item" id="watch-DirSlab-clear_seen"><a class="ref-name" href="#watch-DirSlab-clear_seen">watch.DirSlab.clear_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L766" target="_blank" rel="noopener" aria-label="watch.DirSlab.clear_seen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.clear_seen(mut s: DirSlab, root: u32)
@@ -445,7 +461,7 @@ pub fn DirSlab.clear_seen(mut s: DirSlab, root: u32)
 Clears the reachability mark on `root` and every live record below it before a re-arm via
 `O(|subtree|)` BFS over the slab's intrusive child lists (allocation-free when `root` is a leaf).
 
-<div class="ref-item" id="watch-DirSlab-count"><a class="ref-name" href="#watch-DirSlab-count">watch.DirSlab.count</a></div>
+<div class="ref-item" id="watch-DirSlab-count"><a class="ref-name" href="#watch-DirSlab-count">watch.DirSlab.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L581" target="_blank" rel="noopener" aria-label="watch.DirSlab.count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.count(s: DirSlab) -> u64
@@ -453,7 +469,7 @@ pub fn DirSlab.count(s: DirSlab) -> u64
 
 Number of live directories (tombstones and free slots excluded).
 
-<div class="ref-item" id="watch-DirSlab-depth"><a class="ref-name" href="#watch-DirSlab-depth">watch.DirSlab.depth</a></div>
+<div class="ref-item" id="watch-DirSlab-depth"><a class="ref-name" href="#watch-DirSlab-depth">watch.DirSlab.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1022" target="_blank" rel="noopener" aria-label="watch.DirSlab.depth on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.depth(s: DirSlab, id: u32) -> u64
@@ -462,7 +478,7 @@ pub fn DirSlab.depth(s: DirSlab, id: u32) -> u64
 How many records the path of `id` has, itself included, so a root alone is `1`. A broken or
 over-deep chain answers `MAX_PATH_DEPTH`, which makes a new child below it refuse.
 
-<div class="ref-item" id="watch-DirSlab-detach"><a class="ref-name" href="#watch-DirSlab-detach">watch.DirSlab.detach</a></div>
+<div class="ref-item" id="watch-DirSlab-detach"><a class="ref-name" href="#watch-DirSlab-detach">watch.DirSlab.detach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L881" target="_blank" rel="noopener" aria-label="watch.DirSlab.detach on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.detach(mut s: DirSlab, id: u32) -> bool
@@ -471,13 +487,13 @@ pub fn DirSlab.detach(mut s: DirSlab, id: u32) -> bool
 Frees a record: unlinks its watch descriptor, empties the slot, and queues the id for reuse.
 The kernel owns the inotify watch, so no `inotify_rm_watch` happens here.
 
-<div class="ref-item" id="watch-DirSlab-dir_of_wd"><a class="ref-name" href="#watch-DirSlab-dir_of_wd">watch.DirSlab.dir_of_wd</a></div>
+<div class="ref-item" id="watch-DirSlab-dir_of_wd"><a class="ref-name" href="#watch-DirSlab-dir_of_wd">watch.DirSlab.dir_of_wd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L942" target="_blank" rel="noopener" aria-label="watch.DirSlab.dir_of_wd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.dir_of_wd(s: DirSlab, wd: i32) -> Option<u32>
 ```
 
-<div class="ref-item" id="watch-DirSlab-dirs_of_wd"><a class="ref-name" href="#watch-DirSlab-dirs_of_wd">watch.DirSlab.dirs_of_wd</a></div>
+<div class="ref-item" id="watch-DirSlab-dirs_of_wd"><a class="ref-name" href="#watch-DirSlab-dirs_of_wd">watch.DirSlab.dirs_of_wd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L945" target="_blank" rel="noopener" aria-label="watch.DirSlab.dirs_of_wd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.dirs_of_wd(s: DirSlab, wd: i32, mut out: Vec<u32>)
@@ -485,13 +501,13 @@ pub fn DirSlab.dirs_of_wd(s: DirSlab, wd: i32, mut out: Vec<u32>)
 
 Writes every live record bound to `wd` into `out` in registration order (clearing `out` first).
 
-<div class="ref-item" id="watch-DirSlab-find_child"><a class="ref-name" href="#watch-DirSlab-find_child">watch.DirSlab.find_child</a></div>
+<div class="ref-item" id="watch-DirSlab-find_child"><a class="ref-name" href="#watch-DirSlab-find_child">watch.DirSlab.find_child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L932" target="_blank" rel="noopener" aria-label="watch.DirSlab.find_child on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.find_child(s: DirSlab, parent: u32, name: [u8]) -> Option<u32>
 ```
 
-<div class="ref-item" id="watch-DirSlab-is_descendant"><a class="ref-name" href="#watch-DirSlab-is_descendant">watch.DirSlab.is_descendant</a></div>
+<div class="ref-item" id="watch-DirSlab-is_descendant"><a class="ref-name" href="#watch-DirSlab-is_descendant">watch.DirSlab.is_descendant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1016" target="_blank" rel="noopener" aria-label="watch.DirSlab.is_descendant on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.is_descendant(s: DirSlab, id: u32, anc: u32) -> bool
@@ -500,19 +516,19 @@ pub fn DirSlab.is_descendant(s: DirSlab, id: u32, anc: u32) -> bool
 Whether `id` is `anc` itself or sits anywhere below it, walking `parent` links. Answers false
 for a freed record or a chain that never reaches `anc` within `MAX_PATH_DEPTH`.
 
-<div class="ref-item" id="watch-DirSlab-is_live"><a class="ref-name" href="#watch-DirSlab-is_live">watch.DirSlab.is_live</a></div>
+<div class="ref-item" id="watch-DirSlab-is_live"><a class="ref-name" href="#watch-DirSlab-is_live">watch.DirSlab.is_live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L587" target="_blank" rel="noopener" aria-label="watch.DirSlab.is_live on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.is_live(s: DirSlab, id: u32) -> bool
 ```
 
-<div class="ref-item" id="watch-DirSlab-mark_seen"><a class="ref-name" href="#watch-DirSlab-mark_seen">watch.DirSlab.mark_seen</a></div>
+<div class="ref-item" id="watch-DirSlab-mark_seen"><a class="ref-name" href="#watch-DirSlab-mark_seen">watch.DirSlab.mark_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L603" target="_blank" rel="noopener" aria-label="watch.DirSlab.mark_seen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.mark_seen(mut s: DirSlab, id: u32)
 ```
 
-<div class="ref-item" id="watch-DirSlab-move_to"><a class="ref-name" href="#watch-DirSlab-move_to">watch.DirSlab.move_to</a></div>
+<div class="ref-item" id="watch-DirSlab-move_to"><a class="ref-name" href="#watch-DirSlab-move_to">watch.DirSlab.move_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L837" target="_blank" rel="noopener" aria-label="watch.DirSlab.move_to on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.move_to(mut s: DirSlab, id: u32, new_parent: u32, new_name: [u8]) -> bool
@@ -521,25 +537,25 @@ pub fn DirSlab.move_to(mut s: DirSlab, id: u32, new_parent: u32, new_name: [u8])
 Re-points a live directory at a new parent and name, keeping its children's ids valid. This is
 the whole rename cost: one record write plus one name copy.
 
-<div class="ref-item" id="watch-DirSlab-name"><a class="ref-name" href="#watch-DirSlab-name">watch.DirSlab.name</a></div>
+<div class="ref-item" id="watch-DirSlab-name"><a class="ref-name" href="#watch-DirSlab-name">watch.DirSlab.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L592" target="_blank" rel="noopener" aria-label="watch.DirSlab.name on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.name(s: DirSlab, id: u32) -> [u8]
 ```
 
-<div class="ref-item" id="watch-DirSlab-new"><a class="ref-name" href="#watch-DirSlab-new">watch.DirSlab.new</a></div>
+<div class="ref-item" id="watch-DirSlab-new"><a class="ref-name" href="#watch-DirSlab-new">watch.DirSlab.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L223" target="_blank" rel="noopener" aria-label="watch.DirSlab.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.new() -> DirSlab
 ```
 
-<div class="ref-item" id="watch-DirSlab-record"><a class="ref-name" href="#watch-DirSlab-record">watch.DirSlab.record</a></div>
+<div class="ref-item" id="watch-DirSlab-record"><a class="ref-name" href="#watch-DirSlab-record">watch.DirSlab.record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L584" target="_blank" rel="noopener" aria-label="watch.DirSlab.record on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.record(s: DirSlab, id: u32) -> DirRec
 ```
 
-<div class="ref-item" id="watch-DirSlab-root_of"><a class="ref-name" href="#watch-DirSlab-root_of">watch.DirSlab.root_of</a></div>
+<div class="ref-item" id="watch-DirSlab-root_of"><a class="ref-name" href="#watch-DirSlab-root_of">watch.DirSlab.root_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1096" target="_blank" rel="noopener" aria-label="watch.DirSlab.root_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.root_of(s: DirSlab, id: u32) -> u32
@@ -547,7 +563,7 @@ pub fn DirSlab.root_of(s: DirSlab, id: u32) -> u32
 
 The topmost ancestor id of `id`, or `NO_DIR` when the chain is broken.
 
-<div class="ref-item" id="watch-DirSlab-seen"><a class="ref-name" href="#watch-DirSlab-seen">watch.DirSlab.seen</a></div>
+<div class="ref-item" id="watch-DirSlab-seen"><a class="ref-name" href="#watch-DirSlab-seen">watch.DirSlab.seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L599" target="_blank" rel="noopener" aria-label="watch.DirSlab.seen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.seen(s: DirSlab, id: u32) -> bool
@@ -555,7 +571,7 @@ pub fn DirSlab.seen(s: DirSlab, id: u32) -> bool
 
 Whether the last re-arm walk reached this record.
 
-<div class="ref-item" id="watch-DirSlab-set_wd"><a class="ref-name" href="#watch-DirSlab-set_wd">watch.DirSlab.set_wd</a></div>
+<div class="ref-item" id="watch-DirSlab-set_wd"><a class="ref-name" href="#watch-DirSlab-set_wd">watch.DirSlab.set_wd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L869" target="_blank" rel="noopener" aria-label="watch.DirSlab.set_wd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.set_wd(mut s: DirSlab, id: u32, wd: i32) -> bool
@@ -563,7 +579,7 @@ pub fn DirSlab.set_wd(mut s: DirSlab, id: u32, wd: i32) -> bool
 
 Associates an already-allocated record with a kernel watch descriptor.
 
-<div class="ref-item" id="watch-DirSlab-write_child_path"><a class="ref-name" href="#watch-DirSlab-write_child_path">watch.DirSlab.write_child_path</a></div>
+<div class="ref-item" id="watch-DirSlab-write_child_path"><a class="ref-name" href="#watch-DirSlab-write_child_path">watch.DirSlab.write_child_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1061" target="_blank" rel="noopener" aria-label="watch.DirSlab.write_child_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.write_child_path(s: DirSlab, id: u32, name: [u8], mut out: std.bytes.Bytes) -> bool
@@ -572,7 +588,7 @@ pub fn DirSlab.write_child_path(s: DirSlab, id: u32, name: [u8], mut out: std.by
 Rebuilds `id`'s path and appends `name` below it: the absolute path of a child before that
 child has a record of its own, so an attach walk and an event emit name it the same way.
 
-<div class="ref-item" id="watch-DirSlab-write_path"><a class="ref-name" href="#watch-DirSlab-write_path">watch.DirSlab.write_path</a></div>
+<div class="ref-item" id="watch-DirSlab-write_path"><a class="ref-name" href="#watch-DirSlab-write_path">watch.DirSlab.write_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1030" target="_blank" rel="noopener" aria-label="watch.DirSlab.write_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.write_path(s: DirSlab, id: u32, mut out: std.bytes.Bytes) -> bool
@@ -581,7 +597,7 @@ pub fn DirSlab.write_path(s: DirSlab, id: u32, mut out: std.bytes.Bytes) -> bool
 Rebuilds the absolute path of `id` into `out`. Returns false when an ancestor is
 missing or the tree is deeper than `MAX_PATH_DEPTH` (the path is then truncated).
 
-<div class="ref-item" id="watch-DirSlab-write_rel"><a class="ref-name" href="#watch-DirSlab-write_rel">watch.DirSlab.write_rel</a></div>
+<div class="ref-item" id="watch-DirSlab-write_rel"><a class="ref-name" href="#watch-DirSlab-write_rel">watch.DirSlab.write_rel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L1069" target="_blank" rel="noopener" aria-label="watch.DirSlab.write_rel on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DirSlab.write_rel(s: DirSlab, id: u32, root: u32, mut out: std.bytes.Bytes) -> bool
@@ -590,13 +606,13 @@ pub fn DirSlab.write_rel(s: DirSlab, id: u32, root: u32, mut out: std.bytes.Byte
 Rebuilds the root-relative path of `id` into `out` (no leading slash, empty for the
 root itself). Used for the ignore matcher and for the event payload.
 
-<div class="ref-item" id="watch-WdTable-get"><a class="ref-name" href="#watch-WdTable-get">watch.WdTable.get</a></div>
+<div class="ref-item" id="watch-WdTable-get"><a class="ref-name" href="#watch-WdTable-get">watch.WdTable.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L90" target="_blank" rel="noopener" aria-label="watch.WdTable.get on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.get(t: WdTable, wd: i32) -> Option<u32>
 ```
 
-<div class="ref-item" id="watch-WdTable-grow"><a class="ref-name" href="#watch-WdTable-grow">watch.WdTable.grow</a></div>
+<div class="ref-item" id="watch-WdTable-grow"><a class="ref-name" href="#watch-WdTable-grow">watch.WdTable.grow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L116" target="_blank" rel="noopener" aria-label="watch.WdTable.grow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.grow(mut t: WdTable)
@@ -605,25 +621,25 @@ pub fn WdTable.grow(mut t: WdTable)
 Rehashes `t` to clear tombstones, keeping the same capacity when live `count` is low and
 doubling otherwise (guarded against `u64` overflow).
 
-<div class="ref-item" id="watch-WdTable-len"><a class="ref-name" href="#watch-WdTable-len">watch.WdTable.len</a></div>
+<div class="ref-item" id="watch-WdTable-len"><a class="ref-name" href="#watch-WdTable-len">watch.WdTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L190" target="_blank" rel="noopener" aria-label="watch.WdTable.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.len(t: WdTable) -> u64
 ```
 
-<div class="ref-item" id="watch-WdTable-new"><a class="ref-name" href="#watch-WdTable-new">watch.WdTable.new</a></div>
+<div class="ref-item" id="watch-WdTable-new"><a class="ref-name" href="#watch-WdTable-new">watch.WdTable.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L80" target="_blank" rel="noopener" aria-label="watch.WdTable.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.new() -> WdTable
 ```
 
-<div class="ref-item" id="watch-WdTable-put"><a class="ref-name" href="#watch-WdTable-put">watch.WdTable.put</a></div>
+<div class="ref-item" id="watch-WdTable-put"><a class="ref-name" href="#watch-WdTable-put">watch.WdTable.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L142" target="_blank" rel="noopener" aria-label="watch.WdTable.put on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.put(mut t: WdTable, wd: i32, dir: u32)
 ```
 
-<div class="ref-item" id="watch-WdTable-remove"><a class="ref-name" href="#watch-WdTable-remove">watch.WdTable.remove</a></div>
+<div class="ref-item" id="watch-WdTable-remove"><a class="ref-name" href="#watch-WdTable-remove">watch.WdTable.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/slab.blood#L170" target="_blank" rel="noopener" aria-label="watch.WdTable.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WdTable.remove(mut t: WdTable, wd: i32) -> Option<u32>
@@ -636,9 +652,11 @@ pub fn WdTable.remove(mut t: WdTable, wd: i32) -> Option<u32>
 
 ## pkg/watch/watch.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="watch-Coalescer"><a class="ref-name" href="#watch-Coalescer">watch.Coalescer</a></div>
+<div class="ref-item" id="watch-Coalescer"><a class="ref-name" href="#watch-Coalescer">watch.Coalescer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L76" target="_blank" rel="noopener" aria-label="watch.Coalescer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Coalescer
@@ -647,7 +665,7 @@ pub struct Coalescer
 Per-path last-event-wins coalescer. Paths live in one byte arena; the open-addressed table
 stores `entry index + 1` (zero is empty) and insertion order keeps batches deterministic.
 
-<div class="ref-item" id="watch-Config"><a class="ref-name" href="#watch-Config">watch.Config</a></div>
+<div class="ref-item" id="watch-Config"><a class="ref-name" href="#watch-Config">watch.Config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L30" target="_blank" rel="noopener" aria-label="watch.Config on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Config { ignore: std.Vec<str>, coalesce_ms: u64, gitignore: bool }
@@ -659,7 +677,7 @@ identically across attach and event filtering.
 
 - `gitignore: bool`: Load the root's `.gitignore` and `.ignore` on top of `ignore` at attach time.
 
-<div class="ref-item" id="watch-Core"><a class="ref-name" href="#watch-Core">watch.Core</a></div>
+<div class="ref-item" id="watch-Core"><a class="ref-name" href="#watch-Core">watch.Core</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L243" target="_blank" rel="noopener" aria-label="watch.Core on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Core
@@ -667,7 +685,7 @@ pub struct Core
 
 Shared OS-independent state owned by `Watch` and passed into backend operations.
 
-<div class="ref-item" id="watch-Event"><a class="ref-name" href="#watch-Event">watch.Event</a></div>
+<div class="ref-item" id="watch-Event"><a class="ref-name" href="#watch-Event">watch.Event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L15" target="_blank" rel="noopener" aria-label="watch.Event on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Event { path: str, kind: Kind }
@@ -675,7 +693,7 @@ pub struct Event { path: str, kind: Kind }
 
 One coalesced change: an absolute path and its last-observed kind inside the window.
 
-<div class="ref-item" id="watch-Overflow"><a class="ref-name" href="#watch-Overflow">watch.Overflow</a></div>
+<div class="ref-item" id="watch-Overflow"><a class="ref-name" href="#watch-Overflow">watch.Overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L23" target="_blank" rel="noopener" aria-label="watch.Overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Overflow { root_id: u32 }
@@ -684,7 +702,7 @@ pub struct Overflow { root_id: u32 }
 Emitted once per root after the kernel dropped events (or a watched root was moved). The
 consumer must rescan the root because dropped events cannot be replayed.
 
-<div class="ref-item" id="watch-Watch"><a class="ref-name" href="#watch-Watch">watch.Watch</a></div>
+<div class="ref-item" id="watch-Watch"><a class="ref-name" href="#watch-Watch">watch.Watch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L358" target="_blank" rel="noopener" aria-label="watch.Watch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub linear struct Watch
@@ -694,7 +712,7 @@ One recursive filesystem watcher over any number of roots.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="watch-Kind"><a class="ref-name" href="#watch-Kind">watch.Kind</a></div>
+<div class="ref-item" id="watch-Kind"><a class="ref-name" href="#watch-Kind">watch.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L12" target="_blank" rel="noopener" aria-label="watch.Kind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Kind { Create, Update, Delete }
@@ -704,7 +722,7 @@ What happened to a path inside the watched tree.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-Coalescer-flush"><a class="ref-name" href="#watch-Coalescer-flush">watch.Coalescer.flush</a></div>
+<div class="ref-item" id="watch-Coalescer-flush"><a class="ref-name" href="#watch-Coalescer-flush">watch.Coalescer.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L177" target="_blank" rel="noopener" aria-label="watch.Coalescer.flush on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Coalescer.flush(mut c: Coalescer, mut out: Vec<Event>) -> u64
@@ -712,19 +730,19 @@ pub fn Coalescer.flush(mut c: Coalescer, mut out: Vec<Event>) -> u64
 
 Moves every pending path into `out` as an owned `Event` and empties the window.
 
-<div class="ref-item" id="watch-Coalescer-len"><a class="ref-name" href="#watch-Coalescer-len">watch.Coalescer.len</a></div>
+<div class="ref-item" id="watch-Coalescer-len"><a class="ref-name" href="#watch-Coalescer-len">watch.Coalescer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L101" target="_blank" rel="noopener" aria-label="watch.Coalescer.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Coalescer.len(c: Coalescer) -> u64
 ```
 
-<div class="ref-item" id="watch-Coalescer-new"><a class="ref-name" href="#watch-Coalescer-new">watch.Coalescer.new</a></div>
+<div class="ref-item" id="watch-Coalescer-new"><a class="ref-name" href="#watch-Coalescer-new">watch.Coalescer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L84" target="_blank" rel="noopener" aria-label="watch.Coalescer.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Coalescer.new() -> Coalescer
 ```
 
-<div class="ref-item" id="watch-Coalescer-record"><a class="ref-name" href="#watch-Coalescer-record">watch.Coalescer.record</a></div>
+<div class="ref-item" id="watch-Coalescer-record"><a class="ref-name" href="#watch-Coalescer-record">watch.Coalescer.record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L153" target="_blank" rel="noopener" aria-label="watch.Coalescer.record on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Coalescer.record(mut c: Coalescer, now: u64, window_ns: u64, path: [u8], kind: Kind)
@@ -733,13 +751,13 @@ pub fn Coalescer.record(mut c: Coalescer, now: u64, window_ns: u64, path: [u8], 
 Records `path` with `kind`; a repeat inside the window merges the kind and keeps the path's
 original position in the batch.
 
-<div class="ref-item" id="watch-Config-new"><a class="ref-name" href="#watch-Config-new">watch.Config.new</a></div>
+<div class="ref-item" id="watch-Config-new"><a class="ref-name" href="#watch-Config-new">watch.Config.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L37" target="_blank" rel="noopener" aria-label="watch.Config.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Config.new() -> Config
 ```
 
-<div class="ref-item" id="watch-Config-opencode"><a class="ref-name" href="#watch-Config-opencode">watch.Config.opencode</a></div>
+<div class="ref-item" id="watch-Config-opencode"><a class="ref-name" href="#watch-Config-opencode">watch.Config.opencode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L43" target="_blank" rel="noopener" aria-label="watch.Config.opencode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Config.opencode() -> Config
@@ -748,19 +766,19 @@ pub fn Config.opencode() -> Config
 OpenCode's exact ignore set (`FSUtil.ignoreGlobs`): the five directory names its brace
 glob stands for, plus the same 50 ms window `@parcel/watcher` uses.
 
-<div class="ref-item" id="watch-Core-add_root_ignore"><a class="ref-name" href="#watch-Core-add_root_ignore">watch.Core.add_root_ignore</a></div>
+<div class="ref-item" id="watch-Core-add_root_ignore"><a class="ref-name" href="#watch-Core-add_root_ignore">watch.Core.add_root_ignore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L272" target="_blank" rel="noopener" aria-label="watch.Core.add_root_ignore on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.add_root_ignore(mut c: Core, root_id: u32, root_path: str) needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-Core-alloc_root_id"><a class="ref-name" href="#watch-Core-alloc_root_id">watch.Core.alloc_root_id</a></div>
+<div class="ref-item" id="watch-Core-alloc_root_id"><a class="ref-name" href="#watch-Core-alloc_root_id">watch.Core.alloc_root_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L266" target="_blank" rel="noopener" aria-label="watch.Core.alloc_root_id on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.alloc_root_id(mut c: Core) -> u32
 ```
 
-<div class="ref-item" id="watch-Core-forget_root"><a class="ref-name" href="#watch-Core-forget_root">watch.Core.forget_root</a></div>
+<div class="ref-item" id="watch-Core-forget_root"><a class="ref-name" href="#watch-Core-forget_root">watch.Core.forget_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L278" target="_blank" rel="noopener" aria-label="watch.Core.forget_root on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.forget_root(mut c: Core, root_id: u32)
@@ -769,37 +787,37 @@ pub fn Core.forget_root(mut c: Core, root_id: u32)
 Forgets the ignore rules attached to `root_id`: a root whose directory moved is detached, its id
 never speaks again, and a later attach of the same path allocates a fresh one.
 
-<div class="ref-item" id="watch-Core-is_ignored"><a class="ref-name" href="#watch-Core-is_ignored">watch.Core.is_ignored</a></div>
+<div class="ref-item" id="watch-Core-is_ignored"><a class="ref-name" href="#watch-Core-is_ignored">watch.Core.is_ignored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L305" target="_blank" rel="noopener" aria-label="watch.Core.is_ignored on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.is_ignored(c: Core, root_id: u32, rel: [u8], is_dir: bool) -> bool
 ```
 
-<div class="ref-item" id="watch-Core-is_ignored_ancestors"><a class="ref-name" href="#watch-Core-is_ignored_ancestors">watch.Core.is_ignored_ancestors</a></div>
+<div class="ref-item" id="watch-Core-is_ignored_ancestors"><a class="ref-name" href="#watch-Core-is_ignored_ancestors">watch.Core.is_ignored_ancestors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L330" target="_blank" rel="noopener" aria-label="watch.Core.is_ignored_ancestors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.is_ignored_ancestors(c: Core, root_id: u32, rel: [u8], is_dir: bool) -> bool
 ```
 
-<div class="ref-item" id="watch-Core-new"><a class="ref-name" href="#watch-Core-new">watch.Core.new</a></div>
+<div class="ref-item" id="watch-Core-new"><a class="ref-name" href="#watch-Core-new">watch.Core.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L253" target="_blank" rel="noopener" aria-label="watch.Core.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.new(move cfg: Config) -> Core
 ```
 
-<div class="ref-item" id="watch-Core-push_overflow"><a class="ref-name" href="#watch-Core-push_overflow">watch.Core.push_overflow</a></div>
+<div class="ref-item" id="watch-Core-push_overflow"><a class="ref-name" href="#watch-Core-push_overflow">watch.Core.push_overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L345" target="_blank" rel="noopener" aria-label="watch.Core.push_overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.push_overflow(mut c: Core, root_id: u32)
 ```
 
-<div class="ref-item" id="watch-Core-record"><a class="ref-name" href="#watch-Core-record">watch.Core.record</a></div>
+<div class="ref-item" id="watch-Core-record"><a class="ref-name" href="#watch-Core-record">watch.Core.record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L341" target="_blank" rel="noopener" aria-label="watch.Core.record on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Core.record(mut c: Core, now: u64, path: [u8], kind: Kind)
 ```
 
-<div class="ref-item" id="watch-Watch-attach"><a class="ref-name" href="#watch-Watch-attach">watch.Watch.attach</a></div>
+<div class="ref-item" id="watch-Watch-attach"><a class="ref-name" href="#watch-Watch-attach">watch.Watch.attach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L456" target="_blank" rel="noopener" aria-label="watch.Watch.attach on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.attach(mut w: Watch, root_arg: str) -> Option<u32> needs { std.sys.Fs }
@@ -808,7 +826,7 @@ pub fn Watch.attach(mut w: Watch, root_arg: str) -> Option<u32> needs { std.sys.
 Attaches `root_arg` recursively and returns its non-reused `u32` root id, or `.None` when the
 path cannot be watched (missing, not a directory, or kernel refusal).
 
-<div class="ref-item" id="watch-Watch-close"><a class="ref-name" href="#watch-Watch-close">watch.Watch.close</a></div>
+<div class="ref-item" id="watch-Watch-close"><a class="ref-name" href="#watch-Watch-close">watch.Watch.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L611" target="_blank" rel="noopener" aria-label="watch.Watch.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.close(move w: Watch) needs { std.sys.Fs }
@@ -816,7 +834,7 @@ pub fn Watch.close(move w: Watch) needs { std.sys.Fs }
 
 Closes all kernel handles and frees all backend resources, consuming the watcher.
 
-<div class="ref-item" id="watch-Watch-count"><a class="ref-name" href="#watch-Watch-count">watch.Watch.count</a></div>
+<div class="ref-item" id="watch-Watch-count"><a class="ref-name" href="#watch-Watch-count">watch.Watch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L437" target="_blank" rel="noopener" aria-label="watch.Watch.count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.count(w: Watch) -> u64
@@ -826,7 +844,7 @@ Number of live watched entries (`DirSlab.count()` live slab records on Linux, co
 overlapping root's record separately; attached `FSEvents` streams on macOS; live attached root
 handles on Windows).
 
-<div class="ref-item" id="watch-Watch-is_ignored"><a class="ref-name" href="#watch-Watch-is_ignored">watch.Watch.is_ignored</a></div>
+<div class="ref-item" id="watch-Watch-is_ignored"><a class="ref-name" href="#watch-Watch-is_ignored">watch.Watch.is_ignored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L450" target="_blank" rel="noopener" aria-label="watch.Watch.is_ignored on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.is_ignored(w: Watch, root_id: u32, rel: [u8], is_dir: bool) -> bool
@@ -834,7 +852,7 @@ pub fn Watch.is_ignored(w: Watch, root_id: u32, rel: [u8], is_dir: bool) -> bool
 
 Whether `rel` is ignored under `root_id`'s matcher.
 
-<div class="ref-item" id="watch-Watch-next_batch"><a class="ref-name" href="#watch-Watch-next_batch">watch.Watch.next_batch</a></div>
+<div class="ref-item" id="watch-Watch-next_batch"><a class="ref-name" href="#watch-Watch-next_batch">watch.Watch.next_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L554" target="_blank" rel="noopener" aria-label="watch.Watch.next_batch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.next_batch(mut w: Watch, mut out: Vec<Event>, wait_ms: u64) -> u64 needs { std.os.Libc, std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
@@ -846,7 +864,7 @@ pending events intact), permits one nonblocking pump when `wait_ms == 0`, attemp
 backend recovery before flushing a ready batch (returning `0` if recovery remains pending),
 and wakes immediately on overflow.
 
-<div class="ref-item" id="watch-Watch-open"><a class="ref-name" href="#watch-Watch-open">watch.Watch.open</a></div>
+<div class="ref-item" id="watch-Watch-open"><a class="ref-name" href="#watch-Watch-open">watch.Watch.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L365" target="_blank" rel="noopener" aria-label="watch.Watch.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.open(move cfg: Config) -> Watch needs { std.sys.Fs } fails { std.sys.IoError }
@@ -855,7 +873,7 @@ pub fn Watch.open(move cfg: Config) -> Watch needs { std.sys.Fs } fails { std.sy
 Opens a watcher for the current OS (`inotify` + `epoll` on Linux, `FSEvents` on macOS,
 `ReadDirectoryChangesExW`/`W` + private IOCP on Windows, `ENOSYS` on unsupported OSes).
 
-<div class="ref-item" id="watch-Watch-overflow"><a class="ref-name" href="#watch-Watch-overflow">watch.Watch.overflow</a></div>
+<div class="ref-item" id="watch-Watch-overflow"><a class="ref-name" href="#watch-Watch-overflow">watch.Watch.overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L483" target="_blank" rel="noopener" aria-label="watch.Watch.overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.overflow(mut w: Watch) needs { std.sys.Fs }
@@ -864,7 +882,7 @@ pub fn Watch.overflow(mut w: Watch) needs { std.sys.Fs }
 Re-arms every live root and reports one `Overflow` per live root (on Windows, a failed
 re-arm increments `watch_errors` and retires a dead root without emitting `Kind.Delete`).
 
-<div class="ref-item" id="watch-Watch-pump"><a class="ref-name" href="#watch-Watch-pump">watch.Watch.pump</a></div>
+<div class="ref-item" id="watch-Watch-pump"><a class="ref-name" href="#watch-Watch-pump">watch.Watch.pump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L468" target="_blank" rel="noopener" aria-label="watch.Watch.pump on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.pump(mut w: Watch) -> u64 needs { std.os.Libc, std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
@@ -873,7 +891,7 @@ pub fn Watch.pump(mut w: Watch) -> u64 needs { std.os.Libc, std.sys.Fs, std.sys.
 Drains already-queued kernel events without blocking. Fails when the backend's kernel
 descriptor is no longer usable, instead of reporting a healthy `0` for a dead watcher.
 
-<div class="ref-item" id="watch-Watch-rescan"><a class="ref-name" href="#watch-Watch-rescan">watch.Watch.rescan</a></div>
+<div class="ref-item" id="watch-Watch-rescan"><a class="ref-name" href="#watch-Watch-rescan">watch.Watch.rescan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L495" target="_blank" rel="noopener" aria-label="watch.Watch.rescan on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.rescan(mut w: Watch) -> u64 needs { std.sys.Fs, std.sys.Clock }
@@ -883,7 +901,7 @@ Re-arms every live root without reporting a healthy overflow (on Windows, a fail
 still retires a dead root or queues `Overflow` and increments `watch_errors`). Returns
 the directory records newly added (always `0` on Windows, which holds one handle per root).
 
-<div class="ref-item" id="watch-Watch-take_overflow"><a class="ref-name" href="#watch-Watch-take_overflow">watch.Watch.take_overflow</a></div>
+<div class="ref-item" id="watch-Watch-take_overflow"><a class="ref-name" href="#watch-Watch-take_overflow">watch.Watch.take_overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L506" target="_blank" rel="noopener" aria-label="watch.Watch.take_overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.take_overflow(mut w: Watch, mut out: Vec<Overflow>) -> u64
@@ -891,7 +909,7 @@ pub fn Watch.take_overflow(mut w: Watch, mut out: Vec<Overflow>) -> u64
 
 Moves every reported overflow into `out`, returning how many roots need a rescan.
 
-<div class="ref-item" id="watch-Watch-watch_errors"><a class="ref-name" href="#watch-Watch-watch_errors">watch.Watch.watch_errors</a></div>
+<div class="ref-item" id="watch-Watch-watch_errors"><a class="ref-name" href="#watch-Watch-watch_errors">watch.Watch.watch_errors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/watch.blood#L447" target="_blank" rel="noopener" aria-label="watch.Watch.watch_errors on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Watch.watch_errors(w: Watch) -> u64
@@ -904,9 +922,11 @@ pub fn Watch.watch_errors(w: Watch) -> u64
 
 ## pkg/watch/windows.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="watch-WinWatch"><a class="ref-name" href="#watch-WinWatch">watch.WinWatch</a></div>
+<div class="ref-item" id="watch-WinWatch"><a class="ref-name" href="#watch-WinWatch">watch.WinWatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L334" target="_blank" rel="noopener" aria-label="watch.WinWatch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct WinWatch
@@ -916,13 +936,13 @@ Owned Windows backend state: one private IOCP, attached root slots, and reusable
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="watch-WinWatch-attach"><a class="ref-name" href="#watch-WinWatch-attach">watch.WinWatch.attach</a></div>
+<div class="ref-item" id="watch-WinWatch-attach"><a class="ref-name" href="#watch-WinWatch-attach">watch.WinWatch.attach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L417" target="_blank" rel="noopener" aria-label="watch.WinWatch.attach on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.attach(mut ww: WinWatch, mut core: Core, root_arg: str) -> Option<u32> needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-WinWatch-check_root_moves"><a class="ref-name" href="#watch-WinWatch-check_root_moves">watch.WinWatch.check_root_moves</a></div>
+<div class="ref-item" id="watch-WinWatch-check_root_moves"><a class="ref-name" href="#watch-WinWatch-check_root_moves">watch.WinWatch.check_root_moves</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L735" target="_blank" rel="noopener" aria-label="watch.WinWatch.check_root_moves on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.check_root_moves(mut ww: WinWatch, mut core: Core) needs { std.sys.Fs, std.sys.Clock }
@@ -931,7 +951,7 @@ pub fn WinWatch.check_root_moves(mut ww: WinWatch, mut core: Core) needs { std.s
 Checks `GetFinalPathNameByHandleW` on every live root once per active batch/poll; a moved
 root emits `Overflow` and cleanly cancels/drains/closes its directory handle.
 
-<div class="ref-item" id="watch-WinWatch-close"><a class="ref-name" href="#watch-WinWatch-close">watch.WinWatch.close</a></div>
+<div class="ref-item" id="watch-WinWatch-close"><a class="ref-name" href="#watch-WinWatch-close">watch.WinWatch.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L889" target="_blank" rel="noopener" aria-label="watch.WinWatch.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.close(mut ww: WinWatch) needs { std.sys.Fs }
@@ -942,37 +962,37 @@ drains IOCP with `INFINITE` until every `in_flight` clears (even when `CancelIoE
 `ERROR_NOT_FOUND`), then closes every directory handle, frees every pinned cell, and closes
 the IOCP handle. Leaks a pinned cell only if IOCP itself fails to drain.
 
-<div class="ref-item" id="watch-WinWatch-count"><a class="ref-name" href="#watch-WinWatch-count">watch.WinWatch.count</a></div>
+<div class="ref-item" id="watch-WinWatch-count"><a class="ref-name" href="#watch-WinWatch-count">watch.WinWatch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L370" target="_blank" rel="noopener" aria-label="watch.WinWatch.count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.count(ww: WinWatch) -> u64
 ```
 
-<div class="ref-item" id="watch-WinWatch-open"><a class="ref-name" href="#watch-WinWatch-open">watch.WinWatch.open</a></div>
+<div class="ref-item" id="watch-WinWatch-open"><a class="ref-name" href="#watch-WinWatch-open">watch.WinWatch.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L366" target="_blank" rel="noopener" aria-label="watch.WinWatch.open on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.open() -> WinWatch needs { std.sys.Fs } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-WinWatch-overflow"><a class="ref-name" href="#watch-WinWatch-overflow">watch.WinWatch.overflow</a></div>
+<div class="ref-item" id="watch-WinWatch-overflow"><a class="ref-name" href="#watch-WinWatch-overflow">watch.WinWatch.overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L836" target="_blank" rel="noopener" aria-label="watch.WinWatch.overflow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.overflow(mut ww: WinWatch, mut core: Core) needs { std.sys.Fs }
 ```
 
-<div class="ref-item" id="watch-WinWatch-poll_once"><a class="ref-name" href="#watch-WinWatch-poll_once">watch.WinWatch.poll_once</a></div>
+<div class="ref-item" id="watch-WinWatch-poll_once"><a class="ref-name" href="#watch-WinWatch-poll_once">watch.WinWatch.poll_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L776" target="_blank" rel="noopener" aria-label="watch.WinWatch.poll_once on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.poll_once(mut ww: WinWatch, mut core: Core, timeout_ns: u64) -> u64 needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-WinWatch-pump"><a class="ref-name" href="#watch-WinWatch-pump">watch.WinWatch.pump</a></div>
+<div class="ref-item" id="watch-WinWatch-pump"><a class="ref-name" href="#watch-WinWatch-pump">watch.WinWatch.pump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L755" target="_blank" rel="noopener" aria-label="watch.WinWatch.pump on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.pump(mut ww: WinWatch, mut core: Core) -> u64 needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError }
 ```
 
-<div class="ref-item" id="watch-WinWatch-rescan"><a class="ref-name" href="#watch-WinWatch-rescan">watch.WinWatch.rescan</a></div>
+<div class="ref-item" id="watch-WinWatch-rescan"><a class="ref-name" href="#watch-WinWatch-rescan">watch.WinWatch.rescan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/watch/windows.blood#L870" target="_blank" rel="noopener" aria-label="watch.WinWatch.rescan on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WinWatch.rescan(mut ww: WinWatch, mut core: Core) -> u64 needs { std.sys.Fs, std.sys.Clock }

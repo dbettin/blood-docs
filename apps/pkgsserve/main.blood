@@ -243,6 +243,15 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: srcview
     }
 }
 
+/// The comma-separated entries of the environment variable `name`.
+fn env_list(name: str) -> Vec<str> needs { std.sys.Env } {
+    let out: Vec<str> = []
+    for x in (std.sys.Env.var(name) ?? "").split(",") {
+        if x.trim() != "" { out.push(x.trim()) }
+    }
+    out
+}
+
 /// Serves the site until SIGINT or SIGTERM; returns the exit status.
 pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     let port_text = std.sys.Env.var("PORT") ?? (if args.len() > 0 { args[0].clone() } else { "" })
@@ -281,12 +290,10 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     let (ids, book, pkgs, shell, entries) = loaded
     let limit = std.num.parse_u64(std.sys.Env.var("RATE_LIMIT") ?? "") ?? DEFAULT_LIMIT
     let window = std.num.parse_u64(std.sys.Env.var("RATE_WINDOW") ?? "") ?? DEFAULT_WINDOW
-    // The MCP endpoint refuses Host names other than loopback and these, against DNS rebinding.
-    let hosts: Vec<str> = []
-    for h in (std.sys.Env.var("MCP_HOSTS") ?? "").split(",") {
-        if h.trim() != "" { hosts.push(h.trim()) }
-    }
-    let mcp_options = bloody_mcp.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: hosts }
+    // The MCP endpoint refuses Host names and browser origins other than loopback and these,
+    // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blood-docs.exe.xyz
+    // lets this site's own pages call it.
+    let mcp_options = bloody_mcp.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
     let hits: Map<str, (u64, u64)> = Map.new()
     let fault: str = try {
         let signals = std.sys.Signals.open([.Int, .Term])?

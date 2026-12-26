@@ -7,7 +7,7 @@ description: Shared types for assets, snapshots and caches. 97 public items.
 blood pkg add blood_core
 ```
 
-This page has the README from [pkg/core](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/core) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/core](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/core) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Relocatable workspace member (`namespace blood_core`) providing shared value types and content-addressed helpers for assets, snapshots, caching, identity, and queries. Consumers can mount this directory under any name.
 
@@ -26,7 +26,7 @@ blood test pkg/core/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -39,21 +39,23 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/core/assets.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="blood_core-AssetEntry"><a class="ref-name" href="#blood_core-AssetEntry">blood_core.AssetEntry</a></div>
+<div class="ref-item" id="blood_core-AssetEntry"><a class="ref-name" href="#blood_core-AssetEntry">blood_core.AssetEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L50" target="_blank" rel="noopener" aria-label="blood_core.AssetEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct AssetEntry { spec: AssetSpec, blob: ContentDigest }
 ```
 
-<div class="ref-item" id="blood_core-AssetSpec"><a class="ref-name" href="#blood_core-AssetSpec">blood_core.AssetSpec</a></div>
+<div class="ref-item" id="blood_core-AssetSpec"><a class="ref-name" href="#blood_core-AssetSpec">blood_core.AssetSpec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L47" target="_blank" rel="noopener" aria-label="blood_core.AssetSpec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct AssetSpec { path: WorkspacePath, kind: AssetKind, mode: FileMode, stability: Stability }
 ```
 
-<div class="ref-item" id="blood_core-WorkspacePath"><a class="ref-name" href="#blood_core-WorkspacePath">blood_core.WorkspacePath</a></div>
+<div class="ref-item" id="blood_core-WorkspacePath"><a class="ref-name" href="#blood_core-WorkspacePath">blood_core.WorkspacePath</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L5" target="_blank" rel="noopener" aria-label="blood_core.WorkspacePath on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct WorkspacePath
@@ -63,7 +65,7 @@ Slash-separated, case-preserving, relative UTF-8. Physical alias resolution belo
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="blood_core-AssetKind"><a class="ref-name" href="#blood_core-AssetKind">blood_core.AssetKind</a></div>
+<div class="ref-item" id="blood_core-AssetKind"><a class="ref-name" href="#blood_core-AssetKind">blood_core.AssetKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L44" target="_blank" rel="noopener" aria-label="blood_core.AssetKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum AssetKind { Text, Binary }
@@ -71,13 +73,13 @@ pub enum AssetKind { Text, Binary }
 
 Ordinary files are path-addressed. Blood source is derived from bindings.
 
-<div class="ref-item" id="blood_core-FileMode"><a class="ref-name" href="#blood_core-FileMode">blood_core.FileMode</a></div>
+<div class="ref-item" id="blood_core-FileMode"><a class="ref-name" href="#blood_core-FileMode">blood_core.FileMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L40" target="_blank" rel="noopener" aria-label="blood_core.FileMode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum FileMode { Regular, Executable, Symlink }
 ```
 
-<div class="ref-item" id="blood_core-Stability"><a class="ref-name" href="#blood_core-Stability">blood_core.Stability</a></div>
+<div class="ref-item" id="blood_core-Stability"><a class="ref-name" href="#blood_core-Stability">blood_core.Stability</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L37" target="_blank" rel="noopener" aria-label="blood_core.Stability on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Stability { Sealed, HostVolatile }
@@ -85,7 +87,7 @@ pub enum Stability { Sealed, HostVolatile }
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="blood_core-asset_key"><a class="ref-name" href="#blood_core-asset_key">blood_core.asset_key</a></div>
+<div class="ref-item" id="blood_core-asset_key"><a class="ref-name" href="#blood_core-asset_key">blood_core.asset_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L58" target="_blank" rel="noopener" aria-label="blood_core.asset_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn asset_key(path: WorkspacePath) -> InputKey
@@ -93,19 +95,19 @@ pub fn asset_key(path: WorkspacePath) -> InputKey
 
 A lookup subscribes to a path even when no blob exists there yet.
 
-<div class="ref-item" id="blood_core-asset_metadata"><a class="ref-name" href="#blood_core-asset_metadata">blood_core.asset_metadata</a></div>
+<div class="ref-item" id="blood_core-asset_metadata"><a class="ref-name" href="#blood_core-asset_metadata">blood_core.asset_metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L62" target="_blank" rel="noopener" aria-label="blood_core.asset_metadata on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn asset_metadata(path: WorkspacePath) -> InputKey
 ```
 
-<div class="ref-item" id="blood_core-blob_id"><a class="ref-name" href="#blood_core-blob_id">blood_core.blob_id</a></div>
+<div class="ref-item" id="blood_core-blob_id"><a class="ref-name" href="#blood_core-blob_id">blood_core.blob_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L52" target="_blank" rel="noopener" aria-label="blood_core.blob_id on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn blob_id(bytes: [u8]) -> ContentDigest
 ```
 
-<div class="ref-item" id="blood_core-namespace_path"><a class="ref-name" href="#blood_core-namespace_path">blood_core.namespace_path</a></div>
+<div class="ref-item" id="blood_core-namespace_path"><a class="ref-name" href="#blood_core-namespace_path">blood_core.namespace_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L67" target="_blank" rel="noopener" aria-label="blood_core.namespace_path on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn namespace_path(ns: str) -> Option<WorkspacePath>
@@ -113,7 +115,7 @@ pub fn namespace_path(ns: str) -> Option<WorkspacePath>
 
 Relative to the package source root. An unnamed scope cannot alias a named one.
 
-<div class="ref-item" id="blood_core-path_id"><a class="ref-name" href="#blood_core-path_id">blood_core.path_id</a></div>
+<div class="ref-item" id="blood_core-path_id"><a class="ref-name" href="#blood_core-path_id">blood_core.path_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L55" target="_blank" rel="noopener" aria-label="blood_core.path_id on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn path_id(path: WorkspacePath) -> ContentDigest
@@ -121,7 +123,7 @@ pub fn path_id(path: WorkspacePath) -> ContentDigest
 
 The one path identity every asset lookup subscribes to.
 
-<div class="ref-item" id="blood_core-WorkspacePath-parse"><a class="ref-name" href="#blood_core-WorkspacePath-parse">blood_core.WorkspacePath.parse</a></div>
+<div class="ref-item" id="blood_core-WorkspacePath-parse"><a class="ref-name" href="#blood_core-WorkspacePath-parse">blood_core.WorkspacePath.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L8" target="_blank" rel="noopener" aria-label="blood_core.WorkspacePath.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WorkspacePath.parse(text: str) -> Option<WorkspacePath>
@@ -129,7 +131,7 @@ pub fn WorkspacePath.parse(text: str) -> Option<WorkspacePath>
 
 One byte scan: no segment list is allocated, and an empty, dot or dot-dot segment fails.
 
-<div class="ref-item" id="blood_core-WorkspacePath-text"><a class="ref-name" href="#blood_core-WorkspacePath-text">blood_core.WorkspacePath.text</a></div>
+<div class="ref-item" id="blood_core-WorkspacePath-text"><a class="ref-name" href="#blood_core-WorkspacePath-text">blood_core.WorkspacePath.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L25" target="_blank" rel="noopener" aria-label="blood_core.WorkspacePath.text on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn WorkspacePath.text(path: WorkspacePath) -> view str from { path }
@@ -142,9 +144,11 @@ pub fn WorkspacePath.text(path: WorkspacePath) -> view str from { path }
 
 ## pkg/core/cache.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood)
+
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="blood_core-cache_key"><a class="ref-name" href="#blood_core-cache_key">blood_core.cache_key</a></div>
+<div class="ref-item" id="blood_core-cache_key"><a class="ref-name" href="#blood_core-cache_key">blood_core.cache_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L201" target="_blank" rel="noopener" aria-label="blood_core.cache_key on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn cache_key(probe: Probe, move reads: Vec<Read>) -> CacheKey fails { ReadFault }
@@ -155,7 +159,7 @@ collapse; two different observations of one selector cannot inhabit one pin.
 An already canonical list is kept as is. Otherwise any order among equal selectors gives
 the same key: equal reads collapse, and two different ones stay adjacent and fail.
 
-<div class="ref-item" id="blood_core-facet_digest"><a class="ref-name" href="#blood_core-facet_digest">blood_core.facet_digest</a></div>
+<div class="ref-item" id="blood_core-facet_digest"><a class="ref-name" href="#blood_core-facet_digest">blood_core.facet_digest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L225" target="_blank" rel="noopener" aria-label="blood_core.facet_digest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn facet_digest(packed_output: [u8]) -> ContentDigest
@@ -163,13 +167,13 @@ pub fn facet_digest(packed_output: [u8]) -> ContentDigest
 
 The one facet answer identity, so its domain tag is stated once.
 
-<div class="ref-item" id="blood_core-input_digest"><a class="ref-name" href="#blood_core-input_digest">blood_core.input_digest</a></div>
+<div class="ref-item" id="blood_core-input_digest"><a class="ref-name" href="#blood_core-input_digest">blood_core.input_digest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L3" target="_blank" rel="noopener" aria-label="blood_core.input_digest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn input_digest(bytes: [u8]) -> ContentDigest
 ```
 
-<div class="ref-item" id="blood_core-judgment"><a class="ref-name" href="#blood_core-judgment">blood_core.judgment</a></div>
+<div class="ref-item" id="blood_core-judgment"><a class="ref-name" href="#blood_core-judgment">blood_core.judgment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L219" target="_blank" rel="noopener" aria-label="blood_core.judgment on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn judgment(key: CacheKey) -> ContentDigest fails { ReadFault }
@@ -177,7 +181,7 @@ pub fn judgment(key: CacheKey) -> ContentDigest fails { ReadFault }
 
 Reject noncanonical wire input. Never repair a decoded candidate into a hit.
 
-<div class="ref-item" id="blood_core-projection"><a class="ref-name" href="#blood_core-projection">blood_core.projection</a></div>
+<div class="ref-item" id="blood_core-projection"><a class="ref-name" href="#blood_core-projection">blood_core.projection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L290" target="_blank" rel="noopener" aria-label="blood_core.projection on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn projection(output: Output) -> Projection
@@ -185,7 +189,7 @@ pub fn projection(output: Output) -> Projection
 
 Hashes the packed output without packing it, so a projection allocates nothing.
 
-<div class="ref-item" id="blood_core-ready_digest"><a class="ref-name" href="#blood_core-ready_digest">blood_core.ready_digest</a></div>
+<div class="ref-item" id="blood_core-ready_digest"><a class="ref-name" href="#blood_core-ready_digest">blood_core.ready_digest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L285" target="_blank" rel="noopener" aria-label="blood_core.ready_digest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ready_digest(facet: Facet, payload: [u8]) -> ContentDigest
@@ -193,7 +197,7 @@ pub fn ready_digest(facet: Facet, payload: [u8]) -> ContentDigest
 
 Hashes a borrowed `.Ready` facet payload without copying it into an owned `Output`.
 
-<div class="ref-item" id="blood_core-request_id"><a class="ref-name" href="#blood_core-request_id">blood_core.request_id</a></div>
+<div class="ref-item" id="blood_core-request_id"><a class="ref-name" href="#blood_core-request_id">blood_core.request_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/cache.blood#L5" target="_blank" rel="noopener" aria-label="blood_core.request_id on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn request_id(probe: Probe) -> ContentDigest
@@ -202,9 +206,11 @@ pub fn request_id(probe: Probe) -> ContentDigest
 
 ## pkg/core/identity.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="blood_core-CacheSpace"><a class="ref-name" href="#blood_core-CacheSpace">blood_core.CacheSpace</a></div>
+<div class="ref-item" id="blood_core-CacheSpace"><a class="ref-name" href="#blood_core-CacheSpace">blood_core.CacheSpace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L135" target="_blank" rel="noopener" aria-label="blood_core.CacheSpace on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CacheSpace { toolchain: ContentDigest, format: u32 }
@@ -212,7 +218,7 @@ pub struct CacheSpace { toolchain: ContentDigest, format: u32 }
 
 A toolchain and wire format shared by all targets and runners.
 
-<div class="ref-item" id="blood_core-ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest">blood_core.ContentDigest</a></div>
+<div class="ref-item" id="blood_core-ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest">blood_core.ContentDigest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L22" target="_blank" rel="noopener" aria-label="blood_core.ContentDigest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ContentDigest { a: u64, b: u64, c: u64, d: u64 }
@@ -220,7 +226,7 @@ pub struct ContentDigest { a: u64, b: u64, c: u64, d: u64 }
 
 Same word layout and bind.Pack representation as blood.Hash.
 
-<div class="ref-item" id="blood_core-DefId"><a class="ref-name" href="#blood_core-DefId">blood_core.DefId</a></div>
+<div class="ref-item" id="blood_core-DefId"><a class="ref-name" href="#blood_core-DefId">blood_core.DefId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L5" target="_blank" rel="noopener" aria-label="blood_core.DefId on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DefId { hi: u64, lo: u64 }
@@ -228,7 +234,7 @@ pub struct DefId { hi: u64, lo: u64 }
 
 Permanent definition identity. Only the snapshot owner allocates both words.
 
-<div class="ref-item" id="blood_core-DomainDigest"><a class="ref-name" href="#blood_core-DomainDigest">blood_core.DomainDigest</a></div>
+<div class="ref-item" id="blood_core-DomainDigest"><a class="ref-name" href="#blood_core-DomainDigest">blood_core.DomainDigest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L139" target="_blank" rel="noopener" aria-label="blood_core.DomainDigest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DomainDigest { space: CacheSpace, policy: ContentDigest }
@@ -236,7 +242,7 @@ pub struct DomainDigest { space: CacheSpace, policy: ContentDigest }
 
 Rules include the ordered stage certificates and std identity.
 
-<div class="ref-item" id="blood_core-InputKey"><a class="ref-name" href="#blood_core-InputKey">blood_core.InputKey</a></div>
+<div class="ref-item" id="blood_core-InputKey"><a class="ref-name" href="#blood_core-InputKey">blood_core.InputKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L187" target="_blank" rel="noopener" aria-label="blood_core.InputKey on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct InputKey { subject: Subject, kind: InputKind, argument: std.Option<ContentDigest> }
@@ -244,13 +250,13 @@ pub struct InputKey { subject: Subject, kind: InputKind, argument: std.Option<Co
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="blood_core-InputKind"><a class="ref-name" href="#blood_core-InputKind">blood_core.InputKind</a></div>
+<div class="ref-item" id="blood_core-InputKind"><a class="ref-name" href="#blood_core-InputKind">blood_core.InputKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L167" target="_blank" rel="noopener" aria-label="blood_core.InputKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum InputKind { Form, Binding, Candidates, Membership, AssetBytes, AssetMetadata, Environment, Parameter }
 ```
 
-<div class="ref-item" id="blood_core-Subject"><a class="ref-name" href="#blood_core-Subject">blood_core.Subject</a></div>
+<div class="ref-item" id="blood_core-Subject"><a class="ref-name" href="#blood_core-Subject">blood_core.Subject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L148" target="_blank" rel="noopener" aria-label="blood_core.Subject on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Subject { Member (DefId), Bucket (ContentDigest), Group (ContentDigest), Root (ContentDigest), Asset (ContentDigest) }
@@ -260,12 +266,23 @@ Content-addressed descriptors name stable questions, never their current answers
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="blood_core-CACHE_FORMAT"><a class="ref-name" href="#blood_core-CACHE_FORMAT">blood_core.CACHE_FORMAT</a></div>
+<div class="ref-item" id="blood_core-CACHE_FORMAT"><a class="ref-name" href="#blood_core-CACHE_FORMAT">blood_core.CACHE_FORMAT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L131" target="_blank" rel="noopener" aria-label="blood_core.CACHE_FORMAT on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const CACHE_FORMAT: u32
 ```
 
+Format 37 adds `EscapeTransfer.StoreBehind` for open stores that may write behind a handle
+and `witness_impls` to `FrontTypesAnswer.Header` and `FrontTypesAnswer.Checked` so `Access`
+demands committed witness `impl` proofs (`b2.facts-sig.v16`, `b2.solved-unit.v21`,
+`b2.query.seal.v35`, `b2.query.selection.v29`).
+Format 36 tracks copied-element loans and whole moved-argument transfers
+(`OriginSource.CopiedReadOnly`, `EscapeRow.transfer`,
+`ResultOrigin.direct_slice`; `b2.facts-sig.v15`, `b2.solved-unit.v20`,
+`b2.query.seal.v34`, `b2.query.selection.v28`).
+Format 35 adds `SlotBoundKind.ServiceStateless` and `SlotBoundKind.CallbackDetached`
+(`b2.facts-sig.v14`) for dedicated OS-thread crossing bounds.
+Format 34 adds `SigValue.AssertMessage` (`b2.sig.v16`) for layer assertion messages.
 Format 33 adds `FrontTypesAnswer.Checked.impl_written_ops`,
 `BodyMemberKind.ImplOps.written_ops`, and `UnitBody.source_name` so `@deriver`-generated
 impls that omit defaulted trait methods inherit the trait's default bodies and source ownership.
@@ -296,7 +313,7 @@ Format 23 adds `FailureSet.fail_exit_owner` (`EFTC`, `scan-table.v11` / `BLST` v
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="blood_core-ContentDigest-append_le"><a class="ref-name" href="#blood_core-ContentDigest-append_le">blood_core.ContentDigest.append_le</a></div>
+<div class="ref-item" id="blood_core-ContentDigest-append_le"><a class="ref-name" href="#blood_core-ContentDigest-append_le">blood_core.ContentDigest.append_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L77" target="_blank" rel="noopener" aria-label="blood_core.ContentDigest.append_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ContentDigest.append_le(h: ContentDigest, mut out: std.bytes.Bytes)
@@ -304,13 +321,13 @@ pub fn ContentDigest.append_le(h: ContentDigest, mut out: std.bytes.Bytes)
 
 The 32-byte little-endian word layout every on-disk frame and trailer uses.
 
-<div class="ref-item" id="blood_core-ContentDigest-is_zero"><a class="ref-name" href="#blood_core-ContentDigest-is_zero">blood_core.ContentDigest.is_zero</a></div>
+<div class="ref-item" id="blood_core-ContentDigest-is_zero"><a class="ref-name" href="#blood_core-ContentDigest-is_zero">blood_core.ContentDigest.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L74" target="_blank" rel="noopener" aria-label="blood_core.ContentDigest.is_zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ContentDigest.is_zero(h: ContentDigest) -> bool
 ```
 
-<div class="ref-item" id="blood_core-ContentDigest-load_le"><a class="ref-name" href="#blood_core-ContentDigest-load_le">blood_core.ContentDigest.load_le</a></div>
+<div class="ref-item" id="blood_core-ContentDigest-load_le"><a class="ref-name" href="#blood_core-ContentDigest-load_le">blood_core.ContentDigest.load_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L85" target="_blank" rel="noopener" aria-label="blood_core.ContentDigest.load_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ContentDigest.load_le(raw: [u8], at: u64) -> Option<ContentDigest>
@@ -318,7 +335,7 @@ pub fn ContentDigest.load_le(raw: [u8], at: u64) -> Option<ContentDigest>
 
 Reads the 32 bytes at `at`; `.None` when fewer remain.
 
-<div class="ref-item" id="blood_core-ContentDigest-zero"><a class="ref-name" href="#blood_core-ContentDigest-zero">blood_core.ContentDigest.zero</a></div>
+<div class="ref-item" id="blood_core-ContentDigest-zero"><a class="ref-name" href="#blood_core-ContentDigest-zero">blood_core.ContentDigest.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L72" target="_blank" rel="noopener" aria-label="blood_core.ContentDigest.zero on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn ContentDigest.zero() -> ContentDigest
@@ -326,25 +343,25 @@ pub fn ContentDigest.zero() -> ContentDigest
 
 The all-zero digest names no blob; stores use it for an empty root.
 
-<div class="ref-item" id="blood_core-digest"><a class="ref-name" href="#blood_core-digest">blood_core.digest</a></div>
+<div class="ref-item" id="blood_core-digest"><a class="ref-name" href="#blood_core-digest">blood_core.digest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L39" target="_blank" rel="noopener" aria-label="blood_core.digest on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn digest(tag: str, bytes: [u8]) -> ContentDigest
 ```
 
-<div class="ref-item" id="blood_core-domain"><a class="ref-name" href="#blood_core-domain">blood_core.domain</a></div>
+<div class="ref-item" id="blood_core-domain"><a class="ref-name" href="#blood_core-domain">blood_core.domain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L141" target="_blank" rel="noopener" aria-label="blood_core.domain on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn domain(space: CacheSpace, rules: ContentDigest, target_options: ContentDigest, runtime: ContentDigest) -> DomainDigest
 ```
 
-<div class="ref-item" id="blood_core-packed"><a class="ref-name" href="#blood_core-packed">blood_core.packed</a></div>
+<div class="ref-item" id="blood_core-packed"><a class="ref-name" href="#blood_core-packed">blood_core.packed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L47" target="_blank" rel="noopener" aria-label="blood_core.packed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn packed<T: bind.Pack>(value: T) -> Vec<u8>
 ```
 
-<div class="ref-item" id="blood_core-unpacked"><a class="ref-name" href="#blood_core-unpacked">blood_core.unpacked</a></div>
+<div class="ref-item" id="blood_core-unpacked"><a class="ref-name" href="#blood_core-unpacked">blood_core.unpacked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L58" target="_blank" rel="noopener" aria-label="blood_core.unpacked on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn unpacked<T: bind.Pack>(bytes: [u8]) -> T fails { Malformed }
@@ -353,7 +370,7 @@ pub fn unpacked<T: bind.Pack>(bytes: [u8]) -> T fails { Malformed }
 The inverse of `packed`: exactly one value, and a trailing byte is malformed.
 Refuses messages over 16 MiB; a larger record needs `unpacked_within`.
 
-<div class="ref-item" id="blood_core-unpacked_within"><a class="ref-name" href="#blood_core-unpacked_within">blood_core.unpacked_within</a></div>
+<div class="ref-item" id="blood_core-unpacked_within"><a class="ref-name" href="#blood_core-unpacked_within">blood_core.unpacked_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L64" target="_blank" rel="noopener" aria-label="blood_core.unpacked_within on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn unpacked_within<T: bind.Pack>(bytes: [u8], max_bytes: u64) -> T fails { Malformed }
@@ -369,9 +386,11 @@ Still exactly one value: bytes past `max_bytes` or past the last argument are ma
 
 ## pkg/core/query.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="blood_core-Query"><a class="ref-name" href="#blood_core-Query">blood_core.Query</a></div>
+<div class="ref-item" id="blood_core-Query"><a class="ref-name" href="#blood_core-Query">blood_core.Query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L90" target="_blank" rel="noopener" aria-label="blood_core.Query on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Query<S, T>
@@ -380,7 +399,7 @@ pub trait Query<S, T>
 Pin via S inside the engine. A caller cannot substitute its own change list.
 Only the host holding both fences may publish a root's proposal.
 
-<div class="ref-item" id="blood_core-Reads"><a class="ref-name" href="#blood_core-Reads">blood_core.Reads</a></div>
+<div class="ref-item" id="blood_core-Reads"><a class="ref-name" href="#blood_core-Reads">blood_core.Reads</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L42" target="_blank" rel="noopener" aria-label="blood_core.Reads on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Reads
@@ -389,7 +408,7 @@ pub trait Reads
 The producer sees this capability alone. A peer records an ordered call site,
 not an observation of a prior peer value. Gaps are sticky across the wave.
 
-<div class="ref-item" id="blood_core-Stage"><a class="ref-name" href="#blood_core-Stage">blood_core.Stage</a></div>
+<div class="ref-item" id="blood_core-Stage"><a class="ref-name" href="#blood_core-Stage">blood_core.Stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L49" target="_blank" rel="noopener" aria-label="blood_core.Stage on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Stage<R>
@@ -399,7 +418,7 @@ Implement generically for R: Reads. No source, cache or filesystem in scope.
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="blood_core-CacheEntry"><a class="ref-name" href="#blood_core-CacheEntry">blood_core.CacheEntry</a></div>
+<div class="ref-item" id="blood_core-CacheEntry"><a class="ref-name" href="#blood_core-CacheEntry">blood_core.CacheEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L83" target="_blank" rel="noopener" aria-label="blood_core.CacheEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CacheEntry { key: CacheKey, outputs: std.Vec<Projection>, peers: std.Vec<OutputKey> }
@@ -407,7 +426,7 @@ pub struct CacheEntry { key: CacheKey, outputs: std.Vec<Projection>, peers: std.
 
 Evidence is data, never a permission to serve a hit.
 
-<div class="ref-item" id="blood_core-CacheKey"><a class="ref-name" href="#blood_core-CacheKey">blood_core.CacheKey</a></div>
+<div class="ref-item" id="blood_core-CacheKey"><a class="ref-name" href="#blood_core-CacheKey">blood_core.CacheKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L60" target="_blank" rel="noopener" aria-label="blood_core.CacheKey on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CacheKey { probe: Probe, reads: std.Vec<Read> }
@@ -416,19 +435,19 @@ pub struct CacheKey { probe: Probe, reads: std.Vec<Read> }
 Canonical wire: reads are non-empty and strictly ascend by packed selector, so no empty,
 unsorted, duplicate or contradictory key decodes. Fields stay readable for in-memory callers.
 
-<div class="ref-item" id="blood_core-Output"><a class="ref-name" href="#blood_core-Output">blood_core.Output</a></div>
+<div class="ref-item" id="blood_core-Output"><a class="ref-name" href="#blood_core-Output">blood_core.Output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L33" target="_blank" rel="noopener" aria-label="blood_core.Output on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Output { facet: Facet, answer: Answer }
 ```
 
-<div class="ref-item" id="blood_core-OutputKey"><a class="ref-name" href="#blood_core-OutputKey">blood_core.OutputKey</a></div>
+<div class="ref-item" id="blood_core-OutputKey"><a class="ref-name" href="#blood_core-OutputKey">blood_core.OutputKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L18" target="_blank" rel="noopener" aria-label="blood_core.OutputKey on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct OutputKey { provider: Product, facet: Facet }
 ```
 
-<div class="ref-item" id="blood_core-Probe"><a class="ref-name" href="#blood_core-Probe">blood_core.Probe</a></div>
+<div class="ref-item" id="blood_core-Probe"><a class="ref-name" href="#blood_core-Probe">blood_core.Probe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L55" target="_blank" rel="noopener" aria-label="blood_core.Probe on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Probe { domain: DomainDigest, product: Product }
@@ -436,25 +455,25 @@ pub struct Probe { domain: DomainDigest, product: Product }
 
 Local form and parameters are ordinary observations, recorded once.
 
-<div class="ref-item" id="blood_core-Product"><a class="ref-name" href="#blood_core-Product">blood_core.Product</a></div>
+<div class="ref-item" id="blood_core-Product"><a class="ref-name" href="#blood_core-Product">blood_core.Product</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L8" target="_blank" rel="noopener" aria-label="blood_core.Product on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Product { subject: Subject, phase: Phase, specialization: std.Option<ContentDigest> }
 ```
 
-<div class="ref-item" id="blood_core-Projection"><a class="ref-name" href="#blood_core-Projection">blood_core.Projection</a></div>
+<div class="ref-item" id="blood_core-Projection"><a class="ref-name" href="#blood_core-Projection">blood_core.Projection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L79" target="_blank" rel="noopener" aria-label="blood_core.Projection on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Projection { facet: Facet, digest: ContentDigest }
 ```
 
-<div class="ref-item" id="blood_core-Proposal"><a class="ref-name" href="#blood_core-Proposal">blood_core.Proposal</a></div>
+<div class="ref-item" id="blood_core-Proposal"><a class="ref-name" href="#blood_core-Proposal">blood_core.Proposal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L86" target="_blank" rel="noopener" aria-label="blood_core.Proposal on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Proposal { fence: PublishFence, outputs: std.Vec<Output>, evidence: Evidence }
 ```
 
-<div class="ref-item" id="blood_core-Read"><a class="ref-name" href="#blood_core-Read">blood_core.Read</a></div>
+<div class="ref-item" id="blood_core-Read"><a class="ref-name" href="#blood_core-Read">blood_core.Read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L27" target="_blank" rel="noopener" aria-label="blood_core.Read on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Read { selector: Selector, seen: Presence }
@@ -462,31 +481,31 @@ pub struct Read { selector: Selector, seen: Presence }
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="blood_core-Answer"><a class="ref-name" href="#blood_core-Answer">blood_core.Answer</a></div>
+<div class="ref-item" id="blood_core-Answer"><a class="ref-name" href="#blood_core-Answer">blood_core.Answer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L30" target="_blank" rel="noopener" aria-label="blood_core.Answer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Answer { Ready (std.Vec<u8>), Rejected (std.Vec<u8>), Passed (std.Vec<u8>), Failed (std.Vec<u8>), Blocked (std.Vec<u8>) }
 ```
 
-<div class="ref-item" id="blood_core-Evidence"><a class="ref-name" href="#blood_core-Evidence">blood_core.Evidence</a></div>
+<div class="ref-item" id="blood_core-Evidence"><a class="ref-name" href="#blood_core-Evidence">blood_core.Evidence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L85" target="_blank" rel="noopener" aria-label="blood_core.Evidence on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Evidence { Tracked (CacheEntry), RunOnly (Gap) }
 ```
 
-<div class="ref-item" id="blood_core-Facet"><a class="ref-name" href="#blood_core-Facet">blood_core.Facet</a></div>
+<div class="ref-item" id="blood_core-Facet"><a class="ref-name" href="#blood_core-Facet">blood_core.Facet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L11" target="_blank" rel="noopener" aria-label="blood_core.Facet on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Facet { Generated, Members, Signature, Effects, Abi, TypedCore, ControlFlowLoan, CheckedUnit, EmbeddedBody, BakedValue, Behavior, Object, LinkInputs, Executable, Verdict, Diagnostics, Calls, Parameters, Failure, StepEdges, Body, DevRow, DevInput, TestCones, Fields, TestManifest }
 ```
 
-<div class="ref-item" id="blood_core-Gap"><a class="ref-name" href="#blood_core-Gap">blood_core.Gap</a></div>
+<div class="ref-item" id="blood_core-Gap"><a class="ref-name" href="#blood_core-Gap">blood_core.Gap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L36" target="_blank" rel="noopener" aria-label="blood_core.Gap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Gap { Unsealed, UnknownReach }
 ```
 
-<div class="ref-item" id="blood_core-Phase"><a class="ref-name" href="#blood_core-Phase">blood_core.Phase</a></div>
+<div class="ref-item" id="blood_core-Phase"><a class="ref-name" href="#blood_core-Phase">blood_core.Phase</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L5" target="_blank" rel="noopener" aria-label="blood_core.Phase on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Phase { Expand, Members, Contract, Access, Check, Emit, Behavior, Link, Test, Bake, Instance, Verify, Unit, CountedUnit }
@@ -494,19 +513,19 @@ pub enum Phase { Expand, Members, Contract, Access, Check, Emit, Behavior, Link,
 
 Wire tags, not a scheduling order.
 
-<div class="ref-item" id="blood_core-Presence"><a class="ref-name" href="#blood_core-Presence">blood_core.Presence</a></div>
+<div class="ref-item" id="blood_core-Presence"><a class="ref-name" href="#blood_core-Presence">blood_core.Presence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L24" target="_blank" rel="noopener" aria-label="blood_core.Presence on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Presence { Absent, Present (ContentDigest) }
 ```
 
-<div class="ref-item" id="blood_core-ReadFault"><a class="ref-name" href="#blood_core-ReadFault">blood_core.ReadFault</a></div>
+<div class="ref-item" id="blood_core-ReadFault"><a class="ref-name" href="#blood_core-ReadFault">blood_core.ReadFault</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L38" target="_blank" rel="noopener" aria-label="blood_core.ReadFault on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ReadFault { Need (Product), Unavailable, Inconsistent }
 ```
 
-<div class="ref-item" id="blood_core-Selector"><a class="ref-name" href="#blood_core-Selector">blood_core.Selector</a></div>
+<div class="ref-item" id="blood_core-Selector"><a class="ref-name" href="#blood_core-Selector">blood_core.Selector</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L21" target="_blank" rel="noopener" aria-label="blood_core.Selector on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Selector { Input (InputKey), Output (OutputKey) }
@@ -514,31 +533,31 @@ pub enum Selector { Input (InputKey), Output (OutputKey) }
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="blood_core-Query-evaluate"><a class="ref-name" href="#blood_core-Query-evaluate">blood_core.Query.evaluate</a></div>
+<div class="ref-item" id="blood_core-Query-evaluate"><a class="ref-name" href="#blood_core-Query-evaluate">blood_core.Query.evaluate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L91" target="_blank" rel="noopener" aria-label="blood_core.Query.evaluate on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Query.evaluate(mut engine: Self, source: S, stage: T, probe: Probe) -> Proposal from {} fails { ReadFault, SourceFault }
 ```
 
-<div class="ref-item" id="blood_core-Reads-observe"><a class="ref-name" href="#blood_core-Reads-observe">blood_core.Reads.observe</a></div>
+<div class="ref-item" id="blood_core-Reads-observe"><a class="ref-name" href="#blood_core-Reads-observe">blood_core.Reads.observe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L43" target="_blank" rel="noopener" aria-label="blood_core.Reads.observe on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Reads.observe(mut ctx: Self, selector: Selector) -> std.Option<Answer> from {} fails { ReadFault }
 ```
 
-<div class="ref-item" id="blood_core-Reads-peer"><a class="ref-name" href="#blood_core-Reads-peer">blood_core.Reads.peer</a></div>
+<div class="ref-item" id="blood_core-Reads-peer"><a class="ref-name" href="#blood_core-Reads-peer">blood_core.Reads.peer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L44" target="_blank" rel="noopener" aria-label="blood_core.Reads.peer on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Reads.peer(mut ctx: Self, target: OutputKey)
 ```
 
-<div class="ref-item" id="blood_core-Reads-untracked"><a class="ref-name" href="#blood_core-Reads-untracked">blood_core.Reads.untracked</a></div>
+<div class="ref-item" id="blood_core-Reads-untracked"><a class="ref-name" href="#blood_core-Reads-untracked">blood_core.Reads.untracked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L45" target="_blank" rel="noopener" aria-label="blood_core.Reads.untracked on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Reads.untracked(mut ctx: Self, reason: Gap)
 ```
 
-<div class="ref-item" id="blood_core-Stage-produce"><a class="ref-name" href="#blood_core-Stage-produce">blood_core.Stage.produce</a></div>
+<div class="ref-item" id="blood_core-Stage-produce"><a class="ref-name" href="#blood_core-Stage-produce">blood_core.Stage.produce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L50" target="_blank" rel="noopener" aria-label="blood_core.Stage.produce on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Stage.produce(stage: Self, mut ctx: R, product: Product) -> std.Vec<Output> from {} fails { ReadFault }
@@ -551,9 +570,11 @@ fn blood_core.Stage.produce(stage: Self, mut ctx: R, product: Product) -> std.Ve
 
 ## pkg/core/snapshot.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="blood_core-SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource">blood_core.SnapshotSource</a></div>
+<div class="ref-item" id="blood_core-SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource">blood_core.SnapshotSource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L43" target="_blank" rel="noopener" aria-label="blood_core.SnapshotSource on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait SnapshotSource
@@ -564,13 +585,13 @@ Only a settled miss has no bytes. A stale pin or an unreadable fact fails.
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="blood_core-CheckoutGen"><a class="ref-name" href="#blood_core-CheckoutGen">blood_core.CheckoutGen</a></div>
+<div class="ref-item" id="blood_core-CheckoutGen"><a class="ref-name" href="#blood_core-CheckoutGen">blood_core.CheckoutGen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L7" target="_blank" rel="noopener" aria-label="blood_core.CheckoutGen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct CheckoutGen { value: u64 }
 ```
 
-<div class="ref-item" id="blood_core-Input"><a class="ref-name" href="#blood_core-Input">blood_core.Input</a></div>
+<div class="ref-item" id="blood_core-Input"><a class="ref-name" href="#blood_core-Input">blood_core.Input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L39" target="_blank" rel="noopener" aria-label="blood_core.Input on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Input { bytes: std.Option<[u8]>, stability: Stability }
@@ -578,7 +599,7 @@ pub struct Input { bytes: std.Option<[u8]>, stability: Stability }
 
 Stability travels with the borrow, including a negative host probe.
 
-<div class="ref-item" id="blood_core-PublishFence"><a class="ref-name" href="#blood_core-PublishFence">blood_core.PublishFence</a></div>
+<div class="ref-item" id="blood_core-PublishFence"><a class="ref-name" href="#blood_core-PublishFence">blood_core.PublishFence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L11" target="_blank" rel="noopener" aria-label="blood_core.PublishFence on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct PublishFence { scope: ContentDigest, head: SnapshotId, generation: CheckoutGen, exact: ContentDigest }
@@ -586,13 +607,13 @@ pub struct PublishFence { scope: ContentDigest, head: SnapshotId, generation: Ch
 
 Scope binds a branch to its checkout owner (or native transaction owner).
 
-<div class="ref-item" id="blood_core-SnapshotId"><a class="ref-name" href="#blood_core-SnapshotId">blood_core.SnapshotId</a></div>
+<div class="ref-item" id="blood_core-SnapshotId"><a class="ref-name" href="#blood_core-SnapshotId">blood_core.SnapshotId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L4" target="_blank" rel="noopener" aria-label="blood_core.SnapshotId on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct SnapshotId { root: ContentDigest }
 ```
 
-<div class="ref-item" id="blood_core-SnapshotView"><a class="ref-name" href="#blood_core-SnapshotView">blood_core.SnapshotView</a></div>
+<div class="ref-item" id="blood_core-SnapshotView"><a class="ref-name" href="#blood_core-SnapshotView">blood_core.SnapshotView</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L32" target="_blank" rel="noopener" aria-label="blood_core.SnapshotView on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct SnapshotView { fence: PublishFence, delta: Delta }
@@ -600,7 +621,7 @@ pub struct SnapshotView { fence: PublishFence, delta: Delta }
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="blood_core-DefEvent"><a class="ref-name" href="#blood_core-DefEvent">blood_core.DefEvent</a></div>
+<div class="ref-item" id="blood_core-DefEvent"><a class="ref-name" href="#blood_core-DefEvent">blood_core.DefEvent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L20" target="_blank" rel="noopener" aria-label="blood_core.DefEvent on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum DefEvent { Create (DefId), Rename { id: DefId, before: ContentDigest, after: ContentDigest }, Delete (DefId) }
@@ -608,7 +629,7 @@ pub enum DefEvent { Create (DefId), Rename { id: DefId, before: ContentDigest, a
 
 A removed and recreated binding produces Delete(old) and Create(fresh), even at one path.
 
-<div class="ref-item" id="blood_core-Delta"><a class="ref-name" href="#blood_core-Delta">blood_core.Delta</a></div>
+<div class="ref-item" id="blood_core-Delta"><a class="ref-name" href="#blood_core-Delta">blood_core.Delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L27" target="_blank" rel="noopener" aria-label="blood_core.Delta on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Delta { Reconcile, Changes { base: SnapshotId, touched: std.Vec<InputKey>, events: std.Vec<DefEvent> } }
@@ -616,7 +637,7 @@ pub enum Delta { Reconcile, Changes { base: SnapshotId, touched: std.Vec<InputKe
 
 Only K2 supplies the exact keys whose final state differs, including tombstones.
 
-<div class="ref-item" id="blood_core-SourceFault"><a class="ref-name" href="#blood_core-SourceFault">blood_core.SourceFault</a></div>
+<div class="ref-item" id="blood_core-SourceFault"><a class="ref-name" href="#blood_core-SourceFault">blood_core.SourceFault</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L35" target="_blank" rel="noopener" aria-label="blood_core.SourceFault on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum SourceFault { Superseded, Unavailable, Corrupt, Conflict, Exhausted }
@@ -624,19 +645,19 @@ pub enum SourceFault { Superseded, Unavailable, Corrupt, Conflict, Exhausted }
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="blood_core-SnapshotSource-fetch"><a class="ref-name" href="#blood_core-SnapshotSource-fetch">blood_core.SnapshotSource.fetch</a></div>
+<div class="ref-item" id="blood_core-SnapshotSource-fetch"><a class="ref-name" href="#blood_core-SnapshotSource-fetch">blood_core.SnapshotSource.fetch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L46" target="_blank" rel="noopener" aria-label="blood_core.SnapshotSource.fetch on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.SnapshotSource.fetch(source: Self, at: SnapshotId, key: InputKey) -> Input from source fails { SourceFault }
 ```
 
-<div class="ref-item" id="blood_core-SnapshotSource-keys"><a class="ref-name" href="#blood_core-SnapshotSource-keys">blood_core.SnapshotSource.keys</a></div>
+<div class="ref-item" id="blood_core-SnapshotSource-keys"><a class="ref-name" href="#blood_core-SnapshotSource-keys">blood_core.SnapshotSource.keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L45" target="_blank" rel="noopener" aria-label="blood_core.SnapshotSource.keys on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.SnapshotSource.keys(source: Self, at: SnapshotId) -> std.Vec<InputKey> from {} fails { SourceFault }
 ```
 
-<div class="ref-item" id="blood_core-SnapshotSource-pin"><a class="ref-name" href="#blood_core-SnapshotSource-pin">blood_core.SnapshotSource.pin</a></div>
+<div class="ref-item" id="blood_core-SnapshotSource-pin"><a class="ref-name" href="#blood_core-SnapshotSource-pin">blood_core.SnapshotSource.pin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L44" target="_blank" rel="noopener" aria-label="blood_core.SnapshotSource.pin on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.SnapshotSource.pin(source: Self, base: std.Option<SnapshotId>) -> SnapshotView from {} fails { SourceFault }
@@ -649,9 +670,11 @@ fn blood_core.SnapshotSource.pin(source: Self, base: std.Option<SnapshotId>) -> 
 
 ## pkg/core/store.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood)
+
 <p class="ref-kind">Traits</p>
 
-<div class="ref-item" id="blood_core-BloodStore"><a class="ref-name" href="#blood_core-BloodStore">blood_core.BloodStore</a></div>
+<div class="ref-item" id="blood_core-BloodStore"><a class="ref-name" href="#blood_core-BloodStore">blood_core.BloodStore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L94" target="_blank" rel="noopener" aria-label="blood_core.BloodStore on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait BloodStore
@@ -662,7 +685,7 @@ A batch describes one proposed state relative to its base. Validate final claims
 never intermediate spellings. Conflicting writes to one cell are invalid.
 Ok describes the next logical state; the host must durably install it before acknowledging.
 
-<div class="ref-item" id="blood_core-Catalog"><a class="ref-name" href="#blood_core-Catalog">blood_core.Catalog</a></div>
+<div class="ref-item" id="blood_core-Catalog"><a class="ref-name" href="#blood_core-Catalog">blood_core.Catalog</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L99" target="_blank" rel="noopener" aria-label="blood_core.Catalog on GitHub">source ↗</a></div>
 
 ```blood sig
 pub trait Catalog
@@ -672,13 +695,13 @@ Cold traversal for projection and inspection. Hot queries use only SnapshotSourc
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="blood_core-ContentHash"><a class="ref-name" href="#blood_core-ContentHash">blood_core.ContentHash</a></div>
+<div class="ref-item" id="blood_core-ContentHash"><a class="ref-name" href="#blood_core-ContentHash">blood_core.ContentHash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L26" target="_blank" rel="noopener" aria-label="blood_core.ContentHash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ContentHash { blob: ContentDigest }
 ```
 
-<div class="ref-item" id="blood_core-DefContent"><a class="ref-name" href="#blood_core-DefContent">blood_core.DefContent</a></div>
+<div class="ref-item" id="blood_core-DefContent"><a class="ref-name" href="#blood_core-DefContent">blood_core.DefContent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L33" target="_blank" rel="noopener" aria-label="blood_core.DefContent on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DefContent { form: std.Vec<u8>, slots: std.Vec<DefId> }
@@ -689,13 +712,13 @@ the definition and its members, local names and type-parameter names.
 Each slot names a definition; only the snapshot selects its body.
 Slots are in semantic use order, including repeats, never sorted.
 
-<div class="ref-item" id="blood_core-DefDraft"><a class="ref-name" href="#blood_core-DefDraft">blood_core.DefDraft</a></div>
+<div class="ref-item" id="blood_core-DefDraft"><a class="ref-name" href="#blood_core-DefDraft">blood_core.DefDraft</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L62" target="_blank" rel="noopener" aria-label="blood_core.DefDraft on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DefDraft { form: std.Vec<u8>, slots: std.Vec<DraftTarget> }
 ```
 
-<div class="ref-item" id="blood_core-DefEntry"><a class="ref-name" href="#blood_core-DefEntry">blood_core.DefEntry</a></div>
+<div class="ref-item" id="blood_core-DefEntry"><a class="ref-name" href="#blood_core-DefEntry">blood_core.DefEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L44" target="_blank" rel="noopener" aria-label="blood_core.DefEntry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DefEntry { id: DefId, content: ContentHash, name: DefName }
@@ -703,7 +726,7 @@ pub struct DefEntry { id: DefId, content: ContentHash, name: DefName }
 
 Join the content and name indexes by DefId; a rename leaves the blob alone.
 
-<div class="ref-item" id="blood_core-DefName"><a class="ref-name" href="#blood_core-DefName">blood_core.DefName</a></div>
+<div class="ref-item" id="blood_core-DefName"><a class="ref-name" href="#blood_core-DefName">blood_core.DefName</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L40" target="_blank" rel="noopener" aria-label="blood_core.DefName on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DefName { pkg: str, ns: str, label: str }
@@ -712,7 +735,7 @@ pub struct DefName { pkg: str, ns: str, label: str }
 Logical package and namespace govern lookup. The label may itself be dotted
 (e.g. a method); it never supplies a namespace or a file name.
 
-<div class="ref-item" id="blood_core-DraftId"><a class="ref-name" href="#blood_core-DraftId">blood_core.DraftId</a></div>
+<div class="ref-item" id="blood_core-DraftId"><a class="ref-name" href="#blood_core-DraftId">blood_core.DraftId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L53" target="_blank" rel="noopener" aria-label="blood_core.DraftId on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DraftId { index: u32 }
@@ -721,7 +744,7 @@ pub struct DraftId { index: u32 }
 Batch-local handles allow forward references and mutually recursive creations.
 FromParent requires a verified source branch; it cannot revive a retired id.
 
-<div class="ref-item" id="blood_core-Snapshot"><a class="ref-name" href="#blood_core-Snapshot">blood_core.Snapshot</a></div>
+<div class="ref-item" id="blood_core-Snapshot"><a class="ref-name" href="#blood_core-Snapshot">blood_core.Snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L15" target="_blank" rel="noopener" aria-label="blood_core.Snapshot on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Snapshot { image: WorkspaceImage, indexes: ContentDigest, parents: Parents }
@@ -729,7 +752,7 @@ pub struct Snapshot { image: WorkspaceImage, indexes: ContentDigest, parents: Pa
 
 Reverting bytes may recover the same image, but never erases revision ancestry.
 
-<div class="ref-item" id="blood_core-WorkspaceImage"><a class="ref-name" href="#blood_core-WorkspaceImage">blood_core.WorkspaceImage</a></div>
+<div class="ref-item" id="blood_core-WorkspaceImage"><a class="ref-name" href="#blood_core-WorkspaceImage">blood_core.WorkspaceImage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L7" target="_blank" rel="noopener" aria-label="blood_core.WorkspaceImage on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct WorkspaceImage { definitions: ContentDigest, bindings: ContentDigest, assets: ContentDigest }
@@ -737,37 +760,37 @@ pub struct WorkspaceImage { definitions: ContentDigest, bindings: ContentDigest,
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="blood_core-AssetClash"><a class="ref-name" href="#blood_core-AssetClash">blood_core.AssetClash</a></div>
+<div class="ref-item" id="blood_core-AssetClash"><a class="ref-name" href="#blood_core-AssetClash">blood_core.AssetClash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L79" target="_blank" rel="noopener" aria-label="blood_core.AssetClash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum AssetClash { Path, Contents, DeleteEdit, Mode, Policy }
 ```
 
-<div class="ref-item" id="blood_core-Birth"><a class="ref-name" href="#blood_core-Birth">blood_core.Birth</a></div>
+<div class="ref-item" id="blood_core-Birth"><a class="ref-name" href="#blood_core-Birth">blood_core.Birth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L56" target="_blank" rel="noopener" aria-label="blood_core.Birth on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Birth { Fresh (DraftId), FromParent { parent: SnapshotId, id: DefId } }
 ```
 
-<div class="ref-item" id="blood_core-Conflict"><a class="ref-name" href="#blood_core-Conflict">blood_core.Conflict</a></div>
+<div class="ref-item" id="blood_core-Conflict"><a class="ref-name" href="#blood_core-Conflict">blood_core.Conflict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L82" target="_blank" rel="noopener" aria-label="blood_core.Conflict on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Conflict { UnknownBase (SnapshotId), InvalidBatch, Definition { id: DefId, part: DefClash }, Asset { path: WorkspacePath, part: AssetClash }, Unrepresentable (WorkspacePath) }
 ```
 
-<div class="ref-item" id="blood_core-DefClash"><a class="ref-name" href="#blood_core-DefClash">blood_core.DefClash</a></div>
+<div class="ref-item" id="blood_core-DefClash"><a class="ref-name" href="#blood_core-DefClash">blood_core.DefClash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L76" target="_blank" rel="noopener" aria-label="blood_core.DefClash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum DefClash { Name, Body, DeleteEdit, MissingTarget }
 ```
 
-<div class="ref-item" id="blood_core-DraftTarget"><a class="ref-name" href="#blood_core-DraftTarget">blood_core.DraftTarget</a></div>
+<div class="ref-item" id="blood_core-DraftTarget"><a class="ref-name" href="#blood_core-DraftTarget">blood_core.DraftTarget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L59" target="_blank" rel="noopener" aria-label="blood_core.DraftTarget on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum DraftTarget { Bound (DefId), Local (DraftId) }
 ```
 
-<div class="ref-item" id="blood_core-EditOp"><a class="ref-name" href="#blood_core-EditOp">blood_core.EditOp</a></div>
+<div class="ref-item" id="blood_core-EditOp"><a class="ref-name" href="#blood_core-EditOp">blood_core.EditOp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L66" target="_blank" rel="noopener" aria-label="blood_core.EditOp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum EditOp { CreateDef { birth: Birth, name: DefName, body: DefDraft }, UpdateDef { id: DefId, body: DefDraft }, RenameDef { id: DefId, name: DefName }, DeleteDef (DefId), PutAsset { spec: AssetSpec, bytes: std.Vec<u8> }, DeleteAsset (WorkspacePath) }
@@ -775,7 +798,7 @@ pub enum EditOp { CreateDef { birth: Birth, name: DefName, body: DefDraft }, Upd
 
 The closed content mutation vocabulary. Bytes enter with the edit, never via a side put.
 
-<div class="ref-item" id="blood_core-Parents"><a class="ref-name" href="#blood_core-Parents">blood_core.Parents</a></div>
+<div class="ref-item" id="blood_core-Parents"><a class="ref-name" href="#blood_core-Parents">blood_core.Parents</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L4" target="_blank" rel="noopener" aria-label="blood_core.Parents on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Parents { Genesis, One (SnapshotId), Merge { left: SnapshotId, right: SnapshotId } }
@@ -783,25 +806,25 @@ pub enum Parents { Genesis, One (SnapshotId), Merge { left: SnapshotId, right: S
 
 <p class="ref-kind">Trait methods</p>
 
-<div class="ref-item" id="blood_core-BloodStore-commit_batch"><a class="ref-name" href="#blood_core-BloodStore-commit_batch">blood_core.BloodStore.commit_batch</a></div>
+<div class="ref-item" id="blood_core-BloodStore-commit_batch"><a class="ref-name" href="#blood_core-BloodStore-commit_batch">blood_core.BloodStore.commit_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L95" target="_blank" rel="noopener" aria-label="blood_core.BloodStore.commit_batch on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.BloodStore.commit_batch(mut store: Self, base_snapshot: Snapshot, move edits: std.Vec<EditOp>) -> std.Result<Snapshot, Conflict> from {}
 ```
 
-<div class="ref-item" id="blood_core-Catalog-assets"><a class="ref-name" href="#blood_core-Catalog-assets">blood_core.Catalog.assets</a></div>
+<div class="ref-item" id="blood_core-Catalog-assets"><a class="ref-name" href="#blood_core-Catalog-assets">blood_core.Catalog.assets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L101" target="_blank" rel="noopener" aria-label="blood_core.Catalog.assets on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Catalog.assets(store: Self, at: Snapshot) -> std.Vec<AssetEntry> from {} fails { SourceFault }
 ```
 
-<div class="ref-item" id="blood_core-Catalog-blob"><a class="ref-name" href="#blood_core-Catalog-blob">blood_core.Catalog.blob</a></div>
+<div class="ref-item" id="blood_core-Catalog-blob"><a class="ref-name" href="#blood_core-Catalog-blob">blood_core.Catalog.blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L102" target="_blank" rel="noopener" aria-label="blood_core.Catalog.blob on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Catalog.blob(store: Self, id: ContentDigest) -> [u8] from store fails { SourceFault }
 ```
 
-<div class="ref-item" id="blood_core-Catalog-definitions"><a class="ref-name" href="#blood_core-Catalog-definitions">blood_core.Catalog.definitions</a></div>
+<div class="ref-item" id="blood_core-Catalog-definitions"><a class="ref-name" href="#blood_core-Catalog-definitions">blood_core.Catalog.definitions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L100" target="_blank" rel="noopener" aria-label="blood_core.Catalog.definitions on GitHub">source ↗</a></div>
 
 ```blood sig
 fn blood_core.Catalog.definitions(store: Self, at: Snapshot) -> std.Vec<DefEntry> from {} fails { SourceFault }
@@ -809,13 +832,13 @@ fn blood_core.Catalog.definitions(store: Self, at: Snapshot) -> std.Vec<DefEntry
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="blood_core-content_hash"><a class="ref-name" href="#blood_core-content_hash">blood_core.content_hash</a></div>
+<div class="ref-item" id="blood_core-content_hash"><a class="ref-name" href="#blood_core-content_hash">blood_core.content_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L35" target="_blank" rel="noopener" aria-label="blood_core.content_hash on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn content_hash(body: DefContent) -> ContentHash
 ```
 
-<div class="ref-item" id="blood_core-Snapshot-id"><a class="ref-name" href="#blood_core-Snapshot-id">blood_core.Snapshot.id</a></div>
+<div class="ref-item" id="blood_core-Snapshot-id"><a class="ref-name" href="#blood_core-Snapshot-id">blood_core.Snapshot.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L21" target="_blank" rel="noopener" aria-label="blood_core.Snapshot.id on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Snapshot.id(s: Snapshot) -> SnapshotId

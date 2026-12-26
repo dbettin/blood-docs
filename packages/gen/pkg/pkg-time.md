@@ -7,7 +7,7 @@ description: Time zones. 21 public items.
 blood pkg add time
 ```
 
-This page has the README from [pkg/time](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/time) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/time](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/time) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood RFC 8536 / RFC 9636 TZif (v1–v4) reader, POSIX TZ footer evaluator, and named time-zone loader. Zero `unsafe`, zero FFI.
 
@@ -16,14 +16,14 @@ Pure-Blood RFC 8536 / RFC 9636 TZif (v1–v4) reader, POSIX TZ footer evaluator,
 ## Key exports
 
 - `tzif.blood` — `TimeZone`, `ZoneInfo`, `LocalResolve`, `TzError`, `TzErrorKind`, `MAX_TZIF_BYTES`
-  - `TimeZone.parse(bytes)` — strict TZif v1–v4 parser (overflow-checked bounds, `typecnt <= 256`, shared NUL-terminated designation table, strictly increasing transitions, `isut`/`isstd` consistency, and trailing POSIX TZ footers validated against the final explicit transition); leap-second (`right/*`) files with `leapcnt != 0` are rejected with `TzErrorKind.UnsupportedLeapSeconds`
+  - `TimeZone.parse(bytes)` — strict TZif v1–v4 parser (overflow-checked bounds, `typecnt <= 256`, shared NUL-terminated designation table, strictly increasing transitions, `isut`/`isstd` consistency, and trailing POSIX TZ footers validated against the final explicit transition); leap-second (`right/*`) files with `leapcnt != 0` are rejected with `TzErrorKind.UnsupportedLeapSeconds`. For compatibility, v2 footers accept v3+ signed `-167..=167` transition hours (an RFC 8536/9636 section 3.3.2 relaxation).
   - `TimeZone.utc()`, `TimeZone.fixed(offset_secs, abbrev)` — fixed-offset constructors
   - `TimeZone.offset_at(unix_secs)`, `TimeZone.offset_at_timestamp(t)`, `TimeZone.date_time_at(t)` — `O(log N)` transition lookup (time type `0` before the first transition per RFC 8536/9636 §3.2) with exact proleptic-Gregorian POSIX footer evaluation across the full `i64` second range
   - `TimeZone.resolve_local(local_unix_secs)`, `TimeZone.resolve_civil(dt)` — maps a wall-clock time to `Unique`, `Ambiguous` (fall-back fold), or `Gap` (spring-forward skip)
   - `TimeZone.version()`, `TimeZone.transition_count()`, `TimeZone.footer()` — metadata accessors
 - `load.blood` — `DEFAULT_ZONEINFO_DIR`, `is_valid_zone_name`, `load_from_dir`, `load_system`
   - Validates zone names against path traversal (non-empty, `<= 255` bytes, printable ASCII, no leading/trailing `/`, no empty/`./..` segment, no `\` or `:`)
-  - Reads through `std.sys.Fs.read_regular_bounded_nofollow` capped at `MAX_TZIF_BYTES` (1 MiB); final-component symlinks (such as alias links in some system `zoneinfo` trees) are refused
+  - `load_from_dir` reads through `std.sys.Fs.read_regular_bounded_nofollow` capped at `MAX_TZIF_BYTES` (1 MiB) and refuses final-component symlinks; `load_system` resolves symlinks via `std.sys.Fs.resolve`, requires the final resolved target to lie strictly inside the canonical `DEFAULT_ZONEINFO_DIR` (failing `IoKind.Denied` otherwise, while propagating earlier resolution errors such as `ELOOP`), and reads the resolved file with `read_regular_bounded_nofollow`
 
 ## Tests
 
@@ -34,7 +34,7 @@ blood test pkg/time/tzif_tests.blood pkg/time/load_tests.blood
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -43,9 +43,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/time/load.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/load.blood)
+
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="time-DEFAULT_ZONEINFO_DIR"><a class="ref-name" href="#time-DEFAULT_ZONEINFO_DIR">time.DEFAULT_ZONEINFO_DIR</a></div>
+<div class="ref-item" id="time-DEFAULT_ZONEINFO_DIR"><a class="ref-name" href="#time-DEFAULT_ZONEINFO_DIR">time.DEFAULT_ZONEINFO_DIR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/load.blood#L5" target="_blank" rel="noopener" aria-label="time.DEFAULT_ZONEINFO_DIR on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_ZONEINFO_DIR: str
@@ -55,7 +57,7 @@ Default system zoneinfo directory on POSIX hosts.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="time-is_valid_zone_name"><a class="ref-name" href="#time-is_valid_zone_name">time.is_valid_zone_name</a></div>
+<div class="ref-item" id="time-is_valid_zone_name"><a class="ref-name" href="#time-is_valid_zone_name">time.is_valid_zone_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/load.blood#L69" target="_blank" rel="noopener" aria-label="time.is_valid_zone_name on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn is_valid_zone_name(name: str) -> bool
@@ -64,7 +66,7 @@ pub fn is_valid_zone_name(name: str) -> bool
 Returns `true` when `name` is a safe relative zone name: non-empty, at most 255 bytes, printable
 ASCII without `\` or `:`, no leading/trailing `/`, no empty segment, and no `.` or `..` segment.
 
-<div class="ref-item" id="time-load_from_dir"><a class="ref-name" href="#time-load_from_dir">time.load_from_dir</a></div>
+<div class="ref-item" id="time-load_from_dir"><a class="ref-name" href="#time-load_from_dir">time.load_from_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/load.blood#L208" target="_blank" rel="noopener" aria-label="time.load_from_dir on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn load_from_dir(dir: str, name: str) -> TimeZone needs { std.sys.Fs } fails { TzError, std.sys.IoError }
@@ -76,23 +78,50 @@ Loads and parses `<dir>/<name>` using [`std.sys.Fs.read_regular_bounded_nofollow
 Fails with `TzErrorKind.InvalidZoneName` before touching the filesystem when `name` fails
 `is_valid_zone_name`. Because the final path component is opened without following symbolic
 links (`O_NOFOLLOW`), alias symlinks in a zoneinfo tree (such as `UTC -> Etc/UTC` on some Linux
-distributions) fail with [`std.sys.IoError`](std-sys.html#std-sys-IoError); pass the canonical zone name or read the file with
-an explicit symlink policy and call `TimeZone.parse`.
+distributions) fail with [`std.sys.IoError`](std-sys.html#std-sys-IoError); call `load_system` for the system zoneinfo
+tree, pass the canonical zone name, or read the file with an explicit symlink policy and call
+`TimeZone.parse`.
 
-<div class="ref-item" id="time-load_system"><a class="ref-name" href="#time-load_system">time.load_system</a></div>
+<div class="ref-item" id="time-load_system"><a class="ref-name" href="#time-load_system">time.load_system</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/load.blood#L237" target="_blank" rel="noopener" aria-label="time.load_system on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn load_system(name: str) -> TimeZone needs { std.sys.Fs } fails { TzError, std.sys.IoError }
 ```
 
-Loads and parses a named time zone from `DEFAULT_ZONEINFO_DIR` (`"/usr/share/zoneinfo"`).
+Loads and parses a named time zone from `DEFAULT_ZONEINFO_DIR` (`"/usr/share/zoneinfo"`),
+capped at `MAX_TZIF_BYTES`.
+
+Fails with `TzErrorKind.InvalidZoneName` before touching the filesystem when `name` fails
+`is_valid_zone_name`. Unlike `load_from_dir`, canonicalizes `DEFAULT_ZONEINFO_DIR` and
+the requested entry via [`std.sys.Fs.resolve`](std-sys.html#std-sys-Fs-resolve) so alias symlinks (such as `UTC -> Etc/UTC` or
+`Atlantic/Jan_Mayen -> ../Europe/Oslo`) and a symlinked zoneinfo root work.
+
+Only the final resolved target is confined strictly inside the canonical root directory: an
+intermediate link that leaves and returns (such as `localtime -> /etc/localtime ->
+/usr/share/zoneinfo/Etc/UTC`) is accepted, and resolution errors encountered while walking
+(such as `ELOOP` past [`std.path.MAX_SYMLINKS`](std-path.html#std-path-MAX_SYMLINKS), or `NotDir`/`NotFound` on intermediate
+components) propagate directly before the containment check runs. Any final target outside the
+canonical root (or equal to the root itself) fails with `std.sys.IoKind.Denied`. The resolved
+file is then read through [`std.sys.Fs.read_regular_bounded_nofollow`](std-sys.html#std-sys-Fs-read_regular_bounded_nofollow), rejecting directories,
+non-regular files, files larger than `MAX_TZIF_BYTES`, and a trailing symlink swapped in at
+the resolved leaf. Every [`std.sys.IoError`](std-sys.html#std-sys-IoError) is labeled with the requested path rather than the
+resolved target.
+
+Assumes every directory traversed during resolution and the final open cannot be concurrently
+replaced by untrusted writers: `DEFAULT_ZONEINFO_DIR`, its ancestors, its canonical root and
+ancestors (when it is a symlink), subdirectories inside the canonical root (such as `Etc/` in
+`Etc/UTC`), and any outside directories traversed by intermediate links. [`std.sys.Fs`](std-sys.html#std-sys-Fs) is
+path-based without handle-relative opens, so a directory swap between resolution and open
+cannot be prevented here.
 
 
 ## pkg/time/tzif.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="time-TimeZone"><a class="ref-name" href="#time-TimeZone">time.TimeZone</a></div>
+<div class="ref-item" id="time-TimeZone"><a class="ref-name" href="#time-TimeZone">time.TimeZone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L108" target="_blank" rel="noopener" aria-label="time.TimeZone on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TimeZone
@@ -100,7 +129,7 @@ pub struct TimeZone
 
 A parsed or fixed-offset time zone.
 
-<div class="ref-item" id="time-TzError"><a class="ref-name" href="#time-TzError">time.TzError</a></div>
+<div class="ref-item" id="time-TzError"><a class="ref-name" href="#time-TzError">time.TzError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L60" target="_blank" rel="noopener" aria-label="time.TzError on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TzError { kind: TzErrorKind, offset: u64 }
@@ -111,7 +140,7 @@ A typed failure returned by `TimeZone.parse`, `load_from_dir`, or `load_system`.
 - `kind: TzErrorKind`: Category of the failure.
 - `offset: u64`: Byte offset in the input (or zone name) where the failure was detected.
 
-<div class="ref-item" id="time-ZoneInfo"><a class="ref-name" href="#time-ZoneInfo">time.ZoneInfo</a></div>
+<div class="ref-item" id="time-ZoneInfo"><a class="ref-name" href="#time-ZoneInfo">time.ZoneInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L69" target="_blank" rel="noopener" aria-label="time.ZoneInfo on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct ZoneInfo { offset_secs: i32, is_dst: bool, abbrev: str }
@@ -125,7 +154,7 @@ The active UTC offset, DST flag, and designation at a single instant.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="time-LocalResolve"><a class="ref-name" href="#time-LocalResolve">time.LocalResolve</a></div>
+<div class="ref-item" id="time-LocalResolve"><a class="ref-name" href="#time-LocalResolve">time.LocalResolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L80" target="_blank" rel="noopener" aria-label="time.LocalResolve on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum LocalResolve { Unique (ZoneInfo), Ambiguous { earlier: ZoneInfo, later: ZoneInfo }, Gap { before: ZoneInfo, after: ZoneInfo, gap_secs: i64 } }
@@ -137,7 +166,7 @@ Result of resolving a local wall-clock time in a `TimeZone`.
 - `Ambiguous { earlier: ZoneInfo, later: ZoneInfo }`: Fall-back fold: two (or more) UTC instants map to this local time (`earlier` before `later`).
 - `Gap { before: ZoneInfo, after: ZoneInfo, gap_secs: i64 }`: Spring-forward gap: no UTC instant maps to this local time.  `gap_secs` is `i64` because RFC 8536 `utoff` spans `i32` (`[-2^31 + 1, 2^31 - 1]`), whose difference can exceed `i32.MAX`.
 
-<div class="ref-item" id="time-TzErrorKind"><a class="ref-name" href="#time-TzErrorKind">time.TzErrorKind</a></div>
+<div class="ref-item" id="time-TzErrorKind"><a class="ref-name" href="#time-TzErrorKind">time.TzErrorKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L20" target="_blank" rel="noopener" aria-label="time.TzErrorKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum TzErrorKind { TooLarge, Truncated, BadMagic, UnsupportedVersion, InvalidHeader, UnsupportedLeapSeconds, UnsortedTransitions, InvalidTypeIndex, InvalidOffset, InvalidIsDst, InvalidDesigIndex, UnterminatedAbbrev, InvalidAbbrev, InvalidIndicator, TrailingData, InvalidFooter, InvalidZoneName }
@@ -165,7 +194,7 @@ Why a TZif buffer, POSIX TZ footer, or zone name was rejected.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="time-MAX_TZIF_BYTES"><a class="ref-name" href="#time-MAX_TZIF_BYTES">time.MAX_TZIF_BYTES</a></div>
+<div class="ref-item" id="time-MAX_TZIF_BYTES"><a class="ref-name" href="#time-MAX_TZIF_BYTES">time.MAX_TZIF_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L9" target="_blank" rel="noopener" aria-label="time.MAX_TZIF_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const MAX_TZIF_BYTES: u64
@@ -175,7 +204,7 @@ Maximum TZif byte payload accepted by `TimeZone.parse` and `load_from_dir` (1 Mi
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="time-TimeZone-date_time_at"><a class="ref-name" href="#time-TimeZone-date_time_at">time.TimeZone.date_time_at</a></div>
+<div class="ref-item" id="time-TimeZone-date_time_at"><a class="ref-name" href="#time-TimeZone-date_time_at">time.TimeZone.date_time_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L252" target="_blank" rel="noopener" aria-label="time.TimeZone.date_time_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.date_time_at(tz: TimeZone, t: std.time.Timestamp) -> std.time.DateTime
@@ -183,7 +212,7 @@ pub fn TimeZone.date_time_at(tz: TimeZone, t: std.time.Timestamp) -> std.time.Da
 
 Converts `t` into a local [`std.time.DateTime`](std-time.html#std-time-DateTime) using `tz`'s offset at `t`.
 
-<div class="ref-item" id="time-TimeZone-fixed"><a class="ref-name" href="#time-TimeZone-fixed">time.TimeZone.fixed</a></div>
+<div class="ref-item" id="time-TimeZone-fixed"><a class="ref-name" href="#time-TimeZone-fixed">time.TimeZone.fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L146" target="_blank" rel="noopener" aria-label="time.TimeZone.fixed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.fixed(offset_secs: i32, abbrev: str) -> TimeZone
@@ -191,7 +220,7 @@ pub fn TimeZone.fixed(offset_secs: i32, abbrev: str) -> TimeZone
 
 Returns a fixed-offset time zone with no transitions and `is_dst = false`.
 
-<div class="ref-item" id="time-TimeZone-footer"><a class="ref-name" href="#time-TimeZone-footer">time.TimeZone.footer</a></div>
+<div class="ref-item" id="time-TimeZone-footer"><a class="ref-name" href="#time-TimeZone-footer">time.TimeZone.footer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L174" target="_blank" rel="noopener" aria-label="time.TimeZone.footer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.footer(tz: TimeZone) -> Option<str>
@@ -199,7 +228,7 @@ pub fn TimeZone.footer(tz: TimeZone) -> Option<str>
 
 Returns the non-empty trailing POSIX TZ footer string, if one was present.
 
-<div class="ref-item" id="time-TimeZone-offset_at"><a class="ref-name" href="#time-TimeZone-offset_at">time.TimeZone.offset_at</a></div>
+<div class="ref-item" id="time-TimeZone-offset_at"><a class="ref-name" href="#time-TimeZone-offset_at">time.TimeZone.offset_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L236" target="_blank" rel="noopener" aria-label="time.TimeZone.offset_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.offset_at(tz: TimeZone, unix_secs: i64) -> ZoneInfo
@@ -210,7 +239,7 @@ Returns the active `ZoneInfo` at `unix_secs` (seconds since `1970-01-01T00:00:00
 Per RFC 8536 / RFC 9636 §3.2, timestamps before the first transition (and zones with zero
 transitions and no footer) use time type `0`.
 
-<div class="ref-item" id="time-TimeZone-offset_at_timestamp"><a class="ref-name" href="#time-TimeZone-offset_at_timestamp">time.TimeZone.offset_at_timestamp</a></div>
+<div class="ref-item" id="time-TimeZone-offset_at_timestamp"><a class="ref-name" href="#time-TimeZone-offset_at_timestamp">time.TimeZone.offset_at_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L247" target="_blank" rel="noopener" aria-label="time.TimeZone.offset_at_timestamp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.offset_at_timestamp(tz: TimeZone, t: std.time.Timestamp) -> ZoneInfo
@@ -218,7 +247,7 @@ pub fn TimeZone.offset_at_timestamp(tz: TimeZone, t: std.time.Timestamp) -> Zone
 
 Returns the active `ZoneInfo` at `t`.
 
-<div class="ref-item" id="time-TimeZone-parse"><a class="ref-name" href="#time-TimeZone-parse">time.TimeZone.parse</a></div>
+<div class="ref-item" id="time-TimeZone-parse"><a class="ref-name" href="#time-TimeZone-parse">time.TimeZone.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L189" target="_blank" rel="noopener" aria-label="time.TimeZone.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.parse(bytes: [u8]) -> TimeZone fails { TzError }
@@ -230,7 +259,10 @@ Leap-second files (`leapcnt != 0` in the parsed block, such as `right/*`) are re
 `TzErrorKind.UnsupportedLeapSeconds` because their transitions are encoded in UNIX leap time
 rather than POSIX Unix seconds.
 
-<div class="ref-item" id="time-TimeZone-resolve_civil"><a class="ref-name" href="#time-TimeZone-resolve_civil">time.TimeZone.resolve_civil</a></div>
+For compatibility, v2 footers accept v3+ signed `-167..=167` transition hours (an RFC 8536 /
+RFC 9636 section 3.3.2 relaxation).
+
+<div class="ref-item" id="time-TimeZone-resolve_civil"><a class="ref-name" href="#time-TimeZone-resolve_civil">time.TimeZone.resolve_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L389" target="_blank" rel="noopener" aria-label="time.TimeZone.resolve_civil on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.resolve_civil(tz: TimeZone, dt: std.time.DateTime) -> LocalResolve
@@ -238,7 +270,7 @@ pub fn TimeZone.resolve_civil(tz: TimeZone, dt: std.time.DateTime) -> LocalResol
 
 Resolves a local civil [`std.time.DateTime`](std-time.html#std-time-DateTime) (ignoring sub-second nanoseconds) in `tz`.
 
-<div class="ref-item" id="time-TimeZone-resolve_local"><a class="ref-name" href="#time-TimeZone-resolve_local">time.TimeZone.resolve_local</a></div>
+<div class="ref-item" id="time-TimeZone-resolve_local"><a class="ref-name" href="#time-TimeZone-resolve_local">time.TimeZone.resolve_local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L266" target="_blank" rel="noopener" aria-label="time.TimeZone.resolve_local on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.resolve_local(tz: TimeZone, local_unix_secs: i64) -> LocalResolve
@@ -247,7 +279,7 @@ pub fn TimeZone.resolve_local(tz: TimeZone, local_unix_secs: i64) -> LocalResolv
 Resolves a local wall-clock timestamp (expressed as seconds since `1970-01-01T00:00:00` local
 time) to a `LocalResolve`.
 
-<div class="ref-item" id="time-TimeZone-transition_count"><a class="ref-name" href="#time-TimeZone-transition_count">time.TimeZone.transition_count</a></div>
+<div class="ref-item" id="time-TimeZone-transition_count"><a class="ref-name" href="#time-TimeZone-transition_count">time.TimeZone.transition_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L169" target="_blank" rel="noopener" aria-label="time.TimeZone.transition_count on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.transition_count(tz: TimeZone) -> u64
@@ -255,7 +287,7 @@ pub fn TimeZone.transition_count(tz: TimeZone) -> u64
 
 Returns the number of explicit transition instants stored in `tz`.
 
-<div class="ref-item" id="time-TimeZone-utc"><a class="ref-name" href="#time-TimeZone-utc">time.TimeZone.utc</a></div>
+<div class="ref-item" id="time-TimeZone-utc"><a class="ref-name" href="#time-TimeZone-utc">time.TimeZone.utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L141" target="_blank" rel="noopener" aria-label="time.TimeZone.utc on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.utc() -> TimeZone
@@ -263,7 +295,7 @@ pub fn TimeZone.utc() -> TimeZone
 
 Returns the fixed UTC time zone (`+00:00`, `"UTC"`).
 
-<div class="ref-item" id="time-TimeZone-version"><a class="ref-name" href="#time-TimeZone-version">time.TimeZone.version</a></div>
+<div class="ref-item" id="time-TimeZone-version"><a class="ref-name" href="#time-TimeZone-version">time.TimeZone.version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/time/tzif.blood#L164" target="_blank" rel="noopener" aria-label="time.TimeZone.version on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn TimeZone.version(tz: TimeZone) -> Option<u8>

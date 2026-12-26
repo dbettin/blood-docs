@@ -7,7 +7,7 @@ description: ZIP archives. 28 public items.
 blood pkg add zip
 ```
 
-This page has the README from [pkg/zip](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/zip) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/zip](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/zip) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood bounded ZIP container reader and deterministic writer (`caps: []`). It uses
 `std.compress.deflate` for raw DEFLATE (method 8), `std.compress.deflate.deflate` for writing,
@@ -58,7 +58,7 @@ let wire = zip.Archive.to_bytes(out)
 
 ## Limits
 
-All five limits are fields of [Options](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/zip/zip.blood) and can be lowered (or raised deliberately) per
+All five limits are fields of [Options](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood) and can be lowered (or raised deliberately) per
 call:
 
 | Field | Default | Bounds |
@@ -123,7 +123,7 @@ test.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -131,9 +131,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/zip/zip.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="zip-Archive"><a class="ref-name" href="#zip-Archive">zip.Archive</a></div>
+<div class="ref-item" id="zip-Archive"><a class="ref-name" href="#zip-Archive">zip.Archive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L130" target="_blank" rel="noopener" aria-label="zip.Archive on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Archive
@@ -141,7 +143,7 @@ pub struct Archive
 
 A parsed or constructed ZIP archive in central-directory order.
 
-<div class="ref-item" id="zip-DecodeScratch"><a class="ref-name" href="#zip-DecodeScratch">zip.DecodeScratch</a></div>
+<div class="ref-item" id="zip-DecodeScratch"><a class="ref-name" href="#zip-DecodeScratch">zip.DecodeScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L120" target="_blank" rel="noopener" aria-label="zip.DecodeScratch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct DecodeScratch
@@ -150,7 +152,7 @@ pub struct DecodeScratch
 Reusable decode tables for `Archive.bytes_into` and `Archive.bytes_at_into`.
 Allocates lazily on the first inflated entry and keeps its backing storage across calls.
 
-<div class="ref-item" id="zip-Entry"><a class="ref-name" href="#zip-Entry">zip.Entry</a></div>
+<div class="ref-item" id="zip-Entry"><a class="ref-name" href="#zip-Entry">zip.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L99" target="_blank" rel="noopener" aria-label="zip.Entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Entry { path: str, method: Method, crc32: u32, uncompressed_size: u64, raw_compressed: std.Vec<u8>, version_made_by: u16, external_attrs: u32 }
@@ -160,7 +162,7 @@ One central-directory entry, including its exact compressed payload and creator/
 fields for lossless rewriting. Leaving `version_made_by` at `0` tells `Archive.to_bytes` to
 emit the entry's version-needed (`20`, or `45` when ZIP64 is used).
 
-<div class="ref-item" id="zip-Options"><a class="ref-name" href="#zip-Options">zip.Options</a></div>
+<div class="ref-item" id="zip-Options"><a class="ref-name" href="#zip-Options">zip.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L86" target="_blank" rel="noopener" aria-label="zip.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Options { max_entries: u64, max_archive_bytes: u64, max_entry_bytes: u64, max_inflated_bytes: u64, max_inflate_bytes: u64 }
@@ -172,7 +174,7 @@ aggregate across the archive; `max_inflate_bytes` bounds the actual output of on
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="zip-Error"><a class="ref-name" href="#zip-Error">zip.Error</a></div>
+<div class="ref-item" id="zip-Error"><a class="ref-name" href="#zip-Error">zip.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L54" target="_blank" rel="noopener" aria-label="zip.Error on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Error { Truncated, Malformed, InvalidName { len: u64 }, DuplicateEntry, Overlap, Unsupported { feature: Feature }, TooManyEntries { count: u64, limit: u64 }, ArchiveTooLarge { size: u64, limit: u64 }, EntryTooLarge { size: u64, limit: u64 }, AggregateTooLarge { used: u64, size: u64, limit: u64 }, InflatedTooLarge { limit: u64 }, SizeMismatch, CrcMismatch, Missing }
@@ -180,7 +182,7 @@ pub enum Error { Truncated, Malformed, InvalidName { len: u64 }, DuplicateEntry,
 
 Why an archive, entry or operation was refused.
 
-<div class="ref-item" id="zip-Feature"><a class="ref-name" href="#zip-Feature">zip.Feature</a></div>
+<div class="ref-item" id="zip-Feature"><a class="ref-name" href="#zip-Feature">zip.Feature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L43" target="_blank" rel="noopener" aria-label="zip.Feature on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Feature { Encrypted, EnhancedDeflate, PatchedData, UnsupportedFlags { bits: u16 }, SplitArchive, CompressionMethod { method: u16 } }
@@ -188,7 +190,7 @@ pub enum Feature { Encrypted, EnhancedDeflate, PatchedData, UnsupportedFlags { b
 
 An unsupported ZIP feature named by `Error.Unsupported`.
 
-<div class="ref-item" id="zip-Method"><a class="ref-name" href="#zip-Method">zip.Method</a></div>
+<div class="ref-item" id="zip-Method"><a class="ref-name" href="#zip-Method">zip.Method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L36" target="_blank" rel="noopener" aria-label="zip.Method on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Method { Stored, Deflated }
@@ -198,7 +200,7 @@ Compression method for one entry.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="zip-DEFAULT_MAX_ARCHIVE_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_ARCHIVE_BYTES">zip.DEFAULT_MAX_ARCHIVE_BYTES</a></div>
+<div class="ref-item" id="zip-DEFAULT_MAX_ARCHIVE_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_ARCHIVE_BYTES">zip.DEFAULT_MAX_ARCHIVE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L74" target="_blank" rel="noopener" aria-label="zip.DEFAULT_MAX_ARCHIVE_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_ARCHIVE_BYTES: u64
@@ -206,7 +208,7 @@ pub const DEFAULT_MAX_ARCHIVE_BYTES: u64
 
 Default ceiling on the input archive byte length.
 
-<div class="ref-item" id="zip-DEFAULT_MAX_ENTRIES"><a class="ref-name" href="#zip-DEFAULT_MAX_ENTRIES">zip.DEFAULT_MAX_ENTRIES</a></div>
+<div class="ref-item" id="zip-DEFAULT_MAX_ENTRIES"><a class="ref-name" href="#zip-DEFAULT_MAX_ENTRIES">zip.DEFAULT_MAX_ENTRIES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L72" target="_blank" rel="noopener" aria-label="zip.DEFAULT_MAX_ENTRIES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_ENTRIES: u64
@@ -214,7 +216,7 @@ pub const DEFAULT_MAX_ENTRIES: u64
 
 Default ceiling on central-directory entries.
 
-<div class="ref-item" id="zip-DEFAULT_MAX_ENTRY_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_ENTRY_BYTES">zip.DEFAULT_MAX_ENTRY_BYTES</a></div>
+<div class="ref-item" id="zip-DEFAULT_MAX_ENTRY_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_ENTRY_BYTES">zip.DEFAULT_MAX_ENTRY_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L76" target="_blank" rel="noopener" aria-label="zip.DEFAULT_MAX_ENTRY_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_ENTRY_BYTES: u64
@@ -222,7 +224,7 @@ pub const DEFAULT_MAX_ENTRY_BYTES: u64
 
 Default ceiling on one entry's declared uncompressed size.
 
-<div class="ref-item" id="zip-DEFAULT_MAX_INFLATE_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_INFLATE_BYTES">zip.DEFAULT_MAX_INFLATE_BYTES</a></div>
+<div class="ref-item" id="zip-DEFAULT_MAX_INFLATE_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_INFLATE_BYTES">zip.DEFAULT_MAX_INFLATE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L80" target="_blank" rel="noopener" aria-label="zip.DEFAULT_MAX_INFLATE_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_INFLATE_BYTES: u64
@@ -230,7 +232,7 @@ pub const DEFAULT_MAX_INFLATE_BYTES: u64
 
 Default cap on the actual output bytes of one entry decode.
 
-<div class="ref-item" id="zip-DEFAULT_MAX_INFLATED_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_INFLATED_BYTES">zip.DEFAULT_MAX_INFLATED_BYTES</a></div>
+<div class="ref-item" id="zip-DEFAULT_MAX_INFLATED_BYTES"><a class="ref-name" href="#zip-DEFAULT_MAX_INFLATED_BYTES">zip.DEFAULT_MAX_INFLATED_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L78" target="_blank" rel="noopener" aria-label="zip.DEFAULT_MAX_INFLATED_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const DEFAULT_MAX_INFLATED_BYTES: u64
@@ -240,7 +242,7 @@ Default ceiling on the sum of declared uncompressed sizes across all entries.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="zip-Archive-bytes"><a class="ref-name" href="#zip-Archive-bytes">zip.Archive.bytes</a></div>
+<div class="ref-item" id="zip-Archive-bytes"><a class="ref-name" href="#zip-Archive-bytes">zip.Archive.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L369" target="_blank" rel="noopener" aria-label="zip.Archive.bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.bytes(archive: Archive, path: str, opts: Options) -> Vec<u8> fails { Error }
@@ -248,7 +250,7 @@ pub fn Archive.bytes(archive: Archive, path: str, opts: Options) -> Vec<u8> fail
 
 Decode the exact-name entry `path` into its verified uncompressed bytes.
 
-<div class="ref-item" id="zip-Archive-bytes_at"><a class="ref-name" href="#zip-Archive-bytes_at">zip.Archive.bytes_at</a></div>
+<div class="ref-item" id="zip-Archive-bytes_at"><a class="ref-name" href="#zip-Archive-bytes_at">zip.Archive.bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L363" target="_blank" rel="noopener" aria-label="zip.Archive.bytes_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.bytes_at(archive: Archive, index: u64, opts: Options) -> Vec<u8> fails { Error }
@@ -256,7 +258,7 @@ pub fn Archive.bytes_at(archive: Archive, index: u64, opts: Options) -> Vec<u8> 
 
 Decode entry `index` into its verified uncompressed bytes.
 
-<div class="ref-item" id="zip-Archive-bytes_at_into"><a class="ref-name" href="#zip-Archive-bytes_at_into">zip.Archive.bytes_at_into</a></div>
+<div class="ref-item" id="zip-Archive-bytes_at_into"><a class="ref-name" href="#zip-Archive-bytes_at_into">zip.Archive.bytes_at_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L376" target="_blank" rel="noopener" aria-label="zip.Archive.bytes_at_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.bytes_at_into(archive: Archive, index: u64, options: Options, mut scratch: DecodeScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -265,7 +267,7 @@ pub fn Archive.bytes_at_into(archive: Archive, index: u64, options: Options, mut
 Decode entry `index` onto the end of `out`, reusing `scratch` and `out`'s allocation, and
 return the bytes appended. On failure `out` is truncated back to its prior length.
 
-<div class="ref-item" id="zip-Archive-bytes_into"><a class="ref-name" href="#zip-Archive-bytes_into">zip.Archive.bytes_into</a></div>
+<div class="ref-item" id="zip-Archive-bytes_into"><a class="ref-name" href="#zip-Archive-bytes_into">zip.Archive.bytes_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L383" target="_blank" rel="noopener" aria-label="zip.Archive.bytes_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.bytes_into(archive: Archive, path: str, options: Options, mut scratch: DecodeScratch, mut out: Vec<u8>) -> u64 fails { Error }
@@ -274,7 +276,7 @@ pub fn Archive.bytes_into(archive: Archive, path: str, options: Options, mut scr
 Decode the exact-name entry `path` onto the end of `out`, reusing `scratch` and `out`'s
 allocation, and return the bytes appended. On failure `out` is truncated back to its prior length.
 
-<div class="ref-item" id="zip-Archive-entries"><a class="ref-name" href="#zip-Archive-entries">zip.Archive.entries</a></div>
+<div class="ref-item" id="zip-Archive-entries"><a class="ref-name" href="#zip-Archive-entries">zip.Archive.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L148" target="_blank" rel="noopener" aria-label="zip.Archive.entries on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.entries(archive: Archive) -> [Entry]
@@ -282,7 +284,7 @@ pub fn Archive.entries(archive: Archive) -> [Entry]
 
 Entry metadata and raw compressed bytes in central-directory order.
 
-<div class="ref-item" id="zip-Archive-find"><a class="ref-name" href="#zip-Archive-find">zip.Archive.find</a></div>
+<div class="ref-item" id="zip-Archive-find"><a class="ref-name" href="#zip-Archive-find">zip.Archive.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L162" target="_blank" rel="noopener" aria-label="zip.Archive.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.find(archive: Archive, path: str) -> Option<u64>
@@ -291,7 +293,7 @@ pub fn Archive.find(archive: Archive, path: str) -> Option<u64>
 The entry index with this exact name, or `.None`. Name normalization (case folding and
 separator rewriting) belongs to callers such as OPC.
 
-<div class="ref-item" id="zip-Archive-from_bytes"><a class="ref-name" href="#zip-Archive-from_bytes">zip.Archive.from_bytes</a></div>
+<div class="ref-item" id="zip-Archive-from_bytes"><a class="ref-name" href="#zip-Archive-from_bytes">zip.Archive.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L171" target="_blank" rel="noopener" aria-label="zip.Archive.from_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.from_bytes(data: [u8]) -> Archive fails { Error }
@@ -299,7 +301,7 @@ pub fn Archive.from_bytes(data: [u8]) -> Archive fails { Error }
 
 Parse one complete ZIP archive with the default `Options`.
 
-<div class="ref-item" id="zip-Archive-from_bytes_with"><a class="ref-name" href="#zip-Archive-from_bytes_with">zip.Archive.from_bytes_with</a></div>
+<div class="ref-item" id="zip-Archive-from_bytes_with"><a class="ref-name" href="#zip-Archive-from_bytes_with">zip.Archive.from_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L180" target="_blank" rel="noopener" aria-label="zip.Archive.from_bytes_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.from_bytes_with(data: [u8], opts: Options) -> Archive fails { Error }
@@ -310,7 +312,7 @@ payload is decoded; payload checksums and sizes are verified by `Archive.bytes_a
 except when resolving an ambiguous classic ZIP64-locator fallback against an earlier empty
 EOCD, which verifies only the covering entry payload(s) within `opts` budgets.
 
-<div class="ref-item" id="zip-Archive-into_entries"><a class="ref-name" href="#zip-Archive-into_entries">zip.Archive.into_entries</a></div>
+<div class="ref-item" id="zip-Archive-into_entries"><a class="ref-name" href="#zip-Archive-into_entries">zip.Archive.into_entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L154" target="_blank" rel="noopener" aria-label="zip.Archive.into_entries on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.into_entries(move archive: Archive) -> Vec<Entry>
@@ -319,7 +321,7 @@ pub fn Archive.into_entries(move archive: Archive) -> Vec<Entry>
 Consume the archive and move its entries out in central-directory order without cloning names
 or compressed payloads. The lookup index is dropped.
 
-<div class="ref-item" id="zip-Archive-new"><a class="ref-name" href="#zip-Archive-new">zip.Archive.new</a></div>
+<div class="ref-item" id="zip-Archive-new"><a class="ref-name" href="#zip-Archive-new">zip.Archive.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L138" target="_blank" rel="noopener" aria-label="zip.Archive.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.new() -> Archive
@@ -327,7 +329,7 @@ pub fn Archive.new() -> Archive
 
 An empty archive with no entries.
 
-<div class="ref-item" id="zip-Archive-put"><a class="ref-name" href="#zip-Archive-put">zip.Archive.put</a></div>
+<div class="ref-item" id="zip-Archive-put"><a class="ref-name" href="#zip-Archive-put">zip.Archive.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L432" target="_blank" rel="noopener" aria-label="zip.Archive.put on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.put(mut archive: Archive, path: str, plain: [u8], method: Method) -> () fails { Error }
@@ -336,7 +338,7 @@ pub fn Archive.put(mut archive: Archive, path: str, plain: [u8], method: Method)
 Add or replace `path` from plain bytes. Existing unrelated entries keep their exact compressed
 payloads; replacing or adding an entry uses `method` deterministically.
 
-<div class="ref-item" id="zip-Archive-put_entry"><a class="ref-name" href="#zip-Archive-put_entry">zip.Archive.put_entry</a></div>
+<div class="ref-item" id="zip-Archive-put_entry"><a class="ref-name" href="#zip-Archive-put_entry">zip.Archive.put_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L425" target="_blank" rel="noopener" aria-label="zip.Archive.put_entry on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.put_entry(mut archive: Archive, move entry: Entry) -> () fails { Error }
@@ -350,7 +352,7 @@ O(path length) and O(1) shape (stored length equality, exact DEFLATE ratio bound
 `raw_compressed`, and trusts the caller-supplied metadata. `Archive.bytes` /
 `Archive.bytes_at` still verify size and CRC-32 on access.
 
-<div class="ref-item" id="zip-Archive-remove"><a class="ref-name" href="#zip-Archive-remove">zip.Archive.remove</a></div>
+<div class="ref-item" id="zip-Archive-remove"><a class="ref-name" href="#zip-Archive-remove">zip.Archive.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L460" target="_blank" rel="noopener" aria-label="zip.Archive.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.remove(mut archive: Archive, path: str) -> bool
@@ -358,7 +360,7 @@ pub fn Archive.remove(mut archive: Archive, path: str) -> bool
 
 Remove the exact-name entry `path`, keeping remaining entries in order.
 
-<div class="ref-item" id="zip-Archive-to_bytes"><a class="ref-name" href="#zip-Archive-to_bytes">zip.Archive.to_bytes</a></div>
+<div class="ref-item" id="zip-Archive-to_bytes"><a class="ref-name" href="#zip-Archive-to_bytes">zip.Archive.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L590" target="_blank" rel="noopener" aria-label="zip.Archive.to_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Archive.to_bytes(archive: Archive) -> Vec<u8>
@@ -369,7 +371,7 @@ directory order, preserved `version_made_by` (`0` emits version-needed) and `ext
 and exact stored raw compressed payloads. ZIP64 records are emitted when the count,
 central-directory size or offset needs them.
 
-<div class="ref-item" id="zip-DecodeScratch-new"><a class="ref-name" href="#zip-DecodeScratch-new">zip.DecodeScratch.new</a></div>
+<div class="ref-item" id="zip-DecodeScratch-new"><a class="ref-name" href="#zip-DecodeScratch-new">zip.DecodeScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L125" target="_blank" rel="noopener" aria-label="zip.DecodeScratch.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn DecodeScratch.new() -> DecodeScratch
@@ -377,7 +379,7 @@ pub fn DecodeScratch.new() -> DecodeScratch
 
 Create an empty reusable decode scratch workspace.
 
-<div class="ref-item" id="zip-Options-default"><a class="ref-name" href="#zip-Options-default">zip.Options.default</a></div>
+<div class="ref-item" id="zip-Options-default"><a class="ref-name" href="#zip-Options-default">zip.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/zip/zip.blood#L94" target="_blank" rel="noopener" aria-label="zip.Options.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.default() -> Options

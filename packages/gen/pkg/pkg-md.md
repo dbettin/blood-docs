@@ -7,10 +7,10 @@ description: Markdown and GFM to HTML or terminal text. 63 public items.
 blood pkg add md
 ```
 
-This page has the README from [pkg/md](https://github.com/anomalyco/blood/tree/v0.0.21/pkg/md) at v0.0.21, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/md](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/md) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
 
 `md` renders Markdown to HTML or a terminal. Both renderers use the same block and inline
-parser. The package is pure Blood (`caps: []`); the [bmd command](https://github.com/anomalyco/blood/tree/v0.0.21/apps/bmd) owns file
+parser. The package is pure Blood (`caps: []`); the [bmd command](https://github.com/anomalyco/blood/tree/v0.0.24/apps/bmd) owns file
 and terminal I/O.
 
 ```blood show
@@ -106,18 +106,18 @@ and exits with status 2. Earlier output may already be on stdout. The library pe
 
 ## Nesting uses explicit stacks
 
-- [scan.blood](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/md/scan.blood) matches only the open container prefixes on each physical line.
+- [scan.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/scan.blood) matches only the open container prefixes on each physical line.
   Consecutive quote markers share a frame, even when a later line closes only part of the run.
   Each list records tightness once. Its direct paragraphs consult that record at render time.
   A failed thematic break remembers how far it scanned, so `- - - … text` never rescans the
   remaining markers at every level.
-- [inline.blood](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/md/inline.blood) reserves literal bracket tokens and changes them to a link or image
+- [inline.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood) reserves literal bracket tokens and changes them to a link or image
   only on a successful close. Adjacent openers share a frame. Unambiguous emphasis can go
   straight to HTML; on a partial match the renderer rolls back and uses the delimiter stacks.
   These isolate matched labels and handle the CommonMark rule of three. A failed code-span
   search builds a reverse index of equal-length backtick runs.
-- [reference.blood](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/md/reference.blood) folds labels and stores each decoded destination and title
-  once. [stream.blood](https://github.com/anomalyco/blood/blob/v0.0.21/pkg/md/stream.blood) feeds the same events to both renderers.
+- [reference.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/reference.blood) folds labels and stores each decoded destination and title
+  once. [stream.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood) feeds the same events to both renderers.
 
 The stacks grow with real nesting; there is no parser depth cutoff for brackets, emphasis,
 quotes or lists. Rendering also costs time for the output bytes: many references to a long
@@ -132,7 +132,7 @@ are outside the supported GFM extensions.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 | File | Items |
 |---|---|
@@ -145,9 +145,11 @@ Generated with `blood map` and `blood show` from blood 0.0.21. Parameters borrow
 
 ## pkg/md/autolink.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/autolink.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="md-AutoKind"><a class="ref-name" href="#md-AutoKind">md.AutoKind</a></div>
+<div class="ref-item" id="md-AutoKind"><a class="ref-name" href="#md-AutoKind">md.AutoKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/autolink.blood#L6" target="_blank" rel="noopener" aria-label="md.AutoKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum AutoKind { Uri, Email, Address, Www }
@@ -158,7 +160,7 @@ mailto: or xmpp: prefix and has no generic URL path to extend.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-is_angle_autolink"><a class="ref-name" href="#md-is_angle_autolink">md.is_angle_autolink</a></div>
+<div class="ref-item" id="md-is_angle_autolink"><a class="ref-name" href="#md-is_angle_autolink">md.is_angle_autolink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/autolink.blood#L132" target="_blank" rel="noopener" aria-label="md.is_angle_autolink on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn is_angle_autolink(inner: [u8]) -> bool
@@ -175,9 +177,11 @@ autolink body. Matches `EventStream` and `parse_events` under `CommonMark` and `
 
 ## pkg/md/block.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="md-Inlines"><a class="ref-name" href="#md-Inlines">md.Inlines</a></div>
+<div class="ref-item" id="md-Inlines"><a class="ref-name" href="#md-Inlines">md.Inlines</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L107" target="_blank" rel="noopener" aria-label="md.Inlines on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Inlines
@@ -188,7 +192,7 @@ Passed to `EventStream` batch callbacks so callers can parse inline content via 
 (or `Inlines.parse_cell` for table cells) without re-allocating scratch arenas or losing
 document-scoped reference links.
 
-<div class="ref-item" id="md-Span"><a class="ref-name" href="#md-Span">md.Span</a></div>
+<div class="ref-item" id="md-Span"><a class="ref-name" href="#md-Span">md.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L21" target="_blank" rel="noopener" aria-label="md.Span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Span { start: u64, end: u64 }
@@ -196,7 +200,7 @@ pub struct Span { start: u64, end: u64 }
 
 Half-open byte span `[start, end)` into a batch or table text slice.
 
-<div class="ref-item" id="md-TableColumn"><a class="ref-name" href="#md-TableColumn">md.TableColumn</a></div>
+<div class="ref-item" id="md-TableColumn"><a class="ref-name" href="#md-TableColumn">md.TableColumn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L90" target="_blank" rel="noopener" aria-label="md.TableColumn on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TableColumn { cell: Span, align: Align }
@@ -207,7 +211,7 @@ delimiter supplies its alignment. Pass `cell.slice(table_text)` to `Inlines.pars
 escaped `\|` markers are unescaped before inline parsing. A `TableLayout` indexes a batch's
 `columns` slice, and `body` is the byte offset of the first body row inside that table's `text`.
 
-<div class="ref-item" id="md-TableLayout"><a class="ref-name" href="#md-TableLayout">md.TableLayout</a></div>
+<div class="ref-item" id="md-TableLayout"><a class="ref-name" href="#md-TableLayout">md.TableLayout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L97" target="_blank" rel="noopener" aria-label="md.TableLayout on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct TableLayout { start: u64, end: u64, body: u64 }
@@ -217,7 +221,7 @@ Column slice bounds and body offset for a `Block.Table` event.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="md-Align"><a class="ref-name" href="#md-Align">md.Align</a></div>
+<div class="ref-item" id="md-Align"><a class="ref-name" href="#md-Align">md.Align</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L12" target="_blank" rel="noopener" aria-label="md.Align on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Align { None, Left, Right, Center }
@@ -225,7 +229,7 @@ pub enum Align { None, Left, Right, Center }
 
 A pipe table column's alignment, from its delimiter cell.
 
-<div class="ref-item" id="md-Fit"><a class="ref-name" href="#md-Fit">md.Fit</a></div>
+<div class="ref-item" id="md-Fit"><a class="ref-name" href="#md-Fit">md.Fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L5" target="_blank" rel="noopener" aria-label="md.Fit on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Fit { Tight, Loose }
@@ -233,7 +237,7 @@ pub enum Fit { Tight, Loose }
 
 Whether a list is tight (item paragraphs written inline) or loose (each in a `<p>`).
 
-<div class="ref-item" id="md-ListKind"><a class="ref-name" href="#md-ListKind">md.ListKind</a></div>
+<div class="ref-item" id="md-ListKind"><a class="ref-name" href="#md-ListKind">md.ListKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L80" target="_blank" rel="noopener" aria-label="md.ListKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ListKind { Bullet, Ordered { start: u64 } }
@@ -242,7 +246,7 @@ pub enum ListKind { Bullet, Ordered { start: u64 } }
 Whether a list marker starts an unordered bullet list or an ordered list with a start number.
 For subsequent items in an ordered list, `start` carries that item's incremented ordinal.
 
-<div class="ref-item" id="md-TaskState"><a class="ref-name" href="#md-TaskState">md.TaskState</a></div>
+<div class="ref-item" id="md-TaskState"><a class="ref-name" href="#md-TaskState">md.TaskState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L46" target="_blank" rel="noopener" aria-label="md.TaskState on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum TaskState { None, Unchecked, Checked }
@@ -252,7 +256,7 @@ Optional GFM task list checkbox marker on a list item (`[ ]` or `[x]`).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-Span-is_empty"><a class="ref-name" href="#md-Span-is_empty">md.Span.is_empty</a></div>
+<div class="ref-item" id="md-Span-is_empty"><a class="ref-name" href="#md-Span-is_empty">md.Span.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L34" target="_blank" rel="noopener" aria-label="md.Span.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Span.is_empty(span: Span) -> bool
@@ -260,7 +264,7 @@ pub fn Span.is_empty(span: Span) -> bool
 
 True when `span` covers zero bytes.
 
-<div class="ref-item" id="md-Span-len"><a class="ref-name" href="#md-Span-len">md.Span.len</a></div>
+<div class="ref-item" id="md-Span-len"><a class="ref-name" href="#md-Span-len">md.Span.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L28" target="_blank" rel="noopener" aria-label="md.Span.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Span.len(span: Span) -> u64
@@ -268,7 +272,7 @@ pub fn Span.len(span: Span) -> u64
 
 Byte length of `span` (0 when `span.start >= span.end`).
 
-<div class="ref-item" id="md-Span-slice"><a class="ref-name" href="#md-Span-slice">md.Span.slice</a></div>
+<div class="ref-item" id="md-Span-slice"><a class="ref-name" href="#md-Span-slice">md.Span.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L40" target="_blank" rel="noopener" aria-label="md.Span.slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Span.slice(span: Span, data: [u8]) -> [u8]
@@ -276,7 +280,7 @@ pub fn Span.slice(span: Span, data: [u8]) -> [u8]
 
 Borrow `data[span.start..span.end]`, returning an empty slice if `span` is out of bounds.
 
-<div class="ref-item" id="md-split_table_row"><a class="ref-name" href="#md-split_table_row">md.split_table_row</a></div>
+<div class="ref-item" id="md-split_table_row"><a class="ref-name" href="#md-split_table_row">md.split_table_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/block.blood#L429" target="_blank" rel="noopener" aria-label="md.split_table_row on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn split_table_row(row: [u8], mut out: Vec<Span>)
@@ -294,9 +298,11 @@ its inline content (including inside code spans).
 
 ## pkg/md/inline.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="md-BreakKind"><a class="ref-name" href="#md-BreakKind">md.BreakKind</a></div>
+<div class="ref-item" id="md-BreakKind"><a class="ref-name" href="#md-BreakKind">md.BreakKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood#L24" target="_blank" rel="noopener" aria-label="md.BreakKind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum BreakKind { Soft, Hard }
@@ -304,7 +310,7 @@ pub enum BreakKind { Soft, Hard }
 
 Whether an inline line break is soft (`\n`) or hard (`<br>\n`).
 
-<div class="ref-item" id="md-Inline"><a class="ref-name" href="#md-Inline">md.Inline</a></div>
+<div class="ref-item" id="md-Inline"><a class="ref-name" href="#md-Inline">md.Inline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood#L40" target="_blank" rel="noopener" aria-label="md.Inline on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Inline { Text { text: [u8] }, Code { text: [u8] }, Html { text: [u8] }, Autolink { kind: AutoKind, text: [u8], safe: bool }, Open { tag: Tag }, Close { tag: Tag }, Link { dest: [u8], title: std.Option<[u8]>, safe: bool }, EndLink, Image { dest: [u8], title: std.Option<[u8]>, safe: bool }, EndImage, Break { kind: BreakKind } }
@@ -318,9 +324,10 @@ of outer spaces stripped per CommonMark; raw NUL bytes are left to the caller's 
 `Open`/`Close`, `Link`/`EndLink`, and `Image`/`EndImage` are always emitted in balanced pairs.
 On `Autolink`, `safe` matches the HTML renderer's URL policy: always `true` for `Email` and
 `Www` (where callers prepend `mailto:` or `http://`), and checked via the safe-scheme
-allowlist for `Uri` and `Address`.
+allowlist for `Uri` and `Address`. Angle-bracket `Uri` autolinks have character references
+decoded without backslash unescaping; bare GFM autolinks are kept verbatim.
 
-<div class="ref-item" id="md-Tag"><a class="ref-name" href="#md-Tag">md.Tag</a></div>
+<div class="ref-item" id="md-Tag"><a class="ref-name" href="#md-Tag">md.Tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood#L5" target="_blank" rel="noopener" aria-label="md.Tag on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Tag { Em, Strong, Del }
@@ -330,7 +337,7 @@ What a matched delimiter pair wraps.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-Inlines-parse"><a class="ref-name" href="#md-Inlines-parse">md.Inlines.parse</a></div>
+<div class="ref-item" id="md-Inlines-parse"><a class="ref-name" href="#md-Inlines-parse">md.Inlines.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood#L491" target="_blank" rel="noopener" aria-label="md.Inlines.parse on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Inlines.parse(mut sc: Inlines, text: [u8], emit: Inline -> ())
@@ -341,7 +348,7 @@ reference definitions, invoking `emit` for each inline event in order.
 Matching the built-in renderers, an image whose entire label is another image
 (`![![a](u)](v)`) collapses onto the outer image's target while preserving the inner alt text.
 
-<div class="ref-item" id="md-Inlines-parse_cell"><a class="ref-name" href="#md-Inlines-parse_cell">md.Inlines.parse_cell</a></div>
+<div class="ref-item" id="md-Inlines-parse_cell"><a class="ref-name" href="#md-Inlines-parse_cell">md.Inlines.parse_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/inline.blood#L498" target="_blank" rel="noopener" aria-label="md.Inlines.parse_cell on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Inlines.parse_cell(mut sc: Inlines, cell: [u8], emit: Inline -> ())
@@ -358,15 +365,17 @@ and ANSI renderers.
 
 ## pkg/md/md.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="md-Options"><a class="ref-name" href="#md-Options">md.Options</a></div>
+<div class="ref-item" id="md-Options"><a class="ref-name" href="#md-Options">md.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L421" target="_blank" rel="noopener" aria-label="md.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Options { flavor: Flavor, unsafe_html: bool, heading_ids: bool }
 ```
 
-<div class="ref-item" id="md-Out"><a class="ref-name" href="#md-Out">md.Out</a></div>
+<div class="ref-item" id="md-Out"><a class="ref-name" href="#md-Out">md.Out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L445" target="_blank" rel="noopener" aria-label="md.Out on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Out
@@ -380,7 +389,7 @@ without copying.
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="md-EscapeStop"><a class="ref-name" href="#md-EscapeStop">md.EscapeStop</a></div>
+<div class="ref-item" id="md-EscapeStop"><a class="ref-name" href="#md-EscapeStop">md.EscapeStop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood" target="_blank" rel="noopener" aria-label="md.EscapeStop on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum md.EscapeStop { Inline, Html }
@@ -389,7 +398,7 @@ pub enum md.EscapeStop { Inline, Html }
 Which byte class ends a run of plain text: the eleven Markdown inline specials, or the six bytes
 HTML escapes (`\x00`, `&`, `<`, `>`, `"`, `'`).
 
-<div class="ref-item" id="md-Flavor"><a class="ref-name" href="#md-Flavor">md.Flavor</a></div>
+<div class="ref-item" id="md-Flavor"><a class="ref-name" href="#md-Flavor">md.Flavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L414" target="_blank" rel="noopener" aria-label="md.Flavor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Flavor { Document, CommonMark, Gfm }
@@ -400,7 +409,7 @@ and Gfm use the respective reference HTML conventions, including URL quoting.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-Options-commonmark"><a class="ref-name" href="#md-Options-commonmark">md.Options.commonmark</a></div>
+<div class="ref-item" id="md-Options-commonmark"><a class="ref-name" href="#md-Options-commonmark">md.Options.commonmark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L432" target="_blank" rel="noopener" aria-label="md.Options.commonmark on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.commonmark() -> Options
@@ -408,49 +417,49 @@ pub fn Options.commonmark() -> Options
 
 Both dialects keep the safe URL policy and escape HTML unless explicitly trusted.
 
-<div class="ref-item" id="md-Options-gfm"><a class="ref-name" href="#md-Options-gfm">md.Options.gfm</a></div>
+<div class="ref-item" id="md-Options-gfm"><a class="ref-name" href="#md-Options-gfm">md.Options.gfm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L436" target="_blank" rel="noopener" aria-label="md.Options.gfm on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.gfm() -> Options
 ```
 
-<div class="ref-item" id="md-Options-plain"><a class="ref-name" href="#md-Options-plain">md.Options.plain</a></div>
+<div class="ref-item" id="md-Options-plain"><a class="ref-name" href="#md-Options-plain">md.Options.plain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L427" target="_blank" rel="noopener" aria-label="md.Options.plain on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Options.plain() -> Options
 ```
 
-<div class="ref-item" id="md-Out-clear"><a class="ref-name" href="#md-Out-clear">md.Out.clear</a></div>
+<div class="ref-item" id="md-Out-clear"><a class="ref-name" href="#md-Out-clear">md.Out.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L560" target="_blank" rel="noopener" aria-label="md.Out.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.clear(mut o: Out)
 ```
 
-<div class="ref-item" id="md-Out-finish"><a class="ref-name" href="#md-Out-finish">md.Out.finish</a></div>
+<div class="ref-item" id="md-Out-finish"><a class="ref-name" href="#md-Out-finish">md.Out.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L543" target="_blank" rel="noopener" aria-label="md.Out.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.finish(move o: Out) -> str
 ```
 
-<div class="ref-item" id="md-Out-new"><a class="ref-name" href="#md-Out-new">md.Out.new</a></div>
+<div class="ref-item" id="md-Out-new"><a class="ref-name" href="#md-Out-new">md.Out.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L449" target="_blank" rel="noopener" aria-label="md.Out.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.new(cap: u64) -> Out
 ```
 
-<div class="ref-item" id="md-Out-num"><a class="ref-name" href="#md-Out-num">md.Out.num</a></div>
+<div class="ref-item" id="md-Out-num"><a class="ref-name" href="#md-Out-num">md.Out.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L539" target="_blank" rel="noopener" aria-label="md.Out.num on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.num(mut o: Out, n: u64)
 ```
 
-<div class="ref-item" id="md-Out-raw"><a class="ref-name" href="#md-Out-raw">md.Out.raw</a></div>
+<div class="ref-item" id="md-Out-raw"><a class="ref-name" href="#md-Out-raw">md.Out.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L469" target="_blank" rel="noopener" aria-label="md.Out.raw on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.raw(mut o: Out, s: str)
 ```
 
-<div class="ref-item" id="md-Out-view_of"><a class="ref-name" href="#md-Out-view_of">md.Out.view_of</a></div>
+<div class="ref-item" id="md-Out-view_of"><a class="ref-name" href="#md-Out-view_of">md.Out.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/md.blood#L555" target="_blank" rel="noopener" aria-label="md.Out.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Out.view_of(o: Out) -> [u8]
@@ -465,9 +474,11 @@ Borrow a batch directly for a byte sink, then reuse its storage.
 
 ## pkg/md/scan.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/scan.blood)
+
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="md-Block"><a class="ref-name" href="#md-Block">md.Block</a></div>
+<div class="ref-item" id="md-Block"><a class="ref-name" href="#md-Block">md.Block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/scan.blood#L25" target="_blank" rel="noopener" aria-label="md.Block on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum Block { Quote { count: u64 }, EndQuote { count: u64 }, EndList { kind: ListKind, count: u64 }, Item { kind: ListKind, position: ItemPosition, task: TaskState }, EndItem, Heading { level: u64, text: Span }, Para { text: Span, parent: std.Option<u64> }, Rule, Code { info: Span, text: Span }, Raw { text: Span }, Table { text: Span, layout: TableLayout } }
@@ -489,7 +500,7 @@ batch; call `is_tight_para(events, index)` to test tightness.
 
 - `EndList { kind: ListKind, count: u64 }`: Closes the final list item of each closed list without emitting `Block.EndItem`.
 
-<div class="ref-item" id="md-ItemPosition"><a class="ref-name" href="#md-ItemPosition">md.ItemPosition</a></div>
+<div class="ref-item" id="md-ItemPosition"><a class="ref-name" href="#md-ItemPosition">md.ItemPosition</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/scan.blood#L6" target="_blank" rel="noopener" aria-label="md.ItemPosition on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum ItemPosition { First { fit: Fit }, Next }
@@ -500,7 +511,7 @@ that event, and every direct paragraph remembers the same index.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-is_tight_para"><a class="ref-name" href="#md-is_tight_para">md.is_tight_para</a></div>
+<div class="ref-item" id="md-is_tight_para"><a class="ref-name" href="#md-is_tight_para">md.is_tight_para</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/scan.blood#L42" target="_blank" rel="noopener" aria-label="md.is_tight_para on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn is_tight_para(events: [Block], at: u64) -> bool
@@ -515,9 +526,11 @@ True when `events[at]` is a `Block.Para` directly inside a tight list.
 
 ## pkg/md/stream.blood
 
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood)
+
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="md-Batch"><a class="ref-name" href="#md-Batch">md.Batch</a></div>
+<div class="ref-item" id="md-Batch"><a class="ref-name" href="#md-Batch">md.Batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L21" target="_blank" rel="noopener" aria-label="md.Batch on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Batch { events: [Block], text: [u8], columns: [TableColumn], sources: [Span], .. }
@@ -535,7 +548,7 @@ to the original input stream. `Batch` is not `@derive(Copy)` (80 bytes, above th
 `large_copy_struct` limit) and holds a private backing field, so callers borrow it inside the
 callback and cannot copy or construct it directly. All slices are valid only during the callback.
 
-<div class="ref-item" id="md-Bookmark"><a class="ref-name" href="#md-Bookmark">md.Bookmark</a></div>
+<div class="ref-item" id="md-Bookmark"><a class="ref-name" href="#md-Bookmark">md.Bookmark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L706" target="_blank" rel="noopener" aria-label="md.Bookmark on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Bookmark
@@ -544,7 +557,7 @@ pub struct Bookmark
 The parser state at the beginning of a replayable byte range. The index
 pass and replay share the reference book but not unfinished line state.
 
-<div class="ref-item" id="md-EventStream"><a class="ref-name" href="#md-EventStream">md.EventStream</a></div>
+<div class="ref-item" id="md-EventStream"><a class="ref-name" href="#md-EventStream">md.EventStream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L847" target="_blank" rel="noopener" aria-label="md.EventStream on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct EventStream
@@ -553,7 +566,7 @@ pub struct EventStream
 Streaming Markdown parser that delivers completed block batches directly to a caller
 callback, reusing the same block scanner, deferral rules, and reference book as HTML and ANSI.
 
-<div class="ref-item" id="md-HtmlStream"><a class="ref-name" href="#md-HtmlStream">md.HtmlStream</a></div>
+<div class="ref-item" id="md-HtmlStream"><a class="ref-name" href="#md-HtmlStream">md.HtmlStream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L920" target="_blank" rel="noopener" aria-label="md.HtmlStream on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct HtmlStream
@@ -561,7 +574,7 @@ pub struct HtmlStream
 
 Convenience string interface. Slugs and references are document scoped.
 
-<div class="ref-item" id="md-Renderer"><a class="ref-name" href="#md-Renderer">md.Renderer</a></div>
+<div class="ref-item" id="md-Renderer"><a class="ref-name" href="#md-Renderer">md.Renderer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L65" target="_blank" rel="noopener" aria-label="md.Renderer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct Renderer
@@ -569,7 +582,7 @@ pub struct Renderer
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="md-Batch-source_span"><a class="ref-name" href="#md-Batch-source_span">md.Batch.source_span</a></div>
+<div class="ref-item" id="md-Batch-source_span"><a class="ref-name" href="#md-Batch-source_span">md.Batch.source_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L40" target="_blank" rel="noopener" aria-label="md.Batch.source_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Batch.source_span(batch: Batch, span: Span) -> Span
@@ -587,7 +600,7 @@ An empty `Span` (such as a text-less heading `#` or empty fence info) maps to a 
 span at the adjacent run boundary (or `batch.sources[0].start`, falling back to `0..0`, when
 `batch.text` is empty), so callers should inspect `Batch.sources[i]` for text-less events.
 
-<div class="ref-item" id="md-begin_index"><a class="ref-name" href="#md-begin_index">md.begin_index</a></div>
+<div class="ref-item" id="md-begin_index"><a class="ref-name" href="#md-begin_index">md.begin_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L718" target="_blank" rel="noopener" aria-label="md.begin_index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn begin_index(mut r: Renderer) -> Bookmark
@@ -596,7 +609,7 @@ pub fn begin_index(mut r: Renderer) -> Bookmark
 Begin indexing definitions without emitting bytes. The bookmark is empty
 at document start; a stream can also switch to indexing at a chunk boundary.
 
-<div class="ref-item" id="md-EventStream-begin_index"><a class="ref-name" href="#md-EventStream-begin_index">md.EventStream.begin_index</a></div>
+<div class="ref-item" id="md-EventStream-begin_index"><a class="ref-name" href="#md-EventStream-begin_index">md.EventStream.begin_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L902" target="_blank" rel="noopener" aria-label="md.EventStream.begin_index on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.begin_index(mut s: EventStream) -> Bookmark
@@ -604,7 +617,7 @@ pub fn EventStream.begin_index(mut s: EventStream) -> Bookmark
 
 Begin indexing link definitions without invoking `on_batch`; pair with `EventStream.rewind`.
 
-<div class="ref-item" id="md-EventStream-deferred_bytes"><a class="ref-name" href="#md-EventStream-deferred_bytes">md.EventStream.deferred_bytes</a></div>
+<div class="ref-item" id="md-EventStream-deferred_bytes"><a class="ref-name" href="#md-EventStream-deferred_bytes">md.EventStream.deferred_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L897" target="_blank" rel="noopener" aria-label="md.EventStream.deferred_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.deferred_bytes(s: EventStream) -> u64
@@ -612,7 +625,7 @@ pub fn EventStream.deferred_bytes(s: EventStream) -> u64
 
 Live content waiting on a possible later link reference definition (excluding spare capacity).
 
-<div class="ref-item" id="md-EventStream-feed"><a class="ref-name" href="#md-EventStream-feed">md.EventStream.feed</a></div>
+<div class="ref-item" id="md-EventStream-feed"><a class="ref-name" href="#md-EventStream-feed">md.EventStream.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L867" target="_blank" rel="noopener" aria-label="md.EventStream.feed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.feed(mut s: EventStream, chunk: [u8], on_batch: (Batch, mut Inlines) -> ())
@@ -623,7 +636,7 @@ between CR and LF). Invokes `on_batch` for each complete top-level block batch r
 A trailing `\r` at the end of a chunk waits for the next byte (or `finish`) so `\r` vs `\r\n`
 source byte spans stay identical across arbitrary chunk boundaries.
 
-<div class="ref-item" id="md-EventStream-finish"><a class="ref-name" href="#md-EventStream-finish">md.EventStream.finish</a></div>
+<div class="ref-item" id="md-EventStream-finish"><a class="ref-name" href="#md-EventStream-finish">md.EventStream.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L889" target="_blank" rel="noopener" aria-label="md.EventStream.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.finish(mut s: EventStream, on_batch: (Batch, mut Inlines) -> ())
@@ -632,7 +645,7 @@ pub fn EventStream.finish(mut s: EventStream, on_batch: (Batch, mut Inlines) -> 
 Flush any final unterminated line, open containers, and deferred batches at EOF.
 Subsequent calls after the stream is drained emit nothing.
 
-<div class="ref-item" id="md-EventStream-new"><a class="ref-name" href="#md-EventStream-new">md.EventStream.new</a></div>
+<div class="ref-item" id="md-EventStream-new"><a class="ref-name" href="#md-EventStream-new">md.EventStream.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L852" target="_blank" rel="noopener" aria-label="md.EventStream.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.new(flavor: Flavor) -> EventStream
@@ -640,7 +653,7 @@ pub fn EventStream.new(flavor: Flavor) -> EventStream
 
 Start a streaming event parser for the given Markdown `flavor`.
 
-<div class="ref-item" id="md-EventStream-reset"><a class="ref-name" href="#md-EventStream-reset">md.EventStream.reset</a></div>
+<div class="ref-item" id="md-EventStream-reset"><a class="ref-name" href="#md-EventStream-reset">md.EventStream.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L859" target="_blank" rel="noopener" aria-label="md.EventStream.reset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.reset(mut s: EventStream)
@@ -650,7 +663,7 @@ Reset the stream to its initial state for a new document with the same flavor, c
 buffered blocks, partial lines, deferred batches, reference definitions, and byte offsets while
 keeping allocated scratch capacity for reuse.
 
-<div class="ref-item" id="md-EventStream-rewind"><a class="ref-name" href="#md-EventStream-rewind">md.EventStream.rewind</a></div>
+<div class="ref-item" id="md-EventStream-rewind"><a class="ref-name" href="#md-EventStream-rewind">md.EventStream.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L908" target="_blank" rel="noopener" aria-label="md.EventStream.rewind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn EventStream.rewind(mut s: EventStream, move point: Bookmark)
@@ -659,25 +672,25 @@ pub fn EventStream.rewind(mut s: EventStream, move point: Bookmark)
 Finish indexing and restore `point` so the caller can replay the bookmarked suffix.
 `point` must come from an `EventStream.begin_index` call (not `md.begin_index` on a `Renderer`).
 
-<div class="ref-item" id="md-HtmlStream-finish"><a class="ref-name" href="#md-HtmlStream-finish">md.HtmlStream.finish</a></div>
+<div class="ref-item" id="md-HtmlStream-finish"><a class="ref-name" href="#md-HtmlStream-finish">md.HtmlStream.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L934" target="_blank" rel="noopener" aria-label="md.HtmlStream.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HtmlStream.finish(mut s: HtmlStream) -> str
 ```
 
-<div class="ref-item" id="md-HtmlStream-new"><a class="ref-name" href="#md-HtmlStream-new">md.HtmlStream.new</a></div>
+<div class="ref-item" id="md-HtmlStream-new"><a class="ref-name" href="#md-HtmlStream-new">md.HtmlStream.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L924" target="_blank" rel="noopener" aria-label="md.HtmlStream.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HtmlStream.new(opts: Options) -> HtmlStream
 ```
 
-<div class="ref-item" id="md-HtmlStream-render"><a class="ref-name" href="#md-HtmlStream-render">md.HtmlStream.render</a></div>
+<div class="ref-item" id="md-HtmlStream-render"><a class="ref-name" href="#md-HtmlStream-render">md.HtmlStream.render</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L928" target="_blank" rel="noopener" aria-label="md.HtmlStream.render on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn HtmlStream.render(mut s: HtmlStream, src: str) -> str
 ```
 
-<div class="ref-item" id="md-parse_events"><a class="ref-name" href="#md-parse_events">md.parse_events</a></div>
+<div class="ref-item" id="md-parse_events"><a class="ref-name" href="#md-parse_events">md.parse_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L913" target="_blank" rel="noopener" aria-label="md.parse_events on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn parse_events(src: str, flavor: Flavor, on_batch: (Batch, mut Inlines) -> ())
@@ -685,13 +698,13 @@ pub fn parse_events(src: str, flavor: Flavor, on_batch: (Batch, mut Inlines) -> 
 
 Parse a complete UTF-8 Markdown document and deliver every drained block batch in order.
 
-<div class="ref-item" id="md-Renderer-ansi"><a class="ref-name" href="#md-Renderer-ansi">md.Renderer.ansi</a></div>
+<div class="ref-item" id="md-Renderer-ansi"><a class="ref-name" href="#md-Renderer-ansi">md.Renderer.ansi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L85" target="_blank" rel="noopener" aria-label="md.Renderer.ansi on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.ansi(width: u64, flavor: Flavor) -> Renderer
 ```
 
-<div class="ref-item" id="md-Renderer-deferred_bytes"><a class="ref-name" href="#md-Renderer-deferred_bytes">md.Renderer.deferred_bytes</a></div>
+<div class="ref-item" id="md-Renderer-deferred_bytes"><a class="ref-name" href="#md-Renderer-deferred_bytes">md.Renderer.deferred_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L752" target="_blank" rel="noopener" aria-label="md.Renderer.deferred_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.deferred_bytes(r: Renderer) -> u64
@@ -701,7 +714,7 @@ Live content waiting on a later definition (excluding spare capacity).
 Count metadata too: a document consisting of rules after a link has
 many events but almost no text. A pipe can spool once this gets large.
 
-<div class="ref-item" id="md-Renderer-feed"><a class="ref-name" href="#md-Renderer-feed">md.Renderer.feed</a></div>
+<div class="ref-item" id="md-Renderer-feed"><a class="ref-name" href="#md-Renderer-feed">md.Renderer.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L680" target="_blank" rel="noopener" aria-label="md.Renderer.feed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.feed(mut r: Renderer, chunk: [u8], mut out: Out)
@@ -711,7 +724,7 @@ Append a UTF-8 byte chunk. A split line (even a split scalar) is joined
 before it reaches the parser. CR closes the line now; absorb a following LF
 even if it is the first byte of the next chunk.
 
-<div class="ref-item" id="md-Renderer-finish_into"><a class="ref-name" href="#md-Renderer-finish_into">md.Renderer.finish_into</a></div>
+<div class="ref-item" id="md-Renderer-finish_into"><a class="ref-name" href="#md-Renderer-finish_into">md.Renderer.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L838" target="_blank" rel="noopener" aria-label="md.Renderer.finish_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.finish_into(mut r: Renderer, mut out: Out)
@@ -719,13 +732,13 @@ pub fn Renderer.finish_into(mut r: Renderer, mut out: Out)
 
 Flush the final unterminated line and all open containers.
 
-<div class="ref-item" id="md-Renderer-html"><a class="ref-name" href="#md-Renderer-html">md.Renderer.html</a></div>
+<div class="ref-item" id="md-Renderer-html"><a class="ref-name" href="#md-Renderer-html">md.Renderer.html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L81" target="_blank" rel="noopener" aria-label="md.Renderer.html on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.html(opts: Options) -> Renderer
 ```
 
-<div class="ref-item" id="md-Renderer-reset"><a class="ref-name" href="#md-Renderer-reset">md.Renderer.reset</a></div>
+<div class="ref-item" id="md-Renderer-reset"><a class="ref-name" href="#md-Renderer-reset">md.Renderer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L823" target="_blank" rel="noopener" aria-label="md.Renderer.reset on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn Renderer.reset(mut r: Renderer)
@@ -735,7 +748,7 @@ Reset the renderer to its initial state for a new document with the same output 
 flavor, clearing buffered blocks, partial lines, reference definitions, heading slugs, ANSI
 pending state, and source-offset tracking while keeping allocated scratch capacity for reuse.
 
-<div class="ref-item" id="md-rewind"><a class="ref-name" href="#md-rewind">md.rewind</a></div>
+<div class="ref-item" id="md-rewind"><a class="ref-name" href="#md-rewind">md.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L733" target="_blank" rel="noopener" aria-label="md.rewind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn rewind(mut r: Renderer, move point: Bookmark)
@@ -744,7 +757,7 @@ pub fn rewind(mut r: Renderer, move point: Bookmark)
 Finish indexing. The next bytes fed should replay the bookmarked suffix.
 `point` must have been created by a `Renderer` (or `EventStream`) with matching offset tracking.
 
-<div class="ref-item" id="md-to_ansi"><a class="ref-name" href="#md-to_ansi">md.to_ansi</a></div>
+<div class="ref-item" id="md-to_ansi"><a class="ref-name" href="#md-to_ansi">md.to_ansi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L1032" target="_blank" rel="noopener" aria-label="md.to_ansi on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn to_ansi(src: str, width: u64) -> str
@@ -752,7 +765,7 @@ pub fn to_ansi(src: str, width: u64) -> str
 
 ANSI text for a terminal `width` columns wide (0 means 80).
 
-<div class="ref-item" id="md-to_html"><a class="ref-name" href="#md-to_html">md.to_html</a></div>
+<div class="ref-item" id="md-to_html"><a class="ref-name" href="#md-to_html">md.to_html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L1023" target="_blank" rel="noopener" aria-label="md.to_html on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn to_html(src: str) -> str
@@ -760,7 +773,7 @@ pub fn to_html(src: str) -> str
 
 A safe HTML5 fragment with deduplicated heading ids.
 
-<div class="ref-item" id="md-to_html_with"><a class="ref-name" href="#md-to_html_with">md.to_html_with</a></div>
+<div class="ref-item" id="md-to_html_with"><a class="ref-name" href="#md-to_html_with">md.to_html_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/md/stream.blood#L1027" target="_blank" rel="noopener" aria-label="md.to_html_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn to_html_with(src: str, opts: Options) -> str
