@@ -33,7 +33,7 @@ The rest of your work with Blood goes through the same `blood` binary, from lint
 
 ## The store
 
-Blood keeps a store of checked results for each checkout, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
+Blood keeps a store of checked results for each checkout, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before. [Incremental compilation](incremental) shows this on an example, with timings.
 
 Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XDG_CACHE_HOME/blood` if you set that, or `%LOCALAPPDATA%\blood\cache` on Windows). When the cache passes 10 GiB, Blood deletes the oldest files and the stores of Git worktrees that are gone. You can also delete the `.blood/store*` folders older versions left behind.
 
