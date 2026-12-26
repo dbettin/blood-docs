@@ -27,6 +27,8 @@ priv fn nav_link(mut out: std.bytes.Bytes, href: str, label: str, current: str, 
 
 /// The whole HTML document for a page.
 pub fn shell(s: Shell, logo: str) -> str {
+    // The docs are the site above `/packages`. A copy served on its own links to the public docs.
+    let docs = if s.base == "" { "https://blood-docs.exe.xyz" } else { "" }
     let out = std.bytes.Bytes.with_capacity(s.body.len() + 8192)
     out.push_str(r##"<!doctype html>
 <html lang="en" data-theme="dark">
@@ -67,6 +69,7 @@ pub fn shell(s: Shell, logo: str) -> str {
     out.push_str(r##"" target="_blank" rel="noopener" title="The Blood release these packages were read from">v"##)
     out.push_str(pkglib.BLOOD_VERSION)
     out.push_str("</a>\n    ")
+    out.push_str("<a class=\"to-docs\" href=\"$docs/\">Docs</a>")
     nav_link(mut out, "${s.base}/", "Browse", s.current, "browse")
     nav_link(mut out, "${s.base}/scoring.html", "Scoring", s.current, "scoring")
     nav_link(mut out, "${s.base}/publish.html", "Publish", s.current, "publish")
@@ -89,13 +92,18 @@ pub fn shell(s: Shell, logo: str) -> str {
       <a href="{{BASE}}/">Browse</a>
       <a href="{{BASE}}/scoring.html">How scores work</a>
       <a href="{{BASE}}/publish.html">Publish</a></nav>
+    <nav aria-label="Docs"><h2>Docs</h2>
+      <a href="{{DOCS}}/">Blood docs</a>
+      <a href="{{DOCS}}/packages-overview.html">Using packages</a>
+      <a href="{{DOCS}}/package-format.html">Package format</a>
+      <a href="{{DOCS}}/std.html">Standard library</a></nav>
     <nav aria-label="Agents"><h2>Agents</h2>
       <a href="{{BASE}}/llms.txt">llms.txt</a>
       <a href="{{BASE}}/packages.json">packages.json</a></nav>
     <nav aria-label="Blood"><h2>Blood</h2>
       <a href="https://blood-lang.org" target="_blank" rel="noopener">Official site</a>
       <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/anomalyco/blood/tree/v"##.replace("{{BASE}}", s.base))
+      <a href="https://github.com/anomalyco/blood/tree/v"##.replace("{{BASE}}", s.base).replace("{{DOCS}}", docs))
     out.push_str(pkglib.BLOOD_VERSION)
     out.push_str(r##"/pkg" target="_blank" rel="noopener">Blood's own packages</a></nav>
   </div></footer>
