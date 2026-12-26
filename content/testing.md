@@ -118,7 +118,7 @@ blood test --engine vm        # Blood's interpreter, no Clang needed
 blood test --slowest 10
 ```
 
-`blood test` caches results per test, keyed by everything the test reaches. A test whose code, dependencies and compiler haven't changed isn't run again and reports as `cached`, which keeps reruns fast in a large codebase.
+`blood test` caches results per test, keyed by everything the test reaches. A test whose code, dependencies and compiler haven't changed isn't run again and reports as `cached`, which keeps reruns fast in a large codebase. [Content addressing](content-addressing) shows which edits count as a change.
 
 Naming a file runs the tests in its sibling `*_tests.blood` file and in the functions one step up the call graph. If a name would select more than 500 tests, add `--all-reaching`. A run that matches no test exits with status 2.
 

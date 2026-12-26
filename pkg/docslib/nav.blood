@@ -50,7 +50,7 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The build adds the generated module pages, A to Z, to the reference.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "first-project", "tour", "playground", "about"]),
+        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "about"]),
         section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
         section("Effects and errors", ["errors", "effects", "layers", "capabilities"]),
         section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
@@ -58,7 +58,7 @@ pub fn nav() -> Vec<Section> {
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
         Section { title: "Packages", pages: ["packages", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("package-format.html", "Package format")] },
-        section("Performance", ["benchmarks", "tools", "performance"]),
+        section("Performance", ["benchmarks", "tools", "performance", "content-addressing"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
         Section { title: "Reference", pages: ["reference", "cli", "package-format", "diagnostics", "std"], is_ref: true },
@@ -86,6 +86,7 @@ pub fn nav_label(slug: str, title: str) -> str {
     match slug {
         "first-project" => "First project",
         "tour" => "Tour",
+        "editors" => "Editors",
         "about" => "About",
         "blood-vs-rust" => "vs Rust",
         "blood-vs-zig" => "vs Zig",

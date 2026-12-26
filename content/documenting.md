@@ -68,7 +68,7 @@ blood map 'std.text.*' --docs           # part of std
 blood map shapes.blood --docs           # one file
 ```
 
-Both work on your code, on `std` and on every package you depend on, offline. In an editor, `blood lsp` shows the signature and doc comment when you hover over a name.
+Both work on your code, on `std` and on every package you depend on, offline. In an [editor that runs it](editors), `blood lsp` shows the signature and doc comment when you hover over a name.
 
 ## Build your own reference
 

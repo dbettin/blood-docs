@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
-  "at": "2026-12-26T17:30:58.518Z",
+  "at": "2026-12-26T17:50:26.920Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -151,6 +151,11 @@
       "ok": true,
       "kind": "check",
       "tests": 1
+    },
+    "content-addressing-1a6a057d14": {
+      "ok": true,
+      "kind": "check",
+      "tests": 0
     },
     "control-flow-a20f8865a2": {
       "ok": true,
@@ -879,6 +884,13 @@
       "kind": "refused",
       "codes": [
         "live_view"
+      ]
+    },
+    "content-addressing-3545f4c6a6": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "not_built_yet"
       ]
     },
     "diagnostics-6b4f5e9f15": {

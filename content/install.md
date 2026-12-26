@@ -66,16 +66,7 @@ A project can [pin a compiler version](packages#compiler-version). When you run 
 
 ## Editor support
 
-The repository's [`editors/`](https://github.com/anomalyco/blood/tree/HEAD/editors) folder has highlighting for the common editors:
-
-| Editor | What's there |
-|---|---|
-| VS Code, Cursor, Windsurf, VSCodium | A TextMate grammar packaged as an extension, in [`editors/textmate`](https://github.com/anomalyco/blood/tree/HEAD/editors/textmate). It also works with Shiki and other TextMate highlighters. |
-| Zed | An extension, in [`editors/zed`](https://github.com/anomalyco/blood/tree/HEAD/editors/zed). Install it with **zed: install dev extension**. |
-| Neovim 0.10+ | Filetype detection and `nvim-treesitter` setup, in [`editors/nvim`](https://github.com/anomalyco/blood/tree/HEAD/editors/nvim). With lazy.nvim: `{ "anomalyco/blood", rtp = "editors/nvim" }`. |
-| Anything with Tree-sitter | The grammar, published ready to compile at [anomalyco/tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood) |
-
-For diagnostics, hover, go to definition, document and workspace symbols, and folding ranges, there's `blood lsp`, a language server that talks over stdio. The editor plugins don't start it for you yet, so point your editor's LSP client at `blood lsp` yourself.
+Neovim can use `blood lsp`, the language server in the compiler, for errors, hover and go to definition. Zed and VS Code have highlighting only. [Editor support](editors) has the setup for each one.
 
 ## Offline help
 

@@ -234,6 +234,7 @@ blood map --smells               # size, depth and fan-out per folder
 | Flag | Effect |
 |---|---|
 | `PATH\|GLOB` | Folders, files or name patterns |
+| `'#HASH'` | Definitions with this [content hash](content-addressing), or one that starts with it |
 | `--in DIR`, `--file PATH` | Limit to a folder or file. Repeatable |
 | `--sig`, `--docs` | Show signatures, doc comments |
 | `--deps` | Module dependencies |
@@ -356,7 +357,7 @@ It reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_
 
 ## lsp
 
-Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses.
+Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. [Editor support](editors) has the setup, and what it can't do yet.
 
 ## guide
 
@@ -379,7 +380,7 @@ These go before or after the verb:
 | `--color WHEN`, `--no-color` | Colors |
 | `--frozen` | Don't read edits from disk; refuse if a file changed |
 | `--db DIR` | Use another store |
-| `--store-branch NAME` | A separate line of results in the same store, such as one per Git branch |
+| `--store-branch NAME` | The branch name a store belongs to, `main` by default. A store has one, and any other name is refused, so pass a new `--db DIR` with it. `blood test` doesn't take this flag |
 | `--all-errors` | Every error, not just the first in each function |
 | `--self-profile`, `--self-profile-json`, `--self-profile-trace FILE` | Time each stage of the command itself |
 
