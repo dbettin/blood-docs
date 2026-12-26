@@ -32,5 +32,5 @@ Blood keeps its documentation in its GitHub repository, and these pages were che
 - [Ownership rules](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/ownership.md)
 - [Runtime traps](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/traps.md)
 - [Targets](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/targets.md)
-- [Lexicon](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/lexicon.md)
+- [Naming](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/naming.md)
 - [std source](https://github.com/anomalyco/blood/tree/v{{VERSION}}/std)

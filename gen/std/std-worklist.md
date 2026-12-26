@@ -3,7 +3,7 @@ title: std/worklist
 description: IdSet and dense ID worklists for graph algorithms.
 ---
 
-`std/worklist` has 21 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/worklist` has 21 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,11 +11,11 @@ description: IdSet and dense ID worklists for graph algorithms.
 
 ## std/worklist.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-IdSet"><a class="ref-name" href="#std-IdSet">std.IdSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L120" target="_blank" rel="noopener" aria-label="std.IdSet on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet"><a class="ref-name" href="#std-IdSet">std.IdSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L120" target="_blank" rel="noopener" aria-label="std.IdSet on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.IdSet
@@ -27,7 +27,7 @@ A set of `u32` IDs stored densely in a [`std.BitSet`](std-bit.html#std-BitSet) f
 Dense IDs pack `64` per `u64` word (`8x` tighter than `buf<bool>`), while sparse or sentinel
 IDs up to `std.u32.MAX` never force a giant bitset allocation.
 
-<div class="ref-item" id="std-Worklist"><a class="ref-name" href="#std-Worklist">std.Worklist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L208" target="_blank" rel="noopener" aria-label="std.Worklist on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist"><a class="ref-name" href="#std-Worklist">std.Worklist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L208" target="_blank" rel="noopener" aria-label="std.Worklist on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.Worklist
@@ -47,7 +47,7 @@ dense threshold, spilling to `std.Set<u64>` at or above it), so sparse IDs up to
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-IdSet-DEFAULT_CAP"><a class="ref-name" href="#std-IdSet-DEFAULT_CAP">std.IdSet.DEFAULT_CAP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L126" target="_blank" rel="noopener" aria-label="std.IdSet.DEFAULT_CAP on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-DEFAULT_CAP"><a class="ref-name" href="#std-IdSet-DEFAULT_CAP">std.IdSet.DEFAULT_CAP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L126" target="_blank" rel="noopener" aria-label="std.IdSet.DEFAULT_CAP on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.IdSet.DEFAULT_CAP: u32
@@ -58,7 +58,7 @@ bytes when populated).
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-IdSet-clear"><a class="ref-name" href="#std-IdSet-clear">std.IdSet.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L185" target="_blank" rel="noopener" aria-label="std.IdSet.clear on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-clear"><a class="ref-name" href="#std-IdSet-clear">std.IdSet.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L185" target="_blank" rel="noopener" aria-label="std.IdSet.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.clear(mut s: std.IdSet)
@@ -66,7 +66,7 @@ pub fn std.IdSet.clear(mut s: std.IdSet)
 
 Removes every ID from `s` while retaining its dense threshold and backing capacity for reuse.
 
-<div class="ref-item" id="std-IdSet-contains"><a class="ref-name" href="#std-IdSet-contains">std.IdSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L154" target="_blank" rel="noopener" aria-label="std.IdSet.contains on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-contains"><a class="ref-name" href="#std-IdSet-contains">std.IdSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L154" target="_blank" rel="noopener" aria-label="std.IdSet.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.contains(s: std.IdSet, id: u32) -> bool
@@ -74,7 +74,7 @@ pub fn std.IdSet.contains(s: std.IdSet, id: u32) -> bool
 
 Whether `id` is currently in `s` (`O(1)`).
 
-<div class="ref-item" id="std-IdSet-insert"><a class="ref-name" href="#std-IdSet-insert">std.IdSet.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L161" target="_blank" rel="noopener" aria-label="std.IdSet.insert on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-insert"><a class="ref-name" href="#std-IdSet-insert">std.IdSet.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L161" target="_blank" rel="noopener" aria-label="std.IdSet.insert on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.insert(mut s: std.IdSet, id: u32) -> bool
@@ -83,7 +83,7 @@ pub fn std.IdSet.insert(mut s: std.IdSet, id: u32) -> bool
 Inserts `id` into `s`, returning `true` iff `id` was not already present (matching
 `std.Set.insert`).
 
-<div class="ref-item" id="std-IdSet-is_empty"><a class="ref-name" href="#std-IdSet-is_empty">std.IdSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L179" target="_blank" rel="noopener" aria-label="std.IdSet.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-is_empty"><a class="ref-name" href="#std-IdSet-is_empty">std.IdSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L179" target="_blank" rel="noopener" aria-label="std.IdSet.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.is_empty(s: std.IdSet) -> bool
@@ -91,15 +91,15 @@ pub fn std.IdSet.is_empty(s: std.IdSet) -> bool
 
 Whether `s` contains zero IDs (`O(1)`).
 
-<div class="ref-item" id="std-IdSet-len"><a class="ref-name" href="#std-IdSet-len">std.IdSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L173" target="_blank" rel="noopener" aria-label="std.IdSet.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-len"><a class="ref-name" href="#std-IdSet-len">std.IdSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L173" target="_blank" rel="noopener" aria-label="std.IdSet.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.len(s: std.IdSet) -> u64
 ```
 
-Number of distinct IDs in `s` (`O(dense words)` via [`std.BitSet.len`](std-bit.html#std-BitSet-len) plus `O(1)`).
+Number of distinct IDs in `s` (`O(1)`).
 
-<div class="ref-item" id="std-IdSet-new"><a class="ref-name" href="#std-IdSet-new">std.IdSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L131" target="_blank" rel="noopener" aria-label="std.IdSet.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-new"><a class="ref-name" href="#std-IdSet-new">std.IdSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L131" target="_blank" rel="noopener" aria-label="std.IdSet.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.new() -> std.IdSet
@@ -108,7 +108,7 @@ pub fn std.IdSet.new() -> std.IdSet
 Creates an empty `IdSet` using [`std.IdSet.DEFAULT_CAP`](std-worklist.html#std-IdSet-DEFAULT_CAP) as its dense threshold.
 Allocates nothing until the first insert.
 
-<div class="ref-item" id="std-IdSet-remove"><a class="ref-name" href="#std-IdSet-remove">std.IdSet.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L167" target="_blank" rel="noopener" aria-label="std.IdSet.remove on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-remove"><a class="ref-name" href="#std-IdSet-remove">std.IdSet.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L167" target="_blank" rel="noopener" aria-label="std.IdSet.remove on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.remove(mut s: std.IdSet, id: u32) -> bool
@@ -116,7 +116,7 @@ pub fn std.IdSet.remove(mut s: std.IdSet, id: u32) -> bool
 
 Removes `id` from `s`, returning `true` iff `id` was present.
 
-<div class="ref-item" id="std-IdSet-with_dense_cap"><a class="ref-name" href="#std-IdSet-with_dense_cap">std.IdSet.with_dense_cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L145" target="_blank" rel="noopener" aria-label="std.IdSet.with_dense_cap on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-IdSet-with_dense_cap"><a class="ref-name" href="#std-IdSet-with_dense_cap">std.IdSet.with_dense_cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L145" target="_blank" rel="noopener" aria-label="std.IdSet.with_dense_cap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.IdSet.with_dense_cap(cap: u32) -> std.IdSet
@@ -130,7 +130,7 @@ exceed the bitset ceiling, and eager bitset pre-reservation is clamped to
 `min(cap, std.IdSet.DEFAULT_CAP)` so large thresholds grow lazily instead of allocating
 `cap / 8` bytes up front. Passing `0` yields a pure sparse set with no allocation.
 
-<div class="ref-item" id="std-Worklist-clear"><a class="ref-name" href="#std-Worklist-clear">std.Worklist.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L292" target="_blank" rel="noopener" aria-label="std.Worklist.clear on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-clear"><a class="ref-name" href="#std-Worklist-clear">std.Worklist.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L292" target="_blank" rel="noopener" aria-label="std.Worklist.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.clear(mut w: std.Worklist)
@@ -139,7 +139,7 @@ pub fn std.Worklist.clear(mut w: std.Worklist)
 Clears both the queue and the seen set while retaining backing capacity for reuse across
 traversals. Previously seen IDs can be pushed again after `clear`.
 
-<div class="ref-item" id="std-Worklist-has_seen"><a class="ref-name" href="#std-Worklist-has_seen">std.Worklist.has_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L259" target="_blank" rel="noopener" aria-label="std.Worklist.has_seen on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-has_seen"><a class="ref-name" href="#std-Worklist-has_seen">std.Worklist.has_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L259" target="_blank" rel="noopener" aria-label="std.Worklist.has_seen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.has_seen(w: std.Worklist, id: u64) -> bool
@@ -148,7 +148,7 @@ pub fn std.Worklist.has_seen(w: std.Worklist, id: u64) -> bool
 Whether `id` has been pushed or marked seen since creation or the last [`std.Worklist.clear`](std-worklist.html#std-Worklist-clear)
 (including IDs that have already been popped).
 
-<div class="ref-item" id="std-Worklist-is_empty"><a class="ref-name" href="#std-Worklist-is_empty">std.Worklist.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L285" target="_blank" rel="noopener" aria-label="std.Worklist.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-is_empty"><a class="ref-name" href="#std-Worklist-is_empty">std.Worklist.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L285" target="_blank" rel="noopener" aria-label="std.Worklist.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.is_empty(w: std.Worklist) -> bool
@@ -157,7 +157,7 @@ pub fn std.Worklist.is_empty(w: std.Worklist) -> bool
 Whether the queue has no remaining items (`O(1)`). May be `true` while [`std.Worklist.seen_len`](std-worklist.html#std-Worklist-seen_len)
 is non-zero after draining or calling [`std.Worklist.mark_seen`](std-worklist.html#std-Worklist-mark_seen).
 
-<div class="ref-item" id="std-Worklist-len"><a class="ref-name" href="#std-Worklist-len">std.Worklist.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L272" target="_blank" rel="noopener" aria-label="std.Worklist.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-len"><a class="ref-name" href="#std-Worklist-len">std.Worklist.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L272" target="_blank" rel="noopener" aria-label="std.Worklist.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.len(w: std.Worklist) -> u64
@@ -165,7 +165,7 @@ pub fn std.Worklist.len(w: std.Worklist) -> u64
 
 Number of items currently waiting in the queue (not counting popped or `mark_seen`-only IDs).
 
-<div class="ref-item" id="std-Worklist-mark_seen"><a class="ref-name" href="#std-Worklist-mark_seen">std.Worklist.mark_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L266" target="_blank" rel="noopener" aria-label="std.Worklist.mark_seen on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-mark_seen"><a class="ref-name" href="#std-Worklist-mark_seen">std.Worklist.mark_seen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L266" target="_blank" rel="noopener" aria-label="std.Worklist.mark_seen on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.mark_seen(mut w: std.Worklist, id: u64) -> bool
@@ -174,7 +174,7 @@ pub fn std.Worklist.mark_seen(mut w: std.Worklist, id: u64) -> bool
 Marks `id` seen without enqueueing it, returning `true` iff `id` was not already seen.
 Useful for pre-excluding nodes before a traversal starts.
 
-<div class="ref-item" id="std-Worklist-new"><a class="ref-name" href="#std-Worklist-new">std.Worklist.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L215" target="_blank" rel="noopener" aria-label="std.Worklist.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-new"><a class="ref-name" href="#std-Worklist-new">std.Worklist.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L215" target="_blank" rel="noopener" aria-label="std.Worklist.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.new() -> std.Worklist
@@ -182,7 +182,7 @@ pub fn std.Worklist.new() -> std.Worklist
 
 Creates an empty `Worklist` without allocating until the first push or mark.
 
-<div class="ref-item" id="std-Worklist-pop"><a class="ref-name" href="#std-Worklist-pop">std.Worklist.pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L252" target="_blank" rel="noopener" aria-label="std.Worklist.pop on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-pop"><a class="ref-name" href="#std-Worklist-pop">std.Worklist.pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L252" target="_blank" rel="noopener" aria-label="std.Worklist.pop on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.pop(mut w: std.Worklist) -> std.Option<u64>
@@ -191,7 +191,7 @@ pub fn std.Worklist.pop(mut w: std.Worklist) -> std.Option<u64>
 Removes and returns the oldest queued ID, or `std.Option.None` when the queue is empty.
 Does not clear `id` from the seen set.
 
-<div class="ref-item" id="std-Worklist-push"><a class="ref-name" href="#std-Worklist-push">std.Worklist.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L241" target="_blank" rel="noopener" aria-label="std.Worklist.push on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-push"><a class="ref-name" href="#std-Worklist-push">std.Worklist.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L241" target="_blank" rel="noopener" aria-label="std.Worklist.push on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.push(mut w: std.Worklist, id: u64) -> bool
@@ -200,7 +200,7 @@ pub fn std.Worklist.push(mut w: std.Worklist, id: u64) -> bool
 Marks `id` seen and appends it to the back of the queue iff it has not been seen yet.
 Returns `true` iff `id` was newly queued.
 
-<div class="ref-item" id="std-Worklist-seen_len"><a class="ref-name" href="#std-Worklist-seen_len">std.Worklist.seen_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L278" target="_blank" rel="noopener" aria-label="std.Worklist.seen_len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-seen_len"><a class="ref-name" href="#std-Worklist-seen_len">std.Worklist.seen_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L278" target="_blank" rel="noopener" aria-label="std.Worklist.seen_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.seen_len(w: std.Worklist) -> u64
@@ -208,7 +208,7 @@ pub fn std.Worklist.seen_len(w: std.Worklist) -> u64
 
 Total number of distinct IDs ever seen since creation or the last [`std.Worklist.clear`](std-worklist.html#std-Worklist-clear).
 
-<div class="ref-item" id="std-Worklist-with_capacity"><a class="ref-name" href="#std-Worklist-with_capacity">std.Worklist.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/worklist.blood#L229" target="_blank" rel="noopener" aria-label="std.Worklist.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Worklist-with_capacity"><a class="ref-name" href="#std-Worklist-with_capacity">std.Worklist.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/worklist.blood#L229" target="_blank" rel="noopener" aria-label="std.Worklist.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Worklist.with_capacity(cap: u64) -> std.Worklist

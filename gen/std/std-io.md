@@ -3,7 +3,7 @@ title: std/io
 description: Buffered line readers over file descriptors.
 ---
 
-`std/io` has 40 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/io` has 40 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,11 +11,11 @@ description: Buffered line readers over file descriptors.
 
 ## std/io.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-io-FdLineReader"><a class="ref-name" href="#std-io-FdLineReader">std.io.FdLineReader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L226" target="_blank" rel="noopener" aria-label="std.io.FdLineReader on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader"><a class="ref-name" href="#std-io-FdLineReader">std.io.FdLineReader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L221" target="_blank" rel="noopener" aria-label="std.io.FdLineReader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub linear struct std.io.FdLineReader
@@ -27,7 +27,7 @@ ownership of the descriptor via [`std.io.FdLineReader.into_fd`](std-io.html#std-
 stays linear inside the reader, use-after-close and recycled-descriptor reads are rejected at
 compile time.
 
-<div class="ref-item" id="std-io-Options"><a class="ref-name" href="#std-io-Options">std.io.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L26" target="_blank" rel="noopener" aria-label="std.io.Options on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-Options"><a class="ref-name" href="#std-io-Options">std.io.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L26" target="_blank" rel="noopener" aria-label="std.io.Options on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.io.Options { max_line_bytes: u64, buffer_bytes: u64 }
@@ -37,7 +37,7 @@ A reader's limits. `max_line_bytes` bounds one line's body, so a body of `max + 
 [`std.io.TooLong`](std-io.html#std-io-TooLong) while one of exactly `max` bytes reads whole; `buffer_bytes` is the bytes
 pre-allocated, where `0` means [`std.io.DEFAULT_BUFFER_BYTES`](std-io.html#std-io-DEFAULT_BUFFER_BYTES).
 
-<div class="ref-item" id="std-io-StdinLineReader"><a class="ref-name" href="#std-io-StdinLineReader">std.io.StdinLineReader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L383" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdinLineReader"><a class="ref-name" href="#std-io-StdinLineReader">std.io.StdinLineReader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L378" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.io.StdinLineReader
@@ -45,7 +45,7 @@ pub struct std.io.StdinLineReader
 
 A bounded streaming line reader over standard input. Needs only [`std.sys.Stdio`](std-sys.html#std-sys-Stdio).
 
-<div class="ref-item" id="std-io-StdoutWriter"><a class="ref-name" href="#std-io-StdoutWriter">std.io.StdoutWriter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L445" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter"><a class="ref-name" href="#std-io-StdoutWriter">std.io.StdoutWriter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L440" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.io.StdoutWriter { buf: std.bytes.Bytes, .. }
@@ -55,7 +55,7 @@ Reusable 64 KiB buffered standard-output writer over `std.bytes.Bytes` and `std.
 Flushes automatically once buffered bytes reach `cap`; call [`std.io.StdoutWriter.finish`](std-io.html#std-io-StdoutWriter-finish) (or
 [`std.io.StdoutWriter.flush`](std-io.html#std-io-StdoutWriter-flush)) before exit to drain any remaining bytes.
 
-<div class="ref-item" id="std-io-TooLong"><a class="ref-name" href="#std-io-TooLong">std.io.TooLong</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L44" target="_blank" rel="noopener" aria-label="std.io.TooLong on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TooLong"><a class="ref-name" href="#std-io-TooLong">std.io.TooLong</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L44" target="_blank" rel="noopener" aria-label="std.io.TooLong on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.io.TooLong { max: u64 }
@@ -64,7 +64,7 @@ pub struct std.io.TooLong { max: u64 }
 A line whose body holds more bytes than `max`. A reader that fails `TooLong` drops its buffer
 and reports `TooLong { max }` on every subsequent call without performing further I/O.
 
-<div class="ref-item" id="std-io-TransformStep"><a class="ref-name" href="#std-io-TransformStep">std.io.TransformStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L71" target="_blank" rel="noopener" aria-label="std.io.TransformStep on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep"><a class="ref-name" href="#std-io-TransformStep">std.io.TransformStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L71" target="_blank" rel="noopener" aria-label="std.io.TransformStep on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.io.TransformStep { status: TransformStatus, read: u64, written: u64 }
@@ -75,7 +75,7 @@ the source slice and `written` output bytes produced into the destination slice 
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-io-LineRead"><a class="ref-name" href="#std-io-LineRead">std.io.LineRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L52" target="_blank" rel="noopener" aria-label="std.io.LineRead on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-LineRead"><a class="ref-name" href="#std-io-LineRead">std.io.LineRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L52" target="_blank" rel="noopener" aria-label="std.io.LineRead on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.io.LineRead { Line { bytes: std.Vec<u8> }, NeedMore, Eof }
@@ -86,7 +86,7 @@ line body without its terminator (no UTF-8 check), `.NeedMore` when the non-bloc
 has nothing ready right now with partial bytes kept for the next call, or `.Eof` at end of
 input. Read failures and [`std.io.TooLong`](std-io.html#std-io-TooLong) fail the call instead of returning a variant.
 
-<div class="ref-item" id="std-io-TransformStatus"><a class="ref-name" href="#std-io-TransformStatus">std.io.TransformStatus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L61" target="_blank" rel="noopener" aria-label="std.io.TransformStatus on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStatus"><a class="ref-name" href="#std-io-TransformStatus">std.io.TransformStatus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L61" target="_blank" rel="noopener" aria-label="std.io.TransformStatus on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.io.TransformStatus { Done, DestinationTooSmall, NeedMoreInput, InvalidInput }
@@ -97,7 +97,7 @@ transcode) without allocating or performing OS I/O.
 
 <p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-io-DEFAULT_BUFFER_BYTES"><a class="ref-name" href="#std-io-DEFAULT_BUFFER_BYTES">std.io.DEFAULT_BUFFER_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L20" target="_blank" rel="noopener" aria-label="std.io.DEFAULT_BUFFER_BYTES on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-DEFAULT_BUFFER_BYTES"><a class="ref-name" href="#std-io-DEFAULT_BUFFER_BYTES">std.io.DEFAULT_BUFFER_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L20" target="_blank" rel="noopener" aria-label="std.io.DEFAULT_BUFFER_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.io.DEFAULT_BUFFER_BYTES: u64
@@ -105,7 +105,7 @@ pub const std.io.DEFAULT_BUFFER_BYTES: u64
 
 The bytes a reader pre-allocates for its buffer unless [`std.io.Options`](std-io.html#std-io-Options) say otherwise: 8 KiB.
 
-<div class="ref-item" id="std-io-DEFAULT_MAX_LINE_BYTES"><a class="ref-name" href="#std-io-DEFAULT_MAX_LINE_BYTES">std.io.DEFAULT_MAX_LINE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L17" target="_blank" rel="noopener" aria-label="std.io.DEFAULT_MAX_LINE_BYTES on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-DEFAULT_MAX_LINE_BYTES"><a class="ref-name" href="#std-io-DEFAULT_MAX_LINE_BYTES">std.io.DEFAULT_MAX_LINE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L17" target="_blank" rel="noopener" aria-label="std.io.DEFAULT_MAX_LINE_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.io.DEFAULT_MAX_LINE_BYTES: u64
@@ -114,7 +114,7 @@ pub const std.io.DEFAULT_MAX_LINE_BYTES: u64
 The largest line body a reader accepts unless [`std.io.Options`](std-io.html#std-io-Options) say otherwise: 1 MiB, not
 counting `\n` or the `\r` immediately before it.
 
-<div class="ref-item" id="std-io-STDOUT_BUFFER_BYTES"><a class="ref-name" href="#std-io-STDOUT_BUFFER_BYTES">std.io.STDOUT_BUFFER_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L440" target="_blank" rel="noopener" aria-label="std.io.STDOUT_BUFFER_BYTES on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-STDOUT_BUFFER_BYTES"><a class="ref-name" href="#std-io-STDOUT_BUFFER_BYTES">std.io.STDOUT_BUFFER_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L435" target="_blank" rel="noopener" aria-label="std.io.STDOUT_BUFFER_BYTES on GitHub">source ↗</a></div>
 
 ```blood sig
 pub const std.io.STDOUT_BUFFER_BYTES: u64
@@ -124,7 +124,7 @@ Default flush threshold for [`std.io.StdoutWriter`](std-io.html#std-io-StdoutWri
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-io-FdLineReader-close"><a class="ref-name" href="#std-io-FdLineReader-close">std.io.FdLineReader.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L248" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.close on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-close"><a class="ref-name" href="#std-io-FdLineReader-close">std.io.FdLineReader.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L243" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.close on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.close(move r: std.io.FdLineReader) needs { std.sys.Fs } fails { std.sys.IoError }
@@ -132,7 +132,7 @@ pub fn std.io.FdLineReader.close(move r: std.io.FdLineReader) needs { std.sys.Fs
 
 Closes the owned descriptor through [`std.sys.Fs.close`](std-sys.html#std-sys-Fs-close) and consumes `r`.
 
-<div class="ref-item" id="std-io-FdLineReader-close_quiet"><a class="ref-name" href="#std-io-FdLineReader-close_quiet">std.io.FdLineReader.close_quiet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L256" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.close_quiet on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-close_quiet"><a class="ref-name" href="#std-io-FdLineReader-close_quiet">std.io.FdLineReader.close_quiet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L251" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.close_quiet on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.close_quiet(move r: std.io.FdLineReader) needs { std.sys.Fs }
@@ -140,7 +140,7 @@ pub fn std.io.FdLineReader.close_quiet(move r: std.io.FdLineReader) needs { std.
 
 Closes the owned descriptor quietly (for `defer std.io.FdLineReader.close_quiet(move r)`).
 
-<div class="ref-item" id="std-io-FdLineReader-into_fd"><a class="ref-name" href="#std-io-FdLineReader-into_fd">std.io.FdLineReader.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L264" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.into_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-into_fd"><a class="ref-name" href="#std-io-FdLineReader-into_fd">std.io.FdLineReader.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L259" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.into_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.into_fd(move r: std.io.FdLineReader) -> std.os.Fd
@@ -148,7 +148,7 @@ pub fn std.io.FdLineReader.into_fd(move r: std.io.FdLineReader) -> std.os.Fd
 
 Consumes `r` and returns the owned [`std.os.Fd`](std-os.html#std-os-Fd) to the caller without closing it.
 
-<div class="ref-item" id="std-io-FdLineReader-line"><a class="ref-name" href="#std-io-FdLineReader-line">std.io.FdLineReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L243" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-line"><a class="ref-name" href="#std-io-FdLineReader-line">std.io.FdLineReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L238" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.line(r: std.io.FdLineReader) -> u64
@@ -156,7 +156,7 @@ pub fn std.io.FdLineReader.line(r: std.io.FdLineReader) -> u64
 
 The 1-based number of the line [`std.io.FdLineReader.next_line`](std-io.html#std-io-FdLineReader-next_line) returns next.
 
-<div class="ref-item" id="std-io-FdLineReader-new"><a class="ref-name" href="#std-io-FdLineReader-new">std.io.FdLineReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L234" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-new"><a class="ref-name" href="#std-io-FdLineReader-new">std.io.FdLineReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L229" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.new(move fd: std.os.Fd, label: str, opts: std.io.Options) -> std.io.FdLineReader
@@ -165,7 +165,7 @@ pub fn std.io.FdLineReader.new(move fd: std.os.Fd, label: str, opts: std.io.Opti
 Opens a linear reader taking ownership of `fd`. `label` names the stream in an I/O error that
 carries no path.
 
-<div class="ref-item" id="std-io-FdLineReader-next_line"><a class="ref-name" href="#std-io-FdLineReader-next_line">std.io.FdLineReader.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L333" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.next_line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-next_line"><a class="ref-name" href="#std-io-FdLineReader-next_line">std.io.FdLineReader.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L328" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.next_line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.next_line(mut r: std.io.FdLineReader) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.io.TooLong }
@@ -174,7 +174,7 @@ pub fn std.io.FdLineReader.next_line(mut r: std.io.FdLineReader) -> Option<str> 
 The next line as owned UTF-8 text, or `None` at end of input. Fails `Malformed` on invalid
 UTF-8 (having already consumed that line) and `TooLong` past `opts.max_line_bytes`.
 
-<div class="ref-item" id="std-io-FdLineReader-next_line_bytes"><a class="ref-name" href="#std-io-FdLineReader-next_line_bytes">std.io.FdLineReader.next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L344" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.next_line_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-next_line_bytes"><a class="ref-name" href="#std-io-FdLineReader-next_line_bytes">std.io.FdLineReader.next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L339" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.next_line_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.next_line_bytes(mut r: std.io.FdLineReader) -> Option<Vec<u8>> needs { std.sys.Fs } fails { std.sys.IoError, std.io.TooLong }
@@ -182,7 +182,7 @@ pub fn std.io.FdLineReader.next_line_bytes(mut r: std.io.FdLineReader) -> Option
 
 The next line as raw bytes with no UTF-8 check, or `None` at end of input.
 
-<div class="ref-item" id="std-io-FdLineReader-try_next_line_bytes"><a class="ref-name" href="#std-io-FdLineReader-try_next_line_bytes">std.io.FdLineReader.try_next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L368" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.try_next_line_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-FdLineReader-try_next_line_bytes"><a class="ref-name" href="#std-io-FdLineReader-try_next_line_bytes">std.io.FdLineReader.try_next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L363" target="_blank" rel="noopener" aria-label="std.io.FdLineReader.try_next_line_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.FdLineReader.try_next_line_bytes(mut r: std.io.FdLineReader) -> std.io.LineRead needs { std.sys.Fs } fails { std.sys.IoError, std.io.TooLong }
@@ -203,7 +203,7 @@ from the start. A body longer than `max_line_bytes` fails [`std.io.TooLong`](std
 reader closed: its buffer is dropped and every later call fails `TooLong` without I/O. Other
 read failures fail [`std.sys.IoError`](std-sys.html#std-sys-IoError) labelled with the reader's label.
 
-<div class="ref-item" id="std-io-Options-bounded"><a class="ref-name" href="#std-io-Options-bounded">std.io.Options.bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L37" target="_blank" rel="noopener" aria-label="std.io.Options.bounded on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-Options-bounded"><a class="ref-name" href="#std-io-Options-bounded">std.io.Options.bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L37" target="_blank" rel="noopener" aria-label="std.io.Options.bounded on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.Options.bounded(max_line_bytes: u64) -> std.io.Options
@@ -211,7 +211,7 @@ pub fn std.io.Options.bounded(max_line_bytes: u64) -> std.io.Options
 
 The default buffer size, with one line's body bounded at `max_line_bytes`.
 
-<div class="ref-item" id="std-io-Options-default"><a class="ref-name" href="#std-io-Options-default">std.io.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L32" target="_blank" rel="noopener" aria-label="std.io.Options.default on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-Options-default"><a class="ref-name" href="#std-io-Options-default">std.io.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L32" target="_blank" rel="noopener" aria-label="std.io.Options.default on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.Options.default() -> std.io.Options
@@ -219,7 +219,7 @@ pub fn std.io.Options.default() -> std.io.Options
 
 The default limits: a 1 MiB line and 8 KiB reads.
 
-<div class="ref-item" id="std-io-StdinLineReader-line"><a class="ref-name" href="#std-io-StdinLineReader-line">std.io.StdinLineReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L393" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdinLineReader-line"><a class="ref-name" href="#std-io-StdinLineReader-line">std.io.StdinLineReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L388" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdinLineReader.line(r: std.io.StdinLineReader) -> u64
@@ -227,7 +227,7 @@ pub fn std.io.StdinLineReader.line(r: std.io.StdinLineReader) -> u64
 
 The 1-based number of the line [`std.io.StdinLineReader.next_line`](std-io.html#std-io-StdinLineReader-next_line) returns next.
 
-<div class="ref-item" id="std-io-StdinLineReader-new"><a class="ref-name" href="#std-io-StdinLineReader-new">std.io.StdinLineReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L388" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdinLineReader-new"><a class="ref-name" href="#std-io-StdinLineReader-new">std.io.StdinLineReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L383" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdinLineReader.new(opts: std.io.Options) -> std.io.StdinLineReader
@@ -235,7 +235,7 @@ pub fn std.io.StdinLineReader.new(opts: std.io.Options) -> std.io.StdinLineReade
 
 Opens a reader over the process's standard input.
 
-<div class="ref-item" id="std-io-StdinLineReader-next_line"><a class="ref-name" href="#std-io-StdinLineReader-next_line">std.io.StdinLineReader.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L418" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.next_line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdinLineReader-next_line"><a class="ref-name" href="#std-io-StdinLineReader-next_line">std.io.StdinLineReader.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L413" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.next_line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdinLineReader.next_line(mut r: std.io.StdinLineReader) -> Option<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong }
@@ -243,7 +243,7 @@ pub fn std.io.StdinLineReader.next_line(mut r: std.io.StdinLineReader) -> Option
 
 The next line from standard input as owned UTF-8 text, or `None` at end of input.
 
-<div class="ref-item" id="std-io-StdinLineReader-next_line_bytes"><a class="ref-name" href="#std-io-StdinLineReader-next_line_bytes">std.io.StdinLineReader.next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L429" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.next_line_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdinLineReader-next_line_bytes"><a class="ref-name" href="#std-io-StdinLineReader-next_line_bytes">std.io.StdinLineReader.next_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L424" target="_blank" rel="noopener" aria-label="std.io.StdinLineReader.next_line_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdinLineReader.next_line_bytes(mut r: std.io.StdinLineReader) -> Option<Vec<u8>> needs { std.sys.Stdio } fails { std.sys.IoError, std.io.TooLong }
@@ -251,7 +251,7 @@ pub fn std.io.StdinLineReader.next_line_bytes(mut r: std.io.StdinLineReader) -> 
 
 The next line from standard input as raw bytes with no UTF-8 check, or `None` at end of input.
 
-<div class="ref-item" id="std-io-StdoutWriter-finish"><a class="ref-name" href="#std-io-StdoutWriter-finish">std.io.StdoutWriter.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L519" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.finish on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-finish"><a class="ref-name" href="#std-io-StdoutWriter-finish">std.io.StdoutWriter.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L514" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.finish on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.finish(move w: std.io.StdoutWriter) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -259,7 +259,7 @@ pub fn std.io.StdoutWriter.finish(move w: std.io.StdoutWriter) needs { std.sys.S
 
 Consumes `w` and flushes any remaining buffered bytes to standard output.
 
-<div class="ref-item" id="std-io-StdoutWriter-flush"><a class="ref-name" href="#std-io-StdoutWriter-flush">std.io.StdoutWriter.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L478" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.flush on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-flush"><a class="ref-name" href="#std-io-StdoutWriter-flush">std.io.StdoutWriter.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L473" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.flush on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.flush(mut w: std.io.StdoutWriter) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -270,7 +270,7 @@ keeps the unwritten suffix. If a Windows console stops between UTF-16 surrogates
 the next flush retries the whole scalar. Custom layers, including forwarding
 layers, report only whole writes, so a failed write leaves the full buffer intact.
 
-<div class="ref-item" id="std-io-StdoutWriter-is_empty"><a class="ref-name" href="#std-io-StdoutWriter-is_empty">std.io.StdoutWriter.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L465" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-is_empty"><a class="ref-name" href="#std-io-StdoutWriter-is_empty">std.io.StdoutWriter.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L460" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.is_empty(w: std.io.StdoutWriter) -> bool
@@ -278,7 +278,7 @@ pub fn std.io.StdoutWriter.is_empty(w: std.io.StdoutWriter) -> bool
 
 Whether no buffered bytes remain unflushed.
 
-<div class="ref-item" id="std-io-StdoutWriter-len"><a class="ref-name" href="#std-io-StdoutWriter-len">std.io.StdoutWriter.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L462" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-len"><a class="ref-name" href="#std-io-StdoutWriter-len">std.io.StdoutWriter.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L457" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.len(w: std.io.StdoutWriter) -> u64
@@ -286,7 +286,7 @@ pub fn std.io.StdoutWriter.len(w: std.io.StdoutWriter) -> u64
 
 Number of buffered bytes not yet flushed to standard output.
 
-<div class="ref-item" id="std-io-StdoutWriter-new"><a class="ref-name" href="#std-io-StdoutWriter-new">std.io.StdoutWriter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L451" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-new"><a class="ref-name" href="#std-io-StdoutWriter-new">std.io.StdoutWriter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L446" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.new() -> std.io.StdoutWriter
@@ -294,7 +294,7 @@ pub fn std.io.StdoutWriter.new() -> std.io.StdoutWriter
 
 Creates a `StdoutWriter` with the default 64 KiB flush threshold.
 
-<div class="ref-item" id="std-io-StdoutWriter-with_capacity"><a class="ref-name" href="#std-io-StdoutWriter-with_capacity">std.io.StdoutWriter.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L457" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-with_capacity"><a class="ref-name" href="#std-io-StdoutWriter-with_capacity">std.io.StdoutWriter.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L452" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.with_capacity(cap: u64) -> std.io.StdoutWriter
@@ -303,7 +303,7 @@ pub fn std.io.StdoutWriter.with_capacity(cap: u64) -> std.io.StdoutWriter
 Creates a `StdoutWriter` that flushes once at least `cap` bytes are buffered (`0` writes each
 non-empty chunk immediately).
 
-<div class="ref-item" id="std-io-StdoutWriter-write_byte"><a class="ref-name" href="#std-io-StdoutWriter-write_byte">std.io.StdoutWriter.write_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L504" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-write_byte"><a class="ref-name" href="#std-io-StdoutWriter-write_byte">std.io.StdoutWriter.write_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L499" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.write_byte(mut w: std.io.StdoutWriter, b: u8) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -311,7 +311,7 @@ pub fn std.io.StdoutWriter.write_byte(mut w: std.io.StdoutWriter, b: u8) needs {
 
 Appends a single byte `b`, flushing when the buffer reaches its threshold.
 
-<div class="ref-item" id="std-io-StdoutWriter-write_bytes"><a class="ref-name" href="#std-io-StdoutWriter-write_bytes">std.io.StdoutWriter.write_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L483" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-write_bytes"><a class="ref-name" href="#std-io-StdoutWriter-write_bytes">std.io.StdoutWriter.write_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L478" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.write_bytes(mut w: std.io.StdoutWriter, bytes: [u8]) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -319,7 +319,7 @@ pub fn std.io.StdoutWriter.write_bytes(mut w: std.io.StdoutWriter, bytes: [u8]) 
 
 Appends `bytes`, flushing to standard output when the buffer reaches its threshold.
 
-<div class="ref-item" id="std-io-StdoutWriter-write_str"><a class="ref-name" href="#std-io-StdoutWriter-write_str">std.io.StdoutWriter.write_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L499" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-write_str"><a class="ref-name" href="#std-io-StdoutWriter-write_str">std.io.StdoutWriter.write_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L494" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.write_str(mut w: std.io.StdoutWriter, text: str) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -327,7 +327,7 @@ pub fn std.io.StdoutWriter.write_str(mut w: std.io.StdoutWriter, text: str) need
 
 Appends UTF-8 `text`, flushing when the buffer reaches its threshold.
 
-<div class="ref-item" id="std-io-StdoutWriter-write_with"><a class="ref-name" href="#std-io-StdoutWriter-write_with">std.io.StdoutWriter.write_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L513" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-StdoutWriter-write_with"><a class="ref-name" href="#std-io-StdoutWriter-write_with">std.io.StdoutWriter.write_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L508" target="_blank" rel="noopener" aria-label="std.io.StdoutWriter.write_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.StdoutWriter.write_with(mut w: std.io.StdoutWriter, f: |mut std.bytes.Bytes|) needs { std.sys.Stdio } fails { std.sys.IoError }
@@ -336,7 +336,7 @@ pub fn std.io.StdoutWriter.write_with(mut w: std.io.StdoutWriter, f: |mut std.by
 Formats directly into the staging buffer (avoiding a scratch buffer or extra copy), then
 flushes when buffered bytes reach `cap` (including `cap == 0`, emitting one whole write).
 
-<div class="ref-item" id="std-io-TransformStep-destination_too_small"><a class="ref-name" href="#std-io-TransformStep-destination_too_small">std.io.TransformStep.destination_too_small</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L87" target="_blank" rel="noopener" aria-label="std.io.TransformStep.destination_too_small on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep-destination_too_small"><a class="ref-name" href="#std-io-TransformStep-destination_too_small">std.io.TransformStep.destination_too_small</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L85" target="_blank" rel="noopener" aria-label="std.io.TransformStep.destination_too_small on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.TransformStep.destination_too_small(read: u64, written: u64) -> std.io.TransformStep
@@ -344,7 +344,7 @@ pub fn std.io.TransformStep.destination_too_small(read: u64, written: u64) -> st
 
 A paused transform step whose destination slice had insufficient room for the next output unit.
 
-<div class="ref-item" id="std-io-TransformStep-done"><a class="ref-name" href="#std-io-TransformStep-done">std.io.TransformStep.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L80" target="_blank" rel="noopener" aria-label="std.io.TransformStep.done on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep-done"><a class="ref-name" href="#std-io-TransformStep-done">std.io.TransformStep.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L79" target="_blank" rel="noopener" aria-label="std.io.TransformStep.done on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.TransformStep.done(read: u64, written: u64) -> std.io.TransformStep
@@ -352,7 +352,7 @@ pub fn std.io.TransformStep.done(read: u64, written: u64) -> std.io.TransformSte
 
 A completed transform step after consuming `read` bytes and writing `written` bytes.
 
-<div class="ref-item" id="std-io-TransformStep-invalid_input"><a class="ref-name" href="#std-io-TransformStep-invalid_input">std.io.TransformStep.invalid_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L101" target="_blank" rel="noopener" aria-label="std.io.TransformStep.invalid_input on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep-invalid_input"><a class="ref-name" href="#std-io-TransformStep-invalid_input">std.io.TransformStep.invalid_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L97" target="_blank" rel="noopener" aria-label="std.io.TransformStep.invalid_input on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.TransformStep.invalid_input(read: u64, written: u64) -> std.io.TransformStep
@@ -360,7 +360,7 @@ pub fn std.io.TransformStep.invalid_input(read: u64, written: u64) -> std.io.Tra
 
 A halted transform step stopped at invalid input byte `read` after emitting `written` bytes.
 
-<div class="ref-item" id="std-io-TransformStep-is_done"><a class="ref-name" href="#std-io-TransformStep-is_done">std.io.TransformStep.is_done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L108" target="_blank" rel="noopener" aria-label="std.io.TransformStep.is_done on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep-is_done"><a class="ref-name" href="#std-io-TransformStep-is_done">std.io.TransformStep.is_done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L103" target="_blank" rel="noopener" aria-label="std.io.TransformStep.is_done on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.TransformStep.is_done(step: std.io.TransformStep) -> bool
@@ -368,7 +368,7 @@ pub fn std.io.TransformStep.is_done(step: std.io.TransformStep) -> bool
 
 Whether `step` completed cleanly with `std.io.TransformStatus.Done`.
 
-<div class="ref-item" id="std-io-TransformStep-need_more_input"><a class="ref-name" href="#std-io-TransformStep-need_more_input">std.io.TransformStep.need_more_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/io.blood#L94" target="_blank" rel="noopener" aria-label="std.io.TransformStep.need_more_input on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-io-TransformStep-need_more_input"><a class="ref-name" href="#std-io-TransformStep-need_more_input">std.io.TransformStep.need_more_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/io.blood#L91" target="_blank" rel="noopener" aria-label="std.io.TransformStep.need_more_input on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.io.TransformStep.need_more_input(read: u64, written: u64) -> std.io.TransformStep

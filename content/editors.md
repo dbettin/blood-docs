@@ -29,7 +29,7 @@ vim.lsp.enable("blood")
 
 Open a `.blood` file in a package and the server attaches. Neovim's own keys work from there: `K` shows the signature and docs, `Ctrl-]` goes to the definition and `gO` lists the file's symbols. If nothing happens, run `:checkhealth vim.lsp`, and make sure `blood` is on the `PATH` Neovim was started with.
 
-This setup was tested with Blood 0.0.23 and Neovim 0.13.0. Hover, go to definition, file and workspace symbols and folding all answered, and a type error showed up before the file was saved.
+This setup was tested with Blood 0.0.24 and Neovim 0.13.0. Hover, go to definition, file and workspace symbols and folding all answered, and a type error showed up before the file was saved.
 
 For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches, and then `:TSInstall blood` builds it.
 
@@ -69,7 +69,7 @@ Several people have published their own extensions, and these run `blood lsp` fo
 
 ## Other editors
 
-If your editor lets you name a language server's command, use `blood lsp`. It talks over standard input and output. Some editors add `--stdio` to the command, and 0.0.23 refuses that flag, so remove it.
+If your editor lets you name a language server's command, use `blood lsp`. It talks over standard input and output. Some editors add `--stdio` to the command, and 0.0.24 refuses that flag, so remove it.
 
 For highlighting in Sublime Text, copy [one file](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/sublime/README.md#install). For anything else, load [`blood.tmLanguage.json`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/textmate) if it takes TextMate grammars, as Shiki does, or use the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood).
 

@@ -209,7 +209,7 @@ exec clang -DUI_LINUX_HAS_WGPU=1 -I"$prefix/include" -L"$prefix/lib" -Wl,-rpath,
 
 `prefix` is the directory with `include/webgpu/` and `lib/libwgpu_native.so`. `UI_LINUX_HAS_WGPU=1` turns missing headers into a build error, and the `rpath` lets the program find the library when it runs. The official wgpu-native v29 builds reserve GPU memory in blocks of 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The `ui` README shows the one-line change for building wgpu-native with 8 MiB and 4 MiB blocks.
 
-In 0.0.21, a project that adds `ui` with `blood pkg add` doesn't build on a Linux machine that has the HarfBuzz, FreeType and Fontconfig headers installed. The C compile of `wgpu_linux.c` stops with `error: GNU-style inline assembly is disabled`. Blood compiles C code in fetched packages with `-fno-gnu-inline-asm`, and `ui`'s Linux code uses an `asm` statement to name the libraries it links when those headers are present.
+Up to 0.0.23, a project that added `ui` with `blood pkg add` didn't build on a Linux machine that had the HarfBuzz, FreeType and Fontconfig headers installed. The C compile of `wgpu_linux.c` stopped with `error: GNU-style inline assembly is disabled`. The 0.0.24 notes say that's fixed ([#6534](https://github.com/anomalyco/blood/issues/6534)), but it hasn't been retested for these docs.
 
 ## Terminal apps
 

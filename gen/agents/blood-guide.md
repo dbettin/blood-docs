@@ -1,6 +1,6 @@
 ---
 title: blood guide
-description: Run blood guide and the compiler prints these 15 short cards, which are copied here from blood 0.0.22.
+description: Run blood guide and the compiler prints these 16 short cards, which are copied here from blood 0.0.24.
 ---
 
 The cards ship inside the compiler, so they work offline and always match the version you run. They're terse because agents read them too.
@@ -29,6 +29,7 @@ blood --json guide std   # as JSON
 | [`style`](#style) | Everyday Prefer/Avoid idioms, package/file layout, visibility, fluent config, build DSLs |
 | [`naming`](#naming) | Canonical vocabulary, lookup/ownership suffixes, predicates, avoiding stutter |
 | [`traps`](#traps) | Common compiler/runtime traps, CLI refusals, and what Blood does not have yet |
+| [`upgrading`](#upgrading) | blood update, toolchain use, UPGRADE.md, api-diff.txt, pkg update, rewrite, lint --fix |
 
 ## overview
 
@@ -39,7 +40,7 @@ Blood guide
 package.blood:
 Package { name: "app" }
 src/app.blood:
-namespace app;
+namespace app
 @derive(Copy)
 pub struct Point { x: i64, y: i64 }
 @derive(Copy)
@@ -63,7 +64,7 @@ test "shapes" {
     assert area(Shape.Dot) == 0
 }
 
-Workflow (--frozen skips sync; test to iterate):
+Workflow (--read-only-store skips sync; test to iterate):
   blood load . bind once
   blood test [-k SUB] [TGT] --show-output,--list,--trace; dbg(x)
   blood check [PATH|SYM...]; blood lint at end
@@ -76,10 +77,10 @@ Workflow (--frozen skips sync; test to iterate):
   4. Effects: provide { std.sys.Host } { .. } at root (std.os.Libc separate).
   5. Syntax: @derive(Copy), continue(..), pub/priv, . not ::, if x is .Some(v), "$x ${e}", tail returns.
 Idioms: std.mem.take/replace(mut x,move v); errdefer (on fail); @ptr FFI slices; std.bytes.validate_utf8 (to_str owns, no .clone()); raw r#"..."#; @overflow(wrap) wrap only.
-CLI: provide { std.sys.Host } { let a = std.os.args(); let b = std.bytes.Bytes.new(); let s = try { if a.len() > 0 { std.sys.Fs.read_text(a[0])? } else { while std.sys.Stdio.read_in(mut b)? > 0 {}; b.to_str()? } } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" } }
+CLI: pub fn main() fails { std.sys.IoError, std.Malformed } { provide { std.sys.Host } { let a = std.os.args(); let s = if a.len() > 0 { std.sys.Fs.read_text(a[0])? } else { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? }; std.sys.Stdio.write_out(s)? } }
 Run: blood new PATH | blood profile -h | blood guide std | blood guide list
 Stdlib: std(Vec,Map,Set,Option,Result,bytes,text,json,num,math,slice,iter,hash,ord,path,fs_ops,os,sys,time,rand,tasks,test,meta),bind,cli,ws
-Verbs (18): new,pkg,cache,toolchain,update,daemon,lsp,load,check,lint,test,bench,show,build,run,profile,map,guide
+Verbs (19): new,pkg,cache,toolchain,update,daemon,lsp,load,check,lint,test,bench,show,build,run,profile,map,guide,rewrite
 ~~~~
 
 ## std
@@ -88,7 +89,7 @@ Compact typed everyday std signature card.
 
 ~~~~text title="blood guide std"
 Blood std (exact sigs; params borrow unless mut/move; `blood map --sig std/FILE.blood`)
-CLI: provide { std.sys.Host } { let a = std.os.args(); let b = std.bytes.Bytes.new(); let s = try { if a.len() > 0 { std.sys.Fs.read_text(a[0])? } else { while std.sys.Stdio.read_in(mut b)? > 0 {}; b.to_str()? } } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" } }
+CLI: pub fn main() fails { std.sys.IoError, std.Malformed } { provide { std.sys.Host } { let a = std.os.args(); let s = if a.len() > 0 { std.sys.Fs.read_text(a[0])? } else { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? }; std.sys.Stdio.write_out(s)? } }
 str/std.text ("$x" "${e}"; .clone()->str; s[a..b]->view str traps utf8_boundary; see .chars()/.floor_char_boundary):
   .len()->u64 .byte(u64)->u8 .is_empty()->bool .starts_with(str)->bool .ends_with(str)->bool .contains(str)->bool
   .find(str)/.find_from(str,u64)->u64 fails { NotFound } mut .push(str)
@@ -102,7 +103,7 @@ std.bytes.Bytes (auto-borrows [u8]; std.bytes.of_str(str)->Vec<u8>):
   mut: .push_u{16,24,32,64}_{le,be} (raw bytes) .clear() .slice_mut(u64,u64)->[u8]
   .to_str()->str fails { Malformed } | Bytes.into_vec(move b:Bytes)->Vec<u8>
 std.Vec<T> (prelude, no std.collections; auto-borrows [T]; v[i] traps):
-  [] Vec.new<T>()->Vec<T> Vec.with_capacity<T>(u64)->Vec<T> .len()->u64 .is_empty()->bool .contains(T)->bool
+  [] Vec.new<T>()/Vec.with_capacity<T>(u64)/Vec.filled<T>(u64,move T)->Vec<T> .len()->u64 .is_empty()->bool .contains(T)->bool
   mut: .push(move x:T) .pop()->T fails { NotFound } .clear() .sort() .sort_by((T,T)->Ordering fails E) fails E
   .get(u64)->T fails { NotFound } .get_view(u64)->Option<view T> .get_cloned(u64)->Option<T>
   .slice(u64,u64)->Vec<T> .view_of()->[T] .items.slice_mut(u64,u64)->[T]
@@ -120,12 +121,13 @@ Option<T> & Result<T,E> (try { f()? } catch { E{..}=>.. }; try f()->Result<T,E>)
 std.sys.Fs (needs { std.sys.Fs }; in Host; all fail { std.sys.IoError }):
   read_text(str)->str fails { std.sys.IoError, Malformed } read(str)->Vec<u8> write(str,Vec<u8>) std.sys.write_text(str,str)
   list(str)->Vec<std.sys.DirEntry> exists(str)->bool make_dir_all(str) open(str,std.sys.OpenHow)->std.os.Fd close(move fd:std.os.Fd)
-std.sys.Stdio/Env (in Host) | std.os (Libc NOT in Host):
-  Stdio: read_in(mut b:std.bytes.Bytes)->u64 fails { std.sys.IoError } (0=EOF) write_out([u8]) fails { std.sys.IoError } eprintln(str)
+std.sys.Stdio/Env/Process (in Host) | std.os (Libc NOT in Host):
+  Stdio: eprintln(str) | fails { std.sys.IoError }: read_in(mut std.bytes.Bytes)->u64 (0=EOF) write_out([u8])
   Env: var(str)->Option<str> arg(u64)->Option<str>
+  Process: run(std.sys.command(str))->std.sys.Output fails { std.sys.IoError, std.sys.Nonzero } | std.sys.spawn_io doesn't wait
   std.os: args()->Vec<str> needs { std.sys.Env } | print/eprint(str) needs { std.os.Libc } fails { std.os.Errno } | env(str)->str needs { std.sys.Env } fails { NotFound }
-std.json (@derive(std.Json)): encode<T:std.Json>(T)->str decode<T:std.Json>(str)->T fails { std.json.Bad }
-  Cursor.new([u8])->Cursor .field(str)->Cursor fails { std.json.Bad } .as_u64()->u64 fails { std.json.Bad }
+std.json (@derive(std.Json); field @std.Json(omit_empty)): encode<T:std.Json>(T)->str decode<T:std.Json>(str)->T fails { std.json.Bad }
+  Cursor.new([u8])->Cursor | fails { std.json.Bad }: .field(str)->Cursor .as_u64()->u64
   format_pretty(str)/format_pretty_with(str,PrettyOptions)->str fails { std.json.Bad } encode_pretty_into<T:std.Json>(T,PrettyOptions,mut std.bytes.Bytes)
   push_str_with(mut std.bytes.Bytes,str,PutStrOptions) PrettyOptions{indent:u64=2,max_output:u64=0} PutStrOptions{escape_del:bool=false,escape_non_ascii:bool=false}
 std.path: join(str,str)->str parent(str)->str fails { NotFound } normalize(str)->str relative(base:str,p:str)->str OsPath.from_str(str)->OsPath | cli.RawOperand
@@ -142,25 +144,26 @@ Syntax, types, structs/enums, pattern matching, traits, generics, loops, closure
 Each `.blood` file belongs to one package. `namespace a.b` runs to the next `namespace` or the file's end. No imports: write `p.thing`, or a bare `@prelude` name (`Vec`, `Option`, `Result`, `Map`, `Eq`). `//` and `///` only; omit `;`. Dot paths, never `::`.
 
 ## Definitions & visibility
-`pub` exports; `priv` hides. Read `priv` fields in-package (std/compiler share); build, match and mutate at the type's home.
+`pub` exports an item or field. A `priv` item is for its file and, by its bare name, for other files of its namespace and package. A `priv fn T.f` is only for its file. You can read a `priv` field only in its package, and write it or build, update or destructure its struct only in its namespace. With neither, it's public for now.
 ```blood
 namespace shop.cart
 pub struct Line { sku: str, qty: u64 = 1 }
-@derive(Copy, Eq) pub enum Status { Open, Paid { at: u64 } }
+@derive(Copy, Eq, Show) pub enum Status { Open, Paid { at: u64 } }
 pub fn Line.total(l: Line) -> u64 { l.qty * 3 }
 ```
 A `T.f` that takes a `T` first is a method. Constructors: `T.new`, `T.from_*`, `T.open`.
 
 ## Types & ownership
 - `u8..u64`, `i8..i64`, `f32`, `f64`, `bool`, `str`, `[T]`, `[T; N]`, `Vec<T>`, `Option<T>`, `Box<T>`, tuples `(A, B)` (`.0`/`.1`), `view T`.
-- Strings: `"$name"`, or `"${user.name}"` for anything longer (`"$user.name"` is `user`, then the text `.name`); types need `Show`. `$$` is a dollar, `r#".."#` is raw, and `s.push(t)` appends (no `+`).
+- Strings: `"$name"`, or `"${user.name}"` for anything longer (`"$user.name"` is `user`, then the text `.name`); types need `Show`, and a derived one writes `Status.Open`, not `Open`. `$$` is a dollar, `r#".."#` is raw, and `s.push(t)` appends (no `+`).
 - Struct fields may have defaults; `Row { n: 6, ..old }` takes the rest from `old` (moving fields that aren't `Copy`), `Row { next, n: 0 }` shorthands a local. Recursive structs use `Vec`/`Box`; enums can recurse.
+- In a call, labels after the other arguments fill one struct parameter: `list("ab", offset: 5)` is `list("ab", .{ offset: 5 })`. A label never names a parameter.
 - Enums: `Shape.Pt(3, 4)` or `.Pt(3, 4)`; a sole named field sits at position 0 (`Option.Some(x)`, `.Ok(v)`, `.Err(e)`); multi-field use braces `.Note { tag: "ok" }`; units `.None`, `.Empty`. No bare `Some(x)`/`Ok(x)`: write `.Some(x)` where the type is known, else `Option.Some(x)`.
 - `type Percent = u64 where self <= 100` traps on violation; `Percent.check(n)` -> `Option`.
 - `let` is mutable (no `mut`). Params are read borrows unless `mut`/`move`; repeat at call sites (dot receiver `mut` automatic). `@derive(Copy)` copies; `linear` consumes once; others affine (move/`.clone()`).
 
 ## Pattern matching
-`if x is .Some(v)`, `k is .A | .B`, `let .Some(v) = x else { return }`, `match x { .Some(v) if v > 0 => v, .Some(_) => 0, .None => 0 }`. `match` is exhaustive; `Row { a, .. }` skips the rest; no range/slice patterns; guards only read. `is` binds tighter than `??`.
+`if x is .Some(v)`, `k is .A | .B`, `let .Some(v) = x else { return }`, `match x { .Some(v) if v > 0 => v, .Some(_) => 0, .None => 0 }`. `match` is exhaustive; `Row { a, .. }` skips the rest; no range/slice patterns; guards only read. `is` takes no tuple, `match` does: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`. `is` binds tighter than `??`.
 
 ## Loops
 ```blood
@@ -173,13 +176,13 @@ loop (i: u64 = 0, acc: u64 = 0) {
     continue(i + 1, acc + i)
 }
 ```
-`if`/`match` are expressions; `for` may take `else`; `break val` is the loop value; bare `break`/`return` yield `()`. Stateful loops end every path in `continue(..)`/`break`.
+`for` walks ranges, arrays, slices, `Vec`s and `std.Iter`s; for others use `text.chars()`, `map.entries()` (clones), `map.keys_view()`, `set.items_view()`, `bytes.view_of()`. It may take `else`. `if`/`match` are expressions; `break val` is the loop value; bare `break`/`return` yield `()`. Stateful loops end every path in `continue(..)`/`break`.
 
 ## Generics & traits
 `fn twice<T>(x: T, f: T -> T from { f }) -> T { f(f(x)) }`. Type args infer from arguments and expected type; write explicit `<Line>` only when unconstrained. Plain `<T>` on `fn`/`impl`/`trait` requires `Discard`; `?Discard` accepts linear values. `struct`/`enum` headers have no implicit `Discard`; `<T: Discard>` opts in. `@derive(...)` writes impls; `==`/`!=` dispatch via `std.Eq`, `< <= > >=` via `std.Ord` (only operator traits; arithmetic built-in). `.clone()` is built in: never derive it, and never `impl` a structural trait (`std.Clone`, `std.Copy`, `Discard`). No `as`: write `x.to_u64()`.
 
 ## Functions, failures, closures
-`fn f(x: T) -> U needs { S } fails { E }`: return type precedes `needs`/`fails`; optional `requires cond`, `ensures { r => cond }`. `fail .Bad { code: 42 }` picks the unique `fails` variant. `?` propagates, `??` defaults, `catch { E { .. } => v }` handles: name the variant of an enum error, join patterns with `|`, and pass other errors on with `_ => ?`. Closures are second-class (inline only): `xs.filter { x => x.ok }`, `{ (a: T, b: T) -> Ordering => b.n.cmp(a.n) }`; zero-arg `retry() { refresh() }` / `{ => refresh() }` (argument). Types: `A -> B` (bare read borrow, right-assoc), `() -> R`, `(A, B) -> R`, `(mut T) -> R`; clauses `from { ... }` then `fails E`.
+`fn f(x: T) -> U needs { S } fails { E }`: return type precedes `needs`/`fails`; optional `requires cond`, `ensures { r => cond }`. `fail .Bad { code: 42 }` picks the unique `fails` variant. `?` propagates, `??` defaults, `catch { E { .. } => v }` handles: name an enum error's variant, join patterns with `|`, pass others on: `_ => ?`. Closures go straight into calls: `xs.filter { x => x.ok }`, `{ (a: T, b: T) -> Ordering => b.n.cmp(a.n) }`; zero-arg `retry() { refresh() }` / `{ => refresh() }` (argument). Types: `A -> B` (read borrow, right-assoc), `() -> R`, `(A, B) -> R`, `(mut T) -> R`; clauses `from { .. }` then `fails E`. A stored closure (`fn(T) -> R`) can't capture.
 
 See also: `blood guide std`, `blood guide ownership`, `blood guide effects`
 ~~~~
@@ -220,7 +223,7 @@ Write read param: `cannot_mutate_immutable_borrow`; move out: `moved_read_param`
 10. Arena slice confined to its `provide { std.mem.Arena }` block (`region_escape_return`).
 11. `view T` field keeps lender live through holder move/clone.
 12. `Vec<view str>` accepted (`std.text.split_views`); `Vec<str>` never views.
-13. Closures second-class: pass literals directly (`second_class_closure`).
+13. Capturing closures go straight into calls (`T -> R`); only functions and other closures can be stored, as `fn(T) -> R` (`unsupported:closure`, `second_class_closure`).
 14. View cannot outlive its lender's block.
 
 ## Zero-RC buffers
@@ -272,6 +275,7 @@ test "clock" {
 ```
 
 - One `provide` sorts deps and drops stateful layers LIFO. Wrapping layers (`layer S.Wrap: S needs { S }`) stack left to right above the base regardless of base position (`provide { S.Live, S.Auth, S.Log }` puts `S.Log` closest to the body).
+- A service is an open interface, for pure code too: a library asks with `needs { S }`, and any package can write a `layer`.
 - Single-service layers are bare (`S = L` disambiguates); `bundle B = { A, C }` groups layers; `provide { std.sys.Host }` is roots-only, lazy.
 - Layers take `view`/`move` state (`mut`: `layer_captures_borrow`), may declare `fails`, bind `let` steps, and register `defer`/`errdefer` calls (one direct non-generic call, no nested args; `errdefer` cannot fail); ops narrow/omit the op's `fails`.
 
@@ -295,7 +299,7 @@ pub fn main() -> u8 needs { std.sys.Stdio } {
 ```
 
 - `fail .NotFound`, `fail .Bad { code: 42 }`, `fail .Bad(42)` infer the type from the unique `fails` variant.
-- `?` propagates; on Option/Result values it early-returns `.None`/`.Err(e)` when the fn returns that enum. `??` defaults a failure or `.None` (right-associative). `try f()`, or `try { .. }` with no `catch`, turns one error type into a `Result<T, E>`.
+- `?` propagates. On a `Result<T, E>` it returns `.Err(e)` if the fn returns a `Result`, which must have the same `E`. Otherwise (a fn with `fails { E }`, a `try`, a test) it raises `e`; `E` must be an error type, not `str`. On an `Option` it works only in a fn that returns an `Option`, and returns `.None`. `??` defaults a failure or `.None` (right-associative). `try f()`, or `try { .. }` with no `catch`, turns one error type into a `Result<T, E>`.
 - `try { .. } catch { .. }`: name an enum error's variant; `|` joins patterns, even across error types; cover every failure or end `_ => ?` / `_ => v`. `SilentCatch`/`EmptyCatchSwallow` warn on dropping catch-alls or `()`/`""` arms.
 - `catch` guards must be pure read-only: no assignment, mutation, move, `defer`, `fail`, or `needs` calls (`invalid_pattern_guard`).
 - `main` returns `()` or its `u8` exit status. Uncaught failures print `blood failure:` and exit 1; catch them to say more.
@@ -320,12 +324,9 @@ fn write_line(path: str, line: str) -> () needs { std.sys.Fs } fails { std.sys.I
 | Code | Raised when / fix |
 |---|---|
 | `unhandled_failure` | `try`/fn misses a failure: catch or add to `fails` |
-| `unreachable_catch_arm` | arm for impossible failure: delete or fix body |
+| `unreachable_catch_arm` | arm that can't match: delete it, or check the error's type |
 | `service_wiring` | `provide` capability fn cannot hold, or no provider: add `needs` or provide at root |
 | `missing_provider` | layer needs unprovided service: add to same `provide` or `needs` one level up |
-| `ambiguous_provider` / `provider_cycle` | duplicate provider / cyclic providers |
-
-`blood --json check`: `ok` + sorted `diagnostics`.
 
 See also: `blood guide language`, `blood guide ownership`, `blood guide traps`.
 ~~~~
@@ -337,14 +338,14 @@ Bytes, [u8], str vs Vec<u8>, what copies vs borrows, UTF-8, Reader/Writer, bind.
 ~~~~text title="blood guide bytes"
 # Bytes, Slices and Text
 
-`[u8]` borrowed bytes, `Vec<u8>` owned, `std.bytes.Bytes` buffer, `str` UTF-8, `mut [u8]` writable. Slice helpers below are `std.bytes.*`.
+Take `[u8]`, build in `std.bytes.Bytes`, return `Vec<u8>` (`b.into_vec()`: no copy). `str` is UTF-8, `mut [u8]` writable. Helpers below are `std.bytes.*`.
 
 ## Views and slices
 - `b"..."` is fixed `[u8; N]`, filling `Vec<u8>`/`[u8; N]`. Arrays, `str`, `Vec<T>`, `Bytes` auto-borrow to `[u8]` params (no `.view_of()`); `mut [T; N]` -> `mut [T]`.
 - `d[a..b]`, `xs[..2]`, `xs[1..]`. `Bytes`: `Bytes.view_range(from, to)`, `b.slice_mut(from, to)` (`0, b.len()` = all). `[u8]` has `std.bytes` dot-calls, e.g. `d.find_byte(0, d.len(), '\n')`.
 
 ## Ownership and copies
-One owner. 64-bit `buf<T>`: 24B `{ptr,len,cap}`; `str` 24B, up to 23B inline. Read params borrow; `.clone()` copies heap (inline/static is free); slices cannot outlive the lender; `Bytes` frees at scope exit.
+One owner. 64-bit `buf<T>`: 24B `{ptr,len,cap}`; `str` 24B, up to 23B inline. Read params borrow; `.clone()` copies heap (inline/static is free); slices cannot outlive the lender. A value is freed after its last use, not at the end of its block, and an address that C holds isn't a use: `defer keep(v)`, with `priv fn keep<T>(_v: T) {}`, keeps `v` until the block ends.
 - `d[a..b]`, `view_of()`: borrow. To write, `Vec`/`buf` have `view_of_mut()`, `Bytes` has `slice_mut(from, to)`.
 - `Bytes.from_vec(move v)` / `b.into_vec()`: transfer, zero copy.
 - `b.to_str()` / `to_str_range(a, b)`: validate UTF-8, owned `str`; fails `Malformed { at }`. `Bytes.into_str(move b)`: validates, transfers storage, no copy.
@@ -380,7 +381,7 @@ package.blood, workspace.blood, blood pkg, blood toolchain, and a list of Blood'
 ~~~~text title="blood guide packages"
 # Packages and First-Party Libraries
 
-One `package.blood` per package; `workspace.blood` groups members. `blood show` and `blood map` cover `std`, every workspace member and the packages you've added.
+One `package.blood` per package; `workspace.blood` groups members. `blood show` and `blood map` cover `std`, workspace members and added packages.
 
 ## Manifest (`package.blood`)
 
@@ -403,13 +404,15 @@ Package {
 
 Only `name` is required: up to 128 ASCII letters, digits, `_`, `-` and `.`, such as `app` or `ui.app`. Each part between dots starts with a letter or `_`.
 
-- **Programs:** `entry` is the default. Public, parameterless, non-generic root-package `main`s run by name with `caps`. With `entry`, only it provides `std.Unsafe` among `main`s (`ffi`); tests and needs-free cdylib `@export`s differ.
+- **Programs:** every public `fn main()` in your package is a program: `blood run app.tools.main`. `entry` is the default. If it's set, other `main`s can't `provide { std.Unsafe }`. In a workspace, a member that others depend on may get no host access in its `main`s until you set its `entry`.
 - **Sources:** `.Blood` fetches at your compiler's `vX.Y.Z` tag. `.Path { path: "../shared" }` names a workspace folder relative to this package; without `source`, find the member by name. `.Git { url, tag | branch | rev, path? }` names a repository (`path` picks a subfolder). `package.lock` pins contents.
-- **Capabilities:** without `caps`, `needs` set the ceiling. Otherwise allow only some of `.Fs .Net .Process .Env .Stdio .Tty .Clock .Random .Db .Scheduler`; `[]` allows none. Tests also get `test_caps`. For a workspace dependency, your `caps` and its `Dep.caps` must cover what it declares and passes on (including your `test_caps` for `test_deps`).
-- **External packages get nothing by default.** Direct dependencies get their `Dep { caps }`. Others need a `Grant` for access; `via` starts at the package you added. `blood pkg add http` prints these lines (`--caps` covers only the `Dep`). Run `blood pkg lock`. A `deps` package can't also have a `Grant`.
-- **`grants`** go in `workspace.blood`, or in `package.blood` if there's no workspace. Those in a fetched package don't count, and its `test_deps` aren't fetched.
+- **Capabilities:** `caps` limits host access to `.Fs .Net .Process .Env .Stdio .Tty .Clock .Random .Db .Scheduler`, or `[]` for none (omitted allows all). `std.perf.now_ns()` needs no `.Clock`, and `dbg` needs no `.Stdio`. `caps` bounds what the package may `provide`, what its `main`s may need, and what you grant to deps. Tests also get `test_caps`. For a workspace dep, your `caps` and its `Dep.caps` must both cover what it declares and passes on (`test_caps` count in `test_deps`).
+- **Set `caps` in every workspace package you want to limit.** One without it may use all, even if your `caps` and its `Dep.caps` are `[]`. `caps` doesn't limit caller-passed access: a function with `needs { std.sys.Env }` can read the environment even with `caps: []`.
+- **Downloaded packages are checked too.** `blood check` refuses functions needing ungranted access. A direct dep gets at most `Dep { caps }`, narrowed by its own `caps`. A transitive dep needing access needs a `Grant` whose `via` starts at your direct dep. `blood pkg add http` prints these lines (`--caps` covers only the `Dep`); then run `blood pkg lock`. A direct dep can't also have a `Grant`.
+- **`grants`** go in `workspace.blood`, or standalone `package.blood`. Keep one `Grant` per target (last name in `via`), merge `caps`, `allow_ffi` and `allow_callbacks`, and root `via` in `deps` outside tests; `via` only covers missing `caps` on its final parent and `allow_ffi` along that chain. Fetched `grants` are ignored and their `test_deps` aren't fetched.
 - **C code** needs `ffi`, `allow_ffi` or `allow_callbacks`: see `blood guide ffi`.
-- **Other fields:** `trust`, `version`, `src`, `batches`, `unloaded`, and `toolchain` if there's no workspace. A name can't be in both `deps` and `test_deps`.
+- **Windows:** PE `VERSIONINFO` uses `name` and SemVer `version` (parts `<= 65535`). Optional `windows: Windows { icon, product, description, company, copyright }` needs no `ffi` or `rc.exe`: strings (non-empty, `<= 512` UTF-16 units) map to `ProductName`, `FileDescription`, `CompanyName`, `LegalCopyright`; `icon` is a package-relative `.ico` (`<= 64` images, 4 MiB, group 1).
+- **Other fields:** `trust`, `version`, `src`, `batches`, `unloaded`, and `toolchain` (standalone). A name can't be in both `deps` and `test_deps`.
 
 ## Workspace and tests
 
@@ -417,9 +420,9 @@ Only `name` is required: up to 128 ASCII letters, digits, `_`, `-` and `.`, such
 Workspace { members: ["app", "pkg/*"] }
 ```
 
-`members` is required (`pkg/*` is one level, `pkg/**` all of them). The optional fields are `grants`, `toolchain` (see Compiler version below) and `default`, a list of members that has no effect yet. A command covers every member unless you name what to check or test. Start with `blood new [PATH]` (`--lib`, `--workspace`), then `blood check && blood test && blood build app.main -o ./demo` (Clang 16+).
+`members` is required (`pkg/*` is one level, `pkg/**` all). Optional: `grants`, `toolchain` (below), `default` (no effect yet). Commands cover every member unless you name what to check or test. Start with `blood new [PATH]` (`--lib`, `--workspace`), then `blood check && blood test && blood build app.main -o ./demo` (Clang 16+).
 
-Put tests in a sibling `foo_tests.blood` (`*_spec.blood`, `tests.blood` and inline `test` also work). Without `batches`, test files go in their own batch that builds skip. With it, say so yourself: `Batch { name: "tests", marks: [.Test, .Leaf], include: [...], exclude: [...] }`. The first batch that matches a file claims it. In a workspace, these paths start at its root (`pkg/app/*.blood`), otherwise at the package. Here `*` matches in subfolders too, and a folder's name covers everything in it.
+Put tests in a sibling `foo_tests.blood` (`*_spec.blood`, `tests.blood` and inline `test` also work). Without `batches`, test files go in their own batch that builds skip. With it, say so yourself: `Batch { name: "tests", marks: [.Test, .Leaf], include: [...], exclude: [...] }`. The first matching batch claims a file. In a workspace, paths start at its root (`pkg/app/*.blood`), else at the package. Here `*` matches in subfolders too, and a folder name covers its contents.
 
 ## `blood pkg`
 
@@ -439,11 +442,11 @@ blood pkg info NAME
 
 `.Blood` uses the release tag, so `csv@ref`, `--tag`, `--branch` and `--rev` are refused. Between releases a source build can keep the last version number while `std` changes. To match that build, use its full lowercase commit SHA for each direct dependency: change `http`'s `source` to `.Git { url: "https://github.com/anomalyco/blood.git", rev: "SHA", path: "pkg/http" }`, keep `caps` and `grants`, then run `blood pkg lock`. Workspace siblings follow that commit.
 
-**Publishing:** there's no central registry. Run `blood new mylib --lib`, push it to Git and tag it (`git tag v0.1.0 && git push --tags`). Others add `github:owner/mylib@v0.1.0`, with `--path` for a folder in a bigger repository.
+**Publishing:** there's no central registry. Run `blood new mylib --lib`, push it to Git and tag it (`git tag v0.1.0 && git push --tags`). Others add `github:owner/mylib@v0.1.0`, with `--path` for a folder in a bigger repository. Put its programs, such as examples, in a workspace member of their own. A `main` in the library's package has to be granted the access it needs wherever it's fetched, and one that provides a host layer such as `std.tasks.PoolTasks` is refused there.
 
 ## Compiler version
 
-`toolchain: "X.Y.Z"` pins the compiler (no `v`; if the pin is too old, the error names the oldest version allowed). It goes in `workspace.blood`, or in `package.blood` if there's no workspace. `blood` looks for it in the folder you're in and the ones above, switches to that version before it loads the project, and downloads it if you don't have it.
+`toolchain: "X.Y.Z"` pins the compiler (no `v`; if too old, the error names the oldest allowed). Put it in `workspace.blood`, or `package.blood` without a workspace. `blood` checks your folder and parents, switches before loading, and asks before downloading a missing one.
 
 ```sh
 blood toolchain use X.Y.Z      # write the pin
@@ -452,7 +455,7 @@ blood toolchain default X.Y.Z  # point ~/.blood/bin/blood at an installed versio
 blood toolchain list           # * marks the version you're running
 ```
 
-`BLOOD_TOOLCHAIN=X.Y.Z` overrides the pin, and `BLOOD_TOOLCHAIN=local` ignores it. With `BLOOD_TOOLCHAIN_AUTO=0` or `BLOOD_OFFLINE=1`, a missing version is an error instead of an automatic download. Downloads and `default` don't work on Windows yet: [install each version yourself](../releasing.md#use-a-release-in-another-repository).
+`BLOOD_TOOLCHAIN=X.Y.Z` overrides the pin; `BLOOD_TOOLCHAIN=local` ignores it. `BLOOD_TOOLCHAIN_AUTO=1` skips asking, even with no terminal. Otherwise it fails without a terminal, in CI, or under agents; `=0`, `BLOOD_OFFLINE=1`, `--offline` and `--frozen` always refuse. Downloads and `default` don't work on Windows yet: [install each version yourself](../releasing.md#use-a-release-in-another-repository).
 
 Blood's own packages lock to `refs/tags/vX.Y.Z`, so run `blood pkg update` after changing `X.Y.Z`.
 
@@ -460,9 +463,9 @@ Blood's own packages lock to `refs/tags/vX.Y.Z`, so run `blood pkg update` after
 
 - `BLOOD_TOOLCHAIN_REPO=owner/repo`: the GitHub repository for compilers and Blood's own packages, normally `anomalyco/blood`. If it's unset, compiler downloads try `BLOOD_RELEASE_REPO`.
 - `BLOOD_PKG_OFFICIAL_REPO`: changes the official repository URL, keeping the release tag for `.Blood`. Use `https://` or a clone's full path.
-- `BLOOD_PKG_CACHE`: where fetched packages are kept, normally `~/.cache/blood/pkgs` (`%LOCALAPPDATA%\blood\pkgs` on Windows).
+- `BLOOD_PKG_CACHE`: package cache (outside checkout); default `~/.cache/blood/v1/pkgs` (`%LOCALAPPDATA%\blood\cache\v1\pkgs` on Windows).
 - `BLOOD_PKG_ALLOW_LOCAL=1`: for testing, lets packages you fetch depend on local `file://` repositories. Your own `deps` never need it.
-- `BLOOD_STD_STORE`: the precompiled standard library, normally the `std-store` folder beside `blood`. `0` turns it off. A path is ignored when `blood` switches to another version.
+- `BLOOD_STD_STORE`: the precompiled standard library, normally the `std-store` folder beside `blood`. Outside a workspace with `std/package.blood` (and for single-file `blood run`), `0`, lowercase `off`/`none`, or blank turns it off with no `std` fallback until you unset it or set it to a `std-store` path. A path is ignored when `blood` switches versions (disabled values stay set).
 
 Keep these set for `blood check`, `test` and `build` too, not only for `blood pkg`. For a private GitHub repository, run `gh auth login` for compilers, and set up Git credentials for packages, for example with `gh auth setup-git`.
 
@@ -481,6 +484,7 @@ Blood's own packages. With a released compiler, `blood pkg add csv` fetches the 
 - `config`: settings merged from `.env` and TOML, with secrets kept out of errors
 - `csv`: CSV and TSV reading and writing
 - `gguf` (early): GGUF model headers, metadata and tensor tables
+- `html` (early): entities and escaping
 - `md`: Markdown and GFM to HTML or terminal text
 - `mermaid`: Mermaid diagrams, laid out and exported as SVG
 - `msgpack` (early): MessagePack encoding and decoding
@@ -519,6 +523,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - `http.tls`: HTTPS for `http` clients
 - `jsonrpc` (early): JSON-RPC 2.0 messages, clients and servers
 - `jwt` (early): signs and verifies JSON Web Tokens
+- `mcp`, `mcp.stdio` (early): MCP server and stdio
 - `quic` (early): QUIC through ngtcp2 and OpenSSL
 - `tls`, `tls.io`: TLS 1.3 and certificate checks; only `tls.io` uses sockets
 
@@ -614,14 +619,16 @@ Tasks, PoolTasks, scoped parallelism, channels, Mutex, atomics, cancellation.
 
 Task code `needs { std.tasks.Tasks }`. Provide `std.tasks.PoolTasks` in `main` or a test (OS threads; inline with `width() == 1` on `wasm32`). `main` omits `Tasks` from `needs`.
 
-`blood test --engine vm` runs `std.tasks.Tasks.Deterministic` on fibers. Add `std.tasks.SimClock` for virtual time. Natively, deterministic forks run inline: the first `race` arm can beat a shorter sleep. `SimClock` stays at zero and skips sleeps. `std.tasks.sleep` can block.
+`blood test --engine vm` runs `std.tasks.Tasks.Deterministic` on fibers: `std.tasks.sleep` waits in virtual time, and `std.tasks.SimClock` moves `std.sys.Clock` with it. Natively, deterministic forks run inline: the first `race` arm can beat a shorter sleep. `SimClock` stays at zero and skips sleeps. `sleep` can block. Real services and `PoolTasks` forks can make a test native; `--engine vm` refuses it.
+
+On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns, even in `with_timeout`; `recv_timeout` gives `Timeout` at once.
 
 ## Scoped tasks
 - `scope { ... }` joins on exit. `scope(max_concurrency = N)` takes integer literal `N`; waiting forks may run queued work. Use `std.tasks.for_n_bounded` for a runtime limit.
 - `fork { expr }` -> linear `Task<T,E>`; `Task.join(move t) -> Result<T,E>`, `Task.join_ok(move t) -> T` (tasks that can't fail), `Task.cancel(move t)` (scope joins).
 - `all { a(), b() }`: failure cancels and joins siblings, then propagates. `race` cancels siblings on first result and joins all. `race_ok` waits for first success, else returns first error.
 - `with_timeout(d) { ... }` cancels, joins, fails `std.tasks.Timeout` (`d <= 0` immediately); blocked work needs concurrent `Tasks`.
-- `scope_token()->CancelToken` (`is_cancelled`,`cancel`); `CancelSource` (`new`,`token`,`share`,`cancel`,`close`). Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv`/`send` and, except on VM fibers, `wait_any`. It doesn't wake `Semaphore.acquire` or `Latch.wait` (use `_timeout`).
+- `scope_token()->CancelToken` (`is_cancelled`,`cancel`); `CancelSource` (`new`,`token`,`share`,`cancel`,`close`). Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv`/`send` and, except on VM fibers, `wait_any`. Calls that wait for the other side of a `std.sys.Net` or `std.sys.Unix` socket normally stop too, except in a `defer` or `errdefer`: they fail with a `std.sys.IoError` whose `kind` is `.Other { code: std.os.ECANCELED }`. It doesn't wake `Semaphore.acquire` or `Latch.wait` (use `_timeout`).
 
 ## Parallel CPU work
 `std.tasks.Tasks.width()` gives `PoolTasks` parallelism.
@@ -660,20 +667,22 @@ test "greets" { assert greet("blood") == "hello, blood" }
 test "rt" (seed: u64) { provide { std.sys.MemFs } { assert round_trip()? == "hi" } }
 ```
 
-- Tests in `*_tests.blood` (batch `"tests"`) allow `provide` and `?`.
-- `(seed: u64)` runs seeds 0..7. `mut t: std.Tape` enables VM shrinking; native
-  replays `std.tape.fresh(seed)` by seed. Both engines allocate strings.
+- Tests in `*_tests.blood` allow `provide` and `?`.
+- Attributes: `@tag("slow")`, `@skip("why")`, `@timeout(ms: 500)`,
+  `@target(os: "macos")` (or `linux`, `windows`, `wasm`).
+- `(seed: u64)` runs seeds 0 to 7. `(seed: u64, mut t: std.Tape)` draws its input from `t`
+  (`t.pick(100)`): it runs only in the VM, which prints a `--replay` token for a failure and
+  tries to shrink a failed `assert`.
 - `assert` uses the built-in check in tests or with `std.test.Asserts` via `needs` or lexical
   `provide`; otherwise it traps. `==` can show both values. `Asserts.check` calls its layer.
 - Helpers: `std.test.assert_eq(label, got, want)`, `fail_msg(label)`.
-- `dbg(expr)` returns the value and prints to stderr (no-op on Wasm; stripped in
-  `--release` with `dbg_in_release`). Use `std.Log` in deps (`dbg_in_external`).
+- `dbg(expr)` returns the value and, except on Wasm or in `--release`, prints it
+  to stderr. Deps use `std.Log`.
 
 ## Test layers
 
-- `std.r#test.TempDir` (linear disk): `new()`, `with_prefix(p)`, `new_in(base, p)` need
-  `Fs` (first two also `Env`), fail `IoError`; `t.path()`, `t.join(rel)`,
-  `close(move t)`, `keep(move t) -> str`.
+- `std.r#test.TempDir` (linear): `new()`, `with_prefix(p)`, `new_in(base, p)`,
+  `t.path()`, `t.join(rel)`, `close(move t)`, `keep(move t) -> str`.
 - `provide { std.sys.MemFs }` keeps `std.sys.Fs` in memory; an owned
   `std.r#test.MemFs.new()` has `write`, `read_text`, `list`, `remove_tree`.
 - Fresh state per `provide`: `std.sys.Clock.Test`, `Env.Test`, `Stdio.Capture`, steered through
@@ -686,10 +695,12 @@ test "rt" (seed: u64) { provide { std.sys.MemFs } { assert round_trip()? == "hi"
 |---|---|
 | `TARGET...` | Non-test file runs sibling `*_tests.blood` + 1-hop callers; `--all-reaching` widens. |
 | `-k TEXT`, `--list` | Name filter; list only. |
-| `--seeds START:COUNT`, `--seed S` | Sweep (`--seeds COUNT` = `0:COUNT`); refuses named plain tests; not with `--fuzz`/`--replay`. |
+| `--tag A,B`, `--skip-tag A` | Tests tagged A or B (repeat `--tag` for both); all but A. |
+| `--seeds START:COUNT`, `--seed S` | Sweep (`--seeds COUNT` = `0:COUNT`); not with `--fuzz`/`--replay`. |
 | `--fuzz N\|Ns` | VM candidate (N) or timed (Ns) search. |
 | `--replay TOKEN` | Replay a `bt1_` token. |
-| `--engine vm\|native` | Tape parameters and fibers need `vm`. `--dev` (-O0, default), `--release` (-O3), or `--guard` (rejects `--fuzz`). |
+| `--engine vm\|native` | Tape parameters and fibers need `vm`. |
+| `--dev`, `--release` | -O0 (default) or -O3, with `--guard` (rejects `--fuzz`) or one of `--asan`, `--tsan`, `--ubsan`. `--ubsan` checks only C and Objective-C; Blood checks its own arithmetic and bounds. |
 | `--trace TEST\|TOKEN` | One VM case (seeded TEST: `--seed S`): verdict, frames, last 256 events. |
 | `--show-output`, `--slowest N`, `--last`, `--failed`, `--update` | Output; N slowest; saved report; rerun failures; `--update` may alter sources. |
 
@@ -710,17 +721,15 @@ test "zigzag" {
   (shrinking, `replay:`, `regress:`); `verify.compare` shrinks differential failures.
   `t.draw<T>()`, `pick(n)`, `uint_span(lo, hi)`, `vec(max, elem)`.
 - `Model<S, A>`: `init`, `actions`, `step` (`Option<S>`), `check`. Bind once:
-  `let sp = verify.spec<M, S, A>(model)`; drivers `explore`/`try_explore`,
-  `liveness`/`try_liveness`, `conform`/`try_conform` (`Sut<S, A>`),
-  `linearizable`/`try_linearizable`. `verify.simulate`/`simulate_with` need no model.
+  `let sp = verify.spec<M, S, A>(model)`; drivers `explore`, `liveness`,
+  `conform` (`Sut<S, A>`) and `linearizable`, each also as `try_*`.
+  `verify.simulate`/`simulate_with` need no model.
 - The model drivers assert `.Proved` (`linearizable` with `replay` also takes `.Sampled`); `property`,
   `compare` and `sp.campaign` take either. `try_*`, `simulate` and `verify.campaign` assert nothing:
-  call `proof.assert_ok()` or `explored.verdict.assert_proved()`. No valid trial is `.Unknown`. Mutation:
-  `verify.breaks(mutant, proof, op: .Some(...), kind: .Some(...)).assert_caught()`,
-  `verify.assert_all_break(checks)`.
-- `Proof<A>`: `.Proved`, `.Bounded`, `.Sampled`, `.Violated`, `.Unknown`. Replay via
-  `replay:`/`regress:`, `LinearOptions.replay`, `verify.replay_simulate`; CLI `--replay`
-  needs an exact test root taking `(seed: u64)`.
+  call `proof.assert_ok()` or `explored.verdict.assert_proved()`. Mutation:
+  `verify.breaks(mutant, proof, .{}).assert_caught()`, `verify.assert_all_break(checks)`.
+- `Proof<A>`: `.Proved`, `.Bounded`, `.Sampled`, `.Violated`, `.Unknown`
+  (inconclusive). CLI `--replay` needs an exact test root taking `(seed: u64)`.
 
 See also: `blood guide std`, `blood map --sig 'verify.*'`.
 ~~~~
@@ -784,7 +793,7 @@ Never write `Window.core.fb`/`sh.a11y_*`; measure via `v.measure_text`/`measure_
 
 `pkg/tui` gives retained-frame terminal UIs (whole-cell integer layout, focus, widgets, `View<Msg>`, `TestApp`), zero C, no `pkg/ui` desktop/GPU dependency.
 
-- Builders: `defer`-scoped trailing blocks `v.col`/`v.row`/`v.box`/`v.scroll`/`v.overlay`/`v.rich` with `{ v => ... }`, plus `v.keyed`/`v.indexed`. `tui.Box` defaults to `width: .Hug, height: .Hug, align: .Stretch` with defaulted flat `Copy` options (omit empty `tui.Box {}`). Layout containers need no key; `focusable: true` and `hover_background` require keyed containers (`*_keyed`, trapping if unkeyed; `to_scroll`/`to_overlay` drop `hover_background`). `v.scope_hovered()` returns `false` directly under `keyed`/`indexed` (use `v.is_hovered(v.child_id(k))` or `is_hovered_exact`). Stateful leaves (`v.scroll`, `v.overlay`, `v.button`, `v.canvas`) require `key: str`.
+- Builders: `defer`-scoped trailing blocks `v.col`/`v.row`/`v.box`/`v.scroll`/`v.overlay`/`v.rich` with `{ v => ... }`, plus `v.keyed`/`v.indexed`. `tui.Box` defaults to `width: .Hug, height: .Hug, align: .Stretch` with defaulted flat `Copy` options (omit empty `tui.Box {}`). Layout containers need no key. Without one, `focusable: true` or `hover_background` gives a container an `Id` from its position: use `*_keyed` if containers like it can come and go before it (`to_scroll`/`to_overlay` drop `hover_background`). `v.scope_hovered()` returns `false` directly under `keyed`/`indexed` (use `v.is_hovered(v.child_id(k))` or `is_hovered_exact`). Stateful leaves (`v.scroll`, `v.overlay`, `v.button`, `v.canvas`) require `key: str`.
 - Leaves: `text`, `text_untrusted`, `span`, `button`, `canvas`, `input_box`, `tui.text_input`; always `v.text_untrusted` for external strings. `v.span` inside `v.rich` inherits foreground/background and ORs attributes; containers skip filling unset matching `bg`, so keep explicit `background:` only when a child can overlap an earlier sibling or overflowing `Row`. `v.on_click`, `v.on_hover`, and `v.on_backdrop_click` (overlay-only) attach inside/after a block.
 - Runtime: `tui.Runtime.new<Msg>(cols, rows, theme, caps, cfg)`; loop `tui.run(mut rt, mut state, config, wch, rx_ch, draw, on, on_event)`. Custom: `rt.poll_host`, `rt.step_bytes`, `rt.route_event`, `rt.keys.wait_deadline`; keep `draw` repeatable. Render `rt.render(now_ns, draw)` + `rt.flush(mut h)`.
 - Lists/text: `tui.VList.new(cap)` (`push`, `prepend`, `set_height`), `visible_range(viewport_h, overscan)` -> `first..end`, `offset_y`, mount in `v.scroll` with `vr.offset_y - vr.first_y`. `terminal.has_term_hazard(s)`, `terminal.sanitize(s)`; `s.str_width()`, `ui.tokens.fit(s, w, .Middle)`, `ui.tokens.wrap_break(...) -> { end, next, cols }`.
@@ -834,8 +843,9 @@ pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
 ```
 
 - Release builds keep overflow checks. Compare with a rival that does too (`rustc -O -C overflow-checks=yes`) for the same CPU.
-- Try `blood build` with `--lto thin`, `--opt 3`, or `--pgo generate` then `--pgo use=merged.profdata`. Re-profile after changes.
+- Try `blood build` with `--lto thin` (for a Linux target it needs `ld.lld`), `--opt 3`, or `--pgo generate` then `--pgo use=merged.profdata`. Re-profile after changes.
 - `BLOOD_THREADS` (`1..=4096`; `0`, invalid or `>4096` fall back to CPUs) sets `PoolTasks` width up to `Tasks.carrier_limit()`, `BLOOD_JOBS` compiler workers. `BLOOD_OBJ_CACHE=0` turns off the object cache.
+- When you build for your own system, `BLOOD_CPU` picks the CPU: `native` for this machine, `generic` for any, or a name Clang knows, such as `apple-m4`. The default is `x86-64-v3` (needs AVX2) on x86-64 and `apple-m1` on Apple silicon Macs.
 - To check hot-path allocations, warm up, then verify `heap_allocs()` and `buffer_copies()` stay flat (per worker in parallel code).
 
 ## Budgets and overflow
@@ -857,7 +867,7 @@ pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
 - Reuse buffers: `v.clear()`/`v.truncate(0)` keep capacity; `Vec.with_capacity<T>(n)`, `v.reserve(spare)`.
 - Hot output: `std.bytes.Bytes` (`push_byte`, `push_bytes`, `push_str`, `push_u64`, `push_hex`). Use `push_bytes(d[a..b])`, not byte by byte. `write_spare` appends without zero-filling first.
 - Repeated `s.byte(i)` on an owned `str` checks where the text lives each time; take `let b: [u8] = s` once.
-- Avoid `Vec.remove(0)` in loops (shifts the rest): use `std.VecDeque.pop_front`, a cursor, or `v.reverse()` + `v.pop()`.
+- Avoid `Vec.remove(0)` in loops (shifts the rest): use `std.VecDeque.pop_front`, a cursor, or `for x in move v`.
 - Replace loop scans with a `Map`/`Set`, sort once at the end, and move big buffers instead of cloning.
 
 ## Files and sockets
@@ -877,33 +887,34 @@ Declaring C code, extern service, @export, abi.C, library builds, WebAssembly.
 ~~~~text title="blood guide ffi"
 # FFI, C ABI and WebAssembly
 
-`extern service`, `@export`/`@c_fn` and `std.os.Libc` need `ffi: Ffi { symbols: [...] }` (exact or trailing `*`). List Obj-C selectors/classes, `"_Block_copy"` for `@objc_block`, and `"@indirect"` (never matched by `*`). For `std.os.Libc` alone: `Ffi {}`. External deps using FFI, even indirectly, need `Dep { allow_ffi: true }` or a root `Grant { via, allow_ffi: true }`; list callbacks in `allow_callbacks`. With `allow_ffi`, `main` or tests can `provide` a direct dep's service without `ffi`.
+`extern service`, `@export`/`@c_fn` and `std.os.Libc` need `ffi: Ffi { symbols: [...] }` (exact or trailing `*`). List Obj-C selectors/classes, `"_Block_copy"` for `@objc_block`, and `"@indirect"` (never matched by `*`). `std.os.Libc` alone: `Ffi {}`. External FFI deps (even indirect) need `Dep { allow_ffi: true }` or a root `Grant { via, allow_ffi: true }`; list callbacks in `allow_callbacks`. With `allow_ffi`, `main` or tests can `provide` a direct dep's service without `ffi`.
 
-C build: `Ffi.{common,macos,linux,windows}` are `Link`s with `c_sources`, `include_dirs`, `c_flags`, `libs`, `lib_dirs`, `frameworks` or `ld_flags`.
+C build: `Ffi.{common,macos,linux,windows}` `Link`s: `c_sources`, `include_dirs`, `c_flags`, `libs`, `lib_dirs`, `frameworks`, `ld_flags`. Native `ld_flags`: `-pthread`, `-Wl,-rpath,<dir>`, `-L<dir>` (no space; in-package like `vendor/lib`, or under `/usr/lib`, `/usr/local/lib` or `/opt/homebrew/lib`) plus `windows`: `-Wl,/SUBSYSTEM:WINDOWS` and `-Wl,/DELAYLOAD:<name>.dll` (bare ASCII basename, <=64 B; auto-links `delayimp`). On macOS, `-Wl,-rpath,@loader_path/lib` finds a shared lib in `lib/` beside the binary. Linux `$ORIGIN` refused.
 
 ## Imports: `extern service`
 
 `extern service Name { fn op(p: T) -> R = "c_symbol"; }`
 
-- `[T]`/`mut [T]`: `(ptr, size_t)`; `@ptr [T]`/`Option<[T]>`: flat `T *` (`None` -> `NULL`).
+- `x: [T]`/`mut x: [T]`: `(ptr, size_t)`. `@ptr x: [T]`, `@ptr mut x: [T]` and `@ptr x: Option<[T]>`: flat `T *` (`.None` is `NULL`).
 - Flat `@repr(C)` structs/tagged enums: `s: S` is `const S *`, `mut s: S` `S *`, `move s: S` `S` by value (`NSRange`); `@repr(transparent)` by value unless `mut`; returns by value (`@export` too).
+- Buffers free after last use, even if C holds the address. Keep it to block end: `defer keep(v)` (`priv fn keep<T>(_v: T) {}`).
 - `std.ffi.CStr`: NUL-terminated `const char *`; `c"..."` static; `from_str`/`from_bytes` need `std.mem.Arena`, fail `std.Malformed` on NUL.
 - `fails { std.os.Errno }`: negative result fails with errno.
 - `std.ffi.{Ptr, MutPtr}`: `from_raw`/`read`/`write`/arithmetic need `std.Unsafe` (local `ffi` only); `raw`/`null`/`is_null` don't. `CSize.from_u64`/`to_u64`.
-- `@objc`/`@objc_class`/`@objc_super`: handles need `@repr(transparent) struct Obj { priv raw: u64 }` (`priv` required; `pkg/objc` or one-`priv`-variant `u64` enum).
+- Handles (C ptrs/`@objc`/`@objc_super`; `@objc_class` no `Option`): `@repr(transparent) struct H { priv raw: u64 }` (`priv` required; `pkg/objc`, 1-`priv`-variant `u64` enum). `NULL`/`nil` traps `assertion_failed`; use `Option<H>`.
 - `@objc_block("once"|"repeatable") fn mk(f: A -> R) -> objc.ObjcBlock<fn(A) -> R>` (`OnceBlock` for `"once"`, no `fails`): closure parameter, `fn(...)` type argument. Linear 64-bit Darwin heap block; release via `objc.block_release`/`once_block_release` (`BlockSys`, `DarwinBlockRuntime`); `"once"` traps on reuse. Captures copyable values (`"once"` also moves owned; no borrows/`mut`/`linear`/pinned/atomics/align>16); may run off-thread.
 
 ## Exports: `@export`, `@c_fn`
 
-`@export("f") pub fn f(s: [u8], mut e: [u8]) -> i32`: non-generic, no `fails`, `needs` only non-`@indirect` `extern service`s. Wire `provide { L }` in a needs-free local-FFI export (nest `std.Unsafe` if needed).
+`@export("f") pub fn f(s: [u8], mut e: [u8]) -> i32`: non-generic, no `fails`, `needs` only non-`@indirect` `extern service`s. One without `needs` can wire `provide { L }` itself (nest `std.Unsafe` if needed), except in a fetched package. Only same-package `main`, tests or needs-free exports may call it; share code via a plain `fn`.
 
 - `[T]`/`mut [T]`: `(ptr, size_t)`; `(NULL, 0)` empty, `(NULL, n>0)` traps; `mut` disjoint. No slice returns: `Ptr<u8>` + `mut u32`, or pack `u64`.
-- Only `@c_fn` callbacks marked `signal_safe: true` can be signal handlers.
-- A null `CStr` traps on entry, including wasm32; use `Option<CStr>` if nullable. Native `staticlib`/`cdylib` entries (except `signal_safe`) return zero on trap. Check `blood_last_trap_code()` immediately on the same thread (0 = success).
+- Signal handlers need `@c_fn` with `signal_safe: true`.
+- `NULL` for a `CStr`, `std.ffi.Ptr`, `std.ffi.MutPtr` or struct traps on entry, including wasm32. If C may pass `NULL`, write `p: Option<std.ffi.Ptr<T>>` (`MutPtr` and `CStr` too). Native `staticlib`/`cdylib` entries (except `signal_safe`) return zero on trap. Check `blood_last_trap_code()` immediately on the same thread (0 = success).
 
 ## `abi.C`, `bind.Pack`
 
-`@repr(C)` structs/unions and `@repr(C, uN|iN)` payload enums are ABI shapes. Union fields share offset 0: writing a value with inaccessible private fields or variants requires `std.Unsafe`.
+`@repr(C)` structs/unions and `@repr(C, uN|iN)` payload enums are ABI shapes. Union fields share offset 0: writing with inaccessible private fields/variants needs `std.Unsafe`.
 
 ```blood
 @repr(C) @derive(abi.C, Copy)
@@ -924,15 +935,16 @@ pub struct Quad {
 - `PKG --emit staticlib --target ios-arm64 -o libfoo.a`: Apple arm64 per slice, Linux x86-64/arm64 (glibc/musl; not Android).
 - `app.tick --dev --emit dylib --state-type app.State -o tick.dylib`: hot-reload for `--export-rt` host.
 - Apple: `ios-arm64`, `ios-sim-arm64`, `maccatalyst-arm64`; `tvos`/`visionos`/`watchos` + `-arm64`/`-sim-arm64`. SDKs: `BLOOD_IOS_SDK`, `BLOOD_XROS_SIMULATOR_SDK`, etc.
-- `--emit-header` roots `@export`s; declares `blood_thread_enter`/`leave`, `blood_last_trap_code`/`msg`, `blood_cdylib_last_trap` (`--rt-prefix NAME` renames).
+- `--emit-header` roots `@export`s; declares `blood_thread_enter`/`leave`, `blood_last_trap_code`/`msg`, `blood_cdylib_last_trap`. `--rt-prefix NAME` renames; non-`blood` hides `staticlib` internals (unique to link 2+).
 
 ## WebAssembly
 
-`blood build app.main --target wasm32-wasip1 -o app.wasm` (or `wasm32-unknown-unknown --emit cdylib`, `--export-memory`). One thread (`Tasks.width() == 1`; `PoolTasks` runs inline). WASI: `std.sys.Stdio` only. SIMD128 on (`BLOOD_CPU=-mno-simd128` off). Wasm `ld_flags`: `--allow-undefined`, `--export-memory`, `-L<dir>` (`-pthread` and `-Wl,-rpath,<dir>` are native-only); else `BLOOD_WASM_LD`.
+`blood build app.main --target wasm32-wasip1 -o app.wasm` (or `wasm32-unknown-unknown --emit cdylib`, `--export-memory`). 1 thread (`Tasks.width() == 1`; `PoolTasks` inline). WASI: `std.sys.Stdio` only. SIMD128 on (`BLOOD_CPU=-mno-simd128` off). `ld_flags`: `--allow-undefined`, `--export-memory`, `-L<dir>` (`-pthread`, `-Wl,-rpath,<dir>` native-only); else `BLOOD_WASM_LD`.
 
-- Imports: `extern service` + `ffi.symbols`; Wasm `common: Link { ld_flags: ["--allow-undefined"] }` needs its own package.
+- Imports: `extern service` + `ffi.symbols`; `common: Link { ld_flags: ["--allow-undefined"] }` needs own package.
 - Buffers: `[T]`/`mut [T]` or `Option<Ptr<T>>`/`MutPtr` + `CSize`. JS: `u32` signed (`x >>> 0`), `u64` `BigInt`; refresh views on `memory.grow`.
 - Scratch: `e.blood_alloc(n, 16) >>> 0` (0 fails), `e.blood_free(p, n)`; call `__wasm_call_ctors()` once if exported.
+- Host `bool`: pass `0`/`1` (`@export`/`@c_fn` & by-value unpadded 1-leaf record: bit 0; import/callback/`mut`: low byte != 0); narrow ints/enum tags cut to width.
 
 See also: `blood guide std`, `blood map --sig 'abi.*'`.
 ~~~~
@@ -1052,6 +1064,8 @@ lines after any license above `namespace`:
 implementation as `path#symbol`, and `Test` gives the exact test title comparing
 both on the same inputs.
 
+Configure lint rules in a root `blood-lint.json` (see `blood lint --help`).
+
 See also: `blood guide language`, `blood guide naming`, `blood guide ownership`,
 `blood map --sig std.perf.stats.VerdictConfig`
 ~~~~
@@ -1063,7 +1077,7 @@ Canonical vocabulary, lookup/ownership suffixes, predicates, avoiding stutter.
 ~~~~text title="blood guide naming"
 # Naming (The Blood Lexicon)
 
-One meaning, one word. One word, one promise.
+Reuse the standard library's words so each name tells callers what a call does.
 
 With `["Ada", "Bo", "Cam", "Dee"]` and `i = 1`, `remove` keeps order:
 
@@ -1080,10 +1094,12 @@ let gone = names.swap_remove(i)?
 Now you have Ada, Dee, Cam. Both calls return Bo. `remove` shifts every later
 name up one place, and `swap_remove` fills the gap with the last name. The longer name signals giving up order.
 
-## Core laws and casing
+## What goes in a name
 
-The path is the first word. Write `csv.parse_row`, `sql.Error`, and `noise.Basis`.
-The verb predicts ownership. Put failures in `fails` and services in `needs`.
+Callers write `csv.parse_row`, so name it `parse_row`, not `parse_csv_row`. The verb says
+whether a call reads, copies, changes or takes the value before the dot. Don't add
+`_exn`, `io_` or `_async` for errors and effects, because `fails` and
+`needs` already show them.
 
 Use snake_case for files, functions, and fields, UpperCamel for types and
 variants, kebab-case for app folders and app package names, and `*_tests.blood`
@@ -1146,6 +1162,8 @@ Put representation before encoding. `std.bytes.load_u32_le` is `load` (verb),
 `u32` (representation), and `_le` (little-endian encoding). `into_*` consumes
 the receiver and reuses storage; `_into` writes into a destination you pass.
 
+To check non-test paths outside `std/` and `pkg/`, set `{"lexicon": true}` in `blood-lint.json` (see `blood lint --help`).
+
 See: `blood guide style`, `blood guide language`, `blood guide ownership`,
 `blood map --sig std.Map.get_view`
 ~~~~
@@ -1158,23 +1176,24 @@ Common compiler/runtime traps, CLI refusals, and what Blood does not have yet.
 # Traps, Gotchas and Current Gaps
 
 ## CLI and refusals
-- `blood --json check` prints `{ ok, diagnostics }`. Outside a `package.blood` or `workspace.blood` tree, `check`/`test`/`build` exit 2 (JSON: `no_project`).
-- `--frozen needs an accepted head`: run `blood check` first.
+- `blood --json check` prints `{ ok, diagnostics }`. Outside a `package.blood`/`workspace.blood` tree, `check`/`test`/`build` exit 2 (JSON: `no_project`).
+- `--read-only-store needs an accepted head`: run `blood check` first.
 
 | Refusal | Fix |
 |---|---|
 | `untyped_literal` | Annotate/suffix: `let x: u64 = 5`, `5u64`. |
 | `unbound_name`, `dot_call` | Check spelling. Use `.Some(x)`/`.None` for values. |
-| `syntax_error` | No `/* */`; use `//`/`///`. `region`/`recur` are keywords: use `r#region`. Parenthesize trailing-brace closures in `if`/`while`/`for`/`match` headers. |
-| `loop_arity_mismatch`, `infinite_loop_without_type` | `continue(..)` passes all state; `loop` needs `break`/`return`. |
+| `syntax_error` | No `/* */`; use `//`/`///`. `region`/`recur` are keywords: use `r#region`. Parenthesize `{ .. }` values and closures in `if`/`while`/`for`/`match` headers. |
+| `loop_arity_mismatch`, `infinite_loop_without_type` | `continue(..)` passes all state; `loop` needs `break`/`return`, or use `while true { .. }`. |
 | `moved_read_param`, `region_escape_return` | Read params need `move`/clone; views cannot outlive `provide { std.mem.Arena }`. |
-| `totality_violation` | For `requires a < b` on `K: Ord`, `blood check` verifies the trait signature. At specialization, `build`/`run`/`test` must prove the concrete method terminates without effects. |
+| `totality_violation` | `requires a < b` on `K: Ord`: `check` reads the trait's signature; `build`/`run`/`test` prove that the concrete method ends and has no effects. |
 | `service_wiring` | Declare `fn f() needs { std.os.Libc }`. Use `provide` at the root or in a helper with the service. |
 
 ## Runtime traps
-Traps: native `blood test` prints `blood trap: <code>` and exits 1. Built programs exit 101 on traps, 1 on uncaught failures.
+Native `blood test` prints `blood trap: <code>` and exits 1. Built programs exit 101 on traps, 1 on uncaught failures.
 - Checked: `+ - *` and unary `-` (`integer_overflow`), shift counts (`shift_out_of_bounds`), division (`division_by_zero`). `@overflow(wrap)` wraps arithmetic and masks shift counts; `/ 0` and signed `MIN / -1` still trap.
-- Integer conversions never trap; a value that doesn't fit wraps: with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. Limit it first: `std.num.max(n, 0).to_u64()`, or `std.num.clamp(n, 0, 255).to_u8()`. A float stops at the type's limits instead, and NaN gives 0.
+- Integer conversions never trap; a value that doesn't fit wraps: `to_u64()` of -4 is 18446744073709551612. Limit it first: `std.num.max(n, 0).to_u64()`, or `std.num.clamp(n, 0, 255).to_u8()`. A float stops at the type's limits instead, and NaN gives 0.
+- `utf8_boundary`: `s[a..b]` on a `str` cuts a character in two. `s.push_byte(b)` takes only ASCII (`requires_violation`). For text from outside, collect bytes in a `std.bytes.Bytes`, then `bytes.to_str()?`.
 - `bounds_check` (use `v.get(i)?`); contracts: `requires_violation`/`ensures_violation`; `assertion_failed` (native test: `blood failure: assert failed`); ownership: `empty_read`, `use_after_free`, `double_free`, `change_under_view`.
 - `step_budget_exceeded`/`heap_budget_exceeded`/`buffer_copy_budget_exceeded` hit `max_steps`/`max_heap_allocs`/`max_buffer_copies`; put `@budget(max_heap_allocs: 0)` on a test wrapper, not a hot leaf.
 - No guaranteed tail calls; use `loop` + `continue(...)`. Hostile keys can slow unseeded `Map`, `Set` and `std.OrderedMap`. Use `std.SecureMap<K, V>`.
@@ -1190,14 +1209,108 @@ Traps: native `blood test` prints `blood trap: <code>` and exits 1. Built progra
 
 - `std.buf.get<T>` borrows/traps; `Vec.get`, `std.json.Value.get`/`at` clone: use `get_view`/`at_view`. `to_str()` is owned; drop `.clone()`.
 - Avoid slice allocation: `let tail: view str = s[a..b]`.
-- `for x in vec` borrows, `for x in move xs` owns. FIFO drain: `v.reverse()`, `v.pop()`; after `v[last]`, `v.truncate(last)`. No `move v[i]`: use `std.Vec.replace(mut v, i, move x)` / `std.Vec.take(mut v, i)`.
+- `for x in vec` borrows; `for x in move v` owns/drains FIFO (queue: `std.VecDeque`). After `v[last]`, `v.truncate(last)`. No `move v[i]`: `std.Vec.replace(mut v, i, move x)` / `std.Vec.take(mut v, i)`.
 
 ## Not here yet
 - No imports: only `@prelude` items are bare; use full paths for `std`, `bind`, `cli`, `abi`, `ws`.
-- No implicit sharing (`Box<T>` owns one value). No arithmetic overloads or `as`: `==`/`!=` use `std.Eq`, comparisons `std.Ord`; write `x.to_u8()`/`to_i64()`/`to_u64()`.
+- No `dyn`, associated types or generic trait methods. Use an `enum`, `<T: Trait>`, or a `service` with a `layer` per case (`blood guide effects`).
+- No implicit sharing (`Box<T>` owns one value), arithmetic overloads or `as`: write `x.to_u8()`, `x.to_u64()`.
 - No `Map.iter()` or `Vec.iter()`: use `for_each`, `Vec.map`/`filter`/`fold`.
 - Second-class closures cannot name failures. Pass literals directly. Inline `Shared.with_mutex` callbacks may `fail`/`?` via `fails E`.
-- No `String`/`Substring`: use `str` or `std.bytes.Bytes`. Binary encoding: `@derive(bind.Pack)`.
+- No `String`/`Substring`: use `str` or `std.bytes.Bytes`.
 
 See also: `blood guide effects`, `blood guide language`, `blood guide std`
+~~~~
+
+## upgrading
+
+blood update, toolchain use, UPGRADE.md, api-diff.txt, pkg update, rewrite, lint --fix.
+
+~~~~text title="blood guide upgrading"
+# Upgrading Blood
+
+Pre-alpha; no backward compatibility before 1.0. Order: compiler, notes, lockfile, rewrites, checks (see 4 for `--to` vs `RULES.blood`).
+
+## 1. Compiler and pin
+
+```sh
+blood update --check # 0 current/no rollout, 1 available, 2 error
+blood update # stable; installs + sets default (POSIX)
+blood toolchain use X.Y.Z # pin manifest (pass --from in step 4 if run first)
+```
+
+- `blood update` flags: `--check`, `--offline` (plus non-store globals like `--json`; `--offline`/`BLOOD_OFFLINE=1` exits 2). `--check` also exits 0 when newer, paused, or outside a rollout cohort. POSIX updates only `~/.blood/toolchains/`, prints `UPGRADE.md` path if present, never edits `toolchain:`. Windows prints `install.ps1` steps.
+- `blood toolchain`: `install|default|use <X.Y.Z>` (no `v`), `list`. Windows lacks `install`, auto-download, `default`. Env vars: `blood guide packages`.
+
+## 2. Notes, API diff, and skill
+
+Archives ship migrations and skill (also release assets `UPGRADE.md`, `api-diff.txt`):
+
+| Platform | Default root | Migrations | Skill |
+|---|---|---|---|
+| Linux/macOS | `~/.blood/toolchains/v<X.Y.Z>/` | `share/migrations/{UPGRADE.md,api-diff.txt,to-*.blood}` | `share/skill/` |
+| Windows | `%LOCALAPPDATA%\Programs\Blood\` | `share/blood/migrations/{UPGRADE.md,api-diff.txt,to-*.blood}` | `share/blood/skill/` |
+
+Read `UPGRADE.md` and `api-diff.txt` first. Skill dir: `SKILL.md`, `references/`, `examples/`, `std.sig`, `pkg.sig`, `.version`; refresh local copies.
+
+## 3. Packages
+
+```sh
+blood pkg update [NAME] # rewrites package.lock only
+blood pkg fetch # fetch/verify package.lock
+```
+
+- `source: .Blood` locks to `refs/tags/v<X.Y.Z>` (no `@ref`/`--tag`/`--branch`/`--rev`). Run `blood pkg update` (`--dry-run`, `--offline`; no `--frozen`); if still on an older pin, prefix `BLOOD_TOOLCHAIN=X.Y.Z` (or `local`).
+- `blood pkg fetch` (`--offline`) keeps `package.lock`; `--frozen` checks cache read-only, offline.
+
+## 4. `blood rewrite`
+
+```sh
+blood rewrite --list # built-in passes (standalone; --json ok)
+blood rewrite --to X.Y.Z [--from A.B.C] [--apply] # bundled (from, to]; stops at bridge
+blood rewrite --pass NAME [--apply] [--in DIR]... # preview by default
+blood rewrite RULES.blood [--from A.B.C] [--apply] # Migration file
+```
+
+- `--to`/`--pass`/`RULES.blood`: Linux/macOS live fs only (Windows exits 2); repeatable relative `--in DIR`; `--json` ok. `--list` rejects other flags.
+- Syntax-only `--pass`/`RULES.blood` commit per file (earlier edits stay on error); planned runs (incl. `leading-dot`) and `--to` commit as one batch (`--to` bumps `toolchain:` unless `--in`; unpinned/pre-bumped needs `--from`).
+- `--apply` needs a clean Git tree (untracked counts; pass `--allow-dirty`; one untracked `RULES.blood` allowed).
+
+Idempotent passes:
+
+| Pass | Rewrites |
+|---|---|
+| `namespace-semicolon` | Strips trailing `;` on `namespace` lines |
+| `explicit-visibility` | Adds `pub` to bare top-level items (not `test`/`impl`) and non-`priv` struct fields |
+| `bare-match-variant` | Drops empty `{}`/`{ .. }` on leading-dot variants in `match`, `is`, `let ... else` |
+| `leading-dot` | Shortens `E.V` to `.V` where type-check stays clean (batch) |
+| `callable-type` | Pipe closure types to `A -> R`; drops extra single-param parens |
+| `attribute-syntax` | `=`-keyed attr args (`@target(os = "linux")`) to `:`; drops empty `@attr()` parens |
+
+**`flip-visibility` is disabled:** reserved non-idempotent private-by-default cutover; omitted from `--list`, refused (exit 2).
+
+`Migration` (`schema_version` default `1`; optional `to`, `bridge`, `.Pass.from_before`, `origin`: `.Std`/`.Blood`/`.Workspace`/`.Git`):
+
+```text
+Migration { rules: [
+  .Rename { from: "cache.Old", to: "cache.New", origin: .Blood }
+  .Replace { pattern: r#"cache.old($x)"#, to: r#"cache.new($x)"# }
+  .Note { symbol: "cache.gone", message: "use cache.New", origin: .Blood }
+  .Pass { name: "namespace-semicolon" }
+] }
+```
+
+- Order: `.Rename`/`.Note`, `.Replace` (typed, exact live `pub` paths; before bumping), `leading-dot`, syntax `.Pass`. `--to` overlays removed externals for `.Rename`/`.Note` only, isolates `.Replace`, holds pin if deferred or unbound (`std`, present pkg, bare).
+- `.Rename` re-stages (blocked: exit 1); skips `x.method()` (blocks unpaired local moves; notes external/merge; paired ok).
+
+## 5. `blood lint --fix` and verify
+
+```sh
+blood lint --fix --dry-run # preview (--dry-run requires --fix)
+blood lint --fix # writes after in-memory re-check
+```
+
+- Writes immediately (no clean-tree check); aborts if overlay check fails. `--frozen` rejects `--fix` without `--dry-run`.
+- Autofixable (4): `redundant_self_copy`, `needless_clone` (read-borrow advice gated out), `dead_provide_arena`, `needless_get_cloned`. `unmarked_copy` excluded (`@derive(Copy)` changes ownership).
+- Finish: `blood test`, `blood check`, `blood lint` (`blood build` for binaries).
 ~~~~

@@ -11,7 +11,7 @@ Nobody has audited Blood's cryptography or TLS code. That means `std.crypto`, BL
 
 ## Known bugs
 
-These bugs are still in blood 0.0.23.
+These bugs are still in blood 0.0.24.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
 
@@ -63,16 +63,37 @@ On macOS and Linux, `blood update` gets the newest compiler. It only runs when y
 A project that [pins](packages#compiler-version) a version keeps using it, and on macOS and Linux Blood downloads that version if you don't have it. Move the pin when you're ready:
 
 ```sh
-blood toolchain use 0.0.23
+blood toolchain use {{VERSION}}
 ```
 
-Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than 0.0.23 is refused, as [Packages](packages#compiler-version) explains.
+Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than the compiler is refused, as [Packages](packages#compiler-version) explains.
 
 Every release ships its notes next to the compiler, so you can read them offline: `UPGRADE.md` says what changed, and `api-diff.txt` lists every `std` and package signature that did.
 
 ```sh
-ls ~/.blood/toolchains/v0.0.23/share/migrations/
+ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.24
+
+This release can make some of the changes for you. Update Blood's packages first, then preview the changes and apply them:
+
+```sh
+export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood rewrite --to 0.0.24 --from 0.0.23
+blood rewrite --to 0.0.24 --from 0.0.23 --apply
+```
+
+| Change | What to do |
+|---|---|
+| Taking an owned part out of a borrowed value is refused. | Call `.clone()` on it. |
+| Writing through a slice that a function returned as read-only is refused. | Use `.view_of_mut()`. |
+| `--frozen` now means "use the lock file and stay offline". | Use `--read-only-store` for what it did before. |
+| `blood lint --json` puts its results under `findings`, not `diagnostics`, and an unknown key in `blood-lint.json` exits 2. | Update scripts that read it. |
+| `http.Pool` and `http.FetchRequest` are gone. | Use `http.Client`. |
+| `ui`'s animation, color and GPU code moved to the `motion`, `color` and `gpu` packages. | Add the ones you use directly. |
+| `Self` and built-in type names can't name your own type. | Rename the type. |
 
 ### To 0.0.23
 
@@ -160,6 +181,16 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.24</b> · 2026-12-26 · automatic upgrades</summary>
+
+- `blood rewrite --to` makes the renames a release needs and lists the rest.
+- The cache cleans itself up after 10 GiB, including stores left by deleted Git worktrees.
+- The ownership checker refuses more unsafe code around borrowed values and callbacks.
+- Windows programs can have an icon and version details.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.23</b> · 2026-12-25 · caches move, editor work</summary>
 
 - Caches live in `~/.cache/blood`, outside your project.
@@ -203,7 +234,7 @@ Open a release to see its main changes.
 | The cache format changed, and a project pinned to a version below 0.0.20 is refused. | Run `blood toolchain use 0.0.20` or later in the project. |
 | `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [HTTP and SQL](http-sql). |
 | `std.url.UrlView` is now `std.url.View`. `std.url.parse_view` returns it. | Rename the type. |
-| Passing a `view Vec<T>` or `view Bytes` straight to a generic function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.23 (see [Known bugs](#known-bugs)). |
+| Passing a `view Vec<T>` or `view Bytes` straight to a generic function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.24 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |
 
 The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue, `wasm32` builds failing with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)), which 0.0.21 fixes.

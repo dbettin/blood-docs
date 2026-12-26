@@ -3,7 +3,7 @@ title: Documenting code
 description: Comments that start with /// show up in your editor and in blood show --docs.
 ---
 
-Blood has no command that makes a docs site: `blood doc` doesn't exist in 0.0.23. You can [build one](#build-your-own-reference) from the JSON it prints, which is how this site's std pages are made.
+Blood has no command that makes a docs site: `blood doc` doesn't exist in 0.0.24. You can [build one](#build-your-own-reference) from the JSON it prints, which is how this site's std pages are made.
 
 ## Write `///` above an item
 

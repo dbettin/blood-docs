@@ -3,7 +3,7 @@ title: std/option
 description: Option: a value that may be missing.
 ---
 
-`std/option` has 7 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/option` has 7 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -11,11 +11,11 @@ description: Option: a value that may be missing.
 
 ## std/option.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood)
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-Option"><a class="ref-name" href="#std-Option">std.Option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L8" target="_blank" rel="noopener" aria-label="std.Option on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option"><a class="ref-name" href="#std-Option">std.Option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L10" target="_blank" rel="noopener" aria-label="std.Option on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.Option<T> { None, Some { value: T } }
@@ -25,13 +25,13 @@ pub enum std.Option<T> { None, Some { value: T } }
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-Option-get"><a class="ref-name" href="#std-Option-get">std.Option.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L44" target="_blank" rel="noopener" aria-label="std.Option.get on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-get"><a class="ref-name" href="#std-Option-get">std.Option.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L46" target="_blank" rel="noopener" aria-label="std.Option.get on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.get<T: ?Discard>(move o: Option<T>) -> T fails { NotFound }
 ```
 
-<div class="ref-item" id="std-Option-is_none"><a class="ref-name" href="#std-Option-is_none">std.Option.is_none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L57" target="_blank" rel="noopener" aria-label="std.Option.is_none on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-is_none"><a class="ref-name" href="#std-Option-is_none">std.Option.is_none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L59" target="_blank" rel="noopener" aria-label="std.Option.is_none on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.is_none<T: ?Discard>(o: Option<T>) -> bool
@@ -40,13 +40,13 @@ pub fn std.Option.is_none<T: ?Discard>(o: Option<T>) -> bool
 Whether `o` holds nothing, the other half of `is_some`:
 `if bad.is_none() { .. }` reads better than `if !bad.is_some() { .. }`.
 
-<div class="ref-item" id="std-Option-is_some"><a class="ref-name" href="#std-Option-is_some">std.Option.is_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L51" target="_blank" rel="noopener" aria-label="std.Option.is_some on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-is_some"><a class="ref-name" href="#std-Option-is_some">std.Option.is_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L53" target="_blank" rel="noopener" aria-label="std.Option.is_some on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.is_some<T: ?Discard>(o: Option<T>) -> bool
 ```
 
-<div class="ref-item" id="std-Option-take"><a class="ref-name" href="#std-Option-take">std.Option.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L63" target="_blank" rel="noopener" aria-label="std.Option.take on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-take"><a class="ref-name" href="#std-Option-take">std.Option.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L65" target="_blank" rel="noopener" aria-label="std.Option.take on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.take<T: std.Storable + ?Discard>(mut o: Option<T>) -> Option<T>
@@ -54,7 +54,7 @@ pub fn std.Option.take<T: std.Storable + ?Discard>(mut o: Option<T>) -> Option<T
 
 Replace `o` with `None` and return its previous value, leaving a linear slot empty.
 
-<div class="ref-item" id="std-Option-unwrap_or"><a class="ref-name" href="#std-Option-unwrap_or">std.Option.unwrap_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L28" target="_blank" rel="noopener" aria-label="std.Option.unwrap_or on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-unwrap_or"><a class="ref-name" href="#std-Option-unwrap_or">std.Option.unwrap_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L30" target="_blank" rel="noopener" aria-label="std.Option.unwrap_or on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.unwrap_or<T>(move o: Option<T>, move fallback: T) -> T
@@ -62,7 +62,7 @@ pub fn std.Option.unwrap_or<T>(move o: Option<T>, move fallback: T) -> T
 
 The value in `o`, or `fallback` when it is `None`.
 
-<div class="ref-item" id="std-Option-unwrap_or_else"><a class="ref-name" href="#std-Option-unwrap_or_else">std.Option.unwrap_or_else</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/option.blood#L37" target="_blank" rel="noopener" aria-label="std.Option.unwrap_or_else on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Option-unwrap_or_else"><a class="ref-name" href="#std-Option-unwrap_or_else">std.Option.unwrap_or_else</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/option.blood#L39" target="_blank" rel="noopener" aria-label="std.Option.unwrap_or_else on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Option.unwrap_or_else<T: ?Discard>(move o: Option<T>, f: || -> T) -> T

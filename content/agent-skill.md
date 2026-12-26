@@ -16,7 +16,7 @@ description: Write, test and ship Blood code, or work on the Blood compiler. Use
 ---
 ```
 
-The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, and the top of that copy names the version it matches: the 0.0.23 copy says `The v0.0.23 snapshot matches the syntax below`. The file in the repository at the v0.0.23 tag still says `v0.0.23` there.
+The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, and the top of that copy names the version it matches: the 0.0.24 copy says `The v0.0.24 snapshot matches the syntax below`. The file in the repository at the v0.0.24 tag still says `v0.0.23` there.
 
 ## Install it
 
@@ -29,12 +29,12 @@ Set up Blood from https://github.com/anomalyco/blood and read its skill.
 To install it by hand, copy the skill folder into the folder your agent reads skills from. The copy that ships with your compiler is complete, so you don't need the repository:
 
 ```sh
-S=~/.blood/toolchains/v0.0.23/share/skill
+S=~/.blood/toolchains/v{{VERSION}}/share/skill
 mkdir -p .agents/skills && cp -r "$S" .agents/skills/blood        # for this project
 mkdir -p ~/.claude/skills && cp -r "$S" ~/.claude/skills/blood    # Claude Code, every project
 ```
 
-Copy the whole folder, because `SKILL.md` links to the files next to it. The repository's `skills/blood` at the matching tag (`git clone --depth 1 --branch v0.0.23 https://github.com/anomalyco/blood`) works too, but it lacks the generated `std.sig` and `pkg.sig`. Take the tag rather than the main branch, which can be ahead of your compiler.
+Copy the whole folder, because `SKILL.md` links to the files next to it. The repository's `skills/blood` at the matching tag (`git clone --depth 1 --branch v{{VERSION}} https://github.com/anomalyco/blood`) works too, but it lacks the generated `std.sig` and `pkg.sig`. Take the tag rather than the main branch, which can be ahead of your compiler.
 
 Every project made with `blood new` also gets an `AGENTS.md`, which most agents read on their own:
 

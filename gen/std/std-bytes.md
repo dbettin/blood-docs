@@ -3,7 +3,7 @@ title: std/bytes
 description: std.bytes.Bytes, Reader and Writer: building and parsing binary data and text.
 ---
 
-`std/bytes` has 275 public items in blood 0.0.22. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/bytes` has 275 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 | File | Items |
 |---|---|
@@ -14,11 +14,11 @@ description: std.bytes.Bytes, Reader and Writer: building and parsing binary dat
 
 ## std/bytes.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-bytes-Bytes"><a class="ref-name" href="#std-bytes-Bytes">std.bytes.Bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L32" target="_blank" rel="noopener" aria-label="std.bytes.Bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes"><a class="ref-name" href="#std-bytes-Bytes">std.bytes.Bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L32" target="_blank" rel="noopener" aria-label="std.bytes.Bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.Bytes
@@ -29,7 +29,7 @@ usable bytes plus 8 zeroed guard bytes past them, so an 8-byte SWAR load that st
 `len` never leaves the allocation; `len` bytes are filled. `data` is a zero-RC, single-owner
 `buf<u8>` freed when dropped, so a buffer needs no `free` call.
 
-<div class="ref-item" id="std-bytes-Span"><a class="ref-name" href="#std-bytes-Span">std.bytes.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L23" target="_blank" rel="noopener" aria-label="std.bytes.Span on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Span"><a class="ref-name" href="#std-bytes-Span">std.bytes.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L23" target="_blank" rel="noopener" aria-label="std.bytes.Span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.Span { off: u32, len: u32 }
@@ -40,7 +40,7 @@ earlier spans valid across reallocation, whereas compacting with `Bytes.consume`
 prefix and shifts any remaining tail left to offset `0` without adjusting saved `Span` values;
 subtract `count` from surviving offsets, or discard or re-parse spans afterward.
 
-<div class="ref-item" id="std-bytes-SpareWriter"><a class="ref-name" href="#std-bytes-SpareWriter">std.bytes.SpareWriter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L212" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter"><a class="ref-name" href="#std-bytes-SpareWriter">std.bytes.SpareWriter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L217" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.SpareWriter
@@ -54,7 +54,7 @@ uninitialized bytes at or past `pos`.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-bytes-Bytes-byte"><a class="ref-name" href="#std-bytes-Bytes-byte">std.bytes.Bytes.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L805" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-byte"><a class="ref-name" href="#std-bytes-Bytes-byte">std.bytes.Bytes.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L810" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.byte(b: std.bytes.Bytes, i: u64) -> u8
@@ -62,7 +62,7 @@ pub fn std.bytes.Bytes.byte(b: std.bytes.Bytes, i: u64) -> u8
 
 Byte `i`. Traps `bounds_check` at or past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-cap"><a class="ref-name" href="#std-bytes-Bytes-cap">std.bytes.Bytes.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L81" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.cap on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-cap"><a class="ref-name" href="#std-bytes-Bytes-cap">std.bytes.Bytes.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L81" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.cap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.cap(b: std.bytes.Bytes) -> u64
@@ -70,7 +70,7 @@ pub fn std.bytes.Bytes.cap(b: std.bytes.Bytes) -> u64
 
 How many bytes `b` can hold before it grows (guard bytes not counted).
 
-<div class="ref-item" id="std-bytes-Bytes-clear"><a class="ref-name" href="#std-bytes-Bytes-clear">std.bytes.Bytes.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L86" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.clear on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-clear"><a class="ref-name" href="#std-bytes-Bytes-clear">std.bytes.Bytes.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L86" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.clear on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.clear(mut b: std.bytes.Bytes)
@@ -78,7 +78,7 @@ pub fn std.bytes.Bytes.clear(mut b: std.bytes.Bytes)
 
 Drops every byte, keeping the capacity: the next request writes into the same block.
 
-<div class="ref-item" id="std-bytes-Bytes-consume"><a class="ref-name" href="#std-bytes-Bytes-consume">std.bytes.Bytes.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1686" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.consume on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-consume"><a class="ref-name" href="#std-bytes-Bytes-consume">std.bytes.Bytes.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1691" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.consume on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.consume(mut b: std.bytes.Bytes, count: u64)
@@ -88,7 +88,7 @@ Drops the first `count` bytes and keeps the capacity: in O(1) when `count == len
 case once every request is handled), else by moving the remaining tail to offset `0`. Traps
 `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-copy_from_slice"><a class="ref-name" href="#std-bytes-Bytes-copy_from_slice">std.bytes.Bytes.copy_from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1104" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_from_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-copy_from_slice"><a class="ref-name" href="#std-bytes-Bytes-copy_from_slice">std.bytes.Bytes.copy_from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1109" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_from_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.copy_from_slice(mut b: std.bytes.Bytes, at: u64, xs: [u8], from: u64, count: u64)
@@ -96,7 +96,7 @@ pub fn std.bytes.Bytes.copy_from_slice(mut b: std.bytes.Bytes, at: u64, xs: [u8]
 
 Copies `xs[from..from + count]` over `b[at..at + count]` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-copy_from_str"><a class="ref-name" href="#std-bytes-Bytes-copy_from_str">std.bytes.Bytes.copy_from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1114" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_from_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-copy_from_str"><a class="ref-name" href="#std-bytes-Bytes-copy_from_str">std.bytes.Bytes.copy_from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1119" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_from_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.copy_from_str(mut b: std.bytes.Bytes, at: u64, s: str, from: u64, count: u64)
@@ -104,7 +104,7 @@ pub fn std.bytes.Bytes.copy_from_str(mut b: std.bytes.Bytes, at: u64, s: str, fr
 
 Copies `s[from..from + count]` over `b[at..at + count]` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-copy_within"><a class="ref-name" href="#std-bytes-Bytes-copy_within">std.bytes.Bytes.copy_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1126" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_within on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-copy_within"><a class="ref-name" href="#std-bytes-Bytes-copy_within">std.bytes.Bytes.copy_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1131" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.copy_within on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.copy_within(mut b: std.bytes.Bytes, dst: u64, src: u64, count: u64)
@@ -114,7 +114,7 @@ Moves `count` bytes from `b[src..src + count]` to `b[dst..dst + count]` within `
 (overlap-safe). Traps `bounds_check` when either range passes `len`; unlike
 [`std.buf.copy_within`](std-vec.html#std-buf-copy_within), it never writes into spare capacity.
 
-<div class="ref-item" id="std-bytes-Bytes-from_vec"><a class="ref-name" href="#std-bytes-Bytes-from_vec">std.bytes.Bytes.from_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L700" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.from_vec on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-from_vec"><a class="ref-name" href="#std-bytes-Bytes-from_vec">std.bytes.Bytes.from_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L705" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.from_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.from_vec(move v: Vec<u8>) -> std.bytes.Bytes
@@ -123,7 +123,7 @@ pub fn std.bytes.Bytes.from_vec(move v: Vec<u8>) -> std.bytes.Bytes
 Consumes `v` and wraps its backing buffer as a `Bytes` without copying: the canonical way a
 `Vec<u8>` becomes a `Bytes` (matches `std.arena.Arena.from_vec`).
 
-<div class="ref-item" id="std-bytes-Bytes-grow"><a class="ref-name" href="#std-bytes-Bytes-grow">std.bytes.Bytes.grow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L190" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.grow on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-grow"><a class="ref-name" href="#std-bytes-Bytes-grow">std.bytes.Bytes.grow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L195" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.grow on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.grow(mut b: std.bytes.Bytes, want: u64)
@@ -135,7 +135,7 @@ with bytes doubles from its block until it fits. The cold half of [`std.bytes.By
 called only when the filled bytes plus `spare` outgrow the block, so a push that fits never
 pays for the capacity arithmetic. Keeps every filled byte.
 
-<div class="ref-item" id="std-bytes-Bytes-into_buf"><a class="ref-name" href="#std-bytes-Bytes-into_buf">std.bytes.Bytes.into_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L682" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_buf on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-into_buf"><a class="ref-name" href="#std-bytes-Bytes-into_buf">std.bytes.Bytes.into_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L687" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_buf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.into_buf(move b: std.bytes.Bytes) -> buf<u8>
@@ -146,7 +146,7 @@ any caller that returns `buf<u8>` or reads the length of what it got.
 `data`'s length is the reserved capacity, so this truncates it to `len`, in place when `b` was
 its only copy.
 
-<div class="ref-item" id="std-bytes-Bytes-into_str"><a class="ref-name" href="#std-bytes-Bytes-into_str">std.bytes.Bytes.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L759" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-into_str"><a class="ref-name" href="#std-bytes-Bytes-into_str">std.bytes.Bytes.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L764" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.into_str(move b: std.bytes.Bytes) -> str fails { std.Malformed }
@@ -157,7 +157,7 @@ into an owned `str` without copying, failing with `Malformed { at }` on invalid 
 freeing `b`'s buffer). An empty buffer returns `""` and drops any reserved block; a non-empty
 buffer retains its capacity on the returned `str` without re-allocating.
 
-<div class="ref-item" id="std-bytes-Bytes-into_str_lossy"><a class="ref-name" href="#std-bytes-Bytes-into_str_lossy">std.bytes.Bytes.into_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L775" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_str_lossy on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-into_str_lossy"><a class="ref-name" href="#std-bytes-Bytes-into_str_lossy">std.bytes.Bytes.into_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L780" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_str_lossy on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.into_str_lossy(move b: std.bytes.Bytes) -> str
@@ -167,7 +167,7 @@ Consumes `b`, validates its filled bytes `0..len` as UTF-8, and transfers its ba
 into an owned `str` without copying when valid. On invalid UTF-8, replaces each maximal
 ill-formed subsequence with `U+FFFD` (matching [`std.text.from_utf8_lossy`](std-text.html#std-text-from_utf8_lossy)).
 
-<div class="ref-item" id="std-bytes-Bytes-into_vec"><a class="ref-name" href="#std-bytes-Bytes-into_vec">std.bytes.Bytes.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L694" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_vec on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-into_vec"><a class="ref-name" href="#std-bytes-Bytes-into_vec">std.bytes.Bytes.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L699" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.into_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.into_vec(move b: std.bytes.Bytes) -> Vec<u8>
@@ -176,19 +176,19 @@ pub fn std.bytes.Bytes.into_vec(move b: std.bytes.Bytes) -> Vec<u8>
 Consumes `b` and returns its filled bytes `0..len` as an owned `Vec<u8>` without copying,
 truncating any spare tail in place when `b` is uniquely owned.
 
-<div class="ref-item" id="std-bytes-Bytes-is_empty"><a class="ref-name" href="#std-bytes-Bytes-is_empty">std.bytes.Bytes.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L75" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-is_empty"><a class="ref-name" href="#std-bytes-Bytes-is_empty">std.bytes.Bytes.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L75" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.is_empty(b: std.bytes.Bytes) -> bool
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-len"><a class="ref-name" href="#std-bytes-Bytes-len">std.bytes.Bytes.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L70" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-len"><a class="ref-name" href="#std-bytes-Bytes-len">std.bytes.Bytes.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L70" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.len(b: std.bytes.Bytes) -> u64
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-new"><a class="ref-name" href="#std-bytes-Bytes-new">std.bytes.Bytes.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L39" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-new"><a class="ref-name" href="#std-bytes-Bytes-new">std.bytes.Bytes.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L39" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.new() -> std.bytes.Bytes
@@ -196,19 +196,19 @@ pub fn std.bytes.Bytes.new() -> std.bytes.Bytes
 
 An empty buffer that grows on its first push.
 
-<div class="ref-item" id="std-bytes-Bytes-push_byte"><a class="ref-name" href="#std-bytes-Bytes-push_byte">std.bytes.Bytes.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L836" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_byte"><a class="ref-name" href="#std-bytes-Bytes-push_byte">std.bytes.Bytes.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L841" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_byte(mut b: std.bytes.Bytes, x: u8)
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-push_bytes"><a class="ref-name" href="#std-bytes-Bytes-push_bytes">std.bytes.Bytes.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1225" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_bytes"><a class="ref-name" href="#std-bytes-Bytes-push_bytes">std.bytes.Bytes.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1230" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_bytes(mut b: std.bytes.Bytes, xs: [u8])
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-push_hex"><a class="ref-name" href="#std-bytes-Bytes-push_hex">std.bytes.Bytes.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1313" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_hex on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_hex"><a class="ref-name" href="#std-bytes-Bytes-push_hex">std.bytes.Bytes.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1318" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_hex(mut b: std.bytes.Bytes, x: u64, width: u64, case: std.enc.Case)
@@ -218,7 +218,7 @@ Appends `x` as hex digits in `case`, most significant first, zero-filled to at l
 `width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate),
 straight into the spare tail: the one integer hex writer in std, with no temporary.
 
-<div class="ref-item" id="std-bytes-Bytes-push_hex_decoded"><a class="ref-name" href="#std-bytes-Bytes-push_hex_decoded">std.bytes.Bytes.push_hex_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1330" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_hex_decoded on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_hex_decoded"><a class="ref-name" href="#std-bytes-Bytes-push_hex_decoded">std.bytes.Bytes.push_hex_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1335" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_hex_decoded on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_hex_decoded(mut b: std.bytes.Bytes, s: str) -> u64 fails { std.Malformed }
@@ -229,7 +229,7 @@ spare tail without zero-filling it first. Fails `Malformed { at }` at `s.len` on
 length or at the first invalid byte offset, leaving `b.len` unchanged so partial or
 uninitialized tail bytes are never exposed.
 
-<div class="ref-item" id="std-bytes-Bytes-push_i64"><a class="ref-name" href="#std-bytes-Bytes-push_i64">std.bytes.Bytes.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1192" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_i64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_i64"><a class="ref-name" href="#std-bytes-Bytes-push_i64">std.bytes.Bytes.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1197" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_i64(mut b: std.bytes.Bytes, x: i64)
@@ -237,7 +237,7 @@ pub fn std.bytes.Bytes.push_i64(mut b: std.bytes.Bytes, x: i64)
 
 Appends a signed decimal integer straight into `b`'s spare tail, including the most negative i64.
 
-<div class="ref-item" id="std-bytes-Bytes-push_scalar"><a class="ref-name" href="#std-bytes-Bytes-push_scalar">std.bytes.Bytes.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1276" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_scalar on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_scalar"><a class="ref-name" href="#std-bytes-Bytes-push_scalar">std.bytes.Bytes.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1281" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_scalar on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_scalar(mut b: std.bytes.Bytes, input: u32) -> u64
@@ -246,13 +246,13 @@ pub fn std.bytes.Bytes.push_scalar(mut b: std.bytes.Bytes, input: u32) -> u64
 Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that
 took. Invalid scalars append U+FFFD, matching `std.text.from_scalar`.
 
-<div class="ref-item" id="std-bytes-Bytes-push_str"><a class="ref-name" href="#std-bytes-Bytes-push_str">std.bytes.Bytes.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1255" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_str"><a class="ref-name" href="#std-bytes-Bytes-push_str">std.bytes.Bytes.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1260" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_str(mut b: std.bytes.Bytes, s: str)
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-push_str_range"><a class="ref-name" href="#std-bytes-Bytes-push_str_range">std.bytes.Bytes.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1147" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_str_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_str_range"><a class="ref-name" href="#std-bytes-Bytes-push_str_range">std.bytes.Bytes.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1152" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_str_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_str_range(mut b: std.bytes.Bytes, s: str, from: u64, count: u64)
@@ -260,7 +260,7 @@ pub fn std.bytes.Bytes.push_str_range(mut b: std.bytes.Bytes, s: str, from: u64,
 
 Appends `s[from..from + count]` directly into `b` without allocating an intermediate slice.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u16_be"><a class="ref-name" href="#std-bytes-Bytes-push_u16_be">std.bytes.Bytes.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1023" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u16_be"><a class="ref-name" href="#std-bytes-Bytes-push_u16_be">std.bytes.Bytes.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1028" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u16_be(mut b: std.bytes.Bytes, v: u16)
@@ -268,7 +268,7 @@ pub fn std.bytes.Bytes.push_u16_be(mut b: std.bytes.Bytes, v: u16)
 
 Appends `v`'s two big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u16_le"><a class="ref-name" href="#std-bytes-Bytes-push_u16_le">std.bytes.Bytes.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L877" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u16_le"><a class="ref-name" href="#std-bytes-Bytes-push_u16_le">std.bytes.Bytes.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L882" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u16_le(mut b: std.bytes.Bytes, v: u16)
@@ -276,7 +276,7 @@ pub fn std.bytes.Bytes.push_u16_le(mut b: std.bytes.Bytes, v: u16)
 
 Appends `v`'s two little-endian bytes: inline fast path when 2 spare bytes fit, cold reserve otherwise.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u24_be"><a class="ref-name" href="#std-bytes-Bytes-push_u24_be">std.bytes.Bytes.push_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1040" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u24_be"><a class="ref-name" href="#std-bytes-Bytes-push_u24_be">std.bytes.Bytes.push_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1045" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u24_be(mut b: std.bytes.Bytes, v: u32)
@@ -284,7 +284,7 @@ pub fn std.bytes.Bytes.push_u24_be(mut b: std.bytes.Bytes, v: u32)
 
 Appends the low 24 bits of `v` as three big-endian bytes, ignoring the high byte.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u24_le"><a class="ref-name" href="#std-bytes-Bytes-push_u24_le">std.bytes.Bytes.push_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L905" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u24_le"><a class="ref-name" href="#std-bytes-Bytes-push_u24_le">std.bytes.Bytes.push_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L910" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u24_le(mut b: std.bytes.Bytes, v: u32)
@@ -292,7 +292,7 @@ pub fn std.bytes.Bytes.push_u24_le(mut b: std.bytes.Bytes, v: u32)
 
 Appends the low 24 bits of `v` as three little-endian bytes, ignoring the high byte.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u32_be"><a class="ref-name" href="#std-bytes-Bytes-push_u32_be">std.bytes.Bytes.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1057" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u32_be"><a class="ref-name" href="#std-bytes-Bytes-push_u32_be">std.bytes.Bytes.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1062" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u32_be(mut b: std.bytes.Bytes, v: u32)
@@ -300,7 +300,7 @@ pub fn std.bytes.Bytes.push_u32_be(mut b: std.bytes.Bytes, v: u32)
 
 Appends `v`'s four big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u32_le"><a class="ref-name" href="#std-bytes-Bytes-push_u32_le">std.bytes.Bytes.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L932" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u32_le"><a class="ref-name" href="#std-bytes-Bytes-push_u32_le">std.bytes.Bytes.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L937" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u32_le(mut b: std.bytes.Bytes, v: u32)
@@ -308,7 +308,7 @@ pub fn std.bytes.Bytes.push_u32_le(mut b: std.bytes.Bytes, v: u32)
 
 Appends `v`'s four little-endian bytes: one reserve, one unaligned word store.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u64"><a class="ref-name" href="#std-bytes-Bytes-push_u64">std.bytes.Bytes.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1168" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u64"><a class="ref-name" href="#std-bytes-Bytes-push_u64">std.bytes.Bytes.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1173" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u64(mut b: std.bytes.Bytes, x: u64)
@@ -317,7 +317,7 @@ pub fn std.bytes.Bytes.push_u64(mut b: std.bytes.Bytes, x: u64)
 Appends an unsigned decimal integer straight into `b`'s spare tail with zero `Arena` or
 temporary heap allocation.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u64_be"><a class="ref-name" href="#std-bytes-Bytes-push_u64_be">std.bytes.Bytes.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1063" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u64_be"><a class="ref-name" href="#std-bytes-Bytes-push_u64_be">std.bytes.Bytes.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1068" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u64_be(mut b: std.bytes.Bytes, v: u64)
@@ -325,7 +325,7 @@ pub fn std.bytes.Bytes.push_u64_be(mut b: std.bytes.Bytes, v: u64)
 
 Appends `v`'s eight big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-bytes-Bytes-push_u64_le"><a class="ref-name" href="#std-bytes-Bytes-push_u64_le">std.bytes.Bytes.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L959" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-push_u64_le"><a class="ref-name" href="#std-bytes-Bytes-push_u64_le">std.bytes.Bytes.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L964" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.push_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.push_u64_le(mut b: std.bytes.Bytes, v: u64)
@@ -333,7 +333,7 @@ pub fn std.bytes.Bytes.push_u64_le(mut b: std.bytes.Bytes, v: u64)
 
 Appends `v`'s eight little-endian bytes: inline fast path when 8 spare bytes fit, cold reserve otherwise.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u16_be"><a class="ref-name" href="#std-bytes-Bytes-put_u16_be">std.bytes.Bytes.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1069" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u16_be"><a class="ref-name" href="#std-bytes-Bytes-put_u16_be">std.bytes.Bytes.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1074" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u16_be(mut b: std.bytes.Bytes, at: u64, v: u16)
@@ -341,7 +341,7 @@ pub fn std.bytes.Bytes.put_u16_be(mut b: std.bytes.Bytes, at: u64, v: u16)
 
 Overwrites two big-endian bytes at `at..at + 2` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u16_le"><a class="ref-name" href="#std-bytes-Bytes-put_u16_le">std.bytes.Bytes.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L976" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u16_le"><a class="ref-name" href="#std-bytes-Bytes-put_u16_le">std.bytes.Bytes.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L981" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u16_le(mut b: std.bytes.Bytes, at: u64, v: u16)
@@ -349,7 +349,7 @@ pub fn std.bytes.Bytes.put_u16_le(mut b: std.bytes.Bytes, at: u64, v: u16)
 
 Overwrites two little-endian bytes at `at..at + 2` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u24_be"><a class="ref-name" href="#std-bytes-Bytes-put_u24_be">std.bytes.Bytes.put_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1076" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u24_be"><a class="ref-name" href="#std-bytes-Bytes-put_u24_be">std.bytes.Bytes.put_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1081" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u24_be(mut b: std.bytes.Bytes, at: u64, v: u32)
@@ -358,7 +358,7 @@ pub fn std.bytes.Bytes.put_u24_be(mut b: std.bytes.Bytes, at: u64, v: u32)
 Overwrites `at..at + 3` with the low 24 bits of `v` in big-endian order, ignoring the high
 byte. Traps `bounds_check` past `len` before writing any byte.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u24_le"><a class="ref-name" href="#std-bytes-Bytes-put_u24_le">std.bytes.Bytes.put_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L987" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u24_le"><a class="ref-name" href="#std-bytes-Bytes-put_u24_le">std.bytes.Bytes.put_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L992" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u24_le(mut b: std.bytes.Bytes, at: u64, v: u32)
@@ -367,7 +367,7 @@ pub fn std.bytes.Bytes.put_u24_le(mut b: std.bytes.Bytes, at: u64, v: u32)
 Overwrites `at..at + 3` with the low 24 bits of `v` in little-endian order, ignoring the high
 byte. Traps `bounds_check` past `len` before writing any byte.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u32_be"><a class="ref-name" href="#std-bytes-Bytes-put_u32_be">std.bytes.Bytes.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1092" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u32_be"><a class="ref-name" href="#std-bytes-Bytes-put_u32_be">std.bytes.Bytes.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1097" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u32_be(mut b: std.bytes.Bytes, at: u64, v: u32)
@@ -375,7 +375,7 @@ pub fn std.bytes.Bytes.put_u32_be(mut b: std.bytes.Bytes, at: u64, v: u32)
 
 Overwrites four big-endian bytes at `at..at + 4` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u32_le"><a class="ref-name" href="#std-bytes-Bytes-put_u32_le">std.bytes.Bytes.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1003" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u32_le"><a class="ref-name" href="#std-bytes-Bytes-put_u32_le">std.bytes.Bytes.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1008" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u32_le(mut b: std.bytes.Bytes, at: u64, v: u32)
@@ -383,7 +383,7 @@ pub fn std.bytes.Bytes.put_u32_le(mut b: std.bytes.Bytes, at: u64, v: u32)
 
 Overwrites four little-endian bytes at `at..at + 4` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u64_be"><a class="ref-name" href="#std-bytes-Bytes-put_u64_be">std.bytes.Bytes.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1098" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u64_be"><a class="ref-name" href="#std-bytes-Bytes-put_u64_be">std.bytes.Bytes.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1103" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u64_be(mut b: std.bytes.Bytes, at: u64, v: u64)
@@ -391,7 +391,7 @@ pub fn std.bytes.Bytes.put_u64_be(mut b: std.bytes.Bytes, at: u64, v: u64)
 
 Overwrites eight big-endian bytes at `at..at + 8` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-put_u64_le"><a class="ref-name" href="#std-bytes-Bytes-put_u64_le">std.bytes.Bytes.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1013" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-put_u64_le"><a class="ref-name" href="#std-bytes-Bytes-put_u64_le">std.bytes.Bytes.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1018" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.put_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.put_u64_le(mut b: std.bytes.Bytes, at: u64, v: u64)
@@ -399,7 +399,7 @@ pub fn std.bytes.Bytes.put_u64_le(mut b: std.bytes.Bytes, at: u64, v: u64)
 
 Overwrites eight little-endian bytes at `at..at + 8` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-read_at"><a class="ref-name" href="#std-bytes-Bytes-read_at">std.bytes.Bytes.read_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1637" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_at on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-read_at"><a class="ref-name" href="#std-bytes-Bytes-read_at">std.bytes.Bytes.read_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1642" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.read_at(mut b: std.bytes.Bytes, raw: i32, at: u64, len: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -420,7 +420,7 @@ than `len` only at end of file or the POSIX file-limit clamp. Bytes appended bef
 error stay in `b`. Worker threads can't hold a `linear` `std.os.Fd`, but they can share one
 open file by its raw descriptor and each read their own range of it.
 
-<div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd">std.bytes.Bytes.read_from_borrowed_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1503" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_borrowed_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd">std.bytes.Bytes.read_from_borrowed_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1508" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_borrowed_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.read_from_borrowed_fd(mut b: std.bytes.Bytes, fd: std.os.BorrowedFd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -434,7 +434,7 @@ error leaves `b`'s contents and length unchanged (capacity may have grown). Use
 [`std.bytes.Bytes.read_from_borrowed_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd_upto) when you need a strict cap (including `0`) on
 bytes read.
 
-<div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd_upto">std.bytes.Bytes.read_from_borrowed_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1525" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_borrowed_fd_upto on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_borrowed_fd_upto">std.bytes.Bytes.read_from_borrowed_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1530" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_borrowed_fd_upto on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.read_from_borrowed_fd_upto(mut b: std.bytes.Bytes, fd: std.os.BorrowedFd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -449,7 +449,7 @@ free (failing `ENOMEM` when `b.len` plus that cap would overflow `u64`), returns
 it read (`0` is end of file), retries `EINTR`, and leaves `b`'s contents unchanged on any other
 error.
 
-<div class="ref-item" id="std-bytes-Bytes-read_from_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd">std.bytes.Bytes.read_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1513" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-read_from_fd"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd">std.bytes.Bytes.read_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1518" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.read_from_fd(mut b: std.bytes.Bytes, fd: std.os.Fd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -459,7 +459,7 @@ Reads once from `fd` straight into `b`'s spare tail; owning-descriptor counterpa
 [`std.bytes.Bytes.read_from_borrowed_fd`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd). Use [`std.bytes.Bytes.read_from_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_fd_upto) when you
 need a strict cap (including `0`) on bytes read.
 
-<div class="ref-item" id="std-bytes-Bytes-read_from_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd_upto">std.bytes.Bytes.read_from_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1538" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_fd_upto on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-read_from_fd_upto"><a class="ref-name" href="#std-bytes-Bytes-read_from_fd_upto">std.bytes.Bytes.read_from_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1543" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.read_from_fd_upto on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.read_from_fd_upto(mut b: std.bytes.Bytes, fd: std.os.Fd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -468,7 +468,7 @@ pub fn std.bytes.Bytes.read_from_fd_upto(mut b: std.bytes.Bytes, fd: std.os.Fd, 
 Reads once from `fd` straight into `b`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`;
 owning-descriptor counterpart of [`std.bytes.Bytes.read_from_borrowed_fd_upto`](std-bytes.html#std-bytes-Bytes-read_from_borrowed_fd_upto).
 
-<div class="ref-item" id="std-bytes-Bytes-recv_from_fd"><a class="ref-name" href="#std-bytes-Bytes-recv_from_fd">std.bytes.Bytes.recv_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1563" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.recv_from_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-recv_from_fd"><a class="ref-name" href="#std-bytes-Bytes-recv_from_fd">std.bytes.Bytes.recv_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1568" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.recv_from_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.recv_from_fd(mut b: std.bytes.Bytes, fd: std.os.Fd, probe: u64) -> std.sys.DatagramInfo needs { std.os.Libc } fails { std.os.Errno }
@@ -482,7 +482,7 @@ The tail is never zero-filled first and nothing past the received bytes is publi
 unchanged. POSIX only: fails `ENOSYS` before reserving on Windows and WASM (see
 [`std.os.recv_from_slice`](std-os.html#std-os-recv_from_slice)).
 
-<div class="ref-item" id="std-bytes-Bytes-reserve"><a class="ref-name" href="#std-bytes-Bytes-reserve">std.bytes.Bytes.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L200" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.reserve on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-reserve"><a class="ref-name" href="#std-bytes-Bytes-reserve">std.bytes.Bytes.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L205" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.reserve on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.reserve(mut b: std.bytes.Bytes, spare: u64)
@@ -492,7 +492,7 @@ Makes room for `spare` bytes past `len`, growing through [`std.bytes.Bytes.grow`
 block is full. `@inline` so a push is one `len + spare <= cap` compare and its store, never a
 call a byte.
 
-<div class="ref-item" id="std-bytes-Bytes-resize"><a class="ref-name" href="#std-bytes-Bytes-resize">std.bytes.Bytes.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L97" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.resize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-resize"><a class="ref-name" href="#std-bytes-Bytes-resize">std.bytes.Bytes.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L97" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.resize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.resize(mut b: std.bytes.Bytes, new_len: u64, fill: u8)
@@ -501,7 +501,7 @@ pub fn std.bytes.Bytes.resize(mut b: std.bytes.Bytes, new_len: u64, fill: u8)
 Sets `b`'s filled length to `new_len`, truncating in place when `new_len <= len` and
 filling `len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
-<div class="ref-item" id="std-bytes-Bytes-set"><a class="ref-name" href="#std-bytes-Bytes-set">std.bytes.Bytes.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L814" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.set on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-set"><a class="ref-name" href="#std-bytes-Bytes-set">std.bytes.Bytes.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L819" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.set on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.set(mut b: std.bytes.Bytes, i: u64, v: u8)
@@ -509,7 +509,7 @@ pub fn std.bytes.Bytes.set(mut b: std.bytes.Bytes, i: u64, v: u8)
 
 Writes `v` at byte `i`. Traps `bounds_check` at or past `len`, like [`std.bytes.Bytes.byte`](std-bytes.html#std-bytes-Bytes-byte).
 
-<div class="ref-item" id="std-bytes-Bytes-slice_mut"><a class="ref-name" href="#std-bytes-Bytes-slice_mut">std.bytes.Bytes.slice_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L737" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.slice_mut on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-slice_mut"><a class="ref-name" href="#std-bytes-Bytes-slice_mut">std.bytes.Bytes.slice_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L742" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.slice_mut on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.slice_mut(mut b: std.bytes.Bytes, from: u64, to: u64) -> [u8]
@@ -517,7 +517,7 @@ pub fn std.bytes.Bytes.slice_mut(mut b: std.bytes.Bytes, from: u64, to: u64) -> 
 
 Mutable view of initialized bytes `from..to` (`from <= to <= len`). Traps `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-to_str"><a class="ref-name" href="#std-bytes-Bytes-to_str">std.bytes.Bytes.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L750" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-to_str"><a class="ref-name" href="#std-bytes-Bytes-to_str">std.bytes.Bytes.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L755" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.to_str(b: std.bytes.Bytes) -> str fails { std.Malformed }
@@ -527,7 +527,7 @@ Validates filled bytes `0..len` as UTF-8 and copies them into an owned `str`, fa
 `Malformed { at }` on invalid UTF-8. Prefer [`std.bytes.Bytes.into_str`](std-bytes.html#std-bytes-Bytes-into_str) when `b` is no longer
 needed.
 
-<div class="ref-item" id="std-bytes-Bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-Bytes-to_str_ascii">std.bytes.Bytes.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L800" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-Bytes-to_str_ascii">std.bytes.Bytes.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L805" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.to_str_ascii(b: std.bytes.Bytes) -> str fails { std.Malformed }
@@ -535,7 +535,7 @@ pub fn std.bytes.Bytes.to_str_ascii(b: std.bytes.Bytes) -> str fails { std.Malfo
 
 [`std.bytes.to_str_ascii`](std-bytes.html#std-bytes-to_str_ascii) over the filled bytes `0..len`, ignoring any spare tail.
 
-<div class="ref-item" id="std-bytes-Bytes-to_str_range"><a class="ref-name" href="#std-bytes-Bytes-to_str_range">std.bytes.Bytes.to_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L794" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-to_str_range"><a class="ref-name" href="#std-bytes-Bytes-to_str_range">std.bytes.Bytes.to_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L799" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.to_str_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.to_str_range(b: std.bytes.Bytes, from: u64, to: u64) -> str fails { std.Malformed }
@@ -544,7 +544,7 @@ pub fn std.bytes.Bytes.to_str_range(b: std.bytes.Bytes, from: u64, to: u64) -> s
 Validates `from..to` (`from <= to <= len`) as UTF-8 and copies them into an owned `str`,
 trapping `bounds_check` past `len` and failing with `Malformed { at }` on invalid UTF-8.
 
-<div class="ref-item" id="std-bytes-Bytes-truncate"><a class="ref-name" href="#std-bytes-Bytes-truncate">std.bytes.Bytes.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L91" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.truncate on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-truncate"><a class="ref-name" href="#std-bytes-Bytes-truncate">std.bytes.Bytes.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L91" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.truncate on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.truncate(mut b: std.bytes.Bytes, len: u64)
@@ -552,7 +552,7 @@ pub fn std.bytes.Bytes.truncate(mut b: std.bytes.Bytes, len: u64)
 
 Keeps the first `len` bytes and the capacity, like [`std.bytes.Bytes.clear`](std-bytes.html#std-bytes-Bytes-clear).
 
-<div class="ref-item" id="std-bytes-Bytes-truncate_zeroize"><a class="ref-name" href="#std-bytes-Bytes-truncate_zeroize">std.bytes.Bytes.truncate_zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L157" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.truncate_zeroize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-truncate_zeroize"><a class="ref-name" href="#std-bytes-Bytes-truncate_zeroize">std.bytes.Bytes.truncate_zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L162" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.truncate_zeroize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.truncate_zeroize(mut b: std.bytes.Bytes, len: u64)
@@ -560,7 +560,7 @@ pub fn std.bytes.Bytes.truncate_zeroize(mut b: std.bytes.Bytes, len: u64)
 
 Wipes `len..b.len` via volatile memset and truncates `b` to `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-view_of"><a class="ref-name" href="#std-bytes-Bytes-view_of">std.bytes.Bytes.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L674" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_of on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-view_of"><a class="ref-name" href="#std-bytes-Bytes-view_of">std.bytes.Bytes.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L679" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.view_of(b: std.bytes.Bytes) -> [u8]
@@ -568,7 +568,7 @@ pub fn std.bytes.Bytes.view_of(b: std.bytes.Bytes) -> [u8]
 
 The filled bytes `0..len`, without copying them.
 
-<div class="ref-item" id="std-bytes-Bytes-view_range"><a class="ref-name" href="#std-bytes-Bytes-view_range">std.bytes.Bytes.view_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L726" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-view_range"><a class="ref-name" href="#std-bytes-Bytes-view_range">std.bytes.Bytes.view_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L731" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.view_range(b: std.bytes.Bytes, from: u64, to: u64) -> [u8]
@@ -576,7 +576,7 @@ pub fn std.bytes.Bytes.view_range(b: std.bytes.Bytes, from: u64, to: u64) -> [u8
 
 Subslice `from..to` of filled bytes `0..len`, without copying. Traps `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-view_span"><a class="ref-name" href="#std-bytes-Bytes-view_span">std.bytes.Bytes.view_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L718" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_span on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-view_span"><a class="ref-name" href="#std-bytes-Bytes-view_span">std.bytes.Bytes.view_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L723" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.view_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.view_span(b: std.bytes.Bytes, s: std.bytes.Span) -> [u8]
@@ -584,13 +584,13 @@ pub fn std.bytes.Bytes.view_span(b: std.bytes.Bytes, s: std.bytes.Span) -> [u8]
 
 The bytes `s` covers, without copying them. Traps `bounds_check` when `s` ends past `len`.
 
-<div class="ref-item" id="std-bytes-Bytes-with_capacity"><a class="ref-name" href="#std-bytes-Bytes-with_capacity">std.bytes.Bytes.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L43" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-with_capacity"><a class="ref-name" href="#std-bytes-Bytes-with_capacity">std.bytes.Bytes.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L43" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.with_capacity(cap: u64) -> std.bytes.Bytes
 ```
 
-<div class="ref-item" id="std-bytes-Bytes-write_spare"><a class="ref-name" href="#std-bytes-Bytes-write_spare">std.bytes.Bytes.write_spare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L627" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.write_spare on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-write_spare"><a class="ref-name" href="#std-bytes-Bytes-write_spare">std.bytes.Bytes.write_spare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L632" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.write_spare on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.write_spare(mut b: std.bytes.Bytes, max_add: u64, f: |mut std.bytes.SpareWriter| -> () fails E) -> u64 fails E
@@ -601,7 +601,7 @@ Reserves room for `max_add` bytes past `len` without zero-filling them, hands `f
 success. Unwritten tail bytes are never readable or committable. If `f` fails or exits early,
 `b` is restored to its prior length. Traps `integer_overflow` if `len + max_add` overflows.
 
-<div class="ref-item" id="std-bytes-Bytes-zeroed"><a class="ref-name" href="#std-bytes-Bytes-zeroed">std.bytes.Bytes.zeroed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L61" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.zeroed on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-zeroed"><a class="ref-name" href="#std-bytes-Bytes-zeroed">std.bytes.Bytes.zeroed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L61" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.zeroed on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.zeroed(len: u64) -> std.bytes.Bytes
@@ -609,7 +609,7 @@ pub fn std.bytes.Bytes.zeroed(len: u64) -> std.bytes.Bytes
 
 `len` zero-filled bytes (`0..len` initialized to `0u8`). An empty request allocates nothing.
 
-<div class="ref-item" id="std-bytes-Bytes-zeroize"><a class="ref-name" href="#std-bytes-Bytes-zeroize">std.bytes.Bytes.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L122" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.zeroize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Bytes-zeroize"><a class="ref-name" href="#std-bytes-Bytes-zeroize">std.bytes.Bytes.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L127" target="_blank" rel="noopener" aria-label="std.bytes.Bytes.zeroize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Bytes.zeroize(mut b: std.bytes.Bytes)
@@ -619,7 +619,7 @@ Wipes the full backing block via volatile memset and resets `len` to `0`, keepin
 A buffer adopted by [`std.bytes.Bytes.from_vec`](std-bytes.html#std-bytes-Bytes-from_vec) can own a block larger than `cap` (a `Vec`
 shortened by `truncate`, `pop` or `clear`), so its spare tail is wiped too.
 
-<div class="ref-item" id="std-bytes-count_byte"><a class="ref-name" href="#std-bytes-count_byte">std.bytes.count_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2627" target="_blank" rel="noopener" aria-label="std.bytes.count_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-count_byte"><a class="ref-name" href="#std-bytes-count_byte">std.bytes.count_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2655" target="_blank" rel="noopener" aria-label="std.bytes.count_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.count_byte(d: [u8], c: u8) -> u64
@@ -630,7 +630,7 @@ Uses overlapping 8/16/32-byte popcount probes for `8..=64` bytes, 4-way `u8x32` 
 accumulators (up to 255 steps = 32,640 bytes before widening to `i16x16`, max `32,640 <= i16.MAX`)
 for `>= 512` bytes, and 64/32-byte bitmask popcount for remaining tails.
 
-<div class="ref-item" id="std-bytes-decode_utf8_at"><a class="ref-name" href="#std-bytes-decode_utf8_at">std.bytes.decode_utf8_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1817" target="_blank" rel="noopener" aria-label="std.bytes.decode_utf8_at on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-decode_utf8_at"><a class="ref-name" href="#std-bytes-decode_utf8_at">std.bytes.decode_utf8_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1822" target="_blank" rel="noopener" aria-label="std.bytes.decode_utf8_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.decode_utf8_at(bytes: [u8], i: u64) -> std.text.Decoded fails { std.Malformed }
@@ -641,7 +641,7 @@ Validates and decodes one RFC 3629 UTF-8 scalar starting at `bytes[i]`, returnin
 `read_utf8_byte` with [`std.bytes.utf8_step`](std-bytes.html#std-bytes-utf8_step), failing `std.Malformed { at }` at
 `bytes.len` when `i >= bytes.len` or at the first invalid or truncated byte.
 
-<div class="ref-item" id="std-bytes-each_line"><a class="ref-name" href="#std-bytes-each_line">std.bytes.each_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1444" target="_blank" rel="noopener" aria-label="std.bytes.each_line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-each_line"><a class="ref-name" href="#std-bytes-each_line">std.bytes.each_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1449" target="_blank" rel="noopener" aria-label="std.bytes.each_line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.each_line(src: [u8], mut out: std.bytes.Bytes, line: |[u8], mut std.bytes.Bytes| -> ())
@@ -652,7 +652,7 @@ at each `\n`, with a `\r` before it dropped, and no empty line after a final `\n
 `"a\r\n\nb"` are `a`, an empty line, then `b`). The line body of a `std.os.filter`:
 `std.os.filter(|s: [u8], mut o: std.bytes.Bytes| -> () { std.bytes.each_line(s, mut o, f) })`.
 
-<div class="ref-item" id="std-bytes-encode_utf8_at"><a class="ref-name" href="#std-bytes-encode_utf8_at">std.bytes.encode_utf8_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1831" target="_blank" rel="noopener" aria-label="std.bytes.encode_utf8_at on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-encode_utf8_at"><a class="ref-name" href="#std-bytes-encode_utf8_at">std.bytes.encode_utf8_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1836" target="_blank" rel="noopener" aria-label="std.bytes.encode_utf8_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.encode_utf8_at(mut dst: [u8], at: u64, cp: u32) -> u64 fails { std.Malformed }
@@ -662,7 +662,7 @@ Encodes Unicode scalar `cp` as UTF-8 into `dst[at..at + width]` and returns `wid
 Fails `std.Malformed { at }` when `cp` is a surrogate (`0xD800..=0xDFFF`) or above `0x10FFFF`.
 Traps `bounds_check` before writing any byte when `at + width > dst.len`.
 
-<div class="ref-item" id="std-bytes-ends_with"><a class="ref-name" href="#std-bytes-ends_with">std.bytes.ends_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2476" target="_blank" rel="noopener" aria-label="std.bytes.ends_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ends_with"><a class="ref-name" href="#std-bytes-ends_with">std.bytes.ends_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2504" target="_blank" rel="noopener" aria-label="std.bytes.ends_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ends_with(d: [u8], suffix: [u8]) -> bool
@@ -670,17 +670,16 @@ pub fn std.bytes.ends_with(d: [u8], suffix: [u8]) -> bool
 
 Whether `d` ends with `suffix`. An empty suffix matches every slice.
 
-<div class="ref-item" id="std-bytes-eq"><a class="ref-name" href="#std-bytes-eq">std.bytes.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2449" target="_blank" rel="noopener" aria-label="std.bytes.eq on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-eq"><a class="ref-name" href="#std-bytes-eq">std.bytes.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2473" target="_blank" rel="noopener" aria-label="std.bytes.eq on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.eq(a: [u8], b: [u8]) -> bool
 ```
 
-Whether `a` and `b` hold the same bytes: checks lengths first, returns `true` for empty slices,
-compares `4..=16` bytes inline with overlapping scalar loads, and delegates all other lengths
-to `eq_other` (which handles `1..=3` and `17..=64` bytes, forwarding longer pairs to `eq_long`).
+Whether `a` and `b` hold the same bytes: checks lengths first, compares `0..=64` bytes with
+overlapping scalar and SIMD loads, and forwards longer pairs out of line to `eq_long`.
 
-<div class="ref-item" id="std-bytes-filter_str"><a class="ref-name" href="#std-bytes-filter_str">std.bytes.filter_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1462" target="_blank" rel="noopener" aria-label="std.bytes.filter_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-filter_str"><a class="ref-name" href="#std-bytes-filter_str">std.bytes.filter_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1467" target="_blank" rel="noopener" aria-label="std.bytes.filter_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.filter_str(input: str, body: |[u8], mut std.bytes.Bytes| -> ()) -> str fails { std.Malformed }
@@ -691,7 +690,7 @@ What `std.os.filter(body)` would print for stdin `input`, with no I/O: a filter'
 UTF-8 rather than hiding the bytes; push bytes into a `Bytes` and call `body` directly to
 test raw input or output.
 
-<div class="ref-item" id="std-bytes-is_ascii"><a class="ref-name" href="#std-bytes-is_ascii">std.bytes.is_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1966" target="_blank" rel="noopener" aria-label="std.bytes.is_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-is_ascii"><a class="ref-name" href="#std-bytes-is_ascii">std.bytes.is_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1971" target="_blank" rel="noopener" aria-label="std.bytes.is_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.is_ascii(d: [u8]) -> bool
@@ -700,7 +699,7 @@ pub fn std.bytes.is_ascii(d: [u8]) -> bool
 Whether every byte of `d` is ASCII (under 128), without allocating or copying: no byte
 at or above `128` in the whole view.
 
-<div class="ref-item" id="std-bytes-is_space"><a class="ref-name" href="#std-bytes-is_space">std.bytes.is_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2586" target="_blank" rel="noopener" aria-label="std.bytes.is_space on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-is_space"><a class="ref-name" href="#std-bytes-is_space">std.bytes.is_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2614" target="_blank" rel="noopener" aria-label="std.bytes.is_space on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.is_space(c: u8) -> bool
@@ -709,7 +708,7 @@ pub fn std.bytes.is_space(c: u8) -> bool
 Whether `c` is a space in the C locale (`isspace`): tab, newline, vertical tab, form feed,
 carriage return or space. Unlike `std.text.is_ascii_space`, it includes vertical tab (11).
 
-<div class="ref-item" id="std-bytes-is_valid_utf8"><a class="ref-name" href="#std-bytes-is_valid_utf8">std.bytes.is_valid_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2191" target="_blank" rel="noopener" aria-label="std.bytes.is_valid_utf8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-is_valid_utf8"><a class="ref-name" href="#std-bytes-is_valid_utf8">std.bytes.is_valid_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2196" target="_blank" rel="noopener" aria-label="std.bytes.is_valid_utf8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.is_valid_utf8(bytes: [u8]) -> bool
@@ -718,7 +717,7 @@ pub fn std.bytes.is_valid_utf8(bytes: [u8]) -> bool
 Whether `bytes` is well-formed UTF-8, without allocating or copying. Call
 `std.bytes.validate_utf8` when you need the byte offset of the first invalid byte.
 
-<div class="ref-item" id="std-bytes-is_valid_utf8_range"><a class="ref-name" href="#std-bytes-is_valid_utf8_range">std.bytes.is_valid_utf8_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2208" target="_blank" rel="noopener" aria-label="std.bytes.is_valid_utf8_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-is_valid_utf8_range"><a class="ref-name" href="#std-bytes-is_valid_utf8_range">std.bytes.is_valid_utf8_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2213" target="_blank" rel="noopener" aria-label="std.bytes.is_valid_utf8_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.is_valid_utf8_range(bytes: [u8], from: u64, to: u64) -> bool requires from <= to && to <= bytes.len
@@ -732,7 +731,7 @@ directly in `bytes` via `kl_eval32` until `bytes[to]` is covered (reading at mos
 past `to`). On any edge window or nonzero error lane (including invalid bytes in the lookahead),
 falls back to [`std.bytes.is_valid_utf8`](std-bytes.html#std-bytes-is_valid_utf8) on `bytes[from..to]`.
 
-<div class="ref-item" id="std-bytes-load_i16_be"><a class="ref-name" href="#std-bytes-load_i16_be">std.bytes.load_i16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2364" target="_blank" rel="noopener" aria-label="std.bytes.load_i16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i16_be"><a class="ref-name" href="#std-bytes-load_i16_be">std.bytes.load_i16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2369" target="_blank" rel="noopener" aria-label="std.bytes.load_i16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i16_be(bytes: [u8], at: u64) -> i16
@@ -740,7 +739,7 @@ pub fn std.bytes.load_i16_be(bytes: [u8], at: u64) -> i16
 
 The two bytes `at..at + 2` as a two's-complement big-endian `i16`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i16_le"><a class="ref-name" href="#std-bytes-load_i16_le">std.bytes.load_i16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2358" target="_blank" rel="noopener" aria-label="std.bytes.load_i16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i16_le"><a class="ref-name" href="#std-bytes-load_i16_le">std.bytes.load_i16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2363" target="_blank" rel="noopener" aria-label="std.bytes.load_i16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i16_le(bytes: [u8], at: u64) -> i16
@@ -748,7 +747,7 @@ pub fn std.bytes.load_i16_le(bytes: [u8], at: u64) -> i16
 
 The two bytes `at..at + 2` as a two's-complement little-endian `i16`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i24_be"><a class="ref-name" href="#std-bytes-load_i24_be">std.bytes.load_i24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2378" target="_blank" rel="noopener" aria-label="std.bytes.load_i24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i24_be"><a class="ref-name" href="#std-bytes-load_i24_be">std.bytes.load_i24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2383" target="_blank" rel="noopener" aria-label="std.bytes.load_i24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i24_be(bytes: [u8], at: u64) -> i32
@@ -757,7 +756,7 @@ pub fn std.bytes.load_i24_be(bytes: [u8], at: u64) -> i32
 The three bytes `at..at + 3` as a sign-extended two's-complement big-endian `i32`. Reads
 exactly three bytes, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i24_le"><a class="ref-name" href="#std-bytes-load_i24_le">std.bytes.load_i24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2371" target="_blank" rel="noopener" aria-label="std.bytes.load_i24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i24_le"><a class="ref-name" href="#std-bytes-load_i24_le">std.bytes.load_i24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2376" target="_blank" rel="noopener" aria-label="std.bytes.load_i24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i24_le(bytes: [u8], at: u64) -> i32
@@ -766,7 +765,7 @@ pub fn std.bytes.load_i24_le(bytes: [u8], at: u64) -> i32
 The three bytes `at..at + 3` as a sign-extended two's-complement little-endian `i32`. Reads
 exactly three bytes, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i32_be"><a class="ref-name" href="#std-bytes-load_i32_be">std.bytes.load_i32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2390" target="_blank" rel="noopener" aria-label="std.bytes.load_i32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i32_be"><a class="ref-name" href="#std-bytes-load_i32_be">std.bytes.load_i32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2395" target="_blank" rel="noopener" aria-label="std.bytes.load_i32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i32_be(bytes: [u8], at: u64) -> i32
@@ -774,7 +773,7 @@ pub fn std.bytes.load_i32_be(bytes: [u8], at: u64) -> i32
 
 The four bytes `at..at + 4` as a two's-complement big-endian `i32`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i32_le"><a class="ref-name" href="#std-bytes-load_i32_le">std.bytes.load_i32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2384" target="_blank" rel="noopener" aria-label="std.bytes.load_i32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i32_le"><a class="ref-name" href="#std-bytes-load_i32_le">std.bytes.load_i32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2389" target="_blank" rel="noopener" aria-label="std.bytes.load_i32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i32_le(bytes: [u8], at: u64) -> i32
@@ -782,7 +781,7 @@ pub fn std.bytes.load_i32_le(bytes: [u8], at: u64) -> i32
 
 The four bytes `at..at + 4` as a two's-complement little-endian `i32`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i64_be"><a class="ref-name" href="#std-bytes-load_i64_be">std.bytes.load_i64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2402" target="_blank" rel="noopener" aria-label="std.bytes.load_i64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i64_be"><a class="ref-name" href="#std-bytes-load_i64_be">std.bytes.load_i64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2407" target="_blank" rel="noopener" aria-label="std.bytes.load_i64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i64_be(bytes: [u8], at: u64) -> i64
@@ -790,7 +789,7 @@ pub fn std.bytes.load_i64_be(bytes: [u8], at: u64) -> i64
 
 The eight bytes `at..at + 8` as a two's-complement big-endian `i64`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_i64_le"><a class="ref-name" href="#std-bytes-load_i64_le">std.bytes.load_i64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2396" target="_blank" rel="noopener" aria-label="std.bytes.load_i64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_i64_le"><a class="ref-name" href="#std-bytes-load_i64_le">std.bytes.load_i64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2401" target="_blank" rel="noopener" aria-label="std.bytes.load_i64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_i64_le(bytes: [u8], at: u64) -> i64
@@ -798,7 +797,7 @@ pub fn std.bytes.load_i64_le(bytes: [u8], at: u64) -> i64
 
 The eight bytes `at..at + 8` as a two's-complement little-endian `i64`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u16_be"><a class="ref-name" href="#std-bytes-load_u16_be">std.bytes.load_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2322" target="_blank" rel="noopener" aria-label="std.bytes.load_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u16_be"><a class="ref-name" href="#std-bytes-load_u16_be">std.bytes.load_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2327" target="_blank" rel="noopener" aria-label="std.bytes.load_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u16_be(bytes: [u8], at: u64) -> u16
@@ -806,7 +805,7 @@ pub fn std.bytes.load_u16_be(bytes: [u8], at: u64) -> u16
 
 The two bytes `at..at + 2` as a big-endian `u16`, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u16_le"><a class="ref-name" href="#std-bytes-load_u16_le">std.bytes.load_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2310" target="_blank" rel="noopener" aria-label="std.bytes.load_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u16_le"><a class="ref-name" href="#std-bytes-load_u16_le">std.bytes.load_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2315" target="_blank" rel="noopener" aria-label="std.bytes.load_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u16_le(bytes: [u8], at: u64) -> u16
@@ -815,7 +814,7 @@ pub fn std.bytes.load_u16_le(bytes: [u8], at: u64) -> u16
 The two bytes `at..at + 2` as a little-endian `u16`, at any alignment. Traps `bounds_check`
 past `bytes.len`; a single overflow-safe length check covers both bytes and matches `load_u32_le`.
 
-<div class="ref-item" id="std-bytes-load_u24_be"><a class="ref-name" href="#std-bytes-load_u24_be">std.bytes.load_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2337" target="_blank" rel="noopener" aria-label="std.bytes.load_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u24_be"><a class="ref-name" href="#std-bytes-load_u24_be">std.bytes.load_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2342" target="_blank" rel="noopener" aria-label="std.bytes.load_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u24_be(bytes: [u8], at: u64) -> u32
@@ -824,7 +823,7 @@ pub fn std.bytes.load_u24_be(bytes: [u8], at: u64) -> u32
 The three bytes `at..at + 3` as a zero-extended big-endian `u32`. Reads exactly three
 bytes, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u24_le"><a class="ref-name" href="#std-bytes-load_u24_le">std.bytes.load_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2329" target="_blank" rel="noopener" aria-label="std.bytes.load_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u24_le"><a class="ref-name" href="#std-bytes-load_u24_le">std.bytes.load_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2334" target="_blank" rel="noopener" aria-label="std.bytes.load_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u24_le(bytes: [u8], at: u64) -> u32
@@ -833,7 +832,7 @@ pub fn std.bytes.load_u24_le(bytes: [u8], at: u64) -> u32
 The three bytes `at..at + 3` as a zero-extended little-endian `u32`. Reads exactly three
 bytes, trapping `bounds_check` past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u32_be"><a class="ref-name" href="#std-bytes-load_u32_be">std.bytes.load_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2345" target="_blank" rel="noopener" aria-label="std.bytes.load_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u32_be"><a class="ref-name" href="#std-bytes-load_u32_be">std.bytes.load_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2350" target="_blank" rel="noopener" aria-label="std.bytes.load_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u32_be(bytes: [u8], at: u64) -> u32
@@ -842,7 +841,7 @@ pub fn std.bytes.load_u32_be(bytes: [u8], at: u64) -> u32
 The four bytes `at..at + 4` as a big-endian `u32`, at any alignment. Traps `bounds_check`
 when they run past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u32_le"><a class="ref-name" href="#std-bytes-load_u32_le">std.bytes.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2278" target="_blank" rel="noopener" aria-label="std.bytes.load_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u32_le"><a class="ref-name" href="#std-bytes-load_u32_le">std.bytes.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2283" target="_blank" rel="noopener" aria-label="std.bytes.load_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u32_le(bytes: [u8], at: u64) -> u32 = @intrinsic("load_u32_le")
@@ -855,7 +854,7 @@ The four bytes `at..at + 4` of `bytes` as a little-endian `u32`, at any alignmen
 `bounds_check` when they run past `bytes.len`; the check is dropped where the checker knows
 `at + 4 <= bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u64_be"><a class="ref-name" href="#std-bytes-load_u64_be">std.bytes.load_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2352" target="_blank" rel="noopener" aria-label="std.bytes.load_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u64_be"><a class="ref-name" href="#std-bytes-load_u64_be">std.bytes.load_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2357" target="_blank" rel="noopener" aria-label="std.bytes.load_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u64_be(bytes: [u8], at: u64) -> u64
@@ -864,7 +863,7 @@ pub fn std.bytes.load_u64_be(bytes: [u8], at: u64) -> u64
 The eight bytes `at..at + 8` of `bytes` as a big-endian `u64`, at any alignment: the same
 load as `load_u64_le`, byte-reversed. Traps `bounds_check` when they run past `bytes.len`.
 
-<div class="ref-item" id="std-bytes-load_u64_le"><a class="ref-name" href="#std-bytes-load_u64_le">std.bytes.load_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2283" target="_blank" rel="noopener" aria-label="std.bytes.load_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-load_u64_le"><a class="ref-name" href="#std-bytes-load_u64_le">std.bytes.load_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2288" target="_blank" rel="noopener" aria-label="std.bytes.load_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.load_u64_le(bytes: [u8], at: u64) -> u64 = @intrinsic("load_u64_le")
@@ -874,7 +873,7 @@ The eight bytes `at..at + 8` of `bytes` as a little-endian `u64`, at any alignme
 `bounds_check` when they run past `bytes.len`; the check is dropped where the checker knows
 `at + 8 <= bytes.len`.
 
-<div class="ref-item" id="std-bytes-next_line"><a class="ref-name" href="#std-bytes-next_line">std.bytes.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1360" target="_blank" rel="noopener" aria-label="std.bytes.next_line on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-next_line"><a class="ref-name" href="#std-bytes-next_line">std.bytes.next_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1365" target="_blank" rel="noopener" aria-label="std.bytes.next_line on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.next_line(src: [u8], mut at: u64) -> u64 requires at < src.len
@@ -887,7 +886,7 @@ a last line `"a\r"` reads as `a` like `"a\r\n"`. [`std.bytes.each_line`](std-byt
 rule while scanning LF/CR directly, and `std.io` line readers scan buffered chunks via
 [`std.bytes.find_byte`](std-bytes.html#std-bytes-find_byte). Start at zero and read while `at < src.len`.
 
-<div class="ref-item" id="std-bytes-parse_i64"><a class="ref-name" href="#std-bytes-parse_i64">std.bytes.parse_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1409" target="_blank" rel="noopener" aria-label="std.bytes.parse_i64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-parse_i64"><a class="ref-name" href="#std-bytes-parse_i64">std.bytes.parse_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1414" target="_blank" rel="noopener" aria-label="std.bytes.parse_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.parse_i64(src: [u8], radix: u8, mut at: u64) -> i64 fails { std.Malformed, std.Overflow } requires at <= src.len && radix >= 2 && radix <= 36
@@ -903,7 +902,7 @@ This is the prefix form, matching [`std.bytes.parse_u64`](std-bytes.html#std-byt
 that rejects trailing bytes, use [`std.num.parse_i64_bytes`](std-parse.html#std-num-parse_i64_bytes) (or [`std.text.parse_i64`](std-text.html#std-text-parse_i64) for
 `str`).
 
-<div class="ref-item" id="std-bytes-parse_u64"><a class="ref-name" href="#std-bytes-parse_u64">std.bytes.parse_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1378" target="_blank" rel="noopener" aria-label="std.bytes.parse_u64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-parse_u64"><a class="ref-name" href="#std-bytes-parse_u64">std.bytes.parse_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1383" target="_blank" rel="noopener" aria-label="std.bytes.parse_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.parse_u64(src: [u8], radix: u8, mut at: u64) -> u64 fails { std.Malformed, std.Overflow } requires at <= src.len && radix >= 2 && radix <= 36
@@ -921,7 +920,7 @@ At `radix == 10`: no number of 19 digits or fewer overflows a `u64` (its largest
 the first 19 digits take a loop with no overflow checks, as fast as a hand-written one under
 `--release`; a longer run, and any other radix, goes on in `checked_digits`.
 
-<div class="ref-item" id="std-bytes-put_byte"><a class="ref-name" href="#std-bytes-put_byte">std.bytes.put_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1345" target="_blank" rel="noopener" aria-label="std.bytes.put_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-put_byte"><a class="ref-name" href="#std-bytes-put_byte">std.bytes.put_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1350" target="_blank" rel="noopener" aria-label="std.bytes.put_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.put_byte(mut out: [u8], mut at: u64, b: u8)
@@ -930,7 +929,7 @@ pub fn std.bytes.put_byte(mut out: [u8], mut at: u64, b: u8)
 Writes `b` at `at` if it fits, and moves `at` past it either way, so a writer fills a slice it
 sized by counting first: `at > out.len` afterwards means `out` needed `at` bytes.
 
-<div class="ref-item" id="std-bytes-rfind"><a class="ref-name" href="#std-bytes-rfind">std.bytes.rfind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2559" target="_blank" rel="noopener" aria-label="std.bytes.rfind on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-rfind"><a class="ref-name" href="#std-bytes-rfind">std.bytes.rfind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2587" target="_blank" rel="noopener" aria-label="std.bytes.rfind on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.rfind(d: [u8], needle: [u8]) -> Option<u64>
@@ -940,7 +939,7 @@ Last starting offset of `needle` in `d`, or `None` on a miss; an empty `needle` 
 `Some(d.len())` (matching [`std.text.rfind`](std-text.html#std-text-rfind)). Slice `d[lo..hi]` to bound the search window and
 add `lo` to a returned offset. Uses [`std.bytes.rfind_byte`](std-bytes.html#std-bytes-rfind_byte) for the reverse SIMD scan.
 
-<div class="ref-item" id="std-bytes-rfind_byte"><a class="ref-name" href="#std-bytes-rfind_byte">std.bytes.rfind_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2493" target="_blank" rel="noopener" aria-label="std.bytes.rfind_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-rfind_byte"><a class="ref-name" href="#std-bytes-rfind_byte">std.bytes.rfind_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2521" target="_blank" rel="noopener" aria-label="std.bytes.rfind_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.rfind_byte(d: [u8], c: u8) -> Option<u64>
@@ -950,7 +949,7 @@ Last offset of `c` in `d`, or `None` on a miss. Uses overlapping 8/16/32-byte pr
 `8..=64` bytes, probes the trailing 64 bytes for longer slices, then skips 256-byte OR-reduced
 `u8x32` blocks before refining 64 and 32 bytes.
 
-<div class="ref-item" id="std-bytes-set_byte"><a class="ref-name" href="#std-bytes-set_byte">std.bytes.set_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2811" target="_blank" rel="noopener" aria-label="std.bytes.set_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-set_byte"><a class="ref-name" href="#std-bytes-set_byte">std.bytes.set_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2839" target="_blank" rel="noopener" aria-label="std.bytes.set_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.set_byte(mut v: Vec<u8>, i: u64, b: u8)
@@ -959,7 +958,7 @@ pub fn std.bytes.set_byte(mut v: Vec<u8>, i: u64, b: u8)
 Writes `b` at byte `i` of `v`. Traps `bounds_check` at or past `v.len()`, matching
 [`std.bytes.Bytes.set`](std-bytes.html#std-bytes-Bytes-set) without colliding with [`std.Vec.set`](std-vec.html#std-Vec-set).
 
-<div class="ref-item" id="std-bytes-SpareWriter-byte_at"><a class="ref-name" href="#std-bytes-SpareWriter-byte_at">std.bytes.SpareWriter.byte_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L591" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.byte_at on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-byte_at"><a class="ref-name" href="#std-bytes-SpareWriter-byte_at">std.bytes.SpareWriter.byte_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L596" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.byte_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.byte_at(w: std.bytes.SpareWriter, index: u64) -> u8
@@ -968,7 +967,7 @@ pub fn std.bytes.SpareWriter.byte_at(w: std.bytes.SpareWriter, index: u64) -> u8
 Reads the initialized byte at `index` (`0..total_len()`). Traps `bounds_check` at or past
 `total_len()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-capacity"><a class="ref-name" href="#std-bytes-SpareWriter-capacity">std.bytes.SpareWriter.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L255" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-capacity"><a class="ref-name" href="#std-bytes-SpareWriter-capacity">std.bytes.SpareWriter.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L260" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.capacity(w: std.bytes.SpareWriter) -> u64
@@ -976,7 +975,7 @@ pub fn std.bytes.SpareWriter.capacity(w: std.bytes.SpareWriter) -> u64
 
 Total writable span granted when `w` was created (`max_add`).
 
-<div class="ref-item" id="std-bytes-SpareWriter-copy_within"><a class="ref-name" href="#std-bytes-SpareWriter-copy_within">std.bytes.SpareWriter.copy_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L549" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.copy_within on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-copy_within"><a class="ref-name" href="#std-bytes-SpareWriter-copy_within">std.bytes.SpareWriter.copy_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L554" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.copy_within on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.copy_within(mut w: std.bytes.SpareWriter, dist: u64, count: u64)
@@ -987,7 +986,7 @@ Copies `count` bytes starting `dist` bytes behind `total_len()` (LZ77 overlap-sa
 history before `start`). Traps `bounds_check` if `dist == 0`, `dist > total_len()`, or
 `count > remaining()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-fill"><a class="ref-name" href="#std-bytes-SpareWriter-fill">std.bytes.SpareWriter.fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L375" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.fill on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-fill"><a class="ref-name" href="#std-bytes-SpareWriter-fill">std.bytes.SpareWriter.fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L380" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.fill on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.fill(mut w: std.bytes.SpareWriter, byte: u8, count: u64)
@@ -995,7 +994,7 @@ pub fn std.bytes.SpareWriter.fill(mut w: std.bytes.SpareWriter, byte: u8, count:
 
 Appends `count` copies of `byte`. Traps `bounds_check` when `count > w.remaining()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-history"><a class="ref-name" href="#std-bytes-SpareWriter-history">std.bytes.SpareWriter.history</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L617" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.history on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-history"><a class="ref-name" href="#std-bytes-SpareWriter-history">std.bytes.SpareWriter.history</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L622" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.history on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.history(w: std.bytes.SpareWriter) -> [u8]
@@ -1003,7 +1002,7 @@ pub fn std.bytes.SpareWriter.history(w: std.bytes.SpareWriter) -> [u8]
 
 Immutable view of all initialized bytes (`0..total_len()`).
 
-<div class="ref-item" id="std-bytes-SpareWriter-last_byte"><a class="ref-name" href="#std-bytes-SpareWriter-last_byte">std.bytes.SpareWriter.last_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L601" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.last_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-last_byte"><a class="ref-name" href="#std-bytes-SpareWriter-last_byte">std.bytes.SpareWriter.last_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L606" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.last_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.last_byte(w: std.bytes.SpareWriter) -> u8
@@ -1011,7 +1010,7 @@ pub fn std.bytes.SpareWriter.last_byte(w: std.bytes.SpareWriter) -> u8
 
 Reads the last initialized byte (`total_len() - 1`). Traps `bounds_check` when empty.
 
-<div class="ref-item" id="std-bytes-SpareWriter-push"><a class="ref-name" href="#std-bytes-SpareWriter-push">std.bytes.SpareWriter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L262" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-push"><a class="ref-name" href="#std-bytes-SpareWriter-push">std.bytes.SpareWriter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L267" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.push(mut w: std.bytes.SpareWriter, byte: u8)
@@ -1019,7 +1018,7 @@ pub fn std.bytes.SpareWriter.push(mut w: std.bytes.SpareWriter, byte: u8)
 
 Appends one byte. Traps `bounds_check` when `w.remaining() == 0`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-push_bytes"><a class="ref-name" href="#std-bytes-SpareWriter-push_bytes">std.bytes.SpareWriter.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L348" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-push_bytes"><a class="ref-name" href="#std-bytes-SpareWriter-push_bytes">std.bytes.SpareWriter.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L353" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.push_bytes(mut w: std.bytes.SpareWriter, src: [u8])
@@ -1027,7 +1026,7 @@ pub fn std.bytes.SpareWriter.push_bytes(mut w: std.bytes.SpareWriter, src: [u8])
 
 Appends all bytes of `src`. Traps `bounds_check` when `src.len > w.remaining()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-push_with"><a class="ref-name" href="#std-bytes-SpareWriter-push_with">std.bytes.SpareWriter.push_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L276" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-push_with"><a class="ref-name" href="#std-bytes-SpareWriter-push_with">std.bytes.SpareWriter.push_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L281" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.push_with(mut w: std.bytes.SpareWriter, count: u64, f: || -> u8 fails E) fails E
@@ -1037,7 +1036,7 @@ Appends `count` bytes produced sequentially by `f`, advancing the cursor only af
 `count` bytes succeed (so a failing `f` leaves `w` unchanged). Traps `bounds_check` up front
 when `count > w.remaining()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-push_xor"><a class="ref-name" href="#std-bytes-SpareWriter-push_xor">std.bytes.SpareWriter.push_xor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L392" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_xor on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-push_xor"><a class="ref-name" href="#std-bytes-SpareWriter-push_xor">std.bytes.SpareWriter.push_xor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L397" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.push_xor on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.push_xor(mut w: std.bytes.SpareWriter, a: [u8], b: [u8])
@@ -1046,7 +1045,7 @@ pub fn std.bytes.SpareWriter.push_xor(mut w: std.bytes.SpareWriter, a: [u8], b: 
 Appends `a[i] ^ b[i]` for `i in 0..a.len`. Traps `bounds_check` when `a.len != b.len` or
 `a.len > w.remaining()`.
 
-<div class="ref-item" id="std-bytes-SpareWriter-remaining"><a class="ref-name" href="#std-bytes-SpareWriter-remaining">std.bytes.SpareWriter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L248" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.remaining on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-remaining"><a class="ref-name" href="#std-bytes-SpareWriter-remaining">std.bytes.SpareWriter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L253" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.remaining on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.remaining(w: std.bytes.SpareWriter) -> u64
@@ -1054,7 +1053,7 @@ pub fn std.bytes.SpareWriter.remaining(w: std.bytes.SpareWriter) -> u64
 
 Remaining writable bytes in this cursor (`cap - total_len`).
 
-<div class="ref-item" id="std-bytes-SpareWriter-total_len"><a class="ref-name" href="#std-bytes-SpareWriter-total_len">std.bytes.SpareWriter.total_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L241" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.total_len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-total_len"><a class="ref-name" href="#std-bytes-SpareWriter-total_len">std.bytes.SpareWriter.total_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L246" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.total_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.total_len(w: std.bytes.SpareWriter) -> u64
@@ -1062,7 +1061,7 @@ pub fn std.bytes.SpareWriter.total_len(w: std.bytes.SpareWriter) -> u64
 
 Total initialized byte count from index `0` (prior prefix plus bytes written through `w`).
 
-<div class="ref-item" id="std-bytes-SpareWriter-written"><a class="ref-name" href="#std-bytes-SpareWriter-written">std.bytes.SpareWriter.written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L611" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.written on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-written"><a class="ref-name" href="#std-bytes-SpareWriter-written">std.bytes.SpareWriter.written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L616" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.written on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.written(w: std.bytes.SpareWriter) -> [u8]
@@ -1070,7 +1069,7 @@ pub fn std.bytes.SpareWriter.written(w: std.bytes.SpareWriter) -> [u8]
 
 Immutable view of the bytes written through `w` so far (`start..total_len()`).
 
-<div class="ref-item" id="std-bytes-SpareWriter-written_len"><a class="ref-name" href="#std-bytes-SpareWriter-written_len">std.bytes.SpareWriter.written_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L235" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.written_len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-SpareWriter-written_len"><a class="ref-name" href="#std-bytes-SpareWriter-written_len">std.bytes.SpareWriter.written_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L240" target="_blank" rel="noopener" aria-label="std.bytes.SpareWriter.written_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.SpareWriter.written_len(w: std.bytes.SpareWriter) -> u64
@@ -1078,7 +1077,7 @@ pub fn std.bytes.SpareWriter.written_len(w: std.bytes.SpareWriter) -> u64
 
 Number of bytes written through `w` since entering `write_spare` / `write_spare_u8`.
 
-<div class="ref-item" id="std-bytes-starts_with"><a class="ref-name" href="#std-bytes-starts_with">std.bytes.starts_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2470" target="_blank" rel="noopener" aria-label="std.bytes.starts_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-starts_with"><a class="ref-name" href="#std-bytes-starts_with">std.bytes.starts_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2498" target="_blank" rel="noopener" aria-label="std.bytes.starts_with on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.starts_with(d: [u8], prefix: [u8]) -> bool
@@ -1086,7 +1085,7 @@ pub fn std.bytes.starts_with(d: [u8], prefix: [u8]) -> bool
 
 Whether `d` begins with `prefix`. An empty prefix matches every slice.
 
-<div class="ref-item" id="std-bytes-store_u16_be"><a class="ref-name" href="#std-bytes-store_u16_be">std.bytes.store_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2293" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u16_be"><a class="ref-name" href="#std-bytes-store_u16_be">std.bytes.store_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2298" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u16_be(mut b: buf<u8>, at: u64, v: u16)
@@ -1094,7 +1093,7 @@ pub fn std.bytes.store_u16_be(mut b: buf<u8>, at: u64, v: u16)
 
 Stores `v` in big-endian byte order at `b[at..at + 2]`, trapping `bounds_check` past `b.len()`.
 
-<div class="ref-item" id="std-bytes-store_u16_le"><a class="ref-name" href="#std-bytes-store_u16_le">std.bytes.store_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2288" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u16_le"><a class="ref-name" href="#std-bytes-store_u16_le">std.bytes.store_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2293" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u16_le(mut b: buf<u8>, at: u64, v: u16) = @intrinsic("store_u16_le")
@@ -1104,7 +1103,7 @@ The word stores those loads pair with: `b` takes `v`'s two, four or eight bytes 
 least significant first, in one unaligned store. `b`'s length is its capacity, so a caller
 reserves the word once and the store lands in the spare tail.
 
-<div class="ref-item" id="std-bytes-store_u32_be"><a class="ref-name" href="#std-bytes-store_u32_be">std.bytes.store_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2298" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u32_be"><a class="ref-name" href="#std-bytes-store_u32_be">std.bytes.store_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2303" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u32_be(mut b: buf<u8>, at: u64, v: u32)
@@ -1112,13 +1111,13 @@ pub fn std.bytes.store_u32_be(mut b: buf<u8>, at: u64, v: u32)
 
 Stores `v` in big-endian byte order at `b[at..at + 4]`, trapping `bounds_check` past `b.len()`.
 
-<div class="ref-item" id="std-bytes-store_u32_le"><a class="ref-name" href="#std-bytes-store_u32_le">std.bytes.store_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2289" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u32_le"><a class="ref-name" href="#std-bytes-store_u32_le">std.bytes.store_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2294" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u32_le(mut b: buf<u8>, at: u64, v: u32) = @intrinsic("store_u32_le")
 ```
 
-<div class="ref-item" id="std-bytes-store_u64_be"><a class="ref-name" href="#std-bytes-store_u64_be">std.bytes.store_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2303" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u64_be"><a class="ref-name" href="#std-bytes-store_u64_be">std.bytes.store_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2308" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u64_be(mut b: buf<u8>, at: u64, v: u64)
@@ -1126,13 +1125,13 @@ pub fn std.bytes.store_u64_be(mut b: buf<u8>, at: u64, v: u64)
 
 Stores `v` in big-endian byte order at `b[at..at + 8]`, trapping `bounds_check` past `b.len()`.
 
-<div class="ref-item" id="std-bytes-store_u64_le"><a class="ref-name" href="#std-bytes-store_u64_le">std.bytes.store_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2290" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u64_le"><a class="ref-name" href="#std-bytes-store_u64_le">std.bytes.store_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2295" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u64_le(mut b: buf<u8>, at: u64, v: u64) = @intrinsic("store_u64_le")
 ```
 
-<div class="ref-item" id="std-bytes-to_str"><a class="ref-name" href="#std-bytes-to_str">std.bytes.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2246" target="_blank" rel="noopener" aria-label="std.bytes.to_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-to_str"><a class="ref-name" href="#std-bytes-to_str">std.bytes.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2251" target="_blank" rel="noopener" aria-label="std.bytes.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.to_str(bytes: [u8]) -> str fails { std.Malformed }
@@ -1142,7 +1141,7 @@ Validates `bytes` as UTF-8 and copies them into a fresh owned `str` (via
 `str_from_utf8_unchecked`), or fails with `Malformed { at }` at the first invalid byte. Call
 `std.bytes.validate_utf8` or `std.bytes.is_valid_utf8` to validate without allocating or copying.
 
-<div class="ref-item" id="std-bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-to_str_ascii">std.bytes.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2264" target="_blank" rel="noopener" aria-label="std.bytes.to_str_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-to_str_ascii"><a class="ref-name" href="#std-bytes-to_str_ascii">std.bytes.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2269" target="_blank" rel="noopener" aria-label="std.bytes.to_str_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.to_str_ascii(bytes: [u8]) -> str fails { std.Malformed }
@@ -1152,7 +1151,7 @@ Copies `bytes` into an owned `str` when every byte is ASCII, failing `Malformed 
 the first byte `>= 128`. Short pure-ASCII inputs (`<= 64` bytes) return inline via
 `is_ascii_short`; longer or non-ASCII inputs go through `to_str_ascii_slow`.
 
-<div class="ref-item" id="std-bytes-trim_ascii"><a class="ref-name" href="#std-bytes-trim_ascii">std.bytes.trim_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2609" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-trim_ascii"><a class="ref-name" href="#std-bytes-trim_ascii">std.bytes.trim_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2637" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.trim_ascii(d: [u8]) -> [u8] from { d }
@@ -1161,7 +1160,7 @@ pub fn std.bytes.trim_ascii(d: [u8]) -> [u8] from { d }
 Borrows `d` without ASCII whitespace at either end: space and bytes 9 through 13
 (tab, LF, vertical tab, form feed, CR). Non-ASCII bytes are never trimmed.
 
-<div class="ref-item" id="std-bytes-trim_ascii_end"><a class="ref-name" href="#std-bytes-trim_ascii_end">std.bytes.trim_ascii_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2600" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii_end on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-trim_ascii_end"><a class="ref-name" href="#std-bytes-trim_ascii_end">std.bytes.trim_ascii_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2628" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii_end on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.trim_ascii_end(d: [u8]) -> [u8] from { d }
@@ -1169,7 +1168,7 @@ pub fn std.bytes.trim_ascii_end(d: [u8]) -> [u8] from { d }
 
 Borrows `d` without trailing [`std.bytes.is_space`](std-bytes.html#std-bytes-is_space) bytes, including vertical tab.
 
-<div class="ref-item" id="std-bytes-trim_ascii_start"><a class="ref-name" href="#std-bytes-trim_ascii_start">std.bytes.trim_ascii_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2592" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii_start on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-trim_ascii_start"><a class="ref-name" href="#std-bytes-trim_ascii_start">std.bytes.trim_ascii_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2620" target="_blank" rel="noopener" aria-label="std.bytes.trim_ascii_start on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.trim_ascii_start(d: [u8]) -> [u8] from { d }
@@ -1177,7 +1176,7 @@ pub fn std.bytes.trim_ascii_start(d: [u8]) -> [u8] from { d }
 
 Borrows `d` without leading [`std.bytes.is_space`](std-bytes.html#std-bytes-is_space) bytes, including vertical tab.
 
-<div class="ref-item" id="std-bytes-utf8_rewind_incomplete"><a class="ref-name" href="#std-bytes-utf8_rewind_incomplete">std.bytes.utf8_rewind_incomplete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1770" target="_blank" rel="noopener" aria-label="std.bytes.utf8_rewind_incomplete on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-utf8_rewind_incomplete"><a class="ref-name" href="#std-bytes-utf8_rewind_incomplete">std.bytes.utf8_rewind_incomplete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1775" target="_blank" rel="noopener" aria-label="std.bytes.utf8_rewind_incomplete on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.utf8_rewind_incomplete(bytes: [u8], at: u64) -> u64 requires at <= bytes.len
@@ -1187,7 +1186,7 @@ Rewinds `at` past any trailing incomplete UTF-8 lead (`<= 3` bytes) in `bytes[0.
 Checks lead-byte thresholds only, even for malformed input. Use [`std.bytes.utf8_safe_prefix_len`](std-bytes.html#std-bytes-utf8_safe_prefix_len)
 to retain only prefixes that could still form a valid scalar.
 
-<div class="ref-item" id="std-bytes-utf8_safe_prefix_len"><a class="ref-name" href="#std-bytes-utf8_safe_prefix_len">std.bytes.utf8_safe_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1865" target="_blank" rel="noopener" aria-label="std.bytes.utf8_safe_prefix_len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-utf8_safe_prefix_len"><a class="ref-name" href="#std-bytes-utf8_safe_prefix_len">std.bytes.utf8_safe_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1870" target="_blank" rel="noopener" aria-label="std.bytes.utf8_safe_prefix_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.utf8_safe_prefix_len(bytes: [u8], at: u64) -> u64
@@ -1199,7 +1198,7 @@ Returns `min(at, bytes.len)` immediately on trailing ASCII, complete sequences, 
 cannot begin a valid scalar (invalid leads `0xC0..=0xC1`/`0xF5..=0xFF`, lone continuations,
 overlongs, UTF-16 surrogates, and `> U+10FFFF` prefixes), so streaming decoders never stall.
 
-<div class="ref-item" id="std-bytes-utf8_step"><a class="ref-name" href="#std-bytes-utf8_step">std.bytes.utf8_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1760" target="_blank" rel="noopener" aria-label="std.bytes.utf8_step on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-utf8_step"><a class="ref-name" href="#std-bytes-utf8_step">std.bytes.utf8_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1765" target="_blank" rel="noopener" aria-label="std.bytes.utf8_step on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.utf8_step(bytes: [u8], i: u64) -> u64 fails { std.Malformed }
@@ -1210,7 +1209,7 @@ Validates one UTF-8 scalar starting at `bytes[i]` (`i` in bounds) and returns it
 sequence. The one UTF-8 validator every decoder shares: `std.bytes.validate_utf8`,
 `std.bytes.to_str`, `std.text.from_utf8_lossy`, and byte-at-a-time callers.
 
-<div class="ref-item" id="std-bytes-validate_utf8"><a class="ref-name" href="#std-bytes-validate_utf8">std.bytes.validate_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2001" target="_blank" rel="noopener" aria-label="std.bytes.validate_utf8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-validate_utf8"><a class="ref-name" href="#std-bytes-validate_utf8">std.bytes.validate_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2006" target="_blank" rel="noopener" aria-label="std.bytes.validate_utf8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.validate_utf8(bytes: [u8]) fails { std.Malformed }
@@ -1223,7 +1222,7 @@ Short pure-ASCII inputs (`<= 64` bytes) return inline via `is_ascii_short`. Long
 non-ASCII inputs delegate to `validate_utf8_slow`, which skips pure-ASCII prefixes via
 `skip_ascii_ge64` and checks multi-byte runs with the Keiser-Lemire lookup algorithm.
 
-<div class="ref-item" id="std-rt-win_read_at_into"><a class="ref-name" href="#std-rt-win_read_at_into">std.rt.win_read_at_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1619" target="_blank" rel="noopener" aria-label="std.rt.win_read_at_into on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-rt-win_read_at_into"><a class="ref-name" href="#std-rt-win_read_at_into">std.rt.win_read_at_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1624" target="_blank" rel="noopener" aria-label="std.rt.win_read_at_into on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.rt.win_read_at_into(raw: i32, at: u64, len: u64, mut into: std.bytes.Bytes) -> u64 fails { std.os.Errno }
@@ -1232,19 +1231,19 @@ pub fn std.rt.win_read_at_into(raw: i32, at: u64, len: u64, mut into: std.bytes.
 Appends up to `len` bytes from `raw` at `at` directly into `into`'s spare tail on Windows
 (backing `Bytes.read_at` and `SystemFs.read_at`).
 
-<div class="ref-item" id="std-store_u24_be"><a class="ref-name" href="#std-store_u24_be">std.store_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L1085" target="_blank" rel="noopener" aria-label="std.store_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-store_u24_be"><a class="ref-name" href="#std-store_u24_be">std.store_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1090" target="_blank" rel="noopener" aria-label="std.store_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.store_u24_be(mut data: buf<u8>, at: u64, v: u32)
 ```
 
-<div class="ref-item" id="std-store_u24_le"><a class="ref-name" href="#std-store_u24_le">std.store_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L996" target="_blank" rel="noopener" aria-label="std.store_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-store_u24_le"><a class="ref-name" href="#std-store_u24_le">std.store_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L1001" target="_blank" rel="noopener" aria-label="std.store_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 fn std.store_u24_le(mut data: buf<u8>, at: u64, v: u32)
 ```
 
-<div class="ref-item" id="std-Vec-byte"><a class="ref-name" href="#std-Vec-byte">std.Vec.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2799" target="_blank" rel="noopener" aria-label="std.Vec.byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-byte"><a class="ref-name" href="#std-Vec-byte">std.Vec.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2827" target="_blank" rel="noopener" aria-label="std.Vec.byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.byte(v: Vec<u8>, i: u64) -> u8
@@ -1252,7 +1251,7 @@ pub fn std.Vec.byte(v: Vec<u8>, i: u64) -> u8
 
 Byte `i`. Traps `bounds_check` at or past `v.len()`.
 
-<div class="ref-item" id="std-Vec-consume"><a class="ref-name" href="#std-Vec-consume">std.Vec.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3142" target="_blank" rel="noopener" aria-label="std.Vec.consume on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-consume"><a class="ref-name" href="#std-Vec-consume">std.Vec.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3170" target="_blank" rel="noopener" aria-label="std.Vec.consume on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.consume(mut v: Vec<u8>, count: u64)
@@ -1261,7 +1260,7 @@ pub fn std.Vec.consume(mut v: Vec<u8>, count: u64)
 Drops the first `count` bytes and keeps the capacity: in O(1) when `count == v.len()`, else by
 moving the remaining tail to offset `0`. Traps `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-copy_from_slice"><a class="ref-name" href="#std-Vec-copy_from_slice">std.Vec.copy_from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2995" target="_blank" rel="noopener" aria-label="std.Vec.copy_from_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-copy_from_slice"><a class="ref-name" href="#std-Vec-copy_from_slice">std.Vec.copy_from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3023" target="_blank" rel="noopener" aria-label="std.Vec.copy_from_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.copy_from_slice(mut v: Vec<u8>, at: u64, xs: [u8], from: u64, count: u64)
@@ -1269,7 +1268,7 @@ pub fn std.Vec.copy_from_slice(mut v: Vec<u8>, at: u64, xs: [u8], from: u64, cou
 
 Copies `xs[from..from + count]` over `v[at..at + count]` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-copy_from_str"><a class="ref-name" href="#std-Vec-copy_from_str">std.Vec.copy_from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3006" target="_blank" rel="noopener" aria-label="std.Vec.copy_from_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-copy_from_str"><a class="ref-name" href="#std-Vec-copy_from_str">std.Vec.copy_from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3034" target="_blank" rel="noopener" aria-label="std.Vec.copy_from_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.copy_from_str(mut v: Vec<u8>, at: u64, s: str, from: u64, count: u64)
@@ -1277,7 +1276,7 @@ pub fn std.Vec.copy_from_str(mut v: Vec<u8>, at: u64, s: str, from: u64, count: 
 
 Copies `s[from..from + count]` over `v[at..at + count]` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-grow_u8"><a class="ref-name" href="#std-Vec-grow_u8">std.Vec.grow_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2728" target="_blank" rel="noopener" aria-label="std.Vec.grow_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-grow_u8"><a class="ref-name" href="#std-Vec-grow_u8">std.Vec.grow_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2756" target="_blank" rel="noopener" aria-label="std.Vec.grow_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.grow_u8(mut v: Vec<u8>, want: u64)
@@ -1287,7 +1286,7 @@ Grows `v`'s backing capacity to hold at least `want` total bytes using
 [`std.bytes.Bytes.grow`](std-bytes.html#std-bytes-Bytes-grow)'s 64-byte empty floor and doubling policy, keeping `v.len()` intact.
 Use [`std.Vec.reserve_u8`](std-vec.html#std-Vec-reserve_u8) to request additional spare bytes past `v.len()`.
 
-<div class="ref-item" id="std-Vec-into_buf"><a class="ref-name" href="#std-Vec-into_buf">std.Vec.into_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2772" target="_blank" rel="noopener" aria-label="std.Vec.into_buf on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-into_buf"><a class="ref-name" href="#std-Vec-into_buf">std.Vec.into_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2800" target="_blank" rel="noopener" aria-label="std.Vec.into_buf on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.into_buf(move v: Vec<u8>) -> buf<u8>
@@ -1295,7 +1294,7 @@ pub fn std.Vec.into_buf(move v: Vec<u8>) -> buf<u8>
 
 Consumes `v` and returns its backing `buf<u8>` without copying.
 
-<div class="ref-item" id="std-Vec-into_str"><a class="ref-name" href="#std-Vec-into_str">std.Vec.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2828" target="_blank" rel="noopener" aria-label="std.Vec.into_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-into_str"><a class="ref-name" href="#std-Vec-into_str">std.Vec.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2856" target="_blank" rel="noopener" aria-label="std.Vec.into_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.into_str(move v: Vec<u8>) -> str fails { std.Malformed }
@@ -1306,7 +1305,7 @@ Consumes `v`, validates its bytes as UTF-8, and transfers its backing buffer int
 buffer). An empty vector returns `""` and drops any reserved block; a non-empty vector retains
 its capacity on the returned `str` without re-allocating.
 
-<div class="ref-item" id="std-Vec-push_byte"><a class="ref-name" href="#std-Vec-push_byte">std.Vec.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2856" target="_blank" rel="noopener" aria-label="std.Vec.push_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_byte"><a class="ref-name" href="#std-Vec-push_byte">std.Vec.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2884" target="_blank" rel="noopener" aria-label="std.Vec.push_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_byte(mut v: Vec<u8>, x: u8)
@@ -1314,7 +1313,7 @@ pub fn std.Vec.push_byte(mut v: Vec<u8>, x: u8)
 
 Appends one byte `x` to `v`.
 
-<div class="ref-item" id="std-Vec-push_hex"><a class="ref-name" href="#std-Vec-push_hex">std.Vec.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3106" target="_blank" rel="noopener" aria-label="std.Vec.push_hex on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_hex"><a class="ref-name" href="#std-Vec-push_hex">std.Vec.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3134" target="_blank" rel="noopener" aria-label="std.Vec.push_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_hex(mut v: Vec<u8>, x: u64, width: u64, case: std.enc.Case)
@@ -1324,7 +1323,7 @@ Appends `x` as hex digits in `case`, most significant first, zero-filled to at l
 `width` (`width = 0` is the shortest spelling, `0` for zero; high digits never truncate),
 straight into `v`'s spare tail with no temporary allocation.
 
-<div class="ref-item" id="std-Vec-push_hex_decoded"><a class="ref-name" href="#std-Vec-push_hex_decoded">std.Vec.push_hex_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3124" target="_blank" rel="noopener" aria-label="std.Vec.push_hex_decoded on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_hex_decoded"><a class="ref-name" href="#std-Vec-push_hex_decoded">std.Vec.push_hex_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3152" target="_blank" rel="noopener" aria-label="std.Vec.push_hex_decoded on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_hex_decoded(mut v: Vec<u8>, s: str) -> u64 fails { std.Malformed }
@@ -1335,7 +1334,7 @@ spare tail without zero-filling it first. Fails `Malformed { at }` at `s.len` on
 length or at the first invalid byte offset, leaving `v.len()` unchanged so partial or
 uninitialized tail bytes are never exposed.
 
-<div class="ref-item" id="std-Vec-push_i64"><a class="ref-name" href="#std-Vec-push_i64">std.Vec.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3053" target="_blank" rel="noopener" aria-label="std.Vec.push_i64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_i64"><a class="ref-name" href="#std-Vec-push_i64">std.Vec.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3081" target="_blank" rel="noopener" aria-label="std.Vec.push_i64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_i64(mut v: Vec<u8>, x: i64)
@@ -1344,7 +1343,7 @@ pub fn std.Vec.push_i64(mut v: Vec<u8>, x: i64)
 Appends a signed decimal integer straight into `v`'s spare tail, including the most negative `i64`.
 Stays free of raw header loads so it remains `const`/VM-evaluable.
 
-<div class="ref-item" id="std-Vec-push_scalar"><a class="ref-name" href="#std-Vec-push_scalar">std.Vec.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3070" target="_blank" rel="noopener" aria-label="std.Vec.push_scalar on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_scalar"><a class="ref-name" href="#std-Vec-push_scalar">std.Vec.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3098" target="_blank" rel="noopener" aria-label="std.Vec.push_scalar on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_scalar(mut v: Vec<u8>, input: u32) -> u64
@@ -1353,7 +1352,7 @@ pub fn std.Vec.push_scalar(mut v: Vec<u8>, input: u32) -> u64
 Appends the UTF-8 encoding of scalar `input` (`1` to `4` bytes) and returns how many bytes that
 took. Invalid scalars append U+FFFD, matching `std.text.from_scalar`.
 
-<div class="ref-item" id="std-Vec-push_str"><a class="ref-name" href="#std-Vec-push_str">std.Vec.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3017" target="_blank" rel="noopener" aria-label="std.Vec.push_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_str"><a class="ref-name" href="#std-Vec-push_str">std.Vec.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3045" target="_blank" rel="noopener" aria-label="std.Vec.push_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_str(mut v: Vec<u8>, s: str)
@@ -1361,7 +1360,7 @@ pub fn std.Vec.push_str(mut v: Vec<u8>, s: str)
 
 Appends every byte of `s` with one copy, growing once for the whole string.
 
-<div class="ref-item" id="std-Vec-push_str_range"><a class="ref-name" href="#std-Vec-push_str_range">std.Vec.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3023" target="_blank" rel="noopener" aria-label="std.Vec.push_str_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_str_range"><a class="ref-name" href="#std-Vec-push_str_range">std.Vec.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3051" target="_blank" rel="noopener" aria-label="std.Vec.push_str_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_str_range(mut v: Vec<u8>, s: str, from: u64, count: u64)
@@ -1369,7 +1368,7 @@ pub fn std.Vec.push_str_range(mut v: Vec<u8>, s: str, from: u64, count: u64)
 
 Appends `s[from..from + count]` directly into `v` without allocating an intermediate slice.
 
-<div class="ref-item" id="std-Vec-push_u16_be"><a class="ref-name" href="#std-Vec-push_u16_be">std.Vec.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2939" target="_blank" rel="noopener" aria-label="std.Vec.push_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u16_be"><a class="ref-name" href="#std-Vec-push_u16_be">std.Vec.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2967" target="_blank" rel="noopener" aria-label="std.Vec.push_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u16_be(mut v: Vec<u8>, x: u16)
@@ -1377,7 +1376,7 @@ pub fn std.Vec.push_u16_be(mut v: Vec<u8>, x: u16)
 
 Appends `x`'s two big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-Vec-push_u16_le"><a class="ref-name" href="#std-Vec-push_u16_le">std.Vec.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2862" target="_blank" rel="noopener" aria-label="std.Vec.push_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u16_le"><a class="ref-name" href="#std-Vec-push_u16_le">std.Vec.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2890" target="_blank" rel="noopener" aria-label="std.Vec.push_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u16_le(mut v: Vec<u8>, x: u16)
@@ -1385,7 +1384,7 @@ pub fn std.Vec.push_u16_le(mut v: Vec<u8>, x: u16)
 
 Appends `x`'s two little-endian bytes: one grow, one unaligned word store.
 
-<div class="ref-item" id="std-Vec-push_u24_be"><a class="ref-name" href="#std-Vec-push_u24_be">std.Vec.push_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2945" target="_blank" rel="noopener" aria-label="std.Vec.push_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u24_be"><a class="ref-name" href="#std-Vec-push_u24_be">std.Vec.push_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2973" target="_blank" rel="noopener" aria-label="std.Vec.push_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u24_be(mut v: Vec<u8>, x: u32)
@@ -1393,7 +1392,7 @@ pub fn std.Vec.push_u24_be(mut v: Vec<u8>, x: u32)
 
 Appends the low 24 bits of `x` as three big-endian bytes, ignoring the high byte.
 
-<div class="ref-item" id="std-Vec-push_u24_le"><a class="ref-name" href="#std-Vec-push_u24_le">std.Vec.push_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2870" target="_blank" rel="noopener" aria-label="std.Vec.push_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u24_le"><a class="ref-name" href="#std-Vec-push_u24_le">std.Vec.push_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2898" target="_blank" rel="noopener" aria-label="std.Vec.push_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u24_le(mut v: Vec<u8>, x: u32)
@@ -1401,7 +1400,7 @@ pub fn std.Vec.push_u24_le(mut v: Vec<u8>, x: u32)
 
 Appends the low 24 bits of `x` as three little-endian bytes, ignoring the high byte.
 
-<div class="ref-item" id="std-Vec-push_u32_be"><a class="ref-name" href="#std-Vec-push_u32_be">std.Vec.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2953" target="_blank" rel="noopener" aria-label="std.Vec.push_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u32_be"><a class="ref-name" href="#std-Vec-push_u32_be">std.Vec.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2981" target="_blank" rel="noopener" aria-label="std.Vec.push_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u32_be(mut v: Vec<u8>, x: u32)
@@ -1409,7 +1408,7 @@ pub fn std.Vec.push_u32_be(mut v: Vec<u8>, x: u32)
 
 Appends `x`'s four big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-Vec-push_u32_le"><a class="ref-name" href="#std-Vec-push_u32_le">std.Vec.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2878" target="_blank" rel="noopener" aria-label="std.Vec.push_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u32_le"><a class="ref-name" href="#std-Vec-push_u32_le">std.Vec.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2906" target="_blank" rel="noopener" aria-label="std.Vec.push_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u32_le(mut v: Vec<u8>, x: u32)
@@ -1417,7 +1416,7 @@ pub fn std.Vec.push_u32_le(mut v: Vec<u8>, x: u32)
 
 Appends `x`'s four little-endian bytes: one grow, one unaligned word store.
 
-<div class="ref-item" id="std-Vec-push_u64"><a class="ref-name" href="#std-Vec-push_u64">std.Vec.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3035" target="_blank" rel="noopener" aria-label="std.Vec.push_u64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u64"><a class="ref-name" href="#std-Vec-push_u64">std.Vec.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3063" target="_blank" rel="noopener" aria-label="std.Vec.push_u64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u64(mut v: Vec<u8>, x: u64)
@@ -1426,7 +1425,7 @@ pub fn std.Vec.push_u64(mut v: Vec<u8>, x: u64)
 Appends an unsigned decimal integer straight into `v`'s spare tail with zero `Arena` or
 temporary heap allocation. Stays free of raw header loads so it remains `const`/VM-evaluable.
 
-<div class="ref-item" id="std-Vec-push_u64_be"><a class="ref-name" href="#std-Vec-push_u64_be">std.Vec.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2959" target="_blank" rel="noopener" aria-label="std.Vec.push_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u64_be"><a class="ref-name" href="#std-Vec-push_u64_be">std.Vec.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2987" target="_blank" rel="noopener" aria-label="std.Vec.push_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u64_be(mut v: Vec<u8>, x: u64)
@@ -1434,7 +1433,7 @@ pub fn std.Vec.push_u64_be(mut v: Vec<u8>, x: u64)
 
 Appends `x`'s eight big-endian bytes in one unaligned store.
 
-<div class="ref-item" id="std-Vec-push_u64_le"><a class="ref-name" href="#std-Vec-push_u64_le">std.Vec.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2886" target="_blank" rel="noopener" aria-label="std.Vec.push_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-push_u64_le"><a class="ref-name" href="#std-Vec-push_u64_le">std.Vec.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2914" target="_blank" rel="noopener" aria-label="std.Vec.push_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.push_u64_le(mut v: Vec<u8>, x: u64)
@@ -1442,7 +1441,7 @@ pub fn std.Vec.push_u64_le(mut v: Vec<u8>, x: u64)
 
 Appends `x`'s eight little-endian bytes: one grow, one unaligned word store.
 
-<div class="ref-item" id="std-Vec-put_u16_be"><a class="ref-name" href="#std-Vec-put_u16_be">std.Vec.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2965" target="_blank" rel="noopener" aria-label="std.Vec.put_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u16_be"><a class="ref-name" href="#std-Vec-put_u16_be">std.Vec.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2993" target="_blank" rel="noopener" aria-label="std.Vec.put_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u16_be(mut v: Vec<u8>, at: u64, x: u16)
@@ -1450,7 +1449,7 @@ pub fn std.Vec.put_u16_be(mut v: Vec<u8>, at: u64, x: u16)
 
 Overwrites two big-endian bytes at `at..at + 2` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-put_u16_le"><a class="ref-name" href="#std-Vec-put_u16_le">std.Vec.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2894" target="_blank" rel="noopener" aria-label="std.Vec.put_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u16_le"><a class="ref-name" href="#std-Vec-put_u16_le">std.Vec.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2922" target="_blank" rel="noopener" aria-label="std.Vec.put_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u16_le(mut v: Vec<u8>, at: u64, x: u16)
@@ -1458,7 +1457,7 @@ pub fn std.Vec.put_u16_le(mut v: Vec<u8>, at: u64, x: u16)
 
 Overwrites two little-endian bytes at `at..at + 2` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-put_u24_be"><a class="ref-name" href="#std-Vec-put_u24_be">std.Vec.put_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2972" target="_blank" rel="noopener" aria-label="std.Vec.put_u24_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u24_be"><a class="ref-name" href="#std-Vec-put_u24_be">std.Vec.put_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3000" target="_blank" rel="noopener" aria-label="std.Vec.put_u24_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u24_be(mut v: Vec<u8>, at: u64, x: u32)
@@ -1467,7 +1466,7 @@ pub fn std.Vec.put_u24_be(mut v: Vec<u8>, at: u64, x: u32)
 Overwrites `at..at + 3` with the low 24 bits of `x` in big-endian order, ignoring the high
 byte. Traps `bounds_check` past `v.len()` before writing any byte.
 
-<div class="ref-item" id="std-Vec-put_u24_le"><a class="ref-name" href="#std-Vec-put_u24_le">std.Vec.put_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2906" target="_blank" rel="noopener" aria-label="std.Vec.put_u24_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u24_le"><a class="ref-name" href="#std-Vec-put_u24_le">std.Vec.put_u24_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2934" target="_blank" rel="noopener" aria-label="std.Vec.put_u24_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u24_le(mut v: Vec<u8>, at: u64, x: u32)
@@ -1476,7 +1475,7 @@ pub fn std.Vec.put_u24_le(mut v: Vec<u8>, at: u64, x: u32)
 Overwrites `at..at + 3` with the low 24 bits of `x` in little-endian order, ignoring the high
 byte. Traps `bounds_check` past `v.len()` before writing any byte.
 
-<div class="ref-item" id="std-Vec-put_u32_be"><a class="ref-name" href="#std-Vec-put_u32_be">std.Vec.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2983" target="_blank" rel="noopener" aria-label="std.Vec.put_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u32_be"><a class="ref-name" href="#std-Vec-put_u32_be">std.Vec.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3011" target="_blank" rel="noopener" aria-label="std.Vec.put_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u32_be(mut v: Vec<u8>, at: u64, x: u32)
@@ -1484,7 +1483,7 @@ pub fn std.Vec.put_u32_be(mut v: Vec<u8>, at: u64, x: u32)
 
 Overwrites four big-endian bytes at `at..at + 4` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-put_u32_le"><a class="ref-name" href="#std-Vec-put_u32_le">std.Vec.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2917" target="_blank" rel="noopener" aria-label="std.Vec.put_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u32_le"><a class="ref-name" href="#std-Vec-put_u32_le">std.Vec.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2945" target="_blank" rel="noopener" aria-label="std.Vec.put_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u32_le(mut v: Vec<u8>, at: u64, x: u32)
@@ -1492,7 +1491,7 @@ pub fn std.Vec.put_u32_le(mut v: Vec<u8>, at: u64, x: u32)
 
 Overwrites four little-endian bytes at `at..at + 4` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-put_u64_be"><a class="ref-name" href="#std-Vec-put_u64_be">std.Vec.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2989" target="_blank" rel="noopener" aria-label="std.Vec.put_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u64_be"><a class="ref-name" href="#std-Vec-put_u64_be">std.Vec.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3017" target="_blank" rel="noopener" aria-label="std.Vec.put_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u64_be(mut v: Vec<u8>, at: u64, x: u64)
@@ -1500,7 +1499,7 @@ pub fn std.Vec.put_u64_be(mut v: Vec<u8>, at: u64, x: u64)
 
 Overwrites eight big-endian bytes at `at..at + 8` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-put_u64_le"><a class="ref-name" href="#std-Vec-put_u64_le">std.Vec.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2928" target="_blank" rel="noopener" aria-label="std.Vec.put_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-put_u64_le"><a class="ref-name" href="#std-Vec-put_u64_le">std.Vec.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2956" target="_blank" rel="noopener" aria-label="std.Vec.put_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.put_u64_le(mut v: Vec<u8>, at: u64, x: u64)
@@ -1508,7 +1507,7 @@ pub fn std.Vec.put_u64_le(mut v: Vec<u8>, at: u64, x: u64)
 
 Overwrites eight little-endian bytes at `at..at + 8` within `0..v.len()`, trapping `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-read_at"><a class="ref-name" href="#std-Vec-read_at">std.Vec.read_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3262" target="_blank" rel="noopener" aria-label="std.Vec.read_at on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-read_at"><a class="ref-name" href="#std-Vec-read_at">std.Vec.read_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3290" target="_blank" rel="noopener" aria-label="std.Vec.read_at on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.read_at(mut v: Vec<u8>, raw: i32, at: u64, len: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -1524,7 +1523,7 @@ reuses existing spare capacity in place. Continues short reads and retries `EINT
 how many it appended, fewer than `len` only at end of file or the POSIX file-limit clamp.
 Bytes appended before another error stay in `v`.
 
-<div class="ref-item" id="std-Vec-read_from_borrowed_fd"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd">std.Vec.read_from_borrowed_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3176" target="_blank" rel="noopener" aria-label="std.Vec.read_from_borrowed_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-read_from_borrowed_fd"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd">std.Vec.read_from_borrowed_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3204" target="_blank" rel="noopener" aria-label="std.Vec.read_from_borrowed_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.read_from_borrowed_fd(mut v: Vec<u8>, fd: std.os.BorrowedFd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -1538,7 +1537,7 @@ error leaves `v`'s contents and length unchanged (capacity may have grown). Use
 [`std.Vec.read_from_borrowed_fd_upto`](std-bytes.html#std-Vec-read_from_borrowed_fd_upto) when you need a strict cap (including `0`) on bytes
 read.
 
-<div class="ref-item" id="std-Vec-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd_upto">std.Vec.read_from_borrowed_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3203" target="_blank" rel="noopener" aria-label="std.Vec.read_from_borrowed_fd_upto on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-read_from_borrowed_fd_upto"><a class="ref-name" href="#std-Vec-read_from_borrowed_fd_upto">std.Vec.read_from_borrowed_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3231" target="_blank" rel="noopener" aria-label="std.Vec.read_from_borrowed_fd_upto on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.read_from_borrowed_fd_upto(mut v: Vec<u8>, fd: std.os.BorrowedFd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -1550,7 +1549,7 @@ over the bytes the kernel wrote. Returns `0` immediately when `max_bytes == 0` w
 reserving or calling [`std.os.BorrowedFd.read`](std-os.html#std-os-BorrowedFd-read). Fails `ENOMEM` when `v.len()` plus that cap
 would overflow `u64`. Retries `EINTR`, and leaves `v`'s contents unchanged on any other error.
 
-<div class="ref-item" id="std-Vec-read_from_fd"><a class="ref-name" href="#std-Vec-read_from_fd">std.Vec.read_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3194" target="_blank" rel="noopener" aria-label="std.Vec.read_from_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-read_from_fd"><a class="ref-name" href="#std-Vec-read_from_fd">std.Vec.read_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3222" target="_blank" rel="noopener" aria-label="std.Vec.read_from_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.read_from_fd(mut v: Vec<u8>, fd: std.os.Fd, min_spare: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -1560,7 +1559,7 @@ Reads once from `fd` straight into `v`'s spare tail; owning-descriptor counterpa
 [`std.Vec.read_from_borrowed_fd`](std-bytes.html#std-Vec-read_from_borrowed_fd). Use [`std.Vec.read_from_fd_upto`](std-bytes.html#std-Vec-read_from_fd_upto) when you need a strict cap
 (including `0`) on bytes read.
 
-<div class="ref-item" id="std-Vec-read_from_fd_upto"><a class="ref-name" href="#std-Vec-read_from_fd_upto">std.Vec.read_from_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3219" target="_blank" rel="noopener" aria-label="std.Vec.read_from_fd_upto on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-read_from_fd_upto"><a class="ref-name" href="#std-Vec-read_from_fd_upto">std.Vec.read_from_fd_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3247" target="_blank" rel="noopener" aria-label="std.Vec.read_from_fd_upto on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.read_from_fd_upto(mut v: Vec<u8>, fd: std.os.Fd, max_bytes: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
@@ -1569,7 +1568,7 @@ pub fn std.Vec.read_from_fd_upto(mut v: Vec<u8>, fd: std.os.Fd, max_bytes: u64) 
 Reads once from `fd` straight into `v`'s spare tail, capped at `min(max_bytes, std.os.IO_MAX)`;
 owning-descriptor counterpart of [`std.Vec.read_from_borrowed_fd_upto`](std-bytes.html#std-Vec-read_from_borrowed_fd_upto).
 
-<div class="ref-item" id="std-Vec-recv_from_fd"><a class="ref-name" href="#std-Vec-recv_from_fd">std.Vec.recv_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L3228" target="_blank" rel="noopener" aria-label="std.Vec.recv_from_fd on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-recv_from_fd"><a class="ref-name" href="#std-Vec-recv_from_fd">std.Vec.recv_from_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L3256" target="_blank" rel="noopener" aria-label="std.Vec.recv_from_fd on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.recv_from_fd(mut v: Vec<u8>, fd: std.os.Fd, probe: u64) -> std.sys.DatagramInfo needs { std.os.Libc } fails { std.os.Errno }
@@ -1581,7 +1580,7 @@ least `probe` bytes are free, and advances `v.len()` over exactly the bytes the 
 any other error leaves `v` unchanged. POSIX only: fails `ENOSYS` before reserving on Windows and
 WASM (see [`std.os.recv_from_slice`](std-os.html#std-os-recv_from_slice)).
 
-<div class="ref-item" id="std-Vec-resize_u8"><a class="ref-name" href="#std-Vec-resize_u8">std.Vec.resize_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2737" target="_blank" rel="noopener" aria-label="std.Vec.resize_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-resize_u8"><a class="ref-name" href="#std-Vec-resize_u8">std.Vec.resize_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2765" target="_blank" rel="noopener" aria-label="std.Vec.resize_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.resize_u8(mut v: Vec<u8>, new_len: u64, fill: u8)
@@ -1590,7 +1589,7 @@ pub fn std.Vec.resize_u8(mut v: Vec<u8>, new_len: u64, fill: u8)
 Sets `v`'s length to `new_len`, truncating in place when `new_len <= v.len()` and filling
 `v.len()..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
-<div class="ref-item" id="std-Vec-to_str"><a class="ref-name" href="#std-Vec-to_str">std.Vec.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2819" target="_blank" rel="noopener" aria-label="std.Vec.to_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-to_str"><a class="ref-name" href="#std-Vec-to_str">std.Vec.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2847" target="_blank" rel="noopener" aria-label="std.Vec.to_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.to_str(v: Vec<u8>) -> str fails { std.Malformed }
@@ -1599,7 +1598,7 @@ pub fn std.Vec.to_str(v: Vec<u8>) -> str fails { std.Malformed }
 Validates `v`'s bytes as UTF-8 and copies them into an owned `str`, failing with
 `Malformed { at }` on invalid UTF-8. Prefer [`std.Vec.into_str`](std-bytes.html#std-Vec-into_str) when `v` is no longer needed.
 
-<div class="ref-item" id="std-Vec-to_str_ascii"><a class="ref-name" href="#std-Vec-to_str_ascii">std.Vec.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2850" target="_blank" rel="noopener" aria-label="std.Vec.to_str_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-to_str_ascii"><a class="ref-name" href="#std-Vec-to_str_ascii">std.Vec.to_str_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2878" target="_blank" rel="noopener" aria-label="std.Vec.to_str_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.to_str_ascii(v: Vec<u8>) -> str fails { std.Malformed }
@@ -1607,7 +1606,7 @@ pub fn std.Vec.to_str_ascii(v: Vec<u8>) -> str fails { std.Malformed }
 
 [`std.bytes.to_str_ascii`](std-bytes.html#std-bytes-to_str_ascii) over `v`'s bytes.
 
-<div class="ref-item" id="std-Vec-to_str_range"><a class="ref-name" href="#std-Vec-to_str_range">std.Vec.to_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2844" target="_blank" rel="noopener" aria-label="std.Vec.to_str_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-to_str_range"><a class="ref-name" href="#std-Vec-to_str_range">std.Vec.to_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2872" target="_blank" rel="noopener" aria-label="std.Vec.to_str_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.to_str_range(v: Vec<u8>, from: u64, to: u64) -> str fails { std.Malformed }
@@ -1616,7 +1615,7 @@ pub fn std.Vec.to_str_range(v: Vec<u8>, from: u64, to: u64) -> str fails { std.M
 Validates `from..to` (`from <= to <= v.len()`) as UTF-8 and copies them into an owned `str`,
 trapping `bounds_check` past `v.len()` and failing with `Malformed { at }` on invalid UTF-8.
 
-<div class="ref-item" id="std-Vec-truncate_zeroize"><a class="ref-name" href="#std-Vec-truncate_zeroize">std.Vec.truncate_zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2759" target="_blank" rel="noopener" aria-label="std.Vec.truncate_zeroize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-truncate_zeroize"><a class="ref-name" href="#std-Vec-truncate_zeroize">std.Vec.truncate_zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2787" target="_blank" rel="noopener" aria-label="std.Vec.truncate_zeroize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.truncate_zeroize(mut v: Vec<u8>, new_len: u64)
@@ -1624,7 +1623,7 @@ pub fn std.Vec.truncate_zeroize(mut v: Vec<u8>, new_len: u64)
 
 Wipes `new_len..v.len()` via volatile memset and truncates `v` to `new_len`.
 
-<div class="ref-item" id="std-Vec-view_range"><a class="ref-name" href="#std-Vec-view_range">std.Vec.view_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2787" target="_blank" rel="noopener" aria-label="std.Vec.view_range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-view_range"><a class="ref-name" href="#std-Vec-view_range">std.Vec.view_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2815" target="_blank" rel="noopener" aria-label="std.Vec.view_range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.view_range(v: Vec<u8>, from: u64, to: u64) -> [u8]
@@ -1632,7 +1631,7 @@ pub fn std.Vec.view_range(v: Vec<u8>, from: u64, to: u64) -> [u8]
 
 Subslice `from..to` of `v`, without copying. Traps `bounds_check` past `v.len()`.
 
-<div class="ref-item" id="std-Vec-view_span"><a class="ref-name" href="#std-Vec-view_span">std.Vec.view_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2779" target="_blank" rel="noopener" aria-label="std.Vec.view_span on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-view_span"><a class="ref-name" href="#std-Vec-view_span">std.Vec.view_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2807" target="_blank" rel="noopener" aria-label="std.Vec.view_span on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.view_span(v: Vec<u8>, s: std.bytes.Span) -> [u8]
@@ -1640,7 +1639,7 @@ pub fn std.Vec.view_span(v: Vec<u8>, s: std.bytes.Span) -> [u8]
 
 The bytes `s` covers, without copying them. Traps `bounds_check` when `s` ends past `v.len()`.
 
-<div class="ref-item" id="std-Vec-write_spare_u8"><a class="ref-name" href="#std-Vec-write_spare_u8">std.Vec.write_spare_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L653" target="_blank" rel="noopener" aria-label="std.Vec.write_spare_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-write_spare_u8"><a class="ref-name" href="#std-Vec-write_spare_u8">std.Vec.write_spare_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L658" target="_blank" rel="noopener" aria-label="std.Vec.write_spare_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.write_spare_u8(mut v: Vec<u8>, max_add: u64, f: |mut std.bytes.SpareWriter| -> () fails E) -> u64 fails E
@@ -1652,7 +1651,7 @@ written count on success. Unwritten tail bytes are never readable or committable
 or exits early, `v.len()` is restored to its prior length. Traps `integer_overflow` if
 `v.len() + max_add` overflows.
 
-<div class="ref-item" id="std-Vec-zeroed_u8"><a class="ref-name" href="#std-Vec-zeroed_u8">std.Vec.zeroed_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2712" target="_blank" rel="noopener" aria-label="std.Vec.zeroed_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-zeroed_u8"><a class="ref-name" href="#std-Vec-zeroed_u8">std.Vec.zeroed_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2740" target="_blank" rel="noopener" aria-label="std.Vec.zeroed_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.zeroed_u8(n: u64) -> Vec<u8>
@@ -1660,7 +1659,7 @@ pub fn std.Vec.zeroed_u8(n: u64) -> Vec<u8>
 
 `n` zero-filled bytes (`0..n` initialized to `0u8`). An empty request allocates nothing.
 
-<div class="ref-item" id="std-Vec-zeroize"><a class="ref-name" href="#std-Vec-zeroize">std.Vec.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes.blood#L2754" target="_blank" rel="noopener" aria-label="std.Vec.zeroize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-Vec-zeroize"><a class="ref-name" href="#std-Vec-zeroize">std.Vec.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes.blood#L2782" target="_blank" rel="noopener" aria-label="std.Vec.zeroize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.zeroize(mut v: Vec<u8>)
@@ -1676,11 +1675,11 @@ and resets `v.len()` to `0`, keeping `cap`.
 
 ## std/bytes/cursor.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-bytes-Reader"><a class="ref-name" href="#std-bytes-Reader">std.bytes.Reader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L19" target="_blank" rel="noopener" aria-label="std.bytes.Reader on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader"><a class="ref-name" href="#std-bytes-Reader">std.bytes.Reader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L19" target="_blank" rel="noopener" aria-label="std.bytes.Reader on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.Reader
@@ -1691,7 +1690,7 @@ A zero-allocation, `Copy` read cursor over a borrowed `[u8]` slice.
 Invariant: `0 <= pos <= bytes.len()`. Fields are private so callers cannot advance past the
 end; copy a `Reader` value directly to bookmark and rewind a position.
 
-<div class="ref-item" id="std-bytes-Writer"><a class="ref-name" href="#std-bytes-Writer">std.bytes.Writer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L212" target="_blank" rel="noopener" aria-label="std.bytes.Writer on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer"><a class="ref-name" href="#std-bytes-Writer">std.bytes.Writer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L212" target="_blank" rel="noopener" aria-label="std.bytes.Writer on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.Writer
@@ -1701,7 +1700,7 @@ An owned, growable binary byte writer with explicit-endian append and in-place b
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-bytes-Reader-bool"><a class="ref-name" href="#std-bytes-Reader-bool">std.bytes.Reader.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L129" target="_blank" rel="noopener" aria-label="std.bytes.Reader.bool on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-bool"><a class="ref-name" href="#std-bytes-Reader-bool">std.bytes.Reader.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L129" target="_blank" rel="noopener" aria-label="std.bytes.Reader.bool on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.bool(mut r: std.bytes.Reader) -> Option<bool>
@@ -1711,7 +1710,7 @@ Reads a canonical boolean byte (`0` -> `false`, `1` -> `true`) and advances `r` 
 returns `.None` without moving `r` at EOF or when the byte is `>= 2` (matching `bind.Pack`
 for `bool`).
 
-<div class="ref-item" id="std-bytes-Reader-i16_be"><a class="ref-name" href="#std-bytes-Reader-i16_be">std.bytes.Reader.i16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L151" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i16_be"><a class="ref-name" href="#std-bytes-Reader-i16_be">std.bytes.Reader.i16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L151" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i16_be(mut r: std.bytes.Reader) -> Option<i16>
@@ -1719,7 +1718,7 @@ pub fn std.bytes.Reader.i16_be(mut r: std.bytes.Reader) -> Option<i16>
 
 Reads a big-endian two's-complement `i16` and advances `r` by 2, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i16_le"><a class="ref-name" href="#std-bytes-Reader-i16_le">std.bytes.Reader.i16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L145" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i16_le"><a class="ref-name" href="#std-bytes-Reader-i16_le">std.bytes.Reader.i16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L145" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i16_le(mut r: std.bytes.Reader) -> Option<i16>
@@ -1727,7 +1726,7 @@ pub fn std.bytes.Reader.i16_le(mut r: std.bytes.Reader) -> Option<i16>
 
 Reads a little-endian two's-complement `i16` and advances `r` by 2, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i32_be"><a class="ref-name" href="#std-bytes-Reader-i32_be">std.bytes.Reader.i32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L163" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i32_be"><a class="ref-name" href="#std-bytes-Reader-i32_be">std.bytes.Reader.i32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L163" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i32_be(mut r: std.bytes.Reader) -> Option<i32>
@@ -1735,7 +1734,7 @@ pub fn std.bytes.Reader.i32_be(mut r: std.bytes.Reader) -> Option<i32>
 
 Reads a big-endian two's-complement `i32` and advances `r` by 4, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i32_le"><a class="ref-name" href="#std-bytes-Reader-i32_le">std.bytes.Reader.i32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L157" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i32_le"><a class="ref-name" href="#std-bytes-Reader-i32_le">std.bytes.Reader.i32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L157" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i32_le(mut r: std.bytes.Reader) -> Option<i32>
@@ -1743,7 +1742,7 @@ pub fn std.bytes.Reader.i32_le(mut r: std.bytes.Reader) -> Option<i32>
 
 Reads a little-endian two's-complement `i32` and advances `r` by 4, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i64_be"><a class="ref-name" href="#std-bytes-Reader-i64_be">std.bytes.Reader.i64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L175" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i64_be"><a class="ref-name" href="#std-bytes-Reader-i64_be">std.bytes.Reader.i64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L175" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i64_be(mut r: std.bytes.Reader) -> Option<i64>
@@ -1751,7 +1750,7 @@ pub fn std.bytes.Reader.i64_be(mut r: std.bytes.Reader) -> Option<i64>
 
 Reads a big-endian two's-complement `i64` and advances `r` by 8, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i64_le"><a class="ref-name" href="#std-bytes-Reader-i64_le">std.bytes.Reader.i64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L169" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i64_le"><a class="ref-name" href="#std-bytes-Reader-i64_le">std.bytes.Reader.i64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L169" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i64_le(mut r: std.bytes.Reader) -> Option<i64>
@@ -1759,7 +1758,7 @@ pub fn std.bytes.Reader.i64_le(mut r: std.bytes.Reader) -> Option<i64>
 
 Reads a little-endian two's-complement `i64` and advances `r` by 8, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-i8"><a class="ref-name" href="#std-bytes-Reader-i8">std.bytes.Reader.i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L139" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-i8"><a class="ref-name" href="#std-bytes-Reader-i8">std.bytes.Reader.i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L139" target="_blank" rel="noopener" aria-label="std.bytes.Reader.i8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.i8(mut r: std.bytes.Reader) -> Option<i8>
@@ -1767,7 +1766,7 @@ pub fn std.bytes.Reader.i8(mut r: std.bytes.Reader) -> Option<i8>
 
 Reads a two's-complement `i8` and advances `r` by 1, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-is_empty"><a class="ref-name" href="#std-bytes-Reader-is_empty">std.bytes.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L45" target="_blank" rel="noopener" aria-label="std.bytes.Reader.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-is_empty"><a class="ref-name" href="#std-bytes-Reader-is_empty">std.bytes.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L45" target="_blank" rel="noopener" aria-label="std.bytes.Reader.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.is_empty(r: std.bytes.Reader) -> bool
@@ -1775,7 +1774,7 @@ pub fn std.bytes.Reader.is_empty(r: std.bytes.Reader) -> bool
 
 True iff no unread bytes remain.
 
-<div class="ref-item" id="std-bytes-Reader-new"><a class="ref-name" href="#std-bytes-Reader-new">std.bytes.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L26" target="_blank" rel="noopener" aria-label="std.bytes.Reader.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-new"><a class="ref-name" href="#std-bytes-Reader-new">std.bytes.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L26" target="_blank" rel="noopener" aria-label="std.bytes.Reader.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.new(bytes: [u8]) -> std.bytes.Reader
@@ -1783,7 +1782,7 @@ pub fn std.bytes.Reader.new(bytes: [u8]) -> std.bytes.Reader
 
 Creates a reader positioned at byte `0` of `bytes`.
 
-<div class="ref-item" id="std-bytes-Reader-peek_u8"><a class="ref-name" href="#std-bytes-Reader-peek_u8">std.bytes.Reader.peek_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L58" target="_blank" rel="noopener" aria-label="std.bytes.Reader.peek_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-peek_u8"><a class="ref-name" href="#std-bytes-Reader-peek_u8">std.bytes.Reader.peek_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L58" target="_blank" rel="noopener" aria-label="std.bytes.Reader.peek_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.peek_u8(r: std.bytes.Reader) -> Option<u8>
@@ -1791,7 +1790,7 @@ pub fn std.bytes.Reader.peek_u8(r: std.bytes.Reader) -> Option<u8>
 
 Returns the next byte without advancing `r`, or `.None` at EOF.
 
-<div class="ref-item" id="std-bytes-Reader-pos"><a class="ref-name" href="#std-bytes-Reader-pos">std.bytes.Reader.pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L32" target="_blank" rel="noopener" aria-label="std.bytes.Reader.pos on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-pos"><a class="ref-name" href="#std-bytes-Reader-pos">std.bytes.Reader.pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L32" target="_blank" rel="noopener" aria-label="std.bytes.Reader.pos on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.pos(r: std.bytes.Reader) -> u64
@@ -1799,7 +1798,7 @@ pub fn std.bytes.Reader.pos(r: std.bytes.Reader) -> u64
 
 Current byte offset from the start of the underlying slice.
 
-<div class="ref-item" id="std-bytes-Reader-remaining"><a class="ref-name" href="#std-bytes-Reader-remaining">std.bytes.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L38" target="_blank" rel="noopener" aria-label="std.bytes.Reader.remaining on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-remaining"><a class="ref-name" href="#std-bytes-Reader-remaining">std.bytes.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L38" target="_blank" rel="noopener" aria-label="std.bytes.Reader.remaining on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.remaining(r: std.bytes.Reader) -> u64
@@ -1807,7 +1806,7 @@ pub fn std.bytes.Reader.remaining(r: std.bytes.Reader) -> u64
 
 Number of unread bytes remaining.
 
-<div class="ref-item" id="std-bytes-Reader-seek"><a class="ref-name" href="#std-bytes-Reader-seek">std.bytes.Reader.seek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L205" target="_blank" rel="noopener" aria-label="std.bytes.Reader.seek on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-seek"><a class="ref-name" href="#std-bytes-Reader-seek">std.bytes.Reader.seek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L205" target="_blank" rel="noopener" aria-label="std.bytes.Reader.seek on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.seek(mut r: std.bytes.Reader, at: u64) -> Option<()>
@@ -1816,7 +1815,7 @@ pub fn std.bytes.Reader.seek(mut r: std.bytes.Reader, at: u64) -> Option<()>
 Moves `r` to absolute byte offset `at`, or returns `.None` without moving `r` when `at` lies
 past the end of the underlying slice. Seeking to `r.view_of().len()` places `r` at EOF.
 
-<div class="ref-item" id="std-bytes-Reader-skip"><a class="ref-name" href="#std-bytes-Reader-skip">std.bytes.Reader.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L196" target="_blank" rel="noopener" aria-label="std.bytes.Reader.skip on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-skip"><a class="ref-name" href="#std-bytes-Reader-skip">std.bytes.Reader.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L196" target="_blank" rel="noopener" aria-label="std.bytes.Reader.skip on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.skip(mut r: std.bytes.Reader, n: u64) -> Option<()>
@@ -1826,7 +1825,7 @@ Advances `r` by `n` bytes, or returns `.None` without moving `r` when fewer than
 remain. `n` is compared against `remaining()` so `pos + n` never overflows; `skip(0)` succeeds
 even at EOF.
 
-<div class="ref-item" id="std-bytes-Reader-take"><a class="ref-name" href="#std-bytes-Reader-take">std.bytes.Reader.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L184" target="_blank" rel="noopener" aria-label="std.bytes.Reader.take on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-take"><a class="ref-name" href="#std-bytes-Reader-take">std.bytes.Reader.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L184" target="_blank" rel="noopener" aria-label="std.bytes.Reader.take on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.take(mut r: std.bytes.Reader, n: u64) -> Option<[u8]>
@@ -1837,7 +1836,7 @@ fewer than `n` bytes remain. The returned slice borrows from `r` (finish using i
 next mutating call on `r`). `n` is compared against `remaining()` so `pos + n` never overflows;
 `take(0)` succeeds with an empty slice even at EOF.
 
-<div class="ref-item" id="std-bytes-Reader-u16_be"><a class="ref-name" href="#std-bytes-Reader-u16_be">std.bytes.Reader.u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L82" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u16_be"><a class="ref-name" href="#std-bytes-Reader-u16_be">std.bytes.Reader.u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L82" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u16_be(mut r: std.bytes.Reader) -> Option<u16>
@@ -1845,7 +1844,7 @@ pub fn std.bytes.Reader.u16_be(mut r: std.bytes.Reader) -> Option<u16>
 
 Reads a big-endian `u16` and advances `r` by 2, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u16_le"><a class="ref-name" href="#std-bytes-Reader-u16_le">std.bytes.Reader.u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L73" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u16_le"><a class="ref-name" href="#std-bytes-Reader-u16_le">std.bytes.Reader.u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L73" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u16_le(mut r: std.bytes.Reader) -> Option<u16>
@@ -1853,7 +1852,7 @@ pub fn std.bytes.Reader.u16_le(mut r: std.bytes.Reader) -> Option<u16>
 
 Reads a little-endian `u16` and advances `r` by 2, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u32_be"><a class="ref-name" href="#std-bytes-Reader-u32_be">std.bytes.Reader.u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L100" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u32_be"><a class="ref-name" href="#std-bytes-Reader-u32_be">std.bytes.Reader.u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L100" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u32_be(mut r: std.bytes.Reader) -> Option<u32>
@@ -1861,7 +1860,7 @@ pub fn std.bytes.Reader.u32_be(mut r: std.bytes.Reader) -> Option<u32>
 
 Reads a big-endian `u32` and advances `r` by 4, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u32_le"><a class="ref-name" href="#std-bytes-Reader-u32_le">std.bytes.Reader.u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L91" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u32_le"><a class="ref-name" href="#std-bytes-Reader-u32_le">std.bytes.Reader.u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L91" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u32_le(mut r: std.bytes.Reader) -> Option<u32>
@@ -1869,7 +1868,7 @@ pub fn std.bytes.Reader.u32_le(mut r: std.bytes.Reader) -> Option<u32>
 
 Reads a little-endian `u32` and advances `r` by 4, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u64_be"><a class="ref-name" href="#std-bytes-Reader-u64_be">std.bytes.Reader.u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L118" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u64_be"><a class="ref-name" href="#std-bytes-Reader-u64_be">std.bytes.Reader.u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L118" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u64_be(mut r: std.bytes.Reader) -> Option<u64>
@@ -1877,7 +1876,7 @@ pub fn std.bytes.Reader.u64_be(mut r: std.bytes.Reader) -> Option<u64>
 
 Reads a big-endian `u64` and advances `r` by 8, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u64_le"><a class="ref-name" href="#std-bytes-Reader-u64_le">std.bytes.Reader.u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L109" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u64_le"><a class="ref-name" href="#std-bytes-Reader-u64_le">std.bytes.Reader.u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L109" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u64_le(mut r: std.bytes.Reader) -> Option<u64>
@@ -1885,7 +1884,7 @@ pub fn std.bytes.Reader.u64_le(mut r: std.bytes.Reader) -> Option<u64>
 
 Reads a little-endian `u64` and advances `r` by 8, or returns `.None` without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-u8"><a class="ref-name" href="#std-bytes-Reader-u8">std.bytes.Reader.u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L64" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-u8"><a class="ref-name" href="#std-bytes-Reader-u8">std.bytes.Reader.u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L64" target="_blank" rel="noopener" aria-label="std.bytes.Reader.u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.u8(mut r: std.bytes.Reader) -> Option<u8>
@@ -1893,7 +1892,7 @@ pub fn std.bytes.Reader.u8(mut r: std.bytes.Reader) -> Option<u8>
 
 Reads one byte and advances `r` by 1, or returns `.None` at EOF without moving `r`.
 
-<div class="ref-item" id="std-bytes-Reader-view_of"><a class="ref-name" href="#std-bytes-Reader-view_of">std.bytes.Reader.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L52" target="_blank" rel="noopener" aria-label="std.bytes.Reader.view_of on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Reader-view_of"><a class="ref-name" href="#std-bytes-Reader-view_of">std.bytes.Reader.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L52" target="_blank" rel="noopener" aria-label="std.bytes.Reader.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Reader.view_of(r: std.bytes.Reader) -> [u8]
@@ -1902,7 +1901,7 @@ pub fn std.bytes.Reader.view_of(r: std.bytes.Reader) -> [u8]
 Borrows the full underlying slice from byte `0` without copying or moving `r`. Finish using the
 returned slice before the next mutating call on `r`.
 
-<div class="ref-item" id="std-bytes-Writer-into_vec"><a class="ref-name" href="#std-bytes-Writer-into_vec">std.bytes.Writer.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L263" target="_blank" rel="noopener" aria-label="std.bytes.Writer.into_vec on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-into_vec"><a class="ref-name" href="#std-bytes-Writer-into_vec">std.bytes.Writer.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L263" target="_blank" rel="noopener" aria-label="std.bytes.Writer.into_vec on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.into_vec(move w: std.bytes.Writer) -> Vec<u8>
@@ -1910,7 +1909,7 @@ pub fn std.bytes.Writer.into_vec(move w: std.bytes.Writer) -> Vec<u8>
 
 Consumes `w` and returns the written bytes as an owned `Vec<u8>` without copying.
 
-<div class="ref-item" id="std-bytes-Writer-is_empty"><a class="ref-name" href="#std-bytes-Writer-is_empty">std.bytes.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L251" target="_blank" rel="noopener" aria-label="std.bytes.Writer.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-is_empty"><a class="ref-name" href="#std-bytes-Writer-is_empty">std.bytes.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L251" target="_blank" rel="noopener" aria-label="std.bytes.Writer.is_empty on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.is_empty(w: std.bytes.Writer) -> bool
@@ -1918,7 +1917,7 @@ pub fn std.bytes.Writer.is_empty(w: std.bytes.Writer) -> bool
 
 True iff zero bytes have been written.
 
-<div class="ref-item" id="std-bytes-Writer-len"><a class="ref-name" href="#std-bytes-Writer-len">std.bytes.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L245" target="_blank" rel="noopener" aria-label="std.bytes.Writer.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-len"><a class="ref-name" href="#std-bytes-Writer-len">std.bytes.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L245" target="_blank" rel="noopener" aria-label="std.bytes.Writer.len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.len(w: std.bytes.Writer) -> u64
@@ -1926,7 +1925,7 @@ pub fn std.bytes.Writer.len(w: std.bytes.Writer) -> u64
 
 Number of bytes written so far.
 
-<div class="ref-item" id="std-bytes-Writer-new"><a class="ref-name" href="#std-bytes-Writer-new">std.bytes.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L218" target="_blank" rel="noopener" aria-label="std.bytes.Writer.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-new"><a class="ref-name" href="#std-bytes-Writer-new">std.bytes.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L218" target="_blank" rel="noopener" aria-label="std.bytes.Writer.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.new() -> std.bytes.Writer
@@ -1934,7 +1933,7 @@ pub fn std.bytes.Writer.new() -> std.bytes.Writer
 
 Creates an empty writer that allocates nothing until its first write.
 
-<div class="ref-item" id="std-bytes-Writer-push_bytes"><a class="ref-name" href="#std-bytes-Writer-push_bytes">std.bytes.Writer.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L362" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_bytes"><a class="ref-name" href="#std-bytes-Writer-push_bytes">std.bytes.Writer.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L362" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_bytes(mut w: std.bytes.Writer, xs: [u8])
@@ -1942,7 +1941,7 @@ pub fn std.bytes.Writer.push_bytes(mut w: std.bytes.Writer, xs: [u8])
 
 Appends every byte of `xs`.
 
-<div class="ref-item" id="std-bytes-Writer-push_hex"><a class="ref-name" href="#std-bytes-Writer-push_hex">std.bytes.Writer.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L377" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_hex on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_hex"><a class="ref-name" href="#std-bytes-Writer-push_hex">std.bytes.Writer.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L377" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_hex on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_hex(mut w: std.bytes.Writer, x: u64, width: u64, case: std.enc.Case)
@@ -1952,7 +1951,7 @@ Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width
 (`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate),
 matching [`std.bytes.Bytes.push_hex`](std-bytes.html#std-bytes-Bytes-push_hex) and [`std.text.Builder.push_hex`](std-text.html#std-text-Builder-push_hex).
 
-<div class="ref-item" id="std-bytes-Writer-push_u16_be"><a class="ref-name" href="#std-bytes-Writer-push_u16_be">std.bytes.Writer.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L282" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u16_be"><a class="ref-name" href="#std-bytes-Writer-push_u16_be">std.bytes.Writer.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L282" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u16_be(mut w: std.bytes.Writer, v: u16)
@@ -1960,7 +1959,7 @@ pub fn std.bytes.Writer.push_u16_be(mut w: std.bytes.Writer, v: u16)
 
 Appends `v` as two big-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u16_le"><a class="ref-name" href="#std-bytes-Writer-push_u16_le">std.bytes.Writer.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L276" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u16_le"><a class="ref-name" href="#std-bytes-Writer-push_u16_le">std.bytes.Writer.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L276" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u16_le(mut w: std.bytes.Writer, v: u16)
@@ -1968,7 +1967,7 @@ pub fn std.bytes.Writer.push_u16_le(mut w: std.bytes.Writer, v: u16)
 
 Appends `v` as two little-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u32_be"><a class="ref-name" href="#std-bytes-Writer-push_u32_be">std.bytes.Writer.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L294" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u32_be"><a class="ref-name" href="#std-bytes-Writer-push_u32_be">std.bytes.Writer.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L294" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u32_be(mut w: std.bytes.Writer, v: u32)
@@ -1976,7 +1975,7 @@ pub fn std.bytes.Writer.push_u32_be(mut w: std.bytes.Writer, v: u32)
 
 Appends `v` as four big-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u32_le"><a class="ref-name" href="#std-bytes-Writer-push_u32_le">std.bytes.Writer.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L288" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u32_le"><a class="ref-name" href="#std-bytes-Writer-push_u32_le">std.bytes.Writer.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L288" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u32_le(mut w: std.bytes.Writer, v: u32)
@@ -1984,7 +1983,7 @@ pub fn std.bytes.Writer.push_u32_le(mut w: std.bytes.Writer, v: u32)
 
 Appends `v` as four little-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u64_be"><a class="ref-name" href="#std-bytes-Writer-push_u64_be">std.bytes.Writer.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L306" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u64_be"><a class="ref-name" href="#std-bytes-Writer-push_u64_be">std.bytes.Writer.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L306" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u64_be(mut w: std.bytes.Writer, v: u64)
@@ -1992,7 +1991,7 @@ pub fn std.bytes.Writer.push_u64_be(mut w: std.bytes.Writer, v: u64)
 
 Appends `v` as eight big-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u64_le"><a class="ref-name" href="#std-bytes-Writer-push_u64_le">std.bytes.Writer.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L300" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u64_le"><a class="ref-name" href="#std-bytes-Writer-push_u64_le">std.bytes.Writer.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L300" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u64_le(mut w: std.bytes.Writer, v: u64)
@@ -2000,7 +1999,7 @@ pub fn std.bytes.Writer.push_u64_le(mut w: std.bytes.Writer, v: u64)
 
 Appends `v` as eight little-endian bytes.
 
-<div class="ref-item" id="std-bytes-Writer-push_u8"><a class="ref-name" href="#std-bytes-Writer-push_u8">std.bytes.Writer.push_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L270" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-push_u8"><a class="ref-name" href="#std-bytes-Writer-push_u8">std.bytes.Writer.push_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L270" target="_blank" rel="noopener" aria-label="std.bytes.Writer.push_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.push_u8(mut w: std.bytes.Writer, v: u8)
@@ -2008,7 +2007,7 @@ pub fn std.bytes.Writer.push_u8(mut w: std.bytes.Writer, v: u8)
 
 Appends one byte.
 
-<div class="ref-item" id="std-bytes-Writer-put_bytes"><a class="ref-name" href="#std-bytes-Writer-put_bytes">std.bytes.Writer.put_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L356" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_bytes"><a class="ref-name" href="#std-bytes-Writer-put_bytes">std.bytes.Writer.put_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L356" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_bytes on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_bytes(mut w: std.bytes.Writer, at: u64, xs: [u8])
@@ -2018,7 +2017,7 @@ Overwrites `at..at + xs.len()` with `xs` within `0..len`, trapping `bounds_check
 `at + xs.len()` exceeds `len`. An empty `xs` succeeds for any `at <= len` and traps when
 `at > len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u16_be"><a class="ref-name" href="#std-bytes-Writer-put_u16_be">std.bytes.Writer.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L324" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u16_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u16_be"><a class="ref-name" href="#std-bytes-Writer-put_u16_be">std.bytes.Writer.put_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L324" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u16_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u16_be(mut w: std.bytes.Writer, at: u64, v: u16)
@@ -2026,7 +2025,7 @@ pub fn std.bytes.Writer.put_u16_be(mut w: std.bytes.Writer, at: u64, v: u16)
 
 Overwrites two big-endian bytes at `at..at + 2` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u16_le"><a class="ref-name" href="#std-bytes-Writer-put_u16_le">std.bytes.Writer.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L318" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u16_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u16_le"><a class="ref-name" href="#std-bytes-Writer-put_u16_le">std.bytes.Writer.put_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L318" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u16_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u16_le(mut w: std.bytes.Writer, at: u64, v: u16)
@@ -2034,7 +2033,7 @@ pub fn std.bytes.Writer.put_u16_le(mut w: std.bytes.Writer, at: u64, v: u16)
 
 Overwrites two little-endian bytes at `at..at + 2` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u32_be"><a class="ref-name" href="#std-bytes-Writer-put_u32_be">std.bytes.Writer.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L336" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u32_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u32_be"><a class="ref-name" href="#std-bytes-Writer-put_u32_be">std.bytes.Writer.put_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L336" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u32_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u32_be(mut w: std.bytes.Writer, at: u64, v: u32)
@@ -2042,7 +2041,7 @@ pub fn std.bytes.Writer.put_u32_be(mut w: std.bytes.Writer, at: u64, v: u32)
 
 Overwrites four big-endian bytes at `at..at + 4` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u32_le"><a class="ref-name" href="#std-bytes-Writer-put_u32_le">std.bytes.Writer.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L330" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u32_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u32_le"><a class="ref-name" href="#std-bytes-Writer-put_u32_le">std.bytes.Writer.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L330" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u32_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u32_le(mut w: std.bytes.Writer, at: u64, v: u32)
@@ -2050,7 +2049,7 @@ pub fn std.bytes.Writer.put_u32_le(mut w: std.bytes.Writer, at: u64, v: u32)
 
 Overwrites four little-endian bytes at `at..at + 4` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u64_be"><a class="ref-name" href="#std-bytes-Writer-put_u64_be">std.bytes.Writer.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L348" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u64_be on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u64_be"><a class="ref-name" href="#std-bytes-Writer-put_u64_be">std.bytes.Writer.put_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L348" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u64_be on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u64_be(mut w: std.bytes.Writer, at: u64, v: u64)
@@ -2058,7 +2057,7 @@ pub fn std.bytes.Writer.put_u64_be(mut w: std.bytes.Writer, at: u64, v: u64)
 
 Overwrites eight big-endian bytes at `at..at + 8` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u64_le"><a class="ref-name" href="#std-bytes-Writer-put_u64_le">std.bytes.Writer.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L342" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u64_le on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u64_le"><a class="ref-name" href="#std-bytes-Writer-put_u64_le">std.bytes.Writer.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L342" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u64_le on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u64_le(mut w: std.bytes.Writer, at: u64, v: u64)
@@ -2066,7 +2065,7 @@ pub fn std.bytes.Writer.put_u64_le(mut w: std.bytes.Writer, at: u64, v: u64)
 
 Overwrites eight little-endian bytes at `at..at + 8` within `0..len`, trapping `bounds_check` past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-put_u8"><a class="ref-name" href="#std-bytes-Writer-put_u8">std.bytes.Writer.put_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L312" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-put_u8"><a class="ref-name" href="#std-bytes-Writer-put_u8">std.bytes.Writer.put_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L312" target="_blank" rel="noopener" aria-label="std.bytes.Writer.put_u8 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.put_u8(mut w: std.bytes.Writer, at: u64, v: u8)
@@ -2074,7 +2073,7 @@ pub fn std.bytes.Writer.put_u8(mut w: std.bytes.Writer, at: u64, v: u8)
 
 Overwrites one byte at `at` within `0..len`, trapping `bounds_check` at or past `len`.
 
-<div class="ref-item" id="std-bytes-Writer-resize"><a class="ref-name" href="#std-bytes-Writer-resize">std.bytes.Writer.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L369" target="_blank" rel="noopener" aria-label="std.bytes.Writer.resize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-resize"><a class="ref-name" href="#std-bytes-Writer-resize">std.bytes.Writer.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L369" target="_blank" rel="noopener" aria-label="std.bytes.Writer.resize on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.resize(mut w: std.bytes.Writer, new_len: u64, fill: u8)
@@ -2083,7 +2082,7 @@ pub fn std.bytes.Writer.resize(mut w: std.bytes.Writer, new_len: u64, fill: u8)
 Sets `w`'s length to `new_len`, truncating in place when `new_len <= len` and filling
 `len..new_len` with `fill` when growing so spare capacity is never exposed uninitialized.
 
-<div class="ref-item" id="std-bytes-Writer-view_of"><a class="ref-name" href="#std-bytes-Writer-view_of">std.bytes.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L257" target="_blank" rel="noopener" aria-label="std.bytes.Writer.view_of on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-view_of"><a class="ref-name" href="#std-bytes-Writer-view_of">std.bytes.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L257" target="_blank" rel="noopener" aria-label="std.bytes.Writer.view_of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.view_of(w: std.bytes.Writer) -> [u8]
@@ -2091,7 +2090,7 @@ pub fn std.bytes.Writer.view_of(w: std.bytes.Writer) -> [u8]
 
 Borrows the bytes written so far without copying.
 
-<div class="ref-item" id="std-bytes-Writer-with_capacity"><a class="ref-name" href="#std-bytes-Writer-with_capacity">std.bytes.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/cursor.blood#L225" target="_blank" rel="noopener" aria-label="std.bytes.Writer.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Writer-with_capacity"><a class="ref-name" href="#std-bytes-Writer-with_capacity">std.bytes.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/cursor.blood#L225" target="_blank" rel="noopener" aria-label="std.bytes.Writer.with_capacity on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Writer.with_capacity(cap: u64) -> std.bytes.Writer
@@ -2107,11 +2106,11 @@ Traps on overflow or unsatisfiable capacity requests.
 
 ## std/bytes/ops.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-bytes-Hits"><a class="ref-name" href="#std-bytes-Hits">std.bytes.Hits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L335" target="_blank" rel="noopener" aria-label="std.bytes.Hits on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Hits"><a class="ref-name" href="#std-bytes-Hits">std.bytes.Hits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L335" target="_blank" rel="noopener" aria-label="std.bytes.Hits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.Hits { c: u8, base: u64, mask: u64, ahead: u64 }
@@ -2126,7 +2125,7 @@ and yields hits via `trailing_zeros`, so a step costs one hit, not one byte.
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-bytes-cmp"><a class="ref-name" href="#std-bytes-cmp">std.bytes.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L532" target="_blank" rel="noopener" aria-label="std.bytes.cmp on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-cmp"><a class="ref-name" href="#std-bytes-cmp">std.bytes.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L532" target="_blank" rel="noopener" aria-label="std.bytes.cmp on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.cmp(a: [u8], b: [u8]) -> Ordering
@@ -2134,7 +2133,7 @@ pub fn std.bytes.cmp(a: [u8], b: [u8]) -> Ordering
 
 Unsigned lexicographic order. A proper prefix sorts before its extension.
 
-<div class="ref-item" id="std-bytes-common_prefix_len"><a class="ref-name" href="#std-bytes-common_prefix_len">std.bytes.common_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L509" target="_blank" rel="noopener" aria-label="std.bytes.common_prefix_len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-common_prefix_len"><a class="ref-name" href="#std-bytes-common_prefix_len">std.bytes.common_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L509" target="_blank" rel="noopener" aria-label="std.bytes.common_prefix_len on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.common_prefix_len(a: [u8], b: [u8]) -> u64
@@ -2142,7 +2141,7 @@ pub fn std.bytes.common_prefix_len(a: [u8], b: [u8]) -> u64
 
 Number of consecutive equal bytes starting at offset zero, up to the shorter length.
 
-<div class="ref-item" id="std-bytes-eq_ignore_ascii_case"><a class="ref-name" href="#std-bytes-eq_ignore_ascii_case">std.bytes.eq_ignore_ascii_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L393" target="_blank" rel="noopener" aria-label="std.bytes.eq_ignore_ascii_case on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-eq_ignore_ascii_case"><a class="ref-name" href="#std-bytes-eq_ignore_ascii_case">std.bytes.eq_ignore_ascii_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L393" target="_blank" rel="noopener" aria-label="std.bytes.eq_ignore_ascii_case on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.eq_ignore_ascii_case(bytes: [u8], from: u64, to: u64, lit: str) -> bool requires from <= to && to <= bytes.len
@@ -2150,7 +2149,7 @@ pub fn std.bytes.eq_ignore_ascii_case(bytes: [u8], from: u64, to: u64, lit: str)
 
 Whether `bytes[from..to]` is `lit` ignoring ASCII case. Other bytes compare exactly.
 
-<div class="ref-item" id="std-bytes-find"><a class="ref-name" href="#std-bytes-find">std.bytes.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L921" target="_blank" rel="noopener" aria-label="std.bytes.find on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find"><a class="ref-name" href="#std-bytes-find">std.bytes.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L924" target="_blank" rel="noopener" aria-label="std.bytes.find on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find(buf: [u8], from: u64, to: u64, needle: [u8]) -> u64 requires from <= to && to <= buf.len ensures
@@ -2160,10 +2159,13 @@ The offset of the first `needle` in `buf[from..to]`, or `to` when there is none;
 needle is at `from`. This is the one search for a run of bytes, under `std.text.find` and
 its family too. It looks for the needle's two rarest bytes at their distance apart
 (`BYTE_RANK`) and compares the whole needle only where both are, so text without them
-passes at under half an instruction a byte. When the pair is everywhere and the needle is
-not, it is the plain loop: up to `needle.len` comparisons at each offset.
+passes at under half an instruction a byte. When at least 32 start offsets fit and the needle
+is longer than 16 bytes, once at least 16 rejections match both the first and last 8 bytes and
+`rejects * needle.len > 2 * offset`, it switches to a zero-allocation Two-Way scan (fewer than
+32 start offsets stay on the short scan). Sparse and non-overlapping near-misses stay on SIMD
+while periodic inputs stay `O(n + m)` time and `O(1)` space.
 
-<div class="ref-item" id="std-bytes-find_any2"><a class="ref-name" href="#std-bytes-find_any2">std.bytes.find_any2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L441" target="_blank" rel="noopener" aria-label="std.bytes.find_any2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_any2"><a class="ref-name" href="#std-bytes-find_any2">std.bytes.find_any2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L441" target="_blank" rel="noopener" aria-label="std.bytes.find_any2 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_any2(haystack: [u8], a: u8, b: u8) -> Option<u64>
@@ -2171,7 +2173,7 @@ pub fn std.bytes.find_any2(haystack: [u8], a: u8, b: u8) -> Option<u64>
 
 First offset of either byte, independent of needle order.
 
-<div class="ref-item" id="std-bytes-find_byte"><a class="ref-name" href="#std-bytes-find_byte">std.bytes.find_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L576" target="_blank" rel="noopener" aria-label="std.bytes.find_byte on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_byte"><a class="ref-name" href="#std-bytes-find_byte">std.bytes.find_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L576" target="_blank" rel="noopener" aria-label="std.bytes.find_byte on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_byte(buf: [u8], from: u64, to: u64, needle: u8) -> u64 requires from <= to && to <= buf.len ensures
@@ -2187,7 +2189,7 @@ From 32 bytes, probes up to three inline 32-byte blocks at `from`, `from + 32`, 
 deferring `.bitmask()` until a hit on 16-lane masks to avoid wide-mask scalarization on NEON;
 and `find_byte_far` for 256-byte (8x32) skips when `to - from > FIND_BYTE_MID_LIMIT`).
 
-<div class="ref-item" id="std-bytes-find_byte_opt"><a class="ref-name" href="#std-bytes-find_byte_opt">std.bytes.find_byte_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L434" target="_blank" rel="noopener" aria-label="std.bytes.find_byte_opt on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_byte_opt"><a class="ref-name" href="#std-bytes-find_byte_opt">std.bytes.find_byte_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L434" target="_blank" rel="noopener" aria-label="std.bytes.find_byte_opt on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_byte_opt(haystack: [u8], needle: u8) -> Option<u64>
@@ -2196,7 +2198,7 @@ pub fn std.bytes.find_byte_opt(haystack: [u8], needle: u8) -> Option<u64>
 First offset of `needle` in the whole slice. The range kernel [`std.bytes.find_byte`](std-bytes.html#std-bytes-find_byte)
 uses the end of its range for a miss; this returns `None`.
 
-<div class="ref-item" id="std-bytes-find_byte2"><a class="ref-name" href="#std-bytes-find_byte2">std.bytes.find_byte2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L628" target="_blank" rel="noopener" aria-label="std.bytes.find_byte2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_byte2"><a class="ref-name" href="#std-bytes-find_byte2">std.bytes.find_byte2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L628" target="_blank" rel="noopener" aria-label="std.bytes.find_byte2 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_byte2(buf: [u8], from: u64, to: u64, a: u8, b: u8) -> u64 requires from <= to && to <= buf.len ensures
@@ -2204,7 +2206,7 @@ pub fn std.bytes.find_byte2(buf: [u8], from: u64, to: u64, a: u8, b: u8) -> u64 
 
 The first of either needle in `buf[from..to]`, or `to`.
 
-<div class="ref-item" id="std-bytes-find_byte3"><a class="ref-name" href="#std-bytes-find_byte3">std.bytes.find_byte3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L644" target="_blank" rel="noopener" aria-label="std.bytes.find_byte3 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_byte3"><a class="ref-name" href="#std-bytes-find_byte3">std.bytes.find_byte3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L644" target="_blank" rel="noopener" aria-label="std.bytes.find_byte3 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_byte3(buf: [u8], from: u64, to: u64, a: u8, b: u8, c: u8) -> u64 requires from <= to && to <= buf.len ensures
@@ -2214,7 +2216,7 @@ The offset of the first `a`, `b` or `c` in `buf[from..to]`, or `to` when there i
 shares `find_simd_prefix` with [`std.bytes.find_byte2`](std-bytes.html#std-bytes-find_byte2), with `find_byte3_near` under 16
 bytes and `find_byte3_far` past `FIND_MID_LIMIT`.
 
-<div class="ref-item" id="std-bytes-find_non_ascii"><a class="ref-name" href="#std-bytes-find_non_ascii">std.bytes.find_non_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L84" target="_blank" rel="noopener" aria-label="std.bytes.find_non_ascii on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_non_ascii"><a class="ref-name" href="#std-bytes-find_non_ascii">std.bytes.find_non_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L84" target="_blank" rel="noopener" aria-label="std.bytes.find_non_ascii on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_non_ascii(d: [u8], from: u64, to: u64) -> u64 requires from <= to && to <= d.len ensures
@@ -2225,7 +2227,7 @@ when every byte is ASCII. Skips 256 bytes a step by OR-reducing eight 32-byte SI
 then 32-byte and 16-byte SIMD masks, an 8-byte SWAR word, and single bytes, so a step costs a
 hit, not a byte. Never reads past `to`.
 
-<div class="ref-item" id="std-bytes-find_pair_offsets"><a class="ref-name" href="#std-bytes-find_pair_offsets">std.bytes.find_pair_offsets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L1163" target="_blank" rel="noopener" aria-label="std.bytes.find_pair_offsets on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_pair_offsets"><a class="ref-name" href="#std-bytes-find_pair_offsets">std.bytes.find_pair_offsets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L1417" target="_blank" rel="noopener" aria-label="std.bytes.find_pair_offsets on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_pair_offsets(needle: [u8]) -> (u64, u64) requires needle.len >= 2
@@ -2237,7 +2239,7 @@ by `BYTE_RANK` (first on tie), and `k2` is the rarest offset holding a different
 probe the same byte twice. When every byte in `needle` is equal (e.g. `"aaaa"`), `k2` pairs
 with the far end.
 
-<div class="ref-item" id="std-bytes-find_stop_nibble"><a class="ref-name" href="#std-bytes-find_stop_nibble">std.bytes.find_stop_nibble</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L312" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_stop_nibble"><a class="ref-name" href="#std-bytes-find_stop_nibble">std.bytes.find_stop_nibble</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L312" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_stop_nibble(d: [u8], from: u64, to: u64, lo: [u8; 16], hi: [u8; 16]) -> u64 requires from <= to && to <= d.len ensures
@@ -2247,7 +2249,7 @@ The first offset `i` in `d[from..to]` where `(lo[d[i] & 15] & hi[d[i] >> 4]) != 
 Probes 32 bytes inline, strides by 64 (2x32), then finishes with overlapping SIMD loads (never
 reading past `to`) and a scalar loop when `to < 16`.
 
-<div class="ref-item" id="std-bytes-find_stop_nibble_not"><a class="ref-name" href="#std-bytes-find_stop_nibble_not">std.bytes.find_stop_nibble_not</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L320" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble_not on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_stop_nibble_not"><a class="ref-name" href="#std-bytes-find_stop_nibble_not">std.bytes.find_stop_nibble_not</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L320" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble_not on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_stop_nibble_not(d: [u8], from: u64, to: u64, lo: [u8; 16], hi: [u8; 16]) -> u64 requires from <= to && to <= d.len ensures
@@ -2256,7 +2258,7 @@ pub fn std.bytes.find_stop_nibble_not(d: [u8], from: u64, to: u64, lo: [u8; 16],
 The first offset `i` in `d[from..to]` where `(lo[d[i] & 15] & hi[d[i] >> 4]) == 0`, or `to`.
 The complement of [`std.bytes.find_stop_nibble`](std-bytes.html#std-bytes-find_stop_nibble), for allow-list nibble tables.
 
-<div class="ref-item" id="std-bytes-find_stop_nibble_or2"><a class="ref-name" href="#std-bytes-find_stop_nibble_or2">std.bytes.find_stop_nibble_or2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L328" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble_or2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-find_stop_nibble_or2"><a class="ref-name" href="#std-bytes-find_stop_nibble_or2">std.bytes.find_stop_nibble_or2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L328" target="_blank" rel="noopener" aria-label="std.bytes.find_stop_nibble_or2 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.find_stop_nibble_or2(d: [u8], from: u64, to: u64, lo: [u8; 16], hi: [u8; 16], a: u8, b: u8) -> u64 requires from <= to && to <= d.len ensures
@@ -2265,7 +2267,7 @@ pub fn std.bytes.find_stop_nibble_or2(d: [u8], from: u64, to: u64, lo: [u8; 16],
 The first offset `i` in `d[from..to]` matching `(lo[d[i] & 15] & hi[d[i] >> 4]) != 0`, `a`, or
 `b`, or `to`. Lets callers keep one constant base table and add two dynamic delimiter bytes.
 
-<div class="ref-item" id="std-bytes-hits"><a class="ref-name" href="#std-bytes-hits">std.bytes.hits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L346" target="_blank" rel="noopener" aria-label="std.bytes.hits on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-hits"><a class="ref-name" href="#std-bytes-hits">std.bytes.hits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L346" target="_blank" rel="noopener" aria-label="std.bytes.hits on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.hits(c: u8, from: u64) -> std.bytes.Hits
@@ -2273,7 +2275,7 @@ pub fn std.bytes.hits(c: u8, from: u64) -> std.bytes.Hits
 
 The `c`s at or after `from`: `let h = std.bytes.hits(10u8, 0)`, then `h.next(d)` until None.
 
-<div class="ref-item" id="std-bytes-Hits-next"><a class="ref-name" href="#std-bytes-Hits-next">std.bytes.Hits.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L353" target="_blank" rel="noopener" aria-label="std.bytes.Hits.next on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-Hits-next"><a class="ref-name" href="#std-bytes-Hits-next">std.bytes.Hits.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L353" target="_blank" rel="noopener" aria-label="std.bytes.Hits.next on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.Hits.next(mut h: std.bytes.Hits, d: [u8]) -> Option<u64>
@@ -2282,7 +2284,7 @@ pub fn std.bytes.Hits.next(mut h: std.bytes.Hits, d: [u8]) -> Option<u64>
 The next hit in `d`, or None after the last. A trailing block under 64 bytes scans byte-wise.
 hand: `d` comes with every call until a struct can hold a view.
 
-<div class="ref-item" id="std-bytes-mask64"><a class="ref-name" href="#std-bytes-mask64">std.bytes.mask64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L33" target="_blank" rel="noopener" aria-label="std.bytes.mask64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-mask64"><a class="ref-name" href="#std-bytes-mask64">std.bytes.mask64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L33" target="_blank" rel="noopener" aria-label="std.bytes.mask64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.mask64(d: [u8], at: u64, c: u8) -> u64 requires at <= d.len && d.len - at >= 64
@@ -2290,7 +2292,7 @@ pub fn std.bytes.mask64(d: [u8], at: u64, c: u8) -> u64 requires at <= d.len && 
 
 Bit `i` set where `d[at + i]` is `c`, for the 64 bytes at `at` (two 32-byte SIMD loads).
 
-<div class="ref-item" id="std-bytes-mask64_2"><a class="ref-name" href="#std-bytes-mask64_2">std.bytes.mask64_2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L56" target="_blank" rel="noopener" aria-label="std.bytes.mask64_2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-mask64_2"><a class="ref-name" href="#std-bytes-mask64_2">std.bytes.mask64_2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L56" target="_blank" rel="noopener" aria-label="std.bytes.mask64_2 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.mask64_2(d: [u8], at: u64, a: u8, b: u8) -> u64 requires at <= d.len && d.len - at >= 64
@@ -2298,7 +2300,7 @@ pub fn std.bytes.mask64_2(d: [u8], at: u64, a: u8, b: u8) -> u64 requires at <= 
 
 Bit `i` set where `d[at + i]` is `a` or `b`, for the 64 bytes at `at`.
 
-<div class="ref-item" id="std-bytes-mask64_3"><a class="ref-name" href="#std-bytes-mask64_3">std.bytes.mask64_3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L44" target="_blank" rel="noopener" aria-label="std.bytes.mask64_3 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-mask64_3"><a class="ref-name" href="#std-bytes-mask64_3">std.bytes.mask64_3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L44" target="_blank" rel="noopener" aria-label="std.bytes.mask64_3 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.mask64_3(d: [u8], at: u64, a: u8, b: u8, c: u8) -> u64 requires at <= d.len && d.len - at >= 64
@@ -2307,7 +2309,7 @@ pub fn std.bytes.mask64_3(d: [u8], at: u64, a: u8, b: u8, c: u8) -> u64 requires
 Bit `i` set where `d[at + i]` is `a`, `b` or `c`, for the 64 bytes at `at`, each byte loaded
 once via two 32-byte SIMD loads.
 
-<div class="ref-item" id="std-bytes-mask64_4"><a class="ref-name" href="#std-bytes-mask64_4">std.bytes.mask64_4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L68" target="_blank" rel="noopener" aria-label="std.bytes.mask64_4 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-mask64_4"><a class="ref-name" href="#std-bytes-mask64_4">std.bytes.mask64_4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L68" target="_blank" rel="noopener" aria-label="std.bytes.mask64_4 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.mask64_4(d: [u8], at: u64, a: u8, b: u8, c: u8, e: u8) -> u64 requires at <= d.len && d.len - at >= 64
@@ -2315,7 +2317,7 @@ pub fn std.bytes.mask64_4(d: [u8], at: u64, a: u8, b: u8, c: u8, e: u8) -> u64 r
 
 Bit `i` set where `d[at + i]` is `a`, `b`, `c` or `e`, for the 64 bytes at `at`.
 
-<div class="ref-item" id="std-bytes-of_str"><a class="ref-name" href="#std-bytes-of_str">std.bytes.of_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L1218" target="_blank" rel="noopener" aria-label="std.bytes.of_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-of_str"><a class="ref-name" href="#std-bytes-of_str">std.bytes.of_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L1472" target="_blank" rel="noopener" aria-label="std.bytes.of_str on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.of_str(s: str) -> Vec<u8>
@@ -2325,7 +2327,7 @@ pub fn std.bytes.of_str(s: str) -> Vec<u8>
 one call. The other way round is `std.bytes.to_str`, which checks what it reads:
 `std.bytes.of_str("hi")` is `[104, 105]`.
 
-<div class="ref-item" id="std-bytes-repeat_lut16_to_32"><a class="ref-name" href="#std-bytes-repeat_lut16_to_32">std.bytes.repeat_lut16_to_32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L136" target="_blank" rel="noopener" aria-label="std.bytes.repeat_lut16_to_32 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-repeat_lut16_to_32"><a class="ref-name" href="#std-bytes-repeat_lut16_to_32">std.bytes.repeat_lut16_to_32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L136" target="_blank" rel="noopener" aria-label="std.bytes.repeat_lut16_to_32 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.repeat_lut16_to_32(t: [u8; 16]) -> [u8; 32]
@@ -2334,7 +2336,7 @@ pub fn std.bytes.repeat_lut16_to_32(t: [u8; 16]) -> [u8; 32]
 Repeats a 16-byte lookup table twice for in-lane 32-byte [`std.simd.u8x32.swizzle`](std-simd.html#std-simd-u8x32-swizzle).
 Safe to call inside `const` initializers so callers write each 16-byte nibble table once.
 
-<div class="ref-item" id="std-bytes-repeat_lut16_to_64"><a class="ref-name" href="#std-bytes-repeat_lut16_to_64">std.bytes.repeat_lut16_to_64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L148" target="_blank" rel="noopener" aria-label="std.bytes.repeat_lut16_to_64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-repeat_lut16_to_64"><a class="ref-name" href="#std-bytes-repeat_lut16_to_64">std.bytes.repeat_lut16_to_64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L148" target="_blank" rel="noopener" aria-label="std.bytes.repeat_lut16_to_64 on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.repeat_lut16_to_64(t: [u8; 16]) -> [u8; 64]
@@ -2343,7 +2345,7 @@ pub fn std.bytes.repeat_lut16_to_64(t: [u8; 16]) -> [u8; 64]
 Repeats a 16-byte lookup table four times for in-lane 64-byte [`std.simd.u8x64.swizzle`](std-simd.html#std-simd-u8x64-swizzle).
 Safe to call inside `const` initializers so callers write each 16-byte nibble table once.
 
-<div class="ref-item" id="std-bytes-store_u16_be_slice"><a class="ref-name" href="#std-bytes-store_u16_be_slice">std.bytes.store_u16_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L14" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_be_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u16_be_slice"><a class="ref-name" href="#std-bytes-store_u16_be_slice">std.bytes.store_u16_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L14" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_be_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u16_be_slice(mut dst: [u8], at: u64, v: u16)
@@ -2351,7 +2353,7 @@ pub fn std.bytes.store_u16_be_slice(mut dst: [u8], at: u64, v: u16)
 
 Unaligned big-endian two-byte word store directly into `dst[at..at + 2]`, trapping `bounds_check` past `dst.len`.
 
-<div class="ref-item" id="std-bytes-store_u16_le_slice"><a class="ref-name" href="#std-bytes-store_u16_le_slice">std.bytes.store_u16_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L8" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_le_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u16_le_slice"><a class="ref-name" href="#std-bytes-store_u16_le_slice">std.bytes.store_u16_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L8" target="_blank" rel="noopener" aria-label="std.bytes.store_u16_le_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u16_le_slice(mut dst: [u8], at: u64, v: u16) = @intrinsic("store_u16_le")
@@ -2360,7 +2362,7 @@ pub fn std.bytes.store_u16_le_slice(mut dst: [u8], at: u64, v: u16) = @intrinsic
 Unaligned little-endian two-, four-, and eight-byte word stores directly into `dst[at..at + width]`.
 Traps `bounds_check` when `at + width > dst.len`; the check is dropped where the checker knows `at + width <= dst.len`.
 
-<div class="ref-item" id="std-bytes-store_u32_be_slice"><a class="ref-name" href="#std-bytes-store_u32_be_slice">std.bytes.store_u32_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L20" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_be_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u32_be_slice"><a class="ref-name" href="#std-bytes-store_u32_be_slice">std.bytes.store_u32_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L20" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_be_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u32_be_slice(mut dst: [u8], at: u64, v: u32)
@@ -2368,13 +2370,13 @@ pub fn std.bytes.store_u32_be_slice(mut dst: [u8], at: u64, v: u32)
 
 Unaligned big-endian four-byte word store directly into `dst[at..at + 4]`, trapping `bounds_check` past `dst.len`.
 
-<div class="ref-item" id="std-bytes-store_u32_le_slice"><a class="ref-name" href="#std-bytes-store_u32_le_slice">std.bytes.store_u32_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L9" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_le_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u32_le_slice"><a class="ref-name" href="#std-bytes-store_u32_le_slice">std.bytes.store_u32_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L9" target="_blank" rel="noopener" aria-label="std.bytes.store_u32_le_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u32_le_slice(mut dst: [u8], at: u64, v: u32) = @intrinsic("store_u32_le")
 ```
 
-<div class="ref-item" id="std-bytes-store_u64_be_slice"><a class="ref-name" href="#std-bytes-store_u64_be_slice">std.bytes.store_u64_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L26" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_be_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u64_be_slice"><a class="ref-name" href="#std-bytes-store_u64_be_slice">std.bytes.store_u64_be_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L26" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_be_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u64_be_slice(mut dst: [u8], at: u64, v: u64)
@@ -2382,7 +2384,7 @@ pub fn std.bytes.store_u64_be_slice(mut dst: [u8], at: u64, v: u64)
 
 Unaligned big-endian eight-byte word store directly into `dst[at..at + 8]`, trapping `bounds_check` past `dst.len`.
 
-<div class="ref-item" id="std-bytes-store_u64_le_slice"><a class="ref-name" href="#std-bytes-store_u64_le_slice">std.bytes.store_u64_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/ops.blood#L10" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_le_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-store_u64_le_slice"><a class="ref-name" href="#std-bytes-store_u64_le_slice">std.bytes.store_u64_le_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/ops.blood#L10" target="_blank" rel="noopener" aria-label="std.bytes.store_u64_le_slice on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.store_u64_le_slice(mut dst: [u8], at: u64, v: u64) = @intrinsic("store_u64_le")
@@ -2391,11 +2393,11 @@ pub fn std.bytes.store_u64_le_slice(mut dst: [u8], at: u64, v: u64) = @intrinsic
 
 ## std/bytes/set.blood
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood)
+[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood)
 
 <p class="ref-kind">Structs</p>
 
-<div class="ref-item" id="std-bytes-ByteSet"><a class="ref-name" href="#std-bytes-ByteSet">std.bytes.ByteSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L28" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet"><a class="ref-name" href="#std-bytes-ByteSet">std.bytes.ByteSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L28" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet on GitHub">source ↗</a></div>
 
 ```blood sig
 pub struct std.bytes.ByteSet
@@ -2411,7 +2413,7 @@ rows or low-nibble columns partition into at most 8 equivalence classes automati
 
 <p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-bytes-ByteSetMode"><a class="ref-name" href="#std-bytes-ByteSetMode">std.bytes.ByteSetMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L12" target="_blank" rel="noopener" aria-label="std.bytes.ByteSetMode on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSetMode"><a class="ref-name" href="#std-bytes-ByteSetMode">std.bytes.ByteSetMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L12" target="_blank" rel="noopener" aria-label="std.bytes.ByteSetMode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub enum std.bytes.ByteSetMode { Empty, Single, Dual, NibbleLut, Bitmap }
@@ -2421,7 +2423,7 @@ Fast-path scan strategy derived automatically from a [`std.bytes.ByteSet`](std-b
 
 <p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-bytes-ByteSet-ascii_ctrl_or"><a class="ref-name" href="#std-bytes-ByteSet-ascii_ctrl_or">std.bytes.ByteSet.ascii_ctrl_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L349" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.ascii_ctrl_or on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-ascii_ctrl_or"><a class="ref-name" href="#std-bytes-ByteSet-ascii_ctrl_or">std.bytes.ByteSet.ascii_ctrl_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L339" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.ascii_ctrl_or on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.ascii_ctrl_or(extra: [u8]) -> std.bytes.ByteSet
@@ -2431,7 +2433,7 @@ A byte set containing all ASCII control bytes `0x00..=0x1F` plus every byte in `
 (`const`-compatible: ideal for Windows invalid path characters `<>:"/\|?*`, JSON escapes `"\`,
 and HTTP/URI control+delimiter sets).
 
-<div class="ref-item" id="std-bytes-ByteSet-bitmap"><a class="ref-name" href="#std-bytes-ByteSet-bitmap">std.bytes.ByteSet.bitmap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L60" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.bitmap on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-bitmap"><a class="ref-name" href="#std-bytes-ByteSet-bitmap">std.bytes.ByteSet.bitmap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L57" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.bitmap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.bitmap(set: std.bytes.ByteSet) -> [u64; 4]
@@ -2439,7 +2441,7 @@ pub fn std.bytes.ByteSet.bitmap(set: std.bytes.ByteSet) -> [u64; 4]
 
 The canonical 256-bit membership bitmap of `set` (`4 x u64` little-endian bit words).
 
-<div class="ref-item" id="std-bytes-ByteSet-contains"><a class="ref-name" href="#std-bytes-ByteSet-contains">std.bytes.ByteSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L372" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.contains on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-contains"><a class="ref-name" href="#std-bytes-ByteSet-contains">std.bytes.ByteSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L361" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.contains on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.contains(set: std.bytes.ByteSet, b: u8) -> bool
@@ -2447,7 +2449,7 @@ pub fn std.bytes.ByteSet.contains(set: std.bytes.ByteSet, b: u8) -> bool
 
 Whether `b` is a member of `set`.
 
-<div class="ref-item" id="std-bytes-ByteSet-contains_any"><a class="ref-name" href="#std-bytes-ByteSet-contains_any">std.bytes.ByteSet.contains_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L677" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.contains_any on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-contains_any"><a class="ref-name" href="#std-bytes-ByteSet-contains_any">std.bytes.ByteSet.contains_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L663" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.contains_any on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.contains_any(set: std.bytes.ByteSet, data: [u8]) -> bool
@@ -2455,7 +2457,7 @@ pub fn std.bytes.ByteSet.contains_any(set: std.bytes.ByteSet, data: [u8]) -> boo
 
 Whether `data` contains any byte in `set`.
 
-<div class="ref-item" id="std-bytes-ByteSet-find_first"><a class="ref-name" href="#std-bytes-ByteSet-find_first">std.bytes.ByteSet.find_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L632" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.find_first on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-find_first"><a class="ref-name" href="#std-bytes-ByteSet-find_first">std.bytes.ByteSet.find_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L620" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.find_first on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.find_first(set: std.bytes.ByteSet, data: [u8], from: u64) -> Option<u64>
@@ -2464,7 +2466,7 @@ pub fn std.bytes.ByteSet.find_first(set: std.bytes.ByteSet, data: [u8], from: u6
 The offset of the first byte in `data[from..]` belonging to `set`, or `None` when none match
 or `from >= data.len`.
 
-<div class="ref-item" id="std-bytes-ByteSet-find_first_not"><a class="ref-name" href="#std-bytes-ByteSet-find_first_not">std.bytes.ByteSet.find_first_not</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L658" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.find_first_not on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-find_first_not"><a class="ref-name" href="#std-bytes-ByteSet-find_first_not">std.bytes.ByteSet.find_first_not</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L645" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.find_first_not on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.find_first_not(set: std.bytes.ByteSet, data: [u8], from: u64) -> Option<u64>
@@ -2473,7 +2475,7 @@ pub fn std.bytes.ByteSet.find_first_not(set: std.bytes.ByteSet, data: [u8], from
 The offset of the first byte in `data[from..]` NOT belonging to `set`, or `None` when every
 byte in `data[from..]` belongs to `set` or `from >= data.len`.
 
-<div class="ref-item" id="std-bytes-ByteSet-from_bitmap"><a class="ref-name" href="#std-bytes-ByteSet-from_bitmap">std.bytes.ByteSet.from_bitmap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L224" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.from_bitmap on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-from_bitmap"><a class="ref-name" href="#std-bytes-ByteSet-from_bitmap">std.bytes.ByteSet.from_bitmap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L219" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.from_bitmap on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.from_bitmap(bitmap: [u64; 4]) -> std.bytes.ByteSet
@@ -2481,7 +2483,7 @@ pub fn std.bytes.ByteSet.from_bitmap(bitmap: [u64; 4]) -> std.bytes.ByteSet
 
 Builds a canonical [`std.bytes.ByteSet`](std-bytes.html#std-bytes-ByteSet) directly from a 256-bit membership bitmap.
 
-<div class="ref-item" id="std-bytes-ByteSet-mode"><a class="ref-name" href="#std-bytes-ByteSet-mode">std.bytes.ByteSet.mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L53" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.mode on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-mode"><a class="ref-name" href="#std-bytes-ByteSet-mode">std.bytes.ByteSet.mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L51" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.mode on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.mode(set: std.bytes.ByteSet) -> std.bytes.ByteSetMode
@@ -2491,7 +2493,7 @@ The public classification mode selected for `set`. Sets with `<= 16` members and
 low nibbles (including some `std.bytes.ByteSetMode.Bitmap` sets) internally reuse `lo_lut`
 for a single-swizzle exact-match fast path without changing `mode()` or struct size (72 B).
 
-<div class="ref-item" id="std-bytes-ByteSet-new"><a class="ref-name" href="#std-bytes-ByteSet-new">std.bytes.ByteSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L307" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-new"><a class="ref-name" href="#std-bytes-ByteSet-new">std.bytes.ByteSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L301" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.new on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.new() -> std.bytes.ByteSet
@@ -2499,7 +2501,7 @@ pub fn std.bytes.ByteSet.new() -> std.bytes.ByteSet
 
 An empty byte set matching no byte.
 
-<div class="ref-item" id="std-bytes-ByteSet-nibble_luts"><a class="ref-name" href="#std-bytes-ByteSet-nibble_luts">std.bytes.ByteSet.nibble_luts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L68" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.nibble_luts on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-nibble_luts"><a class="ref-name" href="#std-bytes-ByteSet-nibble_luts">std.bytes.ByteSet.nibble_luts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L64" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.nibble_luts on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.nibble_luts(set: std.bytes.ByteSet) -> ([u8; 16], [u8; 16])
@@ -2508,7 +2510,7 @@ pub fn std.bytes.ByteSet.nibble_luts(set: std.bytes.ByteSet) -> ([u8; 16], [u8; 
 The 16-byte low- and high-nibble lookup tables `(lo_lut, hi_lut)` for
 `set.mode()` != `std.bytes.ByteSetMode.Bitmap`.
 
-<div class="ref-item" id="std-bytes-ByteSet-of"><a class="ref-name" href="#std-bytes-ByteSet-of">std.bytes.ByteSet.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L313" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.of on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-of"><a class="ref-name" href="#std-bytes-ByteSet-of">std.bytes.ByteSet.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L306" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.of on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.of(bytes: [u8]) -> std.bytes.ByteSet
@@ -2516,7 +2518,7 @@ pub fn std.bytes.ByteSet.of(bytes: [u8]) -> std.bytes.ByteSet
 
 A byte set containing every byte in `bytes` (`const`-compatible).
 
-<div class="ref-item" id="std-bytes-ByteSet-range"><a class="ref-name" href="#std-bytes-ByteSet-range">std.bytes.ByteSet.range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L323" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.range on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-range"><a class="ref-name" href="#std-bytes-ByteSet-range">std.bytes.ByteSet.range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L315" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.range on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.range(lo: u8, hi: u8) -> std.bytes.ByteSet
@@ -2524,7 +2526,7 @@ pub fn std.bytes.ByteSet.range(lo: u8, hi: u8) -> std.bytes.ByteSet
 
 A byte set containing the inclusive byte range `lo..=hi` (empty when `lo > hi`, `const`-compatible).
 
-<div class="ref-item" id="std-bytes-ByteSet-union"><a class="ref-name" href="#std-bytes-ByteSet-union">std.bytes.ByteSet.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.22/std/bytes/set.blood#L336" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.union on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-bytes-ByteSet-union"><a class="ref-name" href="#std-bytes-ByteSet-union">std.bytes.ByteSet.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bytes/set.blood#L327" target="_blank" rel="noopener" aria-label="std.bytes.ByteSet.union on GitHub">source ↗</a></div>
 
 ```blood sig
 pub fn std.bytes.ByteSet.union(a: std.bytes.ByteSet, b: std.bytes.ByteSet) -> std.bytes.ByteSet

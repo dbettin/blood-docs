@@ -1,12 +1,12 @@
 ## Every module
 
-std has 6834 public items in blood 0.0.22, and each one links to its source on GitHub.
+std has 6872 public items in blood 0.0.24, and each one links to its source on GitHub.
 
 | Module | What's there | Items |
 |---|---|---|
 | [std/algebra](std-algebra) | Set and map algebra: union, intersection, difference, filter and map_values. | 13 |
 | [std/arena](std-arena) | std.mem.Arena: scratch memory freed all at once when a provide block ends. | 43 |
-| [std/asserts](std-asserts) | assert_eq, expect and the Asserts service blood test provides. | 12 |
+| [std/asserts](std-asserts) | assert_eq, expect and the Asserts service blood test provides. | 14 |
 | [std/bigint](std-bigint) | Arbitrary-precision integers. | 34 |
 | [std/bit](std-bit) | BitFlags: fieldless enums as bit masks, plus bit sets. | 180 |
 | [std/bits](std-bits) | Bit tricks on integers: counts, rotations, masks. | 60 |
@@ -28,21 +28,21 @@ std has 6834 public items in blood 0.0.22, and each one links to its source on G
 | [std/hot](std-hot) | Hot reloading of code into a running host. | 70 |
 | [std/io](std-io) | Buffered line readers over file descriptors. | 40 |
 | [std/iter](std-iter) | Ranges and the Iter trait. | 8 |
-| [std/json](std-json) | JSON encoding, decoding, cursors and pretty printing. | 273 |
-| [std/log](std-log) | std.Log: structured logging as a service. | 53 |
+| [std/json](std-json) | JSON encoding, decoding, cursors and pretty printing. | 275 |
+| [std/log](std-log) | std.Log: structured logging as a service. | 52 |
 | [std/map](std-map) | Map, Set, OrderedMap and SecureMap. | 137 |
 | [std/math](std-math) | Floating-point and integer math. | 110 |
-| [std/mem](std-mem) | Memory: size_of, take, replace, swap, Box and arenas. | 73 |
-| [std/meta](std-meta) | Compile-time reflection used by @derive. | 198 |
+| [std/mem](std-mem) | Memory: size_of, take, replace, swap, Box and arenas. | 74 |
+| [std/meta](std-meta) | Compile-time reflection used by @derive. | 203 |
 | [std/mime](std-mime) | MIME types from file extensions. | 5 |
-| [std/num](std-num) | Number parsing, conversions and the Eq, Ord, Hash and Default traits. | 300 |
+| [std/num](std-num) | Number parsing, conversions and the Eq, Ord, Hash and Default traits. | 302 |
 | [std/option](std-option) | Option: a value that may be missing. | 7 |
 | [std/option_ops](std-option_ops) | Option.map, and_then, filter, map_or, ok_or. | 6 |
 | [std/ord](std-ord) | Ordering.reverse, then, then_with and by_key. | 4 |
-| [std/os](std-os) | Operating system calls: file descriptors, processes, signals, errno. | 582 |
+| [std/os](std-os) | Operating system calls: file descriptors, processes, signals, errno. | 592 |
 | [std/parse](std-parse) | Number and boolean parsing: parse_i64, parse_bool, radix parsing. | 18 |
 | [std/patch](std-patch) | FieldPatch: leave, clear or replace a field in a partial update. | 9 |
-| [std/path](std-path) | Paths: join, normalize, relative, Windows and POSIX flavors. | 105 |
+| [std/path](std-path) | Paths: join, normalize, relative, Windows and POSIX flavors. | 106 |
 | [std/perf](std-perf) | Clocks, allocation counters, benchmarks and statistics. | 139 |
 | [std/rand](std-rand) | Rng and the std.sys.Random service. | 26 |
 | [std/result](std-result) | Result: a value or the error that replaced it. | 11 |
@@ -52,16 +52,16 @@ std has 6834 public items in blood 0.0.22, and each one links to its source on G
 | [std/slot_map](std-slot_map) | SlotMap: values under stable keys, with O(1) insert, lookup and removal. | 20 |
 | [std/soa](std-soa) | Struct-of-arrays storage, with @derive(std.SoA). | 2 |
 | [std/sort](std-sort) | Stable sort_by_key for vectors and slices. | 3 |
-| [std/sync](std-sync) | Shared, Mutex, Channel, atomics and other synchronization. | 216 |
-| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1421 |
-| [std/tape](std-tape) | std.Tape: recorded random input for property tests and replay. | 54 |
+| [std/sync](std-sync) | Shared, Mutex, Channel, atomics and other synchronization. | 221 |
+| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1407 |
+| [std/tape](std-tape) | std.Tape: recorded random input for property tests and replay. | 77 |
 | [std/tasks](std-tasks) | Tasks, pools, par_map, race, timeouts and cancellation. | 106 |
 | [std/test](std-test) | Test helpers: TempDir, MemFs, capture layers. | 130 |
-| [std/text](std-text) | Text: str methods, joining, UTF-8 decoding. | 166 |
+| [std/text](std-text) | Text: str methods, joining, UTF-8 decoding. | 167 |
 | [std/time](std-time) | Dates, times, durations, instants and calendar math. | 54 |
 | [std/tuple](std-tuple) | Tuple helpers. | 0 |
 | [std/unicode](std-unicode) | Grapheme clusters, display width and case folding. | 23 |
-| [std/url](std-url) | URL parsing and building. | 40 |
+| [std/url](std-url) | URL parsing and building. | 41 |
 | [std/utf16](std-utf16) | UTF-16 conversion. | 12 |
 | [std/uuid](std-uuid) | UUIDs. | 14 |
 | [std/vec](std-vec) | Vec, VecDeque and vector algorithms. | 108 |

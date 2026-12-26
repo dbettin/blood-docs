@@ -3,7 +3,7 @@ title: Project conventions
 description: Put programs in apps/, libraries in pkg/ and a workspace.blood at the root.
 ---
 
-Blood checks very little of this for you. The rules come from its [style guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/blood-style.md) and [lexicon](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/lexicon.md), and where those say nothing, from how Blood's own repository is laid out. For code inside a file, see [Style and naming](style).
+Blood checks very little of this for you. The rules come from its [style guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/style.md) and [lexicon](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/naming.md), and where those say nothing, from how Blood's own repository is laid out. For code inside a file, see [Style and naming](style).
 
 ## Repository layout
 
