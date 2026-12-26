@@ -119,7 +119,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `ENTRY` | The function to start from, such as `app.main`. Defaults to the manifest's `entry` |
 | `-o OUT` | Output path |
 | `--dev`, `--release` | Unoptimized, or optimized (the default) |
-| `--emit exe\|cdylib\|staticlib\|dylib\|ir` | A program, a C shared library, a static archive, a hot-reload image, or LLVM IR with a script that builds it with Clang alone |
+| `--emit exe\|cdylib\|staticlib\|dylib\|ir` | A program, a C shared library, a static archive, an unfinished hot-reload image, or LLVM IR with a script that builds it with Clang alone |
 | `--opt 0\|1\|2\|3\|s\|z` | Optimization level; `s` and `z` for size |
 | `--lto off\|thin\|full` | Link-time optimization |
 | `--pgo generate[=DIR]`, `--pgo use=PATH`, `--pgo off` | Profile-guided optimization |
@@ -127,7 +127,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `--symbols` | Keep symbols. ELF and Mach-O builds include source lines, arguments, locals and struct fields where available, and ELF builds get a build ID. On a Mac, programs and dynamic libraries for Apple systems also get `OUT.dSYM` if `dsymutil` works |
 | `--emit-header PATH` | Write a C header for the library's `@export` functions |
 | `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process |
-| `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps |
+| `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps. It writes `OUT.state-abi.json` beside the image |
 | `--target TRIPLE` | Build for another platform. See [Cross-compiling](targets) |
 
 Overflow checks stay on in every mode.
