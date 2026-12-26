@@ -73,10 +73,6 @@ pub fn nav() -> Vec<Section> {
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 
-/// The horror paperback edition of these docs, next to the pages. Typing `horror` on any page
-/// opens it too (assets/site.js).
-pub const BOOK_URL: str = "book/"
-
 /// The package site, which the docs server serves next to the pages.
 pub const PACKAGES_URL: str = "packages/"
 

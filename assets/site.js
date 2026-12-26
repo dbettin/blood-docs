@@ -283,16 +283,6 @@
     else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) location.href = a.href }
   })
 
-  // Typing "horror" anywhere outside a text field opens the paperback edition
-  const book = $('.top-links a[href="book/"]')
-  let typed = ''
-  document.addEventListener('keydown', (e) => {
-    const at = document.activeElement
-    if (!book || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || at.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(at.tagName)) return
-    typed = (typed + e.key.toLowerCase()).slice(-6)
-    if (typed === 'horror') { typed = ''; location.href = book.href }
-  })
-
   // Home: install tabs
   $$('.tabs').forEach((tabs) => {
     tabs.addEventListener('click', (e) => {

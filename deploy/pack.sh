@@ -4,7 +4,7 @@
 set -eu
 out=${1:-deploy.tar.xz}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/bin" "$dir/site"
-for p in bookbuild docsbuild docsgen docsmcp docsrelease docsverify; do
+for p in docsbuild docsgen docsmcp docsrelease docsverify; do
   blood build "$p.main" -o "$dir/bin/$p"; strip "$dir/bin/$p"
 done
 # The machine runs the programs, so it doesn't need their source. The pages link the names of
