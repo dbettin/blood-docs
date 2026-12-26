@@ -3,7 +3,7 @@ title: Debugging
 description: A Blood program that traps prints the file, line and call stack, and a --symbols build lets gdb or VS Code stop on a line and show your variables.
 ---
 
-Most Blood bugs announce themselves. When a program divides by zero, indexes past the end or breaks a contract, it stops with a [trap](diagnostics#runtime-traps-and-exit-codes), prints where, and exits with status 101:
+When a program divides by zero, indexes past the end or breaks a contract, it stops with a [trap](diagnostics#runtime-traps-and-exit-codes), prints where, and exits with status 101:
 
 ```text
 $ ./hello
@@ -14,7 +14,7 @@ backtrace:
   #2 main (0x5641a9bb7379)
 ```
 
-The first line comes from the compiler, so it names the file and line even in a release build without symbols. The backtrace after it is only as good as the build. A `--dev` build lists every Blood function. A release build inlines small functions into their callers, so `average` disappears into `main`, and without `--symbols` it prints bare addresses.
+The first line comes from the compiler, so it names the file and line even in a release build without symbols. What the backtrace shows depends on the build. A `--dev` build lists every Blood function. A release build inlines small functions into their callers, so `average` disappears into `main`, and without `--symbols` it prints bare addresses.
 
 For a value you want to see without stopping, `dbg(x)` prints it with its location in a `--dev` build. [Testing](testing#debugging-output) has the details, and `blood test --show-output` shows what passing tests printed.
 
@@ -99,7 +99,7 @@ $ blood test --trace 'average of nothing'
 
 Locals show up by position, not by name. For a property test, add `--seed N` or pass the `bt1_` token it printed, as described in [property tests](property-testing#more-seeds-fuzzing-and-replay).
 
-## Not yet
+## What's missing
 
 - Windows builds get no source lines from `--symbols`, so breakpoints by line don't work there.
 - There's no Blood plugin for gdb or lldb that prints strings, enums or `Vec` items.

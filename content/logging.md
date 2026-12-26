@@ -3,7 +3,7 @@ title: Logging and tracing
 description: Code logs through the std.Log service, and main decides where the lines go, so a library can log without picking a format for you.
 ---
 
-Blood code logs by calling `std.Log.info` and its siblings, which need the `std.Log` service. The layers that `main` or a test [provides](effects) decide where the line goes: a terminal, a JSON file, an OpenTelemetry collector, or a buffer the test reads afterwards. With nothing provided, `std.Log.Null` drops every event, so a library can log freely and costs nothing when no one is listening.
+Blood code logs by calling `std.Log.info` and its siblings, which need the `std.Log` service. The layers that `main` or a test [provides](effects) decide where the line goes: a terminal, a JSON file, an OpenTelemetry collector, or a buffer the test reads afterwards. When nobody wants the output, provide `std.Log.Null`, which drops every event. A `main` that only lists `needs { std.Log }` gets that layer too, but inside any `provide` block, or in a test, you have to name one yourself or the compiler refuses the call with `service_wiring`.
 
 ## Logging an event
 
