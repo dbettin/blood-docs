@@ -13,6 +13,8 @@ pub struct Section {
     pub links: Vec<(str, str)> = []
     /// Small headings inside the section, as (slug, heading): each goes above the page it names.
     pub groups: Vec<(str, str)> = []
+    /// Pages of other sections the sidebar lists here too, as (slug it goes after, slug).
+    pub also: Vec<(str, str)> = []
 }
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
@@ -57,6 +59,7 @@ pub fn nav() -> Vec<Section> {
             title: "Language"
             pages: ["basics", "control-flow", "functions", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
             groups: [("basics", "Basics"), ("types", "Types"), ("derive", "Compile time")]
+            also: [("refinement-contracts", "linear-types")]
         },
         section("Effects and errors", ["errors", "effects", "layers", "capabilities"]),
         section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),

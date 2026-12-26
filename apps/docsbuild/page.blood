@@ -24,7 +24,7 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
         let modules: Vec<str> = []
         for slug in sec.pages { if docslib.is_module(slug) { modules.push(slug.clone()) } else { pages.push(slug.clone()) } }
         let first = std.num.min(pages.len(), 1)
-        nav_items(mut out, pages[0..first], titles, current, sec.groups)
+        nav_items(mut out, pages[0..first], titles, current, sec.groups, sec.also)
         for (url, label) in sec.links {
             out.push_str("<li><a href=\"$url\">")
             pagelib.push_esc(mut out, label)
@@ -34,18 +34,19 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
             out.push_str("</ul>")
             let open = if current == "std" || docslib.is_module(current) { " open" } else { "" }
             out.push_str("<details class=\"ref-topic\"$open><summary>std modules, A to Z<span class=\"ref-count\">${modules.len()}</span></summary><ul>")
-            nav_items(mut out, modules, titles, current, [])
+            nav_items(mut out, modules, titles, current, [], [])
             out.push_str("</ul></details><ul>")
         }
-        nav_items(mut out, pages[first..], titles, current, sec.groups)
+        nav_items(mut out, pages[first..], titles, current, sec.groups, sec.also)
         out.push_str("</ul>")
         out.push_str("</div>")
     }
     pagelib.to_text(out)
 }
 
-/// The links of one sidebar list, with each of `groups` above the page it names.
-priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>, current: str, groups: [(str, str)]) {
+/// The links of one sidebar list, with each of `groups` above the page it names
+/// and each page of `also` after the one it names.
+priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>, current: str, groups: [(str, str)], also: [(str, str)]) {
     for slug in pages {
         let .Some(title) = titles.lookup(slug) else { continue }
         for g in groups { if g.0 == slug { out.push_str("<li class=\"nav-sub\">${g.1}</li>") } }
@@ -60,6 +61,7 @@ priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>,
         out.push_byte('>')
         pagelib.push_esc(mut out, label)
         out.push_str("</a></li>")
+        for x in also { if x.0 == slug { nav_items(mut out, [x.1.clone()], titles, current, [], []) } }
     }
 }
 
@@ -113,10 +115,11 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
   <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="std.html">Std library</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a></div>"##)
     out.push_str(sidebar(nav, titles, s.current))
     out.push_str(r##"</nav></aside>
-  <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
+  <script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('[aria-current]')];let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
 if(o)s.querySelector('.ref-topic').open=true
 if(y!==null)s.scrollTop=+y
-if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)s.scrollTop=c.offsetTop-s.clientHeight/2}})()</script>
+const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
+if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2})()</script>
   "##)
     out.push_str(s.body)
     out.push_str(r##"
