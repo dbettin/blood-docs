@@ -36,11 +36,11 @@ pub fn shell(s: Shell, logo: str) -> str {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>"##)
-    push_esc(mut out, s.title)
+    pagelib.push_esc(mut out, s.title)
     out.push_str(r##"</title>
 <meta name="generator" content="Unofficial Blood packages, not affiliated with the Blood language project">
 <meta name="description" content=""##)
-    push_esc(mut out, s.description)
+    pagelib.push_esc(mut out, s.description)
     out.push_str(r##"">
 <link rel="icon" href="{{BASE}}/assets/favicon.svg">
 <link rel="preload" href="{{BASE}}/assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -114,11 +114,10 @@ pub fn shell(s: Shell, logo: str) -> str {
     <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
-<script src="{{BASE}}/assets/pkgs.js" defer></script>
-</body>
-</html>
-"##.replace("{{BASE}}", s.base))
-    to_text(out)
+<script src="{{BASE}}/assets/pkgs.js" defer></script>"##.replace("{{BASE}}", s.base))
+    if s.body_class == "ref-page" { out.push_str("\n<script src=\"${s.base}/assets/reference.js\" defer></script>") }
+    out.push_str("\n</body>\n</html>\n")
+    pagelib.to_text(out)
 }
 
 /// The seven checks of the score as one bar of 100 points, each part as wide as the points it
@@ -131,24 +130,24 @@ pub fn score_parts() -> str {
     out.push_str("<figure class=\"parts\" aria-label=\"The score: $total points across ${s.parts.len()} checks\"><div class=\"parts-bar\">")
     let i: u64 = 0
     for p in s.parts {
-        out.push_str("<span class=\"part p$i\" style=\"flex:${p.max};--i:$i\" title=\"${esc(p.label)}: up to ${p.max} points\"><b>${p.max}</b></span>")
+        out.push_str("<span class=\"part p$i\" style=\"flex:${p.max};--i:$i\" title=\"${pagelib.esc(p.label)}: up to ${p.max} points\"><b>${p.max}</b></span>")
         i += 1
     }
     out.push_str("</div><ol class=\"parts-key\">")
     i = 0
     for p in s.parts {
-        out.push_str("<li><i class=\"p$i\"></i>${esc(p.label)} <small>${p.max}</small></li>")
+        out.push_str("<li><i class=\"p$i\"></i>${pagelib.esc(p.label)} <small>${p.max}</small></li>")
         i += 1
     }
     out.push_str("</ol><figcaption>$total points in all. Each part is as wide as the points it can earn.</figcaption></figure>")
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// A scan time such as `2026-12-24T20:50:47.12Z` as a `<time>` reading `2026-12-24 20:50 UTC`,
 /// which the browser script turns into "3 hours ago". "" when it isn't such a time.
 pub fn updated_html(made: str) -> str {
     if made.len() < 17 || made.byte(10) != 'T' || pkglib.day_number(made) is .None { return "" }
-    "<time datetime=\"${esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
+    "<time datetime=\"${pagelib.esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
 }
 
 /// A package's page under the site's base, `/p/csv.html` or `/packages/p/csv.html`.
@@ -172,18 +171,18 @@ pub fn flags(l: pkglib.Listing) -> str {
     if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
     if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">native</span>") }
     if l.program { out.push_str("<span class=\"tag\" title=\"Has an entry point, so it builds a program\">app</span>") }
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// One card in the browse list. Its data attributes are what the list's filters read.
 pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<li class=\"card\" data-id=\"")
-    push_esc(mut out, l.id)
+    pagelib.push_esc(mut out, l.id)
     out.push_str("\" data-kind=\"${l.kind}\" data-score=\"${s.total}\" data-stars=\"${l.stars}\" data-updated=\"")
-    push_esc(mut out, l.updated)
+    pagelib.push_esc(mut out, l.updated)
     out.push_str("\" data-cat=\"")
-    push_esc(mut out, l.category)
+    pagelib.push_esc(mut out, l.category)
     out.push_str("\" data-flags=\"")
     if l.early { out.push_str(" early") }
     if l.unaudited { out.push_str(" unaudited") }
@@ -191,28 +190,28 @@ pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
     if l.program { out.push_str(" app") }
     if l.caps_open || !l.caps.is_empty() { out.push_str(" caps") }
     out.push_str("\" data-text=\"")
-    push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
+    pagelib.push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
     out.push_str("\"><a href=\"${href_of(base, l)}\">")
     out.push_str(ring(s.total, false))
     out.push_str("<span class=\"card-main\"><span class=\"card-name\">")
-    push_esc(mut out, l.name)
+    pagelib.push_esc(mut out, l.name)
     out.push_str("</span>")
     if l.kind == "community" {
         out.push_str("<span class=\"card-repo\">")
-        push_esc(mut out, l.id)
+        pagelib.push_esc(mut out, l.id)
         out.push_str("</span>")
     }
     out.push_str("<span class=\"card-about\">")
-    push_esc(mut out, if l.about == "" { "No description." } else { l.about.replace("`", "") })
+    pagelib.push_esc(mut out, if l.about == "" { "No description." } else { l.about.replace("`", "") })
     out.push_str("</span><span class=\"card-tags\">${flags(l)}")
     if l.category != "" {
         out.push_str("<span class=\"tag cat\">")
-        push_esc(mut out, l.category)
+        pagelib.push_esc(mut out, l.category)
         out.push_str("</span>")
     }
     if l.kind == "community" && l.stars > 0 { out.push_str("<span class=\"tag star\" title=\"GitHub stars\">★ ${l.stars}</span>") }
     out.push_str("<span class=\"tag rated\" data-rating hidden></span></span></span></a></li>\n")
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 priv fn fact(mut out: std.bytes.Bytes, label: str, html: str) {
@@ -225,10 +224,10 @@ priv fn dep_links(l: pkglib.Listing, pages: Map<str, str>) -> str {
     let parts: Vec<str> = []
     for d in l.deps {
         let shown = if d.starts_with("blood:") { d[6..d.len()].clone() } else if d.starts_with("git:") { d[4..d.len()].clone() } else { d.clone() }
-        let link = if pages.lookup(d) is .Some(h) { "<a href=\"$h\">${esc(shown)}</a>" } else if d.starts_with("git:") {
+        let link = if pages.lookup(d) is .Some(h) { "<a href=\"$h\">${pagelib.esc(shown)}</a>" } else if d.starts_with("git:") {
             let bits = shown.split("/")
-            if bits.len() >= 2 { "<a href=\"https://github.com/${esc(bits[0])}/${esc(bits[1])}\" target=\"_blank\" rel=\"noopener\">${esc(shown)}</a>" } else { esc(shown) }
-        } else { "<code>${esc(shown)}</code>" }
+            if bits.len() >= 2 { "<a href=\"https://github.com/${pagelib.esc(bits[0])}/${pagelib.esc(bits[1])}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(shown)}</a>" } else { pagelib.esc(shown) }
+        } else { "<code>${pagelib.esc(shown)}</code>" }
         parts.push(link)
     }
     std.text.join(parts, ", ")
@@ -239,33 +238,33 @@ pub fn caps_text(l: pkglib.Listing) -> str {
     if l.caps_open { return "Not limited: the manifest sets no <code>caps</code>, so it may use whatever its code asks for. Blood still gives an added package only what your <code>Dep</code> grants." }
     if l.caps.is_empty() { return "Nothing: <code>caps: []</code>, so it can't touch files, the network or other processes." }
     let shown: Vec<str> = []
-    for c in l.caps { shown.push("<code>.${esc(c)}</code>") }
+    for c in l.caps { shown.push("<code>.${pagelib.esc(c)}</code>") }
     std.text.join(shown, " ")
 }
 
 /// The header of a package page: install command, warnings, facts, score and ratings.
-pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>) -> str {
+pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>, has_api: bool) -> str {
     let out = std.bytes.Bytes.with_capacity(8192)
-    out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">")
-    if l.kind == "blood" {
-        out.push_str("Blood's own")
-        if l.category != "" { out.push_str(" · ${esc(l.category)}") }
+    if has_api {
+        // A page with an API keeps this bar in view, as the docs' reference pages do.
+        out.push_str("<div class=\"page-head\"><nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"$base/\">Packages</a><span aria-current=\"page\">")
+        pagelib.push_esc(mut out, l.name)
+        out.push_str("</span></nav><a class=\"act ref-back\" href=\"#all-items\">All items</a>")
     } else {
-        out.push_str("Community · ")
-        push_esc(mut out, l.repo)
+        out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">${if l.kind == "blood" { "Blood's own" } else { "Community · ${pagelib.esc(l.repo)}" }}</div>")
     }
-    out.push_str("</div><details class=\"agent-menu\" data-md=\"$md\" data-title=\"")
-    push_esc(mut out, l.name)
+    out.push_str("<details class=\"agent-menu\" data-md=\"$md\" data-title=\"")
+    pagelib.push_esc(mut out, l.name)
     out.push_str(r##""><summary class="act"><span class="am-label">Copy for agent</span></summary><div class="am-items"><button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button><button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this package</small></button><a href=""##)
     out.push_str("$md\">View Markdown<small>Opens the .md twin</small></a></div></details></div>\n<h1>")
-    push_esc(mut out, l.name)
+    pagelib.push_esc(mut out, l.name)
     out.push_str("</h1>\n")
     if l.about != "" {
         out.push_str("<p class=\"lede\">")
-        push_esc(mut out, l.about.replace("`", ""))
+        pagelib.push_esc(mut out, l.about.replace("`", ""))
         out.push_str("</p>\n")
     }
-    out.push_str("<div class=\"pk-tags\">${flags(l)}</div>\n")
+    out.push_str("<div class=\"pk-tags\">${flags(l)}${if l.category == "" { "" } else { "<span class=\"tag cat\">${pagelib.esc(l.category)}</span>" }}</div>\n")
     if l.unaudited {
         out.push_str("<aside class=\"callout warning\"><div class=\"callout-label\">Careful</div><p>This package is, or builds on, Blood's cryptography or TLS, which Blood itself calls early pre-alpha and unaudited. Don't use it in production.</p></aside>\n")
     }
@@ -284,7 +283,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     out.push_str(ring(s.total, true))
     out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"$base/scoring.html\">how it works</a>.</p></div>")
     out.push_str("<div class=\"grade rating\" data-rate=\"")
-    push_esc(mut out, l.id)
+    pagelib.push_esc(mut out, l.id)
     out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="radiogroup" aria-label="Rate this package">"##)
     for n in 1..6 {
         out.push_str("<button type=\"button\" role=\"radio\" aria-checked=\"false\" data-n=\"$n\" aria-label=\"$n of 5\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 17.02 6.28 20.2l1.3-6.37L2.8 9.45l6.45-.75z\"/></svg></button>")
@@ -295,9 +294,9 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
     let repo_url = if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
-    fact(mut out, "Source", "<a href=\"$base/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
-    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
-    fact(mut out, "License", if l.license != "" { esc(l.license) } else { "None that GitHub recognises" })
+    fact(mut out, "Source", "<a href=\"$base/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${pagelib.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${pagelib.esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${pagelib.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${pagelib.esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${pagelib.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
+    fact(mut out, "License", if l.license != "" { pagelib.esc(l.license) } else { "None that GitHub recognises" })
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
     if l.kind == "community" { fact(mut out, "GitHub stars", "${l.stars}") }
     fact(mut out, "Can use", caps_text(l))
@@ -305,12 +304,12 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     fact(mut out, "Depends on", dep_links(l, pages))
     if !l.members.is_empty() {
         let ms: Vec<str> = []
-        for m in l.members { ms.push("<code>${esc(m)}</code>") }
+        for m in l.members { ms.push("<code>${pagelib.esc(m)}</code>") }
         fact(mut out, "Also here", std.text.join(ms, " "))
     }
     fact(mut out, "Size", "${l.files} files, ${l.lines} lines, ${l.items} public items")
     out.push_str("</tbody></table></div>\n")
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// The score's lines as a table, for the end of a package page.
@@ -318,8 +317,8 @@ pub fn score_table(base: str, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
     for p in s.parts {
-        out.push_str("<tr><td>${esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${esc(p.detail)}</td></tr>")
+        out.push_str("<tr><td>${pagelib.esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${pagelib.esc(p.detail)}</td></tr>")
     }
     out.push_str("</tbody></table></div>\n")
-    to_text(out)
+    pagelib.to_text(out)
 }

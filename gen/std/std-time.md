@@ -5,17 +5,11 @@ description: Dates, times, durations, instants and calendar math.
 
 `std/time` has 54 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
-| File | Items |
-|---|---|
-| [std/time.blood](#std-time-blood) | 54 |
+<div class="ref-start"></div>
 
-## std/time.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="std-time-Date"><a class="ref-name" href="#std-time-Date">std.time.Date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L24" target="_blank" rel="noopener" aria-label="std.time.Date on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Date"><a class="ref-name" href="#std-time-Date">std.time.Date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L24" target="_blank" rel="noopener" title="std.time.Date on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.Date { year: i32, month: Month, day: Day }
@@ -24,7 +18,7 @@ pub struct std.time.Date { year: i32, month: Month, day: Day }
 A calendar date, ordered chronologically (`year`, `month`, `day`) and shown as ISO 8601
 `YYYY-MM-DD`. Build one with `std.time.date`, which checks the day against the month.
 
-<div class="ref-item" id="std-time-DateTime"><a class="ref-name" href="#std-time-DateTime">std.time.DateTime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L319" target="_blank" rel="noopener" aria-label="std.time.DateTime on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-DateTime"><a class="ref-name" href="#std-time-DateTime">std.time.DateTime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L319" target="_blank" rel="noopener" title="std.time.DateTime on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.DateTime { date: Date, time: TimeOfDay }
@@ -34,7 +28,7 @@ A civil date and time with no time-zone offset, ordered chronologically (`date`,
 and shown as ISO 8601 `YYYY-MM-DDTHH:MM:SS` (with trimmed `.frac` when `time.nano > 0`; use
 [`std.time.format_datetime_utc`](std-time.html#std-time-format_datetime_utc) to append `Z` for UTC).
 
-<div class="ref-item" id="std-time-Duration"><a class="ref-name" href="#std-time-Duration">std.time.Duration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L210" target="_blank" rel="noopener" aria-label="std.time.Duration on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Duration"><a class="ref-name" href="#std-time-Duration">std.time.Duration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L210" target="_blank" rel="noopener" title="std.time.Duration on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.Duration { ns: i64 }
@@ -42,7 +36,7 @@ pub struct std.time.Duration { ns: i64 }
 
 A span of time in nanoseconds; negative is earlier.
 
-<div class="ref-item" id="std-time-Instant"><a class="ref-name" href="#std-time-Instant">std.time.Instant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L216" target="_blank" rel="noopener" aria-label="std.time.Instant on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Instant"><a class="ref-name" href="#std-time-Instant">std.time.Instant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L216" target="_blank" rel="noopener" title="std.time.Instant on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.Instant { ns: u64 }
@@ -50,7 +44,7 @@ pub struct std.time.Instant { ns: u64 }
 
 A reading of the monotonic clock (`std.sys.Clock.now`): only differences mean anything.
 
-<div class="ref-item" id="std-time-TimeOfDay"><a class="ref-name" href="#std-time-TimeOfDay">std.time.TimeOfDay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L308" target="_blank" rel="noopener" aria-label="std.time.TimeOfDay on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-TimeOfDay"><a class="ref-name" href="#std-time-TimeOfDay">std.time.TimeOfDay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L308" target="_blank" rel="noopener" title="std.time.TimeOfDay on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.TimeOfDay { hour: Hour, minute: Minute, second: Second, nano: Nano }
@@ -59,7 +53,7 @@ pub struct std.time.TimeOfDay { hour: Hour, minute: Minute, second: Second, nano
 A time on a 24-hour clock, to the nanosecond, with no leap seconds; ordered chronologically and
 shown as ISO 8601 `HH:MM:SS` (with trimmed `.frac` when `nano > 0`).
 
-<div class="ref-item" id="std-time-Timer"><a class="ref-name" href="#std-time-Timer">std.time.Timer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L261" target="_blank" rel="noopener" aria-label="std.time.Timer on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Timer"><a class="ref-name" href="#std-time-Timer">std.time.Timer</a><a class="ref-of" href="#of-std-time-Timer">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L261" target="_blank" rel="noopener" title="std.time.Timer on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.Timer { start_ns: u64 }
@@ -69,7 +63,7 @@ A stopwatch over the program's monotonic clock: `Timer.start()` reads `std.sys.C
 once and `elapsed_ns` / `elapsed_ms` give the span since. A test wires a fake `Clock`
 layer and the span is exact; the monotonic clock never jumps, so elapsed only grows.
 
-<div class="ref-item" id="std-time-Timestamp"><a class="ref-name" href="#std-time-Timestamp">std.time.Timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L195" target="_blank" rel="noopener" aria-label="std.time.Timestamp on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Timestamp"><a class="ref-name" href="#std-time-Timestamp">std.time.Timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L195" target="_blank" rel="noopener" title="std.time.Timestamp on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub struct std.time.Timestamp { ns: i64 }
@@ -78,9 +72,10 @@ pub struct std.time.Timestamp { ns: i64 }
 Wall-clock time as nanoseconds since 1970-01-01T00:00:00Z, ignoring leap seconds; negative
 before it. Covers the years 1677 to 2262.
 
-<p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-time-Weekday"><a class="ref-name" href="#std-time-Weekday">std.time.Weekday</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L11" target="_blank" rel="noopener" aria-label="std.time.Weekday on GitHub">source ↗</a></div>
+## Enums
+
+<div class="ref-item" id="std-time-Weekday"><a class="ref-name" href="#std-time-Weekday">std.time.Weekday</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L11" target="_blank" rel="noopener" title="std.time.Weekday on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub enum std.time.Weekday { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
@@ -88,65 +83,49 @@ pub enum std.time.Weekday { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
 
 A day of the week, ordered Monday through Sunday.
 
-<p class="ref-kind">Refined types</p>
 
-<div class="ref-item" id="std-time-Day"><a class="ref-name" href="#std-time-Day">std.time.Day</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L7" target="_blank" rel="noopener" aria-label="std.time.Day on GitHub">source ↗</a></div>
+## Refined types
+
+<div class="ref-item" id="std-time-Day"><a class="ref-name" href="#std-time-Day">std.time.Day</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L7" target="_blank" rel="noopener" title="std.time.Day on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Day = u8 where self >= 1 && self <= 31
 ```
 
-<div class="ref-item" id="std-time-Hour"><a class="ref-name" href="#std-time-Hour">std.time.Hour</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L300" target="_blank" rel="noopener" aria-label="std.time.Hour on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Hour"><a class="ref-name" href="#std-time-Hour">std.time.Hour</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L300" target="_blank" rel="noopener" title="std.time.Hour on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Hour = u8 where self < 24
 ```
 
-<div class="ref-item" id="std-time-Minute"><a class="ref-name" href="#std-time-Minute">std.time.Minute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L301" target="_blank" rel="noopener" aria-label="std.time.Minute on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Minute"><a class="ref-name" href="#std-time-Minute">std.time.Minute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L301" target="_blank" rel="noopener" title="std.time.Minute on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Minute = u8 where self < 60
 ```
 
-<div class="ref-item" id="std-time-Month"><a class="ref-name" href="#std-time-Month">std.time.Month</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L6" target="_blank" rel="noopener" aria-label="std.time.Month on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Month"><a class="ref-name" href="#std-time-Month">std.time.Month</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L6" target="_blank" rel="noopener" title="std.time.Month on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Month = u8 where self >= 1 && self <= 12
 ```
 
-<div class="ref-item" id="std-time-Nano"><a class="ref-name" href="#std-time-Nano">std.time.Nano</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L303" target="_blank" rel="noopener" aria-label="std.time.Nano on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Nano"><a class="ref-name" href="#std-time-Nano">std.time.Nano</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L303" target="_blank" rel="noopener" title="std.time.Nano on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Nano = u32 where self < 1000000000
 ```
 
-<div class="ref-item" id="std-time-Second"><a class="ref-name" href="#std-time-Second">std.time.Second</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L302" target="_blank" rel="noopener" aria-label="std.time.Second on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-Second"><a class="ref-name" href="#std-time-Second">std.time.Second</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L302" target="_blank" rel="noopener" title="std.time.Second on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub type std.time.Second = u8 where self < 60
 ```
 
-<p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-time-CIVIL_MAX_DAY"><a class="ref-name" href="#std-time-CIVIL_MAX_DAY">std.time.CIVIL_MAX_DAY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L98" target="_blank" rel="noopener" aria-label="std.time.CIVIL_MAX_DAY on GitHub">source ↗</a></div>
+## Functions
 
-```blood sig
-pub const std.time.CIVIL_MAX_DAY: i64
-```
-
-<div class="ref-item" id="std-time-CIVIL_MIN_DAY"><a class="ref-name" href="#std-time-CIVIL_MIN_DAY">std.time.CIVIL_MIN_DAY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L97" target="_blank" rel="noopener" aria-label="std.time.CIVIL_MIN_DAY on GitHub">source ↗</a></div>
-
-```blood sig
-pub const std.time.CIVIL_MIN_DAY: i64
-```
-
-The day numbers `civil_from_days` answers: the first day of year `i32.MIN` and the last day
-of year `i32.MAX`. A shift past either names no date, so a caller reading a duration from
-outside (a command line's `--changed-within`) refuses it instead of trapping.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="std-time-add"><a class="ref-name" href="#std-time-add">std.time.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L286" target="_blank" rel="noopener" aria-label="std.time.add on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-add"><a class="ref-name" href="#std-time-add">std.time.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L286" target="_blank" rel="noopener" title="std.time.add on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.add(t: std.time.Timestamp, d: std.time.Duration) -> std.time.Timestamp fails { std.Overflow }
@@ -154,7 +133,7 @@ pub fn std.time.add(t: std.time.Timestamp, d: std.time.Duration) -> std.time.Tim
 
 `t` shifted by `d`, or `Overflow` outside the `i64` nanosecond range.
 
-<div class="ref-item" id="std-time-add_days"><a class="ref-name" href="#std-time-add_days">std.time.add_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L136" target="_blank" rel="noopener" aria-label="std.time.add_days on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-add_days"><a class="ref-name" href="#std-time-add_days">std.time.add_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L136" target="_blank" rel="noopener" title="std.time.add_days on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.add_days(d: std.time.Date, n: i64) -> std.time.Date
@@ -162,7 +141,7 @@ pub fn std.time.add_days(d: std.time.Date, n: i64) -> std.time.Date
 
 The date `n` days after `d` (before it when `n` is negative).
 
-<div class="ref-item" id="std-time-add_days_checked"><a class="ref-name" href="#std-time-add_days_checked">std.time.add_days_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L143" target="_blank" rel="noopener" aria-label="std.time.add_days_checked on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-add_days_checked"><a class="ref-name" href="#std-time-add_days_checked">std.time.add_days_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L143" target="_blank" rel="noopener" title="std.time.add_days_checked on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.add_days_checked(d: std.time.Date, n: i64) -> Option<std.time.Date>
@@ -172,7 +151,7 @@ pub fn std.time.add_days_checked(d: std.time.Date, n: i64) -> Option<std.time.Da
 `i64` or lands past [`std.time.CIVIL_MIN_DAY`](std-time.html#std-time-CIVIL_MIN_DAY)/[`std.time.CIVIL_MAX_DAY`](std-time.html#std-time-CIVIL_MAX_DAY), so a duration no
 calendar can name is refused rather than trapping. `add_days` keeps its contract.
 
-<div class="ref-item" id="std-time-add_months"><a class="ref-name" href="#std-time-add_months">std.time.add_months</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L160" target="_blank" rel="noopener" aria-label="std.time.add_months on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-add_months"><a class="ref-name" href="#std-time-add_months">std.time.add_months</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L160" target="_blank" rel="noopener" title="std.time.add_months on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.add_months(d: std.time.Date, n: i64) -> std.time.Date
@@ -181,7 +160,7 @@ pub fn std.time.add_months(d: std.time.Date, n: i64) -> std.time.Date
 The date `n` months after `d`, with the day clamped to the new month: Jan 31 + 1 month is
 Feb 28 (29 in a leap year).
 
-<div class="ref-item" id="std-time-add_months_checked"><a class="ref-name" href="#std-time-add_months_checked">std.time.add_months_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L175" target="_blank" rel="noopener" aria-label="std.time.add_months_checked on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-add_months_checked"><a class="ref-name" href="#std-time-add_months_checked">std.time.add_months_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L175" target="_blank" rel="noopener" title="std.time.add_months_checked on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.add_months_checked(d: std.time.Date, n: i64) -> Option<std.time.Date>
@@ -192,7 +171,7 @@ pub fn std.time.add_months_checked(d: std.time.Date, n: i64) -> Option<std.time.
 can name is refused rather than trapping. Days clamp to the target month's length just
 like `add_months`.
 
-<div class="ref-item" id="std-time-at_offset"><a class="ref-name" href="#std-time-at_offset">std.time.at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L391" target="_blank" rel="noopener" aria-label="std.time.at_offset on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-at_offset"><a class="ref-name" href="#std-time-at_offset">std.time.at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L391" target="_blank" rel="noopener" title="std.time.at_offset on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.at_offset(t: std.time.Timestamp, offset: i64) -> std.time.DateTime
@@ -202,7 +181,7 @@ The date and time of `t` on a clock `offset` seconds east of UTC. Adds `offset` 
 after splitting `t.ns`, so timestamps near `i64.MIN` and `i64.MAX` (1677 and 2262) shift
 cleanly without nanosecond overflow.
 
-<div class="ref-item" id="std-time-between"><a class="ref-name" href="#std-time-between">std.time.between</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L291" target="_blank" rel="noopener" aria-label="std.time.between on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-between"><a class="ref-name" href="#std-time-between">std.time.between</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L291" target="_blank" rel="noopener" title="std.time.between on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.between(a: std.time.Timestamp, b: std.time.Timestamp) -> std.time.Duration
@@ -210,7 +189,7 @@ pub fn std.time.between(a: std.time.Timestamp, b: std.time.Timestamp) -> std.tim
 
 The span from `a` to `b` (`b - a`), clamped to `i64`.
 
-<div class="ref-item" id="std-time-civil_from_days"><a class="ref-name" href="#std-time-civil_from_days">std.time.civil_from_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L121" target="_blank" rel="noopener" aria-label="std.time.civil_from_days on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-civil_from_days"><a class="ref-name" href="#std-time-civil_from_days">std.time.civil_from_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L121" target="_blank" rel="noopener" title="std.time.civil_from_days on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.civil_from_days(n: i64) -> std.time.Date requires n >= std.time.CIVIL_MIN_DAY && n <= std.time.CIVIL_MAX_DAY
@@ -218,7 +197,7 @@ pub fn std.time.civil_from_days(n: i64) -> std.time.Date requires n >= std.time.
 
 The date `n` days after 1970-01-01, for any day of an `i32` year.
 
-<div class="ref-item" id="std-time-date"><a class="ref-name" href="#std-time-date">std.time.date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L61" target="_blank" rel="noopener" aria-label="std.time.date on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-date"><a class="ref-name" href="#std-time-date">std.time.date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L61" target="_blank" rel="noopener" title="std.time.date on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.date(year: i32, month: std.time.Month, day: std.time.Day) -> std.time.Date fails { std.Malformed }
@@ -227,7 +206,7 @@ pub fn std.time.date(year: i32, month: std.time.Month, day: std.time.Day) -> std
 The date `year-month-day`. Fails `Malformed { at: 0 }` when the month has no such day
 (`date(2023, Month(2), Day(29))`).
 
-<div class="ref-item" id="std-time-days_from_civil"><a class="ref-name" href="#std-time-days_from_civil">std.time.days_from_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L72" target="_blank" rel="noopener" aria-label="std.time.days_from_civil on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-days_from_civil"><a class="ref-name" href="#std-time-days_from_civil">std.time.days_from_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L72" target="_blank" rel="noopener" title="std.time.days_from_civil on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.days_from_civil(d: std.time.Date) -> i64
@@ -235,13 +214,13 @@ pub fn std.time.days_from_civil(d: std.time.Date) -> i64
 
 Days from 1970-01-01 to `d`; negative before it.
 
-<div class="ref-item" id="std-time-days_in_month"><a class="ref-name" href="#std-time-days_in_month">std.time.days_in_month</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L56" target="_blank" rel="noopener" aria-label="std.time.days_in_month on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-days_in_month"><a class="ref-name" href="#std-time-days_in_month">std.time.days_in_month</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L56" target="_blank" rel="noopener" title="std.time.days_in_month on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.days_in_month(year: i32, month: std.time.Month) -> u8
 ```
 
-<div class="ref-item" id="std-time-format_civil"><a class="ref-name" href="#std-time-format_civil">std.time.format_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L876" target="_blank" rel="noopener" aria-label="std.time.format_civil on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-format_civil"><a class="ref-name" href="#std-time-format_civil">std.time.format_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L876" target="_blank" rel="noopener" title="std.time.format_civil on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.format_civil(dt: std.time.DateTime, fmt: str) -> str
@@ -249,7 +228,7 @@ pub fn std.time.format_civil(dt: std.time.DateTime, fmt: str) -> str
 
 Formats `dt` according to `fmt`; see [`std.time.push_civil`](std-time.html#std-time-push_civil) for supported directives.
 
-<div class="ref-item" id="std-time-format_date"><a class="ref-name" href="#std-time-format_date">std.time.format_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L782" target="_blank" rel="noopener" aria-label="std.time.format_date on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-format_date"><a class="ref-name" href="#std-time-format_date">std.time.format_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L782" target="_blank" rel="noopener" title="std.time.format_date on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.format_date(d: std.time.Date) -> str
@@ -257,7 +236,7 @@ pub fn std.time.format_date(d: std.time.Date) -> str
 
 Formats `d` as ISO 8601 `YYYY-MM-DD` (stays inline for 4-digit years).
 
-<div class="ref-item" id="std-time-format_datetime_utc"><a class="ref-name" href="#std-time-format_datetime_utc">std.time.format_datetime_utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L982" target="_blank" rel="noopener" aria-label="std.time.format_datetime_utc on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-format_datetime_utc"><a class="ref-name" href="#std-time-format_datetime_utc">std.time.format_datetime_utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L982" target="_blank" rel="noopener" title="std.time.format_datetime_utc on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.format_datetime_utc(u: std.time.DateTime) -> str
@@ -266,7 +245,7 @@ pub fn std.time.format_datetime_utc(u: std.time.DateTime) -> str
 `u` formatted as an RFC 3339 / ISO 8601 UTC instant (`Z`), formatting negative `i32` years
 with a leading `'-'` and at least four zero-padded year digits instead of wrapping `u64`.
 
-<div class="ref-item" id="std-time-format_rfc3339"><a class="ref-name" href="#std-time-format_rfc3339">std.time.format_rfc3339</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L992" target="_blank" rel="noopener" aria-label="std.time.format_rfc3339 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-format_rfc3339"><a class="ref-name" href="#std-time-format_rfc3339">std.time.format_rfc3339</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L992" target="_blank" rel="noopener" title="std.time.format_rfc3339 on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.format_rfc3339(t: std.time.Timestamp) -> str
@@ -276,7 +255,7 @@ pub fn std.time.format_rfc3339(t: std.time.Timestamp) -> str
 `format_rfc3339(Timestamp { ns: 0 })` is `"1970-01-01T00:00:00Z"`, and a whole second has no
 fraction.
 
-<div class="ref-item" id="std-time-format_time"><a class="ref-name" href="#std-time-format_time">std.time.format_time</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L790" target="_blank" rel="noopener" aria-label="std.time.format_time on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-format_time"><a class="ref-name" href="#std-time-format_time">std.time.format_time</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L790" target="_blank" rel="noopener" title="std.time.format_time on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.format_time(t: std.time.TimeOfDay) -> str
@@ -284,13 +263,13 @@ pub fn std.time.format_time(t: std.time.TimeOfDay) -> str
 
 Formats `t` as a 24-hour clock `HH:MM:SS` (always 8 bytes, zero heap allocation).
 
-<div class="ref-item" id="std-time-is_leap"><a class="ref-name" href="#std-time-is_leap">std.time.is_leap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L44" target="_blank" rel="noopener" aria-label="std.time.is_leap on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-is_leap"><a class="ref-name" href="#std-time-is_leap">std.time.is_leap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L44" target="_blank" rel="noopener" title="std.time.is_leap on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.is_leap(year: i32) -> bool
 ```
 
-<div class="ref-item" id="std-time-local"><a class="ref-name" href="#std-time-local">std.time.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L404" target="_blank" rel="noopener" aria-label="std.time.local on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-local"><a class="ref-name" href="#std-time-local">std.time.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L404" target="_blank" rel="noopener" title="std.time.local on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.local(t: std.time.Timestamp) -> std.time.DateTime needs { std.sys.Clock } fails { std.sys.IoError }
@@ -299,7 +278,7 @@ pub fn std.time.local(t: std.time.Timestamp) -> std.time.DateTime needs { std.sy
 The local date and time of `t`, in the zone the program is given (`std.sys.Clock.Live`
 for the machine's own). Fails `IoError` when the zone can't answer, rather than reading UTC.
 
-<div class="ref-item" id="std-time-millis"><a class="ref-name" href="#std-time-millis">std.time.millis</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L228" target="_blank" rel="noopener" aria-label="std.time.millis on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-millis"><a class="ref-name" href="#std-time-millis">std.time.millis</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L228" target="_blank" rel="noopener" title="std.time.millis on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.millis(n: i64) -> std.time.Duration
@@ -307,7 +286,7 @@ pub fn std.time.millis(n: i64) -> std.time.Duration
 
 A `Duration` of `n` milliseconds (`n * 1_000_000` nanoseconds).
 
-<div class="ref-item" id="std-time-month_long"><a class="ref-name" href="#std-time-month_long">std.time.month_long</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L673" target="_blank" rel="noopener" aria-label="std.time.month_long on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-month_long"><a class="ref-name" href="#std-time-month_long">std.time.month_long</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L673" target="_blank" rel="noopener" title="std.time.month_long on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.month_long(m: std.time.Month) -> str
@@ -315,7 +294,7 @@ pub fn std.time.month_long(m: std.time.Month) -> str
 
 Full English month name (`"January"`..`"December"`), matching C-locale and RFC 9110.
 
-<div class="ref-item" id="std-time-month_short"><a class="ref-name" href="#std-time-month_short">std.time.month_short</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L667" target="_blank" rel="noopener" aria-label="std.time.month_short on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-month_short"><a class="ref-name" href="#std-time-month_short">std.time.month_short</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L667" target="_blank" rel="noopener" title="std.time.month_short on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.month_short(m: std.time.Month) -> str
@@ -323,7 +302,7 @@ pub fn std.time.month_short(m: std.time.Month) -> str
 
 Three-letter English month name (`"Jan"`..`"Dec"`), matching C-locale and RFC 9110.
 
-<div class="ref-item" id="std-time-nanos"><a class="ref-name" href="#std-time-nanos">std.time.nanos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L234" target="_blank" rel="noopener" aria-label="std.time.nanos on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-nanos"><a class="ref-name" href="#std-time-nanos">std.time.nanos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L234" target="_blank" rel="noopener" title="std.time.nanos on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.nanos(ns: u64) -> std.time.Duration
@@ -332,7 +311,7 @@ pub fn std.time.nanos(ns: u64) -> std.time.Duration
 A `Duration` of `ns` nanoseconds, saturated at `std.i64.MAX` (about 292 years) so a
 `u64` count never wraps negative.
 
-<div class="ref-item" id="std-time-parse_date"><a class="ref-name" href="#std-time-parse_date">std.time.parse_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L584" target="_blank" rel="noopener" aria-label="std.time.parse_date on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-parse_date"><a class="ref-name" href="#std-time-parse_date">std.time.parse_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L584" target="_blank" rel="noopener" title="std.time.parse_date on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.parse_date(s: str) -> std.time.Date fails { std.Malformed }
@@ -342,7 +321,7 @@ The calendar date `s` names in strict RFC 3339 / ISO 8601 `YYYY-MM-DD` form (`00
 through `9999-12-31`), checked against month length and leap years. Fails `Malformed { at }`
 at the first byte that doesn't fit, or at `10` when trailing bytes follow a valid date.
 
-<div class="ref-item" id="std-time-parse_rfc3339"><a class="ref-name" href="#std-time-parse_rfc3339">std.time.parse_rfc3339</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L602" target="_blank" rel="noopener" aria-label="std.time.parse_rfc3339 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-parse_rfc3339"><a class="ref-name" href="#std-time-parse_rfc3339">std.time.parse_rfc3339</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L602" target="_blank" rel="noopener" title="std.time.parse_rfc3339 on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.parse_rfc3339(s: str) -> std.time.Timestamp fails { std.Malformed }
@@ -355,7 +334,7 @@ the next second, as Unix time has no leap seconds. Fails `Malformed { at }` at t
 fit, or at `0` when the instant is outside `Timestamp`'s range. The date, the time and the
 offset are all required.
 
-<div class="ref-item" id="std-time-push_civil"><a class="ref-name" href="#std-time-push_civil">std.time.push_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L869" target="_blank" rel="noopener" aria-label="std.time.push_civil on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-push_civil"><a class="ref-name" href="#std-time-push_civil">std.time.push_civil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L869" target="_blank" rel="noopener" title="std.time.push_civil on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.push_civil(mut out: str, dt: std.time.DateTime, fmt: str)
@@ -371,7 +350,7 @@ within century, `00`..`99` via floor modulo), `%m` (`01`..`12`), `%d` (`01`..`31
 A trailing `%` or unknown directive (including multibyte UTF-8) is copied verbatim without
 splitting a code point.
 
-<div class="ref-item" id="std-time-push_date"><a class="ref-name" href="#std-time-push_date">std.time.push_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L779" target="_blank" rel="noopener" aria-label="std.time.push_date on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-push_date"><a class="ref-name" href="#std-time-push_date">std.time.push_date</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L779" target="_blank" rel="noopener" title="std.time.push_date on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.push_date(mut out: str, d: std.time.Date)
@@ -380,7 +359,7 @@ pub fn std.time.push_date(mut out: str, d: std.time.Date)
 Appends `d` as ISO 8601 `YYYY-MM-DD`, formatting negative `i32` years with a leading `'-'`
 and at least four zero-padded digits.
 
-<div class="ref-item" id="std-time-push_time"><a class="ref-name" href="#std-time-push_time">std.time.push_time</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L785" target="_blank" rel="noopener" aria-label="std.time.push_time on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-push_time"><a class="ref-name" href="#std-time-push_time">std.time.push_time</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L785" target="_blank" rel="noopener" title="std.time.push_time on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.push_time(mut out: str, t: std.time.TimeOfDay)
@@ -388,7 +367,7 @@ pub fn std.time.push_time(mut out: str, t: std.time.TimeOfDay)
 
 Appends `t` as a 24-hour clock `HH:MM:SS` (ignoring sub-second nanoseconds).
 
-<div class="ref-item" id="std-time-seconds"><a class="ref-name" href="#std-time-seconds">std.time.seconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L222" target="_blank" rel="noopener" aria-label="std.time.seconds on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-seconds"><a class="ref-name" href="#std-time-seconds">std.time.seconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L222" target="_blank" rel="noopener" title="std.time.seconds on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.seconds(n: i64) -> std.time.Duration
@@ -396,7 +375,7 @@ pub fn std.time.seconds(n: i64) -> std.time.Duration
 
 A `Duration` of `n` whole seconds (`n * 1_000_000_000` nanoseconds).
 
-<div class="ref-item" id="std-time-since"><a class="ref-name" href="#std-time-since">std.time.since</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L253" target="_blank" rel="noopener" aria-label="std.time.since on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-since"><a class="ref-name" href="#std-time-since">std.time.since</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L253" target="_blank" rel="noopener" title="std.time.since on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.since(earlier: std.time.Instant, later: std.time.Instant) -> std.time.Duration
@@ -404,7 +383,7 @@ pub fn std.time.since(earlier: std.time.Instant, later: std.time.Instant) -> std
 
 The span from `earlier` to `later` (`later - earlier`), clamped to `i64`.
 
-<div class="ref-item" id="std-time-sleep"><a class="ref-name" href="#std-time-sleep">std.time.sleep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L410" target="_blank" rel="noopener" aria-label="std.time.sleep on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-sleep"><a class="ref-name" href="#std-time-sleep">std.time.sleep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L410" target="_blank" rel="noopener" title="std.time.sleep on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.sleep(d: std.time.Duration) needs { std.sys.Clock }
@@ -412,31 +391,7 @@ pub fn std.time.sleep(d: std.time.Duration) needs { std.sys.Clock }
 
 Blocks for `d` (nothing for a zero or negative `d`), through the program's `std.sys.Clock`.
 
-<div class="ref-item" id="std-time-Timer-elapsed_ms"><a class="ref-name" href="#std-time-Timer-elapsed_ms">std.time.Timer.elapsed_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L280" target="_blank" rel="noopener" aria-label="std.time.Timer.elapsed_ms on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.elapsed_ms(t: std.time.Timer) -> u64 needs { std.sys.Clock }
-```
-
-The whole milliseconds since `t` started, a fraction of one cut off.
-
-<div class="ref-item" id="std-time-Timer-elapsed_ns"><a class="ref-name" href="#std-time-Timer-elapsed_ns">std.time.Timer.elapsed_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L273" target="_blank" rel="noopener" aria-label="std.time.Timer.elapsed_ns on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.elapsed_ns(t: std.time.Timer) -> u64 needs { std.sys.Clock }
-```
-
-The nanoseconds since `t` started, saturated at `0` if a clock reading precedes `start_ns`.
-
-<div class="ref-item" id="std-time-Timer-start"><a class="ref-name" href="#std-time-Timer-start">std.time.Timer.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L267" target="_blank" rel="noopener" aria-label="std.time.Timer.start on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.start() -> std.time.Timer needs { std.sys.Clock }
-```
-
-A timer that starts at the clock's reading now.
-
-<div class="ref-item" id="std-time-utc"><a class="ref-name" href="#std-time-utc">std.time.utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L367" target="_blank" rel="noopener" aria-label="std.time.utc on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-utc"><a class="ref-name" href="#std-time-utc">std.time.utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L367" target="_blank" rel="noopener" title="std.time.utc on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.utc(t: std.time.Timestamp) -> std.time.DateTime
@@ -444,7 +399,7 @@ pub fn std.time.utc(t: std.time.Timestamp) -> std.time.DateTime
 
 The UTC date and time of `t`.
 
-<div class="ref-item" id="std-time-wall_ns"><a class="ref-name" href="#std-time-wall_ns">std.time.wall_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L204" target="_blank" rel="noopener" aria-label="std.time.wall_ns on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-wall_ns"><a class="ref-name" href="#std-time-wall_ns">std.time.wall_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L204" target="_blank" rel="noopener" title="std.time.wall_ns on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.wall_ns() -> i64 needs { std.sys.Clock }
@@ -455,13 +410,13 @@ Wire `provide { std.sys.Clock.Live }` for the machine's clock (interpreter and n
 `std.sys.Clock.Fixed` in a test. It can jump; time a span with `std.sys.Clock` or
 `std.perf.now_ns`, which are monotonic.
 
-<div class="ref-item" id="std-time-weekday"><a class="ref-name" href="#std-time-weekday">std.time.weekday</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L130" target="_blank" rel="noopener" aria-label="std.time.weekday on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-weekday"><a class="ref-name" href="#std-time-weekday">std.time.weekday</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L130" target="_blank" rel="noopener" title="std.time.weekday on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.weekday(d: std.time.Date) -> std.time.Weekday
 ```
 
-<div class="ref-item" id="std-time-weekday_long"><a class="ref-name" href="#std-time-weekday_long">std.time.weekday_long</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L661" target="_blank" rel="noopener" aria-label="std.time.weekday_long on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-weekday_long"><a class="ref-name" href="#std-time-weekday_long">std.time.weekday_long</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L661" target="_blank" rel="noopener" title="std.time.weekday_long on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.weekday_long(w: std.time.Weekday) -> str
@@ -469,7 +424,7 @@ pub fn std.time.weekday_long(w: std.time.Weekday) -> str
 
 Full English weekday name (`"Monday"`..`"Sunday"`), matching C-locale and RFC 9110.
 
-<div class="ref-item" id="std-time-weekday_short"><a class="ref-name" href="#std-time-weekday_short">std.time.weekday_short</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L655" target="_blank" rel="noopener" aria-label="std.time.weekday_short on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-time-weekday_short"><a class="ref-name" href="#std-time-weekday_short">std.time.weekday_short</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L655" target="_blank" rel="noopener" title="std.time.weekday_short on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
 pub fn std.time.weekday_short(w: std.time.Weekday) -> str
@@ -477,7 +432,62 @@ pub fn std.time.weekday_short(w: std.time.Weekday) -> str
 
 Three-letter English weekday name (`"Mon"`..`"Sun"`), matching C-locale and RFC 9110.
 
-<p class="ref-kind">Trait implementations</p>
+
+## Methods
+
+<p class="ref-owner" id="of-std-time-Timer"><a href="#std-time-Timer">std.time.Timer</a></p>
+
+<div class="ref-item" id="std-time-Timer-elapsed_ms"><a class="ref-name" href="#std-time-Timer-elapsed_ms">std.time.Timer.elapsed_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L280" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ms on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.elapsed_ms(t: std.time.Timer) -> u64 needs { std.sys.Clock }
+```
+
+The whole milliseconds since `t` started, a fraction of one cut off.
+
+<div class="ref-item" id="std-time-Timer-elapsed_ns"><a class="ref-name" href="#std-time-Timer-elapsed_ns">std.time.Timer.elapsed_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L273" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ns on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.elapsed_ns(t: std.time.Timer) -> u64 needs { std.sys.Clock }
+```
+
+The nanoseconds since `t` started, saturated at `0` if a clock reading precedes `start_ns`.
+
+<div class="ref-item" id="std-time-Timer-start"><a class="ref-name" href="#std-time-Timer-start">std.time.Timer.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L267" target="_blank" rel="noopener" title="std.time.Timer.start on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.start() -> std.time.Timer needs { std.sys.Clock }
+```
+
+A timer that starts at the clock's reading now.
+
+
+## Constants
+
+<div class="ref-item" id="std-time-CIVIL_MAX_DAY"><a class="ref-name" href="#std-time-CIVIL_MAX_DAY">std.time.CIVIL_MAX_DAY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L98" target="_blank" rel="noopener" title="std.time.CIVIL_MAX_DAY on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub const std.time.CIVIL_MAX_DAY: i64
+```
+
+<div class="ref-item" id="std-time-CIVIL_MIN_DAY"><a class="ref-name" href="#std-time-CIVIL_MIN_DAY">std.time.CIVIL_MIN_DAY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L97" target="_blank" rel="noopener" title="std.time.CIVIL_MIN_DAY on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub const std.time.CIVIL_MIN_DAY: i64
+```
+
+The day numbers `civil_from_days` answers: the first day of year `i32.MIN` and the last day
+of year `i32.MAX`. A shift past either names no date, so a caller reading a duration from
+outside (a command line's `--changed-within`) refuses it instead of trapping.
+
+
+## Trait implementations
 
 <p class="ref-impls"><code id="std-Show_for_time_Date">std.Show for std.time.Date</code> <code id="std-Show_for_time_DateTime">std.Show for std.time.DateTime</code> <code id="std-Show_for_time_TimeOfDay">std.Show for std.time.TimeOfDay</code> <code id="std-time-Eq_for_Date">std.Eq for std.time.Date</code> <code id="std-time-Eq_for_DateTime">std.Eq for std.time.DateTime</code> <code id="std-time-Eq_for_Duration">std.Eq for std.time.Duration</code> <code id="std-time-Eq_for_Instant">std.Eq for std.time.Instant</code> <code id="std-time-Eq_for_TimeOfDay">std.Eq for std.time.TimeOfDay</code> <code id="std-time-Eq_for_Timestamp">std.Eq for std.time.Timestamp</code> <code id="std-time-Eq_for_Weekday">std.Eq for std.time.Weekday</code> <code id="std-time-Hash_for_Date">std.Hash for std.time.Date</code> <code id="std-time-Hash_for_DateTime">std.Hash for std.time.DateTime</code> <code id="std-time-Hash_for_Duration">std.Hash for std.time.Duration</code> <code id="std-time-Hash_for_Instant">std.Hash for std.time.Instant</code> <code id="std-time-Hash_for_TimeOfDay">std.Hash for std.time.TimeOfDay</code> <code id="std-time-Hash_for_Timestamp">std.Hash for std.time.Timestamp</code> <code id="std-time-Hash_for_Weekday">std.Hash for std.time.Weekday</code> <code id="std-time-Ord_for_Date">std.Ord for std.time.Date</code> <code id="std-time-Ord_for_DateTime">std.Ord for std.time.DateTime</code> <code id="std-time-Ord_for_Duration">std.Ord for std.time.Duration</code> <code id="std-time-Ord_for_Instant">std.Ord for std.time.Instant</code> <code id="std-time-Ord_for_TimeOfDay">std.Ord for std.time.TimeOfDay</code> <code id="std-time-Ord_for_Timestamp">std.Ord for std.time.Timestamp</code> <code id="std-time-Ord_for_Weekday">std.Ord for std.time.Weekday</code> <code id="std-time-Show_for_Duration">std.Show for std.time.Duration</code> <code id="std-time-Show_for_Instant">std.Show for std.time.Instant</code> <code id="std-time-Show_for_Timestamp">std.Show for std.time.Timestamp</code> <code id="std-time-Show_for_Weekday">std.Show for std.time.Weekday</code></p>
 
+
+## Files
+
+| File | Items |
+|---|---|
+| [std/time.blood](https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood) | 54 |

@@ -1,8 +1,37 @@
-namespace pkgsbuild
+namespace pagelib
 
 // Markdown to HTML over md's events, with the site's own headings, code blocks, links and tables:
 // heading anchors and a table of contents, code figures with badges and run links,
 // callouts, rewritten links and scrolling tables.
+
+/// One code block's docsverify result.
+@derive(Copy)
+pub struct Verdict {
+    pub ok: bool
+    pub tests: u64
+}
+
+/// What rendering any page of a site needs to know.
+pub struct Site {
+    /// The Blood release the examples were checked with.
+    pub version: str
+    /// Page names links can use, such as `effects` or `pkg-http`, and where they are.
+    pub pages: Map<str, str>
+    pub verified: Map<str, Verdict>
+    /// The blocks the playground can run.
+    pub runnable: Set<str>
+    pub names: Names
+}
+
+/// Whose Markdown it is.
+pub struct Doc {
+    pub slug: str
+    /// False for a README nobody here reviewed: its raw HTML is dropped, its images show their alt
+    /// text, and names in it aren't links.
+    pub trusted: bool = true
+    /// The package the page documents, whose names it may use on their own, or "".
+    pub package: str = ""
+}
 
 /// A level 2 or 3 heading, for the page's table of contents.
 pub struct TocEntry {
@@ -26,7 +55,7 @@ priv struct Opened {
 
 /// Rendering state for one page.
 priv struct Writer {
-    priv slug: str
+    priv doc: Doc
     /// The block being written, and the ones each open blockquote set aside.
     priv out: std.bytes.Bytes
     priv quotes: Vec<std.bytes.Bytes>
@@ -37,6 +66,8 @@ priv struct Writer {
     /// How many images are open: their text is the plain alt text.
     priv alt: u64
     priv toc: Vec<TocEntry>
+    /// Whether a heading is being written: names in one aren't links.
+    priv heading: bool
 }
 
 priv fn take(mut b: std.bytes.Bytes) -> std.bytes.Bytes {
@@ -47,25 +78,16 @@ priv fn pop_or_new(mut v: Vec<std.bytes.Bytes>) -> std.bytes.Bytes {
     v.pop() ?? std.bytes.Bytes.new()
 }
 
-/// `<a>` for a link. A page name such as `pkg-http` or `std-sys.html#x` goes where `site.links`
-/// says; std pages go to `site.docs`, or become plain text when there's no docs site. Outside
-/// links open a tab.
+/// `<a>` for a link. A page name such as `effects`, `pkg-http` or `std-sys.html#x` goes where the
+/// site has that page. Outside links open a tab.
 priv fn push_link(mut out: std.bytes.Bytes, site: Site, href: [u8], title: Option<str>, text: [u8]) {
     let url = std.bytes.Bytes.new()
     let e: u64 = 0
     while e < href.len() && ((href[e] >= 'a' && href[e] <= 'z') || (href[e] >= '0' && href[e] <= '9') || href[e] == '_' || href[e] == '-') { e += 1 }
     let rest = if docslib.starts_at(href, e, b".html") { e + 5 } else { e }
     let slug_like = e > 0 && (rest == href.len() || href[rest] == '#') && std.bytes.find_byte(href, e, href.len(), '\n') == href.len()
-    let slug = std.text.from_utf8_lossy(href[0..e])
-    if slug_like && site.links.lookup(slug.clone()) is .Some(to) {
+    if slug_like && site.pages.lookup(std.text.from_utf8_lossy(href[0..e])) is .Some(to) {
         url.push_str(to)
-        url.push_bytes(href[rest..])
-    } else if slug_like && slug.starts_with("std") {
-        if site.docs == "" {
-            out.push_bytes(text)
-            return
-        }
-        url.push_str("${site.docs}/$slug.html")
         url.push_bytes(href[rest..])
     } else {
         url.push_bytes(href)
@@ -118,13 +140,15 @@ priv fn on_inline(mut w: Writer, site: Site, ev: md.Inline) {
         .Text { text } => if plain { w.cur.push_bytes(text) } else { push_text(mut w.cur, text) },
         .Code { text } => {
             if plain { w.cur.push_bytes(text) } else {
-                w.cur.push_str("<code>")
+                // Short code never breaks; a long one may, or it would overflow a phone.
+                let to: Option<str> = if w.heading || !w.opened.is_empty() || !w.doc.trusted { .None } else { target(site.names, w.doc, std.text.from_utf8_lossy(text)) }
+                if to is .Some(url) { w.cur.push_str("<a class=\"name\" href=\"$url\">") }
+                w.cur.push_str(if text.len() > 32 { "<code class=\"long\">" } else { "<code>" })
                 push_text(mut w.cur, text)
-                w.cur.push_str("</code>")
+                w.cur.push_str(if to is .Some(_) { "</code></a>" } else { "</code>" })
             }
         }
-        // Raw HTML from a README nobody here reviewed is dropped.
-        .Html { text } => if site.raw_html { w.cur.push_bytes(text) },
+        .Html { text } => if w.doc.trusted { w.cur.push_bytes(text) },
         .Autolink { kind, text, .. } => {
             let href = std.bytes.Bytes.new()
             if kind is .Email { href.push_str("mailto:") } else if kind is .Www { href.push_str("http://") }
@@ -155,8 +179,7 @@ priv fn on_inline(mut w: Writer, site: Site, ev: md.Inline) {
                     w.cur.push_bytes(inner.view_of())
                     return
                 }
-                // Images from a README nobody here reviewed show their alt text instead.
-                if !site.raw_html {
+                if !w.doc.trusted {
                     push_text(mut w.cur, inner.view_of())
                     return
                 }
@@ -195,7 +218,9 @@ priv fn inline_html(mut w: Writer, site: Site, mut inlines: md.Inlines, text: [u
 }
 
 priv fn heading(mut w: Writer, site: Site, mut inlines: md.Inlines, level: u64, text: [u8]) {
+    w.heading = true
     let html = inline_html(mut w, site, mut inlines, text, false)
+    w.heading = false
     // A repeated heading gets -2, -3 and so on, so every link and search result has its own target.
     let base = slugify(html.view_of())
     let id = base.clone()
@@ -250,12 +275,14 @@ priv fn code_label(info: docslib.Info) -> str {
     }
 }
 
-priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u8], raw: [u8]) {
+priv fn code_block(mut out: std.bytes.Bytes, site: Site, doc: Doc, info_raw: [u8], raw: [u8]) {
     let lang = code_lang(info_raw)
     let text = std.text.from_utf8_lossy(code_text(raw))
     if lang == "blood sig" {
         out.push_str("<pre class=\"ref-sig\"><code>")
-        docslib.highlight_into(mut out, text, "blood")
+        let sig = std.bytes.Bytes.new()
+        docslib.highlight_into(mut sig, text, "blood")
+        out.push_str(link_sig(site.names, doc, text, to_text(sig)))
         out.push_str("</code></pre>\n")
         return
     }
@@ -263,8 +290,8 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
     let shown = docslib.visible(text)
     let badge = std.bytes.Bytes.new()
     let run = std.bytes.Bytes.new()
-    if info.mode is .Check | .Refused {
-        let id = docslib.snippet_id(slug, text)
+    if (info.mode is .Check | .Refused) && !site.verified.is_empty() {
+        let id = docslib.snippet_id(doc.slug, text)
         let r = site.verified.lookup(id.clone())
         let ok = if r is .Some(v) { v.ok } else { false }
         let tests = if r is .Some(v) { v.tests } else { 0 }
@@ -277,13 +304,19 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
         } else if ok {
             let what = if tests > 0 { " and tested" } else { "" }
             let word = if tests > 0 { "tested" } else { "compiles" }
-            badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood ${pkglib.BLOOD_VERSION}\">$word</span>")
+            badge.push_str("<span class=\"badge ok\" title=\"Compiled$what with blood ${site.version}\">$word</span>")
         }
-        if info.mode is .Check && site.runnable.contains(id) {
+        if site.runnable.contains(id) {
             let code = docslib.compiled(text)
-            run.push_str("<a class=\"run\" href=\"/playground.html#code=")
+            run.push_str("<a class=\"run\" href=\"playground.html#code=")
             run.push_str(uri_component(code))
-            run.push_str("\" title=\"Compile this program to WebAssembly and run it in your browser\">run ▸</a>")
+            run.push_str(if info.mode is .Refused {
+                "\" title=\"Compile this and see the error\">try it ▸</a>"
+            } else {
+                "\" title=\"Compile this to WebAssembly and run it in your browser\">run ▸</a>"
+            })
+        } else if info.mode is .Check {
+            run.push_str("<span class=\"local\" title=\"The playground can't run this one: it needs files, threads, the network, a package or the test runner. Run it with Blood on your computer.\">run locally</span>")
         }
     }
     let label = code_label(info)
@@ -421,19 +454,19 @@ priv fn on_batch(mut w: Writer, site: Site, src: [u8], batch: md.Batch, mut inli
             }
             .Rule => w.out.push_str("<hr>\n"),
             .Code { info, text } => {
-                let slug = w.slug.clone()
-                code_block(mut w.out, site, slug, info.slice(batch.text), text.slice(batch.text))
+                let doc = w.doc.clone()
+                code_block(mut w.out, site, doc, info.slice(batch.text), text.slice(batch.text))
             }
-            .Raw { text } => if site.raw_html { raw_html(mut w.out, text.slice(batch.text), src, batch.sources[i].end) },
+            .Raw { text } => if w.doc.trusted { raw_html(mut w.out, text.slice(batch.text), src, batch.sources[i].end) },
             .Table { text, layout } => table(mut w, site, batch, mut inlines, text, layout),
         }
     }
 }
 
 /// Renders a page's Markdown body.
-pub fn render(site: Site, slug: str, body: str) -> Rendered {
+pub fn render(site: Site, doc: Doc, body: str) -> Rendered {
     let w = Writer {
-        slug: slug.clone(),
+        doc: doc.clone(),
         out: std.bytes.Bytes.with_capacity(body.len() * 2),
         quotes: [],
         cur: std.bytes.Bytes.new(),
@@ -441,6 +474,7 @@ pub fn render(site: Site, slug: str, body: str) -> Rendered {
         opened: [],
         alt: 0,
         toc: [],
+        heading: false,
     }
     let src: [u8] = body
     md.parse_events(body, .Gfm) { batch, inlines => on_batch(mut w, site, src, batch, mut inlines) }

@@ -66,776 +66,11 @@ blood test pkg/trie/
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/trie/cidr.blood](#pkg-trie-cidr-blood) | 44 |
-| [pkg/trie/radix_iter.blood](#pkg-trie-radix-iter-blood) | 26 |
-| [pkg/trie/radix.blood](#pkg-trie-radix-blood) | 22 |
-| [pkg/trie/route.blood](#pkg-trie-route-blood) | 50 |
-| [pkg/trie/trie.blood](#pkg-trie-trie-blood) | 1 |
+<div class="ref-start"></div>
 
-## pkg/trie/cidr.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="trie-Ipv4Net"><a class="ref-name" href="#trie-Ipv4Net">trie.Ipv4Net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L117" target="_blank" rel="noopener" aria-label="trie.Ipv4Net on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Ipv4Net
-```
-
-A canonical IPv4 CIDR prefix (`addr/prefix_len`, with `prefix_len <= 32` and host bits zeroed).
-
-<div class="ref-item" id="trie-Ipv6Net"><a class="ref-name" href="#trie-Ipv6Net">trie.Ipv6Net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L245" target="_blank" rel="noopener" aria-label="trie.Ipv6Net on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Ipv6Net
-```
-
-A canonical IPv6 CIDR prefix (`addr/prefix_len`, with `prefix_len <= 128` and host bits zeroed).
-
-<p class="ref-kind">Enums</p>
-
-<div class="ref-item" id="trie-IpNet"><a class="ref-name" href="#trie-IpNet">trie.IpNet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L368" target="_blank" rel="noopener" aria-label="trie.IpNet on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum IpNet { V4 (Ipv4Net), V6 (Ipv6Net) }
-```
-
-An IPv4 or IPv6 CIDR prefix.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="trie-IpNet-contains"><a class="ref-name" href="#trie-IpNet-contains">trie.IpNet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L412" target="_blank" rel="noopener" aria-label="trie.IpNet.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.contains(n: IpNet, ip: std.sys.IpAddr) -> bool
-```
-
-Returns `true` when `ip` matches the address family and falls inside `n`.
-
-<div class="ref-item" id="trie-IpNet-contains_net"><a class="ref-name" href="#trie-IpNet-contains_net">trie.IpNet.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L423" target="_blank" rel="noopener" aria-label="trie.IpNet.contains_net on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.contains_net(n: IpNet, other: IpNet) -> bool
-```
-
-Returns `true` when `n` and `other` have the same family and `n` contains `other`.
-
-<div class="ref-item" id="trie-IpNet-family"><a class="ref-name" href="#trie-IpNet-family">trie.IpNet.family</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L400" target="_blank" rel="noopener" aria-label="trie.IpNet.family on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.family(n: IpNet) -> std.sys.IpFamily
-```
-
-Returns the address family of `n`.
-
-<div class="ref-item" id="trie-IpNet-overlaps"><a class="ref-name" href="#trie-IpNet-overlaps">trie.IpNet.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L434" target="_blank" rel="noopener" aria-label="trie.IpNet.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.overlaps(n: IpNet, other: IpNet) -> bool
-```
-
-Returns `true` when `n` and `other` share at least one address.
-
-<div class="ref-item" id="trie-IpNet-parse"><a class="ref-name" href="#trie-IpNet-parse">trie.IpNet.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L374" target="_blank" rel="noopener" aria-label="trie.IpNet.parse on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.parse(s: str) -> IpNet fails { Error }
-```
-
-Parses an IPv4 or IPv6 CIDR string, masking host bits.
-
-<div class="ref-item" id="trie-IpNet-parse_bytes"><a class="ref-name" href="#trie-IpNet-parse_bytes">trie.IpNet.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L380" target="_blank" rel="noopener" aria-label="trie.IpNet.parse_bytes on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.parse_bytes(bs: [u8]) -> IpNet fails { Error }
-```
-
-Parses an IPv4 or IPv6 CIDR byte slice, masking host bits.
-
-<div class="ref-item" id="trie-IpNet-parse_strict"><a class="ref-name" href="#trie-IpNet-parse_strict">trie.IpNet.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L389" target="_blank" rel="noopener" aria-label="trie.IpNet.parse_strict on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.parse_strict(s: str) -> IpNet fails { Error }
-```
-
-Parses an IPv4 or IPv6 CIDR string, rejecting any non-zero host bits.
-
-<div class="ref-item" id="trie-IpNet-prefix_len"><a class="ref-name" href="#trie-IpNet-prefix_len">trie.IpNet.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L406" target="_blank" rel="noopener" aria-label="trie.IpNet.prefix_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.prefix_len(n: IpNet) -> u8
-```
-
-Prefix length in bits (`0..=32` for IPv4, `0..=128` for IPv6).
-
-<div class="ref-item" id="trie-IpNet-text"><a class="ref-name" href="#trie-IpNet-text">trie.IpNet.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L444" target="_blank" rel="noopener" aria-label="trie.IpNet.text on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpNet.text(n: IpNet) -> str
-```
-
-Formats `n` in canonical CIDR text.
-
-<div class="ref-item" id="trie-Ipv4Net-addr"><a class="ref-name" href="#trie-Ipv4Net-addr">trie.Ipv4Net.addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L183" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.addr on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.addr(n: Ipv4Net) -> std.sys.Ipv4Addr
-```
-
-Canonical network address (host bits are always zero).
-
-<div class="ref-item" id="trie-Ipv4Net-broadcast"><a class="ref-name" href="#trie-Ipv4Net-broadcast">trie.Ipv4Net.broadcast</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L195" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.broadcast on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.broadcast(n: Ipv4Net) -> std.sys.Ipv4Addr
-```
-
-Broadcast (last) address in the subnet.
-
-<div class="ref-item" id="trie-Ipv4Net-contains"><a class="ref-name" href="#trie-Ipv4Net-contains">trie.Ipv4Net.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L201" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.contains(n: Ipv4Net, ip: std.sys.Ipv4Addr) -> bool
-```
-
-Returns `true` when `ip` falls inside `n`.
-
-<div class="ref-item" id="trie-Ipv4Net-contains_net"><a class="ref-name" href="#trie-Ipv4Net-contains_net">trie.Ipv4Net.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L207" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.contains_net on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.contains_net(n: Ipv4Net, other: Ipv4Net) -> bool
-```
-
-Returns `true` when every address in `other` is contained in `n`.
-
-<div class="ref-item" id="trie-Ipv4Net-default_route"><a class="ref-name" href="#trie-Ipv4Net-default_route">trie.Ipv4Net.default_route</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L158" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.default_route on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.default_route() -> Ipv4Net
-```
-
-Returns the default IPv4 route `0.0.0.0/0`.
-
-<div class="ref-item" id="trie-Ipv4Net-from_bits"><a class="ref-name" href="#trie-Ipv4Net-from_bits">trie.Ipv4Net.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L140" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.from_bits on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.from_bits(bits: u32, prefix_len: u8) -> Ipv4Net fails { Error }
-```
-
-Constructs an `Ipv4Net` from a host-order `u32` (first octet in top byte), masking host bits.
-
-<div class="ref-item" id="trie-Ipv4Net-host"><a class="ref-name" href="#trie-Ipv4Net-host">trie.Ipv4Net.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L152" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.host on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.host(addr: std.sys.Ipv4Addr) -> Ipv4Net
-```
-
-Returns a `/32` host route for `addr`.
-
-<div class="ref-item" id="trie-Ipv4Net-mask"><a class="ref-name" href="#trie-Ipv4Net-mask">trie.Ipv4Net.mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L191" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.mask on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.mask(n: Ipv4Net) -> u32
-```
-
-32-bit network mask with the top `prefix_len` bits set.
-
-<div class="ref-item" id="trie-Ipv4Net-new"><a class="ref-name" href="#trie-Ipv4Net-new">trie.Ipv4Net.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L123" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.new(addr: std.sys.Ipv4Addr, prefix_len: u8) -> Ipv4Net fails { Error }
-```
-
-Constructs an `Ipv4Net`, masking off host bits beyond `prefix_len`.
-
-<div class="ref-item" id="trie-Ipv4Net-new_strict"><a class="ref-name" href="#trie-Ipv4Net-new_strict">trie.Ipv4Net.new_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L131" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.new_strict on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.new_strict(addr: std.sys.Ipv4Addr, prefix_len: u8) -> Ipv4Net fails { Error }
-```
-
-Constructs an `Ipv4Net`, failing with `Error.NonZeroHostBits` if any bit beyond `prefix_len`
-is set.
-
-<div class="ref-item" id="trie-Ipv4Net-overlaps"><a class="ref-name" href="#trie-Ipv4Net-overlaps">trie.Ipv4Net.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L213" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.overlaps(n: Ipv4Net, other: Ipv4Net) -> bool
-```
-
-Returns `true` when `n` and `other` share at least one address.
-
-<div class="ref-item" id="trie-Ipv4Net-parse"><a class="ref-name" href="#trie-Ipv4Net-parse">trie.Ipv4Net.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L163" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.parse on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.parse(s: str) -> Ipv4Net fails { Error }
-```
-
-Parses an IPv4 CIDR string (`"10.0.0.0/8"`), masking host bits.
-
-<div class="ref-item" id="trie-Ipv4Net-parse_bytes"><a class="ref-name" href="#trie-Ipv4Net-parse_bytes">trie.Ipv4Net.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L169" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.parse_bytes on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.parse_bytes(bs: [u8]) -> Ipv4Net fails { Error }
-```
-
-Parses an IPv4 CIDR byte slice, masking host bits.
-
-<div class="ref-item" id="trie-Ipv4Net-parse_strict"><a class="ref-name" href="#trie-Ipv4Net-parse_strict">trie.Ipv4Net.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L175" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.parse_strict on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.parse_strict(s: str) -> Ipv4Net fails { Error }
-```
-
-Parses an IPv4 CIDR string, rejecting any non-zero host bits.
-
-<div class="ref-item" id="trie-Ipv4Net-prefix_len"><a class="ref-name" href="#trie-Ipv4Net-prefix_len">trie.Ipv4Net.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L187" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.prefix_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.prefix_len(n: Ipv4Net) -> u8
-```
-
-Prefix length in bits (`0..=32`).
-
-<div class="ref-item" id="trie-Ipv4Net-supernet"><a class="ref-name" href="#trie-Ipv4Net-supernet">trie.Ipv4Net.supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L222" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.supernet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.supernet(n: Ipv4Net, new_len: u8) -> Ipv4Net fails { Error }
-```
-
-Truncates `n` to a shorter (or equal) supernet of length `new_len`.
-
-<div class="ref-item" id="trie-Ipv4Net-text"><a class="ref-name" href="#trie-Ipv4Net-text">trie.Ipv4Net.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L228" target="_blank" rel="noopener" aria-label="trie.Ipv4Net.text on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Net.text(n: Ipv4Net) -> str
-```
-
-Formats `n` as canonical `"a.b.c.d/len"`.
-
-<div class="ref-item" id="trie-Ipv6Net-addr"><a class="ref-name" href="#trie-Ipv6Net-addr">trie.Ipv6Net.addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L307" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.addr on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.addr(n: Ipv6Net) -> std.sys.Ipv6Addr
-```
-
-Canonical network address (host bits are always zero).
-
-<div class="ref-item" id="trie-Ipv6Net-contains"><a class="ref-name" href="#trie-Ipv6Net-contains">trie.Ipv6Net.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L322" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.contains(n: Ipv6Net, ip: std.sys.Ipv6Addr) -> bool
-```
-
-Returns `true` when `ip` falls inside `n`.
-
-<div class="ref-item" id="trie-Ipv6Net-contains_net"><a class="ref-name" href="#trie-Ipv6Net-contains_net">trie.Ipv6Net.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L329" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.contains_net on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.contains_net(n: Ipv6Net, other: Ipv6Net) -> bool
-```
-
-Returns `true` when every address in `other` is contained in `n`.
-
-<div class="ref-item" id="trie-Ipv6Net-default_route"><a class="ref-name" href="#trie-Ipv6Net-default_route">trie.Ipv6Net.default_route</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L282" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.default_route on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.default_route() -> Ipv6Net
-```
-
-Returns the default IPv6 route `::/0`.
-
-<div class="ref-item" id="trie-Ipv6Net-host"><a class="ref-name" href="#trie-Ipv6Net-host">trie.Ipv6Net.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L276" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.host on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.host(addr: std.sys.Ipv6Addr) -> Ipv6Net
-```
-
-Returns a `/128` host route for `addr`.
-
-<div class="ref-item" id="trie-Ipv6Net-last_addr"><a class="ref-name" href="#trie-Ipv6Net-last_addr">trie.Ipv6Net.last_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L315" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.last_addr on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.last_addr(n: Ipv6Net) -> std.sys.Ipv6Addr
-```
-
-Last address in the IPv6 subnet.
-
-<div class="ref-item" id="trie-Ipv6Net-new"><a class="ref-name" href="#trie-Ipv6Net-new">trie.Ipv6Net.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L251" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.new(addr: std.sys.Ipv6Addr, prefix_len: u8) -> Ipv6Net fails { Error }
-```
-
-Constructs an `Ipv6Net`, masking off host bits beyond `prefix_len`.
-
-<div class="ref-item" id="trie-Ipv6Net-new_strict"><a class="ref-name" href="#trie-Ipv6Net-new_strict">trie.Ipv6Net.new_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L259" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.new_strict on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.new_strict(addr: std.sys.Ipv6Addr, prefix_len: u8) -> Ipv6Net fails { Error }
-```
-
-Constructs an `Ipv6Net`, failing with `Error.NonZeroHostBits` if any bit beyond `prefix_len`
-is set.
-
-<div class="ref-item" id="trie-Ipv6Net-overlaps"><a class="ref-name" href="#trie-Ipv6Net-overlaps">trie.Ipv6Net.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L335" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.overlaps(n: Ipv6Net, other: Ipv6Net) -> bool
-```
-
-Returns `true` when `n` and `other` share at least one address.
-
-<div class="ref-item" id="trie-Ipv6Net-parse"><a class="ref-name" href="#trie-Ipv6Net-parse">trie.Ipv6Net.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L287" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.parse on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.parse(s: str) -> Ipv6Net fails { Error }
-```
-
-Parses an IPv6 CIDR string (`"2001:db8::/32"`), masking host bits.
-
-<div class="ref-item" id="trie-Ipv6Net-parse_bytes"><a class="ref-name" href="#trie-Ipv6Net-parse_bytes">trie.Ipv6Net.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L293" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.parse_bytes on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.parse_bytes(bs: [u8]) -> Ipv6Net fails { Error }
-```
-
-Parses an IPv6 CIDR byte slice, masking host bits.
-
-<div class="ref-item" id="trie-Ipv6Net-parse_strict"><a class="ref-name" href="#trie-Ipv6Net-parse_strict">trie.Ipv6Net.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L299" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.parse_strict on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.parse_strict(s: str) -> Ipv6Net fails { Error }
-```
-
-Parses an IPv6 CIDR string, rejecting any non-zero host bits.
-
-<div class="ref-item" id="trie-Ipv6Net-prefix_len"><a class="ref-name" href="#trie-Ipv6Net-prefix_len">trie.Ipv6Net.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L311" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.prefix_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.prefix_len(n: Ipv6Net) -> u8
-```
-
-Prefix length in bits (`0..=128`).
-
-<div class="ref-item" id="trie-Ipv6Net-supernet"><a class="ref-name" href="#trie-Ipv6Net-supernet">trie.Ipv6Net.supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L344" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.supernet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.supernet(n: Ipv6Net, new_len: u8) -> Ipv6Net fails { Error }
-```
-
-Truncates `n` to a shorter (or equal) supernet of length `new_len`.
-
-<div class="ref-item" id="trie-Ipv6Net-text"><a class="ref-name" href="#trie-Ipv6Net-text">trie.Ipv6Net.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L351" target="_blank" rel="noopener" aria-label="trie.Ipv6Net.text on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Net.text(n: Ipv6Net) -> str
-```
-
-Formats `n` as canonical RFC 5952 `"addr/len"`.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="trie-Eq_for_IpNet">Eq for trie.IpNet</code> <code id="trie-Eq_for_Ipv4Net">Eq for trie.Ipv4Net</code> <code id="trie-Eq_for_Ipv6Net">Eq for trie.Ipv6Net</code> <code id="trie-Hash_for_IpNet">Hash for trie.IpNet</code> <code id="trie-Hash_for_Ipv4Net">Hash for trie.Ipv4Net</code> <code id="trie-Hash_for_Ipv6Net">Hash for trie.Ipv6Net</code> <code id="trie-Ord_for_IpNet">Ord for trie.IpNet</code> <code id="trie-Ord_for_Ipv4Net">Ord for trie.Ipv4Net</code> <code id="trie-Ord_for_Ipv6Net">Ord for trie.Ipv6Net</code> <code id="trie-Show_for_IpNet">std.Show for trie.IpNet</code> <code id="trie-Show_for_Ipv4Net">std.Show for trie.Ipv4Net</code> <code id="trie-Show_for_Ipv6Net">std.Show for trie.Ipv6Net</code></p>
-
-
-## pkg/trie/radix_iter.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="trie-RadixSet"><a class="ref-name" href="#trie-RadixSet">trie.RadixSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L887" target="_blank" rel="noopener" aria-label="trie.RadixSet on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct RadixSet
-```
-
-An adaptive compressed byte radix set backed by [`trie.RadixMap`](pkg-trie.html#trie-RadixMap).
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="trie-RadixMap-count_prefix"><a class="ref-name" href="#trie-RadixMap-count_prefix">trie.RadixMap.count_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L745" target="_blank" rel="noopener" aria-label="trie.RadixMap.count_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.count_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> u64
-```
-
-Counts entries in `m` whose key starts with `prefix`.
-
-<div class="ref-item" id="trie-RadixMap-entries_with_prefix_cloned"><a class="ref-name" href="#trie-RadixMap-entries_with_prefix_cloned">trie.RadixMap.entries_with_prefix_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L765" target="_blank" rel="noopener" aria-label="trie.RadixMap.entries_with_prefix_cloned on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.entries_with_prefix_cloned<V: std.Clone>(m: RadixMap<V>, prefix: [u8]) -> Vec<(Vec<u8>, V)>
-```
-
-Collects owned copies of all `(key, value)` pairs starting with `prefix` in lexicographic
-order.
-
-<div class="ref-item" id="trie-RadixMap-for_each"><a class="ref-name" href="#trie-RadixMap-for_each">trie.RadixMap.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L719" target="_blank" rel="noopener" aria-label="trie.RadixMap.for_each on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.for_each<V>(m: RadixMap<V>, f: ([u8], V) -> () fails E) fails E
-```
-
-Visits every `(key, value)` entry in `m` in ascending unsigned lexicographic byte order.
-Performs zero heap allocations when keys are `<= 128` bytes and trie depth is `<= 24`.
-
-<div class="ref-item" id="trie-RadixMap-for_each_prefix"><a class="ref-name" href="#trie-RadixMap-for_each_prefix">trie.RadixMap.for_each_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L730" target="_blank" rel="noopener" aria-label="trie.RadixMap.for_each_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.for_each_prefix<V>(m: RadixMap<V>, prefix: [u8], f: ([u8], V) -> () fails E) fails E
-```
-
-Visits every `(key, value)` entry whose key starts with `prefix` in ascending lexicographic
-byte order. Performs zero heap allocations when matched keys are `<= 128` bytes and subtree
-depth is `<= 24`.
-
-<div class="ref-item" id="trie-RadixMap-has_prefix"><a class="ref-name" href="#trie-RadixMap-has_prefix">trie.RadixMap.has_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L740" target="_blank" rel="noopener" aria-label="trie.RadixMap.has_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.has_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> bool
-```
-
-Returns `true` if any key in `m` begins with `prefix`. Zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-keys_with_prefix"><a class="ref-name" href="#trie-RadixMap-keys_with_prefix">trie.RadixMap.keys_with_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L757" target="_blank" rel="noopener" aria-label="trie.RadixMap.keys_with_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.keys_with_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> Vec<Vec<u8>>
-```
-
-Collects owned copies of all keys starting with `prefix` in lexicographic order.
-
-<div class="ref-item" id="trie-RadixMap-max_cloned"><a class="ref-name" href="#trie-RadixMap-max_cloned">trie.RadixMap.max_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L878" target="_blank" rel="noopener" aria-label="trie.RadixMap.max_cloned on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.max_cloned<V: std.Clone>(m: RadixMap<V>) -> Option<(Vec<u8>, V)>
-```
-
-Returns the lexicographically largest `(key, value)` pair, or `.None` if empty.
-
-<div class="ref-item" id="trie-RadixMap-min_cloned"><a class="ref-name" href="#trie-RadixMap-min_cloned">trie.RadixMap.min_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L873" target="_blank" rel="noopener" aria-label="trie.RadixMap.min_cloned on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.min_cloned<V: std.Clone>(m: RadixMap<V>) -> Option<(Vec<u8>, V)>
-```
-
-Returns the lexicographically smallest `(key, value)` pair, or `.None` if empty.
-
-<div class="ref-item" id="trie-RadixMap-remove_prefix"><a class="ref-name" href="#trie-RadixMap-remove_prefix">trie.RadixMap.remove_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L781" target="_blank" rel="noopener" aria-label="trie.RadixMap.remove_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.remove_prefix<V>(mut m: RadixMap<V>, prefix: [u8]) -> u64
-```
-
-Removes every entry whose key starts with `prefix`, returning the count removed.
-
-<div class="ref-item" id="trie-RadixSet-clear"><a class="ref-name" href="#trie-RadixSet-clear">trie.RadixSet.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L897" target="_blank" rel="noopener" aria-label="trie.RadixSet.clear on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.clear(mut s: RadixSet)
-```
-
-<div class="ref-item" id="trie-RadixSet-contains"><a class="ref-name" href="#trie-RadixSet-contains">trie.RadixSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L904" target="_blank" rel="noopener" aria-label="trie.RadixSet.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.contains(s: RadixSet, key: [u8]) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-contains_str"><a class="ref-name" href="#trie-RadixSet-contains_str">trie.RadixSet.contains_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L905" target="_blank" rel="noopener" aria-label="trie.RadixSet.contains_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.contains_str(s: RadixSet, key: str) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-count_prefix"><a class="ref-name" href="#trie-RadixSet-count_prefix">trie.RadixSet.count_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L919" target="_blank" rel="noopener" aria-label="trie.RadixSet.count_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.count_prefix(s: RadixSet, prefix: [u8]) -> u64
-```
-
-<div class="ref-item" id="trie-RadixSet-for_each"><a class="ref-name" href="#trie-RadixSet-for_each">trie.RadixSet.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L922" target="_blank" rel="noopener" aria-label="trie.RadixSet.for_each on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.for_each(s: RadixSet, f: [u8] -> () fails E) fails E
-```
-
-<div class="ref-item" id="trie-RadixSet-for_each_prefix"><a class="ref-name" href="#trie-RadixSet-for_each_prefix">trie.RadixSet.for_each_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L926" target="_blank" rel="noopener" aria-label="trie.RadixSet.for_each_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.for_each_prefix(s: RadixSet, prefix: [u8], f: [u8] -> () fails E) fails E
-```
-
-<div class="ref-item" id="trie-RadixSet-has_prefix"><a class="ref-name" href="#trie-RadixSet-has_prefix">trie.RadixSet.has_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L918" target="_blank" rel="noopener" aria-label="trie.RadixSet.has_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.has_prefix(s: RadixSet, prefix: [u8]) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-insert"><a class="ref-name" href="#trie-RadixSet-insert">trie.RadixSet.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L898" target="_blank" rel="noopener" aria-label="trie.RadixSet.insert on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.insert(mut s: RadixSet, key: [u8]) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-insert_str"><a class="ref-name" href="#trie-RadixSet-insert_str">trie.RadixSet.insert_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L901" target="_blank" rel="noopener" aria-label="trie.RadixSet.insert_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.insert_str(mut s: RadixSet, key: str) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-is_empty"><a class="ref-name" href="#trie-RadixSet-is_empty">trie.RadixSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L896" target="_blank" rel="noopener" aria-label="trie.RadixSet.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.is_empty(s: RadixSet) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-len"><a class="ref-name" href="#trie-RadixSet-len">trie.RadixSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L895" target="_blank" rel="noopener" aria-label="trie.RadixSet.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.len(s: RadixSet) -> u64
-```
-
-<div class="ref-item" id="trie-RadixSet-longest_prefix_len"><a class="ref-name" href="#trie-RadixSet-longest_prefix_len">trie.RadixSet.longest_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L912" target="_blank" rel="noopener" aria-label="trie.RadixSet.longest_prefix_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.longest_prefix_len(s: RadixSet, key: [u8]) -> Option<u64>
-```
-
-<div class="ref-item" id="trie-RadixSet-new"><a class="ref-name" href="#trie-RadixSet-new">trie.RadixSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L891" target="_blank" rel="noopener" aria-label="trie.RadixSet.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.new() -> RadixSet
-```
-
-<div class="ref-item" id="trie-RadixSet-remove"><a class="ref-name" href="#trie-RadixSet-remove">trie.RadixSet.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L906" target="_blank" rel="noopener" aria-label="trie.RadixSet.remove on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.remove(mut s: RadixSet, key: [u8]) -> bool
-```
-
-<div class="ref-item" id="trie-RadixSet-remove_prefix"><a class="ref-name" href="#trie-RadixSet-remove_prefix">trie.RadixSet.remove_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L909" target="_blank" rel="noopener" aria-label="trie.RadixSet.remove_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.remove_prefix(mut s: RadixSet, prefix: [u8]) -> u64
-```
-
-<div class="ref-item" id="trie-RadixSet-with_capacity"><a class="ref-name" href="#trie-RadixSet-with_capacity">trie.RadixSet.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L892" target="_blank" rel="noopener" aria-label="trie.RadixSet.with_capacity on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixSet.with_capacity(cap: u64) -> RadixSet
-```
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="trie-Default_for_RadixMap">impl&lt;V> std.Default for trie.RadixMap&lt;V></code> <code id="trie-Default_for_RadixSet">std.Default for trie.RadixSet</code></p>
-
-
-## pkg/trie/radix.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="trie-RadixMap"><a class="ref-name" href="#trie-RadixMap">trie.RadixMap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L109" target="_blank" rel="noopener" aria-label="trie.RadixMap on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct RadixMap<V>
-```
-
-An adaptive compressed byte radix/Patricia trie mapping arbitrary `[u8]` keys to `V`.
-
-Exact lookup (`get_view`, `get_str`), longest-prefix lookup (`longest_prefix`,
-`longest_prefix_str`), ancestor scans (`for_each_prefixes_of`), and stack-bounded
-`for_each` / `for_each_prefix` traversals perform zero heap allocations and require no
-`Clone`, `Default`, or `Storable` bound on `V`.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="trie-RadixMap-clear"><a class="ref-name" href="#trie-RadixMap-clear">trie.RadixMap.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L168" target="_blank" rel="noopener" aria-label="trie.RadixMap.clear on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.clear<V>(mut m: RadixMap<V>)
-```
-
-Removes all entries while retaining backing arena capacity.
-
-<div class="ref-item" id="trie-RadixMap-compact"><a class="ref-name" href="#trie-RadixMap-compact">trie.RadixMap.compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L700" target="_blank" rel="noopener" aria-label="trie.RadixMap.compact on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.compact<V>(mut m: RadixMap<V>)
-```
-
-Compacts dead bytes from the out-of-line prefix pool. Called automatically under heavy churn.
-
-<div class="ref-item" id="trie-RadixMap-contains"><a class="ref-name" href="#trie-RadixMap-contains">trie.RadixMap.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L502" target="_blank" rel="noopener" aria-label="trie.RadixMap.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.contains<V>(m: RadixMap<V>, key: [u8]) -> bool
-```
-
-Returns `true` if `key` is present in `m`. Zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-contains_str"><a class="ref-name" href="#trie-RadixMap-contains_str">trie.RadixMap.contains_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L508" target="_blank" rel="noopener" aria-label="trie.RadixMap.contains_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.contains_str<V>(m: RadixMap<V>, key: str) -> bool
-```
-
-Returns `true` if UTF-8 string `key` is present in `m`. Zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-for_each_prefixes_of"><a class="ref-name" href="#trie-RadixMap-for_each_prefixes_of">trie.RadixMap.for_each_prefixes_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L577" target="_blank" rel="noopener" aria-label="trie.RadixMap.for_each_prefixes_of on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.for_each_prefixes_of<V>(m: RadixMap<V>, key: [u8], f: |u64, V| -> () fails E) fails E
-```
-
-Calls `f(prefix_len, value)` for every stored prefix of `key` in shortest-to-longest order,
-with zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-get_cloned"><a class="ref-name" href="#trie-RadixMap-get_cloned">trie.RadixMap.get_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L495" target="_blank" rel="noopener" aria-label="trie.RadixMap.get_cloned on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.get_cloned<V: std.Clone>(m: RadixMap<V>, key: [u8]) -> Option<V>
-```
-
-Returns a cloned copy of the value stored at `key`, or `.None` if absent.
-
-<div class="ref-item" id="trie-RadixMap-get_str"><a class="ref-name" href="#trie-RadixMap-get_str">trie.RadixMap.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L488" target="_blank" rel="noopener" aria-label="trie.RadixMap.get_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.get_str<V>(m: RadixMap<V>, key: str) -> Option<view V>
-```
-
-Borrows the value stored at UTF-8 string `key`, or `.None` if absent. Zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-get_view"><a class="ref-name" href="#trie-RadixMap-get_view">trie.RadixMap.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L481" target="_blank" rel="noopener" aria-label="trie.RadixMap.get_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.get_view<V>(m: RadixMap<V>, key: [u8]) -> Option<view V>
-```
-
-Borrows the value stored at `key`, or `.None` if absent. Zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-insert"><a class="ref-name" href="#trie-RadixMap-insert">trie.RadixMap.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1414" target="_blank" rel="noopener" aria-label="trie.RadixMap.insert on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.insert<V>(mut m: RadixMap<V>, key: [u8], move val: V)
-```
-
-Inserts `(key, val)` into `m`, overwriting any previous value for `key`.
-
-<div class="ref-item" id="trie-RadixMap-insert_str"><a class="ref-name" href="#trie-RadixMap-insert_str">trie.RadixMap.insert_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1420" target="_blank" rel="noopener" aria-label="trie.RadixMap.insert_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.insert_str<V>(mut m: RadixMap<V>, key: str, move val: V)
-```
-
-Inserts UTF-8 string `(key, val)` into `m`, overwriting any previous value for `key`.
-
-<div class="ref-item" id="trie-RadixMap-is_empty"><a class="ref-name" href="#trie-RadixMap-is_empty">trie.RadixMap.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L165" target="_blank" rel="noopener" aria-label="trie.RadixMap.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.is_empty<V>(m: RadixMap<V>) -> bool
-```
-
-Returns `true` when `m` holds zero entries.
-
-<div class="ref-item" id="trie-RadixMap-len"><a class="ref-name" href="#trie-RadixMap-len">trie.RadixMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L161" target="_blank" rel="noopener" aria-label="trie.RadixMap.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.len<V>(m: RadixMap<V>) -> u64
-```
-
-Number of key-value entries stored in `m`.
-
-<div class="ref-item" id="trie-RadixMap-longest_prefix"><a class="ref-name" href="#trie-RadixMap-longest_prefix">trie.RadixMap.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L554" target="_blank" rel="noopener" aria-label="trie.RadixMap.longest_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.longest_prefix<V>(m: RadixMap<V>, key: [u8]) -> Option<(u64, view V)>
-```
-
-Finds the longest key in `m` that is a byte prefix of `key`, returning
-`.Some((matched_len, value_view))` with zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-longest_prefix_cloned"><a class="ref-name" href="#trie-RadixMap-longest_prefix_cloned">trie.RadixMap.longest_prefix_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L569" target="_blank" rel="noopener" aria-label="trie.RadixMap.longest_prefix_cloned on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.longest_prefix_cloned<V: std.Clone>(m: RadixMap<V>, key: [u8]) -> Option<(u64, V)>
-```
-
-Finds the longest key in `m` that is a byte prefix of `key`, returning a cloned value.
-
-<div class="ref-item" id="trie-RadixMap-longest_prefix_str"><a class="ref-name" href="#trie-RadixMap-longest_prefix_str">trie.RadixMap.longest_prefix_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L562" target="_blank" rel="noopener" aria-label="trie.RadixMap.longest_prefix_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.longest_prefix_str<V>(m: RadixMap<V>, key: str) -> Option<(u64, view V)>
-```
-
-Finds the longest key in `m` that is a byte prefix of `key`, returning
-`.Some((matched_len, value_view))` with zero heap allocations.
-
-<div class="ref-item" id="trie-RadixMap-new"><a class="ref-name" href="#trie-RadixMap-new">trie.RadixMap.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L128" target="_blank" rel="noopener" aria-label="trie.RadixMap.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.new<V>() -> RadixMap<V>
-```
-
-Creates an empty `RadixMap`. Allocates nothing until the first insert.
-
-<div class="ref-item" id="trie-RadixMap-remove"><a class="ref-name" href="#trie-RadixMap-remove">trie.RadixMap.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1611" target="_blank" rel="noopener" aria-label="trie.RadixMap.remove on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.remove<V>(mut m: RadixMap<V>, key: [u8]) -> Option<V>
-```
-
-Removes `key` from `m` and returns its stored value, re-compressing affected paths.
-
-<div class="ref-item" id="trie-RadixMap-remove_str"><a class="ref-name" href="#trie-RadixMap-remove_str">trie.RadixMap.remove_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1679" target="_blank" rel="noopener" aria-label="trie.RadixMap.remove_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.remove_str<V>(mut m: RadixMap<V>, key: str) -> Option<V>
-```
-
-Removes UTF-8 string `key` from `m` and returns its stored value.
-
-<div class="ref-item" id="trie-RadixMap-replace"><a class="ref-name" href="#trie-RadixMap-replace">trie.RadixMap.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1273" target="_blank" rel="noopener" aria-label="trie.RadixMap.replace on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.replace<V>(mut m: RadixMap<V>, key: [u8], move val: V) -> Option<V>
-```
-
-Inserts `(key, value)` into `m`, returning the previous value if `key` already existed.
-
-<div class="ref-item" id="trie-RadixMap-replace_str"><a class="ref-name" href="#trie-RadixMap-replace_str">trie.RadixMap.replace_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1427" target="_blank" rel="noopener" aria-label="trie.RadixMap.replace_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.replace_str<V>(mut m: RadixMap<V>, key: str, move val: V) -> Option<V>
-```
-
-Inserts UTF-8 string `(key, val)` into `m`, returning any previous value for `key`.
-
-<div class="ref-item" id="trie-RadixMap-with_capacity"><a class="ref-name" href="#trie-RadixMap-with_capacity">trie.RadixMap.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L149" target="_blank" rel="noopener" aria-label="trie.RadixMap.with_capacity on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn RadixMap.with_capacity<V>(cap: u64) -> RadixMap<V>
-```
-
-Creates an empty `RadixMap` pre-sized for approximately `cap` keys.
-
-
-## pkg/trie/route.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="trie-IpTable"><a class="ref-name" href="#trie-IpTable">trie.IpTable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1863" target="_blank" rel="noopener" aria-label="trie.IpTable on GitHub">source ↗</a></div>
+<div class="ref-item" id="trie-IpTable"><a class="ref-name" href="#trie-IpTable">trie.IpTable</a><a class="ref-of" href="#of-trie-IpTable">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1863" target="_blank" rel="noopener" title="trie.IpTable on GitHub">pkg/trie/route.blood ↗</a></div>
 
 ```blood sig
 pub struct IpTable<V>
@@ -844,7 +79,15 @@ pub struct IpTable<V>
 A dual-stack IPv4/IPv6 CIDR routing table backed by independent [`trie.Ipv4Table`](pkg-trie.html#trie-Ipv4Table) and
 [`trie.Ipv6Table`](pkg-trie.html#trie-Ipv6Table) tries.
 
-<div class="ref-item" id="trie-Ipv4Table"><a class="ref-name" href="#trie-Ipv4Table">trie.Ipv4Table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1636" target="_blank" rel="noopener" aria-label="trie.Ipv4Table on GitHub">source ↗</a></div>
+<div class="ref-item" id="trie-Ipv4Net"><a class="ref-name" href="#trie-Ipv4Net">trie.Ipv4Net</a><a class="ref-of" href="#of-trie-Ipv4Net">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L117" target="_blank" rel="noopener" title="trie.Ipv4Net on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub struct Ipv4Net
+```
+
+A canonical IPv4 CIDR prefix (`addr/prefix_len`, with `prefix_len <= 32` and host bits zeroed).
+
+<div class="ref-item" id="trie-Ipv4Table"><a class="ref-name" href="#trie-Ipv4Table">trie.Ipv4Table</a><a class="ref-of" href="#of-trie-Ipv4Table">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1636" target="_blank" rel="noopener" title="trie.Ipv4Table on GitHub">pkg/trie/route.blood ↗</a></div>
 
 ```blood sig
 pub struct Ipv4Table<V>
@@ -856,7 +99,15 @@ Exact lookup, longest-prefix match (`longest_prefix`, `longest_prefix_view`), an
 scans perform zero heap allocations and touch at most 4 stride levels (3 for typical `/24`
 BGP prefixes). No `Clone`, `Default`, or `Storable` bound is required on `V`.
 
-<div class="ref-item" id="trie-Ipv6Table"><a class="ref-name" href="#trie-Ipv6Table">trie.Ipv6Table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1751" target="_blank" rel="noopener" aria-label="trie.Ipv6Table on GitHub">source ↗</a></div>
+<div class="ref-item" id="trie-Ipv6Net"><a class="ref-name" href="#trie-Ipv6Net">trie.Ipv6Net</a><a class="ref-of" href="#of-trie-Ipv6Net">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L245" target="_blank" rel="noopener" title="trie.Ipv6Net on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub struct Ipv6Net
+```
+
+A canonical IPv6 CIDR prefix (`addr/prefix_len`, with `prefix_len <= 128` and host bits zeroed).
+
+<div class="ref-item" id="trie-Ipv6Table"><a class="ref-name" href="#trie-Ipv6Table">trie.Ipv6Table</a><a class="ref-of" href="#of-trie-Ipv6Table">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1751" target="_blank" rel="noopener" title="trie.Ipv6Table on GitHub">pkg/trie/route.blood ↗</a></div>
 
 ```blood sig
 pub struct Ipv6Table<V>
@@ -870,407 +121,31 @@ a sparse `skips` table and jump straight to the first diverging byte, while non-
 stay inside compact 88-byte stride nodes with zero skip-table reads. No `Clone`, `Default`, or
 `Storable` bound is required on `V`.
 
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="trie-IpTable-clear"><a class="ref-name" href="#trie-IpTable-clear">trie.IpTable.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1892" target="_blank" rel="noopener" aria-label="trie.IpTable.clear on GitHub">source ↗</a></div>
+<div class="ref-item" id="trie-RadixMap"><a class="ref-name" href="#trie-RadixMap">trie.RadixMap</a><a class="ref-of" href="#of-trie-RadixMap">30 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L109" target="_blank" rel="noopener" title="trie.RadixMap on GitHub">pkg/trie/radix.blood ↗</a></div>
 
 ```blood sig
-pub fn IpTable.clear<V>(mut t: IpTable<V>)
+pub struct RadixMap<V>
 ```
 
-Removes all IPv4 and IPv6 routes while retaining backing capacity.
+An adaptive compressed byte radix/Patricia trie mapping arbitrary `[u8]` keys to `V`.
 
-<div class="ref-item" id="trie-IpTable-contains"><a class="ref-name" href="#trie-IpTable-contains">trie.IpTable.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1932" target="_blank" rel="noopener" aria-label="trie.IpTable.contains on GitHub">source ↗</a></div>
+Exact lookup (`get_view`, `get_str`), longest-prefix lookup (`longest_prefix`,
+`longest_prefix_str`), ancestor scans (`for_each_prefixes_of`), and stack-bounded
+`for_each` / `for_each_prefix` traversals perform zero heap allocations and require no
+`Clone`, `Default`, or `Storable` bound on `V`.
+
+<div class="ref-item" id="trie-RadixSet"><a class="ref-name" href="#trie-RadixSet">trie.RadixSet</a><a class="ref-of" href="#of-trie-RadixSet">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L887" target="_blank" rel="noopener" title="trie.RadixSet on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
 
 ```blood sig
-pub fn IpTable.contains<V>(t: IpTable<V>, net: IpNet) -> bool
+pub struct RadixSet
 ```
 
-Returns `true` if exact prefix `net` is stored in `t`.
+An adaptive compressed byte radix set backed by [`trie.RadixMap`](pkg-trie.html#trie-RadixMap).
 
-<div class="ref-item" id="trie-IpTable-for_each"><a class="ref-name" href="#trie-IpTable-for_each">trie.IpTable.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1973" target="_blank" rel="noopener" aria-label="trie.IpTable.for_each on GitHub">source ↗</a></div>
 
-```blood sig
-pub fn IpTable.for_each<V>(t: IpTable<V>, f: (IpNet, V) -> () fails E) fails E
-```
+## Enums
 
-Visits every IPv4 route followed by every IPv6 route in canonical ascending order.
-
-<div class="ref-item" id="trie-IpTable-get_view"><a class="ref-name" href="#trie-IpTable-get_view">trie.IpTable.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1923" target="_blank" rel="noopener" aria-label="trie.IpTable.get_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.get_view<V>(t: IpTable<V>, net: IpNet) -> Option<view V>
-```
-
-Borrows the value stored for exact prefix `net`.
-
-<div class="ref-item" id="trie-IpTable-insert"><a class="ref-name" href="#trie-IpTable-insert">trie.IpTable.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1908" target="_blank" rel="noopener" aria-label="trie.IpTable.insert on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.insert<V>(mut t: IpTable<V>, net: IpNet, move val: V)
-```
-
-Inserts `(net, val)` into `t`, overwriting any previous value for `net`.
-
-<div class="ref-item" id="trie-IpTable-is_empty"><a class="ref-name" href="#trie-IpTable-is_empty">trie.IpTable.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1888" target="_blank" rel="noopener" aria-label="trie.IpTable.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.is_empty<V>(t: IpTable<V>) -> bool
-```
-
-Returns `true` when `t` holds zero routes.
-
-<div class="ref-item" id="trie-IpTable-len"><a class="ref-name" href="#trie-IpTable-len">trie.IpTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1876" target="_blank" rel="noopener" aria-label="trie.IpTable.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.len<V>(t: IpTable<V>) -> u64
-```
-
-Total number of IPv4 and IPv6 routes stored in `t`.
-
-<div class="ref-item" id="trie-IpTable-len_v4"><a class="ref-name" href="#trie-IpTable-len_v4">trie.IpTable.len_v4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1880" target="_blank" rel="noopener" aria-label="trie.IpTable.len_v4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.len_v4<V>(t: IpTable<V>) -> u64
-```
-
-Number of IPv4 routes stored in `t`.
-
-<div class="ref-item" id="trie-IpTable-len_v6"><a class="ref-name" href="#trie-IpTable-len_v6">trie.IpTable.len_v6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1884" target="_blank" rel="noopener" aria-label="trie.IpTable.len_v6 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.len_v6<V>(t: IpTable<V>) -> u64
-```
-
-Number of IPv6 routes stored in `t`.
-
-<div class="ref-item" id="trie-IpTable-longest_prefix"><a class="ref-name" href="#trie-IpTable-longest_prefix">trie.IpTable.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1941" target="_blank" rel="noopener" aria-label="trie.IpTable.longest_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.longest_prefix<V>(t: IpTable<V>, ip: std.sys.IpAddr) -> Option<(IpNet, view V)>
-```
-
-Finds the longest matching route for `ip` with zero heap allocations.
-
-<div class="ref-item" id="trie-IpTable-longest_prefix_view"><a class="ref-name" href="#trie-IpTable-longest_prefix_view">trie.IpTable.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1956" target="_blank" rel="noopener" aria-label="trie.IpTable.longest_prefix_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.longest_prefix_view<V>(t: IpTable<V>, ip: std.sys.IpAddr) -> Option<view V>
-```
-
-Finds the longest matching route's value for `ip` with zero heap allocations.
-
-<div class="ref-item" id="trie-IpTable-new"><a class="ref-name" href="#trie-IpTable-new">trie.IpTable.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1870" target="_blank" rel="noopener" aria-label="trie.IpTable.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.new<V>() -> IpTable<V>
-```
-
-Creates an empty dual-stack `IpTable`.
-
-<div class="ref-item" id="trie-IpTable-overlaps"><a class="ref-name" href="#trie-IpTable-overlaps">trie.IpTable.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1965" target="_blank" rel="noopener" aria-label="trie.IpTable.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.overlaps<V>(t: IpTable<V>, net: IpNet) -> bool
-```
-
-Returns `true` if any route in `t` overlaps `net`.
-
-<div class="ref-item" id="trie-IpTable-remove"><a class="ref-name" href="#trie-IpTable-remove">trie.IpTable.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1914" target="_blank" rel="noopener" aria-label="trie.IpTable.remove on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.remove<V>(mut t: IpTable<V>, net: IpNet) -> Option<V>
-```
-
-Removes the exact prefix `net` from `t` and returns its value.
-
-<div class="ref-item" id="trie-IpTable-replace"><a class="ref-name" href="#trie-IpTable-replace">trie.IpTable.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1899" target="_blank" rel="noopener" aria-label="trie.IpTable.replace on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn IpTable.replace<V>(mut t: IpTable<V>, net: IpNet, move val: V) -> Option<V>
-```
-
-Inserts `(net, val)` into `t`, returning any previous value for `net`.
-
-<div class="ref-item" id="trie-Ipv4Table-clear"><a class="ref-name" href="#trie-Ipv4Table-clear">trie.Ipv4Table.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1656" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.clear on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.clear<V>(mut t: Ipv4Table<V>)
-```
-
-Removes all routes while retaining backing capacity.
-
-<div class="ref-item" id="trie-Ipv4Table-contains"><a class="ref-name" href="#trie-Ipv4Table-contains">trie.Ipv4Table.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1679" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.contains<V>(t: Ipv4Table<V>, net: Ipv4Net) -> bool
-```
-
-Returns `true` if the exact prefix `net` is stored in `t`. Zero allocations.
-
-<div class="ref-item" id="trie-Ipv4Table-for_each"><a class="ref-name" href="#trie-Ipv4Table-for_each">trie.Ipv4Table.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1719" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.for_each on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.for_each<V>(t: Ipv4Table<V>, f: (Ipv4Net, V) -> () fails E) fails E
-```
-
-Visits every route in `t` in canonical ascending `(addr, prefix_len)` order.
-
-<div class="ref-item" id="trie-Ipv4Table-for_each_matching"><a class="ref-name" href="#trie-Ipv4Table-for_each_matching">trie.Ipv4Table.for_each_matching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1708" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.for_each_matching on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.for_each_matching<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr, f: (Ipv4Net, V) -> () fails E) fails E
-```
-
-Visits every stored route covering `ip` in shortest-to-longest prefix order (zero allocations).
-
-<div class="ref-item" id="trie-Ipv4Table-for_each_subnet"><a class="ref-name" href="#trie-Ipv4Table-for_each_subnet">trie.Ipv4Table.for_each_subnet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1725" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.for_each_subnet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.for_each_subnet<V>(t: Ipv4Table<V>, net: Ipv4Net, f: (Ipv4Net, V) -> () fails E) fails E
-```
-
-Visits every stored subnet contained in `net` (including `net` itself if present) in canonical
-ascending `(addr, prefix_len)` order.
-
-<div class="ref-item" id="trie-Ipv4Table-for_each_supernet"><a class="ref-name" href="#trie-Ipv4Table-for_each_supernet">trie.Ipv4Table.for_each_supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1714" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.for_each_supernet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.for_each_supernet<V>(t: Ipv4Table<V>, net: Ipv4Net, f: (Ipv4Net, V) -> () fails E) fails E
-```
-
-Visits every stored supernet covering `net` (including `net` itself if present) in
-shortest-to-longest prefix order (zero allocations).
-
-<div class="ref-item" id="trie-Ipv4Table-get_view"><a class="ref-name" href="#trie-Ipv4Table-get_view">trie.Ipv4Table.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1672" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.get_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.get_view<V>(t: Ipv4Table<V>, net: Ipv4Net) -> Option<view V>
-```
-
-Borrows the value stored for the exact prefix `net`, or `.None` if absent. Zero allocations.
-
-<div class="ref-item" id="trie-Ipv4Table-insert"><a class="ref-name" href="#trie-Ipv4Table-insert">trie.Ipv4Table.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1666" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.insert on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.insert<V>(mut t: Ipv4Table<V>, net: Ipv4Net, move val: V)
-```
-
-Inserts `(net, val)` into `t`, overwriting any existing route for `net`.
-
-<div class="ref-item" id="trie-Ipv4Table-is_empty"><a class="ref-name" href="#trie-Ipv4Table-is_empty">trie.Ipv4Table.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1652" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.is_empty<V>(t: Ipv4Table<V>) -> bool
-```
-
-Returns `true` when `t` holds zero routes.
-
-<div class="ref-item" id="trie-Ipv4Table-len"><a class="ref-name" href="#trie-Ipv4Table-len">trie.Ipv4Table.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1648" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.len<V>(t: Ipv4Table<V>) -> u64
-```
-
-Number of CIDR routes stored in `t`.
-
-<div class="ref-item" id="trie-Ipv4Table-longest_prefix"><a class="ref-name" href="#trie-Ipv4Table-longest_prefix">trie.Ipv4Table.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1686" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.longest_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.longest_prefix<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr) -> Option<(Ipv4Net, view V)>
-```
-
-Finds the longest matching route for `ip`, returning `.Some((matched_net, value_view))`
-with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv4Table-longest_prefix_view"><a class="ref-name" href="#trie-Ipv4Table-longest_prefix_view">trie.Ipv4Table.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1695" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.longest_prefix_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.longest_prefix_view<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr) -> Option<view V>
-```
-
-Finds the longest matching route's value for `ip` with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv4Table-new"><a class="ref-name" href="#trie-Ipv4Table-new">trie.Ipv4Table.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1642" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.new<V>() -> Ipv4Table<V>
-```
-
-Creates an empty `Ipv4Table`. Allocates nothing until the first insert.
-
-<div class="ref-item" id="trie-Ipv4Table-overlaps"><a class="ref-name" href="#trie-Ipv4Table-overlaps">trie.Ipv4Table.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1732" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.overlaps<V>(t: Ipv4Table<V>, net: Ipv4Net) -> bool
-```
-
-Returns `true` if any stored route in `t` overlaps `net` (either as a supernet or subnet).
-Runs in O(depth) with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv4Table-remove"><a class="ref-name" href="#trie-Ipv4Table-remove">trie.Ipv4Table.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1703" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.remove on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.remove<V>(mut t: Ipv4Table<V>, net: Ipv4Net) -> Option<V>
-```
-
-Removes the exact prefix `net` from `t` and returns its value, collapsing empty nodes and
-nodes left with only a root prefix, leaf, or fringe (a lone non-root sub-stride prefix stays).
-
-<div class="ref-item" id="trie-Ipv4Table-replace"><a class="ref-name" href="#trie-Ipv4Table-replace">trie.Ipv4Table.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1660" target="_blank" rel="noopener" aria-label="trie.Ipv4Table.replace on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv4Table.replace<V>(mut t: Ipv4Table<V>, net: Ipv4Net, move val: V) -> Option<V>
-```
-
-Inserts `(net, val)` into `t`, returning the previous value if `net` was already present.
-
-<div class="ref-item" id="trie-Ipv6Table-clear"><a class="ref-name" href="#trie-Ipv6Table-clear">trie.Ipv6Table.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1771" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.clear on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.clear<V>(mut t: Ipv6Table<V>)
-```
-
-Removes all routes while retaining backing capacity.
-
-<div class="ref-item" id="trie-Ipv6Table-contains"><a class="ref-name" href="#trie-Ipv6Table-contains">trie.Ipv6Table.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1794" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.contains<V>(t: Ipv6Table<V>, net: Ipv6Net) -> bool
-```
-
-Returns `true` if the exact prefix `net` is stored in `t`. Zero allocations.
-
-<div class="ref-item" id="trie-Ipv6Table-for_each"><a class="ref-name" href="#trie-Ipv6Table-for_each">trie.Ipv6Table.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1836" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.for_each on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.for_each<V>(t: Ipv6Table<V>, f: (Ipv6Net, V) -> () fails E) fails E
-```
-
-Visits every route in `t` in canonical ascending `(addr, prefix_len)` order.
-
-<div class="ref-item" id="trie-Ipv6Table-for_each_matching"><a class="ref-name" href="#trie-Ipv6Table-for_each_matching">trie.Ipv6Table.for_each_matching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1825" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.for_each_matching on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.for_each_matching<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr, f: (Ipv6Net, V) -> () fails E) fails E
-```
-
-Visits every stored route covering `ip` in shortest-to-longest prefix order (zero allocations).
-
-<div class="ref-item" id="trie-Ipv6Table-for_each_subnet"><a class="ref-name" href="#trie-Ipv6Table-for_each_subnet">trie.Ipv6Table.for_each_subnet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1842" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.for_each_subnet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.for_each_subnet<V>(t: Ipv6Table<V>, net: Ipv6Net, f: (Ipv6Net, V) -> () fails E) fails E
-```
-
-Visits every stored subnet contained in `net` (including `net` itself if present) in canonical
-ascending `(addr, prefix_len)` order.
-
-<div class="ref-item" id="trie-Ipv6Table-for_each_supernet"><a class="ref-name" href="#trie-Ipv6Table-for_each_supernet">trie.Ipv6Table.for_each_supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1831" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.for_each_supernet on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.for_each_supernet<V>(t: Ipv6Table<V>, net: Ipv6Net, f: (Ipv6Net, V) -> () fails E) fails E
-```
-
-Visits every stored supernet covering `net` (including `net` itself if present) in
-shortest-to-longest prefix order (zero allocations).
-
-<div class="ref-item" id="trie-Ipv6Table-get_view"><a class="ref-name" href="#trie-Ipv6Table-get_view">trie.Ipv6Table.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1787" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.get_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.get_view<V>(t: Ipv6Table<V>, net: Ipv6Net) -> Option<view V>
-```
-
-Borrows the value stored for the exact prefix `net`, or `.None` if absent. Zero allocations.
-
-<div class="ref-item" id="trie-Ipv6Table-insert"><a class="ref-name" href="#trie-Ipv6Table-insert">trie.Ipv6Table.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1781" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.insert on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.insert<V>(mut t: Ipv6Table<V>, net: Ipv6Net, move val: V)
-```
-
-Inserts `(net, val)` into `t`, overwriting any existing route for `net`.
-
-<div class="ref-item" id="trie-Ipv6Table-is_empty"><a class="ref-name" href="#trie-Ipv6Table-is_empty">trie.Ipv6Table.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1767" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.is_empty<V>(t: Ipv6Table<V>) -> bool
-```
-
-Returns `true` when `t` holds zero routes.
-
-<div class="ref-item" id="trie-Ipv6Table-len"><a class="ref-name" href="#trie-Ipv6Table-len">trie.Ipv6Table.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1763" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.len<V>(t: Ipv6Table<V>) -> u64
-```
-
-Number of CIDR routes stored in `t`.
-
-<div class="ref-item" id="trie-Ipv6Table-longest_prefix"><a class="ref-name" href="#trie-Ipv6Table-longest_prefix">trie.Ipv6Table.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1801" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.longest_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.longest_prefix<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr) -> Option<(Ipv6Net, view V)>
-```
-
-Finds the longest matching route for `ip`, returning `.Some((matched_net, value_view))`
-with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv6Table-longest_prefix_view"><a class="ref-name" href="#trie-Ipv6Table-longest_prefix_view">trie.Ipv6Table.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1811" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.longest_prefix_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.longest_prefix_view<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr) -> Option<view V>
-```
-
-Finds the longest matching route's value for `ip` with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv6Table-new"><a class="ref-name" href="#trie-Ipv6Table-new">trie.Ipv6Table.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1757" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.new<V>() -> Ipv6Table<V>
-```
-
-Creates an empty `Ipv6Table`. Allocates nothing until the first insert.
-
-<div class="ref-item" id="trie-Ipv6Table-overlaps"><a class="ref-name" href="#trie-Ipv6Table-overlaps">trie.Ipv6Table.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1849" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.overlaps on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.overlaps<V>(t: Ipv6Table<V>, net: Ipv6Net) -> bool
-```
-
-Returns `true` if any stored route in `t` overlaps `net`.
-Runs in O(depth) with zero heap allocations.
-
-<div class="ref-item" id="trie-Ipv6Table-remove"><a class="ref-name" href="#trie-Ipv6Table-remove">trie.Ipv6Table.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1820" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.remove on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.remove<V>(mut t: Ipv6Table<V>, net: Ipv6Net) -> Option<V>
-```
-
-Removes the exact prefix `net` from `t` and returns its value, collapsing empty nodes and
-nodes left with only a root prefix or single child into compressed edges, leaves, and fringes
-(a lone non-root sub-stride prefix stays).
-
-<div class="ref-item" id="trie-Ipv6Table-replace"><a class="ref-name" href="#trie-Ipv6Table-replace">trie.Ipv6Table.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1775" target="_blank" rel="noopener" aria-label="trie.Ipv6Table.replace on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Ipv6Table.replace<V>(mut t: Ipv6Table<V>, net: Ipv6Net, move val: V) -> Option<V>
-```
-
-Inserts `(net, val)` into `t`, returning the previous value if `net` was already present.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="trie-Default_for_IpTable">impl&lt;V> std.Default for trie.IpTable&lt;V></code> <code id="trie-Default_for_Ipv4Table">impl&lt;V> std.Default for trie.Ipv4Table&lt;V></code> <code id="trie-Default_for_Ipv6Table">impl&lt;V> std.Default for trie.Ipv6Table&lt;V></code> <code id="trie-Eq_for_Slot">Eq for trie.Slot</code> <code id="trie-Eq_for_V4Key">Eq for trie.V4Key</code> <code id="trie-Eq_for_V6Key">Eq for trie.V6Key</code> <code id="trie-IpKey_for_V4Key">IpKey for trie.V4Key</code> <code id="trie-IpKey_for_V6Key">IpKey for trie.V6Key</code> <code id="trie-Slot-Eq_for_Entry">Eq for trie.Slot.Entry</code> <code id="trie-ToNet_Ipv4Net_for_V4Key">ToNet&lt;Ipv4Net> for trie.V4Key</code> <code id="trie-ToNet_Ipv6Net_for_V6Key">ToNet&lt;Ipv6Net> for trie.V6Key</code> <code id="trie-ValOwner-Eq_for_Kind">Eq for trie.ValOwner.Kind</code></p>
-
-
-## pkg/trie/trie.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/trie.blood)
-
-<p class="ref-kind">Enums</p>
-
-<div class="ref-item" id="trie-Error"><a class="ref-name" href="#trie-Error">trie.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/trie.blood#L17" target="_blank" rel="noopener" aria-label="trie.Error on GitHub">source ↗</a></div>
+<div class="ref-item" id="trie-Error"><a class="ref-name" href="#trie-Error">trie.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/trie.blood#L17" target="_blank" rel="noopener" title="trie.Error on GitHub">pkg/trie/trie.blood ↗</a></div>
 
 ```blood sig
 pub enum Error { InvalidPrefixLen { len: u8, max: u8 }, NonZeroHostBits, MalformedCidr { at: u64 } }
@@ -1282,7 +157,1105 @@ Errors produced when constructing or parsing CIDR network prefixes.
 - `NonZeroHostBits`: Strict construction or parsing saw non-zero host bits after the prefix boundary.
 - `MalformedCidr { at: u64 }`: Malformed CIDR text at byte offset `at`.
 
-<p class="ref-kind">Trait implementations</p>
+<div class="ref-item" id="trie-IpNet"><a class="ref-name" href="#trie-IpNet">trie.IpNet</a><a class="ref-of" href="#of-trie-IpNet">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L368" target="_blank" rel="noopener" title="trie.IpNet on GitHub">pkg/trie/cidr.blood ↗</a></div>
 
-<p class="ref-impls"><code id="trie-Eq_for_Error">Eq for trie.Error</code> <code id="trie-Hash_for_Error">Hash for trie.Error</code> <code id="trie-Show_for_Error">Show for trie.Error</code></p>
+```blood sig
+pub enum IpNet { V4 (Ipv4Net), V6 (Ipv6Net) }
+```
 
+An IPv4 or IPv6 CIDR prefix.
+
+
+## Methods
+
+<p class="ref-owner" id="of-trie-IpNet"><a href="#trie-IpNet">trie.IpNet</a></p>
+
+<div class="ref-item" id="trie-IpNet-contains"><a class="ref-name" href="#trie-IpNet-contains">trie.IpNet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L412" target="_blank" rel="noopener" title="trie.IpNet.contains on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.contains(n: IpNet, ip: std.sys.IpAddr) -> bool
+```
+
+Returns `true` when `ip` matches the address family and falls inside `n`.
+
+<div class="ref-item" id="trie-IpNet-contains_net"><a class="ref-name" href="#trie-IpNet-contains_net">trie.IpNet.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L423" target="_blank" rel="noopener" title="trie.IpNet.contains_net on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.contains_net(n: IpNet, other: IpNet) -> bool
+```
+
+Returns `true` when `n` and `other` have the same family and `n` contains `other`.
+
+<div class="ref-item" id="trie-IpNet-family"><a class="ref-name" href="#trie-IpNet-family">trie.IpNet.family</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L400" target="_blank" rel="noopener" title="trie.IpNet.family on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.family(n: IpNet) -> std.sys.IpFamily
+```
+
+Returns the address family of `n`.
+
+<div class="ref-item" id="trie-IpNet-overlaps"><a class="ref-name" href="#trie-IpNet-overlaps">trie.IpNet.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L434" target="_blank" rel="noopener" title="trie.IpNet.overlaps on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.overlaps(n: IpNet, other: IpNet) -> bool
+```
+
+Returns `true` when `n` and `other` share at least one address.
+
+<div class="ref-item" id="trie-IpNet-parse"><a class="ref-name" href="#trie-IpNet-parse">trie.IpNet.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L374" target="_blank" rel="noopener" title="trie.IpNet.parse on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.parse(s: str) -> IpNet fails { Error }
+```
+
+Parses an IPv4 or IPv6 CIDR string, masking host bits.
+
+<div class="ref-item" id="trie-IpNet-parse_bytes"><a class="ref-name" href="#trie-IpNet-parse_bytes">trie.IpNet.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L380" target="_blank" rel="noopener" title="trie.IpNet.parse_bytes on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.parse_bytes(bs: [u8]) -> IpNet fails { Error }
+```
+
+Parses an IPv4 or IPv6 CIDR byte slice, masking host bits.
+
+<div class="ref-item" id="trie-IpNet-parse_strict"><a class="ref-name" href="#trie-IpNet-parse_strict">trie.IpNet.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L389" target="_blank" rel="noopener" title="trie.IpNet.parse_strict on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.parse_strict(s: str) -> IpNet fails { Error }
+```
+
+Parses an IPv4 or IPv6 CIDR string, rejecting any non-zero host bits.
+
+<div class="ref-item" id="trie-IpNet-prefix_len"><a class="ref-name" href="#trie-IpNet-prefix_len">trie.IpNet.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L406" target="_blank" rel="noopener" title="trie.IpNet.prefix_len on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.prefix_len(n: IpNet) -> u8
+```
+
+Prefix length in bits (`0..=32` for IPv4, `0..=128` for IPv6).
+
+<div class="ref-item" id="trie-IpNet-text"><a class="ref-name" href="#trie-IpNet-text">trie.IpNet.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L444" target="_blank" rel="noopener" title="trie.IpNet.text on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn IpNet.text(n: IpNet) -> str
+```
+
+Formats `n` in canonical CIDR text.
+
+<p class="ref-owner" id="of-trie-IpTable"><a href="#trie-IpTable">trie.IpTable</a></p>
+
+<div class="ref-item" id="trie-IpTable-clear"><a class="ref-name" href="#trie-IpTable-clear">trie.IpTable.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1892" target="_blank" rel="noopener" title="trie.IpTable.clear on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.clear<V>(mut t: IpTable<V>)
+```
+
+Removes all IPv4 and IPv6 routes while retaining backing capacity.
+
+<div class="ref-item" id="trie-IpTable-contains"><a class="ref-name" href="#trie-IpTable-contains">trie.IpTable.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1932" target="_blank" rel="noopener" title="trie.IpTable.contains on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.contains<V>(t: IpTable<V>, net: IpNet) -> bool
+```
+
+Returns `true` if exact prefix `net` is stored in `t`.
+
+<div class="ref-item" id="trie-IpTable-for_each"><a class="ref-name" href="#trie-IpTable-for_each">trie.IpTable.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1973" target="_blank" rel="noopener" title="trie.IpTable.for_each on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.for_each<V>(t: IpTable<V>, f: (IpNet, V) -> () fails E) fails E
+```
+
+Visits every IPv4 route followed by every IPv6 route in canonical ascending order.
+
+<div class="ref-item" id="trie-IpTable-get_view"><a class="ref-name" href="#trie-IpTable-get_view">trie.IpTable.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1923" target="_blank" rel="noopener" title="trie.IpTable.get_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.get_view<V>(t: IpTable<V>, net: IpNet) -> Option<view V>
+```
+
+Borrows the value stored for exact prefix `net`.
+
+<div class="ref-item" id="trie-IpTable-insert"><a class="ref-name" href="#trie-IpTable-insert">trie.IpTable.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1908" target="_blank" rel="noopener" title="trie.IpTable.insert on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.insert<V>(mut t: IpTable<V>, net: IpNet, move val: V)
+```
+
+Inserts `(net, val)` into `t`, overwriting any previous value for `net`.
+
+<div class="ref-item" id="trie-IpTable-is_empty"><a class="ref-name" href="#trie-IpTable-is_empty">trie.IpTable.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1888" target="_blank" rel="noopener" title="trie.IpTable.is_empty on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.is_empty<V>(t: IpTable<V>) -> bool
+```
+
+Returns `true` when `t` holds zero routes.
+
+<div class="ref-item" id="trie-IpTable-len"><a class="ref-name" href="#trie-IpTable-len">trie.IpTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1876" target="_blank" rel="noopener" title="trie.IpTable.len on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.len<V>(t: IpTable<V>) -> u64
+```
+
+Total number of IPv4 and IPv6 routes stored in `t`.
+
+<div class="ref-item" id="trie-IpTable-len_v4"><a class="ref-name" href="#trie-IpTable-len_v4">trie.IpTable.len_v4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1880" target="_blank" rel="noopener" title="trie.IpTable.len_v4 on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.len_v4<V>(t: IpTable<V>) -> u64
+```
+
+Number of IPv4 routes stored in `t`.
+
+<div class="ref-item" id="trie-IpTable-len_v6"><a class="ref-name" href="#trie-IpTable-len_v6">trie.IpTable.len_v6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1884" target="_blank" rel="noopener" title="trie.IpTable.len_v6 on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.len_v6<V>(t: IpTable<V>) -> u64
+```
+
+Number of IPv6 routes stored in `t`.
+
+<div class="ref-item" id="trie-IpTable-longest_prefix"><a class="ref-name" href="#trie-IpTable-longest_prefix">trie.IpTable.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1941" target="_blank" rel="noopener" title="trie.IpTable.longest_prefix on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.longest_prefix<V>(t: IpTable<V>, ip: std.sys.IpAddr) -> Option<(IpNet, view V)>
+```
+
+Finds the longest matching route for `ip` with zero heap allocations.
+
+<div class="ref-item" id="trie-IpTable-longest_prefix_view"><a class="ref-name" href="#trie-IpTable-longest_prefix_view">trie.IpTable.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1956" target="_blank" rel="noopener" title="trie.IpTable.longest_prefix_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.longest_prefix_view<V>(t: IpTable<V>, ip: std.sys.IpAddr) -> Option<view V>
+```
+
+Finds the longest matching route's value for `ip` with zero heap allocations.
+
+<div class="ref-item" id="trie-IpTable-new"><a class="ref-name" href="#trie-IpTable-new">trie.IpTable.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1870" target="_blank" rel="noopener" title="trie.IpTable.new on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.new<V>() -> IpTable<V>
+```
+
+Creates an empty dual-stack `IpTable`.
+
+<div class="ref-item" id="trie-IpTable-overlaps"><a class="ref-name" href="#trie-IpTable-overlaps">trie.IpTable.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1965" target="_blank" rel="noopener" title="trie.IpTable.overlaps on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.overlaps<V>(t: IpTable<V>, net: IpNet) -> bool
+```
+
+Returns `true` if any route in `t` overlaps `net`.
+
+<div class="ref-item" id="trie-IpTable-remove"><a class="ref-name" href="#trie-IpTable-remove">trie.IpTable.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1914" target="_blank" rel="noopener" title="trie.IpTable.remove on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.remove<V>(mut t: IpTable<V>, net: IpNet) -> Option<V>
+```
+
+Removes the exact prefix `net` from `t` and returns its value.
+
+<div class="ref-item" id="trie-IpTable-replace"><a class="ref-name" href="#trie-IpTable-replace">trie.IpTable.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1899" target="_blank" rel="noopener" title="trie.IpTable.replace on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn IpTable.replace<V>(mut t: IpTable<V>, net: IpNet, move val: V) -> Option<V>
+```
+
+Inserts `(net, val)` into `t`, returning any previous value for `net`.
+
+<p class="ref-owner" id="of-trie-Ipv4Net"><a href="#trie-Ipv4Net">trie.Ipv4Net</a></p>
+
+<div class="ref-item" id="trie-Ipv4Net-addr"><a class="ref-name" href="#trie-Ipv4Net-addr">trie.Ipv4Net.addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L183" target="_blank" rel="noopener" title="trie.Ipv4Net.addr on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.addr(n: Ipv4Net) -> std.sys.Ipv4Addr
+```
+
+Canonical network address (host bits are always zero).
+
+<div class="ref-item" id="trie-Ipv4Net-broadcast"><a class="ref-name" href="#trie-Ipv4Net-broadcast">trie.Ipv4Net.broadcast</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L195" target="_blank" rel="noopener" title="trie.Ipv4Net.broadcast on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.broadcast(n: Ipv4Net) -> std.sys.Ipv4Addr
+```
+
+Broadcast (last) address in the subnet.
+
+<div class="ref-item" id="trie-Ipv4Net-contains"><a class="ref-name" href="#trie-Ipv4Net-contains">trie.Ipv4Net.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L201" target="_blank" rel="noopener" title="trie.Ipv4Net.contains on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.contains(n: Ipv4Net, ip: std.sys.Ipv4Addr) -> bool
+```
+
+Returns `true` when `ip` falls inside `n`.
+
+<div class="ref-item" id="trie-Ipv4Net-contains_net"><a class="ref-name" href="#trie-Ipv4Net-contains_net">trie.Ipv4Net.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L207" target="_blank" rel="noopener" title="trie.Ipv4Net.contains_net on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.contains_net(n: Ipv4Net, other: Ipv4Net) -> bool
+```
+
+Returns `true` when every address in `other` is contained in `n`.
+
+<div class="ref-item" id="trie-Ipv4Net-default_route"><a class="ref-name" href="#trie-Ipv4Net-default_route">trie.Ipv4Net.default_route</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L158" target="_blank" rel="noopener" title="trie.Ipv4Net.default_route on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.default_route() -> Ipv4Net
+```
+
+Returns the default IPv4 route `0.0.0.0/0`.
+
+<div class="ref-item" id="trie-Ipv4Net-from_bits"><a class="ref-name" href="#trie-Ipv4Net-from_bits">trie.Ipv4Net.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L140" target="_blank" rel="noopener" title="trie.Ipv4Net.from_bits on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.from_bits(bits: u32, prefix_len: u8) -> Ipv4Net fails { Error }
+```
+
+Constructs an `Ipv4Net` from a host-order `u32` (first octet in top byte), masking host bits.
+
+<div class="ref-item" id="trie-Ipv4Net-host"><a class="ref-name" href="#trie-Ipv4Net-host">trie.Ipv4Net.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L152" target="_blank" rel="noopener" title="trie.Ipv4Net.host on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.host(addr: std.sys.Ipv4Addr) -> Ipv4Net
+```
+
+Returns a `/32` host route for `addr`.
+
+<div class="ref-item" id="trie-Ipv4Net-mask"><a class="ref-name" href="#trie-Ipv4Net-mask">trie.Ipv4Net.mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L191" target="_blank" rel="noopener" title="trie.Ipv4Net.mask on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.mask(n: Ipv4Net) -> u32
+```
+
+32-bit network mask with the top `prefix_len` bits set.
+
+<div class="ref-item" id="trie-Ipv4Net-new"><a class="ref-name" href="#trie-Ipv4Net-new">trie.Ipv4Net.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L123" target="_blank" rel="noopener" title="trie.Ipv4Net.new on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.new(addr: std.sys.Ipv4Addr, prefix_len: u8) -> Ipv4Net fails { Error }
+```
+
+Constructs an `Ipv4Net`, masking off host bits beyond `prefix_len`.
+
+<div class="ref-item" id="trie-Ipv4Net-new_strict"><a class="ref-name" href="#trie-Ipv4Net-new_strict">trie.Ipv4Net.new_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L131" target="_blank" rel="noopener" title="trie.Ipv4Net.new_strict on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.new_strict(addr: std.sys.Ipv4Addr, prefix_len: u8) -> Ipv4Net fails { Error }
+```
+
+Constructs an `Ipv4Net`, failing with `Error.NonZeroHostBits` if any bit beyond `prefix_len`
+is set.
+
+<div class="ref-item" id="trie-Ipv4Net-overlaps"><a class="ref-name" href="#trie-Ipv4Net-overlaps">trie.Ipv4Net.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L213" target="_blank" rel="noopener" title="trie.Ipv4Net.overlaps on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.overlaps(n: Ipv4Net, other: Ipv4Net) -> bool
+```
+
+Returns `true` when `n` and `other` share at least one address.
+
+<div class="ref-item" id="trie-Ipv4Net-parse"><a class="ref-name" href="#trie-Ipv4Net-parse">trie.Ipv4Net.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L163" target="_blank" rel="noopener" title="trie.Ipv4Net.parse on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.parse(s: str) -> Ipv4Net fails { Error }
+```
+
+Parses an IPv4 CIDR string (`"10.0.0.0/8"`), masking host bits.
+
+<div class="ref-item" id="trie-Ipv4Net-parse_bytes"><a class="ref-name" href="#trie-Ipv4Net-parse_bytes">trie.Ipv4Net.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L169" target="_blank" rel="noopener" title="trie.Ipv4Net.parse_bytes on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.parse_bytes(bs: [u8]) -> Ipv4Net fails { Error }
+```
+
+Parses an IPv4 CIDR byte slice, masking host bits.
+
+<div class="ref-item" id="trie-Ipv4Net-parse_strict"><a class="ref-name" href="#trie-Ipv4Net-parse_strict">trie.Ipv4Net.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L175" target="_blank" rel="noopener" title="trie.Ipv4Net.parse_strict on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.parse_strict(s: str) -> Ipv4Net fails { Error }
+```
+
+Parses an IPv4 CIDR string, rejecting any non-zero host bits.
+
+<div class="ref-item" id="trie-Ipv4Net-prefix_len"><a class="ref-name" href="#trie-Ipv4Net-prefix_len">trie.Ipv4Net.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L187" target="_blank" rel="noopener" title="trie.Ipv4Net.prefix_len on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.prefix_len(n: Ipv4Net) -> u8
+```
+
+Prefix length in bits (`0..=32`).
+
+<div class="ref-item" id="trie-Ipv4Net-supernet"><a class="ref-name" href="#trie-Ipv4Net-supernet">trie.Ipv4Net.supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L222" target="_blank" rel="noopener" title="trie.Ipv4Net.supernet on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.supernet(n: Ipv4Net, new_len: u8) -> Ipv4Net fails { Error }
+```
+
+Truncates `n` to a shorter (or equal) supernet of length `new_len`.
+
+<div class="ref-item" id="trie-Ipv4Net-text"><a class="ref-name" href="#trie-Ipv4Net-text">trie.Ipv4Net.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L228" target="_blank" rel="noopener" title="trie.Ipv4Net.text on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Net.text(n: Ipv4Net) -> str
+```
+
+Formats `n` as canonical `"a.b.c.d/len"`.
+
+<p class="ref-owner" id="of-trie-Ipv4Table"><a href="#trie-Ipv4Table">trie.Ipv4Table</a></p>
+
+<div class="ref-item" id="trie-Ipv4Table-clear"><a class="ref-name" href="#trie-Ipv4Table-clear">trie.Ipv4Table.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1656" target="_blank" rel="noopener" title="trie.Ipv4Table.clear on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.clear<V>(mut t: Ipv4Table<V>)
+```
+
+Removes all routes while retaining backing capacity.
+
+<div class="ref-item" id="trie-Ipv4Table-contains"><a class="ref-name" href="#trie-Ipv4Table-contains">trie.Ipv4Table.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1679" target="_blank" rel="noopener" title="trie.Ipv4Table.contains on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.contains<V>(t: Ipv4Table<V>, net: Ipv4Net) -> bool
+```
+
+Returns `true` if the exact prefix `net` is stored in `t`. Zero allocations.
+
+<div class="ref-item" id="trie-Ipv4Table-for_each"><a class="ref-name" href="#trie-Ipv4Table-for_each">trie.Ipv4Table.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1719" target="_blank" rel="noopener" title="trie.Ipv4Table.for_each on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.for_each<V>(t: Ipv4Table<V>, f: (Ipv4Net, V) -> () fails E) fails E
+```
+
+Visits every route in `t` in canonical ascending `(addr, prefix_len)` order.
+
+<div class="ref-item" id="trie-Ipv4Table-for_each_matching"><a class="ref-name" href="#trie-Ipv4Table-for_each_matching">trie.Ipv4Table.for_each_matching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1708" target="_blank" rel="noopener" title="trie.Ipv4Table.for_each_matching on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.for_each_matching<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr, f: (Ipv4Net, V) -> () fails E) fails E
+```
+
+Visits every stored route covering `ip` in shortest-to-longest prefix order (zero allocations).
+
+<div class="ref-item" id="trie-Ipv4Table-for_each_subnet"><a class="ref-name" href="#trie-Ipv4Table-for_each_subnet">trie.Ipv4Table.for_each_subnet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1725" target="_blank" rel="noopener" title="trie.Ipv4Table.for_each_subnet on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.for_each_subnet<V>(t: Ipv4Table<V>, net: Ipv4Net, f: (Ipv4Net, V) -> () fails E) fails E
+```
+
+Visits every stored subnet contained in `net` (including `net` itself if present) in canonical
+ascending `(addr, prefix_len)` order.
+
+<div class="ref-item" id="trie-Ipv4Table-for_each_supernet"><a class="ref-name" href="#trie-Ipv4Table-for_each_supernet">trie.Ipv4Table.for_each_supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1714" target="_blank" rel="noopener" title="trie.Ipv4Table.for_each_supernet on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.for_each_supernet<V>(t: Ipv4Table<V>, net: Ipv4Net, f: (Ipv4Net, V) -> () fails E) fails E
+```
+
+Visits every stored supernet covering `net` (including `net` itself if present) in
+shortest-to-longest prefix order (zero allocations).
+
+<div class="ref-item" id="trie-Ipv4Table-get_view"><a class="ref-name" href="#trie-Ipv4Table-get_view">trie.Ipv4Table.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1672" target="_blank" rel="noopener" title="trie.Ipv4Table.get_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.get_view<V>(t: Ipv4Table<V>, net: Ipv4Net) -> Option<view V>
+```
+
+Borrows the value stored for the exact prefix `net`, or `.None` if absent. Zero allocations.
+
+<div class="ref-item" id="trie-Ipv4Table-insert"><a class="ref-name" href="#trie-Ipv4Table-insert">trie.Ipv4Table.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1666" target="_blank" rel="noopener" title="trie.Ipv4Table.insert on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.insert<V>(mut t: Ipv4Table<V>, net: Ipv4Net, move val: V)
+```
+
+Inserts `(net, val)` into `t`, overwriting any existing route for `net`.
+
+<div class="ref-item" id="trie-Ipv4Table-is_empty"><a class="ref-name" href="#trie-Ipv4Table-is_empty">trie.Ipv4Table.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1652" target="_blank" rel="noopener" title="trie.Ipv4Table.is_empty on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.is_empty<V>(t: Ipv4Table<V>) -> bool
+```
+
+Returns `true` when `t` holds zero routes.
+
+<div class="ref-item" id="trie-Ipv4Table-len"><a class="ref-name" href="#trie-Ipv4Table-len">trie.Ipv4Table.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1648" target="_blank" rel="noopener" title="trie.Ipv4Table.len on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.len<V>(t: Ipv4Table<V>) -> u64
+```
+
+Number of CIDR routes stored in `t`.
+
+<div class="ref-item" id="trie-Ipv4Table-longest_prefix"><a class="ref-name" href="#trie-Ipv4Table-longest_prefix">trie.Ipv4Table.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1686" target="_blank" rel="noopener" title="trie.Ipv4Table.longest_prefix on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.longest_prefix<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr) -> Option<(Ipv4Net, view V)>
+```
+
+Finds the longest matching route for `ip`, returning `.Some((matched_net, value_view))`
+with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv4Table-longest_prefix_view"><a class="ref-name" href="#trie-Ipv4Table-longest_prefix_view">trie.Ipv4Table.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1695" target="_blank" rel="noopener" title="trie.Ipv4Table.longest_prefix_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.longest_prefix_view<V>(t: Ipv4Table<V>, ip: std.sys.Ipv4Addr) -> Option<view V>
+```
+
+Finds the longest matching route's value for `ip` with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv4Table-new"><a class="ref-name" href="#trie-Ipv4Table-new">trie.Ipv4Table.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1642" target="_blank" rel="noopener" title="trie.Ipv4Table.new on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.new<V>() -> Ipv4Table<V>
+```
+
+Creates an empty `Ipv4Table`. Allocates nothing until the first insert.
+
+<div class="ref-item" id="trie-Ipv4Table-overlaps"><a class="ref-name" href="#trie-Ipv4Table-overlaps">trie.Ipv4Table.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1732" target="_blank" rel="noopener" title="trie.Ipv4Table.overlaps on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.overlaps<V>(t: Ipv4Table<V>, net: Ipv4Net) -> bool
+```
+
+Returns `true` if any stored route in `t` overlaps `net` (either as a supernet or subnet).
+Runs in O(depth) with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv4Table-remove"><a class="ref-name" href="#trie-Ipv4Table-remove">trie.Ipv4Table.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1703" target="_blank" rel="noopener" title="trie.Ipv4Table.remove on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.remove<V>(mut t: Ipv4Table<V>, net: Ipv4Net) -> Option<V>
+```
+
+Removes the exact prefix `net` from `t` and returns its value, collapsing empty nodes and
+nodes left with only a root prefix, leaf, or fringe (a lone non-root sub-stride prefix stays).
+
+<div class="ref-item" id="trie-Ipv4Table-replace"><a class="ref-name" href="#trie-Ipv4Table-replace">trie.Ipv4Table.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1660" target="_blank" rel="noopener" title="trie.Ipv4Table.replace on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv4Table.replace<V>(mut t: Ipv4Table<V>, net: Ipv4Net, move val: V) -> Option<V>
+```
+
+Inserts `(net, val)` into `t`, returning the previous value if `net` was already present.
+
+<p class="ref-owner" id="of-trie-Ipv6Net"><a href="#trie-Ipv6Net">trie.Ipv6Net</a></p>
+
+<div class="ref-item" id="trie-Ipv6Net-addr"><a class="ref-name" href="#trie-Ipv6Net-addr">trie.Ipv6Net.addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L307" target="_blank" rel="noopener" title="trie.Ipv6Net.addr on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.addr(n: Ipv6Net) -> std.sys.Ipv6Addr
+```
+
+Canonical network address (host bits are always zero).
+
+<div class="ref-item" id="trie-Ipv6Net-contains"><a class="ref-name" href="#trie-Ipv6Net-contains">trie.Ipv6Net.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L322" target="_blank" rel="noopener" title="trie.Ipv6Net.contains on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.contains(n: Ipv6Net, ip: std.sys.Ipv6Addr) -> bool
+```
+
+Returns `true` when `ip` falls inside `n`.
+
+<div class="ref-item" id="trie-Ipv6Net-contains_net"><a class="ref-name" href="#trie-Ipv6Net-contains_net">trie.Ipv6Net.contains_net</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L329" target="_blank" rel="noopener" title="trie.Ipv6Net.contains_net on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.contains_net(n: Ipv6Net, other: Ipv6Net) -> bool
+```
+
+Returns `true` when every address in `other` is contained in `n`.
+
+<div class="ref-item" id="trie-Ipv6Net-default_route"><a class="ref-name" href="#trie-Ipv6Net-default_route">trie.Ipv6Net.default_route</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L282" target="_blank" rel="noopener" title="trie.Ipv6Net.default_route on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.default_route() -> Ipv6Net
+```
+
+Returns the default IPv6 route `::/0`.
+
+<div class="ref-item" id="trie-Ipv6Net-host"><a class="ref-name" href="#trie-Ipv6Net-host">trie.Ipv6Net.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L276" target="_blank" rel="noopener" title="trie.Ipv6Net.host on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.host(addr: std.sys.Ipv6Addr) -> Ipv6Net
+```
+
+Returns a `/128` host route for `addr`.
+
+<div class="ref-item" id="trie-Ipv6Net-last_addr"><a class="ref-name" href="#trie-Ipv6Net-last_addr">trie.Ipv6Net.last_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L315" target="_blank" rel="noopener" title="trie.Ipv6Net.last_addr on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.last_addr(n: Ipv6Net) -> std.sys.Ipv6Addr
+```
+
+Last address in the IPv6 subnet.
+
+<div class="ref-item" id="trie-Ipv6Net-new"><a class="ref-name" href="#trie-Ipv6Net-new">trie.Ipv6Net.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L251" target="_blank" rel="noopener" title="trie.Ipv6Net.new on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.new(addr: std.sys.Ipv6Addr, prefix_len: u8) -> Ipv6Net fails { Error }
+```
+
+Constructs an `Ipv6Net`, masking off host bits beyond `prefix_len`.
+
+<div class="ref-item" id="trie-Ipv6Net-new_strict"><a class="ref-name" href="#trie-Ipv6Net-new_strict">trie.Ipv6Net.new_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L259" target="_blank" rel="noopener" title="trie.Ipv6Net.new_strict on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.new_strict(addr: std.sys.Ipv6Addr, prefix_len: u8) -> Ipv6Net fails { Error }
+```
+
+Constructs an `Ipv6Net`, failing with `Error.NonZeroHostBits` if any bit beyond `prefix_len`
+is set.
+
+<div class="ref-item" id="trie-Ipv6Net-overlaps"><a class="ref-name" href="#trie-Ipv6Net-overlaps">trie.Ipv6Net.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L335" target="_blank" rel="noopener" title="trie.Ipv6Net.overlaps on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.overlaps(n: Ipv6Net, other: Ipv6Net) -> bool
+```
+
+Returns `true` when `n` and `other` share at least one address.
+
+<div class="ref-item" id="trie-Ipv6Net-parse"><a class="ref-name" href="#trie-Ipv6Net-parse">trie.Ipv6Net.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L287" target="_blank" rel="noopener" title="trie.Ipv6Net.parse on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.parse(s: str) -> Ipv6Net fails { Error }
+```
+
+Parses an IPv6 CIDR string (`"2001:db8::/32"`), masking host bits.
+
+<div class="ref-item" id="trie-Ipv6Net-parse_bytes"><a class="ref-name" href="#trie-Ipv6Net-parse_bytes">trie.Ipv6Net.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L293" target="_blank" rel="noopener" title="trie.Ipv6Net.parse_bytes on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.parse_bytes(bs: [u8]) -> Ipv6Net fails { Error }
+```
+
+Parses an IPv6 CIDR byte slice, masking host bits.
+
+<div class="ref-item" id="trie-Ipv6Net-parse_strict"><a class="ref-name" href="#trie-Ipv6Net-parse_strict">trie.Ipv6Net.parse_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L299" target="_blank" rel="noopener" title="trie.Ipv6Net.parse_strict on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.parse_strict(s: str) -> Ipv6Net fails { Error }
+```
+
+Parses an IPv6 CIDR string, rejecting any non-zero host bits.
+
+<div class="ref-item" id="trie-Ipv6Net-prefix_len"><a class="ref-name" href="#trie-Ipv6Net-prefix_len">trie.Ipv6Net.prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L311" target="_blank" rel="noopener" title="trie.Ipv6Net.prefix_len on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.prefix_len(n: Ipv6Net) -> u8
+```
+
+Prefix length in bits (`0..=128`).
+
+<div class="ref-item" id="trie-Ipv6Net-supernet"><a class="ref-name" href="#trie-Ipv6Net-supernet">trie.Ipv6Net.supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L344" target="_blank" rel="noopener" title="trie.Ipv6Net.supernet on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.supernet(n: Ipv6Net, new_len: u8) -> Ipv6Net fails { Error }
+```
+
+Truncates `n` to a shorter (or equal) supernet of length `new_len`.
+
+<div class="ref-item" id="trie-Ipv6Net-text"><a class="ref-name" href="#trie-Ipv6Net-text">trie.Ipv6Net.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood#L351" target="_blank" rel="noopener" title="trie.Ipv6Net.text on GitHub">pkg/trie/cidr.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Net.text(n: Ipv6Net) -> str
+```
+
+Formats `n` as canonical RFC 5952 `"addr/len"`.
+
+<p class="ref-owner" id="of-trie-Ipv6Table"><a href="#trie-Ipv6Table">trie.Ipv6Table</a></p>
+
+<div class="ref-item" id="trie-Ipv6Table-clear"><a class="ref-name" href="#trie-Ipv6Table-clear">trie.Ipv6Table.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1771" target="_blank" rel="noopener" title="trie.Ipv6Table.clear on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.clear<V>(mut t: Ipv6Table<V>)
+```
+
+Removes all routes while retaining backing capacity.
+
+<div class="ref-item" id="trie-Ipv6Table-contains"><a class="ref-name" href="#trie-Ipv6Table-contains">trie.Ipv6Table.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1794" target="_blank" rel="noopener" title="trie.Ipv6Table.contains on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.contains<V>(t: Ipv6Table<V>, net: Ipv6Net) -> bool
+```
+
+Returns `true` if the exact prefix `net` is stored in `t`. Zero allocations.
+
+<div class="ref-item" id="trie-Ipv6Table-for_each"><a class="ref-name" href="#trie-Ipv6Table-for_each">trie.Ipv6Table.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1836" target="_blank" rel="noopener" title="trie.Ipv6Table.for_each on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.for_each<V>(t: Ipv6Table<V>, f: (Ipv6Net, V) -> () fails E) fails E
+```
+
+Visits every route in `t` in canonical ascending `(addr, prefix_len)` order.
+
+<div class="ref-item" id="trie-Ipv6Table-for_each_matching"><a class="ref-name" href="#trie-Ipv6Table-for_each_matching">trie.Ipv6Table.for_each_matching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1825" target="_blank" rel="noopener" title="trie.Ipv6Table.for_each_matching on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.for_each_matching<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr, f: (Ipv6Net, V) -> () fails E) fails E
+```
+
+Visits every stored route covering `ip` in shortest-to-longest prefix order (zero allocations).
+
+<div class="ref-item" id="trie-Ipv6Table-for_each_subnet"><a class="ref-name" href="#trie-Ipv6Table-for_each_subnet">trie.Ipv6Table.for_each_subnet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1842" target="_blank" rel="noopener" title="trie.Ipv6Table.for_each_subnet on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.for_each_subnet<V>(t: Ipv6Table<V>, net: Ipv6Net, f: (Ipv6Net, V) -> () fails E) fails E
+```
+
+Visits every stored subnet contained in `net` (including `net` itself if present) in canonical
+ascending `(addr, prefix_len)` order.
+
+<div class="ref-item" id="trie-Ipv6Table-for_each_supernet"><a class="ref-name" href="#trie-Ipv6Table-for_each_supernet">trie.Ipv6Table.for_each_supernet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1831" target="_blank" rel="noopener" title="trie.Ipv6Table.for_each_supernet on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.for_each_supernet<V>(t: Ipv6Table<V>, net: Ipv6Net, f: (Ipv6Net, V) -> () fails E) fails E
+```
+
+Visits every stored supernet covering `net` (including `net` itself if present) in
+shortest-to-longest prefix order (zero allocations).
+
+<div class="ref-item" id="trie-Ipv6Table-get_view"><a class="ref-name" href="#trie-Ipv6Table-get_view">trie.Ipv6Table.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1787" target="_blank" rel="noopener" title="trie.Ipv6Table.get_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.get_view<V>(t: Ipv6Table<V>, net: Ipv6Net) -> Option<view V>
+```
+
+Borrows the value stored for the exact prefix `net`, or `.None` if absent. Zero allocations.
+
+<div class="ref-item" id="trie-Ipv6Table-insert"><a class="ref-name" href="#trie-Ipv6Table-insert">trie.Ipv6Table.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1781" target="_blank" rel="noopener" title="trie.Ipv6Table.insert on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.insert<V>(mut t: Ipv6Table<V>, net: Ipv6Net, move val: V)
+```
+
+Inserts `(net, val)` into `t`, overwriting any existing route for `net`.
+
+<div class="ref-item" id="trie-Ipv6Table-is_empty"><a class="ref-name" href="#trie-Ipv6Table-is_empty">trie.Ipv6Table.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1767" target="_blank" rel="noopener" title="trie.Ipv6Table.is_empty on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.is_empty<V>(t: Ipv6Table<V>) -> bool
+```
+
+Returns `true` when `t` holds zero routes.
+
+<div class="ref-item" id="trie-Ipv6Table-len"><a class="ref-name" href="#trie-Ipv6Table-len">trie.Ipv6Table.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1763" target="_blank" rel="noopener" title="trie.Ipv6Table.len on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.len<V>(t: Ipv6Table<V>) -> u64
+```
+
+Number of CIDR routes stored in `t`.
+
+<div class="ref-item" id="trie-Ipv6Table-longest_prefix"><a class="ref-name" href="#trie-Ipv6Table-longest_prefix">trie.Ipv6Table.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1801" target="_blank" rel="noopener" title="trie.Ipv6Table.longest_prefix on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.longest_prefix<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr) -> Option<(Ipv6Net, view V)>
+```
+
+Finds the longest matching route for `ip`, returning `.Some((matched_net, value_view))`
+with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv6Table-longest_prefix_view"><a class="ref-name" href="#trie-Ipv6Table-longest_prefix_view">trie.Ipv6Table.longest_prefix_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1811" target="_blank" rel="noopener" title="trie.Ipv6Table.longest_prefix_view on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.longest_prefix_view<V>(t: Ipv6Table<V>, ip: std.sys.Ipv6Addr) -> Option<view V>
+```
+
+Finds the longest matching route's value for `ip` with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv6Table-new"><a class="ref-name" href="#trie-Ipv6Table-new">trie.Ipv6Table.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1757" target="_blank" rel="noopener" title="trie.Ipv6Table.new on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.new<V>() -> Ipv6Table<V>
+```
+
+Creates an empty `Ipv6Table`. Allocates nothing until the first insert.
+
+<div class="ref-item" id="trie-Ipv6Table-overlaps"><a class="ref-name" href="#trie-Ipv6Table-overlaps">trie.Ipv6Table.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1849" target="_blank" rel="noopener" title="trie.Ipv6Table.overlaps on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.overlaps<V>(t: Ipv6Table<V>, net: Ipv6Net) -> bool
+```
+
+Returns `true` if any stored route in `t` overlaps `net`.
+Runs in O(depth) with zero heap allocations.
+
+<div class="ref-item" id="trie-Ipv6Table-remove"><a class="ref-name" href="#trie-Ipv6Table-remove">trie.Ipv6Table.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1820" target="_blank" rel="noopener" title="trie.Ipv6Table.remove on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.remove<V>(mut t: Ipv6Table<V>, net: Ipv6Net) -> Option<V>
+```
+
+Removes the exact prefix `net` from `t` and returns its value, collapsing empty nodes and
+nodes left with only a root prefix or single child into compressed edges, leaves, and fringes
+(a lone non-root sub-stride prefix stays).
+
+<div class="ref-item" id="trie-Ipv6Table-replace"><a class="ref-name" href="#trie-Ipv6Table-replace">trie.Ipv6Table.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood#L1775" target="_blank" rel="noopener" title="trie.Ipv6Table.replace on GitHub">pkg/trie/route.blood ↗</a></div>
+
+```blood sig
+pub fn Ipv6Table.replace<V>(mut t: Ipv6Table<V>, net: Ipv6Net, move val: V) -> Option<V>
+```
+
+Inserts `(net, val)` into `t`, returning the previous value if `net` was already present.
+
+<p class="ref-owner" id="of-trie-RadixMap"><a href="#trie-RadixMap">trie.RadixMap</a></p>
+
+<div class="ref-item" id="trie-RadixMap-clear"><a class="ref-name" href="#trie-RadixMap-clear">trie.RadixMap.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L168" target="_blank" rel="noopener" title="trie.RadixMap.clear on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.clear<V>(mut m: RadixMap<V>)
+```
+
+Removes all entries while retaining backing arena capacity.
+
+<div class="ref-item" id="trie-RadixMap-compact"><a class="ref-name" href="#trie-RadixMap-compact">trie.RadixMap.compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L700" target="_blank" rel="noopener" title="trie.RadixMap.compact on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.compact<V>(mut m: RadixMap<V>)
+```
+
+Compacts dead bytes from the out-of-line prefix pool. Called automatically under heavy churn.
+
+<div class="ref-item" id="trie-RadixMap-contains"><a class="ref-name" href="#trie-RadixMap-contains">trie.RadixMap.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L502" target="_blank" rel="noopener" title="trie.RadixMap.contains on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.contains<V>(m: RadixMap<V>, key: [u8]) -> bool
+```
+
+Returns `true` if `key` is present in `m`. Zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-contains_str"><a class="ref-name" href="#trie-RadixMap-contains_str">trie.RadixMap.contains_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L508" target="_blank" rel="noopener" title="trie.RadixMap.contains_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.contains_str<V>(m: RadixMap<V>, key: str) -> bool
+```
+
+Returns `true` if UTF-8 string `key` is present in `m`. Zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-count_prefix"><a class="ref-name" href="#trie-RadixMap-count_prefix">trie.RadixMap.count_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L745" target="_blank" rel="noopener" title="trie.RadixMap.count_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.count_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> u64
+```
+
+Counts entries in `m` whose key starts with `prefix`.
+
+<div class="ref-item" id="trie-RadixMap-entries_with_prefix_cloned"><a class="ref-name" href="#trie-RadixMap-entries_with_prefix_cloned">trie.RadixMap.entries_with_prefix_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L765" target="_blank" rel="noopener" title="trie.RadixMap.entries_with_prefix_cloned on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.entries_with_prefix_cloned<V: std.Clone>(m: RadixMap<V>, prefix: [u8]) -> Vec<(Vec<u8>, V)>
+```
+
+Collects owned copies of all `(key, value)` pairs starting with `prefix` in lexicographic
+order.
+
+<div class="ref-item" id="trie-RadixMap-for_each"><a class="ref-name" href="#trie-RadixMap-for_each">trie.RadixMap.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L719" target="_blank" rel="noopener" title="trie.RadixMap.for_each on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.for_each<V>(m: RadixMap<V>, f: ([u8], V) -> () fails E) fails E
+```
+
+Visits every `(key, value)` entry in `m` in ascending unsigned lexicographic byte order.
+Performs zero heap allocations when keys are `<= 128` bytes and trie depth is `<= 24`.
+
+<div class="ref-item" id="trie-RadixMap-for_each_prefix"><a class="ref-name" href="#trie-RadixMap-for_each_prefix">trie.RadixMap.for_each_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L730" target="_blank" rel="noopener" title="trie.RadixMap.for_each_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.for_each_prefix<V>(m: RadixMap<V>, prefix: [u8], f: ([u8], V) -> () fails E) fails E
+```
+
+Visits every `(key, value)` entry whose key starts with `prefix` in ascending lexicographic
+byte order. Performs zero heap allocations when matched keys are `<= 128` bytes and subtree
+depth is `<= 24`.
+
+<div class="ref-item" id="trie-RadixMap-for_each_prefixes_of"><a class="ref-name" href="#trie-RadixMap-for_each_prefixes_of">trie.RadixMap.for_each_prefixes_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L577" target="_blank" rel="noopener" title="trie.RadixMap.for_each_prefixes_of on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.for_each_prefixes_of<V>(m: RadixMap<V>, key: [u8], f: |u64, V| -> () fails E) fails E
+```
+
+Calls `f(prefix_len, value)` for every stored prefix of `key` in shortest-to-longest order,
+with zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-get_cloned"><a class="ref-name" href="#trie-RadixMap-get_cloned">trie.RadixMap.get_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L495" target="_blank" rel="noopener" title="trie.RadixMap.get_cloned on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.get_cloned<V: std.Clone>(m: RadixMap<V>, key: [u8]) -> Option<V>
+```
+
+Returns a cloned copy of the value stored at `key`, or `.None` if absent.
+
+<div class="ref-item" id="trie-RadixMap-get_str"><a class="ref-name" href="#trie-RadixMap-get_str">trie.RadixMap.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L488" target="_blank" rel="noopener" title="trie.RadixMap.get_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.get_str<V>(m: RadixMap<V>, key: str) -> Option<view V>
+```
+
+Borrows the value stored at UTF-8 string `key`, or `.None` if absent. Zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-get_view"><a class="ref-name" href="#trie-RadixMap-get_view">trie.RadixMap.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L481" target="_blank" rel="noopener" title="trie.RadixMap.get_view on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.get_view<V>(m: RadixMap<V>, key: [u8]) -> Option<view V>
+```
+
+Borrows the value stored at `key`, or `.None` if absent. Zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-has_prefix"><a class="ref-name" href="#trie-RadixMap-has_prefix">trie.RadixMap.has_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L740" target="_blank" rel="noopener" title="trie.RadixMap.has_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.has_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> bool
+```
+
+Returns `true` if any key in `m` begins with `prefix`. Zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-insert"><a class="ref-name" href="#trie-RadixMap-insert">trie.RadixMap.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1414" target="_blank" rel="noopener" title="trie.RadixMap.insert on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.insert<V>(mut m: RadixMap<V>, key: [u8], move val: V)
+```
+
+Inserts `(key, val)` into `m`, overwriting any previous value for `key`.
+
+<div class="ref-item" id="trie-RadixMap-insert_str"><a class="ref-name" href="#trie-RadixMap-insert_str">trie.RadixMap.insert_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1420" target="_blank" rel="noopener" title="trie.RadixMap.insert_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.insert_str<V>(mut m: RadixMap<V>, key: str, move val: V)
+```
+
+Inserts UTF-8 string `(key, val)` into `m`, overwriting any previous value for `key`.
+
+<div class="ref-item" id="trie-RadixMap-is_empty"><a class="ref-name" href="#trie-RadixMap-is_empty">trie.RadixMap.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L165" target="_blank" rel="noopener" title="trie.RadixMap.is_empty on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.is_empty<V>(m: RadixMap<V>) -> bool
+```
+
+Returns `true` when `m` holds zero entries.
+
+<div class="ref-item" id="trie-RadixMap-keys_with_prefix"><a class="ref-name" href="#trie-RadixMap-keys_with_prefix">trie.RadixMap.keys_with_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L757" target="_blank" rel="noopener" title="trie.RadixMap.keys_with_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.keys_with_prefix<V>(m: RadixMap<V>, prefix: [u8]) -> Vec<Vec<u8>>
+```
+
+Collects owned copies of all keys starting with `prefix` in lexicographic order.
+
+<div class="ref-item" id="trie-RadixMap-len"><a class="ref-name" href="#trie-RadixMap-len">trie.RadixMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L161" target="_blank" rel="noopener" title="trie.RadixMap.len on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.len<V>(m: RadixMap<V>) -> u64
+```
+
+Number of key-value entries stored in `m`.
+
+<div class="ref-item" id="trie-RadixMap-longest_prefix"><a class="ref-name" href="#trie-RadixMap-longest_prefix">trie.RadixMap.longest_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L554" target="_blank" rel="noopener" title="trie.RadixMap.longest_prefix on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.longest_prefix<V>(m: RadixMap<V>, key: [u8]) -> Option<(u64, view V)>
+```
+
+Finds the longest key in `m` that is a byte prefix of `key`, returning
+`.Some((matched_len, value_view))` with zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-longest_prefix_cloned"><a class="ref-name" href="#trie-RadixMap-longest_prefix_cloned">trie.RadixMap.longest_prefix_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L569" target="_blank" rel="noopener" title="trie.RadixMap.longest_prefix_cloned on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.longest_prefix_cloned<V: std.Clone>(m: RadixMap<V>, key: [u8]) -> Option<(u64, V)>
+```
+
+Finds the longest key in `m` that is a byte prefix of `key`, returning a cloned value.
+
+<div class="ref-item" id="trie-RadixMap-longest_prefix_str"><a class="ref-name" href="#trie-RadixMap-longest_prefix_str">trie.RadixMap.longest_prefix_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L562" target="_blank" rel="noopener" title="trie.RadixMap.longest_prefix_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.longest_prefix_str<V>(m: RadixMap<V>, key: str) -> Option<(u64, view V)>
+```
+
+Finds the longest key in `m` that is a byte prefix of `key`, returning
+`.Some((matched_len, value_view))` with zero heap allocations.
+
+<div class="ref-item" id="trie-RadixMap-max_cloned"><a class="ref-name" href="#trie-RadixMap-max_cloned">trie.RadixMap.max_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L878" target="_blank" rel="noopener" title="trie.RadixMap.max_cloned on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.max_cloned<V: std.Clone>(m: RadixMap<V>) -> Option<(Vec<u8>, V)>
+```
+
+Returns the lexicographically largest `(key, value)` pair, or `.None` if empty.
+
+<div class="ref-item" id="trie-RadixMap-min_cloned"><a class="ref-name" href="#trie-RadixMap-min_cloned">trie.RadixMap.min_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L873" target="_blank" rel="noopener" title="trie.RadixMap.min_cloned on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.min_cloned<V: std.Clone>(m: RadixMap<V>) -> Option<(Vec<u8>, V)>
+```
+
+Returns the lexicographically smallest `(key, value)` pair, or `.None` if empty.
+
+<div class="ref-item" id="trie-RadixMap-new"><a class="ref-name" href="#trie-RadixMap-new">trie.RadixMap.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L128" target="_blank" rel="noopener" title="trie.RadixMap.new on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.new<V>() -> RadixMap<V>
+```
+
+Creates an empty `RadixMap`. Allocates nothing until the first insert.
+
+<div class="ref-item" id="trie-RadixMap-remove"><a class="ref-name" href="#trie-RadixMap-remove">trie.RadixMap.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1611" target="_blank" rel="noopener" title="trie.RadixMap.remove on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.remove<V>(mut m: RadixMap<V>, key: [u8]) -> Option<V>
+```
+
+Removes `key` from `m` and returns its stored value, re-compressing affected paths.
+
+<div class="ref-item" id="trie-RadixMap-remove_prefix"><a class="ref-name" href="#trie-RadixMap-remove_prefix">trie.RadixMap.remove_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L781" target="_blank" rel="noopener" title="trie.RadixMap.remove_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.remove_prefix<V>(mut m: RadixMap<V>, prefix: [u8]) -> u64
+```
+
+Removes every entry whose key starts with `prefix`, returning the count removed.
+
+<div class="ref-item" id="trie-RadixMap-remove_str"><a class="ref-name" href="#trie-RadixMap-remove_str">trie.RadixMap.remove_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1679" target="_blank" rel="noopener" title="trie.RadixMap.remove_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.remove_str<V>(mut m: RadixMap<V>, key: str) -> Option<V>
+```
+
+Removes UTF-8 string `key` from `m` and returns its stored value.
+
+<div class="ref-item" id="trie-RadixMap-replace"><a class="ref-name" href="#trie-RadixMap-replace">trie.RadixMap.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1273" target="_blank" rel="noopener" title="trie.RadixMap.replace on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.replace<V>(mut m: RadixMap<V>, key: [u8], move val: V) -> Option<V>
+```
+
+Inserts `(key, value)` into `m`, returning the previous value if `key` already existed.
+
+<div class="ref-item" id="trie-RadixMap-replace_str"><a class="ref-name" href="#trie-RadixMap-replace_str">trie.RadixMap.replace_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L1427" target="_blank" rel="noopener" title="trie.RadixMap.replace_str on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.replace_str<V>(mut m: RadixMap<V>, key: str, move val: V) -> Option<V>
+```
+
+Inserts UTF-8 string `(key, val)` into `m`, returning any previous value for `key`.
+
+<div class="ref-item" id="trie-RadixMap-with_capacity"><a class="ref-name" href="#trie-RadixMap-with_capacity">trie.RadixMap.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood#L149" target="_blank" rel="noopener" title="trie.RadixMap.with_capacity on GitHub">pkg/trie/radix.blood ↗</a></div>
+
+```blood sig
+pub fn RadixMap.with_capacity<V>(cap: u64) -> RadixMap<V>
+```
+
+Creates an empty `RadixMap` pre-sized for approximately `cap` keys.
+
+<p class="ref-owner" id="of-trie-RadixSet"><a href="#trie-RadixSet">trie.RadixSet</a></p>
+
+<div class="ref-item" id="trie-RadixSet-clear"><a class="ref-name" href="#trie-RadixSet-clear">trie.RadixSet.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L897" target="_blank" rel="noopener" title="trie.RadixSet.clear on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.clear(mut s: RadixSet)
+```
+
+<div class="ref-item" id="trie-RadixSet-contains"><a class="ref-name" href="#trie-RadixSet-contains">trie.RadixSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L904" target="_blank" rel="noopener" title="trie.RadixSet.contains on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.contains(s: RadixSet, key: [u8]) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-contains_str"><a class="ref-name" href="#trie-RadixSet-contains_str">trie.RadixSet.contains_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L905" target="_blank" rel="noopener" title="trie.RadixSet.contains_str on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.contains_str(s: RadixSet, key: str) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-count_prefix"><a class="ref-name" href="#trie-RadixSet-count_prefix">trie.RadixSet.count_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L919" target="_blank" rel="noopener" title="trie.RadixSet.count_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.count_prefix(s: RadixSet, prefix: [u8]) -> u64
+```
+
+<div class="ref-item" id="trie-RadixSet-for_each"><a class="ref-name" href="#trie-RadixSet-for_each">trie.RadixSet.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L922" target="_blank" rel="noopener" title="trie.RadixSet.for_each on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.for_each(s: RadixSet, f: [u8] -> () fails E) fails E
+```
+
+<div class="ref-item" id="trie-RadixSet-for_each_prefix"><a class="ref-name" href="#trie-RadixSet-for_each_prefix">trie.RadixSet.for_each_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L926" target="_blank" rel="noopener" title="trie.RadixSet.for_each_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.for_each_prefix(s: RadixSet, prefix: [u8], f: [u8] -> () fails E) fails E
+```
+
+<div class="ref-item" id="trie-RadixSet-has_prefix"><a class="ref-name" href="#trie-RadixSet-has_prefix">trie.RadixSet.has_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L918" target="_blank" rel="noopener" title="trie.RadixSet.has_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.has_prefix(s: RadixSet, prefix: [u8]) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-insert"><a class="ref-name" href="#trie-RadixSet-insert">trie.RadixSet.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L898" target="_blank" rel="noopener" title="trie.RadixSet.insert on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.insert(mut s: RadixSet, key: [u8]) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-insert_str"><a class="ref-name" href="#trie-RadixSet-insert_str">trie.RadixSet.insert_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L901" target="_blank" rel="noopener" title="trie.RadixSet.insert_str on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.insert_str(mut s: RadixSet, key: str) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-is_empty"><a class="ref-name" href="#trie-RadixSet-is_empty">trie.RadixSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L896" target="_blank" rel="noopener" title="trie.RadixSet.is_empty on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.is_empty(s: RadixSet) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-len"><a class="ref-name" href="#trie-RadixSet-len">trie.RadixSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L895" target="_blank" rel="noopener" title="trie.RadixSet.len on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.len(s: RadixSet) -> u64
+```
+
+<div class="ref-item" id="trie-RadixSet-longest_prefix_len"><a class="ref-name" href="#trie-RadixSet-longest_prefix_len">trie.RadixSet.longest_prefix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L912" target="_blank" rel="noopener" title="trie.RadixSet.longest_prefix_len on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.longest_prefix_len(s: RadixSet, key: [u8]) -> Option<u64>
+```
+
+<div class="ref-item" id="trie-RadixSet-new"><a class="ref-name" href="#trie-RadixSet-new">trie.RadixSet.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L891" target="_blank" rel="noopener" title="trie.RadixSet.new on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.new() -> RadixSet
+```
+
+<div class="ref-item" id="trie-RadixSet-remove"><a class="ref-name" href="#trie-RadixSet-remove">trie.RadixSet.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L906" target="_blank" rel="noopener" title="trie.RadixSet.remove on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.remove(mut s: RadixSet, key: [u8]) -> bool
+```
+
+<div class="ref-item" id="trie-RadixSet-remove_prefix"><a class="ref-name" href="#trie-RadixSet-remove_prefix">trie.RadixSet.remove_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L909" target="_blank" rel="noopener" title="trie.RadixSet.remove_prefix on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.remove_prefix(mut s: RadixSet, prefix: [u8]) -> u64
+```
+
+<div class="ref-item" id="trie-RadixSet-with_capacity"><a class="ref-name" href="#trie-RadixSet-with_capacity">trie.RadixSet.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood#L892" target="_blank" rel="noopener" title="trie.RadixSet.with_capacity on GitHub">pkg/trie/radix_iter.blood ↗</a></div>
+
+```blood sig
+pub fn RadixSet.with_capacity(cap: u64) -> RadixSet
+```
+
+
+## Trait implementations
+
+<p class="ref-impls"><code id="trie-Default_for_IpTable">impl&lt;V> std.Default for trie.IpTable&lt;V></code> <code id="trie-Default_for_Ipv4Table">impl&lt;V> std.Default for trie.Ipv4Table&lt;V></code> <code id="trie-Default_for_Ipv6Table">impl&lt;V> std.Default for trie.Ipv6Table&lt;V></code> <code id="trie-Default_for_RadixMap">impl&lt;V> std.Default for trie.RadixMap&lt;V></code> <code id="trie-Default_for_RadixSet">std.Default for trie.RadixSet</code> <code id="trie-Eq_for_Error">Eq for trie.Error</code> <code id="trie-Eq_for_IpNet">Eq for trie.IpNet</code> <code id="trie-Eq_for_Ipv4Net">Eq for trie.Ipv4Net</code> <code id="trie-Eq_for_Ipv6Net">Eq for trie.Ipv6Net</code> <code id="trie-Eq_for_Slot">Eq for trie.Slot</code> <code id="trie-Eq_for_V4Key">Eq for trie.V4Key</code> <code id="trie-Eq_for_V6Key">Eq for trie.V6Key</code> <code id="trie-Hash_for_Error">Hash for trie.Error</code> <code id="trie-Hash_for_IpNet">Hash for trie.IpNet</code> <code id="trie-Hash_for_Ipv4Net">Hash for trie.Ipv4Net</code> <code id="trie-Hash_for_Ipv6Net">Hash for trie.Ipv6Net</code> <code id="trie-IpKey_for_V4Key">IpKey for trie.V4Key</code> <code id="trie-IpKey_for_V6Key">IpKey for trie.V6Key</code> <code id="trie-Ord_for_IpNet">Ord for trie.IpNet</code> <code id="trie-Ord_for_Ipv4Net">Ord for trie.Ipv4Net</code> <code id="trie-Ord_for_Ipv6Net">Ord for trie.Ipv6Net</code> <code id="trie-Show_for_Error">Show for trie.Error</code> <code id="trie-Show_for_IpNet">std.Show for trie.IpNet</code> <code id="trie-Show_for_Ipv4Net">std.Show for trie.Ipv4Net</code> <code id="trie-Show_for_Ipv6Net">std.Show for trie.Ipv6Net</code> <code id="trie-Slot-Eq_for_Entry">Eq for trie.Slot.Entry</code> <code id="trie-ToNet_Ipv4Net_for_V4Key">ToNet&lt;Ipv4Net> for trie.V4Key</code> <code id="trie-ToNet_Ipv6Net_for_V6Key">ToNet&lt;Ipv6Net> for trie.V6Key</code> <code id="trie-ValOwner-Eq_for_Kind">Eq for trie.ValOwner.Kind</code></p>
+
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/trie/cidr.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/cidr.blood) | 44 |
+| [pkg/trie/radix_iter.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix_iter.blood) | 26 |
+| [pkg/trie/radix.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/radix.blood) | 22 |
+| [pkg/trie/route.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/route.blood) | 50 |
+| [pkg/trie/trie.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/trie/trie.blood) | 1 |

@@ -152,7 +152,10 @@ pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio, std.tasks.Tasks } fai
 /// The endpoint's options. Handlers only read `docs`, so they run on the server thread. `hosts` are
 /// the public names clients use, which the SDK checks against the `Host` header.
 priv fn endpoint(hosts: [str]) -> bloody_mcp.http.Options {
-    bloody_mcp.http.Options { workers: 0, allowed_hosts: hosts.to_vec() }
+    // The site's own pages may call it from a browser; other sites' pages get 403.
+    let origins: Vec<str> = []
+    for h in hosts { origins.push("https://$h") }
+    bloody_mcp.http.Options { workers: 0, allowed_hosts: hosts.to_vec(), allowed_origins: origins }
 }
 
 /// Serves `docs` over Streamable HTTP at `/mcp` on every interface, mounting

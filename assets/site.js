@@ -109,52 +109,6 @@
     addEventListener('hashchange', fromHash)
   }
 
-  // Reference pages: a box that narrows the page's list, and a link that goes back to it from
-  // anywhere on the page, to the entry you were reading.
-  const refList = $('.ref-list')
-  if (refList) {
-    const box = $('.ref-filter')
-    const folds = $$('.ref-file', refList)
-    if (box) {
-      const field = $('input', box)
-      const rows = $$('li, tbody tr', refList).map((el) => [el, `${el.textContent} ${$('a', el)?.hash.replace(/-/g, '.') || ''}`.toLowerCase()])
-      const wasOpen = folds.map((f) => f.open)
-      box.hidden = false
-      field.addEventListener('input', () => {
-        const words = field.value.toLowerCase().split(/\s+/).filter(Boolean)
-        let n = 0
-        for (const [el, text] of rows) { el.hidden = !words.every((w) => text.includes(w)); if (!el.hidden) n++ }
-        folds.forEach((f, i) => {
-          $$('ul', f).forEach((ul) => { ul.hidden = ul.previousElementSibling.hidden = !$('li:not([hidden])', ul) })
-          f.hidden = !$('li:not([hidden])', f)
-          f.open = words.length ? !f.hidden : wasOpen[i]
-        })
-        $('span', box).textContent = words.length ? (n ? `${n} of ${rows.length}` : 'nothing matches') : ''
-      })
-      field.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { field.value = ''; field.dispatchEvent(new Event('input')) }
-        if (e.key === 'Enter' && field.value) $('a', rows.find(([el]) => !el.hidden)?.[0] || box)?.click()
-      })
-    }
-    $('.ref-back').addEventListener('click', (e) => {
-      // An error code's entry is its row in the list, so this goes to the top of the list.
-      if (refList.matches('.ref-codes')) return
-      const from = location.hash && $$('a', refList).find((a) => a.getAttribute('href') === location.hash)
-      const entry = from && (from.closest('tr') || from)
-      if (!entry) return
-      e.preventDefault()
-      const field = box && $('input', box)
-      if (field?.value && entry.closest('[hidden]')) { field.value = ''; field.dispatchEvent(new Event('input')) }
-      const fold = from.closest('details')
-      if (fold) fold.open = true
-      history.pushState(null, '', e.currentTarget.hash)
-      $('.was', refList)?.classList.remove('was')
-      entry.classList.add('was')
-      entry.scrollIntoView({ block: 'center' })
-      from.focus({ preventScroll: true })
-    })
-  }
-
   // Run a sample where it stands. The link's own target, the playground, still opens in a new tab.
   let runner
   const load = () => runner ||= window.BloodRunner ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/runner.js'; s.onload = ok; s.onerror = no; document.head.append(s) })
@@ -197,7 +151,7 @@
       // Headings in a closed tab have no place on the page.
       const shown = heads.filter((h) => h.offsetParent)
       let current = shown[0]
-      for (const h of shown) if (h.getBoundingClientRect().top < 120) current = h
+      for (const h of shown) if (h.getBoundingClientRect().top < 160) current = h
       tocLinks.forEach((a) => a.classList.toggle('active', a.hash.slice(1) === current?.id))
     }
     addEventListener('scroll', onScroll, { passive: true })

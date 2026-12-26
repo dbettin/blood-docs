@@ -1,0 +1,19 @@
+#!/bin/sh
+# usage: deploy/pack-packages.sh [OUT]   Run from the repository root. Builds the package site's
+# programs and pages and packs them into OUT (default pk-up.tar) with what its hourly job needs.
+set -eu
+out=${1:-pk-up.tar}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+mkdir "$dir/up"
+for p in pkgsbuild pkgsserve pkgsjob; do (cd "apps/$p" && blood build "$p.main" -o "$dir/up/$p"); done
+BASE=/packages "$dir/up/pkgsbuild" packages "$dir/dist"
+rm "$dir/up/pkgsbuild"; strip "$dir"/up/pkgs*
+cp deploy/blood-packages*.* "$dir/up/"
+tar -C "$dir/dist" --zstd -cf "$dir/up/dist.tar.zst" .
+# The job builds the site away from the repository, so the files both sites use go along in shared/.
+mkdir -p "$dir/site/shared/gen/std" "$dir/site/shared/assets"
+(cd packages && cp -r assets content data gen home.html "$dir/site/")
+cp -r assets/fonts assets/site.css assets/reference.js assets/blood.svg assets/favicon.svg "$dir/site/shared/assets/"
+cp gen/std/index.json "$dir/site/shared/gen/std/"
+tar -C "$dir/site" --zstd -cf "$dir/up/site.tar.zst" .
+tar -C "$dir/up" -cf "$out" .
+ls -l "$out"

@@ -1,0 +1,270 @@
+namespace docslib
+
+// The API reference's layout, which the std pages and the package pages share: items by what they
+// are (structs, traits, functions and so on), each linked to the file it's in. `by_kind` writes the
+// Markdown; `with_index` adds the page's list of every item to its HTML.
+
+/// One item of a reference page. `text` is the Markdown after its name, or for a trait
+/// implementation the HTML of what implements what.
+@derive(Eq, Show)
+pub struct Item {
+    pub name: str
+    /// As `blood map` names it (`struct`, `fn`, `impl`), or `op` and `method` for the members of
+    /// services and traits.
+    pub kind: str
+    pub file: str
+    /// Where its source is on the web.
+    pub url: str
+    pub text: str
+}
+
+/// What comes before a page's items in its Markdown, and where `with_index` puts the list.
+pub const START: str = "<div class=\"ref-start\"></div>"
+
+/// The sections of a reference page in order, each with its heading. A type's functions are
+/// `methods`, apart from the ones called by a full name.
+priv fn sections() -> Vec<(str, str)> {
+    [
+        ("struct", "Structs"),
+        ("enum", "Enums"),
+        ("refined", "Refined types"),
+        ("trait", "Traits"),
+        ("method", "Trait methods"),
+        ("service", "Services"),
+        ("op", "Service operations"),
+        ("bundle", "Service bundles"),
+        ("layer", "Layers"),
+        ("fn", "Functions"),
+        ("methods", "Methods"),
+        ("const", "Constants"),
+        ("impl", "Trait implementations"),
+    ]
+}
+
+/// `std.Vec` for `std.Vec.push`, or "" for a name without a dot.
+priv fn owner_of(name: str) -> str {
+    let n = name.len()
+    while n > 0 && name.byte(n - 1) != '.' { n -= 1 }
+    if n == 0 { "" } else { name[0..n - 1].clone() }
+}
+
+/// The section an item goes in. Functions of a type, such as `std.Vec.push` and `std.str.trim`,
+/// are methods: types are capitalized or built in.
+priv fn section_of(x: Item) -> str {
+    if x.kind != "fn" { return x.kind.clone() }
+    let owner = owner_of(x.name)
+    let up = owner_of(owner)
+    let last = if up == "" { owner } else { owner[up.len() + 1..owner.len()].clone() }
+    if last == "" { return "fn" }
+    let built_in = std.text.contains(" str buf bool u8 u16 u32 u64 u128 i8 i16 i32 i64 i128 f32 f64 ", " $last ")
+    if built_in || (last.byte(0) >= 'A' && last.byte(0) <= 'Z') { "methods" } else { "fn" }
+}
+
+/// An item's HTML id: each run of characters outside `[A-Za-z0-9_]` becomes `-`.
+pub fn anchor(name: str) -> str {
+    let b: [u8] = name
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if is_word(b[i]) {
+            out.push_byte(b[i])
+            i += 1
+        } else {
+            while i < b.len() && !is_word(b[i]) { i += 1 }
+            out.push_byte('-')
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// Primary weight of an ASCII byte in the root collation `localeCompare` uses: punctuation, then
+/// digits, then letters without case.
+priv fn weight(b: u8) -> u32 {
+    if b == '_' { return 1 }
+    if b == '-' { return 2 }
+    if b == '.' { return 3 }
+    if b == '/' { return 4 }
+    if b >= '0' && b <= '9' { return 10 + (b - '0').to_u32() }
+    if b >= 'a' && b <= 'z' { return 30 + (b - 'a').to_u32() }
+    if b >= 'A' && b <= 'Z' { return 30 + (b - 'A').to_u32() }
+    100 + b.to_u32()
+}
+
+/// `a.localeCompare(b)` for names and paths of `[A-Za-z0-9_./-]`: letters compare without case
+/// first, then lower case sorts before upper case at the first difference.
+pub fn locale_compare(a: str, b: str) -> Ordering {
+    let x: [u8] = a
+    let y: [u8] = b
+    let n = std.num.min(x.len(), y.len())
+    for i in 0..n {
+        let p = weight(x[i])
+        let q = weight(y[i])
+        if p != q { return if p < q { .Less } else { .Greater } }
+    }
+    if x.len() != y.len() { return if x.len() < y.len() { .Less } else { .Greater } }
+    for i in 0..n {
+        let p = x[i] >= 'A' && x[i] <= 'Z'
+        let q = y[i] >= 'A' && y[i] <= 'Z'
+        if p != q { return if p { .Greater } else { .Less } }
+    }
+    .Equal
+}
+
+/// The Markdown of a page's items: a section per kind, sorted by name, then a table of the files
+/// they're in. Methods and operations are grouped under what they belong to. `file_url` is what a
+/// file's path is appended to.
+pub fn by_kind(items: [Item], file_url: str) -> str {
+    let groups: Map<str, Vec<Item>> = Map.new()
+    let ids: Set<str> = Set.new()
+    let counts: Map<str, u64> = Map.new()
+    let files: Vec<str> = []
+    let owners: Map<str, u64> = Map.new()
+    for x in items {
+        let s = section_of(x)
+        if s == "methods" || s == "op" || s == "method" {
+            let _ = owners.update_or_insert(owner_of(x.name), { => 1 }, { mut n => n += 1 })
+        } else if s != "impl" { let _ = ids.insert(x.name.clone()) }
+        let _ = groups.update_or_insert(s, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
+        if !counts.contains(x.file) { files.push(x.file.clone()) }
+        let one: u64 = if x.kind == "impl" { 0 } else { 1 }
+        let _ = counts.update_or_insert(x.file.clone(), { => one }, { mut n => n += one })
+    }
+    let md = std.bytes.Bytes.new()
+    md.push_str("$START\n")
+    for (key, title) in sections() {
+        let .Some(found) = groups.lookup(key) else { continue }
+        md.push_str("\n## $title\n\n")
+        let xs = found
+        let owned = key == "methods" || key == "op" || key == "method"
+        xs.sort_by { a, b =>
+            let first = if owned { locale_compare(owner_of(a.name), owner_of(b.name)) } else { Ordering.Equal }
+            if first is .Equal { locale_compare(a.name, b.name) } else { first }
+        }
+        if key == "impl" {
+            let codes: Vec<str> = []
+            for x in xs { codes.push("<code id=\"${anchor(x.name)}\">${x.text}</code>") }
+            md.push_str("<p class=\"ref-impls\">${std.text.join(codes, " ")}</p>\n\n")
+            continue
+        }
+        let owner = ""
+        for x in xs {
+            if owned && owner_of(x.name) != owner {
+                owner = owner_of(x.name)
+                let shown = if ids.contains(owner) { "<a href=\"#${anchor(owner)}\">$owner</a>" } else { owner.clone() }
+                md.push_str("<p class=\"ref-owner\" id=\"of-${anchor(owner)}\">$shown</p>\n\n")
+            }
+            let id = anchor(x.name)
+            md.push_str("<div class=\"ref-item\" id=\"$id\"><a class=\"ref-name\" href=\"#$id\">${x.name}</a>")
+            if !owned && owners.lookup(x.name) is .Some(n) {
+                let what = if key == "service" { "operation" } else { "method" }
+                md.push_str("<a class=\"ref-of\" href=\"#of-$id\">$n $what${if n == 1 { "" } else { "s" }}</a>")
+            }
+            md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a></div>\n\n${x.text}")
+        }
+    }
+    files.sort_by { f, g => locale_compare(f, g) }
+    md.push_str("\n## Files\n\n| File | Items |\n|---|---|\n")
+    for f in files { md.push_str("| [$f]($file_url$f) | ${counts.lookup(f) ?? 0} |\n") }
+    std.text.from_utf8_lossy(md.view_of())
+}
+
+/// The text of `h` from `at` up to `end`, or to the end of `h`.
+pub fn upto(h: [u8], at: u64, end: [u8]) -> str {
+    std.text.from_utf8_lossy(h[at..find_from(h, at, end)])
+}
+
+/// A box that narrows the list after it. Hidden until the page's script runs.
+pub fn push_filter(mut out: std.bytes.Bytes, what: str) {
+    out.push_str("<div class=\"ref-filter\" hidden><input type=\"search\" placeholder=\"Filter $what\" aria-label=\"Filter $what\" autocomplete=\"off\" spellcheck=\"false\"><span role=\"status\"></span></div>")
+}
+
+/// `std.sys.Fs.read` as HTML, with everything before the last name dimmed.
+priv fn push_name(mut out: std.bytes.Bytes, name: str) {
+    let owner = owner_of(name)
+    let cut = if owner == "" { 0 } else { owner.len() + 1 }
+    if cut > 0 { out.push_str("<span class=\"ref-path\">${name[0..cut]}</span>") }
+    out.push_str(name[cut..name.len()])
+}
+
+/// The HTML of a page that holds `by_kind`'s sections, with a list of every item in front of them:
+/// a fold per kind, and in it the names, the members of types and services under their owners.
+/// Pages with few items start with every fold open. Names drop the first of `prefixes` that fits.
+pub fn with_index(html: str, prefixes: [str]) -> str {
+    let h: [u8] = html
+    let start = find_from(h, 0, START)
+    if start >= h.len() { return html.clone() }
+    let item: [u8] = b"<div class=\"ref-item\" id=\""
+    let owned: [u8] = b"<p class=\"ref-owner\" id=\""
+    let total: u64 = 0
+    let seen = find_from(h, start, item)
+    while seen < h.len() {
+        total += 1
+        seen = find_from(h, seen + 1, item)
+    }
+
+    let index = std.bytes.Bytes.new()
+    let body = std.bytes.Bytes.with_capacity(h.len() + total * 40)
+    // The section being read: its heading, how many items it has and its names so far.
+    let title = ""
+    let count: u64 = 0
+    let names = std.bytes.Bytes.new()
+    let folds: u64 = 0
+    let owner = ""
+    let i = start + START.len()
+    let copied = i
+    loop {
+        let at = std.bytes.find_byte(h, i, h.len(), '<')
+        let heading = starts_at(h, at, b"<h2 id=\"")
+        if (heading || at >= h.len()) && count > 0 {
+            index.push_str("<details class=\"ref-kind\"${if folds == 0 || total <= 200 { " open" } else { "" }}><summary>$title<span class=\"ref-count\">$count</span></summary>")
+            index.push_bytes(names.view_of())
+            index.push_str("</ul></details>")
+            folds += 1
+        }
+        if at >= h.len() { break }
+        i = at + 1
+        if heading {
+            title = upto(h, find_from(h, at, b"</a>") + 4, b"</h2>")
+            count = 0
+            owner = ""
+            names = std.bytes.Bytes.new()
+        } else if starts_at(h, at, owned) {
+            let id = upto(h, at + owned.len(), b"\"")
+            let text = upto(h, find_from(h, at, b">") + 1, b"</p>")
+            // The owner's name may be a link; its own text is what the list shows.
+            let t: [u8] = text
+            owner = if starts_at(t, 0, b"<a ") { upto(t, find_from(t, 0, b">") + 1, b"</a>") } else { text }
+            if count > 0 { names.push_str("</ul>") }
+            names.push_str("<p><a href=\"#$id\">${shorter(owner, prefixes)}</a></p><ul>")
+        } else if starts_at(h, at, item) {
+            let id = upto(h, at + item.len(), b"\"")
+            let from = find_from(h, find_from(h, at, b"class=\"ref-name\""), b">") + 1
+            let name = upto(h, from, b"</a>")
+            body.push_bytes(h[copied..from])
+            push_name(mut body, name)
+            copied = from + name.len()
+            i = copied
+            if count == 0 && owner == "" { names.push_str("<ul>") }
+            names.push_str("<li><a href=\"#$id\">")
+            if owner != "" { names.push_str(name[owner.len() + 1..name.len()]) } else { push_name(mut names, shorter(name, prefixes)) }
+            names.push_str("</a></li>")
+            count += 1
+        }
+    }
+    body.push_bytes(h[copied..])
+
+    let out = std.bytes.Bytes.with_capacity(h.len() + index.len() + total * 40)
+    out.push_bytes(h[0..start])
+    out.push_str("<h2 id=\"all-items\">All items</h2>")
+    push_filter(mut out, "$total items")
+    out.push_str("<div class=\"ref-list ref-index\">")
+    out.push_bytes(index.view_of())
+    out.push_str("</div>\n")
+    out.push_bytes(body.view_of())
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn shorter(name: str, prefixes: [str]) -> str {
+    for p in prefixes { if name.starts_with(p) && name.len() > p.len() { return name[p.len()..name.len()].clone() } }
+    name.clone()
+}

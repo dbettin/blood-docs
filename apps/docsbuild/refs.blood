@@ -22,16 +22,6 @@ pub fn list_of(slug: str) -> Option<List> {
     }
 }
 
-/// The text of `h` from `at` up to `end`, or to the end of `h`.
-priv fn upto(h: [u8], at: u64, end: [u8]) -> str {
-    std.text.from_utf8_lossy(h[at..docslib.find_from(h, at, end)])
-}
-
-/// A box that narrows the list after it. Hidden until the page's script runs.
-priv fn push_filter(mut out: std.bytes.Bytes, what: str) {
-    out.push_str("<div class=\"ref-filter\" hidden><input type=\"search\" placeholder=\"Filter $what\" aria-label=\"Filter $what\" autocomplete=\"off\" spellcheck=\"false\"><span role=\"status\"></span></div>")
-}
-
 /// `h` with the first table after the heading `id` marked as the page's list. In std's list each
 /// module's row gets the id `in-SLUG`, which the link back from its page goes to.
 priv fn mark_list(html: str, slug: str, id: str) -> str {
@@ -43,7 +33,7 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
     let end = docslib.find_from(h, at, b"</table>")
     let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
     out.push_bytes(h[0..at])
-    if slug == "std" { push_filter(mut out, "modules") } else if slug == "diagnostics" { push_filter(mut out, "error codes") }
+    if slug == "std" { docslib.push_filter(mut out, "modules") } else if slug == "diagnostics" { docslib.push_filter(mut out, "error codes") }
     out.push_str(if slug == "diagnostics" { "<div class=\"table-wrap ref-list ref-codes\">" } else { "<div class=\"table-wrap ref-list ref-grid\">" })
     let i = at + open.len()
     // Each error code's row gets the code as its id.
@@ -53,105 +43,21 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
         out.push_bytes(h[i..hit])
         i = hit
         if hit < end {
-            out.push_str(if slug == "diagnostics" { "<tr id=\"${upto(h, hit + row.len(), b"\"")}\">" } else { "<tr id=\"in-std-${upto(h, hit + row.len(), b".html")}\">" })
+            out.push_str(if slug == "diagnostics" { "<tr id=\"${docslib.upto(h, hit + row.len(), b"\"")}\">" } else { "<tr id=\"in-std-${docslib.upto(h, hit + row.len(), b".html")}\">" })
             i += 4
         }
     }
     out.push_bytes(h[end..])
-    to_text(out)
-}
-
-/// `std.sys.Fs.read` as HTML, with everything before the last name dimmed.
-priv fn push_name(mut out: std.bytes.Bytes, name: str) {
-    let b: [u8] = name
-    let cut = b.len()
-    while cut > 0 && b[cut - 1] != '.' { cut -= 1 }
-    if cut > 0 { out.push_str("<span class=\"ref-path\">${name[0..cut]}</span>") }
-    out.push_str(name[cut..name.len()])
-}
-
-/// A std module page with an index of every item in place of its table of files: a fold per file,
-/// and in it the names by kind. Small modules start with every fold open.
-priv fn with_index(slug: str, html: str) -> str {
-    let h: [u8] = html
-    let module = "std.${slug[4..slug.len()]}."
-    let item: [u8] = b"<div class=\"ref-item\" id=\""
-    let total: u64 = 0
-    let seen = docslib.find_from(h, 0, item)
-    while seen < h.len() {
-        total += 1
-        seen = docslib.find_from(h, seen + 1, item)
-    }
-    let table = docslib.find_from(h, 0, b"<div class=\"table-wrap\">")
-    let sections = docslib.find_from(h, table, b"<h2 id=\"")
-
-    let index = std.bytes.Bytes.new()
-    let body = std.bytes.Bytes.with_capacity(h.len() + total * 40)
-    // The file being read: its name, how many items it has and their names by kind so far.
-    let file = ""
-    let count: u64 = 0
-    let names = std.bytes.Bytes.new()
-    let kind = ""
-    let folds: u64 = 0
-    let i = sections
-    let copied = sections
-    loop {
-        let at = std.bytes.find_byte(h, i, h.len(), '<')
-        let heading = docslib.starts_at(h, at, b"<h2 id=\"")
-        if (heading || at >= h.len()) && count > 0 {
-            index.push_str("<details class=\"ref-file\"${if folds == 0 || total <= 200 { " open" } else { "" }}><summary>$file<span class=\"ref-count\">$count</span></summary>")
-            index.push_bytes(names.view_of())
-            index.push_str("</ul></details>")
-            folds += 1
-        }
-        if at >= h.len() { break }
-        i = at + 1
-        if heading {
-            file = upto(h, docslib.find_from(h, at, b"</a>") + 4, b"</h2>")
-            count = 0
-            names = std.bytes.Bytes.new()
-        } else if docslib.starts_at(h, at, b"<p class=\"ref-kind\">") {
-            kind = upto(h, at + 20, b"</p>")
-        } else if docslib.starts_at(h, at, item) {
-            let id = upto(h, at + item.len(), b"\"")
-            let from = docslib.find_from(h, docslib.find_from(h, at, b"class=\"ref-name\""), b">") + 1
-            let name = upto(h, from, b"</a>")
-            body.push_bytes(h[copied..from])
-            push_name(mut body, name)
-            copied = from + name.len()
-            i = copied
-            if kind != "" {
-                if count > 0 { names.push_str("</ul>") }
-                names.push_str("<p>$kind</p><ul>")
-                kind = ""
-            }
-            let short = if name.starts_with(module) { name[module.len()..name.len()].clone() } else if name.starts_with("std.") { name[4..name.len()].clone() } else { name }
-            names.push_str("<li><a href=\"#$id\">")
-            push_name(mut names, short)
-            names.push_str("</a></li>")
-            count += 1
-        }
-    }
-    body.push_bytes(h[copied..])
-
-    let out = std.bytes.Bytes.with_capacity(h.len() + index.len() + total * 40)
-    out.push_bytes(h[0..table])
-    out.push_str("<h2 id=\"all-items\">All items</h2>")
-    push_filter(mut out, "$total items")
-    out.push_str("<div class=\"ref-list ref-index\">")
-    out.push_bytes(index.view_of())
-    out.push_str("</div>\n")
-    out.push_bytes(body.view_of())
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// A page's HTML and contents with its list in place, if it has one.
-pub fn with_list(slug: str, move r: Rendered) -> Rendered {
+pub fn with_list(slug: str, move r: pagelib.Rendered) -> pagelib.Rendered {
     let .Some(list) = list_of(slug) else { return r }
-    if !docslib.is_module(slug) { return Rendered { html: mark_list(r.html, slug, list.id), toc: r.toc } }
-    let toc: Vec<TocEntry> = [TocEntry { depth: 2, id: list.id, html: list.label }]
+    if !docslib.is_module(slug) { return pagelib.Rendered { html: mark_list(r.html, slug, list.id), toc: r.toc } }
+    let toc: Vec<pagelib.TocEntry> = [pagelib.TocEntry { depth: 2, id: list.id, html: list.label }]
     toc.append_move(r.toc)
-    Rendered { html: with_index(slug, r.html), toc }
+    pagelib.Rendered { html: docslib.with_index(r.html, ["std.${slug[4..slug.len()]}.", "std."]), toc }
 }
 
 /// The bar that stays at the top of a reference page: where the page sits, and the way back to its list.
@@ -159,7 +65,7 @@ pub fn push_crumbs(mut out: std.bytes.Bytes, slug: str, section: str, title: str
     out.push_str("<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><span class=\"sec\">$section</span>")
     if docslib.is_module(slug) { out.push_str("<a href=\"std.html#in-$slug\" title=\"All std modules\">std</a>") }
     out.push_str("<span aria-current=\"page\">")
-    push_esc(mut out, docslib.nav_label(slug, title))
+    pagelib.push_esc(mut out, docslib.nav_label(slug, title))
     out.push_str("</span></nav>")
     if list_of(slug) is .Some(list) { out.push_str("<a class=\"act ref-back\" href=\"#${list.id}\">${list.label}</a>") }
 }

@@ -4,7 +4,7 @@ namespace docsgen
 // `blood --json show` for what map leaves out: whole doc
 // comments, service operations, trait methods, fields and variants.
 //
-// one page per top-level area of std/ (std/path.blood, std/sys/...), one section per source file.
+// one page per top-level area of std/ (std/path.blood, std/sys/...), one section per kind of item.
 
 /// One public item as `blood map` lists it; `doc` is "" when it has none.
 @derive(Eq, Show)
@@ -81,24 +81,6 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("uuid", "UUIDs."),
         ("vec", "Vec, VecDeque and vector algorithms."),
         ("worklist", "IdSet and dense ID worklists for graph algorithms."),
-    ]
-}
-
-/// The kinds in page order, each with its heading.
-priv fn kinds() -> Vec<(str, str)> {
-    [
-        ("bundle", "Service bundles"),
-        ("service", "Services"),
-        ("layer", "Layers"),
-        ("trait", "Traits"),
-        ("struct", "Structs"),
-        ("enum", "Enums"),
-        ("refined", "Refined types"),
-        ("const", "Constants"),
-        ("op", "Service operations"),
-        ("method", "Trait methods"),
-        ("fn", "Functions"),
-        ("impl", "Trait implementations"),
     ]
 }
 
@@ -262,48 +244,19 @@ pub fn front_matter(title: str, description: str) -> str {
     "---\ntitle: $title\ndescription: $description\n---\n\n"
 }
 
-/// The items of one page: a table of its files, then a section per file. Files and items link to `src`.
+/// The items of one page, by kind. Files and items link to `src`.
 pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source) -> str {
-    let files: Vec<str> = []
-    for x in xs { if !files.contains(x.file) { files.push(x.file.clone()) } }
-    files.sort_by { f, g => locale_compare(f, g) }
-    let md = ""
-    md.push("| File | Items |\n|---|---|\n")
-    let rows: Vec<str> = []
-    for f in files {
-        let fx = xs.filter { x => x.file == f }
-        rows.push("| [$f](#${file_anchor(f)}) | ${count_real(fx)} |")
-    }
-    md.push(std.text.join(rows, "\n"))
-    md.push("\n")
-    for file in files {
-        md.push("\n## $file\n\n[View this file on GitHub](${source_url(src, file, "")})\n\n")
-        let fx = xs.filter { x => x.file == file }
-        for k in kinds() {
-            let ks = fx.filter { x => x.kind == k.0 }
-            if ks.is_empty() { continue }
-            ks.sort_by { x, y => locale_compare(x.name, y.name) }
-            md.push("<p class=\"ref-kind\">${k.1}</p>\n\n")
-            if k.0 == "impl" {
-                let codes: Vec<str> = []
-                for x in ks {
-                    let id = anchor(x.name)
-                    let sig = clean_sig(x.sig)
-                    let shown = if sig.starts_with("impl ") { sig[5..sig.len()].clone() } else { sig }
-                    codes.push("<code id=\"$id\">${shown.replace("<", "&lt;")}</code>")
-                }
-                md.push("<p class=\"ref-impls\">${std.text.join(codes, " ")}</p>\n\n")
-                continue
-            }
-            for x in ks {
-                let id = anchor(x.name)
-                md.push("<div class=\"ref-item\" id=\"$id\"><a class=\"ref-name\" href=\"#$id\">${x.name}</a><a class=\"ref-src\" href=\"${source_url(src, x.file, x.name)}\" target=\"_blank\" rel=\"noopener\" aria-label=\"${x.name} on GitHub\">source ↗</a></div>\n\n")
-                md.push("```blood sig\n${clean_sig(x.sig)}\n```\n\n")
-                if !x.doc.is_empty() { md.push("${link_refs(trim(x.doc), home)}\n\n") }
-            }
+    let items: Vec<docslib.Item> = []
+    for x in xs {
+        let sig = clean_sig(x.sig)
+        let text = if x.kind == "impl" {
+            (if sig.starts_with("impl ") { sig[5..sig.len()].clone() } else { sig }).replace("<", "&lt;")
+        } else {
+            "```blood sig\n$sig\n```\n\n${if x.doc.is_empty() { "" } else { "${link_refs(trim(x.doc), home)}\n\n" }}"
         }
+        items.push(docslib.Item { name: x.name.clone(), kind: x.kind.clone(), file: x.file.clone(), url: source_url(src, x.file, x.name), text })
     }
-    md
+    docslib.by_kind(items, source_url(src, "", ""))
 }
 
 /// Items split by area, with where each one's docs live.
@@ -328,7 +281,7 @@ pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Groupe
         let a = area(x.file)
         // std/rt is the runtime the compiler calls into.
         if a == "rt" { continue }
-        let url = "$prefix-$a.html#${anchor(x.name)}"
+        let url = "$prefix-$a.html#${docslib.anchor(x.name)}"
         let row = "["
         push_json_str(mut row, x.name)
         row.push(",")
@@ -341,7 +294,7 @@ pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Groupe
         if !groups.contains(a) { areas.push(a.clone()) }
         let _ = groups.update_or_insert(a, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
     }
-    areas.sort_by { x, y => locale_compare(x, y) }
+    areas.sort_by { x, y => docslib.locale_compare(x, y) }
     Grouped { areas, items: groups, home, rows }
 }
 

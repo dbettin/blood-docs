@@ -18,7 +18,7 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
     for sec in nav {
         out.push_str("<div class=\"nav-group\"><div class=\"nav-title\">")
         out.push_str(section_icon(sec.title))
-        push_esc(mut out, sec.title)
+        pagelib.push_esc(mut out, sec.title)
         out.push_str("</div><ul>")
         let pages: Vec<str> = []
         let modules: Vec<str> = []
@@ -27,7 +27,7 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
         nav_items(mut out, pages[0..first], titles, current)
         for (url, label) in sec.links {
             out.push_str("<li><a href=\"$url\">")
-            push_esc(mut out, label)
+            pagelib.push_esc(mut out, label)
             out.push_str("</a></li>")
         }
         if !modules.is_empty() {
@@ -41,7 +41,7 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
         out.push_str("</ul>")
         out.push_str("</div>")
     }
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// The links of one sidebar list.
@@ -53,11 +53,11 @@ priv fn nav_items(mut out: std.bytes.Bytes, pages: [str], titles: Map<str, str>,
         let label = docslib.nav_label(slug, title)
         if label != title {
             out.push_str(" title=\"")
-            push_esc(mut out, title)
+            pagelib.push_esc(mut out, title)
             out.push_byte('"')
         }
         out.push_byte('>')
-        push_esc(mut out, label)
+        pagelib.push_esc(mut out, label)
         out.push_str("</a></li>")
     }
 }
@@ -71,11 +71,11 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>"##)
-    push_esc(mut out, s.title)
+    pagelib.push_esc(mut out, s.title)
     out.push_str(r##"</title>
 <meta name="generator" content="Unofficial Blood docs, not affiliated with the Blood language project">
 <meta name="description" content=""##)
-    push_esc(mut out, s.description)
+    pagelib.push_esc(mut out, s.description)
     out.push_str(r##"">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -150,25 +150,24 @@ if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.t
     <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
   </div>
 </div>
-<script src="assets/site.js" defer></script>
-</body>
-</html>
-"##)
-    to_text(out)
+<script src="assets/site.js" defer></script>"##)
+    if s.body_class.starts_with("ref-page") { out.push_str("\n<script src=\"assets/reference.js\" defer></script>") }
+    out.push_str("\n</body>\n</html>\n")
+    pagelib.to_text(out)
 }
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
+pub fn article(page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
     let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
     let slug = page.slug.clone()
     out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        ")
     if list_of(slug) is .Some(_) { push_crumbs(mut out, slug, page.section, page.title) } else {
         out.push_str("<div class=\"eyebrow\">")
-        push_esc(mut out, page.section)
+        pagelib.push_esc(mut out, page.section)
         out.push_str("</div>")
     }
     out.push_str("\n        <details class=\"agent-menu\" data-md=\"$slug.md\" data-title=\"")
-    push_esc(mut out, page.title)
+    pagelib.push_esc(mut out, page.title)
     out.push_str(r##"">
           <summary class="act"><span class="am-label">Copy for agent</span></summary>
           <div class="am-items">
@@ -176,11 +175,11 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
             <button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this page</small></button>
             <a href=""##)
     out.push_str("$slug.md\">View Markdown<small>Opens $slug.md</small></a>\n          </div>\n        </details>\n      </div>\n      <h1>")
-    push_esc(mut out, page.title)
+    pagelib.push_esc(mut out, page.title)
     out.push_str("</h1>\n      ")
     if page.description != "" {
         out.push_str("<p class=\"lede\">")
-        push_esc(mut out, page.description)
+        pagelib.push_esc(mut out, page.description)
         out.push_str("</p>")
     }
     out.push_str("\n      ")
@@ -188,7 +187,7 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
     out.push_str("\n    </article>\n    <nav class=\"pager\" aria-label=\"Next and previous\">\n      ")
     if prev is .Some(p) {
         out.push_str("<a class=\"prev\" href=\"${p.slug}.html\"><span>Previous</span>")
-        push_esc(mut out, p.title)
+        pagelib.push_esc(mut out, p.title)
         out.push_str("</a>")
     } else {
         out.push_str("<span></span>")
@@ -196,7 +195,7 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
     out.push_str("\n      ")
     if next is .Some(p) {
         out.push_str("<a class=\"next\" href=\"${p.slug}.html\"><span>Next</span>")
-        push_esc(mut out, p.title)
+        pagelib.push_esc(mut out, p.title)
         out.push_str("</a>")
     } else {
         out.push_str("<span></span>")
@@ -206,14 +205,14 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
         out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
         for t in r.toc {
             out.push_str("<li class=\"d${t.depth}\"><a href=\"#${t.id}\">")
-            out.push_str(strip_links(t.html))
+            out.push_str(pagelib.strip_links(t.html))
             out.push_str("</a></li>")
         }
         out.push_str("</ul></nav>")
     } else {
         out.push_str("<nav class=\"toc\"></nav>")
     }
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// One search entry: title, section, URL and nearby text.
@@ -241,7 +240,7 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
     intro.push_str(page.description)
     intro.push_byte(' ')
     intro.push_bytes(h[cuts[0]..cuts[1]])
-    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: slice_units(plain(intro.view_of()), 400) })
+    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: pagelib.slice_units(pagelib.plain(intro.view_of()), 400) })
     for k in 1..cuts.len() - 1 {
         let sec = h[cuts[k]..cuts[k + 1]]
         // id="([^"]+)"
@@ -257,12 +256,12 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
             close += 1
         }
         let head: [u8] = sec[open..std.num.min(close, sec.len())]
-        let title = plain(head)
+        let title = pagelib.plain(head)
         let tb: [u8] = title
         let t = if tb.len() > 0 && tb[0] == '#' { std.text.from_utf8_lossy(tb[1..]) } else { title.clone() }
         let rest = std.bytes.Bytes.new()
         rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
-        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: slice_units(plain(rest.view_of()), 400) })
+        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: pagelib.slice_units(pagelib.plain(rest.view_of()), 400) })
     }
 }
 
@@ -274,15 +273,15 @@ pub fn search_json(entries: [Entry]) -> str {
         if i > 0 { out.push_byte(',') }
         let e = entries[i]
         out.push_str("{\"t\":")
-        push_json_str(mut out, e.t)
+        pagelib.push_json_str(mut out, e.t)
         out.push_str(",\"s\":")
-        push_json_str(mut out, e.s)
+        pagelib.push_json_str(mut out, e.s)
         out.push_str(",\"u\":")
-        push_json_str(mut out, e.u)
+        pagelib.push_json_str(mut out, e.u)
         out.push_str(",\"x\":")
-        push_json_str(mut out, e.x)
+        pagelib.push_json_str(mut out, e.x)
         out.push_byte('}')
     }
     out.push_byte(']')
-    to_text(out)
+    pagelib.to_text(out)
 }

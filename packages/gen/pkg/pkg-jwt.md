@@ -172,257 +172,11 @@ blood lint pkg/jwt/
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/jwt/encode.blood](#pkg-jwt-encode-blood) | 6 |
-| [pkg/jwt/keys.blood](#pkg-jwt-keys-blood) | 19 |
-| [pkg/jwt/types.blood](#pkg-jwt-types-blood) | 39 |
-| [pkg/jwt/verify.blood](#pkg-jwt-verify-blood) | 8 |
+<div class="ref-start"></div>
 
-## pkg/jwt/encode.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood)
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="jwt-sign"><a class="ref-name" href="#jwt-sign">jwt.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L297" target="_blank" rel="noopener" aria-label="jwt.sign on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign(header: Header, claims: Claims, key: SigningKey) -> str fails { Error }
-```
-
-Signs registered `claims` into a compact JWS JWT string.
-
-<div class="ref-item" id="jwt-sign_into"><a class="ref-name" href="#jwt-sign_into">jwt.sign_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L284" target="_blank" rel="noopener" aria-label="jwt.sign_into on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign_into(header: Header, claims: Claims, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
-```
-
-Appends a signed compact JWT for registered `claims` into `out`.
-
-Reusing a pre-allocated `out` buffer achieves zero heap allocations for headers `<= 128` B
-and payloads `<= 2048` B.
-
-<div class="ref-item" id="jwt-sign_raw_payload"><a class="ref-name" href="#jwt-sign_raw_payload">jwt.sign_raw_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L423" target="_blank" rel="noopener" aria-label="jwt.sign_raw_payload on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign_raw_payload(header: Header, payload_json: [u8], key: SigningKey) -> str fails { Error }
-```
-
-Validates that `payload_json` is a single strict RFC 8259 JSON object with no duplicate
-top-level member names, then signs it into a compact JWS JWT string.
-
-<div class="ref-item" id="jwt-sign_raw_payload_into"><a class="ref-name" href="#jwt-sign_raw_payload_into">jwt.sign_raw_payload_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L410" target="_blank" rel="noopener" aria-label="jwt.sign_raw_payload_into on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign_raw_payload_into(header: Header, payload_json: [u8], key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
-```
-
-Validates that `payload_json` is a single strict RFC 8259 JSON object with no duplicate
-top-level member names, then appends a signed compact JWT to `out`.
-
-<div class="ref-item" id="jwt-sign_typed"><a class="ref-name" href="#jwt-sign_typed">jwt.sign_typed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L393" target="_blank" rel="noopener" aria-label="jwt.sign_typed on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign_typed<T: std.Json>(header: Header, payload: T, key: SigningKey) -> str fails { Error }
-```
-
-Signs any `T: std.Json` object payload into a compact JWS JWT string.
-
-<div class="ref-item" id="jwt-sign_typed_into"><a class="ref-name" href="#jwt-sign_typed_into">jwt.sign_typed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L372" target="_blank" rel="noopener" aria-label="jwt.sign_typed_into on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn sign_typed_into<T: std.Json>(header: Header, payload: T, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
-```
-
-Appends a signed compact JWT for any `T: std.Json` object payload into `out`.
-
-Fails `Error.PayloadNotObject` if `payload` does not serialize to a JSON object.
-
-
-## pkg/jwt/keys.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="jwt-SigningKey"><a class="ref-name" href="#jwt-SigningKey">jwt.SigningKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L108" target="_blank" rel="noopener" aria-label="jwt.SigningKey on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct SigningKey
-```
-
-Algorithm-pinned JWT signing key backed by `std.crypto`.
-
-Intentionally non-`Copy` and redacted in `Show`. HMAC keys precompute their normalized
-`ipad`/`opad` SHA states once at construction and enforce RFC 7518 §3.2 minimum lengths
-(32 / 48 / 64 bytes for `HS256` / `HS384` / `HS512`). Call `SigningKey.wipe` to zeroize all
-key material in place.
-
-<div class="ref-item" id="jwt-VerifyingKey"><a class="ref-name" href="#jwt-VerifyingKey">jwt.VerifyingKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L251" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct VerifyingKey
-```
-
-Algorithm-pinned JWT verifying key backed by `std.crypto`.
-
-Intentionally non-`Copy` and redacted in `Show`. Symmetric keys cannot be used to verify
-asymmetric tokens and vice versa (RFC 8725 §3.1/§3.2). Call `VerifyingKey.wipe` to zeroize
-all key material in place.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="jwt-SigningKey-algorithm"><a class="ref-name" href="#jwt-SigningKey-algorithm">jwt.SigningKey.algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L156" target="_blank" rel="noopener" aria-label="jwt.SigningKey.algorithm on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.algorithm(k: SigningKey) -> Algorithm
-```
-
-The algorithm pinned to `k`.
-
-<div class="ref-item" id="jwt-SigningKey-ed25519_from_array"><a class="ref-name" href="#jwt-SigningKey-ed25519_from_array">jwt.SigningKey.ed25519_from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L148" target="_blank" rel="noopener" aria-label="jwt.SigningKey.ed25519_from_array on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.ed25519_from_array(seed: [u8; 32]) -> SigningKey
-```
-
-Constructs an `EdDSA` (Ed25519) signing key from a fixed 32-byte seed array.
-
-<div class="ref-item" id="jwt-SigningKey-ed25519_seed"><a class="ref-name" href="#jwt-SigningKey-ed25519_seed">jwt.SigningKey.ed25519_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L137" target="_blank" rel="noopener" aria-label="jwt.SigningKey.ed25519_seed on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.ed25519_seed(seed: [u8]) -> SigningKey fails { Error }
-```
-
-Constructs an `EdDSA` (Ed25519) signing key from a 32-byte RFC 8032 seed slice.
-
-<div class="ref-item" id="jwt-SigningKey-hs256"><a class="ref-name" href="#jwt-SigningKey-hs256">jwt.SigningKey.hs256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L113" target="_blank" rel="noopener" aria-label="jwt.SigningKey.hs256 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.hs256(secret: [u8]) -> SigningKey fails { Error }
-```
-
-Constructs an `HS256` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 32`.
-
-<div class="ref-item" id="jwt-SigningKey-hs384"><a class="ref-name" href="#jwt-SigningKey-hs384">jwt.SigningKey.hs384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L121" target="_blank" rel="noopener" aria-label="jwt.SigningKey.hs384 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.hs384(secret: [u8]) -> SigningKey fails { Error }
-```
-
-Constructs an `HS384` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 48`.
-
-<div class="ref-item" id="jwt-SigningKey-hs512"><a class="ref-name" href="#jwt-SigningKey-hs512">jwt.SigningKey.hs512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L129" target="_blank" rel="noopener" aria-label="jwt.SigningKey.hs512 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.hs512(secret: [u8]) -> SigningKey fails { Error }
-```
-
-Constructs an `HS512` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 64`.
-
-<div class="ref-item" id="jwt-SigningKey-is_wiped"><a class="ref-name" href="#jwt-SigningKey-is_wiped">jwt.SigningKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L162" target="_blank" rel="noopener" aria-label="jwt.SigningKey.is_wiped on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.is_wiped(k: SigningKey) -> bool
-```
-
-Whether `k` has been wiped via `SigningKey.wipe`.
-
-<div class="ref-item" id="jwt-SigningKey-verifying_key"><a class="ref-name" href="#jwt-SigningKey-verifying_key">jwt.SigningKey.verifying_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L173" target="_blank" rel="noopener" aria-label="jwt.SigningKey.verifying_key on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.verifying_key(k: SigningKey) -> VerifyingKey fails { Error }
-```
-
-Derives the matching `VerifyingKey` (the Ed25519 public key for `EdDSA`, or a forked
-precomputed HMAC state for `HS256`/`HS384`/`HS512`).
-
-<div class="ref-item" id="jwt-SigningKey-wipe"><a class="ref-name" href="#jwt-SigningKey-wipe">jwt.SigningKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L167" target="_blank" rel="noopener" aria-label="jwt.SigningKey.wipe on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn SigningKey.wipe(mut k: SigningKey)
-```
-
-Zeroizes all key material in `k` in place using DSE-proof volatile wipes.
-
-<div class="ref-item" id="jwt-VerifyingKey-algorithm"><a class="ref-name" href="#jwt-VerifyingKey-algorithm">jwt.VerifyingKey.algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L299" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.algorithm on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.algorithm(k: VerifyingKey) -> Algorithm
-```
-
-The algorithm pinned to `k`.
-
-<div class="ref-item" id="jwt-VerifyingKey-ed25519_from_array"><a class="ref-name" href="#jwt-VerifyingKey-ed25519_from_array">jwt.VerifyingKey.ed25519_from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L291" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.ed25519_from_array on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.ed25519_from_array(public_key: [u8; 32]) -> VerifyingKey
-```
-
-Constructs an `EdDSA` (Ed25519) verifying key from a fixed 32-byte public key array.
-
-<div class="ref-item" id="jwt-VerifyingKey-ed25519_public"><a class="ref-name" href="#jwt-VerifyingKey-ed25519_public">jwt.VerifyingKey.ed25519_public</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L280" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.ed25519_public on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.ed25519_public(public_key: [u8]) -> VerifyingKey fails { Error }
-```
-
-Constructs an `EdDSA` (Ed25519) verifying key from a 32-byte RFC 8032 public key slice.
-
-<div class="ref-item" id="jwt-VerifyingKey-hs256"><a class="ref-name" href="#jwt-VerifyingKey-hs256">jwt.VerifyingKey.hs256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L256" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.hs256 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.hs256(secret: [u8]) -> VerifyingKey fails { Error }
-```
-
-Constructs an `HS256` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 32`.
-
-<div class="ref-item" id="jwt-VerifyingKey-hs384"><a class="ref-name" href="#jwt-VerifyingKey-hs384">jwt.VerifyingKey.hs384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L264" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.hs384 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.hs384(secret: [u8]) -> VerifyingKey fails { Error }
-```
-
-Constructs an `HS384` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 48`.
-
-<div class="ref-item" id="jwt-VerifyingKey-hs512"><a class="ref-name" href="#jwt-VerifyingKey-hs512">jwt.VerifyingKey.hs512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L272" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.hs512 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.hs512(secret: [u8]) -> VerifyingKey fails { Error }
-```
-
-Constructs an `HS512` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 64`.
-
-<div class="ref-item" id="jwt-VerifyingKey-is_wiped"><a class="ref-name" href="#jwt-VerifyingKey-is_wiped">jwt.VerifyingKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L305" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.is_wiped on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.is_wiped(k: VerifyingKey) -> bool
-```
-
-Whether `k` has been wiped via `VerifyingKey.wipe`.
-
-<div class="ref-item" id="jwt-VerifyingKey-wipe"><a class="ref-name" href="#jwt-VerifyingKey-wipe">jwt.VerifyingKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L310" target="_blank" rel="noopener" aria-label="jwt.VerifyingKey.wipe on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn VerifyingKey.wipe(mut k: VerifyingKey)
-```
-
-Zeroizes all key material in `k` in place using DSE-proof volatile wipes.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="jwt-crypto_Wipe_for_SigningKey">std.crypto.Wipe for jwt.SigningKey</code> <code id="jwt-crypto_Wipe_for_VerifyingKey">std.crypto.Wipe for jwt.VerifyingKey</code> <code id="jwt-Show_for_SigningKey">std.Show for jwt.SigningKey</code> <code id="jwt-Show_for_VerifyingKey">std.Show for jwt.VerifyingKey</code></p>
-
-
-## pkg/jwt/types.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="jwt-AlgorithmSet"><a class="ref-name" href="#jwt-AlgorithmSet">jwt.AlgorithmSet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L107" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-AlgorithmSet"><a class="ref-name" href="#jwt-AlgorithmSet">jwt.AlgorithmSet</a><a class="ref-of" href="#of-jwt-AlgorithmSet">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L107" target="_blank" rel="noopener" title="jwt.AlgorithmSet on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct AlgorithmSet
@@ -432,7 +186,7 @@ Explicit set of allowed `Algorithm` values for verification (RFC 8725 §3.1).
 
 An empty set always fails closed with `Error.EmptyAlgorithmPolicy`.
 
-<div class="ref-item" id="jwt-Claims"><a class="ref-name" href="#jwt-Claims">jwt.Claims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L395" target="_blank" rel="noopener" aria-label="jwt.Claims on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Claims"><a class="ref-name" href="#jwt-Claims">jwt.Claims</a><a class="ref-of" href="#of-jwt-Claims">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L395" target="_blank" rel="noopener" title="jwt.Claims on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct Claims { iss: std.Option<str>, sub: std.Option<str>, aud: std.Option<Audience>, exp: std.Option<i64>, nbf: std.Option<i64>, iat: std.Option<i64>, jti: std.Option<str> }
@@ -440,7 +194,7 @@ pub struct Claims { iss: std.Option<str>, sub: std.Option<str>, aud: std.Option<
 
 RFC 7519 §4.1 registered JWT claims set.
 
-<div class="ref-item" id="jwt-Header"><a class="ref-name" href="#jwt-Header">jwt.Header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L270" target="_blank" rel="noopener" aria-label="jwt.Header on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Header"><a class="ref-name" href="#jwt-Header">jwt.Header</a><a class="ref-of" href="#of-jwt-Header">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L270" target="_blank" rel="noopener" title="jwt.Header on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct Header { alg: Algorithm, typ: std.Option<str>, cty: std.Option<str>, kid: std.Option<str> }
@@ -448,7 +202,7 @@ pub struct Header { alg: Algorithm, typ: std.Option<str>, cty: std.Option<str>, 
 
 Verified JWS protected header (RFC 7515 §4, RFC 7519 §5).
 
-<div class="ref-item" id="jwt-Limits"><a class="ref-name" href="#jwt-Limits">jwt.Limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L246" target="_blank" rel="noopener" aria-label="jwt.Limits on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Limits"><a class="ref-name" href="#jwt-Limits">jwt.Limits</a><a class="ref-of" href="#of-jwt-Limits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L246" target="_blank" rel="noopener" title="jwt.Limits on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct Limits { max_token_bytes: u64, max_header_bytes: u64, max_payload_bytes: u64, max_header_fields: u64, max_payload_fields: u64, max_audience_entries: u64 }
@@ -463,7 +217,7 @@ Bounded resource limits enforced before decoding or allocating untrusted tokens.
 - `max_payload_fields: u64`: Maximum top-level JSON fields in the payload (default: 256).
 - `max_audience_entries: u64`: Maximum entries in an `aud` claim array (default: 64).
 
-<div class="ref-item" id="jwt-RawHeader"><a class="ref-name" href="#jwt-RawHeader">jwt.RawHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L313" target="_blank" rel="noopener" aria-label="jwt.RawHeader on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-RawHeader"><a class="ref-name" href="#jwt-RawHeader">jwt.RawHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L313" target="_blank" rel="noopener" title="jwt.RawHeader on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct RawHeader { alg: str, typ: std.Option<str>, cty: std.Option<str>, kid: std.Option<str> }
@@ -476,7 +230,7 @@ When returned by `peek_raw_header_with`, the header is unverified and must only 
 for routing hints (such as `kid`) until `verify_with` succeeds. When returned inside
 `RawToken`, the signature has been accepted by the caller's verification callback.
 
-<div class="ref-item" id="jwt-RawToken"><a class="ref-name" href="#jwt-RawToken">jwt.RawToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L563" target="_blank" rel="noopener" aria-label="jwt.RawToken on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-RawToken"><a class="ref-name" href="#jwt-RawToken">jwt.RawToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L563" target="_blank" rel="noopener" title="jwt.RawToken on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct RawToken { header: RawHeader, claims: Claims, payload_json: str }
@@ -485,7 +239,20 @@ pub struct RawToken { header: RawHeader, claims: Claims, payload_json: str }
 Verified JWT returned by `verify_with`, decoded into its verified `RawHeader`, registered
 `Claims`, and strict-JSON `payload_json`.
 
-<div class="ref-item" id="jwt-Token"><a class="ref-name" href="#jwt-Token">jwt.Token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L539" target="_blank" rel="noopener" aria-label="jwt.Token on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-SigningKey"><a class="ref-name" href="#jwt-SigningKey">jwt.SigningKey</a><a class="ref-of" href="#of-jwt-SigningKey">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L108" target="_blank" rel="noopener" title="jwt.SigningKey on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub struct SigningKey
+```
+
+Algorithm-pinned JWT signing key backed by `std.crypto`.
+
+Intentionally non-`Copy` and redacted in `Show`. HMAC keys precompute their normalized
+`ipad`/`opad` SHA states once at construction and enforce RFC 7518 §3.2 minimum lengths
+(32 / 48 / 64 bytes for `HS256` / `HS384` / `HS512`). Call `SigningKey.wipe` to zeroize all
+key material in place.
+
+<div class="ref-item" id="jwt-Token"><a class="ref-name" href="#jwt-Token">jwt.Token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L539" target="_blank" rel="noopener" title="jwt.Token on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct Token { header: Header, claims: Claims, payload_json: str }
@@ -493,7 +260,7 @@ pub struct Token { header: Header, claims: Claims, payload_json: str }
 
 Verified JWT decoded into its protected header, registered claims, and raw payload JSON.
 
-<div class="ref-item" id="jwt-TypedToken"><a class="ref-name" href="#jwt-TypedToken">jwt.TypedToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L555" target="_blank" rel="noopener" aria-label="jwt.TypedToken on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-TypedToken"><a class="ref-name" href="#jwt-TypedToken">jwt.TypedToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L555" target="_blank" rel="noopener" title="jwt.TypedToken on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct TypedToken<T> { header: Header, payload: T }
@@ -502,7 +269,7 @@ pub struct TypedToken<T> { header: Header, payload: T }
 Verified JWT whose payload was decoded into a caller-defined `T: std.Json` struct after
 signature and registered-claim validation succeeded.
 
-<div class="ref-item" id="jwt-UnverifiedHeader"><a class="ref-name" href="#jwt-UnverifiedHeader">jwt.UnverifiedHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L299" target="_blank" rel="noopener" aria-label="jwt.UnverifiedHeader on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-UnverifiedHeader"><a class="ref-name" href="#jwt-UnverifiedHeader">jwt.UnverifiedHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L299" target="_blank" rel="noopener" title="jwt.UnverifiedHeader on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct UnverifiedHeader { alg: Algorithm, typ: std.Option<str>, cty: std.Option<str>, kid: std.Option<str> }
@@ -512,7 +279,7 @@ Protected header parsed from an unverified compact JWS token (for key lookup via
 
 Kept distinct from `Header` so untrusted headers cannot be confused with verified headers.
 
-<div class="ref-item" id="jwt-Validation"><a class="ref-name" href="#jwt-Validation">jwt.Validation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L480" target="_blank" rel="noopener" aria-label="jwt.Validation on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Validation"><a class="ref-name" href="#jwt-Validation">jwt.Validation</a><a class="ref-of" href="#of-jwt-Validation">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L480" target="_blank" rel="noopener" title="jwt.Validation on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct Validation { allowed_algorithms: AlgorithmSet, now: i64, leeway: u64, require_exp: bool, require_nbf: bool, require_iat: bool, require_iss: bool, require_aud: bool, require_sub: bool, require_jti: bool, reject_future_iat: bool, issuer: std.Option<str>, audience: std.Option<str>, subject: std.Option<str>, required_typ: std.Option<str>, limits: Limits }
@@ -540,7 +307,7 @@ and bounded `Limits`.
 - `required_typ: std.Option<str>`: When `.Some(want)`, require header `typ` to match `want` (ASCII case-insensitive; RFC 7519 §5.1 / RFC 8725 §3.11). A leading ASCII-case-insensitive `"application/"` prefix is stripped when the remainder is non-empty and contains no `'/'`, so `"application/JWT"` matches `"JWT"`.
 - `limits: Limits`: Resource caps enforced before decoding or allocating.
 
-<div class="ref-item" id="jwt-VerifiedClaims"><a class="ref-name" href="#jwt-VerifiedClaims">jwt.VerifiedClaims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L547" target="_blank" rel="noopener" aria-label="jwt.VerifiedClaims on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-VerifiedClaims"><a class="ref-name" href="#jwt-VerifiedClaims">jwt.VerifiedClaims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L547" target="_blank" rel="noopener" title="jwt.VerifiedClaims on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub struct VerifiedClaims { header: Header, claims: Claims }
@@ -548,9 +315,22 @@ pub struct VerifiedClaims { header: Header, claims: Claims }
 
 Verified JWT decoded into its protected header and registered claims without copying raw JSON.
 
-<p class="ref-kind">Enums</p>
+<div class="ref-item" id="jwt-VerifyingKey"><a class="ref-name" href="#jwt-VerifyingKey">jwt.VerifyingKey</a><a class="ref-of" href="#of-jwt-VerifyingKey">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L251" target="_blank" rel="noopener" title="jwt.VerifyingKey on GitHub">pkg/jwt/keys.blood ↗</a></div>
 
-<div class="ref-item" id="jwt-Algorithm"><a class="ref-name" href="#jwt-Algorithm">jwt.Algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L12" target="_blank" rel="noopener" aria-label="jwt.Algorithm on GitHub">source ↗</a></div>
+```blood sig
+pub struct VerifyingKey
+```
+
+Algorithm-pinned JWT verifying key backed by `std.crypto`.
+
+Intentionally non-`Copy` and redacted in `Show`. Symmetric keys cannot be used to verify
+asymmetric tokens and vice versa (RFC 8725 §3.1/§3.2). Call `VerifyingKey.wipe` to zeroize
+all key material in place.
+
+
+## Enums
+
+<div class="ref-item" id="jwt-Algorithm"><a class="ref-name" href="#jwt-Algorithm">jwt.Algorithm</a><a class="ref-of" href="#of-jwt-Algorithm">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L12" target="_blank" rel="noopener" title="jwt.Algorithm on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub enum Algorithm { HS256, HS384, HS512, EdDSA }
@@ -566,7 +346,7 @@ The unsecured `"none"` algorithm is intentionally absent and unconditionally rej
 - `HS512`: HMAC using SHA-512 (RFC 7518 §3.2; 64-byte tag, minimum 64-byte key).
 - `EdDSA`: EdDSA over Ed25519 (RFC 8037 §3.1; 64-byte signature, 32-byte seed/public key).
 
-<div class="ref-item" id="jwt-Audience"><a class="ref-name" href="#jwt-Audience">jwt.Audience</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L322" target="_blank" rel="noopener" aria-label="jwt.Audience on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Audience"><a class="ref-name" href="#jwt-Audience">jwt.Audience</a><a class="ref-of" href="#of-jwt-Audience">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L322" target="_blank" rel="noopener" title="jwt.Audience on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub enum Audience { Single (str), Many (std.Vec<str>) }
@@ -574,7 +354,7 @@ pub enum Audience { Single (str), Many (std.Vec<str>) }
 
 RFC 7519 §4.1.3 `aud` claim: either a single string or an array of strings.
 
-<div class="ref-item" id="jwt-ClaimName"><a class="ref-name" href="#jwt-ClaimName">jwt.ClaimName</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L157" target="_blank" rel="noopener" aria-label="jwt.ClaimName on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-ClaimName"><a class="ref-name" href="#jwt-ClaimName">jwt.ClaimName</a><a class="ref-of" href="#of-jwt-ClaimName">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L157" target="_blank" rel="noopener" title="jwt.ClaimName on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub enum ClaimName { Iss, Sub, Aud, Exp, Nbf, Iat, Jti }
@@ -582,7 +362,7 @@ pub enum ClaimName { Iss, Sub, Aud, Exp, Nbf, Iat, Jti }
 
 Registered RFC 7519 §4.1 claim name reported in claim validation errors.
 
-<div class="ref-item" id="jwt-Error"><a class="ref-name" href="#jwt-Error">jwt.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L183" target="_blank" rel="noopener" aria-label="jwt.Error on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Error"><a class="ref-name" href="#jwt-Error">jwt.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L183" target="_blank" rel="noopener" title="jwt.Error on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub enum Error { MalformedToken, TokenTooLarge { max: u64, actual: u64 }, InvalidBase64 { segment: Segment }, InvalidJson { segment: Segment, at: u64 }, DuplicateKey { segment: Segment }, InvalidHeader, UnsupportedHeaderParam, UnsupportedAlgorithm, EmptyAlgorithmPolicy, AlgorithmNotAllowed { actual: Algorithm }, KeyAlgorithmMismatch { key: Algorithm, token: Algorithm }, InvalidKeyLength { expected_min: u64, actual: u64 }, KeyWiped, InvalidSignature, InvalidType, InvalidClaimType { claim: ClaimName }, MissingClaim { claim: ClaimName }, Expired { exp: i64, now: i64 }, NotYetValid { nbf: i64, now: i64 }, IssuedInFuture { iat: i64, now: i64 }, InvalidIssuer, InvalidAudience, InvalidSubject, PayloadNotObject }
@@ -615,7 +395,7 @@ Errors raised by key construction, signing, parsing, and verification.
 - `InvalidSubject`: Token `sub` did not match `Validation.subject`.
 - `PayloadNotObject`: Payload passed to signing was not a single JSON object.
 
-<div class="ref-item" id="jwt-Segment"><a class="ref-name" href="#jwt-Segment">jwt.Segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L149" target="_blank" rel="noopener" aria-label="jwt.Segment on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-Segment"><a class="ref-name" href="#jwt-Segment">jwt.Segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L149" target="_blank" rel="noopener" title="jwt.Segment on GitHub">pkg/jwt/types.blood ↗</a></div>
 
 ```blood sig
 pub enum Segment { Header, Payload, Signature }
@@ -623,208 +403,10 @@ pub enum Segment { Header, Payload, Signature }
 
 Compact JWS segment identifier reported in decoding errors.
 
-<p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="jwt-MAX_EXTERNAL_SIG_BYTES"><a class="ref-name" href="#jwt-MAX_EXTERNAL_SIG_BYTES">jwt.MAX_EXTERNAL_SIG_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L242" target="_blank" rel="noopener" aria-label="jwt.MAX_EXTERNAL_SIG_BYTES on GitHub">source ↗</a></div>
+## Functions
 
-```blood sig
-pub const MAX_EXTERNAL_SIG_BYTES: u64
-```
-
-Maximum decoded signature length in bytes accepted by `verify_with` (1024 bytes; covers
-RSA-8192 without heap allocation).
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="jwt-Algorithm-as_str"><a class="ref-name" href="#jwt-Algorithm-as_str">jwt.Algorithm.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L25" target="_blank" rel="noopener" aria-label="jwt.Algorithm.as_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Algorithm.as_str(alg: Algorithm) -> str
-```
-
-Canonical JOSE `alg` header string for `alg`.
-
-<div class="ref-item" id="jwt-Algorithm-is_symmetric"><a class="ref-name" href="#jwt-Algorithm-is_symmetric">jwt.Algorithm.is_symmetric</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L89" target="_blank" rel="noopener" aria-label="jwt.Algorithm.is_symmetric on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Algorithm.is_symmetric(alg: Algorithm) -> bool
-```
-
-Whether `alg` uses a shared symmetric secret (`HS256`/`HS384`/`HS512`).
-
-<div class="ref-item" id="jwt-Algorithm-min_hmac_key_len"><a class="ref-name" href="#jwt-Algorithm-min_hmac_key_len">jwt.Algorithm.min_hmac_key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L78" target="_blank" rel="noopener" aria-label="jwt.Algorithm.min_hmac_key_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Algorithm.min_hmac_key_len(alg: Algorithm) -> u64
-```
-
-Minimum HMAC key length in bytes per RFC 7518 §3.2 (`0` for asymmetric `EdDSA`).
-
-<div class="ref-item" id="jwt-Algorithm-parse"><a class="ref-name" href="#jwt-Algorithm-parse">jwt.Algorithm.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L36" target="_blank" rel="noopener" aria-label="jwt.Algorithm.parse on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Algorithm.parse(s: str) -> Algorithm fails { Error }
-```
-
-Parses a JOSE `alg` string. Rejects `"none"` and any unsupported algorithm.
-
-<div class="ref-item" id="jwt-Algorithm-signature_len"><a class="ref-name" href="#jwt-Algorithm-signature_len">jwt.Algorithm.signature_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L56" target="_blank" rel="noopener" aria-label="jwt.Algorithm.signature_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Algorithm.signature_len(alg: Algorithm) -> u64
-```
-
-Raw signature or MAC length in bytes for `alg`.
-
-<div class="ref-item" id="jwt-AlgorithmSet-contains"><a class="ref-name" href="#jwt-AlgorithmSet-contains">jwt.AlgorithmSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L131" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.contains(set: AlgorithmSet, alg: Algorithm) -> bool
-```
-
-Whether `alg` is permitted by `set`.
-
-<div class="ref-item" id="jwt-AlgorithmSet-empty"><a class="ref-name" href="#jwt-AlgorithmSet-empty">jwt.AlgorithmSet.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L113" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.empty() -> AlgorithmSet
-```
-
-An empty algorithm policy (fails closed on verify).
-
-<div class="ref-item" id="jwt-AlgorithmSet-is_empty"><a class="ref-name" href="#jwt-AlgorithmSet-is_empty">jwt.AlgorithmSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L137" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.is_empty(set: AlgorithmSet) -> bool
-```
-
-Whether `set` permits no algorithms.
-
-<div class="ref-item" id="jwt-AlgorithmSet-len"><a class="ref-name" href="#jwt-AlgorithmSet-len">jwt.AlgorithmSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L143" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.len(set: AlgorithmSet) -> u64
-```
-
-Number of permitted algorithms in `set`.
-
-<div class="ref-item" id="jwt-AlgorithmSet-only"><a class="ref-name" href="#jwt-AlgorithmSet-only">jwt.AlgorithmSet.only</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L119" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.only on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.only(alg: Algorithm) -> AlgorithmSet
-```
-
-A policy permitting only `alg`.
-
-<div class="ref-item" id="jwt-AlgorithmSet-with"><a class="ref-name" href="#jwt-AlgorithmSet-with">jwt.AlgorithmSet.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L125" target="_blank" rel="noopener" aria-label="jwt.AlgorithmSet.with on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn AlgorithmSet.with(set: AlgorithmSet, alg: Algorithm) -> AlgorithmSet
-```
-
-Returns a new policy that also permits `alg`.
-
-<div class="ref-item" id="jwt-Audience-contains"><a class="ref-name" href="#jwt-Audience-contains">jwt.Audience.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L328" target="_blank" rel="noopener" aria-label="jwt.Audience.contains on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Audience.contains(aud: Audience, want: str) -> bool
-```
-
-Whether `aud` contains an exact match for `want`.
-
-<div class="ref-item" id="jwt-Audience-is_empty"><a class="ref-name" href="#jwt-Audience-is_empty">jwt.Audience.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L349" target="_blank" rel="noopener" aria-label="jwt.Audience.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Audience.is_empty(aud: Audience) -> bool
-```
-
-Whether `aud` has zero entries (an empty array).
-
-<div class="ref-item" id="jwt-Audience-len"><a class="ref-name" href="#jwt-Audience-len">jwt.Audience.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L341" target="_blank" rel="noopener" aria-label="jwt.Audience.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Audience.len(aud: Audience) -> u64
-```
-
-Number of audience entries.
-
-<div class="ref-item" id="jwt-ClaimName-as_str"><a class="ref-name" href="#jwt-ClaimName-as_str">jwt.ClaimName.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L169" target="_blank" rel="noopener" aria-label="jwt.ClaimName.as_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn ClaimName.as_str(c: ClaimName) -> str
-```
-
-Wire claim name for `c`.
-
-<div class="ref-item" id="jwt-Claims-empty"><a class="ref-name" href="#jwt-Claims-empty">jwt.Claims.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L407" target="_blank" rel="noopener" aria-label="jwt.Claims.empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Claims.empty() -> Claims
-```
-
-An empty registered claims set (every field `.None`).
-
-<div class="ref-item" id="jwt-Header-new"><a class="ref-name" href="#jwt-Header-new">jwt.Header.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L279" target="_blank" rel="noopener" aria-label="jwt.Header.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Header.new(alg: Algorithm) -> Header
-```
-
-Creates a standard JWT header (`typ: "JWT"`) for `alg`.
-
-<div class="ref-item" id="jwt-Header-with_kid"><a class="ref-name" href="#jwt-Header-with_kid">jwt.Header.with_kid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L285" target="_blank" rel="noopener" aria-label="jwt.Header.with_kid on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Header.with_kid(alg: Algorithm, kid: str) -> Header
-```
-
-Creates a standard JWT header (`typ: "JWT"`) with a key identifier `kid`.
-
-<div class="ref-item" id="jwt-Header-with_typ"><a class="ref-name" href="#jwt-Header-with_typ">jwt.Header.with_typ</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L291" target="_blank" rel="noopener" aria-label="jwt.Header.with_typ on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Header.with_typ(alg: Algorithm, typ: str) -> Header
-```
-
-Creates a header with explicit RFC 8725 §3.11 typing (for example `"at+jwt"`).
-
-<div class="ref-item" id="jwt-Limits-default"><a class="ref-name" href="#jwt-Limits-default">jwt.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L264" target="_blank" rel="noopener" aria-label="jwt.Limits.default on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Limits.default() -> Limits
-```
-
-Default defensive limits (16 KiB token/payload, 4 KiB header, 64 header fields, 256 payload
-fields, 64 audience entries).
-
-<div class="ref-item" id="jwt-Validation-new"><a class="ref-name" href="#jwt-Validation-new">jwt.Validation.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L521" target="_blank" rel="noopener" aria-label="jwt.Validation.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Validation.new(alg: Algorithm, now: i64) -> Validation
-```
-
-Builds a fail-closed `Validation` policy allowing only `alg` at supplied Unix time `now`.
-
-<div class="ref-item" id="jwt-Validation-with_algorithms"><a class="ref-name" href="#jwt-Validation-with_algorithms">jwt.Validation.with_algorithms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L530" target="_blank" rel="noopener" aria-label="jwt.Validation.with_algorithms on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Validation.with_algorithms(allowed: AlgorithmSet, now: i64) -> Validation
-```
-
-Builds a fail-closed `Validation` policy allowing `allowed` at supplied Unix time `now`.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="jwt-Eq_for_Algorithm">Eq for jwt.Algorithm</code> <code id="jwt-Eq_for_AlgorithmSet">Eq for jwt.AlgorithmSet</code> <code id="jwt-Eq_for_Audience">Eq for jwt.Audience</code> <code id="jwt-Eq_for_ClaimName">Eq for jwt.ClaimName</code> <code id="jwt-Eq_for_Claims">Eq for jwt.Claims</code> <code id="jwt-Eq_for_Error">Eq for jwt.Error</code> <code id="jwt-Eq_for_Header">Eq for jwt.Header</code> <code id="jwt-Eq_for_Limits">Eq for jwt.Limits</code> <code id="jwt-Eq_for_RawHeader">Eq for jwt.RawHeader</code> <code id="jwt-Eq_for_RawToken">Eq for jwt.RawToken</code> <code id="jwt-Eq_for_Segment">Eq for jwt.Segment</code> <code id="jwt-Eq_for_Token">Eq for jwt.Token</code> <code id="jwt-Eq_for_TypedToken">impl&lt;T> Eq for jwt.TypedToken&lt;T></code> <code id="jwt-Eq_for_UnverifiedHeader">Eq for jwt.UnverifiedHeader</code> <code id="jwt-Eq_for_Validation">Eq for jwt.Validation</code> <code id="jwt-Eq_for_VerifiedClaims">Eq for jwt.VerifiedClaims</code> <code id="jwt-Hash_for_Algorithm">Hash for jwt.Algorithm</code> <code id="jwt-Json_for_Audience">std.Json for jwt.Audience</code> <code id="jwt-Ord_for_Algorithm">Ord for jwt.Algorithm</code> <code id="jwt-Show_for_Algorithm">Show for jwt.Algorithm</code> <code id="jwt-Show_for_AlgorithmSet">Show for jwt.AlgorithmSet</code> <code id="jwt-Show_for_Audience">Show for jwt.Audience</code> <code id="jwt-Show_for_ClaimName">Show for jwt.ClaimName</code> <code id="jwt-Show_for_Claims">Show for jwt.Claims</code> <code id="jwt-Show_for_Error">Show for jwt.Error</code> <code id="jwt-Show_for_Header">Show for jwt.Header</code> <code id="jwt-Show_for_Limits">Show for jwt.Limits</code> <code id="jwt-Show_for_RawHeader">Show for jwt.RawHeader</code> <code id="jwt-Show_for_RawToken">Show for jwt.RawToken</code> <code id="jwt-Show_for_Segment">Show for jwt.Segment</code> <code id="jwt-Show_for_Token">Show for jwt.Token</code> <code id="jwt-Show_for_TypedToken">impl&lt;T> Show for jwt.TypedToken&lt;T></code> <code id="jwt-Show_for_UnverifiedHeader">Show for jwt.UnverifiedHeader</code> <code id="jwt-Show_for_Validation">Show for jwt.Validation</code> <code id="jwt-Show_for_VerifiedClaims">Show for jwt.VerifiedClaims</code></p>
-
-
-## pkg/jwt/verify.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood)
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="jwt-peek_header"><a class="ref-name" href="#jwt-peek_header">jwt.peek_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L460" target="_blank" rel="noopener" aria-label="jwt.peek_header on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-peek_header"><a class="ref-name" href="#jwt-peek_header">jwt.peek_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L460" target="_blank" rel="noopener" title="jwt.peek_header on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn peek_header(token: str) -> UnverifiedHeader fails { Error }
@@ -835,7 +417,7 @@ Parses the unverified protected header of a compact JWS token using default `Lim
 Use this only to read routing hints such as `kid` before choosing a `VerifyingKey`;
 never trust its contents until `verify`, `verify_claims`, or `verify_typed` succeeds.
 
-<div class="ref-item" id="jwt-peek_header_with"><a class="ref-name" href="#jwt-peek_header_with">jwt.peek_header_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L465" target="_blank" rel="noopener" aria-label="jwt.peek_header_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-peek_header_with"><a class="ref-name" href="#jwt-peek_header_with">jwt.peek_header_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L465" target="_blank" rel="noopener" title="jwt.peek_header_with on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn peek_header_with(token: str, limits: Limits) -> UnverifiedHeader fails { Error }
@@ -843,7 +425,7 @@ pub fn peek_header_with(token: str, limits: Limits) -> UnverifiedHeader fails { 
 
 Parses the unverified protected header of a compact JWS token using custom `limits`.
 
-<div class="ref-item" id="jwt-peek_raw_header_with"><a class="ref-name" href="#jwt-peek_raw_header_with">jwt.peek_raw_header_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L482" target="_blank" rel="noopener" aria-label="jwt.peek_raw_header_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-peek_raw_header_with"><a class="ref-name" href="#jwt-peek_raw_header_with">jwt.peek_raw_header_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L482" target="_blank" rel="noopener" title="jwt.peek_raw_header_with on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn peek_raw_header_with(token: str, limits: Limits = Limits.default()) -> RawHeader fails { Error }
@@ -861,7 +443,62 @@ rejected with `Error.UnsupportedAlgorithm` (an unsecured token with an empty sig
 `Error.MalformedToken` during compact framing). Never trust the returned fields until
 `verify_with` succeeds.
 
-<div class="ref-item" id="jwt-validate_claims"><a class="ref-name" href="#jwt-validate_claims">jwt.validate_claims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L850" target="_blank" rel="noopener" aria-label="jwt.validate_claims on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-sign"><a class="ref-name" href="#jwt-sign">jwt.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L297" target="_blank" rel="noopener" title="jwt.sign on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign(header: Header, claims: Claims, key: SigningKey) -> str fails { Error }
+```
+
+Signs registered `claims` into a compact JWS JWT string.
+
+<div class="ref-item" id="jwt-sign_into"><a class="ref-name" href="#jwt-sign_into">jwt.sign_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L284" target="_blank" rel="noopener" title="jwt.sign_into on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign_into(header: Header, claims: Claims, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+```
+
+Appends a signed compact JWT for registered `claims` into `out`.
+
+Reusing a pre-allocated `out` buffer achieves zero heap allocations for headers `<= 128` B
+and payloads `<= 2048` B.
+
+<div class="ref-item" id="jwt-sign_raw_payload"><a class="ref-name" href="#jwt-sign_raw_payload">jwt.sign_raw_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L423" target="_blank" rel="noopener" title="jwt.sign_raw_payload on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign_raw_payload(header: Header, payload_json: [u8], key: SigningKey) -> str fails { Error }
+```
+
+Validates that `payload_json` is a single strict RFC 8259 JSON object with no duplicate
+top-level member names, then signs it into a compact JWS JWT string.
+
+<div class="ref-item" id="jwt-sign_raw_payload_into"><a class="ref-name" href="#jwt-sign_raw_payload_into">jwt.sign_raw_payload_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L410" target="_blank" rel="noopener" title="jwt.sign_raw_payload_into on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign_raw_payload_into(header: Header, payload_json: [u8], key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+```
+
+Validates that `payload_json` is a single strict RFC 8259 JSON object with no duplicate
+top-level member names, then appends a signed compact JWT to `out`.
+
+<div class="ref-item" id="jwt-sign_typed"><a class="ref-name" href="#jwt-sign_typed">jwt.sign_typed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L393" target="_blank" rel="noopener" title="jwt.sign_typed on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign_typed<T: std.Json>(header: Header, payload: T, key: SigningKey) -> str fails { Error }
+```
+
+Signs any `T: std.Json` object payload into a compact JWS JWT string.
+
+<div class="ref-item" id="jwt-sign_typed_into"><a class="ref-name" href="#jwt-sign_typed_into">jwt.sign_typed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood#L372" target="_blank" rel="noopener" title="jwt.sign_typed_into on GitHub">pkg/jwt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn sign_typed_into<T: std.Json>(header: Header, payload: T, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+```
+
+Appends a signed compact JWT for any `T: std.Json` object payload into `out`.
+
+Fails `Error.PayloadNotObject` if `payload` does not serialize to a JSON object.
+
+<div class="ref-item" id="jwt-validate_claims"><a class="ref-name" href="#jwt-validate_claims">jwt.validate_claims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L850" target="_blank" rel="noopener" title="jwt.validate_claims on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn validate_claims(claims: Claims, validation: Validation) fails { Error }
@@ -870,7 +507,7 @@ pub fn validate_claims(claims: Claims, validation: Validation) fails { Error }
 Validates registered `claims` against `validation` using the supplied `validation.now`
 timestamp and `validation.leeway` (overflow-safe).
 
-<div class="ref-item" id="jwt-verify"><a class="ref-name" href="#jwt-verify">jwt.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1019" target="_blank" rel="noopener" aria-label="jwt.verify on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-verify"><a class="ref-name" href="#jwt-verify">jwt.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1019" target="_blank" rel="noopener" title="jwt.verify on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn verify(token: str, key: VerifyingKey, validation: Validation) -> Token fails { Error }
@@ -879,7 +516,7 @@ pub fn verify(token: str, key: VerifyingKey, validation: Validation) -> Token fa
 Verifies a compact JWT's signature and registered claims, returning the verified header,
 registered `Claims`, and strict-JSON `payload_json`.
 
-<div class="ref-item" id="jwt-verify_claims"><a class="ref-name" href="#jwt-verify_claims">jwt.verify_claims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L970" target="_blank" rel="noopener" aria-label="jwt.verify_claims on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-verify_claims"><a class="ref-name" href="#jwt-verify_claims">jwt.verify_claims</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L970" target="_blank" rel="noopener" title="jwt.verify_claims on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn verify_claims(token: str, key: VerifyingKey, validation: Validation) -> VerifiedClaims fails { Error }
@@ -888,7 +525,7 @@ pub fn verify_claims(token: str, key: VerifyingKey, validation: Validation) -> V
 Verifies a compact JWT's signature and registered claims, returning the verified header and
 registered `Claims` without allocating a copy of the raw payload JSON.
 
-<div class="ref-item" id="jwt-verify_typed"><a class="ref-name" href="#jwt-verify_typed">jwt.verify_typed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1140" target="_blank" rel="noopener" aria-label="jwt.verify_typed on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-verify_typed"><a class="ref-name" href="#jwt-verify_typed">jwt.verify_typed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1140" target="_blank" rel="noopener" title="jwt.verify_typed on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn verify_typed<T: std.Json>(token: str, key: VerifyingKey, validation: Validation) -> TypedToken<T> fails { Error }
@@ -897,7 +534,7 @@ pub fn verify_typed<T: std.Json>(token: str, key: VerifyingKey, validation: Vali
 Verifies a compact JWT's signature and registered claims, then decodes the verified payload
 JSON into `T: std.Json`.
 
-<div class="ref-item" id="jwt-verify_with"><a class="ref-name" href="#jwt-verify_with">jwt.verify_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1051" target="_blank" rel="noopener" aria-label="jwt.verify_with on GitHub">source ↗</a></div>
+<div class="ref-item" id="jwt-verify_with"><a class="ref-name" href="#jwt-verify_with">jwt.verify_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood#L1051" target="_blank" rel="noopener" title="jwt.verify_with on GitHub">pkg/jwt/verify.blood ↗</a></div>
 
 ```blood sig
 pub fn verify_with(token: str, allowed_algs: [str], validation: Validation, max_sig_bytes: u64, verify_sig: (RawHeader, [u8], [u8]) -> bool) -> RawToken fails { Error }
@@ -929,3 +566,366 @@ algorithm-specific signature length and format (`max_sig_bytes` is only an upper
 verify over the unchanged `signing_input`, and return `false` on missing keys, malformed
 signatures, or verification failure.
 
+
+## Methods
+
+<p class="ref-owner" id="of-jwt-Algorithm"><a href="#jwt-Algorithm">jwt.Algorithm</a></p>
+
+<div class="ref-item" id="jwt-Algorithm-as_str"><a class="ref-name" href="#jwt-Algorithm-as_str">jwt.Algorithm.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L25" target="_blank" rel="noopener" title="jwt.Algorithm.as_str on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Algorithm.as_str(alg: Algorithm) -> str
+```
+
+Canonical JOSE `alg` header string for `alg`.
+
+<div class="ref-item" id="jwt-Algorithm-is_symmetric"><a class="ref-name" href="#jwt-Algorithm-is_symmetric">jwt.Algorithm.is_symmetric</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L89" target="_blank" rel="noopener" title="jwt.Algorithm.is_symmetric on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Algorithm.is_symmetric(alg: Algorithm) -> bool
+```
+
+Whether `alg` uses a shared symmetric secret (`HS256`/`HS384`/`HS512`).
+
+<div class="ref-item" id="jwt-Algorithm-min_hmac_key_len"><a class="ref-name" href="#jwt-Algorithm-min_hmac_key_len">jwt.Algorithm.min_hmac_key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L78" target="_blank" rel="noopener" title="jwt.Algorithm.min_hmac_key_len on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Algorithm.min_hmac_key_len(alg: Algorithm) -> u64
+```
+
+Minimum HMAC key length in bytes per RFC 7518 §3.2 (`0` for asymmetric `EdDSA`).
+
+<div class="ref-item" id="jwt-Algorithm-parse"><a class="ref-name" href="#jwt-Algorithm-parse">jwt.Algorithm.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L36" target="_blank" rel="noopener" title="jwt.Algorithm.parse on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Algorithm.parse(s: str) -> Algorithm fails { Error }
+```
+
+Parses a JOSE `alg` string. Rejects `"none"` and any unsupported algorithm.
+
+<div class="ref-item" id="jwt-Algorithm-signature_len"><a class="ref-name" href="#jwt-Algorithm-signature_len">jwt.Algorithm.signature_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L56" target="_blank" rel="noopener" title="jwt.Algorithm.signature_len on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Algorithm.signature_len(alg: Algorithm) -> u64
+```
+
+Raw signature or MAC length in bytes for `alg`.
+
+<p class="ref-owner" id="of-jwt-AlgorithmSet"><a href="#jwt-AlgorithmSet">jwt.AlgorithmSet</a></p>
+
+<div class="ref-item" id="jwt-AlgorithmSet-contains"><a class="ref-name" href="#jwt-AlgorithmSet-contains">jwt.AlgorithmSet.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L131" target="_blank" rel="noopener" title="jwt.AlgorithmSet.contains on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.contains(set: AlgorithmSet, alg: Algorithm) -> bool
+```
+
+Whether `alg` is permitted by `set`.
+
+<div class="ref-item" id="jwt-AlgorithmSet-empty"><a class="ref-name" href="#jwt-AlgorithmSet-empty">jwt.AlgorithmSet.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L113" target="_blank" rel="noopener" title="jwt.AlgorithmSet.empty on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.empty() -> AlgorithmSet
+```
+
+An empty algorithm policy (fails closed on verify).
+
+<div class="ref-item" id="jwt-AlgorithmSet-is_empty"><a class="ref-name" href="#jwt-AlgorithmSet-is_empty">jwt.AlgorithmSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L137" target="_blank" rel="noopener" title="jwt.AlgorithmSet.is_empty on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.is_empty(set: AlgorithmSet) -> bool
+```
+
+Whether `set` permits no algorithms.
+
+<div class="ref-item" id="jwt-AlgorithmSet-len"><a class="ref-name" href="#jwt-AlgorithmSet-len">jwt.AlgorithmSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L143" target="_blank" rel="noopener" title="jwt.AlgorithmSet.len on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.len(set: AlgorithmSet) -> u64
+```
+
+Number of permitted algorithms in `set`.
+
+<div class="ref-item" id="jwt-AlgorithmSet-only"><a class="ref-name" href="#jwt-AlgorithmSet-only">jwt.AlgorithmSet.only</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L119" target="_blank" rel="noopener" title="jwt.AlgorithmSet.only on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.only(alg: Algorithm) -> AlgorithmSet
+```
+
+A policy permitting only `alg`.
+
+<div class="ref-item" id="jwt-AlgorithmSet-with"><a class="ref-name" href="#jwt-AlgorithmSet-with">jwt.AlgorithmSet.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L125" target="_blank" rel="noopener" title="jwt.AlgorithmSet.with on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn AlgorithmSet.with(set: AlgorithmSet, alg: Algorithm) -> AlgorithmSet
+```
+
+Returns a new policy that also permits `alg`.
+
+<p class="ref-owner" id="of-jwt-Audience"><a href="#jwt-Audience">jwt.Audience</a></p>
+
+<div class="ref-item" id="jwt-Audience-contains"><a class="ref-name" href="#jwt-Audience-contains">jwt.Audience.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L328" target="_blank" rel="noopener" title="jwt.Audience.contains on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Audience.contains(aud: Audience, want: str) -> bool
+```
+
+Whether `aud` contains an exact match for `want`.
+
+<div class="ref-item" id="jwt-Audience-is_empty"><a class="ref-name" href="#jwt-Audience-is_empty">jwt.Audience.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L349" target="_blank" rel="noopener" title="jwt.Audience.is_empty on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Audience.is_empty(aud: Audience) -> bool
+```
+
+Whether `aud` has zero entries (an empty array).
+
+<div class="ref-item" id="jwt-Audience-len"><a class="ref-name" href="#jwt-Audience-len">jwt.Audience.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L341" target="_blank" rel="noopener" title="jwt.Audience.len on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Audience.len(aud: Audience) -> u64
+```
+
+Number of audience entries.
+
+<p class="ref-owner" id="of-jwt-ClaimName"><a href="#jwt-ClaimName">jwt.ClaimName</a></p>
+
+<div class="ref-item" id="jwt-ClaimName-as_str"><a class="ref-name" href="#jwt-ClaimName-as_str">jwt.ClaimName.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L169" target="_blank" rel="noopener" title="jwt.ClaimName.as_str on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn ClaimName.as_str(c: ClaimName) -> str
+```
+
+Wire claim name for `c`.
+
+<p class="ref-owner" id="of-jwt-Claims"><a href="#jwt-Claims">jwt.Claims</a></p>
+
+<div class="ref-item" id="jwt-Claims-empty"><a class="ref-name" href="#jwt-Claims-empty">jwt.Claims.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L407" target="_blank" rel="noopener" title="jwt.Claims.empty on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Claims.empty() -> Claims
+```
+
+An empty registered claims set (every field `.None`).
+
+<p class="ref-owner" id="of-jwt-Header"><a href="#jwt-Header">jwt.Header</a></p>
+
+<div class="ref-item" id="jwt-Header-new"><a class="ref-name" href="#jwt-Header-new">jwt.Header.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L279" target="_blank" rel="noopener" title="jwt.Header.new on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Header.new(alg: Algorithm) -> Header
+```
+
+Creates a standard JWT header (`typ: "JWT"`) for `alg`.
+
+<div class="ref-item" id="jwt-Header-with_kid"><a class="ref-name" href="#jwt-Header-with_kid">jwt.Header.with_kid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L285" target="_blank" rel="noopener" title="jwt.Header.with_kid on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Header.with_kid(alg: Algorithm, kid: str) -> Header
+```
+
+Creates a standard JWT header (`typ: "JWT"`) with a key identifier `kid`.
+
+<div class="ref-item" id="jwt-Header-with_typ"><a class="ref-name" href="#jwt-Header-with_typ">jwt.Header.with_typ</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L291" target="_blank" rel="noopener" title="jwt.Header.with_typ on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Header.with_typ(alg: Algorithm, typ: str) -> Header
+```
+
+Creates a header with explicit RFC 8725 §3.11 typing (for example `"at+jwt"`).
+
+<p class="ref-owner" id="of-jwt-Limits"><a href="#jwt-Limits">jwt.Limits</a></p>
+
+<div class="ref-item" id="jwt-Limits-default"><a class="ref-name" href="#jwt-Limits-default">jwt.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L264" target="_blank" rel="noopener" title="jwt.Limits.default on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Limits.default() -> Limits
+```
+
+Default defensive limits (16 KiB token/payload, 4 KiB header, 64 header fields, 256 payload
+fields, 64 audience entries).
+
+<p class="ref-owner" id="of-jwt-SigningKey"><a href="#jwt-SigningKey">jwt.SigningKey</a></p>
+
+<div class="ref-item" id="jwt-SigningKey-algorithm"><a class="ref-name" href="#jwt-SigningKey-algorithm">jwt.SigningKey.algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L156" target="_blank" rel="noopener" title="jwt.SigningKey.algorithm on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.algorithm(k: SigningKey) -> Algorithm
+```
+
+The algorithm pinned to `k`.
+
+<div class="ref-item" id="jwt-SigningKey-ed25519_from_array"><a class="ref-name" href="#jwt-SigningKey-ed25519_from_array">jwt.SigningKey.ed25519_from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L148" target="_blank" rel="noopener" title="jwt.SigningKey.ed25519_from_array on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.ed25519_from_array(seed: [u8; 32]) -> SigningKey
+```
+
+Constructs an `EdDSA` (Ed25519) signing key from a fixed 32-byte seed array.
+
+<div class="ref-item" id="jwt-SigningKey-ed25519_seed"><a class="ref-name" href="#jwt-SigningKey-ed25519_seed">jwt.SigningKey.ed25519_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L137" target="_blank" rel="noopener" title="jwt.SigningKey.ed25519_seed on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.ed25519_seed(seed: [u8]) -> SigningKey fails { Error }
+```
+
+Constructs an `EdDSA` (Ed25519) signing key from a 32-byte RFC 8032 seed slice.
+
+<div class="ref-item" id="jwt-SigningKey-hs256"><a class="ref-name" href="#jwt-SigningKey-hs256">jwt.SigningKey.hs256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L113" target="_blank" rel="noopener" title="jwt.SigningKey.hs256 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.hs256(secret: [u8]) -> SigningKey fails { Error }
+```
+
+Constructs an `HS256` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 32`.
+
+<div class="ref-item" id="jwt-SigningKey-hs384"><a class="ref-name" href="#jwt-SigningKey-hs384">jwt.SigningKey.hs384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L121" target="_blank" rel="noopener" title="jwt.SigningKey.hs384 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.hs384(secret: [u8]) -> SigningKey fails { Error }
+```
+
+Constructs an `HS384` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 48`.
+
+<div class="ref-item" id="jwt-SigningKey-hs512"><a class="ref-name" href="#jwt-SigningKey-hs512">jwt.SigningKey.hs512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L129" target="_blank" rel="noopener" title="jwt.SigningKey.hs512 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.hs512(secret: [u8]) -> SigningKey fails { Error }
+```
+
+Constructs an `HS512` signing key. Fails `Error.InvalidKeyLength` if `secret.len() < 64`.
+
+<div class="ref-item" id="jwt-SigningKey-is_wiped"><a class="ref-name" href="#jwt-SigningKey-is_wiped">jwt.SigningKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L162" target="_blank" rel="noopener" title="jwt.SigningKey.is_wiped on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.is_wiped(k: SigningKey) -> bool
+```
+
+Whether `k` has been wiped via `SigningKey.wipe`.
+
+<div class="ref-item" id="jwt-SigningKey-verifying_key"><a class="ref-name" href="#jwt-SigningKey-verifying_key">jwt.SigningKey.verifying_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L173" target="_blank" rel="noopener" title="jwt.SigningKey.verifying_key on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.verifying_key(k: SigningKey) -> VerifyingKey fails { Error }
+```
+
+Derives the matching `VerifyingKey` (the Ed25519 public key for `EdDSA`, or a forked
+precomputed HMAC state for `HS256`/`HS384`/`HS512`).
+
+<div class="ref-item" id="jwt-SigningKey-wipe"><a class="ref-name" href="#jwt-SigningKey-wipe">jwt.SigningKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L167" target="_blank" rel="noopener" title="jwt.SigningKey.wipe on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn SigningKey.wipe(mut k: SigningKey)
+```
+
+Zeroizes all key material in `k` in place using DSE-proof volatile wipes.
+
+<p class="ref-owner" id="of-jwt-Validation"><a href="#jwt-Validation">jwt.Validation</a></p>
+
+<div class="ref-item" id="jwt-Validation-new"><a class="ref-name" href="#jwt-Validation-new">jwt.Validation.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L521" target="_blank" rel="noopener" title="jwt.Validation.new on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Validation.new(alg: Algorithm, now: i64) -> Validation
+```
+
+Builds a fail-closed `Validation` policy allowing only `alg` at supplied Unix time `now`.
+
+<div class="ref-item" id="jwt-Validation-with_algorithms"><a class="ref-name" href="#jwt-Validation-with_algorithms">jwt.Validation.with_algorithms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L530" target="_blank" rel="noopener" title="jwt.Validation.with_algorithms on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub fn Validation.with_algorithms(allowed: AlgorithmSet, now: i64) -> Validation
+```
+
+Builds a fail-closed `Validation` policy allowing `allowed` at supplied Unix time `now`.
+
+<p class="ref-owner" id="of-jwt-VerifyingKey"><a href="#jwt-VerifyingKey">jwt.VerifyingKey</a></p>
+
+<div class="ref-item" id="jwt-VerifyingKey-algorithm"><a class="ref-name" href="#jwt-VerifyingKey-algorithm">jwt.VerifyingKey.algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L299" target="_blank" rel="noopener" title="jwt.VerifyingKey.algorithm on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.algorithm(k: VerifyingKey) -> Algorithm
+```
+
+The algorithm pinned to `k`.
+
+<div class="ref-item" id="jwt-VerifyingKey-ed25519_from_array"><a class="ref-name" href="#jwt-VerifyingKey-ed25519_from_array">jwt.VerifyingKey.ed25519_from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L291" target="_blank" rel="noopener" title="jwt.VerifyingKey.ed25519_from_array on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.ed25519_from_array(public_key: [u8; 32]) -> VerifyingKey
+```
+
+Constructs an `EdDSA` (Ed25519) verifying key from a fixed 32-byte public key array.
+
+<div class="ref-item" id="jwt-VerifyingKey-ed25519_public"><a class="ref-name" href="#jwt-VerifyingKey-ed25519_public">jwt.VerifyingKey.ed25519_public</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L280" target="_blank" rel="noopener" title="jwt.VerifyingKey.ed25519_public on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.ed25519_public(public_key: [u8]) -> VerifyingKey fails { Error }
+```
+
+Constructs an `EdDSA` (Ed25519) verifying key from a 32-byte RFC 8032 public key slice.
+
+<div class="ref-item" id="jwt-VerifyingKey-hs256"><a class="ref-name" href="#jwt-VerifyingKey-hs256">jwt.VerifyingKey.hs256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L256" target="_blank" rel="noopener" title="jwt.VerifyingKey.hs256 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.hs256(secret: [u8]) -> VerifyingKey fails { Error }
+```
+
+Constructs an `HS256` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 32`.
+
+<div class="ref-item" id="jwt-VerifyingKey-hs384"><a class="ref-name" href="#jwt-VerifyingKey-hs384">jwt.VerifyingKey.hs384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L264" target="_blank" rel="noopener" title="jwt.VerifyingKey.hs384 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.hs384(secret: [u8]) -> VerifyingKey fails { Error }
+```
+
+Constructs an `HS384` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 48`.
+
+<div class="ref-item" id="jwt-VerifyingKey-hs512"><a class="ref-name" href="#jwt-VerifyingKey-hs512">jwt.VerifyingKey.hs512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L272" target="_blank" rel="noopener" title="jwt.VerifyingKey.hs512 on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.hs512(secret: [u8]) -> VerifyingKey fails { Error }
+```
+
+Constructs an `HS512` verifying key. Fails `Error.InvalidKeyLength` if `secret.len() < 64`.
+
+<div class="ref-item" id="jwt-VerifyingKey-is_wiped"><a class="ref-name" href="#jwt-VerifyingKey-is_wiped">jwt.VerifyingKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L305" target="_blank" rel="noopener" title="jwt.VerifyingKey.is_wiped on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.is_wiped(k: VerifyingKey) -> bool
+```
+
+Whether `k` has been wiped via `VerifyingKey.wipe`.
+
+<div class="ref-item" id="jwt-VerifyingKey-wipe"><a class="ref-name" href="#jwt-VerifyingKey-wipe">jwt.VerifyingKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood#L310" target="_blank" rel="noopener" title="jwt.VerifyingKey.wipe on GitHub">pkg/jwt/keys.blood ↗</a></div>
+
+```blood sig
+pub fn VerifyingKey.wipe(mut k: VerifyingKey)
+```
+
+Zeroizes all key material in `k` in place using DSE-proof volatile wipes.
+
+
+## Constants
+
+<div class="ref-item" id="jwt-MAX_EXTERNAL_SIG_BYTES"><a class="ref-name" href="#jwt-MAX_EXTERNAL_SIG_BYTES">jwt.MAX_EXTERNAL_SIG_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood#L242" target="_blank" rel="noopener" title="jwt.MAX_EXTERNAL_SIG_BYTES on GitHub">pkg/jwt/types.blood ↗</a></div>
+
+```blood sig
+pub const MAX_EXTERNAL_SIG_BYTES: u64
+```
+
+Maximum decoded signature length in bytes accepted by `verify_with` (1024 bytes; covers
+RSA-8192 without heap allocation).
+
+
+## Trait implementations
+
+<p class="ref-impls"><code id="jwt-crypto_Wipe_for_SigningKey">std.crypto.Wipe for jwt.SigningKey</code> <code id="jwt-crypto_Wipe_for_VerifyingKey">std.crypto.Wipe for jwt.VerifyingKey</code> <code id="jwt-Eq_for_Algorithm">Eq for jwt.Algorithm</code> <code id="jwt-Eq_for_AlgorithmSet">Eq for jwt.AlgorithmSet</code> <code id="jwt-Eq_for_Audience">Eq for jwt.Audience</code> <code id="jwt-Eq_for_ClaimName">Eq for jwt.ClaimName</code> <code id="jwt-Eq_for_Claims">Eq for jwt.Claims</code> <code id="jwt-Eq_for_Error">Eq for jwt.Error</code> <code id="jwt-Eq_for_Header">Eq for jwt.Header</code> <code id="jwt-Eq_for_Limits">Eq for jwt.Limits</code> <code id="jwt-Eq_for_RawHeader">Eq for jwt.RawHeader</code> <code id="jwt-Eq_for_RawToken">Eq for jwt.RawToken</code> <code id="jwt-Eq_for_Segment">Eq for jwt.Segment</code> <code id="jwt-Eq_for_Token">Eq for jwt.Token</code> <code id="jwt-Eq_for_TypedToken">impl&lt;T> Eq for jwt.TypedToken&lt;T></code> <code id="jwt-Eq_for_UnverifiedHeader">Eq for jwt.UnverifiedHeader</code> <code id="jwt-Eq_for_Validation">Eq for jwt.Validation</code> <code id="jwt-Eq_for_VerifiedClaims">Eq for jwt.VerifiedClaims</code> <code id="jwt-Hash_for_Algorithm">Hash for jwt.Algorithm</code> <code id="jwt-Json_for_Audience">std.Json for jwt.Audience</code> <code id="jwt-Ord_for_Algorithm">Ord for jwt.Algorithm</code> <code id="jwt-Show_for_Algorithm">Show for jwt.Algorithm</code> <code id="jwt-Show_for_AlgorithmSet">Show for jwt.AlgorithmSet</code> <code id="jwt-Show_for_Audience">Show for jwt.Audience</code> <code id="jwt-Show_for_ClaimName">Show for jwt.ClaimName</code> <code id="jwt-Show_for_Claims">Show for jwt.Claims</code> <code id="jwt-Show_for_Error">Show for jwt.Error</code> <code id="jwt-Show_for_Header">Show for jwt.Header</code> <code id="jwt-Show_for_Limits">Show for jwt.Limits</code> <code id="jwt-Show_for_RawHeader">Show for jwt.RawHeader</code> <code id="jwt-Show_for_RawToken">Show for jwt.RawToken</code> <code id="jwt-Show_for_Segment">Show for jwt.Segment</code> <code id="jwt-Show_for_SigningKey">std.Show for jwt.SigningKey</code> <code id="jwt-Show_for_Token">Show for jwt.Token</code> <code id="jwt-Show_for_TypedToken">impl&lt;T> Show for jwt.TypedToken&lt;T></code> <code id="jwt-Show_for_UnverifiedHeader">Show for jwt.UnverifiedHeader</code> <code id="jwt-Show_for_Validation">Show for jwt.Validation</code> <code id="jwt-Show_for_VerifiedClaims">Show for jwt.VerifiedClaims</code> <code id="jwt-Show_for_VerifyingKey">std.Show for jwt.VerifyingKey</code></p>
+
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/jwt/encode.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/encode.blood) | 6 |
+| [pkg/jwt/keys.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/keys.blood) | 19 |
+| [pkg/jwt/types.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/types.blood) | 39 |
+| [pkg/jwt/verify.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jwt/verify.blood) | 8 |

@@ -133,18 +133,9 @@
 .src-view .code { overflow-x: auto; padding-left: 16px; padding-right: 16px; }
 .src-view .code code { background: none; border: 0; padding: 0; font: inherit; }
 
-/* Footer, as on the docs site. */
-.site-foot { border-top: 1px solid var(--line); background: var(--bg-2); font-size: 14px; }
-.foot-in { max-width: 1480px; margin: 0 auto; padding: 48px 56px 56px; display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); gap: 36px 40px; }
-.foot-about p { margin: 0 0 20px; max-width: 400px; line-height: 1.7; color: var(--ink-2); }
-.foot-about b { color: var(--ink); font-weight: 600; }
-.foot-in nav { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
-.foot-in h2 { font: 500 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 4px 0 6px; }
-.foot-in a { color: var(--ink-2); }
-.foot-in a:hover { color: var(--red-ink); text-decoration: none; }
-.foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
-.foot-in a.foot-src:hover { border-color: var(--red-line); background: var(--red-soft); color: var(--ink); }
-@media (max-width: 860px) { .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; padding: 36px 20px 44px; } .foot-about { grid-column: 1 / -1; } }
+/* Footer: one more column than on the docs site. */
+@media (min-width: 861px) { .foot-in { grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .foot-about .scanned { margin: -8px 0 20px; font-size: 13px; color: var(--ink-3); }
 .foot-about .scanned time { color: var(--ink-2); border-bottom: 1px dotted var(--line-2); cursor: help; }
 
@@ -167,8 +158,11 @@
 .parts-key i { width: 11px; height: 11px; border-radius: 2px; }
 .parts-key small { color: var(--ink-2); font-weight: 600; }
 .parts figcaption { font-size: 12.5px; color: var(--ink-2); }
-.pk-layout .content h3 { border-left: 2px solid var(--red); padding-left: 12px; }
-.pk-layout .content td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink); }
-.pk-layout .content td:nth-child(2) { font: 600 15px/1.4 var(--mono); color: var(--red-ink); text-align: right; }
-.pk-layout .content th:nth-child(2) { text-align: right; }
+.prose .content h3 { border-left: 2px solid var(--red); padding-left: 12px; }
+:is(.prose .content, .score-lines) td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink); }
+:is(.prose .content, .score-lines) td:nth-child(2) { font: 600 15px/1.4 var(--mono); color: var(--red-ink); text-align: right; }
+:is(.prose .content, .score-lines) th:nth-child(2) { text-align: right; }
 @media (max-width: 640px) { .two-nums { grid-template-columns: minmax(0, 1fr); } .part b { font-size: 11px; } }
+
+/* On a phone the bar has room for the package's name but not for the way to it, which the logo is too. */
+@media (max-width: 480px) { .ref-page .crumbs a { display: none; } }

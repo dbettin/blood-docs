@@ -110,32 +110,11 @@ provide { secp256k1.Native } {
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/secp256k1/ffi.blood](#pkg-secp256k1-ffi-blood) | 2 |
-| [pkg/secp256k1/secp256k1.blood](#pkg-secp256k1-secp256k1-blood) | 38 |
+<div class="ref-start"></div>
 
-## pkg/secp256k1/ffi.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood)
-
-<p class="ref-kind">Services</p>
-
-<div class="ref-item" id="secp256k1-Native"><a class="ref-name" href="#secp256k1-Native">secp256k1.Native</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood#L47" target="_blank" rel="noopener" aria-label="secp256k1.Native on GitHub">source ↗</a></div>
-
-```blood sig
-pub shareable extern service Native
-```
-
-Narrow `extern service` binding only the 14 `libsecp256k1` C symbols required for public key
-parsing/serialization, ECDSA verification/normalization, and ECDSA public key recovery.
-
-Wire `provide { secp256k1.Native }` at a program root or test. No secret-key, signing, RNG,
-or callback-mutation symbols are imported.
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="secp256k1-Context"><a class="ref-name" href="#secp256k1-Context">secp256k1.Context</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood#L38" target="_blank" rel="noopener" aria-label="secp256k1.Context on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Context"><a class="ref-name" href="#secp256k1-Context">secp256k1.Context</a><a class="ref-of" href="#of-secp256k1-Context">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood#L38" target="_blank" rel="noopener" title="secp256k1.Context on GitHub">pkg/secp256k1/ffi.blood ↗</a></div>
 
 ```blood sig
 pub linear struct Context
@@ -149,14 +128,7 @@ verification, and recovery calls. `Context` is `linear` and not `std.Shareable`:
 read-only use is allowed through concrete scoped worker borrows such as a `std.tasks.par_map`
 callback, not through `std.Shareable`-bounded APIs.
 
-
-## pkg/secp256k1/secp256k1.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="secp256k1-Message"><a class="ref-name" href="#secp256k1-Message">secp256k1.Message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L70" target="_blank" rel="noopener" aria-label="secp256k1.Message on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Message"><a class="ref-name" href="#secp256k1-Message">secp256k1.Message</a><a class="ref-of" href="#of-secp256k1-Message">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L70" target="_blank" rel="noopener" title="secp256k1.Message on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub struct Message
@@ -169,7 +141,7 @@ Callers must hash application messages with a cryptographic hash function (for e
 existential forgery. Matching SEC 1 and `libsecp256k1`, `Context.verify` and
 `Context.recover` interpret the 32-byte big-endian digest modulo the curve order `n`.
 
-<div class="ref-item" id="secp256k1-NormalizedSignature"><a class="ref-name" href="#secp256k1-NormalizedSignature">secp256k1.NormalizedSignature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L168" target="_blank" rel="noopener" aria-label="secp256k1.NormalizedSignature on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-NormalizedSignature"><a class="ref-name" href="#secp256k1-NormalizedSignature">secp256k1.NormalizedSignature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L168" target="_blank" rel="noopener" title="secp256k1.NormalizedSignature on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub struct NormalizedSignature { signature: Signature, was_high_s: bool }
@@ -183,7 +155,7 @@ and `.clone()` creates an independent copy when needed.
 - `signature: Signature`: Signature in canonical lower-S form (`S <= floor(n / 2)`).
 - `was_high_s: bool`: `true` when the input signature had high-S and was negated modulo `n`; `false` if already lower-S.
 
-<div class="ref-item" id="secp256k1-PublicKey"><a class="ref-name" href="#secp256k1-PublicKey">secp256k1.PublicKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L141" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey"><a class="ref-name" href="#secp256k1-PublicKey">secp256k1.PublicKey</a><a class="ref-of" href="#of-secp256k1-PublicKey">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L141" target="_blank" rel="noopener" title="secp256k1.PublicKey on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub struct PublicKey
@@ -199,7 +171,7 @@ same process, but their internal bytes are opaque and not portable across proces
 or `libsecp256k1` versions. Per `secp256k1.h`, compare keys via `PublicKey.equals` or
 `PublicKey.compare`, or serialize with `PublicKey.to_compressed` / `PublicKey.to_uncompressed`.
 
-<div class="ref-item" id="secp256k1-RecoverableSignature"><a class="ref-name" href="#secp256k1-RecoverableSignature">secp256k1.RecoverableSignature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L184" target="_blank" rel="noopener" aria-label="secp256k1.RecoverableSignature on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoverableSignature"><a class="ref-name" href="#secp256k1-RecoverableSignature">secp256k1.RecoverableSignature</a><a class="ref-of" href="#of-secp256k1-RecoverableSignature">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L184" target="_blank" rel="noopener" title="secp256k1.RecoverableSignature on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub struct RecoverableSignature
@@ -213,7 +185,7 @@ guaranteed to have identical internal representation, so `std.Eq` and `std.Hash`
 Deliberately non-`Copy` because its representation exceeds 64 bytes; use `.clone()` when an
 independent copy is needed.
 
-<div class="ref-item" id="secp256k1-Signature"><a class="ref-name" href="#secp256k1-Signature">secp256k1.Signature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L160" target="_blank" rel="noopener" aria-label="secp256k1.Signature on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature"><a class="ref-name" href="#secp256k1-Signature">secp256k1.Signature</a><a class="ref-of" href="#of-secp256k1-Signature">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L160" target="_blank" rel="noopener" title="secp256k1.Signature on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub struct Signature
@@ -234,9 +206,10 @@ collapse to the same signature under `Signature.equals` and `Signature.to_compac
 signature with `R == 0` or `S == 0` is guaranteed to return `SignatureCheck.Invalid` from
 `Context.verify`. Compare signatures via `Signature.equals` or `Signature.to_compact`.
 
-<p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="secp256k1-Error"><a class="ref-name" href="#secp256k1-Error">secp256k1.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L48" target="_blank" rel="noopener" aria-label="secp256k1.Error on GitHub">source ↗</a></div>
+## Enums
+
+<div class="ref-item" id="secp256k1-Error"><a class="ref-name" href="#secp256k1-Error">secp256k1.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L48" target="_blank" rel="noopener" title="secp256k1.Error on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub enum Error { ContextInitFailed, InvalidLength, InvalidPublicKey, InvalidSignature, InvalidRecoveryId, RecoveryFailed }
@@ -251,7 +224,7 @@ Errors returned by `pkg/secp256k1` parsing, initialization, and recovery operati
 - `InvalidRecoveryId`: Recovery identifier was outside the valid secp256k1 range `0..=3`.
 - `RecoveryFailed`: Public key recovery failed for the supplied `(message, recoverable_signature)` pair.
 
-<div class="ref-item" id="secp256k1-RecoveryId"><a class="ref-name" href="#secp256k1-RecoveryId">secp256k1.RecoveryId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L95" target="_blank" rel="noopener" aria-label="secp256k1.RecoveryId on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoveryId"><a class="ref-name" href="#secp256k1-RecoveryId">secp256k1.RecoveryId</a><a class="ref-of" href="#of-secp256k1-RecoveryId">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L95" target="_blank" rel="noopener" title="secp256k1.RecoveryId on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub enum RecoveryId { Id0, Id1, Id2, Id3 }
@@ -265,51 +238,27 @@ x-coordinate overflow `R.x >= n` (bit 1) in standard secp256k1 convention.
 - `Id2`: Even `R.y`, `R.x >= n` (`2`).
 - `Id3`: Odd `R.y`, `R.x >= n` (`3`).
 
-<p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="secp256k1-MESSAGE_LEN"><a class="ref-name" href="#secp256k1-MESSAGE_LEN">secp256k1.MESSAGE_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L32" target="_blank" rel="noopener" aria-label="secp256k1.MESSAGE_LEN on GitHub">source ↗</a></div>
+## Services
 
-```blood sig
-pub const MESSAGE_LEN: u64
-```
-
-Length in bytes of a pre-hashed 32-byte ECDSA message digest.
-
-<div class="ref-item" id="secp256k1-PUBLIC_KEY_COMPRESSED_LEN"><a class="ref-name" href="#secp256k1-PUBLIC_KEY_COMPRESSED_LEN">secp256k1.PUBLIC_KEY_COMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L35" target="_blank" rel="noopener" aria-label="secp256k1.PUBLIC_KEY_COMPRESSED_LEN on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Native"><a class="ref-name" href="#secp256k1-Native">secp256k1.Native</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood#L47" target="_blank" rel="noopener" title="secp256k1.Native on GitHub">pkg/secp256k1/ffi.blood ↗</a></div>
 
 ```blood sig
-pub const PUBLIC_KEY_COMPRESSED_LEN: u64
+pub shareable extern service Native
 ```
 
-Length in bytes of a SEC1 compressed secp256k1 public key (`0x02`/`0x03 || X`).
+Narrow `extern service` binding only the 14 `libsecp256k1` C symbols required for public key
+parsing/serialization, ECDSA verification/normalization, and ECDSA public key recovery.
 
-<div class="ref-item" id="secp256k1-PUBLIC_KEY_UNCOMPRESSED_LEN"><a class="ref-name" href="#secp256k1-PUBLIC_KEY_UNCOMPRESSED_LEN">secp256k1.PUBLIC_KEY_UNCOMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L38" target="_blank" rel="noopener" aria-label="secp256k1.PUBLIC_KEY_UNCOMPRESSED_LEN on GitHub">source ↗</a></div>
+Wire `provide { secp256k1.Native }` at a program root or test. No secret-key, signing, RNG,
+or callback-mutation symbols are imported.
 
-```blood sig
-pub const PUBLIC_KEY_UNCOMPRESSED_LEN: u64
-```
 
-Length in bytes of a SEC1 uncompressed secp256k1 public key (`0x04 || X || Y`).
+## Methods
 
-<div class="ref-item" id="secp256k1-SIGNATURE_COMPACT_LEN"><a class="ref-name" href="#secp256k1-SIGNATURE_COMPACT_LEN">secp256k1.SIGNATURE_COMPACT_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L41" target="_blank" rel="noopener" aria-label="secp256k1.SIGNATURE_COMPACT_LEN on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-Context"><a href="#secp256k1-Context">secp256k1.Context</a></p>
 
-```blood sig
-pub const SIGNATURE_COMPACT_LEN: u64
-```
-
-Length in bytes of a compact ECDSA signature (`R || S`, big-endian).
-
-<div class="ref-item" id="secp256k1-SIGNATURE_DER_MAX_LEN"><a class="ref-name" href="#secp256k1-SIGNATURE_DER_MAX_LEN">secp256k1.SIGNATURE_DER_MAX_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L44" target="_blank" rel="noopener" aria-label="secp256k1.SIGNATURE_DER_MAX_LEN on GitHub">source ↗</a></div>
-
-```blood sig
-pub const SIGNATURE_DER_MAX_LEN: u64
-```
-
-Maximum length in bytes of a strict ASN.1 DER-encoded secp256k1 ECDSA signature.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="secp256k1-Context-close"><a class="ref-name" href="#secp256k1-Context-close">secp256k1.Context.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L200" target="_blank" rel="noopener" aria-label="secp256k1.Context.close on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Context-close"><a class="ref-name" href="#secp256k1-Context-close">secp256k1.Context.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L200" target="_blank" rel="noopener" title="secp256k1.Context.close on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Context.close(move ctx: Context) needs { Native }
@@ -317,7 +266,7 @@ pub fn Context.close(move ctx: Context) needs { Native }
 
 Destroy a `libsecp256k1` context opened with `Context.open`.
 
-<div class="ref-item" id="secp256k1-Context-open"><a class="ref-name" href="#secp256k1-Context-open">secp256k1.Context.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L192" target="_blank" rel="noopener" aria-label="secp256k1.Context.open on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Context-open"><a class="ref-name" href="#secp256k1-Context-open">secp256k1.Context.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L192" target="_blank" rel="noopener" title="secp256k1.Context.open on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Context.open() -> Context needs { Native } fails { Error }
@@ -327,7 +276,7 @@ Open a new `libsecp256k1` verification/recovery context.
 
 Release the returned linear `Context` once with `Context.close`.
 
-<div class="ref-item" id="secp256k1-Context-recover"><a class="ref-name" href="#secp256k1-Context-recover">secp256k1.Context.recover</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L431" target="_blank" rel="noopener" aria-label="secp256k1.Context.recover on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Context-recover"><a class="ref-name" href="#secp256k1-Context-recover">secp256k1.Context.recover</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L431" target="_blank" rel="noopener" title="secp256k1.Context.recover on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Context.recover(ctx: Context, message: Message, signature: RecoverableSignature) -> PublicKey needs { Native } fails { Error }
@@ -341,7 +290,7 @@ with `Id2`/`Id3`, or no valid curve point exists for the signature). Note that, 
 `libsecp256k1`, recovery accepts both lower-S and high-S signatures; normalize and check
 `was_high_s` on `signature.to_signature(ctx).normalized(ctx)` if your protocol forbids high-S.
 
-<div class="ref-item" id="secp256k1-Context-verify"><a class="ref-name" href="#secp256k1-Context-verify">secp256k1.Context.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L414" target="_blank" rel="noopener" aria-label="secp256k1.Context.verify on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Context-verify"><a class="ref-name" href="#secp256k1-Context-verify">secp256k1.Context.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L414" target="_blank" rel="noopener" title="secp256k1.Context.verify on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Context.verify(ctx: Context, message: Message, signature: Signature, key: PublicKey) -> std.crypto.SignatureCheck needs { Native }
@@ -353,7 +302,9 @@ Enforces strict lower-S non-malleability via `secp256k1_ecdsa_verify`: high-S si
 signatures with `R == 0` or `S == 0` return `std.crypto.SignatureCheck.Invalid`. The 32-byte
 big-endian digest in `message` is reduced modulo the secp256k1 group order `n`.
 
-<div class="ref-item" id="secp256k1-Message-from_array"><a class="ref-name" href="#secp256k1-Message-from_array">secp256k1.Message.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L83" target="_blank" rel="noopener" aria-label="secp256k1.Message.from_array on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-Message"><a href="#secp256k1-Message">secp256k1.Message</a></p>
+
+<div class="ref-item" id="secp256k1-Message-from_array"><a class="ref-name" href="#secp256k1-Message-from_array">secp256k1.Message.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L83" target="_blank" rel="noopener" title="secp256k1.Message.from_array on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Message.from_array(bytes: [u8; 32]) -> Message
@@ -361,7 +312,7 @@ pub fn Message.from_array(bytes: [u8; 32]) -> Message
 
 Construct a `Message` from a fixed 32-byte digest array.
 
-<div class="ref-item" id="secp256k1-Message-from_bytes"><a class="ref-name" href="#secp256k1-Message-from_bytes">secp256k1.Message.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L75" target="_blank" rel="noopener" aria-label="secp256k1.Message.from_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Message-from_bytes"><a class="ref-name" href="#secp256k1-Message-from_bytes">secp256k1.Message.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L75" target="_blank" rel="noopener" title="secp256k1.Message.from_bytes on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Message.from_bytes(bytes: [u8]) -> Message fails { Error }
@@ -369,7 +320,7 @@ pub fn Message.from_bytes(bytes: [u8]) -> Message fails { Error }
 
 Construct a `Message` from a 32-byte slice, failing `Error.InvalidLength` if `bytes.len != 32`.
 
-<div class="ref-item" id="secp256k1-Message-to_bytes"><a class="ref-name" href="#secp256k1-Message-to_bytes">secp256k1.Message.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L88" target="_blank" rel="noopener" aria-label="secp256k1.Message.to_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Message-to_bytes"><a class="ref-name" href="#secp256k1-Message-to_bytes">secp256k1.Message.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L88" target="_blank" rel="noopener" title="secp256k1.Message.to_bytes on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Message.to_bytes(msg: Message) -> [u8; 32]
@@ -377,7 +328,9 @@ pub fn Message.to_bytes(msg: Message) -> [u8; 32]
 
 Return the 32 digest bytes of `msg`.
 
-<div class="ref-item" id="secp256k1-PublicKey-compare"><a class="ref-name" href="#secp256k1-PublicKey-compare">secp256k1.PublicKey.compare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L271" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.compare on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-PublicKey"><a href="#secp256k1-PublicKey">secp256k1.PublicKey</a></p>
+
+<div class="ref-item" id="secp256k1-PublicKey-compare"><a class="ref-name" href="#secp256k1-PublicKey-compare">secp256k1.PublicKey.compare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L271" target="_blank" rel="noopener" title="secp256k1.PublicKey.compare on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.compare(a: PublicKey, b: PublicKey, ctx: Context) -> std.Ordering needs { Native }
@@ -386,7 +339,7 @@ pub fn PublicKey.compare(a: PublicKey, b: PublicKey, ctx: Context) -> std.Orderi
 Compare two public keys in canonical lexicographic order of their 33-byte SEC1 compressed
 serialization (matching `secp256k1_ec_pubkey_cmp`).
 
-<div class="ref-item" id="secp256k1-PublicKey-decode"><a class="ref-name" href="#secp256k1-PublicKey-decode">secp256k1.PublicKey.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L221" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.decode on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-decode"><a class="ref-name" href="#secp256k1-PublicKey-decode">secp256k1.PublicKey.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L221" target="_blank" rel="noopener" title="secp256k1.PublicKey.decode on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.decode(ctx: Context, bytes: [u8]) -> PublicKey needs { Native } fails { Error }
@@ -399,7 +352,7 @@ compressed (33 bytes, `0x02`/`0x03`), uncompressed (65 bytes, `0x04`), or hybrid
 Fails `Error.InvalidLength` if `bytes.len` is neither 33 nor 65, and `Error.InvalidPublicKey`
 if the encoding or curve point is invalid.
 
-<div class="ref-item" id="secp256k1-PublicKey-decode_compressed"><a class="ref-name" href="#secp256k1-PublicKey-decode_compressed">secp256k1.PublicKey.decode_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L229" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.decode_compressed on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-decode_compressed"><a class="ref-name" href="#secp256k1-PublicKey-decode_compressed">secp256k1.PublicKey.decode_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L229" target="_blank" rel="noopener" title="secp256k1.PublicKey.decode_compressed on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.decode_compressed(ctx: Context, bytes: [u8]) -> PublicKey needs { Native } fails { Error }
@@ -407,7 +360,7 @@ pub fn PublicKey.decode_compressed(ctx: Context, bytes: [u8]) -> PublicKey needs
 
 Decode a strict 33-byte SEC1 compressed public key (`0x02` or `0x03` prefix).
 
-<div class="ref-item" id="secp256k1-PublicKey-decode_uncompressed"><a class="ref-name" href="#secp256k1-PublicKey-decode_uncompressed">secp256k1.PublicKey.decode_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L241" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.decode_uncompressed on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-decode_uncompressed"><a class="ref-name" href="#secp256k1-PublicKey-decode_uncompressed">secp256k1.PublicKey.decode_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L241" target="_blank" rel="noopener" title="secp256k1.PublicKey.decode_uncompressed on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.decode_uncompressed(ctx: Context, bytes: [u8]) -> PublicKey needs { Native } fails { Error }
@@ -415,7 +368,7 @@ pub fn PublicKey.decode_uncompressed(ctx: Context, bytes: [u8]) -> PublicKey nee
 
 Decode a strict 65-byte SEC1 uncompressed public key (`0x04` prefix; rejects hybrid `0x06`/`0x07`).
 
-<div class="ref-item" id="secp256k1-PublicKey-equals"><a class="ref-name" href="#secp256k1-PublicKey-equals">secp256k1.PublicKey.equals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L282" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.equals on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-equals"><a class="ref-name" href="#secp256k1-PublicKey-equals">secp256k1.PublicKey.equals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L282" target="_blank" rel="noopener" title="secp256k1.PublicKey.equals on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.equals(a: PublicKey, b: PublicKey, ctx: Context) -> bool needs { Native }
@@ -423,7 +376,7 @@ pub fn PublicKey.equals(a: PublicKey, b: PublicKey, ctx: Context) -> bool needs 
 
 Return `true` if `a` and `b` represent the same secp256k1 public key point.
 
-<div class="ref-item" id="secp256k1-PublicKey-to_compressed"><a class="ref-name" href="#secp256k1-PublicKey-to_compressed">secp256k1.PublicKey.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L252" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.to_compressed on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-to_compressed"><a class="ref-name" href="#secp256k1-PublicKey-to_compressed">secp256k1.PublicKey.to_compressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L252" target="_blank" rel="noopener" title="secp256k1.PublicKey.to_compressed on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.to_compressed(key: PublicKey, ctx: Context) -> [u8; 33] needs { Native }
@@ -431,7 +384,7 @@ pub fn PublicKey.to_compressed(key: PublicKey, ctx: Context) -> [u8; 33] needs {
 
 Serialize `key` to its canonical 33-byte SEC1 compressed encoding (`0x02`/`0x03 || X`).
 
-<div class="ref-item" id="secp256k1-PublicKey-to_uncompressed"><a class="ref-name" href="#secp256k1-PublicKey-to_uncompressed">secp256k1.PublicKey.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L261" target="_blank" rel="noopener" aria-label="secp256k1.PublicKey.to_uncompressed on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-PublicKey-to_uncompressed"><a class="ref-name" href="#secp256k1-PublicKey-to_uncompressed">secp256k1.PublicKey.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L261" target="_blank" rel="noopener" title="secp256k1.PublicKey.to_uncompressed on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn PublicKey.to_uncompressed(key: PublicKey, ctx: Context) -> [u8; 65] needs { Native }
@@ -439,7 +392,9 @@ pub fn PublicKey.to_uncompressed(key: PublicKey, ctx: Context) -> [u8; 65] needs
 
 Serialize `key` to its 65-byte SEC1 uncompressed encoding (`0x04 || X || Y`).
 
-<div class="ref-item" id="secp256k1-RecoverableSignature-decode_compact"><a class="ref-name" href="#secp256k1-RecoverableSignature-decode_compact">secp256k1.RecoverableSignature.decode_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L367" target="_blank" rel="noopener" aria-label="secp256k1.RecoverableSignature.decode_compact on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-RecoverableSignature"><a href="#secp256k1-RecoverableSignature">secp256k1.RecoverableSignature</a></p>
+
+<div class="ref-item" id="secp256k1-RecoverableSignature-decode_compact"><a class="ref-name" href="#secp256k1-RecoverableSignature-decode_compact">secp256k1.RecoverableSignature.decode_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L367" target="_blank" rel="noopener" title="secp256k1.RecoverableSignature.decode_compact on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoverableSignature.decode_compact(ctx: Context, bytes: [u8], recovery_id: RecoveryId) -> RecoverableSignature needs { Native } fails { Error }
@@ -451,7 +406,7 @@ Decode a recoverable ECDSA signature from a 64-byte compact `R || S` slice and a
 Fails `Error.InvalidLength` if `bytes.len != 64`, and `Error.InvalidSignature` if `R >= n` or
 `S >= n`.
 
-<div class="ref-item" id="secp256k1-RecoverableSignature-recovery_id"><a class="ref-name" href="#secp256k1-RecoverableSignature-recovery_id">secp256k1.RecoverableSignature.recovery_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L392" target="_blank" rel="noopener" aria-label="secp256k1.RecoverableSignature.recovery_id on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoverableSignature-recovery_id"><a class="ref-name" href="#secp256k1-RecoverableSignature-recovery_id">secp256k1.RecoverableSignature.recovery_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L392" target="_blank" rel="noopener" title="secp256k1.RecoverableSignature.recovery_id on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoverableSignature.recovery_id(sig: RecoverableSignature) -> RecoveryId
@@ -459,7 +414,7 @@ pub fn RecoverableSignature.recovery_id(sig: RecoverableSignature) -> RecoveryId
 
 Return the `RecoveryId` (`0..=3`) attached to `sig`.
 
-<div class="ref-item" id="secp256k1-RecoverableSignature-to_compact"><a class="ref-name" href="#secp256k1-RecoverableSignature-to_compact">secp256k1.RecoverableSignature.to_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L383" target="_blank" rel="noopener" aria-label="secp256k1.RecoverableSignature.to_compact on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoverableSignature-to_compact"><a class="ref-name" href="#secp256k1-RecoverableSignature-to_compact">secp256k1.RecoverableSignature.to_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L383" target="_blank" rel="noopener" title="secp256k1.RecoverableSignature.to_compact on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoverableSignature.to_compact(sig: RecoverableSignature, ctx: Context) -> [u8; 64] needs { Native }
@@ -467,7 +422,7 @@ pub fn RecoverableSignature.to_compact(sig: RecoverableSignature, ctx: Context) 
 
 Serialize `sig` to its 64-byte compact encoding (`R || S`, big-endian).
 
-<div class="ref-item" id="secp256k1-RecoverableSignature-to_signature"><a class="ref-name" href="#secp256k1-RecoverableSignature-to_signature">secp256k1.RecoverableSignature.to_signature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L402" target="_blank" rel="noopener" aria-label="secp256k1.RecoverableSignature.to_signature on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoverableSignature-to_signature"><a class="ref-name" href="#secp256k1-RecoverableSignature-to_signature">secp256k1.RecoverableSignature.to_signature</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L402" target="_blank" rel="noopener" title="secp256k1.RecoverableSignature.to_signature on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoverableSignature.to_signature(sig: RecoverableSignature, ctx: Context) -> Signature needs { Native }
@@ -480,7 +435,9 @@ Matching `libsecp256k1`, a recoverable signature that passes `Context.recover` i
 guaranteed to be lower-S; call `Signature.normalized` if normalization is required before
 `Context.verify`.
 
-<div class="ref-item" id="secp256k1-RecoveryId-from_u8"><a class="ref-name" href="#secp256k1-RecoveryId-from_u8">secp256k1.RecoveryId.from_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L107" target="_blank" rel="noopener" aria-label="secp256k1.RecoveryId.from_u8 on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-RecoveryId"><a href="#secp256k1-RecoveryId">secp256k1.RecoveryId</a></p>
+
+<div class="ref-item" id="secp256k1-RecoveryId-from_u8"><a class="ref-name" href="#secp256k1-RecoveryId-from_u8">secp256k1.RecoveryId.from_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L107" target="_blank" rel="noopener" title="secp256k1.RecoveryId.from_u8 on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoveryId.from_u8(value: u8) -> RecoveryId fails { Error }
@@ -488,7 +445,7 @@ pub fn RecoveryId.from_u8(value: u8) -> RecoveryId fails { Error }
 
 Validate a raw recovery identifier in `0..=3`, failing `Error.InvalidRecoveryId` otherwise.
 
-<div class="ref-item" id="secp256k1-RecoveryId-to_u8"><a class="ref-name" href="#secp256k1-RecoveryId-to_u8">secp256k1.RecoveryId.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L118" target="_blank" rel="noopener" aria-label="secp256k1.RecoveryId.to_u8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-RecoveryId-to_u8"><a class="ref-name" href="#secp256k1-RecoveryId-to_u8">secp256k1.RecoveryId.to_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L118" target="_blank" rel="noopener" title="secp256k1.RecoveryId.to_u8 on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn RecoveryId.to_u8(id: RecoveryId) -> u8
@@ -496,7 +453,9 @@ pub fn RecoveryId.to_u8(id: RecoveryId) -> u8
 
 Return the numeric recovery identifier in `0..=3`.
 
-<div class="ref-item" id="secp256k1-Signature-decode_compact"><a class="ref-name" href="#secp256k1-Signature-decode_compact">secp256k1.Signature.decode_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L290" target="_blank" rel="noopener" aria-label="secp256k1.Signature.decode_compact on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-secp256k1-Signature"><a href="#secp256k1-Signature">secp256k1.Signature</a></p>
+
+<div class="ref-item" id="secp256k1-Signature-decode_compact"><a class="ref-name" href="#secp256k1-Signature-decode_compact">secp256k1.Signature.decode_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L290" target="_blank" rel="noopener" title="secp256k1.Signature.decode_compact on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.decode_compact(ctx: Context, bytes: [u8]) -> Signature needs { Native } fails { Error }
@@ -507,7 +466,7 @@ Decode a 64-byte compact ECDSA signature (`R || S`, big-endian).
 Fails `Error.InvalidLength` if `bytes.len != 64`, and `Error.InvalidSignature` if `R >= n` or
 `S >= n`.
 
-<div class="ref-item" id="secp256k1-Signature-decode_der"><a class="ref-name" href="#secp256k1-Signature-decode_der">secp256k1.Signature.decode_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L310" target="_blank" rel="noopener" aria-label="secp256k1.Signature.decode_der on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature-decode_der"><a class="ref-name" href="#secp256k1-Signature-decode_der">secp256k1.Signature.decode_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L310" target="_blank" rel="noopener" title="secp256k1.Signature.decode_der on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.decode_der(ctx: Context, bytes: [u8]) -> Signature needs { Native } fails { Error }
@@ -523,7 +482,7 @@ than 32 significant bytes is accepted and clamps each offending component indepe
 has at least one such component (72 bytes is also the maximum serialized DER length). See
 `Signature`.
 
-<div class="ref-item" id="secp256k1-Signature-equals"><a class="ref-name" href="#secp256k1-Signature-equals">secp256k1.Signature.equals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L330" target="_blank" rel="noopener" aria-label="secp256k1.Signature.equals on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature-equals"><a class="ref-name" href="#secp256k1-Signature-equals">secp256k1.Signature.equals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L330" target="_blank" rel="noopener" title="secp256k1.Signature.equals on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.equals(a: Signature, b: Signature, ctx: Context) -> bool needs { Native }
@@ -531,7 +490,7 @@ pub fn Signature.equals(a: Signature, b: Signature, ctx: Context) -> bool needs 
 
 Return `true` if `a` and `b` have identical canonical compact `(R, S)` encodings.
 
-<div class="ref-item" id="secp256k1-Signature-normalized"><a class="ref-name" href="#secp256k1-Signature-normalized">secp256k1.Signature.normalized</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L356" target="_blank" rel="noopener" aria-label="secp256k1.Signature.normalized on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature-normalized"><a class="ref-name" href="#secp256k1-Signature-normalized">secp256k1.Signature.normalized</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L356" target="_blank" rel="noopener" title="secp256k1.Signature.normalized on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.normalized(sig: Signature, ctx: Context) -> NormalizedSignature needs { Native }
@@ -543,7 +502,7 @@ had high-S via `NormalizedSignature.was_high_s`.
 `Context.verify` enforces lower-S strictly; call `normalized` before `verify` only when a
 protocol explicitly requires accepting malleable high-S signatures.
 
-<div class="ref-item" id="secp256k1-Signature-to_compact"><a class="ref-name" href="#secp256k1-Signature-to_compact">secp256k1.Signature.to_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L322" target="_blank" rel="noopener" aria-label="secp256k1.Signature.to_compact on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature-to_compact"><a class="ref-name" href="#secp256k1-Signature-to_compact">secp256k1.Signature.to_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L322" target="_blank" rel="noopener" title="secp256k1.Signature.to_compact on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.to_compact(sig: Signature, ctx: Context) -> [u8; 64] needs { Native }
@@ -551,7 +510,7 @@ pub fn Signature.to_compact(sig: Signature, ctx: Context) -> [u8; 64] needs { Na
 
 Serialize `sig` to its canonical 64-byte compact encoding (`R || S`, big-endian).
 
-<div class="ref-item" id="secp256k1-Signature-to_der"><a class="ref-name" href="#secp256k1-Signature-to_der">secp256k1.Signature.to_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L340" target="_blank" rel="noopener" aria-label="secp256k1.Signature.to_der on GitHub">source ↗</a></div>
+<div class="ref-item" id="secp256k1-Signature-to_der"><a class="ref-name" href="#secp256k1-Signature-to_der">secp256k1.Signature.to_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L340" target="_blank" rel="noopener" title="secp256k1.Signature.to_der on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
 
 ```blood sig
 pub fn Signature.to_der(sig: Signature, ctx: Context) -> Vec<u8> needs { Native }
@@ -559,7 +518,58 @@ pub fn Signature.to_der(sig: Signature, ctx: Context) -> Vec<u8> needs { Native 
 
 Serialize `sig` to strict ASN.1 DER format (at most `SIGNATURE_DER_MAX_LEN` = 72 bytes).
 
-<p class="ref-kind">Trait implementations</p>
+
+## Constants
+
+<div class="ref-item" id="secp256k1-MESSAGE_LEN"><a class="ref-name" href="#secp256k1-MESSAGE_LEN">secp256k1.MESSAGE_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L32" target="_blank" rel="noopener" title="secp256k1.MESSAGE_LEN on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
+
+```blood sig
+pub const MESSAGE_LEN: u64
+```
+
+Length in bytes of a pre-hashed 32-byte ECDSA message digest.
+
+<div class="ref-item" id="secp256k1-PUBLIC_KEY_COMPRESSED_LEN"><a class="ref-name" href="#secp256k1-PUBLIC_KEY_COMPRESSED_LEN">secp256k1.PUBLIC_KEY_COMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L35" target="_blank" rel="noopener" title="secp256k1.PUBLIC_KEY_COMPRESSED_LEN on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
+
+```blood sig
+pub const PUBLIC_KEY_COMPRESSED_LEN: u64
+```
+
+Length in bytes of a SEC1 compressed secp256k1 public key (`0x02`/`0x03 || X`).
+
+<div class="ref-item" id="secp256k1-PUBLIC_KEY_UNCOMPRESSED_LEN"><a class="ref-name" href="#secp256k1-PUBLIC_KEY_UNCOMPRESSED_LEN">secp256k1.PUBLIC_KEY_UNCOMPRESSED_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L38" target="_blank" rel="noopener" title="secp256k1.PUBLIC_KEY_UNCOMPRESSED_LEN on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
+
+```blood sig
+pub const PUBLIC_KEY_UNCOMPRESSED_LEN: u64
+```
+
+Length in bytes of a SEC1 uncompressed secp256k1 public key (`0x04 || X || Y`).
+
+<div class="ref-item" id="secp256k1-SIGNATURE_COMPACT_LEN"><a class="ref-name" href="#secp256k1-SIGNATURE_COMPACT_LEN">secp256k1.SIGNATURE_COMPACT_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L41" target="_blank" rel="noopener" title="secp256k1.SIGNATURE_COMPACT_LEN on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
+
+```blood sig
+pub const SIGNATURE_COMPACT_LEN: u64
+```
+
+Length in bytes of a compact ECDSA signature (`R || S`, big-endian).
+
+<div class="ref-item" id="secp256k1-SIGNATURE_DER_MAX_LEN"><a class="ref-name" href="#secp256k1-SIGNATURE_DER_MAX_LEN">secp256k1.SIGNATURE_DER_MAX_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood#L44" target="_blank" rel="noopener" title="secp256k1.SIGNATURE_DER_MAX_LEN on GitHub">pkg/secp256k1/secp256k1.blood ↗</a></div>
+
+```blood sig
+pub const SIGNATURE_DER_MAX_LEN: u64
+```
+
+Maximum length in bytes of a strict ASN.1 DER-encoded secp256k1 ECDSA signature.
+
+
+## Trait implementations
 
 <p class="ref-impls"><code id="secp256k1-Eq_for_Error">std.Eq for secp256k1.Error</code> <code id="secp256k1-Eq_for_Message">std.Eq for secp256k1.Message</code> <code id="secp256k1-Eq_for_RecoverableSignature">std.Eq for secp256k1.RecoverableSignature</code> <code id="secp256k1-Eq_for_RecoveryId">std.Eq for secp256k1.RecoveryId</code> <code id="secp256k1-Hash_for_Error">std.Hash for secp256k1.Error</code> <code id="secp256k1-Hash_for_Message">std.Hash for secp256k1.Message</code> <code id="secp256k1-Hash_for_RecoverableSignature">std.Hash for secp256k1.RecoverableSignature</code> <code id="secp256k1-Hash_for_RecoveryId">std.Hash for secp256k1.RecoveryId</code> <code id="secp256k1-Ord_for_Message">std.Ord for secp256k1.Message</code> <code id="secp256k1-Ord_for_RecoveryId">std.Ord for secp256k1.RecoveryId</code> <code id="secp256k1-Show_for_Error">std.Show for secp256k1.Error</code> <code id="secp256k1-Show_for_RecoveryId">std.Show for secp256k1.RecoveryId</code></p>
 
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/secp256k1/ffi.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/ffi.blood) | 2 |
+| [pkg/secp256k1/secp256k1.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/secp256k1/secp256k1.blood) | 38 |

@@ -168,84 +168,11 @@ inputs use that reader directly. The last digits can differ across job counts.
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/csv/count.blood](#pkg-csv-count-blood) | 3 |
-| [pkg/csv/csv.blood](#pkg-csv-csv-blood) | 46 |
-| [pkg/csv/escape.blood](#pkg-csv-escape-blood) | 2 |
-| [pkg/csv/grammar.blood](#pkg-csv-grammar-blood) | 1 |
-| [pkg/csv/mode.blood](#pkg-csv-mode-blood) | 0 |
-| [pkg/csv/stream.blood](#pkg-csv-stream-blood) | 32 |
+<div class="ref-start"></div>
 
-## pkg/csv/count.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood)
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="csv-count_rows"><a class="ref-name" href="#csv-count_rows">csv.count_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L474" target="_blank" rel="noopener" aria-label="csv.count_rows on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn count_rows(data: [u8], opts: Options) -> u64 fails { Error }
-```
-
-How many records `data` holds, with zero heap allocation. Quoted newlines are not records.
-
-<div class="ref-item" id="csv-count_rows_prefix"><a class="ref-name" href="#csv-count_rows_prefix">csv.count_rows_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L468" target="_blank" rel="noopener" aria-label="csv.count_rows_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn count_rows_prefix(data: [u8], at: u64, line: u64, opts: Options, eof: bool) -> CountResult fails { Error }
-```
-
-Count complete records starting at `at` (1-based `line`) for chunked streaming counters.
-When `eof` is `false`, stops at a safe row boundary before any potentially split trailing record.
-
-<div class="ref-item" id="csv-index_rows_prefix"><a class="ref-name" href="#csv-index_rows_prefix">csv.index_rows_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L440" target="_blank" rel="noopener" aria-label="csv.index_rows_prefix on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn index_rows_prefix(data: [u8], start_at: u64, start_line: u64, o: Options, eof: bool, stride: u64, row_base: u64, abs_base: u64, mut offsets: Vec<u64>) -> CountResult fails { Error }
-```
-
-Record checkpoint byte offsets in `offsets` for every row `r` with `(row_base + r) % stride == 0`
-using the 64-byte SIMD structural scanner (and quote-free newline popcount fast path).
-When `eof` is `false`, stops cleanly before any potentially split trailing record.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="csv-Checkpoints_for_NoopSink">Checkpoints for csv.NoopSink</code> <code id="csv-Checkpoints_for_Vec_u64">Checkpoints for std.Vec&lt;u64></code></p>
-
-
-## pkg/csv/csv.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood)
-
-<p class="ref-kind">Traits</p>
-
-<div class="ref-item" id="csv-FieldSink"><a class="ref-name" href="#csv-FieldSink">csv.FieldSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L68" target="_blank" rel="noopener" aria-label="csv.FieldSink on GitHub">source ↗</a></div>
-
-```blood sig
-pub trait FieldSink
-```
-
-Zero-allocation field and record consumer monomorphized into `Cursor.scan_row` and `scan_all`.
-When `unescape` returns `true`, `Quoting.Escaped` fields arrive in `field` already collapsed
-(`""` -> `"`) from a hoisted scratch slice; span-only sinks return `false` for zero unescape work.
-`unescape` is sampled once at entry to each scan, feed, or finish call; toggling it in
-`on_field` or `on_row` takes effect on the next call, not mid-pass.
-
-<div class="ref-item" id="csv-RowSink"><a class="ref-name" href="#csv-RowSink">csv.RowSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L77" target="_blank" rel="noopener" aria-label="csv.RowSink on GitHub">source ↗</a></div>
-
-```blood sig
-pub trait RowSink
-```
-
-Zero-allocation record visitor monomorphized into `scan_rows` and `fold_rows`.
-Receives the source buffer, active options, completed `Row`, and a borrowed `[FieldSpan]`
-slice backed by a reusable stack batch buffer (zero heap allocations for normal rows).
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="csv-CountResult"><a class="ref-name" href="#csv-CountResult">csv.CountResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L61" target="_blank" rel="noopener" aria-label="csv.CountResult on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-CountResult"><a class="ref-name" href="#csv-CountResult">csv.CountResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L61" target="_blank" rel="noopener" title="csv.CountResult on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct CountResult { consumed: u64, rows: u64, line: u64 }
@@ -253,7 +180,7 @@ pub struct CountResult { consumed: u64, rows: u64, line: u64 }
 
 Prefix record count returned by `count_rows_prefix` for chunked streaming counters.
 
-<div class="ref-item" id="csv-Cursor"><a class="ref-name" href="#csv-Cursor">csv.Cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L266" target="_blank" rel="noopener" aria-label="csv.Cursor on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-Cursor"><a class="ref-name" href="#csv-Cursor">csv.Cursor</a><a class="ref-of" href="#of-csv-Cursor">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L266" target="_blank" rel="noopener" title="csv.Cursor on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct Cursor { at: u64, line: u64, quote: u8, .. }
@@ -263,7 +190,7 @@ Reusable cursor caching the current 64-byte structural block and growable unesca
 across rows of one buffer. Mutating `at`, switching delimiter/quote, or passing a shorter slice
 invalidates the block cache safely.
 
-<div class="ref-item" id="csv-FieldSpan"><a class="ref-name" href="#csv-FieldSpan">csv.FieldSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L9" target="_blank" rel="noopener" aria-label="csv.FieldSpan on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-FieldSpan"><a class="ref-name" href="#csv-FieldSpan">csv.FieldSpan</a><a class="ref-of" href="#of-csv-FieldSpan">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L9" target="_blank" rel="noopener" title="csv.FieldSpan on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct FieldSpan { start: u64, end: u64, quoting: Quoting }
@@ -271,7 +198,7 @@ pub struct FieldSpan { start: u64, end: u64, quoting: Quoting }
 
 One field of a record as byte bounds into `data`; quoted spans exclude their outer quote bytes.
 
-<div class="ref-item" id="csv-NoopSink"><a class="ref-name" href="#csv-NoopSink">csv.NoopSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L83" target="_blank" rel="noopener" aria-label="csv.NoopSink on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-NoopSink"><a class="ref-name" href="#csv-NoopSink">csv.NoopSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L83" target="_blank" rel="noopener" title="csv.NoopSink on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct NoopSink
@@ -279,7 +206,7 @@ pub struct NoopSink
 
 Sink discarding field spans while validating syntax and counting records and lines.
 
-<div class="ref-item" id="csv-Options"><a class="ref-name" href="#csv-Options">csv.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L22" target="_blank" rel="noopener" aria-label="csv.Options on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-Options"><a class="ref-name" href="#csv-Options">csv.Options</a><a class="ref-of" href="#of-csv-Options">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L22" target="_blank" rel="noopener" title="csv.Options on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct Options { delimiter: u8, quote: u8, strict_quotes: bool, max_field_bytes: u64, max_fields_per_row: u64, track_lines: bool }
@@ -290,7 +217,7 @@ and `\r`; `strict_quotes` rejects bare quotes inside unquoted fields and text af
 
 - `track_lines: bool`: Track exact 1-based line numbers on every `Row` and `ScanStats` (default `true`). When `false`, whole-buffer/cursor/row-visitor hot loops skip newline counting (`Row.line` and `ScanStats.line` are `0`), while errors still compute exact 1-based lines lazily; `StreamReader` always tracks exact stream lines across compacted chunks.
 
-<div class="ref-item" id="csv-OwnedRecord"><a class="ref-name" href="#csv-OwnedRecord">csv.OwnedRecord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L110" target="_blank" rel="noopener" aria-label="csv.OwnedRecord on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-OwnedRecord"><a class="ref-name" href="#csv-OwnedRecord">csv.OwnedRecord</a><a class="ref-of" href="#of-csv-OwnedRecord">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L110" target="_blank" rel="noopener" title="csv.OwnedRecord on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct OwnedRecord { buf: std.bytes.Bytes, .. }
@@ -304,7 +231,7 @@ quoted fields cost one tail copy of the row's byte run plus one bounds pair per 
 copy per field), and only a field carrying `""` is rewritten, straight from the parse buffer
 into this record's tail. Bounds pairs are plain stores into a fixed-length table.
 
-<div class="ref-item" id="csv-Row"><a class="ref-name" href="#csv-Row">csv.Row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L53" target="_blank" rel="noopener" aria-label="csv.Row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-Row"><a class="ref-name" href="#csv-Row">csv.Row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L53" target="_blank" rel="noopener" title="csv.Row on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct Row { next: u64, fields: u64, line: u64 }
@@ -312,7 +239,7 @@ pub struct Row { next: u64, fields: u64, line: u64 }
 
 One parsed record: next byte offset, field count, and 1-based line of the next record.
 
-<div class="ref-item" id="csv-ScanStats"><a class="ref-name" href="#csv-ScanStats">csv.ScanStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L57" target="_blank" rel="noopener" aria-label="csv.ScanStats on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-ScanStats"><a class="ref-name" href="#csv-ScanStats">csv.ScanStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L57" target="_blank" rel="noopener" title="csv.ScanStats on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub struct ScanStats { rows: u64, fields: u64, line: u64 }
@@ -320,9 +247,21 @@ pub struct ScanStats { rows: u64, fields: u64, line: u64 }
 
 Whole-buffer totals from `scan_all`: records, fields, and 1-based line after the last record.
 
-<p class="ref-kind">Enums</p>
+<div class="ref-item" id="csv-StreamReader"><a class="ref-name" href="#csv-StreamReader">csv.StreamReader</a><a class="ref-of" href="#of-csv-StreamReader">19 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L18" target="_blank" rel="noopener" title="csv.StreamReader on GitHub">pkg/csv/stream.blood ↗</a></div>
 
-<div class="ref-item" id="csv-Error"><a class="ref-name" href="#csv-Error">csv.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L43" target="_blank" rel="noopener" aria-label="csv.Error on GitHub">source ↗</a></div>
+```blood sig
+pub struct StreamReader { buf: std.bytes.Bytes, .. }
+```
+
+Bounded-memory streaming CSV/TSV parser over arbitrary chunk boundaries.
+Reuses the unified 64-byte SIMD structural scanner across chunks, retaining only the
+incomplete trailing record (plus an amortized consumed prefix below `max(4 KiB, unread)`
+across `StreamReader.feed` calls, or zero consumed prefix across `StreamReader.feed_sink`).
+
+
+## Enums
+
+<div class="ref-item" id="csv-Error"><a class="ref-name" href="#csv-Error">csv.Error</a><a class="ref-of" href="#of-csv-Error">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L43" target="_blank" rel="noopener" title="csv.Error on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub enum Error { UnclosedQuote { line: u64, offset: u64 }, BareQuote { line: u64, offset: u64 }, TrailingAfterQuote { line: u64, offset: u64 }, FieldTooLarge { line: u64, offset: u64 }, TooManyFields { line: u64, offset: u64 } }
@@ -330,7 +269,7 @@ pub enum Error { UnclosedQuote { line: u64, offset: u64 }, BareQuote { line: u64
 
 A record the parser cannot read, with the 1-based line and byte offset the trouble starts at.
 
-<div class="ref-item" id="csv-Quoting"><a class="ref-name" href="#csv-Quoting">csv.Quoting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L5" target="_blank" rel="noopener" aria-label="csv.Quoting on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-Quoting"><a class="ref-name" href="#csv-Quoting">csv.Quoting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L5" target="_blank" rel="noopener" title="csv.Quoting on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub enum Quoting { Plain, Quoted, Escaped }
@@ -338,35 +277,158 @@ pub enum Quoting { Plain, Quoted, Escaped }
 
 How a field's bytes sit in `data[start..end]`: raw, between quotes, or with `""` to collapse.
 
-<p class="ref-kind">Trait methods</p>
+<div class="ref-item" id="csv-StreamStep"><a class="ref-name" href="#csv-StreamStep">csv.StreamStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L8" target="_blank" rel="noopener" title="csv.StreamStep on GitHub">pkg/csv/stream.blood ↗</a></div>
 
-<div class="ref-item" id="csv-FieldSink-on_field"><a class="ref-name" href="#csv-FieldSink-on_field">csv.FieldSink.on_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L70" target="_blank" rel="noopener" aria-label="csv.FieldSink.on_field on GitHub">source ↗</a></div>
+```blood sig
+pub enum StreamStep { Row { row: Row }, NeedMore, Eof }
+```
+
+Result of pulling one record from `StreamReader.next_row` or `StreamReader.scan_row`.
+`Row` delivers a complete record whose spans index `StreamReader.buffer` until the next
+`StreamReader.feed`; `NeedMore` asks for more bytes via `StreamReader.feed` or
+`StreamReader.finish`; `Eof` marks clean end of stream after `StreamReader.finish`.
+
+
+## Traits
+
+<div class="ref-item" id="csv-FieldSink"><a class="ref-name" href="#csv-FieldSink">csv.FieldSink</a><a class="ref-of" href="#of-csv-FieldSink">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L68" target="_blank" rel="noopener" title="csv.FieldSink on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub trait FieldSink
+```
+
+Zero-allocation field and record consumer monomorphized into `Cursor.scan_row` and `scan_all`.
+When `unescape` returns `true`, `Quoting.Escaped` fields arrive in `field` already collapsed
+(`""` -> `"`) from a hoisted scratch slice; span-only sinks return `false` for zero unescape work.
+`unescape` is sampled once at entry to each scan, feed, or finish call; toggling it in
+`on_field` or `on_row` takes effect on the next call, not mid-pass.
+
+<div class="ref-item" id="csv-PlainSink"><a class="ref-name" href="#csv-PlainSink">csv.PlainSink</a><a class="ref-of" href="#of-csv-PlainSink">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L526" target="_blank" rel="noopener" title="csv.PlainSink on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+pub trait PlainSink
+```
+
+A sink may specialize complete LF records containing neither quotes nor
+CR. The input remains borrowed for the callback. `next_column` is the
+earliest zero-based column still needed in this row; None skips the rest.
+`on_plain_row` receives the original record including its LF.
+
+<div class="ref-item" id="csv-QuotedSink"><a class="ref-name" href="#csv-QuotedSink">csv.QuotedSink</a><a class="ref-of" href="#of-csv-QuotedSink">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L716" target="_blank" rel="noopener" title="csv.QuotedSink on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+pub trait QuotedSink
+```
+
+Projection sink for LF-only chunks that may contain RFC 4180 quotes and doubled-quote escapes.
+Field spans are relative to the raw record passed to `on_quoted_row`. A projection can
+remember offsets (never a borrowed slice) to emit fields in a different order.
+Any CR, malformed quote, or trailing partial row rolls back the current row cleanly via
+`rollback_row` and delegates to the full parser from `row_start`.
+
+<div class="ref-item" id="csv-RowSink"><a class="ref-name" href="#csv-RowSink">csv.RowSink</a><a class="ref-of" href="#of-csv-RowSink">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L77" target="_blank" rel="noopener" title="csv.RowSink on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub trait RowSink
+```
+
+Zero-allocation record visitor monomorphized into `scan_rows` and `fold_rows`.
+Receives the source buffer, active options, completed `Row`, and a borrowed `[FieldSpan]`
+slice backed by a reusable stack batch buffer (zero heap allocations for normal rows).
+
+
+## Trait methods
+
+<p class="ref-owner" id="of-csv-FieldSink"><a href="#csv-FieldSink">csv.FieldSink</a></p>
+
+<div class="ref-item" id="csv-FieldSink-on_field"><a class="ref-name" href="#csv-FieldSink-on_field">csv.FieldSink.on_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L70" target="_blank" rel="noopener" title="csv.FieldSink.on_field on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 fn csv.FieldSink.on_field(mut s: Self, field: [u8], opts: Options, span: FieldSpan)
 ```
 
-<div class="ref-item" id="csv-FieldSink-on_row"><a class="ref-name" href="#csv-FieldSink-on_row">csv.FieldSink.on_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L71" target="_blank" rel="noopener" aria-label="csv.FieldSink.on_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-FieldSink-on_row"><a class="ref-name" href="#csv-FieldSink-on_row">csv.FieldSink.on_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L71" target="_blank" rel="noopener" title="csv.FieldSink.on_row on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 fn csv.FieldSink.on_row(mut s: Self, row: Row)
 ```
 
-<div class="ref-item" id="csv-FieldSink-unescape"><a class="ref-name" href="#csv-FieldSink-unescape">csv.FieldSink.unescape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L69" target="_blank" rel="noopener" aria-label="csv.FieldSink.unescape on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-FieldSink-unescape"><a class="ref-name" href="#csv-FieldSink-unescape">csv.FieldSink.unescape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L69" target="_blank" rel="noopener" title="csv.FieldSink.unescape on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 fn csv.FieldSink.unescape(s: Self) -> bool
 ```
 
-<div class="ref-item" id="csv-RowSink-on_row"><a class="ref-name" href="#csv-RowSink-on_row">csv.RowSink.on_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L78" target="_blank" rel="noopener" aria-label="csv.RowSink.on_row on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-csv-PlainSink"><a href="#csv-PlainSink">csv.PlainSink</a></p>
+
+<div class="ref-item" id="csv-PlainSink-accepts"><a class="ref-name" href="#csv-PlainSink-accepts">csv.PlainSink.accepts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L527" target="_blank" rel="noopener" title="csv.PlainSink.accepts on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.PlainSink.accepts(s: Self) -> bool
+```
+
+<div class="ref-item" id="csv-PlainSink-next_column"><a class="ref-name" href="#csv-PlainSink-next_column">csv.PlainSink.next_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L528" target="_blank" rel="noopener" title="csv.PlainSink.next_column on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.PlainSink.next_column(s: Self) -> std.Option<u64>
+```
+
+<div class="ref-item" id="csv-PlainSink-on_plain_field"><a class="ref-name" href="#csv-PlainSink-on_plain_field">csv.PlainSink.on_plain_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L529" target="_blank" rel="noopener" title="csv.PlainSink.on_plain_field on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.PlainSink.on_plain_field(mut s: Self, field: [u8])
+```
+
+<div class="ref-item" id="csv-PlainSink-on_plain_row"><a class="ref-name" href="#csv-PlainSink-on_plain_row">csv.PlainSink.on_plain_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L530" target="_blank" rel="noopener" title="csv.PlainSink.on_plain_row on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.PlainSink.on_plain_row(mut s: Self, raw: [u8], row: Row)
+```
+
+<p class="ref-owner" id="of-csv-QuotedSink"><a href="#csv-QuotedSink">csv.QuotedSink</a></p>
+
+<div class="ref-item" id="csv-QuotedSink-accepts_quoted"><a class="ref-name" href="#csv-QuotedSink-accepts_quoted">csv.QuotedSink.accepts_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L717" target="_blank" rel="noopener" title="csv.QuotedSink.accepts_quoted on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.QuotedSink.accepts_quoted(s: Self) -> bool
+```
+
+<div class="ref-item" id="csv-QuotedSink-next_quoted_col"><a class="ref-name" href="#csv-QuotedSink-next_quoted_col">csv.QuotedSink.next_quoted_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L718" target="_blank" rel="noopener" title="csv.QuotedSink.next_quoted_col on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.QuotedSink.next_quoted_col(s: Self) -> std.Option<u64>
+```
+
+<div class="ref-item" id="csv-QuotedSink-on_quoted_field"><a class="ref-name" href="#csv-QuotedSink-on_quoted_field">csv.QuotedSink.on_quoted_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L719" target="_blank" rel="noopener" title="csv.QuotedSink.on_quoted_field on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.QuotedSink.on_quoted_field(mut s: Self, field: [u8], span: FieldSpan, need_quotes: bool)
+```
+
+<div class="ref-item" id="csv-QuotedSink-on_quoted_row"><a class="ref-name" href="#csv-QuotedSink-on_quoted_row">csv.QuotedSink.on_quoted_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L720" target="_blank" rel="noopener" title="csv.QuotedSink.on_quoted_row on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.QuotedSink.on_quoted_row(mut s: Self, raw: [u8], has_quote: bool, row: Row)
+```
+
+<div class="ref-item" id="csv-QuotedSink-rollback_row"><a class="ref-name" href="#csv-QuotedSink-rollback_row">csv.QuotedSink.rollback_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L721" target="_blank" rel="noopener" title="csv.QuotedSink.rollback_row on GitHub">pkg/csv/stream.blood ↗</a></div>
+
+```blood sig
+fn csv.QuotedSink.rollback_row(mut s: Self)
+```
+
+<p class="ref-owner" id="of-csv-RowSink"><a href="#csv-RowSink">csv.RowSink</a></p>
+
+<div class="ref-item" id="csv-RowSink-on_row"><a class="ref-name" href="#csv-RowSink-on_row">csv.RowSink.on_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L78" target="_blank" rel="noopener" title="csv.RowSink.on_row on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 fn csv.RowSink.on_row(mut s: Self, data: [u8], opts: Options, row: Row, fields: [FieldSpan])
 ```
 
-<p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="csv-bom_len"><a class="ref-name" href="#csv-bom_len">csv.bom_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1148" target="_blank" rel="noopener" aria-label="csv.bom_len on GitHub">source ↗</a></div>
+## Functions
+
+<div class="ref-item" id="csv-bom_len"><a class="ref-name" href="#csv-bom_len">csv.bom_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1148" target="_blank" rel="noopener" title="csv.bom_len on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn bom_len(data: [u8]) -> u64
@@ -374,51 +436,33 @@ pub fn bom_len(data: [u8]) -> u64
 
 Leading UTF-8 BOM length: `3` for `EF BB BF`, else `0`.
 
-<div class="ref-item" id="csv-Cursor-new"><a class="ref-name" href="#csv-Cursor-new">csv.Cursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L280" target="_blank" rel="noopener" aria-label="csv.Cursor.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-chunk_cut"><a class="ref-name" href="#csv-chunk_cut">csv.chunk_cut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L999" target="_blank" rel="noopener" title="csv.chunk_cut on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
-pub fn Cursor.new(at: u64, line: u64) -> Cursor
+pub fn chunk_cut(data: [u8]) -> u64
 ```
 
-Start a cursor at byte offset `at` (typically `0`) and 1-based `line` (typically `1`).
+Prefer an LF near the end of a read, leaving at most half for the next
+read. This is a hint, not a record boundary: the LF may be inside quotes.
 
-<div class="ref-item" id="csv-Cursor-next_record"><a class="ref-name" href="#csv-Cursor-next_record">csv.Cursor.next_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L515" target="_blank" rel="noopener" aria-label="csv.Cursor.next_record on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-count_rows"><a class="ref-name" href="#csv-count_rows">csv.count_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L474" target="_blank" rel="noopener" title="csv.count_rows on GitHub">pkg/csv/count.blood ↗</a></div>
 
 ```blood sig
-pub fn Cursor.next_record(mut c: Cursor, data: [u8], opts: Options, mut rec: OwnedRecord) -> Option<Row> fails { Error }
+pub fn count_rows(data: [u8], opts: Options) -> u64 fails { Error }
 ```
 
-Parse the next record from `c.at` into an owned `OwnedRecord`, reusing the cursor's cached
-64-byte structural block. `.None` at EOF; on error `c` is left untouched.
+How many records `data` holds, with zero heap allocation. Quoted newlines are not records.
 
-<div class="ref-item" id="csv-Cursor-next_row"><a class="ref-name" href="#csv-Cursor-next_row">csv.Cursor.next_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L501" target="_blank" rel="noopener" aria-label="csv.Cursor.next_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-count_rows_prefix"><a class="ref-name" href="#csv-count_rows_prefix">csv.count_rows_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L468" target="_blank" rel="noopener" title="csv.count_rows_prefix on GitHub">pkg/csv/count.blood ↗</a></div>
 
 ```blood sig
-pub fn Cursor.next_row(mut c: Cursor, data: [u8], opts: Options, mut spans: Vec<FieldSpan>) -> Option<Row> fails { Error }
+pub fn count_rows_prefix(data: [u8], at: u64, line: u64, opts: Options, eof: bool) -> CountResult fails { Error }
 ```
 
-Parse the next record from `c.at` into `spans` (cleared first), reusing `c`'s cached 64-byte
-structural block across rows. `.None` at EOF; on error `c` is left untouched.
+Count complete records starting at `at` (1-based `line`) for chunked streaming counters.
+When `eof` is `false`, stops at a safe row boundary before any potentially split trailing record.
 
-<div class="ref-item" id="csv-Cursor-scan_row"><a class="ref-name" href="#csv-Cursor-scan_row">csv.Cursor.scan_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L371" target="_blank" rel="noopener" aria-label="csv.Cursor.scan_row on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Cursor.scan_row<S: FieldSink>(mut c: Cursor, data: [u8], o: Options, mut sink: S) -> Option<Row> fails { Error }
-```
-
-Scan one record from `c.at` into `sink`, reusing `c`'s cached 64-byte structural block and
-growable unescape scratch buffer with zero per-field heap allocations.
-
-<div class="ref-item" id="csv-FieldSpan-slice"><a class="ref-name" href="#csv-FieldSpan-slice">csv.FieldSpan.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L15" target="_blank" rel="noopener" aria-label="csv.FieldSpan.slice on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn FieldSpan.slice(sp: FieldSpan, data: [u8]) -> [u8]
-```
-
-Borrow the raw slice of `data` bounded by `sp` (`data[sp.start..sp.end]`, safely clamped to
-empty if out of range, zero traps). For `Quoting.Escaped`, pass the span to `unescape_into`.
-
-<div class="ref-item" id="csv-fold_all"><a class="ref-name" href="#csv-fold_all">csv.fold_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L409" target="_blank" rel="noopener" aria-label="csv.fold_all on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-fold_all"><a class="ref-name" href="#csv-fold_all">csv.fold_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L409" target="_blank" rel="noopener" title="csv.fold_all on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn fold_all<S: FieldSink>(data: [u8], o: Options, move sink_in: S) -> (ScanStats, S) fails { Error }
@@ -428,7 +472,7 @@ Fold every record of `data` through an owned `sink` by value: the owned-sink cou
 `scan_all`, driven by the same one `scan_core` pass. `o.track_lines` picks the compile-time
 line policy, so the lazy pass carries no line counter at all.
 
-<div class="ref-item" id="csv-fold_rows"><a class="ref-name" href="#csv-fold_rows">csv.fold_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L793" target="_blank" rel="noopener" aria-label="csv.fold_rows on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-fold_rows"><a class="ref-name" href="#csv-fold_rows">csv.fold_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L793" target="_blank" rel="noopener" title="csv.fold_rows on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn fold_rows<R: RowSink>(data: [u8], o: Options, move sink_in: R) -> (ScanStats, R) fails { Error }
@@ -436,7 +480,7 @@ pub fn fold_rows<R: RowSink>(data: [u8], o: Options, move sink_in: R) -> (ScanSt
 
 Fold every record of `data` through an owned `RowSink` in a zero-allocation batched SIMD pass.
 
-<div class="ref-item" id="csv-for_each_record"><a class="ref-name" href="#csv-for_each_record">csv.for_each_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L832" target="_blank" rel="noopener" aria-label="csv.for_each_record on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-for_each_record"><a class="ref-name" href="#csv-for_each_record">csv.for_each_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L832" target="_blank" rel="noopener" title="csv.for_each_record on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn for_each_record(data: [u8], opts: Options, visit: (Row, OwnedRecord) -> ()) fails { Error }
@@ -447,7 +491,7 @@ owned counterpart of `for_each_row`, with the same zero-allocation, validation-o
 
 `visit` may keep what it reads but not the record: the next record refills the same buffer.
 
-<div class="ref-item" id="csv-for_each_row"><a class="ref-name" href="#csv-for_each_row">csv.for_each_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L807" target="_blank" rel="noopener" aria-label="csv.for_each_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-for_each_row"><a class="ref-name" href="#csv-for_each_row">csv.for_each_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L807" target="_blank" rel="noopener" title="csv.for_each_row on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn for_each_row(data: [u8], opts: Options, visit: (Row, [FieldSpan]) -> ()) fails { Error }
@@ -455,7 +499,17 @@ pub fn for_each_row(data: [u8], opts: Options, visit: (Row, [FieldSpan]) -> ()) 
 
 Visit every record of `data` without heap allocation on normal rows (`> 256` batched fields spill once).
 
-<div class="ref-item" id="csv-needs_quotes"><a class="ref-name" href="#csv-needs_quotes">csv.needs_quotes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1019" target="_blank" rel="noopener" aria-label="csv.needs_quotes on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-index_rows_prefix"><a class="ref-name" href="#csv-index_rows_prefix">csv.index_rows_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood#L440" target="_blank" rel="noopener" title="csv.index_rows_prefix on GitHub">pkg/csv/count.blood ↗</a></div>
+
+```blood sig
+pub fn index_rows_prefix(data: [u8], start_at: u64, start_line: u64, o: Options, eof: bool, stride: u64, row_base: u64, abs_base: u64, mut offsets: Vec<u64>) -> CountResult fails { Error }
+```
+
+Record checkpoint byte offsets in `offsets` for every row `r` with `(row_base + r) % stride == 0`
+using the 64-byte SIMD structural scanner (and quote-free newline popcount fast path).
+When `eof` is `false`, stops cleanly before any potentially split trailing record.
+
+<div class="ref-item" id="csv-needs_quotes"><a class="ref-name" href="#csv-needs_quotes">csv.needs_quotes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1019" target="_blank" rel="noopener" title="csv.needs_quotes on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn needs_quotes(field: [u8], opts: Options) -> bool
@@ -463,89 +517,7 @@ pub fn needs_quotes(field: [u8], opts: Options) -> bool
 
 Whether a field contains a delimiter, quote, or line break.
 
-<div class="ref-item" id="csv-Options-rfc4180"><a class="ref-name" href="#csv-Options-rfc4180">csv.Options.rfc4180</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L36" target="_blank" rel="noopener" aria-label="csv.Options.rfc4180 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Options.rfc4180() -> Options
-```
-
-RFC 4180: comma, `"`, 16 MiB fields, 65,536 fields a row.
-
-<div class="ref-item" id="csv-Options-tsv"><a class="ref-name" href="#csv-Options-tsv">csv.Options.tsv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L39" target="_blank" rel="noopener" aria-label="csv.Options.tsv on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Options.tsv() -> Options
-```
-
-Tab-separated: tab, `"`, the same caps.
-
-<div class="ref-item" id="csv-OwnedRecord-byte_len"><a class="ref-name" href="#csv-OwnedRecord-byte_len">csv.OwnedRecord.byte_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L148" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.byte_len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.byte_len(r: OwnedRecord) -> u64
-```
-
-The record's total field bytes, `""` already collapsed.
-
-<div class="ref-item" id="csv-OwnedRecord-clear"><a class="ref-name" href="#csv-OwnedRecord-clear">csv.OwnedRecord.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L167" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.clear on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.clear(mut r: OwnedRecord)
-```
-
-Drop every field, keeping the buffer and its bounds table for the next record.
-
-<div class="ref-item" id="csv-OwnedRecord-field"><a class="ref-name" href="#csv-OwnedRecord-field">csv.OwnedRecord.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L159" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.field on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.field(r: OwnedRecord, i: u64) -> [u8]
-```
-
-Field `i` as owned bytes, `""` collapsed, or empty past the last field.
-
-<div class="ref-item" id="csv-OwnedRecord-is_empty"><a class="ref-name" href="#csv-OwnedRecord-is_empty">csv.OwnedRecord.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L144" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.is_empty on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.is_empty(r: OwnedRecord) -> bool
-```
-
-Whether the record holds no field at all (a blank line is one such record).
-
-<div class="ref-item" id="csv-OwnedRecord-len"><a class="ref-name" href="#csv-OwnedRecord-len">csv.OwnedRecord.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L140" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.len on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.len(r: OwnedRecord) -> u64
-```
-
-How many fields the record holds.
-
-<div class="ref-item" id="csv-OwnedRecord-new"><a class="ref-name" href="#csv-OwnedRecord-new">csv.OwnedRecord.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L123" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.new on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.new() -> OwnedRecord
-```
-
-An empty record; the first `for_each_record` or `Cursor.next_record` sizes it to the row.
-
-<div class="ref-item" id="csv-OwnedRecord-raw"><a class="ref-name" href="#csv-OwnedRecord-raw">csv.OwnedRecord.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L154" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.raw on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.raw(r: OwnedRecord) -> [u8]
-```
-
-The row's contiguous byte run as copied from the parse buffer (delimiters and outer quotes
-included). A field carrying `""` is rewritten into the buffer's tail, so it is not part of
-this run; read fields through `OwnedRecord.field`.
-
-<div class="ref-item" id="csv-OwnedRecord-with_capacity"><a class="ref-name" href="#csv-OwnedRecord-with_capacity">csv.OwnedRecord.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L131" target="_blank" rel="noopener" aria-label="csv.OwnedRecord.with_capacity on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn OwnedRecord.with_capacity(bytes: u64) -> OwnedRecord
-```
-
-An empty record with room for one record of roughly `bytes` field bytes.
-
-<div class="ref-item" id="csv-parse_record"><a class="ref-name" href="#csv-parse_record">csv.parse_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L610" target="_blank" rel="noopener" aria-label="csv.parse_record on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-parse_record"><a class="ref-name" href="#csv-parse_record">csv.parse_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L610" target="_blank" rel="noopener" title="csv.parse_record on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn parse_record(data: [u8], at: u64, opts: Options, line: u64, mut rec: OwnedRecord) -> Option<Row> fails { Error }
@@ -553,7 +525,7 @@ pub fn parse_record(data: [u8], at: u64, opts: Options, line: u64, mut rec: Owne
 
 Parse one record starting at byte `at` into an owned `OwnedRecord`; `.None` at EOF.
 
-<div class="ref-item" id="csv-parse_row"><a class="ref-name" href="#csv-parse_row">csv.parse_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L509" target="_blank" rel="noopener" aria-label="csv.parse_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-parse_row"><a class="ref-name" href="#csv-parse_row">csv.parse_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L509" target="_blank" rel="noopener" title="csv.parse_row on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn parse_row(data: [u8], at: u64, opts: Options, line: u64, mut spans: Vec<FieldSpan>) -> Option<Row> fails { Error }
@@ -561,7 +533,7 @@ pub fn parse_row(data: [u8], at: u64, opts: Options, line: u64, mut spans: Vec<F
 
 Parse one record starting at byte `at` into `spans` (cleared first); `.None` at EOF.
 
-<div class="ref-item" id="csv-scan_all"><a class="ref-name" href="#csv-scan_all">csv.scan_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L481" target="_blank" rel="noopener" aria-label="csv.scan_all on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-scan_all"><a class="ref-name" href="#csv-scan_all">csv.scan_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L481" target="_blank" rel="noopener" title="csv.scan_all on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn scan_all<S: FieldSink>(data: [u8], o: Options, mut sink: S) -> ScanStats fails { Error }
@@ -570,7 +542,7 @@ pub fn scan_all<S: FieldSink>(data: [u8], o: Options, mut sink: S) -> ScanStats 
 Scan every record of `data` into `sink` using linear 64-byte block streaming and reusable
 growable unescape scratch.
 
-<div class="ref-item" id="csv-scan_rows"><a class="ref-name" href="#csv-scan_rows">csv.scan_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L770" target="_blank" rel="noopener" aria-label="csv.scan_rows on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-scan_rows"><a class="ref-name" href="#csv-scan_rows">csv.scan_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L770" target="_blank" rel="noopener" title="csv.scan_rows on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
 pub fn scan_rows<R: RowSink>(data: [u8], o: Options, mut sink: R) -> ScanStats fails { Error }
@@ -579,59 +551,7 @@ pub fn scan_rows<R: RowSink>(data: [u8], o: Options, mut sink: R) -> ScanStats f
 Scan every record of `data` into `sink`, delivering each complete `Row` and its `[FieldSpan]`
 slice from a reused stack batch buffer (zero heap allocations for normal rows).
 
-<div class="ref-item" id="csv-StreamReader-next_record"><a class="ref-name" href="#csv-StreamReader-next_record">csv.StreamReader.next_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L596" target="_blank" rel="noopener" aria-label="csv.StreamReader.next_record on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn StreamReader.next_record(mut r: StreamReader, mut rec: OwnedRecord) -> StreamStep fails { Error }
-```
-
-Pull one decoded record. Only a Row step replaces the previous record; its bytes
-remain valid across feed calls, including a NeedMore followed by buffer compaction.
-
-<div class="ref-item" id="csv-write_field"><a class="ref-name" href="#csv-write_field">csv.write_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1042" target="_blank" rel="noopener" aria-label="csv.write_field on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn write_field(mut out: std.bytes.Bytes, field: [u8], opts: Options)
-```
-
-Append one decoded field. Copy runs between quotes in bulk.
-
-<div class="ref-item" id="csv-write_record"><a class="ref-name" href="#csv-write_record">csv.write_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1107" target="_blank" rel="noopener" aria-label="csv.write_record on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn write_record(mut out: std.bytes.Bytes, rec: OwnedRecord, opts: Options)
-```
-
-Append a decoded record and LF. The output dialect may differ from the input.
-
-<div class="ref-item" id="csv-write_row"><a class="ref-name" href="#csv-write_row">csv.write_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1069" target="_blank" rel="noopener" aria-label="csv.write_row on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn write_row(mut out: std.bytes.Bytes, data: [u8], spans: [FieldSpan], opts: Options)
-```
-
-Append a borrowed row and LF. A single empty field emits two quotes, distinct from blank.
-
-<div class="ref-item" id="csv-write_span"><a class="ref-name" href="#csv-write_span">csv.write_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1049" target="_blank" rel="noopener" aria-label="csv.write_span on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn write_span(mut out: std.bytes.Bytes, data: [u8], span: FieldSpan, opts: Options)
-```
-
-Append a parsed span with the same quote byte. Escaped spans are already doubled.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="csv-Eq_for_CountResult">Eq for csv.CountResult</code> <code id="csv-Eq_for_Error">Eq for csv.Error</code> <code id="csv-Eq_for_FieldSpan">Eq for csv.FieldSpan</code> <code id="csv-Eq_for_Options">Eq for csv.Options</code> <code id="csv-Eq_for_Quoting">Eq for csv.Quoting</code> <code id="csv-Eq_for_Row">Eq for csv.Row</code> <code id="csv-Eq_for_ScanStats">Eq for csv.ScanStats</code> <code id="csv-FieldSink_for_BatchSink">FieldSink for csv.BatchSink</code> <code id="csv-FieldSink_for_NoopSink">FieldSink for csv.NoopSink</code> <code id="csv-FieldSink_for_Vec_FieldSpan">FieldSink for std.Vec&lt;FieldSpan></code> <code id="csv-Show_for_CountResult">Show for csv.CountResult</code> <code id="csv-Show_for_Error">Show for csv.Error</code> <code id="csv-Show_for_FieldSpan">Show for csv.FieldSpan</code> <code id="csv-Show_for_Options">Show for csv.Options</code> <code id="csv-Show_for_Quoting">Show for csv.Quoting</code> <code id="csv-Show_for_Row">Show for csv.Row</code> <code id="csv-Show_for_ScanStats">Show for csv.ScanStats</code></p>
-
-
-## pkg/csv/escape.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood)
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="csv-unescape_into"><a class="ref-name" href="#csv-unescape_into">csv.unescape_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood#L523" target="_blank" rel="noopener" aria-label="csv.unescape_into on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-unescape_into"><a class="ref-name" href="#csv-unescape_into">csv.unescape_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood#L523" target="_blank" rel="noopener" title="csv.unescape_into on GitHub">pkg/csv/escape.blood ↗</a></div>
 
 ```blood sig
 pub fn unescape_into(data: [u8], opts: Options, start: u64, end: u64, mut out: std.bytes.Bytes)
@@ -646,7 +566,7 @@ falling back to `unescape_to_slice` on lone/odd quotes. All other spans resize `
 `unescape_to_slice` (64-byte SIMD copy/skip for `>= 64 B`, 16-byte SIMD chunks for
 `16..64 B`, or scalar for `< 16 B`). Always truncates `out` to the unescaped length.
 
-<div class="ref-item" id="csv-unescape_to_slice"><a class="ref-name" href="#csv-unescape_to_slice">csv.unescape_to_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood#L243" target="_blank" rel="noopener" aria-label="csv.unescape_to_slice on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-unescape_to_slice"><a class="ref-name" href="#csv-unescape_to_slice">csv.unescape_to_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood#L243" target="_blank" rel="noopener" title="csv.unescape_to_slice on GitHub">pkg/csv/escape.blood ↗</a></div>
 
 ```blood sig
 pub fn unescape_to_slice(src: [u8], qch: u8, mut out: [u8]) -> u64
@@ -656,14 +576,81 @@ Unescape `src` directly into `out` (`out.len >= src.len`, ideally `>= src.len + 
 preserving lone unescaped quotes: tight scalar for `< 16 B`, branchless 16-byte SIMD `swizzle`
 for `16..63 B`, and 64-byte single-pass SIMD `unescape_long` for `>= 64 B`.
 
+<div class="ref-item" id="csv-write_field"><a class="ref-name" href="#csv-write_field">csv.write_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1042" target="_blank" rel="noopener" title="csv.write_field on GitHub">pkg/csv/csv.blood ↗</a></div>
 
-## pkg/csv/grammar.blood
+```blood sig
+pub fn write_field(mut out: std.bytes.Bytes, field: [u8], opts: Options)
+```
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/grammar.blood)
+Append one decoded field. Copy runs between quotes in bulk.
 
-<p class="ref-kind">Functions</p>
+<div class="ref-item" id="csv-write_record"><a class="ref-name" href="#csv-write_record">csv.write_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1107" target="_blank" rel="noopener" title="csv.write_record on GitHub">pkg/csv/csv.blood ↗</a></div>
 
-<div class="ref-item" id="csv-Error-shifted"><a class="ref-name" href="#csv-Error-shifted">csv.Error.shifted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/grammar.blood#L48" target="_blank" rel="noopener" aria-label="csv.Error.shifted on GitHub">source ↗</a></div>
+```blood sig
+pub fn write_record(mut out: std.bytes.Bytes, rec: OwnedRecord, opts: Options)
+```
+
+Append a decoded record and LF. The output dialect may differ from the input.
+
+<div class="ref-item" id="csv-write_row"><a class="ref-name" href="#csv-write_row">csv.write_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1069" target="_blank" rel="noopener" title="csv.write_row on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn write_row(mut out: std.bytes.Bytes, data: [u8], spans: [FieldSpan], opts: Options)
+```
+
+Append a borrowed row and LF. A single empty field emits two quotes, distinct from blank.
+
+<div class="ref-item" id="csv-write_span"><a class="ref-name" href="#csv-write_span">csv.write_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L1049" target="_blank" rel="noopener" title="csv.write_span on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn write_span(mut out: std.bytes.Bytes, data: [u8], span: FieldSpan, opts: Options)
+```
+
+Append a parsed span with the same quote byte. Escaped spans are already doubled.
+
+
+## Methods
+
+<p class="ref-owner" id="of-csv-Cursor"><a href="#csv-Cursor">csv.Cursor</a></p>
+
+<div class="ref-item" id="csv-Cursor-new"><a class="ref-name" href="#csv-Cursor-new">csv.Cursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L280" target="_blank" rel="noopener" title="csv.Cursor.new on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn Cursor.new(at: u64, line: u64) -> Cursor
+```
+
+Start a cursor at byte offset `at` (typically `0`) and 1-based `line` (typically `1`).
+
+<div class="ref-item" id="csv-Cursor-next_record"><a class="ref-name" href="#csv-Cursor-next_record">csv.Cursor.next_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L515" target="_blank" rel="noopener" title="csv.Cursor.next_record on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn Cursor.next_record(mut c: Cursor, data: [u8], opts: Options, mut rec: OwnedRecord) -> Option<Row> fails { Error }
+```
+
+Parse the next record from `c.at` into an owned `OwnedRecord`, reusing the cursor's cached
+64-byte structural block. `.None` at EOF; on error `c` is left untouched.
+
+<div class="ref-item" id="csv-Cursor-next_row"><a class="ref-name" href="#csv-Cursor-next_row">csv.Cursor.next_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L501" target="_blank" rel="noopener" title="csv.Cursor.next_row on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn Cursor.next_row(mut c: Cursor, data: [u8], opts: Options, mut spans: Vec<FieldSpan>) -> Option<Row> fails { Error }
+```
+
+Parse the next record from `c.at` into `spans` (cleared first), reusing `c`'s cached 64-byte
+structural block across rows. `.None` at EOF; on error `c` is left untouched.
+
+<div class="ref-item" id="csv-Cursor-scan_row"><a class="ref-name" href="#csv-Cursor-scan_row">csv.Cursor.scan_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L371" target="_blank" rel="noopener" title="csv.Cursor.scan_row on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn Cursor.scan_row<S: FieldSink>(mut c: Cursor, data: [u8], o: Options, mut sink: S) -> Option<Row> fails { Error }
+```
+
+Scan one record from `c.at` into `sink`, reusing `c`'s cached 64-byte structural block and
+growable unescape scratch buffer with zero per-field heap allocations.
+
+<p class="ref-owner" id="of-csv-Error"><a href="#csv-Error">csv.Error</a></p>
+
+<div class="ref-item" id="csv-Error-shifted"><a class="ref-name" href="#csv-Error-shifted">csv.Error.shifted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/grammar.blood#L48" target="_blank" rel="noopener" title="csv.Error.shifted on GitHub">pkg/csv/grammar.blood ↗</a></div>
 
 ```blood sig
 pub fn Error.shifted(e: Error, delta: u64) -> Error
@@ -671,139 +658,106 @@ pub fn Error.shifted(e: Error, delta: u64) -> Error
 
 Translate a relative parse error to the input's 1-based byte coordinates.
 
+<p class="ref-owner" id="of-csv-FieldSpan"><a href="#csv-FieldSpan">csv.FieldSpan</a></p>
 
-## pkg/csv/mode.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/mode.blood)
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="csv-BatchSpan_for_AllRows">BatchSpan for csv.AllRows</code> <code id="csv-BatchSpan_for_OneRow">BatchSpan for csv.OneRow</code> <code id="csv-BatchSpan_for_RowBatch">BatchSpan for csv.RowBatch</code> <code id="csv-CrMode_for_AnyCr">CrMode for csv.AnyCr</code> <code id="csv-CrMode_for_NoCr">CrMode for csv.NoCr</code> <code id="csv-FieldSink_for_StreamState">FieldSink for csv.StreamState</code> <code id="csv-LinePolicy_for_EagerLinePolicy">LinePolicy for csv.EagerLinePolicy</code> <code id="csv-LinePolicy_for_LazyLinePolicy">LinePolicy for csv.LazyLinePolicy</code> <code id="csv-Pending_for_NoopSink">Pending for csv.NoopSink</code> <code id="csv-Pending_for_StreamState">Pending for csv.StreamState</code></p>
-
-
-## pkg/csv/stream.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood)
-
-<p class="ref-kind">Traits</p>
-
-<div class="ref-item" id="csv-PlainSink"><a class="ref-name" href="#csv-PlainSink">csv.PlainSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L526" target="_blank" rel="noopener" aria-label="csv.PlainSink on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-FieldSpan-slice"><a class="ref-name" href="#csv-FieldSpan-slice">csv.FieldSpan.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L15" target="_blank" rel="noopener" title="csv.FieldSpan.slice on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-pub trait PlainSink
+pub fn FieldSpan.slice(sp: FieldSpan, data: [u8]) -> [u8]
 ```
 
-A sink may specialize complete LF records containing neither quotes nor
-CR. The input remains borrowed for the callback. `next_column` is the
-earliest zero-based column still needed in this row; None skips the rest.
-`on_plain_row` receives the original record including its LF.
+Borrow the raw slice of `data` bounded by `sp` (`data[sp.start..sp.end]`, safely clamped to
+empty if out of range, zero traps). For `Quoting.Escaped`, pass the span to `unescape_into`.
 
-<div class="ref-item" id="csv-QuotedSink"><a class="ref-name" href="#csv-QuotedSink">csv.QuotedSink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L716" target="_blank" rel="noopener" aria-label="csv.QuotedSink on GitHub">source ↗</a></div>
+<p class="ref-owner" id="of-csv-Options"><a href="#csv-Options">csv.Options</a></p>
+
+<div class="ref-item" id="csv-Options-rfc4180"><a class="ref-name" href="#csv-Options-rfc4180">csv.Options.rfc4180</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L36" target="_blank" rel="noopener" title="csv.Options.rfc4180 on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-pub trait QuotedSink
+pub fn Options.rfc4180() -> Options
 ```
 
-Projection sink for LF-only chunks that may contain RFC 4180 quotes and doubled-quote escapes.
-Field spans are relative to the raw record passed to `on_quoted_row`. A projection can
-remember offsets (never a borrowed slice) to emit fields in a different order.
-Any CR, malformed quote, or trailing partial row rolls back the current row cleanly via
-`rollback_row` and delegates to the full parser from `row_start`.
+RFC 4180: comma, `"`, 16 MiB fields, 65,536 fields a row.
 
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="csv-StreamReader"><a class="ref-name" href="#csv-StreamReader">csv.StreamReader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L18" target="_blank" rel="noopener" aria-label="csv.StreamReader on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-Options-tsv"><a class="ref-name" href="#csv-Options-tsv">csv.Options.tsv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L39" target="_blank" rel="noopener" title="csv.Options.tsv on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-pub struct StreamReader { buf: std.bytes.Bytes, .. }
+pub fn Options.tsv() -> Options
 ```
 
-Bounded-memory streaming CSV/TSV parser over arbitrary chunk boundaries.
-Reuses the unified 64-byte SIMD structural scanner across chunks, retaining only the
-incomplete trailing record (plus an amortized consumed prefix below `max(4 KiB, unread)`
-across `StreamReader.feed` calls, or zero consumed prefix across `StreamReader.feed_sink`).
+Tab-separated: tab, `"`, the same caps.
 
-<p class="ref-kind">Enums</p>
+<p class="ref-owner" id="of-csv-OwnedRecord"><a href="#csv-OwnedRecord">csv.OwnedRecord</a></p>
 
-<div class="ref-item" id="csv-StreamStep"><a class="ref-name" href="#csv-StreamStep">csv.StreamStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L8" target="_blank" rel="noopener" aria-label="csv.StreamStep on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-OwnedRecord-byte_len"><a class="ref-name" href="#csv-OwnedRecord-byte_len">csv.OwnedRecord.byte_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L148" target="_blank" rel="noopener" title="csv.OwnedRecord.byte_len on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-pub enum StreamStep { Row { row: Row }, NeedMore, Eof }
+pub fn OwnedRecord.byte_len(r: OwnedRecord) -> u64
 ```
 
-Result of pulling one record from `StreamReader.next_row` or `StreamReader.scan_row`.
-`Row` delivers a complete record whose spans index `StreamReader.buffer` until the next
-`StreamReader.feed`; `NeedMore` asks for more bytes via `StreamReader.feed` or
-`StreamReader.finish`; `Eof` marks clean end of stream after `StreamReader.finish`.
+The record's total field bytes, `""` already collapsed.
 
-<p class="ref-kind">Trait methods</p>
-
-<div class="ref-item" id="csv-PlainSink-accepts"><a class="ref-name" href="#csv-PlainSink-accepts">csv.PlainSink.accepts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L527" target="_blank" rel="noopener" aria-label="csv.PlainSink.accepts on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-OwnedRecord-clear"><a class="ref-name" href="#csv-OwnedRecord-clear">csv.OwnedRecord.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L167" target="_blank" rel="noopener" title="csv.OwnedRecord.clear on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.PlainSink.accepts(s: Self) -> bool
+pub fn OwnedRecord.clear(mut r: OwnedRecord)
 ```
 
-<div class="ref-item" id="csv-PlainSink-next_column"><a class="ref-name" href="#csv-PlainSink-next_column">csv.PlainSink.next_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L528" target="_blank" rel="noopener" aria-label="csv.PlainSink.next_column on GitHub">source ↗</a></div>
+Drop every field, keeping the buffer and its bounds table for the next record.
+
+<div class="ref-item" id="csv-OwnedRecord-field"><a class="ref-name" href="#csv-OwnedRecord-field">csv.OwnedRecord.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L159" target="_blank" rel="noopener" title="csv.OwnedRecord.field on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.PlainSink.next_column(s: Self) -> std.Option<u64>
+pub fn OwnedRecord.field(r: OwnedRecord, i: u64) -> [u8]
 ```
 
-<div class="ref-item" id="csv-PlainSink-on_plain_field"><a class="ref-name" href="#csv-PlainSink-on_plain_field">csv.PlainSink.on_plain_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L529" target="_blank" rel="noopener" aria-label="csv.PlainSink.on_plain_field on GitHub">source ↗</a></div>
+Field `i` as owned bytes, `""` collapsed, or empty past the last field.
+
+<div class="ref-item" id="csv-OwnedRecord-is_empty"><a class="ref-name" href="#csv-OwnedRecord-is_empty">csv.OwnedRecord.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L144" target="_blank" rel="noopener" title="csv.OwnedRecord.is_empty on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.PlainSink.on_plain_field(mut s: Self, field: [u8])
+pub fn OwnedRecord.is_empty(r: OwnedRecord) -> bool
 ```
 
-<div class="ref-item" id="csv-PlainSink-on_plain_row"><a class="ref-name" href="#csv-PlainSink-on_plain_row">csv.PlainSink.on_plain_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L530" target="_blank" rel="noopener" aria-label="csv.PlainSink.on_plain_row on GitHub">source ↗</a></div>
+Whether the record holds no field at all (a blank line is one such record).
+
+<div class="ref-item" id="csv-OwnedRecord-len"><a class="ref-name" href="#csv-OwnedRecord-len">csv.OwnedRecord.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L140" target="_blank" rel="noopener" title="csv.OwnedRecord.len on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.PlainSink.on_plain_row(mut s: Self, raw: [u8], row: Row)
+pub fn OwnedRecord.len(r: OwnedRecord) -> u64
 ```
 
-<div class="ref-item" id="csv-QuotedSink-accepts_quoted"><a class="ref-name" href="#csv-QuotedSink-accepts_quoted">csv.QuotedSink.accepts_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L717" target="_blank" rel="noopener" aria-label="csv.QuotedSink.accepts_quoted on GitHub">source ↗</a></div>
+How many fields the record holds.
+
+<div class="ref-item" id="csv-OwnedRecord-new"><a class="ref-name" href="#csv-OwnedRecord-new">csv.OwnedRecord.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L123" target="_blank" rel="noopener" title="csv.OwnedRecord.new on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.QuotedSink.accepts_quoted(s: Self) -> bool
+pub fn OwnedRecord.new() -> OwnedRecord
 ```
 
-<div class="ref-item" id="csv-QuotedSink-next_quoted_col"><a class="ref-name" href="#csv-QuotedSink-next_quoted_col">csv.QuotedSink.next_quoted_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L718" target="_blank" rel="noopener" aria-label="csv.QuotedSink.next_quoted_col on GitHub">source ↗</a></div>
+An empty record; the first `for_each_record` or `Cursor.next_record` sizes it to the row.
+
+<div class="ref-item" id="csv-OwnedRecord-raw"><a class="ref-name" href="#csv-OwnedRecord-raw">csv.OwnedRecord.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L154" target="_blank" rel="noopener" title="csv.OwnedRecord.raw on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.QuotedSink.next_quoted_col(s: Self) -> std.Option<u64>
+pub fn OwnedRecord.raw(r: OwnedRecord) -> [u8]
 ```
 
-<div class="ref-item" id="csv-QuotedSink-on_quoted_field"><a class="ref-name" href="#csv-QuotedSink-on_quoted_field">csv.QuotedSink.on_quoted_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L719" target="_blank" rel="noopener" aria-label="csv.QuotedSink.on_quoted_field on GitHub">source ↗</a></div>
+The row's contiguous byte run as copied from the parse buffer (delimiters and outer quotes
+included). A field carrying `""` is rewritten into the buffer's tail, so it is not part of
+this run; read fields through `OwnedRecord.field`.
+
+<div class="ref-item" id="csv-OwnedRecord-with_capacity"><a class="ref-name" href="#csv-OwnedRecord-with_capacity">csv.OwnedRecord.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L131" target="_blank" rel="noopener" title="csv.OwnedRecord.with_capacity on GitHub">pkg/csv/csv.blood ↗</a></div>
 
 ```blood sig
-fn csv.QuotedSink.on_quoted_field(mut s: Self, field: [u8], span: FieldSpan, need_quotes: bool)
+pub fn OwnedRecord.with_capacity(bytes: u64) -> OwnedRecord
 ```
 
-<div class="ref-item" id="csv-QuotedSink-on_quoted_row"><a class="ref-name" href="#csv-QuotedSink-on_quoted_row">csv.QuotedSink.on_quoted_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L720" target="_blank" rel="noopener" aria-label="csv.QuotedSink.on_quoted_row on GitHub">source ↗</a></div>
+An empty record with room for one record of roughly `bytes` field bytes.
 
-```blood sig
-fn csv.QuotedSink.on_quoted_row(mut s: Self, raw: [u8], has_quote: bool, row: Row)
-```
+<p class="ref-owner" id="of-csv-StreamReader"><a href="#csv-StreamReader">csv.StreamReader</a></p>
 
-<div class="ref-item" id="csv-QuotedSink-rollback_row"><a class="ref-name" href="#csv-QuotedSink-rollback_row">csv.QuotedSink.rollback_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L721" target="_blank" rel="noopener" aria-label="csv.QuotedSink.rollback_row on GitHub">source ↗</a></div>
-
-```blood sig
-fn csv.QuotedSink.rollback_row(mut s: Self)
-```
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="csv-chunk_cut"><a class="ref-name" href="#csv-chunk_cut">csv.chunk_cut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L999" target="_blank" rel="noopener" aria-label="csv.chunk_cut on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn chunk_cut(data: [u8]) -> u64
-```
-
-Prefer an LF near the end of a read, leaving at most half for the next
-read. This is a hint, not a record boundary: the LF may be inside quotes.
-
-<div class="ref-item" id="csv-StreamReader-buffer"><a class="ref-name" href="#csv-StreamReader-buffer">csv.StreamReader.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L61" target="_blank" rel="noopener" aria-label="csv.StreamReader.buffer on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-buffer"><a class="ref-name" href="#csv-StreamReader-buffer">csv.StreamReader.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L61" target="_blank" rel="noopener" title="csv.StreamReader.buffer on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.buffer(r: StreamReader) -> [u8]
@@ -812,7 +766,7 @@ pub fn StreamReader.buffer(r: StreamReader) -> [u8]
 Currently buffered bytes; `FieldSpan`s from `StreamReader.next_row` index this slice until
 the next `StreamReader.feed` or `StreamReader.drain_sink` call.
 
-<div class="ref-item" id="csv-StreamReader-buffered_bytes"><a class="ref-name" href="#csv-StreamReader-buffered_bytes">csv.StreamReader.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L79" target="_blank" rel="noopener" aria-label="csv.StreamReader.buffered_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-buffered_bytes"><a class="ref-name" href="#csv-StreamReader-buffered_bytes">csv.StreamReader.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L79" target="_blank" rel="noopener" title="csv.StreamReader.buffered_bytes on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.buffered_bytes(r: StreamReader) -> u64
@@ -820,7 +774,7 @@ pub fn StreamReader.buffered_bytes(r: StreamReader) -> u64
 
 Unconsumed bytes currently held in the internal carry buffer.
 
-<div class="ref-item" id="csv-StreamReader-consumed_bytes"><a class="ref-name" href="#csv-StreamReader-consumed_bytes">csv.StreamReader.consumed_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L73" target="_blank" rel="noopener" aria-label="csv.StreamReader.consumed_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-consumed_bytes"><a class="ref-name" href="#csv-StreamReader-consumed_bytes">csv.StreamReader.consumed_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L73" target="_blank" rel="noopener" title="csv.StreamReader.consumed_bytes on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.consumed_bytes(r: StreamReader) -> u64
@@ -828,7 +782,7 @@ pub fn StreamReader.consumed_bytes(r: StreamReader) -> u64
 
 Total stream bytes consumed across completed records so far.
 
-<div class="ref-item" id="csv-StreamReader-drain_sink"><a class="ref-name" href="#csv-StreamReader-drain_sink">csv.StreamReader.drain_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L267" target="_blank" rel="noopener" aria-label="csv.StreamReader.drain_sink on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-drain_sink"><a class="ref-name" href="#csv-StreamReader-drain_sink">csv.StreamReader.drain_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L267" target="_blank" rel="noopener" title="csv.StreamReader.drain_sink on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.drain_sink<S: FieldSink>(mut r: StreamReader, mut sink: S) -> ScanStats fails { Error }
@@ -837,7 +791,7 @@ pub fn StreamReader.drain_sink<S: FieldSink>(mut r: StreamReader, mut sink: S) -
 Drain every complete record currently buffered in `r` into `sink` using the unified linear
 64-byte SIMD scanner, compacting consumed bytes.
 
-<div class="ref-item" id="csv-StreamReader-feed"><a class="ref-name" href="#csv-StreamReader-feed">csv.StreamReader.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L128" target="_blank" rel="noopener" aria-label="csv.StreamReader.feed on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-feed"><a class="ref-name" href="#csv-StreamReader-feed">csv.StreamReader.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L128" target="_blank" rel="noopener" title="csv.StreamReader.feed on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.feed(mut r: StreamReader, chunk: [u8])
@@ -849,7 +803,7 @@ compaction across interleaved `feed`/`next_row` calls stays amortized `O(n)` whi
 retained consumed prefix at the start of `StreamReader.buffer` below `max(4 KiB, unread)` at
 each `feed`. Any `Row` spans taken from `StreamReader.buffer` before this call are invalidated.
 
-<div class="ref-item" id="csv-StreamReader-feed_count"><a class="ref-name" href="#csv-StreamReader-feed_count">csv.StreamReader.feed_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L297" target="_blank" rel="noopener" aria-label="csv.StreamReader.feed_count on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-feed_count"><a class="ref-name" href="#csv-StreamReader-feed_count">csv.StreamReader.feed_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L297" target="_blank" rel="noopener" title="csv.StreamReader.feed_count on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.feed_count(mut r: StreamReader, chunk: [u8]) -> u64 fails { Error }
@@ -858,7 +812,7 @@ pub fn StreamReader.feed_count(mut r: StreamReader, chunk: [u8]) -> u64 fails { 
 Count complete records, using the block counter on fresh input and the same incremental
 probe as feed_sink for straddling rows. Finish with finish_count to include the final row.
 
-<div class="ref-item" id="csv-StreamReader-feed_projected"><a class="ref-name" href="#csv-StreamReader-feed_projected">csv.StreamReader.feed_projected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L965" target="_blank" rel="noopener" aria-label="csv.StreamReader.feed_projected on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-feed_projected"><a class="ref-name" href="#csv-StreamReader-feed_projected">csv.StreamReader.feed_projected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L965" target="_blank" rel="noopener" title="csv.StreamReader.feed_projected on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.feed_projected<S: QuotedSink + PlainSink + FieldSink>(mut r: StreamReader, chunk: [u8], mut sink: S) -> ScanStats fails { Error }
@@ -868,7 +822,7 @@ Like `StreamReader.feed_sink`, but routes quote-free LF batches through `PlainSi
 quoted LF batches through `QuotedSink` (zero span buffering, skipping unselected columns),
 falling back to the regular parser on declined fast paths, CR, split rows, or errors.
 
-<div class="ref-item" id="csv-StreamReader-feed_sink"><a class="ref-name" href="#csv-StreamReader-feed_sink">csv.StreamReader.feed_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L291" target="_blank" rel="noopener" aria-label="csv.StreamReader.feed_sink on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-feed_sink"><a class="ref-name" href="#csv-StreamReader-feed_sink">csv.StreamReader.feed_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L291" target="_blank" rel="noopener" title="csv.StreamReader.feed_sink on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.feed_sink<S: FieldSink>(mut r: StreamReader, chunk: [u8], mut sink: S) -> ScanStats fails { Error }
@@ -877,7 +831,7 @@ pub fn StreamReader.feed_sink<S: FieldSink>(mut r: StreamReader, chunk: [u8], mu
 Stream `chunk` directly into `sink` via the unified linear 64-byte SIMD scanner with zero-copy
 on full chunks (carrying only the incomplete trailing record across boundaries).
 
-<div class="ref-item" id="csv-StreamReader-finish"><a class="ref-name" href="#csv-StreamReader-finish">csv.StreamReader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L136" target="_blank" rel="noopener" aria-label="csv.StreamReader.finish on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-finish"><a class="ref-name" href="#csv-StreamReader-finish">csv.StreamReader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L136" target="_blank" rel="noopener" title="csv.StreamReader.finish on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.finish(mut r: StreamReader)
@@ -885,13 +839,13 @@ pub fn StreamReader.finish(mut r: StreamReader)
 
 Mark end-of-stream so any trailing record without a final newline is finalized.
 
-<div class="ref-item" id="csv-StreamReader-finish_count"><a class="ref-name" href="#csv-StreamReader-finish_count">csv.StreamReader.finish_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L302" target="_blank" rel="noopener" aria-label="csv.StreamReader.finish_count on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-finish_count"><a class="ref-name" href="#csv-StreamReader-finish_count">csv.StreamReader.finish_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L302" target="_blank" rel="noopener" title="csv.StreamReader.finish_count on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.finish_count(mut r: StreamReader) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="csv-StreamReader-finish_sink"><a class="ref-name" href="#csv-StreamReader-finish_sink">csv.StreamReader.finish_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L513" target="_blank" rel="noopener" aria-label="csv.StreamReader.finish_sink on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-finish_sink"><a class="ref-name" href="#csv-StreamReader-finish_sink">csv.StreamReader.finish_sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L513" target="_blank" rel="noopener" title="csv.StreamReader.finish_sink on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.finish_sink<S: FieldSink>(mut r: StreamReader, mut sink: S) -> ScanStats fails { Error }
@@ -899,7 +853,7 @@ pub fn StreamReader.finish_sink<S: FieldSink>(mut r: StreamReader, mut sink: S) 
 
 Mark EOF and flush any remaining trailing record into `sink`.
 
-<div class="ref-item" id="csv-StreamReader-is_finished"><a class="ref-name" href="#csv-StreamReader-is_finished">csv.StreamReader.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L86" target="_blank" rel="noopener" aria-label="csv.StreamReader.is_finished on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-is_finished"><a class="ref-name" href="#csv-StreamReader-is_finished">csv.StreamReader.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L86" target="_blank" rel="noopener" title="csv.StreamReader.is_finished on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.is_finished(r: StreamReader) -> bool
@@ -907,7 +861,7 @@ pub fn StreamReader.is_finished(r: StreamReader) -> bool
 
 Whether `StreamReader.finish` / `StreamReader.finish_sink` has been called.
 
-<div class="ref-item" id="csv-StreamReader-line"><a class="ref-name" href="#csv-StreamReader-line">csv.StreamReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L67" target="_blank" rel="noopener" aria-label="csv.StreamReader.line on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-line"><a class="ref-name" href="#csv-StreamReader-line">csv.StreamReader.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L67" target="_blank" rel="noopener" title="csv.StreamReader.line on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.line(r: StreamReader) -> u64
@@ -915,7 +869,7 @@ pub fn StreamReader.line(r: StreamReader) -> u64
 
 1-based line number of the next record to be parsed.
 
-<div class="ref-item" id="csv-StreamReader-new"><a class="ref-name" href="#csv-StreamReader-new">csv.StreamReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L35" target="_blank" rel="noopener" aria-label="csv.StreamReader.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-new"><a class="ref-name" href="#csv-StreamReader-new">csv.StreamReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L35" target="_blank" rel="noopener" title="csv.StreamReader.new on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.new(opts: Options) -> StreamReader
@@ -923,7 +877,16 @@ pub fn StreamReader.new(opts: Options) -> StreamReader
 
 Create a new streaming CSV/TSV reader with default buffer sizing.
 
-<div class="ref-item" id="csv-StreamReader-next_row"><a class="ref-name" href="#csv-StreamReader-next_row">csv.StreamReader.next_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L200" target="_blank" rel="noopener" aria-label="csv.StreamReader.next_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-next_record"><a class="ref-name" href="#csv-StreamReader-next_record">csv.StreamReader.next_record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood#L596" target="_blank" rel="noopener" title="csv.StreamReader.next_record on GitHub">pkg/csv/csv.blood ↗</a></div>
+
+```blood sig
+pub fn StreamReader.next_record(mut r: StreamReader, mut rec: OwnedRecord) -> StreamStep fails { Error }
+```
+
+Pull one decoded record. Only a Row step replaces the previous record; its bytes
+remain valid across feed calls, including a NeedMore followed by buffer compaction.
+
+<div class="ref-item" id="csv-StreamReader-next_row"><a class="ref-name" href="#csv-StreamReader-next_row">csv.StreamReader.next_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L200" target="_blank" rel="noopener" title="csv.StreamReader.next_row on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.next_row(mut r: StreamReader, mut spans: Vec<FieldSpan>) -> StreamStep fails { Error }
@@ -932,7 +895,7 @@ pub fn StreamReader.next_row(mut r: StreamReader, mut spans: Vec<FieldSpan>) -> 
 Pull the next complete record into `spans` (cleared first), reusing the cached 64-byte SIMD
 structural block across rows in `StreamReader.buffer`.
 
-<div class="ref-item" id="csv-StreamReader-scan_row"><a class="ref-name" href="#csv-StreamReader-scan_row">csv.StreamReader.scan_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L241" target="_blank" rel="noopener" aria-label="csv.StreamReader.scan_row on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-scan_row"><a class="ref-name" href="#csv-StreamReader-scan_row">csv.StreamReader.scan_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L241" target="_blank" rel="noopener" title="csv.StreamReader.scan_row on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.scan_row<S: FieldSink>(mut r: StreamReader, mut sink: S) -> StreamStep fails { Error }
@@ -941,7 +904,7 @@ pub fn StreamReader.scan_row<S: FieldSink>(mut r: StreamReader, mut sink: S) -> 
 Pull the next complete record into `sink` with zero premature `on_field` callbacks on
 incomplete trailing rows.
 
-<div class="ref-item" id="csv-StreamReader-skip_comments"><a class="ref-name" href="#csv-StreamReader-skip_comments">csv.StreamReader.skip_comments</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L217" target="_blank" rel="noopener" aria-label="csv.StreamReader.skip_comments on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-skip_comments"><a class="ref-name" href="#csv-StreamReader-skip_comments">csv.StreamReader.skip_comments</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L217" target="_blank" rel="noopener" title="csv.StreamReader.skip_comments on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.skip_comments(mut r: StreamReader, marker: u8) -> bool
@@ -951,7 +914,7 @@ At a record boundary, skip physical lines starting with marker, treating quotes 
 comments as ordinary bytes. Call before each pull. False means feed more or finish:
 even an unterminated comment retains at most a trailing CR for CRLF lookahead.
 
-<div class="ref-item" id="csv-StreamReader-with_capacity"><a class="ref-name" href="#csv-StreamReader-with_capacity">csv.StreamReader.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L40" target="_blank" rel="noopener" aria-label="csv.StreamReader.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="csv-StreamReader-with_capacity"><a class="ref-name" href="#csv-StreamReader-with_capacity">csv.StreamReader.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood#L40" target="_blank" rel="noopener" title="csv.StreamReader.with_capacity on GitHub">pkg/csv/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn StreamReader.with_capacity(opts: Options, cap: u64) -> StreamReader
@@ -959,7 +922,19 @@ pub fn StreamReader.with_capacity(opts: Options, cap: u64) -> StreamReader
 
 Create a new streaming CSV/TSV reader with pre-reserved internal carry buffer capacity.
 
-<p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="csv-Eq_for_StreamStep">Eq for csv.StreamStep</code> <code id="csv-Show_for_StreamStep">Show for csv.StreamStep</code></p>
+## Trait implementations
 
+<p class="ref-impls"><code id="csv-BatchSpan_for_AllRows">BatchSpan for csv.AllRows</code> <code id="csv-BatchSpan_for_OneRow">BatchSpan for csv.OneRow</code> <code id="csv-BatchSpan_for_RowBatch">BatchSpan for csv.RowBatch</code> <code id="csv-Checkpoints_for_NoopSink">Checkpoints for csv.NoopSink</code> <code id="csv-Checkpoints_for_Vec_u64">Checkpoints for std.Vec&lt;u64></code> <code id="csv-CrMode_for_AnyCr">CrMode for csv.AnyCr</code> <code id="csv-CrMode_for_NoCr">CrMode for csv.NoCr</code> <code id="csv-Eq_for_CountResult">Eq for csv.CountResult</code> <code id="csv-Eq_for_Error">Eq for csv.Error</code> <code id="csv-Eq_for_FieldSpan">Eq for csv.FieldSpan</code> <code id="csv-Eq_for_Options">Eq for csv.Options</code> <code id="csv-Eq_for_Quoting">Eq for csv.Quoting</code> <code id="csv-Eq_for_Row">Eq for csv.Row</code> <code id="csv-Eq_for_ScanStats">Eq for csv.ScanStats</code> <code id="csv-Eq_for_StreamStep">Eq for csv.StreamStep</code> <code id="csv-FieldSink_for_BatchSink">FieldSink for csv.BatchSink</code> <code id="csv-FieldSink_for_NoopSink">FieldSink for csv.NoopSink</code> <code id="csv-FieldSink_for_StreamState">FieldSink for csv.StreamState</code> <code id="csv-FieldSink_for_Vec_FieldSpan">FieldSink for std.Vec&lt;FieldSpan></code> <code id="csv-LinePolicy_for_EagerLinePolicy">LinePolicy for csv.EagerLinePolicy</code> <code id="csv-LinePolicy_for_LazyLinePolicy">LinePolicy for csv.LazyLinePolicy</code> <code id="csv-Pending_for_NoopSink">Pending for csv.NoopSink</code> <code id="csv-Pending_for_StreamState">Pending for csv.StreamState</code> <code id="csv-Show_for_CountResult">Show for csv.CountResult</code> <code id="csv-Show_for_Error">Show for csv.Error</code> <code id="csv-Show_for_FieldSpan">Show for csv.FieldSpan</code> <code id="csv-Show_for_Options">Show for csv.Options</code> <code id="csv-Show_for_Quoting">Show for csv.Quoting</code> <code id="csv-Show_for_Row">Show for csv.Row</code> <code id="csv-Show_for_ScanStats">Show for csv.ScanStats</code> <code id="csv-Show_for_StreamStep">Show for csv.StreamStep</code></p>
+
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/csv/count.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/count.blood) | 3 |
+| [pkg/csv/csv.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/csv.blood) | 46 |
+| [pkg/csv/escape.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/escape.blood) | 2 |
+| [pkg/csv/grammar.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/grammar.blood) | 1 |
+| [pkg/csv/mode.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/mode.blood) | 0 |
+| [pkg/csv/stream.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/csv/stream.blood) | 32 |

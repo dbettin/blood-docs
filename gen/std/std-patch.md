@@ -5,17 +5,11 @@ description: FieldPatch: leave, clear or replace a field in a partial update.
 
 `std/patch` has 9 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
-| File | Items |
-|---|---|
-| [std/patch/field_patch.blood](#std-patch-field-patch-blood) | 9 |
+<div class="ref-start"></div>
 
-## std/patch/field_patch.blood
+## Enums
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood)
-
-<p class="ref-kind">Enums</p>
-
-<div class="ref-item" id="std-FieldPatch"><a class="ref-name" href="#std-FieldPatch">std.FieldPatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L9" target="_blank" rel="noopener" aria-label="std.FieldPatch on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch"><a class="ref-name" href="#std-FieldPatch">std.FieldPatch</a><a class="ref-of" href="#of-std-FieldPatch">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L9" target="_blank" rel="noopener" title="std.FieldPatch on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub enum FieldPatch<T> { Unchanged, Clear, Set { value: T } }
@@ -23,9 +17,12 @@ pub enum FieldPatch<T> { Unchanged, Clear, Set { value: T } }
 
 A field in a partial update: leave unchanged, clear to empty/null, or replace with `value`.
 
-<p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="std-FieldPatch-apply"><a class="ref-name" href="#std-FieldPatch-apply">std.FieldPatch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L36" target="_blank" rel="noopener" aria-label="std.FieldPatch.apply on GitHub">source ↗</a></div>
+## Methods
+
+<p class="ref-owner" id="of-std-FieldPatch"><a href="#std-FieldPatch">std.FieldPatch</a></p>
+
+<div class="ref-item" id="std-FieldPatch-apply"><a class="ref-name" href="#std-FieldPatch-apply">std.FieldPatch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L36" target="_blank" rel="noopener" title="std.FieldPatch.apply on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.apply<T>(move p: FieldPatch<T>, mut target: Option<T>)
@@ -34,7 +31,7 @@ pub fn FieldPatch.apply<T>(move p: FieldPatch<T>, mut target: Option<T>)
 Applies `p` to a nullable `target` in place: `.Unchanged` leaves it untouched, `.Clear` clears
 it to `.None`, and `.Set(v)` replaces it with `.Some(v)`.
 
-<div class="ref-item" id="std-FieldPatch-from_option"><a class="ref-name" href="#std-FieldPatch-from_option">std.FieldPatch.from_option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L58" target="_blank" rel="noopener" aria-label="std.FieldPatch.from_option on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-from_option"><a class="ref-name" href="#std-FieldPatch-from_option">std.FieldPatch.from_option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L58" target="_blank" rel="noopener" title="std.FieldPatch.from_option on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.from_option<T: ?Discard>(move o: Option<T>) -> FieldPatch<T>
@@ -43,7 +40,7 @@ pub fn FieldPatch.from_option<T: ?Discard>(move o: Option<T>) -> FieldPatch<T>
 Converts a present nullable value into a `FieldPatch`: `.None` -> `.Clear`, `.Some(v)` ->
 `.Set(v)`.
 
-<div class="ref-item" id="std-FieldPatch-into_option"><a class="ref-name" href="#std-FieldPatch-into_option">std.FieldPatch.into_option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L47" target="_blank" rel="noopener" aria-label="std.FieldPatch.into_option on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-into_option"><a class="ref-name" href="#std-FieldPatch-into_option">std.FieldPatch.into_option</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L47" target="_blank" rel="noopener" title="std.FieldPatch.into_option on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.into_option<T: ?Discard>(move p: FieldPatch<T>) -> Option<Option<T>>
@@ -52,7 +49,7 @@ pub fn FieldPatch.into_option<T: ?Discard>(move p: FieldPatch<T>) -> Option<Opti
 Converts `p` into a nested `Option`: `.Unchanged` -> `.None`, `.Clear` -> `.Some(.None)`,
 `.Set(v)` -> `.Some(.Some(v))`.
 
-<div class="ref-item" id="std-FieldPatch-is_clear"><a class="ref-name" href="#std-FieldPatch-is_clear">std.FieldPatch.is_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L23" target="_blank" rel="noopener" aria-label="std.FieldPatch.is_clear on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-is_clear"><a class="ref-name" href="#std-FieldPatch-is_clear">std.FieldPatch.is_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L23" target="_blank" rel="noopener" title="std.FieldPatch.is_clear on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.is_clear<T: ?Discard>(p: FieldPatch<T>) -> bool
@@ -60,7 +57,7 @@ pub fn FieldPatch.is_clear<T: ?Discard>(p: FieldPatch<T>) -> bool
 
 True iff `p` is `FieldPatch.Clear`.
 
-<div class="ref-item" id="std-FieldPatch-is_set"><a class="ref-name" href="#std-FieldPatch-is_set">std.FieldPatch.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L29" target="_blank" rel="noopener" aria-label="std.FieldPatch.is_set on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-is_set"><a class="ref-name" href="#std-FieldPatch-is_set">std.FieldPatch.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L29" target="_blank" rel="noopener" title="std.FieldPatch.is_set on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.is_set<T: ?Discard>(p: FieldPatch<T>) -> bool
@@ -68,7 +65,7 @@ pub fn FieldPatch.is_set<T: ?Discard>(p: FieldPatch<T>) -> bool
 
 True iff `p` is `FieldPatch.Set`.
 
-<div class="ref-item" id="std-FieldPatch-is_unchanged"><a class="ref-name" href="#std-FieldPatch-is_unchanged">std.FieldPatch.is_unchanged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L17" target="_blank" rel="noopener" aria-label="std.FieldPatch.is_unchanged on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-is_unchanged"><a class="ref-name" href="#std-FieldPatch-is_unchanged">std.FieldPatch.is_unchanged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L17" target="_blank" rel="noopener" title="std.FieldPatch.is_unchanged on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.is_unchanged<T: ?Discard>(p: FieldPatch<T>) -> bool
@@ -76,7 +73,7 @@ pub fn FieldPatch.is_unchanged<T: ?Discard>(p: FieldPatch<T>) -> bool
 
 True iff `p` is `FieldPatch.Unchanged`.
 
-<div class="ref-item" id="std-FieldPatch-map"><a class="ref-name" href="#std-FieldPatch-map">std.FieldPatch.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L67" target="_blank" rel="noopener" aria-label="std.FieldPatch.map on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-map"><a class="ref-name" href="#std-FieldPatch-map">std.FieldPatch.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L67" target="_blank" rel="noopener" title="std.FieldPatch.map on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.map<T: ?Discard, U: ?Discard>(move p: FieldPatch<T>, f: |move T| -> U fails E) -> FieldPatch<U> fails E
@@ -84,7 +81,7 @@ pub fn FieldPatch.map<T: ?Discard, U: ?Discard>(move p: FieldPatch<T>, f: |move 
 
 Transforms the payload of `.Set(v)` with `f`, preserving `.Unchanged` and `.Clear`.
 
-<div class="ref-item" id="std-FieldPatch-unwrap_or"><a class="ref-name" href="#std-FieldPatch-unwrap_or">std.FieldPatch.unwrap_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L77" target="_blank" rel="noopener" aria-label="std.FieldPatch.unwrap_or on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-FieldPatch-unwrap_or"><a class="ref-name" href="#std-FieldPatch-unwrap_or">std.FieldPatch.unwrap_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood#L77" target="_blank" rel="noopener" title="std.FieldPatch.unwrap_or on GitHub">std/patch/field_patch.blood ↗</a></div>
 
 ```blood sig
 pub fn FieldPatch.unwrap_or<T>(move p: FieldPatch<T>, move fallback: T) -> T
@@ -92,7 +89,14 @@ pub fn FieldPatch.unwrap_or<T>(move p: FieldPatch<T>, move fallback: T) -> T
 
 Returns the inner value when `p` is `.Set(v)`, or `fallback` when `.Unchanged` or `.Clear`.
 
-<p class="ref-kind">Trait implementations</p>
+
+## Trait implementations
 
 <p class="ref-impls"><code id="std-Default_for_FieldPatch">impl&lt;T: ?Discard> Default for std.FieldPatch&lt;T></code> <code id="std-Eq_for_FieldPatch">impl&lt;T> Eq for std.FieldPatch&lt;T></code> <code id="std-Show_for_FieldPatch">impl&lt;T> Show for std.FieldPatch&lt;T></code></p>
 
+
+## Files
+
+| File | Items |
+|---|---|
+| [std/patch/field_patch.blood](https://github.com/anomalyco/blood/blob/v0.0.24/std/patch/field_patch.blood) | 9 |

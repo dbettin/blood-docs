@@ -85,30 +85,127 @@ let (f, exact) = sum.to_f64_exact() // exact == false
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/rational/codec.blood](#pkg-rational-codec-blood) | 9 |
-| [pkg/rational/rational.blood](#pkg-rational-rational-blood) | 55 |
+<div class="ref-start"></div>
 
-## pkg/rational/codec.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood)
-
-<p class="ref-kind">Constants</p>
-
-<div class="ref-item" id="rational-MAX_PARSE_EXP"><a class="ref-name" href="#rational-MAX_PARSE_EXP">rational.MAX_PARSE_EXP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L17" target="_blank" rel="noopener" aria-label="rational.MAX_PARSE_EXP on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational"><a class="ref-name" href="#rational-Rational">rational.Rational</a><a class="ref-of" href="#of-rational-Rational">62 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L18" target="_blank" rel="noopener" title="rational.Rational on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
-pub const MAX_PARSE_EXP: u64
+pub struct Rational
 ```
 
-Maximum decimal exponent magnitude accepted by `Rational.parse` / `Rational.parse_bytes`
-for both the written exponent and, for non-zero values, the shifted effective exponent
-`|exp - eff_frac_len|` (after trimming trailing fractional zeros).
+An exact, normalized signed fraction `num / den` with `den >= 1` and `gcd(|num|, den) == 1`.
 
-<p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="rational-Rational-format_into"><a class="ref-name" href="#rational-Rational-format_into">rational.Rational.format_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L311" target="_blank" rel="noopener" aria-label="rational.Rational.format_into on GitHub">source ↗</a></div>
+## Methods
+
+<p class="ref-owner" id="of-rational-Rational"><a href="#rational-Rational">rational.Rational</a></p>
+
+<div class="ref-item" id="rational-Rational-abs"><a class="ref-name" href="#rational-Rational-abs">rational.Rational.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L525" target="_blank" rel="noopener" title="rational.Rational.abs on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.abs(x: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-add"><a class="ref-name" href="#rational-Rational-add">rational.Rational.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L875" target="_blank" rel="noopener" title="rational.Rational.add on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.add(a: Rational, b: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-add_i64"><a class="ref-name" href="#rational-Rational-add_i64">rational.Rational.add_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L972" target="_blank" rel="noopener" title="rational.Rational.add_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.add_i64(a: Rational, b: i64) -> Rational
+```
+
+Scalar addition `a + b`.
+
+<div class="ref-item" id="rational-Rational-ceil"><a class="ref-name" href="#rational-Rational-ceil">rational.Rational.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1325" target="_blank" rel="noopener" title="rational.Rational.ceil on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.ceil(x: Rational) -> Rational
+```
+
+Ceils toward positive infinity, returning an integer `Rational`.
+
+<div class="ref-item" id="rational-Rational-ceil_bigint"><a class="ref-name" href="#rational-Rational-ceil_bigint">rational.Rational.ceil_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1221" target="_blank" rel="noopener" title="rational.Rational.ceil_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.ceil_bigint(x: Rational) -> std.bigint.BigInt
+```
+
+Ceils toward positive infinity and returns the integer as a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-clamp"><a class="ref-name" href="#rational-Rational-clamp">rational.Rational.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L494" target="_blank" rel="noopener" title="rational.Rational.clamp on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.clamp(x: Rational, lo: Rational, hi: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-cmp"><a class="ref-name" href="#rational-Rational-cmp">rational.Rational.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L462" target="_blank" rel="noopener" title="rational.Rational.cmp on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.cmp(a: Rational, b: Rational) -> Ordering
+```
+
+<div class="ref-item" id="rational-Rational-den"><a class="ref-name" href="#rational-Rational-den">rational.Rational.den</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L276" target="_blank" rel="noopener" title="rational.Rational.den on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.den(x: Rational) -> std.bigint.BigInt
+```
+
+Returns the canonical positive denominator as a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-div"><a class="ref-name" href="#rational-Rational-div">rational.Rational.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L914" target="_blank" rel="noopener" title="rational.Rational.div on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.div(a: Rational, b: Rational) -> Rational fails { std.DivByZero }
+```
+
+<div class="ref-item" id="rational-Rational-div_euclid"><a class="ref-name" href="#rational-Rational-div_euclid">rational.Rational.div_euclid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1046" target="_blank" rel="noopener" title="rational.Rational.div_euclid on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.div_euclid(a: Rational, b: Rational) -> (std.bigint.BigInt, Rational) fails { std.DivByZero }
+```
+
+Euclidean division: returns `(q, r)` with `a = q * b + r` and `0 <= r < |b|`.
+
+<div class="ref-item" id="rational-Rational-div_i64"><a class="ref-name" href="#rational-Rational-div_i64">rational.Rational.div_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1001" target="_blank" rel="noopener" title="rational.Rational.div_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.div_i64(a: Rational, b: i64) -> Rational fails { std.DivByZero }
+```
+
+Scalar division `a / b`. Fails `std.DivByZero` if `b == 0`.
+
+<div class="ref-item" id="rational-Rational-div_rem"><a class="ref-name" href="#rational-Rational-div_rem">rational.Rational.div_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1010" target="_blank" rel="noopener" title="rational.Rational.div_rem on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.div_rem(a: Rational, b: Rational) -> (std.bigint.BigInt, Rational) fails { std.DivByZero }
+```
+
+Truncated division: returns `(q, r)` with `q = trunc(a / b)` and `r = a - q * b`,
+where `|r| < |b|` and `r` has the sign of `a` (or is zero).
+
+<div class="ref-item" id="rational-Rational-floor"><a class="ref-name" href="#rational-Rational-floor">rational.Rational.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1310" target="_blank" rel="noopener" title="rational.Rational.floor on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.floor(x: Rational) -> Rational
+```
+
+Floors toward negative infinity, returning an integer `Rational`.
+
+<div class="ref-item" id="rational-Rational-floor_bigint"><a class="ref-name" href="#rational-Rational-floor_bigint">rational.Rational.floor_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1199" target="_blank" rel="noopener" title="rational.Rational.floor_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.floor_bigint(x: Rational) -> std.bigint.BigInt
+```
+
+Floors toward negative infinity and returns the integer as a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-format_into"><a class="ref-name" href="#rational-Rational-format_into">rational.Rational.format_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L311" target="_blank" rel="noopener" title="rational.Rational.format_into on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.format_into(x: Rational, mut buf: [u8]) -> u64 fails { std.Overflow }
@@ -117,7 +214,7 @@ pub fn Rational.format_into(x: Rational, mut buf: [u8]) -> u64 fails { std.Overf
 Writes `x` into `buf` in canonical form (`"num"` if integer, else `"num/den"`).
 Zero heap allocations when `x` fits in `(i64, u64)`. Fails `std.Overflow` if `buf` is too small.
 
-<div class="ref-item" id="rational-Rational-format_ratio_into"><a class="ref-name" href="#rational-Rational-format_ratio_into">rational.Rational.format_ratio_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L327" target="_blank" rel="noopener" aria-label="rational.Rational.format_ratio_into on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-format_ratio_into"><a class="ref-name" href="#rational-Rational-format_ratio_into">rational.Rational.format_ratio_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L327" target="_blank" rel="noopener" title="rational.Rational.format_ratio_into on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.format_ratio_into(x: Rational, mut buf: [u8]) -> u64 fails { std.Overflow }
@@ -126,7 +223,176 @@ pub fn Rational.format_ratio_into(x: Rational, mut buf: [u8]) -> u64 fails { std
 Writes `x` into `buf` always as `"num/den"` (even when `den == 1`).
 Zero heap allocations when `x` fits in `(i64, u64)`. Fails `std.Overflow` if `buf` is too small.
 
-<div class="ref-item" id="rational-Rational-parse"><a class="ref-name" href="#rational-Rational-parse">rational.Rational.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L302" target="_blank" rel="noopener" aria-label="rational.Rational.parse on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-fract"><a class="ref-name" href="#rational-Rational-fract">rational.Rational.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1371" target="_blank" rel="noopener" title="rational.Rational.fract on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.fract(x: Rational) -> Rational
+```
+
+Fractional part `x - trunc(x)`, with the same sign as `x` and `|fract(x)| < 1`.
+
+<div class="ref-item" id="rational-Rational-from_bigint"><a class="ref-name" href="#rational-Rational-from_bigint">rational.Rational.from_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L157" target="_blank" rel="noopener" title="rational.Rational.from_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_bigint(n: std.bigint.BigInt) -> Rational
+```
+
+Constructs exact integer `n / 1` from a `BigInt`, demoting to inline 64-bit without
+allocating when `n` fits in `i64`.
+
+<div class="ref-item" id="rational-Rational-from_bigint_ratio"><a class="ref-name" href="#rational-Rational-from_bigint_ratio">rational.Rational.from_bigint_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L165" target="_blank" rel="noopener" title="rational.Rational.from_bigint_ratio on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_bigint_ratio(num: std.bigint.BigInt, den: std.bigint.BigInt) -> Rational fails { std.DivByZero }
+```
+
+Constructs normalized `num / den` from `BigInt`s. Fails `std.DivByZero` if `den == 0`.
+
+<div class="ref-item" id="rational-Rational-from_f64"><a class="ref-name" href="#rational-Rational-from_f64">rational.Rational.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L177" target="_blank" rel="noopener" title="rational.Rational.from_f64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_f64(x: f64) -> Option<Rational>
+```
+
+Converts a finite IEEE-754 `f64` to its exact dyadic rational value.
+Returns `.None` for NaN and infinities; maps both `+0.0` and `-0.0` to `0`.
+
+<div class="ref-item" id="rational-Rational-from_i64"><a class="ref-name" href="#rational-Rational-from_i64">rational.Rational.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L124" target="_blank" rel="noopener" title="rational.Rational.from_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_i64(n: i64) -> Rational
+```
+
+Constructs exact integer `n / 1`, allocation-free.
+
+<div class="ref-item" id="rational-Rational-from_ratio"><a class="ref-name" href="#rational-Rational-from_ratio">rational.Rational.from_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L140" target="_blank" rel="noopener" title="rational.Rational.from_ratio on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_ratio(num: i64, den: i64) -> Rational fails { std.DivByZero }
+```
+
+Constructs normalized `num / den`. Fails `std.DivByZero` if `den == 0`.
+Handles every `(i64, i64)` pair without overflow, including `i64.MIN`.
+
+<div class="ref-item" id="rational-Rational-from_signed_u64"><a class="ref-name" href="#rational-Rational-from_signed_u64">rational.Rational.from_signed_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L150" target="_blank" rel="noopener" title="rational.Rational.from_signed_u64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_signed_u64(neg: bool, num: u64, den: u64) -> Rational fails { std.DivByZero }
+```
+
+Constructs normalized `(-1)^neg * num / den`. Fails `std.DivByZero` if `den == 0`.
+
+<div class="ref-item" id="rational-Rational-from_u64"><a class="ref-name" href="#rational-Rational-from_u64">rational.Rational.from_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L130" target="_blank" rel="noopener" title="rational.Rational.from_u64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.from_u64(n: u64) -> Rational
+```
+
+Constructs exact non-negative integer `n / 1`, allocation-free when `n <= i64.MAX`.
+
+<div class="ref-item" id="rational-Rational-ge"><a class="ref-name" href="#rational-Rational-ge">rational.Rational.ge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L482" target="_blank" rel="noopener" title="rational.Rational.ge on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.ge(a: Rational, b: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-gt"><a class="ref-name" href="#rational-Rational-gt">rational.Rational.gt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L477" target="_blank" rel="noopener" title="rational.Rational.gt on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.gt(a: Rational, b: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-is_int"><a class="ref-name" href="#rational-Rational-is_int">rational.Rational.is_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L251" target="_blank" rel="noopener" title="rational.Rational.is_int on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.is_int(x: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-is_neg"><a class="ref-name" href="#rational-Rational-is_neg">rational.Rational.is_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L243" target="_blank" rel="noopener" title="rational.Rational.is_neg on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.is_neg(x: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-is_one"><a class="ref-name" href="#rational-Rational-is_one">rational.Rational.is_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L227" target="_blank" rel="noopener" title="rational.Rational.is_one on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.is_one(x: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-is_pos"><a class="ref-name" href="#rational-Rational-is_pos">rational.Rational.is_pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L235" target="_blank" rel="noopener" title="rational.Rational.is_pos on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.is_pos(x: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-is_zero"><a class="ref-name" href="#rational-Rational-is_zero">rational.Rational.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L219" target="_blank" rel="noopener" title="rational.Rational.is_zero on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.is_zero(x: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-le"><a class="ref-name" href="#rational-Rational-le">rational.Rational.le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L472" target="_blank" rel="noopener" title="rational.Rational.le on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.le(a: Rational, b: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-lt"><a class="ref-name" href="#rational-Rational-lt">rational.Rational.lt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L467" target="_blank" rel="noopener" title="rational.Rational.lt on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.lt(a: Rational, b: Rational) -> bool
+```
+
+<div class="ref-item" id="rational-Rational-max"><a class="ref-name" href="#rational-Rational-max">rational.Rational.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L490" target="_blank" rel="noopener" title="rational.Rational.max on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.max(a: Rational, b: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-min"><a class="ref-name" href="#rational-Rational-min">rational.Rational.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L486" target="_blank" rel="noopener" title="rational.Rational.min on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.min(a: Rational, b: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-mul"><a class="ref-name" href="#rational-Rational-mul">rational.Rational.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L901" target="_blank" rel="noopener" title="rational.Rational.mul on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.mul(a: Rational, b: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-mul_i64"><a class="ref-name" href="#rational-Rational-mul_i64">rational.Rational.mul_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L990" target="_blank" rel="noopener" title="rational.Rational.mul_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.mul_i64(a: Rational, b: i64) -> Rational
+```
+
+Scalar multiplication `a * b`.
+
+<div class="ref-item" id="rational-Rational-neg"><a class="ref-name" href="#rational-Rational-neg">rational.Rational.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L507" target="_blank" rel="noopener" title="rational.Rational.neg on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.neg(x: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-num"><a class="ref-name" href="#rational-Rational-num">rational.Rational.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L268" target="_blank" rel="noopener" title="rational.Rational.num on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.num(x: Rational) -> std.bigint.BigInt
+```
+
+Returns the canonical signed numerator as a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-one"><a class="ref-name" href="#rational-Rational-one">rational.Rational.one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L118" target="_blank" rel="noopener" title="rational.Rational.one on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.one() -> Rational
+```
+
+Returns `1` (`1/1`), allocation-free.
+
+<div class="ref-item" id="rational-Rational-parse"><a class="ref-name" href="#rational-Rational-parse">rational.Rational.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L302" target="_blank" rel="noopener" title="rational.Rational.parse on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.parse(s: str) -> Rational fails { std.Malformed, std.DivByZero }
@@ -134,7 +400,7 @@ pub fn Rational.parse(s: str) -> Rational fails { std.Malformed, std.DivByZero }
 
 Parses an exact rational from a string (`"42"`, `"-3/4"`, `"0.25"`, `"1.5e-3"`).
 
-<div class="ref-item" id="rational-Rational-parse_bytes"><a class="ref-name" href="#rational-Rational-parse_bytes">rational.Rational.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L139" target="_blank" rel="noopener" aria-label="rational.Rational.parse_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-parse_bytes"><a class="ref-name" href="#rational-Rational-parse_bytes">rational.Rational.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L139" target="_blank" rel="noopener" title="rational.Rational.parse_bytes on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.parse_bytes(bytes: [u8]) -> Rational fails { std.Malformed, std.DivByZero }
@@ -148,7 +414,88 @@ for non-zero decimals, shifted effective exponents `|exp - eff_frac_len|` (after
 trailing fractional zeros) exceeding `MAX_PARSE_EXP` fail `std.Malformed { at }` at the
 exponent digits when present, or the first fractional digit otherwise.
 
-<div class="ref-item" id="rational-Rational-to_decimal_str"><a class="ref-name" href="#rational-Rational-to_decimal_str">rational.Rational.to_decimal_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L517" target="_blank" rel="noopener" aria-label="rational.Rational.to_decimal_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-pow"><a class="ref-name" href="#rational-Rational-pow">rational.Rational.pow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1126" target="_blank" rel="noopener" title="rational.Rational.pow on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.pow(x: Rational, exp: i32) -> Rational fails { std.DivByZero, std.Overflow }
+```
+
+Exact integer power `x^exp` (`0^0 == 1`).
+Fails `std.DivByZero` for `0` raised to a negative exponent, and `std.Overflow` if the
+exact numerator or denominator would exceed `std.bigint.MAX_LIMBS` limbs.
+
+<div class="ref-item" id="rational-Rational-recip"><a class="ref-name" href="#rational-Rational-recip">rational.Rational.recip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L547" target="_blank" rel="noopener" title="rational.Rational.recip on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.recip(x: Rational) -> Rational fails { std.DivByZero }
+```
+
+Returns `1 / x`. Fails `std.DivByZero` if `x == 0`.
+
+<div class="ref-item" id="rational-Rational-rem"><a class="ref-name" href="#rational-Rational-rem">rational.Rational.rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1041" target="_blank" rel="noopener" title="rational.Rational.rem on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.rem(a: Rational, b: Rational) -> Rational fails { std.DivByZero }
+```
+
+Truncated remainder `a - trunc(a / b) * b`.
+Allocation-free on the inline 64-bit fast path.
+
+<div class="ref-item" id="rational-Rational-round"><a class="ref-name" href="#rational-Rational-round">rational.Rational.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1340" target="_blank" rel="noopener" title="rational.Rational.round on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.round(x: Rational) -> Rational
+```
+
+Rounds to nearest integer (ties away from zero), returning an integer `Rational`.
+
+<div class="ref-item" id="rational-Rational-round_bigint"><a class="ref-name" href="#rational-Rational-round_bigint">rational.Rational.round_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1243" target="_blank" rel="noopener" title="rational.Rational.round_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.round_bigint(x: Rational) -> std.bigint.BigInt
+```
+
+Rounds to the nearest integer, ties away from zero, returning a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-round_even"><a class="ref-name" href="#rational-Rational-round_even">rational.Rational.round_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1355" target="_blank" rel="noopener" title="rational.Rational.round_even on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.round_even(x: Rational) -> Rational
+```
+
+Rounds to nearest integer (ties to even), returning an integer `Rational`.
+
+<div class="ref-item" id="rational-Rational-round_even_bigint"><a class="ref-name" href="#rational-Rational-round_even_bigint">rational.Rational.round_even_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1269" target="_blank" rel="noopener" title="rational.Rational.round_even_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.round_even_bigint(x: Rational) -> std.bigint.BigInt
+```
+
+Rounds to the nearest integer, ties to even (banker's rounding), returning a `BigInt`.
+
+<div class="ref-item" id="rational-Rational-signum"><a class="ref-name" href="#rational-Rational-signum">rational.Rational.signum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L260" target="_blank" rel="noopener" title="rational.Rational.signum on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.signum(x: Rational) -> i64
+```
+
+Returns `-1` for negative, `0` for zero, and `1` for positive values.
+
+<div class="ref-item" id="rational-Rational-sub"><a class="ref-name" href="#rational-Rational-sub">rational.Rational.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L888" target="_blank" rel="noopener" title="rational.Rational.sub on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.sub(a: Rational, b: Rational) -> Rational
+```
+
+<div class="ref-item" id="rational-Rational-sub_i64"><a class="ref-name" href="#rational-Rational-sub_i64">rational.Rational.sub_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L981" target="_blank" rel="noopener" title="rational.Rational.sub_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.sub_i64(a: Rational, b: i64) -> Rational
+```
+
+Scalar subtraction `a - b`.
+
+<div class="ref-item" id="rational-Rational-to_decimal_str"><a class="ref-name" href="#rational-Rational-to_decimal_str">rational.Rational.to_decimal_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L517" target="_blank" rel="noopener" title="rational.Rational.to_decimal_str on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.to_decimal_str(x: Rational, scale: u64) -> str requires scale <= std.bigint.MAX_LIMBS * 19u64
@@ -158,7 +505,7 @@ Formats `x` in fixed-point decimal notation with `scale` digits after the decima
 rounding to nearest with halves rounded away from zero (matching Go `(*big.Rat).FloatString`).
 Requires `scale <= std.bigint.MAX_LIMBS * 19` so `10^scale` fits the BigInt power contract.
 
-<div class="ref-item" id="rational-Rational-to_exact_decimal_str"><a class="ref-name" href="#rational-Rational-to_exact_decimal_str">rational.Rational.to_exact_decimal_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L558" target="_blank" rel="noopener" aria-label="rational.Rational.to_exact_decimal_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-to_exact_decimal_str"><a class="ref-name" href="#rational-Rational-to_exact_decimal_str">rational.Rational.to_exact_decimal_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L558" target="_blank" rel="noopener" title="rational.Rational.to_exact_decimal_str on GitHub">pkg/rational/codec.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.to_exact_decimal_str(x: Rational) -> Option<str>
@@ -170,397 +517,7 @@ and for terminating values whose required `5^k` scaling (`twos - fives > MAX_LIM
 `2^k` scaling (`abs_num.bit_len() + (fives - twos) > MAX_LIMBS * 64`) exceeds the BigInt limb
 contract.
 
-<div class="ref-item" id="rational-Rational-to_ratio_str"><a class="ref-name" href="#rational-Rational-to_ratio_str">rational.Rational.to_ratio_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L385" target="_blank" rel="noopener" aria-label="rational.Rational.to_ratio_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.to_ratio_str(x: Rational) -> str
-```
-
-Formats `x` always as `"num/den"` (`"0/1"`, `"-5/1"`, `"3/4"`).
-
-<div class="ref-item" id="rational-Rational-to_str"><a class="ref-name" href="#rational-Rational-to_str">rational.Rational.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L363" target="_blank" rel="noopener" aria-label="rational.Rational.to_str on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.to_str(x: Rational) -> str
-```
-
-Formats `x` canonically (`"0"`, `"-5"`, `"3/4"`).
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="rational-Show_for_Rational">std.Show for rational.Rational</code></p>
-
-
-## pkg/rational/rational.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="rational-Rational"><a class="ref-name" href="#rational-Rational">rational.Rational</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L18" target="_blank" rel="noopener" aria-label="rational.Rational on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Rational
-```
-
-An exact, normalized signed fraction `num / den` with `den >= 1` and `gcd(|num|, den) == 1`.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="rational-Rational-abs"><a class="ref-name" href="#rational-Rational-abs">rational.Rational.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L525" target="_blank" rel="noopener" aria-label="rational.Rational.abs on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.abs(x: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-add"><a class="ref-name" href="#rational-Rational-add">rational.Rational.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L875" target="_blank" rel="noopener" aria-label="rational.Rational.add on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.add(a: Rational, b: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-add_i64"><a class="ref-name" href="#rational-Rational-add_i64">rational.Rational.add_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L972" target="_blank" rel="noopener" aria-label="rational.Rational.add_i64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.add_i64(a: Rational, b: i64) -> Rational
-```
-
-Scalar addition `a + b`.
-
-<div class="ref-item" id="rational-Rational-ceil"><a class="ref-name" href="#rational-Rational-ceil">rational.Rational.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1325" target="_blank" rel="noopener" aria-label="rational.Rational.ceil on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.ceil(x: Rational) -> Rational
-```
-
-Ceils toward positive infinity, returning an integer `Rational`.
-
-<div class="ref-item" id="rational-Rational-ceil_bigint"><a class="ref-name" href="#rational-Rational-ceil_bigint">rational.Rational.ceil_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1221" target="_blank" rel="noopener" aria-label="rational.Rational.ceil_bigint on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.ceil_bigint(x: Rational) -> std.bigint.BigInt
-```
-
-Ceils toward positive infinity and returns the integer as a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-clamp"><a class="ref-name" href="#rational-Rational-clamp">rational.Rational.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L494" target="_blank" rel="noopener" aria-label="rational.Rational.clamp on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.clamp(x: Rational, lo: Rational, hi: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-cmp"><a class="ref-name" href="#rational-Rational-cmp">rational.Rational.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L462" target="_blank" rel="noopener" aria-label="rational.Rational.cmp on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.cmp(a: Rational, b: Rational) -> Ordering
-```
-
-<div class="ref-item" id="rational-Rational-den"><a class="ref-name" href="#rational-Rational-den">rational.Rational.den</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L276" target="_blank" rel="noopener" aria-label="rational.Rational.den on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.den(x: Rational) -> std.bigint.BigInt
-```
-
-Returns the canonical positive denominator as a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-div"><a class="ref-name" href="#rational-Rational-div">rational.Rational.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L914" target="_blank" rel="noopener" aria-label="rational.Rational.div on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.div(a: Rational, b: Rational) -> Rational fails { std.DivByZero }
-```
-
-<div class="ref-item" id="rational-Rational-div_euclid"><a class="ref-name" href="#rational-Rational-div_euclid">rational.Rational.div_euclid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1046" target="_blank" rel="noopener" aria-label="rational.Rational.div_euclid on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.div_euclid(a: Rational, b: Rational) -> (std.bigint.BigInt, Rational) fails { std.DivByZero }
-```
-
-Euclidean division: returns `(q, r)` with `a = q * b + r` and `0 <= r < |b|`.
-
-<div class="ref-item" id="rational-Rational-div_i64"><a class="ref-name" href="#rational-Rational-div_i64">rational.Rational.div_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1001" target="_blank" rel="noopener" aria-label="rational.Rational.div_i64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.div_i64(a: Rational, b: i64) -> Rational fails { std.DivByZero }
-```
-
-Scalar division `a / b`. Fails `std.DivByZero` if `b == 0`.
-
-<div class="ref-item" id="rational-Rational-div_rem"><a class="ref-name" href="#rational-Rational-div_rem">rational.Rational.div_rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1010" target="_blank" rel="noopener" aria-label="rational.Rational.div_rem on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.div_rem(a: Rational, b: Rational) -> (std.bigint.BigInt, Rational) fails { std.DivByZero }
-```
-
-Truncated division: returns `(q, r)` with `q = trunc(a / b)` and `r = a - q * b`,
-where `|r| < |b|` and `r` has the sign of `a` (or is zero).
-
-<div class="ref-item" id="rational-Rational-floor"><a class="ref-name" href="#rational-Rational-floor">rational.Rational.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1310" target="_blank" rel="noopener" aria-label="rational.Rational.floor on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.floor(x: Rational) -> Rational
-```
-
-Floors toward negative infinity, returning an integer `Rational`.
-
-<div class="ref-item" id="rational-Rational-floor_bigint"><a class="ref-name" href="#rational-Rational-floor_bigint">rational.Rational.floor_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1199" target="_blank" rel="noopener" aria-label="rational.Rational.floor_bigint on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.floor_bigint(x: Rational) -> std.bigint.BigInt
-```
-
-Floors toward negative infinity and returns the integer as a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-fract"><a class="ref-name" href="#rational-Rational-fract">rational.Rational.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1371" target="_blank" rel="noopener" aria-label="rational.Rational.fract on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.fract(x: Rational) -> Rational
-```
-
-Fractional part `x - trunc(x)`, with the same sign as `x` and `|fract(x)| < 1`.
-
-<div class="ref-item" id="rational-Rational-from_bigint"><a class="ref-name" href="#rational-Rational-from_bigint">rational.Rational.from_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L157" target="_blank" rel="noopener" aria-label="rational.Rational.from_bigint on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_bigint(n: std.bigint.BigInt) -> Rational
-```
-
-Constructs exact integer `n / 1` from a `BigInt`, demoting to inline 64-bit without
-allocating when `n` fits in `i64`.
-
-<div class="ref-item" id="rational-Rational-from_bigint_ratio"><a class="ref-name" href="#rational-Rational-from_bigint_ratio">rational.Rational.from_bigint_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L165" target="_blank" rel="noopener" aria-label="rational.Rational.from_bigint_ratio on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_bigint_ratio(num: std.bigint.BigInt, den: std.bigint.BigInt) -> Rational fails { std.DivByZero }
-```
-
-Constructs normalized `num / den` from `BigInt`s. Fails `std.DivByZero` if `den == 0`.
-
-<div class="ref-item" id="rational-Rational-from_f64"><a class="ref-name" href="#rational-Rational-from_f64">rational.Rational.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L177" target="_blank" rel="noopener" aria-label="rational.Rational.from_f64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_f64(x: f64) -> Option<Rational>
-```
-
-Converts a finite IEEE-754 `f64` to its exact dyadic rational value.
-Returns `.None` for NaN and infinities; maps both `+0.0` and `-0.0` to `0`.
-
-<div class="ref-item" id="rational-Rational-from_i64"><a class="ref-name" href="#rational-Rational-from_i64">rational.Rational.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L124" target="_blank" rel="noopener" aria-label="rational.Rational.from_i64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_i64(n: i64) -> Rational
-```
-
-Constructs exact integer `n / 1`, allocation-free.
-
-<div class="ref-item" id="rational-Rational-from_ratio"><a class="ref-name" href="#rational-Rational-from_ratio">rational.Rational.from_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L140" target="_blank" rel="noopener" aria-label="rational.Rational.from_ratio on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_ratio(num: i64, den: i64) -> Rational fails { std.DivByZero }
-```
-
-Constructs normalized `num / den`. Fails `std.DivByZero` if `den == 0`.
-Handles every `(i64, i64)` pair without overflow, including `i64.MIN`.
-
-<div class="ref-item" id="rational-Rational-from_signed_u64"><a class="ref-name" href="#rational-Rational-from_signed_u64">rational.Rational.from_signed_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L150" target="_blank" rel="noopener" aria-label="rational.Rational.from_signed_u64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_signed_u64(neg: bool, num: u64, den: u64) -> Rational fails { std.DivByZero }
-```
-
-Constructs normalized `(-1)^neg * num / den`. Fails `std.DivByZero` if `den == 0`.
-
-<div class="ref-item" id="rational-Rational-from_u64"><a class="ref-name" href="#rational-Rational-from_u64">rational.Rational.from_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L130" target="_blank" rel="noopener" aria-label="rational.Rational.from_u64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.from_u64(n: u64) -> Rational
-```
-
-Constructs exact non-negative integer `n / 1`, allocation-free when `n <= i64.MAX`.
-
-<div class="ref-item" id="rational-Rational-ge"><a class="ref-name" href="#rational-Rational-ge">rational.Rational.ge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L482" target="_blank" rel="noopener" aria-label="rational.Rational.ge on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.ge(a: Rational, b: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-gt"><a class="ref-name" href="#rational-Rational-gt">rational.Rational.gt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L477" target="_blank" rel="noopener" aria-label="rational.Rational.gt on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.gt(a: Rational, b: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-is_int"><a class="ref-name" href="#rational-Rational-is_int">rational.Rational.is_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L251" target="_blank" rel="noopener" aria-label="rational.Rational.is_int on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.is_int(x: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-is_neg"><a class="ref-name" href="#rational-Rational-is_neg">rational.Rational.is_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L243" target="_blank" rel="noopener" aria-label="rational.Rational.is_neg on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.is_neg(x: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-is_one"><a class="ref-name" href="#rational-Rational-is_one">rational.Rational.is_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L227" target="_blank" rel="noopener" aria-label="rational.Rational.is_one on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.is_one(x: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-is_pos"><a class="ref-name" href="#rational-Rational-is_pos">rational.Rational.is_pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L235" target="_blank" rel="noopener" aria-label="rational.Rational.is_pos on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.is_pos(x: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-is_zero"><a class="ref-name" href="#rational-Rational-is_zero">rational.Rational.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L219" target="_blank" rel="noopener" aria-label="rational.Rational.is_zero on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.is_zero(x: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-le"><a class="ref-name" href="#rational-Rational-le">rational.Rational.le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L472" target="_blank" rel="noopener" aria-label="rational.Rational.le on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.le(a: Rational, b: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-lt"><a class="ref-name" href="#rational-Rational-lt">rational.Rational.lt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L467" target="_blank" rel="noopener" aria-label="rational.Rational.lt on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.lt(a: Rational, b: Rational) -> bool
-```
-
-<div class="ref-item" id="rational-Rational-max"><a class="ref-name" href="#rational-Rational-max">rational.Rational.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L490" target="_blank" rel="noopener" aria-label="rational.Rational.max on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.max(a: Rational, b: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-min"><a class="ref-name" href="#rational-Rational-min">rational.Rational.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L486" target="_blank" rel="noopener" aria-label="rational.Rational.min on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.min(a: Rational, b: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-mul"><a class="ref-name" href="#rational-Rational-mul">rational.Rational.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L901" target="_blank" rel="noopener" aria-label="rational.Rational.mul on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.mul(a: Rational, b: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-mul_i64"><a class="ref-name" href="#rational-Rational-mul_i64">rational.Rational.mul_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L990" target="_blank" rel="noopener" aria-label="rational.Rational.mul_i64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.mul_i64(a: Rational, b: i64) -> Rational
-```
-
-Scalar multiplication `a * b`.
-
-<div class="ref-item" id="rational-Rational-neg"><a class="ref-name" href="#rational-Rational-neg">rational.Rational.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L507" target="_blank" rel="noopener" aria-label="rational.Rational.neg on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.neg(x: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-num"><a class="ref-name" href="#rational-Rational-num">rational.Rational.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L268" target="_blank" rel="noopener" aria-label="rational.Rational.num on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.num(x: Rational) -> std.bigint.BigInt
-```
-
-Returns the canonical signed numerator as a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-one"><a class="ref-name" href="#rational-Rational-one">rational.Rational.one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L118" target="_blank" rel="noopener" aria-label="rational.Rational.one on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.one() -> Rational
-```
-
-Returns `1` (`1/1`), allocation-free.
-
-<div class="ref-item" id="rational-Rational-pow"><a class="ref-name" href="#rational-Rational-pow">rational.Rational.pow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1126" target="_blank" rel="noopener" aria-label="rational.Rational.pow on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.pow(x: Rational, exp: i32) -> Rational fails { std.DivByZero, std.Overflow }
-```
-
-Exact integer power `x^exp` (`0^0 == 1`).
-Fails `std.DivByZero` for `0` raised to a negative exponent, and `std.Overflow` if the
-exact numerator or denominator would exceed `std.bigint.MAX_LIMBS` limbs.
-
-<div class="ref-item" id="rational-Rational-recip"><a class="ref-name" href="#rational-Rational-recip">rational.Rational.recip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L547" target="_blank" rel="noopener" aria-label="rational.Rational.recip on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.recip(x: Rational) -> Rational fails { std.DivByZero }
-```
-
-Returns `1 / x`. Fails `std.DivByZero` if `x == 0`.
-
-<div class="ref-item" id="rational-Rational-rem"><a class="ref-name" href="#rational-Rational-rem">rational.Rational.rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1041" target="_blank" rel="noopener" aria-label="rational.Rational.rem on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.rem(a: Rational, b: Rational) -> Rational fails { std.DivByZero }
-```
-
-Truncated remainder `a - trunc(a / b) * b`.
-Allocation-free on the inline 64-bit fast path.
-
-<div class="ref-item" id="rational-Rational-round"><a class="ref-name" href="#rational-Rational-round">rational.Rational.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1340" target="_blank" rel="noopener" aria-label="rational.Rational.round on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.round(x: Rational) -> Rational
-```
-
-Rounds to nearest integer (ties away from zero), returning an integer `Rational`.
-
-<div class="ref-item" id="rational-Rational-round_bigint"><a class="ref-name" href="#rational-Rational-round_bigint">rational.Rational.round_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1243" target="_blank" rel="noopener" aria-label="rational.Rational.round_bigint on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.round_bigint(x: Rational) -> std.bigint.BigInt
-```
-
-Rounds to the nearest integer, ties away from zero, returning a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-round_even"><a class="ref-name" href="#rational-Rational-round_even">rational.Rational.round_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1355" target="_blank" rel="noopener" aria-label="rational.Rational.round_even on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.round_even(x: Rational) -> Rational
-```
-
-Rounds to nearest integer (ties to even), returning an integer `Rational`.
-
-<div class="ref-item" id="rational-Rational-round_even_bigint"><a class="ref-name" href="#rational-Rational-round_even_bigint">rational.Rational.round_even_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1269" target="_blank" rel="noopener" aria-label="rational.Rational.round_even_bigint on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.round_even_bigint(x: Rational) -> std.bigint.BigInt
-```
-
-Rounds to the nearest integer, ties to even (banker's rounding), returning a `BigInt`.
-
-<div class="ref-item" id="rational-Rational-signum"><a class="ref-name" href="#rational-Rational-signum">rational.Rational.signum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L260" target="_blank" rel="noopener" aria-label="rational.Rational.signum on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.signum(x: Rational) -> i64
-```
-
-Returns `-1` for negative, `0` for zero, and `1` for positive values.
-
-<div class="ref-item" id="rational-Rational-sub"><a class="ref-name" href="#rational-Rational-sub">rational.Rational.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L888" target="_blank" rel="noopener" aria-label="rational.Rational.sub on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.sub(a: Rational, b: Rational) -> Rational
-```
-
-<div class="ref-item" id="rational-Rational-sub_i64"><a class="ref-name" href="#rational-Rational-sub_i64">rational.Rational.sub_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L981" target="_blank" rel="noopener" aria-label="rational.Rational.sub_i64 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Rational.sub_i64(a: Rational, b: i64) -> Rational
-```
-
-Scalar subtraction `a - b`.
-
-<div class="ref-item" id="rational-Rational-to_f64"><a class="ref-name" href="#rational-Rational-to_f64">rational.Rational.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1417" target="_blank" rel="noopener" aria-label="rational.Rational.to_f64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-to_f64"><a class="ref-name" href="#rational-Rational-to_f64">rational.Rational.to_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1417" target="_blank" rel="noopener" title="rational.Rational.to_f64 on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.to_f64(x: Rational) -> f64
@@ -568,7 +525,7 @@ pub fn Rational.to_f64(x: Rational) -> f64
 
 Converts `x` to the nearest IEEE-754 `f64` (ties to even).
 
-<div class="ref-item" id="rational-Rational-to_f64_exact"><a class="ref-name" href="#rational-Rational-to_f64_exact">rational.Rational.to_f64_exact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1394" target="_blank" rel="noopener" aria-label="rational.Rational.to_f64_exact on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-to_f64_exact"><a class="ref-name" href="#rational-Rational-to_f64_exact">rational.Rational.to_f64_exact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1394" target="_blank" rel="noopener" title="rational.Rational.to_f64_exact on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.to_f64_exact(x: Rational) -> (f64, bool)
@@ -579,7 +536,7 @@ Matches Go's `(*big.Rat).Float64()` including subnormals, tie-to-even, saturatio
 and preserving `-0.0` when a negative fraction underflows to zero.
 Zero heap allocations for every inline 64-bit `Rational`.
 
-<div class="ref-item" id="rational-Rational-to_ratio_i64"><a class="ref-name" href="#rational-Rational-to_ratio_i64">rational.Rational.to_ratio_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L286" target="_blank" rel="noopener" aria-label="rational.Rational.to_ratio_i64 on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-to_ratio_i64"><a class="ref-name" href="#rational-Rational-to_ratio_i64">rational.Rational.to_ratio_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L286" target="_blank" rel="noopener" title="rational.Rational.to_ratio_i64 on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.to_ratio_i64(x: Rational) -> (i64, u64) fails { std.Overflow }
@@ -588,7 +545,23 @@ pub fn Rational.to_ratio_i64(x: Rational) -> (i64, u64) fails { std.Overflow }
 Returns `(num, den)` without allocation if the canonical numerator fits in `i64`
 and denominator fits in `u64`; fails `std.Overflow` otherwise.
 
-<div class="ref-item" id="rational-Rational-trunc"><a class="ref-name" href="#rational-Rational-trunc">rational.Rational.trunc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1298" target="_blank" rel="noopener" aria-label="rational.Rational.trunc on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-to_ratio_str"><a class="ref-name" href="#rational-Rational-to_ratio_str">rational.Rational.to_ratio_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L385" target="_blank" rel="noopener" title="rational.Rational.to_ratio_str on GitHub">pkg/rational/codec.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.to_ratio_str(x: Rational) -> str
+```
+
+Formats `x` always as `"num/den"` (`"0/1"`, `"-5/1"`, `"3/4"`).
+
+<div class="ref-item" id="rational-Rational-to_str"><a class="ref-name" href="#rational-Rational-to_str">rational.Rational.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L363" target="_blank" rel="noopener" title="rational.Rational.to_str on GitHub">pkg/rational/codec.blood ↗</a></div>
+
+```blood sig
+pub fn Rational.to_str(x: Rational) -> str
+```
+
+Formats `x` canonically (`"0"`, `"-5"`, `"3/4"`).
+
+<div class="ref-item" id="rational-Rational-trunc"><a class="ref-name" href="#rational-Rational-trunc">rational.Rational.trunc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1298" target="_blank" rel="noopener" title="rational.Rational.trunc on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.trunc(x: Rational) -> Rational
@@ -596,7 +569,7 @@ pub fn Rational.trunc(x: Rational) -> Rational
 
 Truncates toward zero, returning an integer `Rational`.
 
-<div class="ref-item" id="rational-Rational-trunc_bigint"><a class="ref-name" href="#rational-Rational-trunc_bigint">rational.Rational.trunc_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1183" target="_blank" rel="noopener" aria-label="rational.Rational.trunc_bigint on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-trunc_bigint"><a class="ref-name" href="#rational-Rational-trunc_bigint">rational.Rational.trunc_bigint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L1183" target="_blank" rel="noopener" title="rational.Rational.trunc_bigint on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.trunc_bigint(x: Rational) -> std.bigint.BigInt
@@ -604,7 +577,7 @@ pub fn Rational.trunc_bigint(x: Rational) -> std.bigint.BigInt
 
 Truncates toward zero and returns the integer quotient as a `BigInt`.
 
-<div class="ref-item" id="rational-Rational-zero"><a class="ref-name" href="#rational-Rational-zero">rational.Rational.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L112" target="_blank" rel="noopener" aria-label="rational.Rational.zero on GitHub">source ↗</a></div>
+<div class="ref-item" id="rational-Rational-zero"><a class="ref-name" href="#rational-Rational-zero">rational.Rational.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood#L112" target="_blank" rel="noopener" title="rational.Rational.zero on GitHub">pkg/rational/rational.blood ↗</a></div>
 
 ```blood sig
 pub fn Rational.zero() -> Rational
@@ -612,7 +585,28 @@ pub fn Rational.zero() -> Rational
 
 Returns `0` (`0/1`), allocation-free.
 
-<p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="rational-Default_for_Rational">std.Default for rational.Rational</code> <code id="rational-Eq_for_Rational">std.Eq for rational.Rational</code> <code id="rational-Hash_for_Rational">std.Hash for rational.Rational</code> <code id="rational-Ord_for_Rational">std.Ord for rational.Rational</code></p>
+## Constants
 
+<div class="ref-item" id="rational-MAX_PARSE_EXP"><a class="ref-name" href="#rational-MAX_PARSE_EXP">rational.MAX_PARSE_EXP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood#L17" target="_blank" rel="noopener" title="rational.MAX_PARSE_EXP on GitHub">pkg/rational/codec.blood ↗</a></div>
+
+```blood sig
+pub const MAX_PARSE_EXP: u64
+```
+
+Maximum decimal exponent magnitude accepted by `Rational.parse` / `Rational.parse_bytes`
+for both the written exponent and, for non-zero values, the shifted effective exponent
+`|exp - eff_frac_len|` (after trimming trailing fractional zeros).
+
+
+## Trait implementations
+
+<p class="ref-impls"><code id="rational-Default_for_Rational">std.Default for rational.Rational</code> <code id="rational-Eq_for_Rational">std.Eq for rational.Rational</code> <code id="rational-Hash_for_Rational">std.Hash for rational.Rational</code> <code id="rational-Ord_for_Rational">std.Ord for rational.Rational</code> <code id="rational-Show_for_Rational">std.Show for rational.Rational</code></p>
+
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/rational/codec.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/codec.blood) | 9 |
+| [pkg/rational/rational.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/rational/rational.blood) | 55 |

@@ -5,19 +5,19 @@ description: Paths: join, normalize, relative, Windows and POSIX flavors.
 
 `std/path` has 106 public items in blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
-| File | Items |
-|---|---|
-| [std/path.blood](#std-path-blood) | 46 |
-| [std/path/os_path.blood](#std-path-os-path-blood) | 47 |
-| [std/path/posix.blood](#std-path-posix-blood) | 13 |
+<div class="ref-start"></div>
 
-## std/path.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood)
+<div class="ref-item" id="std-path-OsPath"><a class="ref-name" href="#std-path-OsPath">std.path.OsPath</a><a class="ref-of" href="#of-std-path-OsPath">46 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L8" target="_blank" rel="noopener" title="std.path.OsPath on GitHub">std/path/os_path.blood ↗</a></div>
 
-<p class="ref-kind">Structs</p>
+```blood sig
+pub struct OsPath
+```
 
-<div class="ref-item" id="std-path-ResolveWalk"><a class="ref-name" href="#std-path-ResolveWalk">std.path.ResolveWalk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2147" target="_blank" rel="noopener" aria-label="std.path.ResolveWalk on GitHub">source ↗</a></div>
+Owned, lossless OS path holding raw bytes without requiring UTF-8.
+
+<div class="ref-item" id="std-path-ResolveWalk"><a class="ref-name" href="#std-path-ResolveWalk">std.path.ResolveWalk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2147" target="_blank" rel="noopener" title="std.path.ResolveWalk on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub struct ResolveWalk { flavor: PathFlavor, abs: bool, prefix: str, prefix_has_sep: bool, resolved: std.Vec<str>, queue: std.Vec<str>, hops: u64 }
@@ -26,7 +26,7 @@ pub struct ResolveWalk { flavor: PathFlavor, abs: bool, prefix: str, prefix_has_
 Incremental state for symlink-aware path resolution, shared by `std.sys.SystemFs` and
 `std.r#test.MemFs` so every filesystem layer resolves `.`, `..` and symbolic links by one rule.
 
-<div class="ref-item" id="std-path-WinPrefix"><a class="ref-name" href="#std-path-WinPrefix">std.path.WinPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L83" target="_blank" rel="noopener" aria-label="std.path.WinPrefix on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-WinPrefix"><a class="ref-name" href="#std-path-WinPrefix">std.path.WinPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L83" target="_blank" rel="noopener" title="std.path.WinPrefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub struct WinPrefix { kind: WinPrefixKind, prefix_end: u64, root_end: u64, drive: u8, has_root: bool }
@@ -40,9 +40,10 @@ Parsed Windows prefix geometry over a byte slice `b`:
 - `drive` is the ASCII-uppercased drive letter (`'A'..'Z'`) for drive prefixes, or `0u8`.
 - `has_root` is true whenever `..` clamps at the prefix/root and the path is rooted/absolute.
 
-<p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="std-path-PathFlavor"><a class="ref-name" href="#std-path-PathFlavor">std.path.PathFlavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L29" target="_blank" rel="noopener" aria-label="std.path.PathFlavor on GitHub">source ↗</a></div>
+## Enums
+
+<div class="ref-item" id="std-path-PathFlavor"><a class="ref-name" href="#std-path-PathFlavor">std.path.PathFlavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L29" target="_blank" rel="noopener" title="std.path.PathFlavor on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub enum PathFlavor { Posix, Windows }
@@ -51,7 +52,7 @@ pub enum PathFlavor { Posix, Windows }
 Path syntax rules: POSIX (`'/'` only, no volume prefixes) or Windows (`'/'` and `'\\'`,
 drive letters, UNC shares, `\\?\` verbatim, and `\\.\` device prefixes).
 
-<div class="ref-item" id="std-path-WinLongPrefix"><a class="ref-name" href="#std-path-WinLongPrefix">std.path.WinLongPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L363" target="_blank" rel="noopener" aria-label="std.path.WinLongPrefix on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-WinLongPrefix"><a class="ref-name" href="#std-path-WinLongPrefix">std.path.WinLongPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L363" target="_blank" rel="noopener" title="std.path.WinLongPrefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub enum WinLongPrefix { None, Drive, Unc }
@@ -60,7 +61,7 @@ pub enum WinLongPrefix { None, Drive, Unc }
 The Win32 long-path prefix a path needs: `\\?\` for a drive-absolute path, `\\?\UNC\` for a
 UNC share, and none for anything else.
 
-<div class="ref-item" id="std-path-WinPrefixKind"><a class="ref-name" href="#std-path-WinPrefixKind">std.path.WinPrefixKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L54" target="_blank" rel="noopener" aria-label="std.path.WinPrefixKind on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-WinPrefixKind"><a class="ref-name" href="#std-path-WinPrefixKind">std.path.WinPrefixKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L54" target="_blank" rel="noopener" title="std.path.WinPrefixKind on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub enum WinPrefixKind { Relative, Rooted, DriveRel, DriveAbs, Unc, VerbatimDrive, VerbatimUnc, Verbatim, Device }
@@ -78,27 +79,19 @@ Kind of leading Windows path prefix recognized by [`std.path.parse_win_prefix`](
 - `Verbatim`: Other verbatim (`\\?\Volume{...}\...` or `\\?\`).
 - `Device`: Device namespace (`\\.\COM1`, `\\.\pipe\name`, `//./...`, non-verbatim `\\?/...` / `//?/...`, bare `\\.` / `\\?`, and DOS device UNC prefixes `\\.\UNC\server\share`, `//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`).
 
-<p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="std-path-MAX_SYMLINKS"><a class="ref-name" href="#std-path-MAX_SYMLINKS">std.path.MAX_SYMLINKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L7" target="_blank" rel="noopener" aria-label="std.path.MAX_SYMLINKS on GitHub">source ↗</a></div>
+## Functions
 
-```blood sig
-pub const MAX_SYMLINKS: u64
-```
-
-Maximum symlink expansions in one `resolve` before failing `ELOOP`.
-
-<div class="ref-item" id="std-path-WIN_TEMP_VARS"><a class="ref-name" href="#std-path-WIN_TEMP_VARS">std.path.WIN_TEMP_VARS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L10" target="_blank" rel="noopener" aria-label="std.path.WIN_TEMP_VARS on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-extension"><a class="ref-name" href="#std-path-extension">std.path.extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L87" target="_blank" rel="noopener" title="std.path.extension on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
-pub const WIN_TEMP_VARS: [str; 3]
+pub fn extension(p: str) -> str fails { NotFound }
 ```
 
-Windows temp directory environment variable lookup order (`TEMP`, `TMP`, `TMPDIR`).
+The text after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
+or `NotFound`. An owned copy, like [`std.path.file_name`](std-path.html#std-path-file_name).
 
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="std-path-extension_in"><a class="ref-name" href="#std-path-extension_in">std.path.extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1190" target="_blank" rel="noopener" aria-label="std.path.extension_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-extension_in"><a class="ref-name" href="#std-path-extension_in">std.path.extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1190" target="_blank" rel="noopener" title="std.path.extension_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn extension_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
@@ -106,7 +99,15 @@ pub fn extension_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 
 Owned extension of `p` under `flavor`, or `NotFound`.
 
-<div class="ref-item" id="std-path-extension_view_in"><a class="ref-name" href="#std-path-extension_view_in">std.path.extension_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1183" target="_blank" rel="noopener" aria-label="std.path.extension_view_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-extension_view"><a class="ref-name" href="#std-path-extension_view">std.path.extension_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L115" target="_blank" rel="noopener" title="std.path.extension_view on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn extension_view(p: str) -> Option<view str>
+```
+
+Zero-copy view of [`std.path.extension`](std-path.html#std-path-extension), or `None` where it fails `NotFound`.
+
+<div class="ref-item" id="std-path-extension_view_in"><a class="ref-name" href="#std-path-extension_view_in">std.path.extension_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1183" target="_blank" rel="noopener" title="std.path.extension_view_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn extension_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
@@ -115,7 +116,16 @@ pub fn extension_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 Zero-copy view of `p`'s extension under `flavor` (after the last `'.'` of its leaf, excluding a
 leading `'.'` on a dotfile), or `None`.
 
-<div class="ref-item" id="std-path-file_name_in"><a class="ref-name" href="#std-path-file_name_in">std.path.file_name_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1160" target="_blank" rel="noopener" aria-label="std.path.file_name_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-file_name"><a class="ref-name" href="#std-path-file_name">std.path.file_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L62" target="_blank" rel="noopener" title="std.path.file_name on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn file_name(p: str) -> str fails { NotFound }
+```
+
+The owned final component without trailing slashes, or `NotFound` for an empty path,
+a root, or a final `.` or `..`.
+
+<div class="ref-item" id="std-path-file_name_in"><a class="ref-name" href="#std-path-file_name_in">std.path.file_name_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1160" target="_blank" rel="noopener" title="std.path.file_name_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn file_name_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
@@ -123,7 +133,15 @@ pub fn file_name_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 
 Owned final component of `p` under `flavor`, or `NotFound` when empty, root, `.`, or `..`.
 
-<div class="ref-item" id="std-path-file_name_view_in"><a class="ref-name" href="#std-path-file_name_view_in">std.path.file_name_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1152" target="_blank" rel="noopener" aria-label="std.path.file_name_view_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-file_name_view"><a class="ref-name" href="#std-path-file_name_view">std.path.file_name_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L98" target="_blank" rel="noopener" title="std.path.file_name_view on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn file_name_view(p: str) -> Option<view str>
+```
+
+Zero-copy view of [`std.path.file_name`](std-path.html#std-path-file_name), or `None` where it fails `NotFound`.
+
+<div class="ref-item" id="std-path-file_name_view_in"><a class="ref-name" href="#std-path-file_name_view_in">std.path.file_name_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1152" target="_blank" rel="noopener" title="std.path.file_name_view_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn file_name_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
@@ -131,7 +149,7 @@ pub fn file_name_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 
 Zero-copy view of `p`'s final component under `flavor`, or `None` when empty, root, `.`, or `..`.
 
-<div class="ref-item" id="std-path-has_win_prefix"><a class="ref-name" href="#std-path-has_win_prefix">std.path.has_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L395" target="_blank" rel="noopener" aria-label="std.path.has_win_prefix on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-has_win_prefix"><a class="ref-name" href="#std-path-has_win_prefix">std.path.has_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L395" target="_blank" rel="noopener" title="std.path.has_win_prefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn has_win_prefix(p: str) -> bool
@@ -139,7 +157,7 @@ pub fn has_win_prefix(p: str) -> bool
 
 Whether `p` carries any Windows volume prefix (drive, UNC, verbatim, or device).
 
-<div class="ref-item" id="std-path-host_flavor"><a class="ref-name" href="#std-path-host_flavor">std.path.host_flavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L37" target="_blank" rel="noopener" aria-label="std.path.host_flavor on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-host_flavor"><a class="ref-name" href="#std-path-host_flavor">std.path.host_flavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L37" target="_blank" rel="noopener" title="std.path.host_flavor on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn host_flavor() -> PathFlavor
@@ -147,7 +165,15 @@ pub fn host_flavor() -> PathFlavor
 
 Native path flavor of the current compilation target (`Windows` on Win32, `Posix` elsewhere).
 
-<div class="ref-item" id="std-path-is_abs_in"><a class="ref-name" href="#std-path-is_abs_in">std.path.is_abs_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L779" target="_blank" rel="noopener" aria-label="std.path.is_abs_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-is_abs"><a class="ref-name" href="#std-path-is_abs">std.path.is_abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L16" target="_blank" rel="noopener" title="std.path.is_abs on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn is_abs(p: str) -> bool
+```
+
+Whether `p` starts with `'/'`.
+
+<div class="ref-item" id="std-path-is_abs_in"><a class="ref-name" href="#std-path-is_abs_in">std.path.is_abs_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L779" target="_blank" rel="noopener" title="std.path.is_abs_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn is_abs_in(flavor: PathFlavor, p: str) -> bool
@@ -157,7 +183,7 @@ Whether `p` is an absolute/rooted path under `flavor`. On Windows, drive-absolut
 `C:/...`), UNC (`\\server\share`, `//server/share`), verbatim (`\\?\...`), device (`\\.\...`),
 and rooted (`\...`, `/...`) paths are true; drive-relative (`C:foo`) and relative paths are false.
 
-<div class="ref-item" id="std-path-is_fully_qualified_win"><a class="ref-name" href="#std-path-is_fully_qualified_win">std.path.is_fully_qualified_win</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L890" target="_blank" rel="noopener" aria-label="std.path.is_fully_qualified_win on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-is_fully_qualified_win"><a class="ref-name" href="#std-path-is_fully_qualified_win">std.path.is_fully_qualified_win</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L890" target="_blank" rel="noopener" title="std.path.is_fully_qualified_win on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn is_fully_qualified_win(p: str) -> bool
@@ -171,7 +197,26 @@ directory: drive-absolute (`C:\...`, `C:/...`), UNC with non-empty server and sh
 drive-relative paths (`C:foo`, `C:`), relative paths, and incomplete UNC, verbatim, or device
 prefixes (`\\srv`, `\\?\`, `\\?\UNC`, `\\?\C:`, `\\.`, `\\.\UNC`, `\\.\UNC\srv`).
 
-<div class="ref-item" id="std-path-is_root_in"><a class="ref-name" href="#std-path-is_root_in">std.path.is_root_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L786" target="_blank" rel="noopener" aria-label="std.path.is_root_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-is_normalized"><a class="ref-name" href="#std-path-is_normalized">std.path.is_normalized</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L26" target="_blank" rel="noopener" title="std.path.is_normalized on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn is_normalized(p: str) -> bool
+```
+
+Whether POSIX path `p` is already lexically normalized (`std.path.normalize(p) == p`):
+non-empty, with no repeated `'/'`, no `.` component except `"."`, no trailing `'/'` except
+`"/"`, and no `..` except leading relative `..`. Purely lexical and host-independent, like
+[`std.path.normalize`](std-path.html#std-path-normalize); does not inspect NUL bytes or the filesystem.
+
+<div class="ref-item" id="std-path-is_root"><a class="ref-name" href="#std-path-is_root">std.path.is_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L10" target="_blank" rel="noopener" title="std.path.is_root on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn is_root(p: str) -> bool
+```
+
+Whether `p` is one of [`std.path.ROOTS`](std-path.html#std-path-ROOTS).
+
+<div class="ref-item" id="std-path-is_root_in"><a class="ref-name" href="#std-path-is_root_in">std.path.is_root_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L786" target="_blank" rel="noopener" title="std.path.is_root_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn is_root_in(flavor: PathFlavor, p: str) -> bool
@@ -179,7 +224,7 @@ pub fn is_root_in(flavor: PathFlavor, p: str) -> bool
 
 Whether `p` is a root directory under `flavor` (never safe to remove as a child directory).
 
-<div class="ref-item" id="std-path-is_sep_in"><a class="ref-name" href="#std-path-is_sep_in">std.path.is_sep_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L48" target="_blank" rel="noopener" aria-label="std.path.is_sep_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-is_sep_in"><a class="ref-name" href="#std-path-is_sep_in">std.path.is_sep_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L48" target="_blank" rel="noopener" title="std.path.is_sep_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn is_sep_in(flavor: PathFlavor, c: u8) -> bool
@@ -187,7 +232,7 @@ pub fn is_sep_in(flavor: PathFlavor, c: u8) -> bool
 
 Whether byte `c` is a path separator under `flavor`.
 
-<div class="ref-item" id="std-path-is_under_in"><a class="ref-name" href="#std-path-is_under_in">std.path.is_under_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1012" target="_blank" rel="noopener" aria-label="std.path.is_under_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-is_under_in"><a class="ref-name" href="#std-path-is_under_in">std.path.is_under_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1012" target="_blank" rel="noopener" title="std.path.is_under_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn is_under_in(flavor: PathFlavor, path: str, dir: str) -> bool
@@ -200,7 +245,16 @@ intervening separator, compares directory bytes ASCII case-insensitively, and fo
 and `'\\'` outside `\\?\` verbatim paths. Compares only the text: it doesn't resolve `..`
 or symlinks, so it can't confine a path by itself.
 
-<div class="ref-item" id="std-path-join_in"><a class="ref-name" href="#std-path-join_in">std.path.join_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1087" target="_blank" rel="noopener" aria-label="std.path.join_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-join"><a class="ref-name" href="#std-path-join">std.path.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L38" target="_blank" rel="noopener" title="std.path.join on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn join(base: str, child: str) -> str
+```
+
+Joins `base` and `child` with `'/'`. An empty `child` keeps `base`; an empty `base` or an
+absolute `child` returns `child`.
+
+<div class="ref-item" id="std-path-join_in"><a class="ref-name" href="#std-path-join_in">std.path.join_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1087" target="_blank" rel="noopener" title="std.path.join_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn join_in(flavor: PathFlavor, base: str, child: str) -> str
@@ -211,7 +265,7 @@ child carrying a drive/UNC/verbatim/device prefix replaces `base`, a rooted chil
 `/foo`) keeps `base`'s volume prefix if any, `"C:"` joins without an extra separator (`"C:foo"`),
 and relative children join with `'\\'` when `base` does not already end in a separator.
 
-<div class="ref-item" id="std-path-normalize"><a class="ref-name" href="#std-path-normalize">std.path.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1928" target="_blank" rel="noopener" aria-label="std.path.normalize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-normalize"><a class="ref-name" href="#std-path-normalize">std.path.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1928" target="_blank" rel="noopener" title="std.path.normalize on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn normalize(p: str) -> str
@@ -222,7 +276,7 @@ and folds `..` against the preceding component (`"/a/b/../c/"` -> `"/a/c"`, `""`
 Matches the POSIX base operations in `std/path/posix.blood`; use [`std.path.normalize_in`](std-path.html#std-path-normalize_in) with
 [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows path normalization.
 
-<div class="ref-item" id="std-path-normalize_in"><a class="ref-name" href="#std-path-normalize_in">std.path.normalize_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1911" target="_blank" rel="noopener" aria-label="std.path.normalize_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-normalize_in"><a class="ref-name" href="#std-path-normalize_in">std.path.normalize_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1911" target="_blank" rel="noopener" title="std.path.normalize_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn normalize_in(flavor: PathFlavor, p: str) -> str
@@ -230,7 +284,16 @@ pub fn normalize_in(flavor: PathFlavor, p: str) -> str
 
 Lexically normalizes `p` under `flavor`.
 
-<div class="ref-item" id="std-path-parent_in"><a class="ref-name" href="#std-path-parent_in">std.path.parent_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1141" target="_blank" rel="noopener" aria-label="std.path.parent_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-parent"><a class="ref-name" href="#std-path-parent">std.path.parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L76" target="_blank" rel="noopener" title="std.path.parent on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn parent(p: str) -> str fails { NotFound }
+```
+
+The owned parent (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`),
+or `NotFound` for an empty path or a root. `.` and `..` give `""`.
+
+<div class="ref-item" id="std-path-parent_in"><a class="ref-name" href="#std-path-parent_in">std.path.parent_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1141" target="_blank" rel="noopener" title="std.path.parent_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn parent_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
@@ -238,7 +301,15 @@ pub fn parent_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 
 Owned parent directory of `p` under `flavor`, or `NotFound` when empty or at a root.
 
-<div class="ref-item" id="std-path-parent_view_in"><a class="ref-name" href="#std-path-parent_view_in">std.path.parent_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1134" target="_blank" rel="noopener" aria-label="std.path.parent_view_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-parent_view"><a class="ref-name" href="#std-path-parent_view">std.path.parent_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L107" target="_blank" rel="noopener" title="std.path.parent_view on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn parent_view(p: str) -> Option<view str>
+```
+
+Zero-copy view of [`std.path.parent`](std-path.html#std-path-parent), or `None` where it fails `NotFound`.
+
+<div class="ref-item" id="std-path-parent_view_in"><a class="ref-name" href="#std-path-parent_view_in">std.path.parent_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1134" target="_blank" rel="noopener" title="std.path.parent_view_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn parent_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
@@ -246,7 +317,7 @@ pub fn parent_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 
 Zero-copy view of `p`'s parent directory under `flavor`, or `None` when empty or at a root.
 
-<div class="ref-item" id="std-path-parse_win_prefix"><a class="ref-name" href="#std-path-parse_win_prefix">std.path.parse_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L356" target="_blank" rel="noopener" aria-label="std.path.parse_win_prefix on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-parse_win_prefix"><a class="ref-name" href="#std-path-parse_win_prefix">std.path.parse_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L356" target="_blank" rel="noopener" title="std.path.parse_win_prefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn parse_win_prefix(b: [u8]) -> WinPrefix
@@ -255,7 +326,7 @@ pub fn parse_win_prefix(b: [u8]) -> WinPrefix
 Parses any leading Windows volume/UNC/verbatim/device/root prefix from raw path bytes `b`.
 Zero heap allocations; works identically on UTF-8 `str` and raw `OsPath` bytes.
 
-<div class="ref-item" id="std-path-relative"><a class="ref-name" href="#std-path-relative">std.path.relative</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2141" target="_blank" rel="noopener" aria-label="std.path.relative on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-relative"><a class="ref-name" href="#std-path-relative">std.path.relative</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2141" target="_blank" rel="noopener" title="std.path.relative on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn relative(base: str, path: str) -> str
@@ -268,7 +339,7 @@ leading `..` components than normalized `path` (e.g. `relative("../b", "c/d")`).
 Matches the POSIX base operations in `std/path/posix.blood`; use
 [`std.path.relative_in`](std-path.html#std-path-relative_in) with [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows relative paths.
 
-<div class="ref-item" id="std-path-relative_in"><a class="ref-name" href="#std-path-relative_in">std.path.relative_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2097" target="_blank" rel="noopener" aria-label="std.path.relative_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-relative_in"><a class="ref-name" href="#std-path-relative_in">std.path.relative_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2097" target="_blank" rel="noopener" title="std.path.relative_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn relative_in(flavor: PathFlavor, base: str, path: str) -> str
@@ -280,7 +351,7 @@ normalized `path`: descending again would require a directory name neither path 
 On Windows, drive letters compare ASCII case-insensitively and differing drives return the
 normalized target path.
 
-<div class="ref-item" id="std-path-resolve"><a class="ref-name" href="#std-path-resolve">std.path.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2294" target="_blank" rel="noopener" aria-label="std.path.resolve on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve"><a class="ref-name" href="#std-path-resolve">std.path.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2294" target="_blank" rel="noopener" title="std.path.resolve on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError }
@@ -289,7 +360,7 @@ pub fn resolve(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError }
 Resolves `path` against the current filesystem (`std.sys.Fs.resolve`), following symbolic links
 and folding `.` and `..`.
 
-<div class="ref-item" id="std-path-resolve_finish"><a class="ref-name" href="#std-path-resolve_finish">std.path.resolve_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2288" target="_blank" rel="noopener" aria-label="std.path.resolve_finish on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve_finish"><a class="ref-name" href="#std-path-resolve_finish">std.path.resolve_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2288" target="_blank" rel="noopener" title="std.path.resolve_finish on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve_finish(w: ResolveWalk) -> str
@@ -297,7 +368,7 @@ pub fn resolve_finish(w: ResolveWalk) -> str
 
 The resolved path once [`std.path.resolve_next`](std-path.html#std-path-resolve_next) has returned `None`.
 
-<div class="ref-item" id="std-path-resolve_link"><a class="ref-name" href="#std-path-resolve_link">std.path.resolve_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2241" target="_blank" rel="noopener" aria-label="std.path.resolve_link on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve_link"><a class="ref-name" href="#std-path-resolve_link">std.path.resolve_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2241" target="_blank" rel="noopener" title="std.path.resolve_link on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve_link(mut w: ResolveWalk, target: str, raw_path: str) fails { std.sys.IoError }
@@ -307,7 +378,7 @@ Records that the candidate just returned by [`std.path.resolve_next`](std-path.h
 `target`, rewinding that component and prepending `target`'s components to the walk. Fails
 `ELOOP` past [`std.path.MAX_SYMLINKS`](std-path.html#std-path-MAX_SYMLINKS) expansions.
 
-<div class="ref-item" id="std-path-resolve_next"><a class="ref-name" href="#std-path-resolve_next">std.path.resolve_next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2218" target="_blank" rel="noopener" aria-label="std.path.resolve_next on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve_next"><a class="ref-name" href="#std-path-resolve_next">std.path.resolve_next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2218" target="_blank" rel="noopener" title="std.path.resolve_next on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve_next(mut w: ResolveWalk) -> std.Option<str>
@@ -316,7 +387,7 @@ pub fn resolve_next(mut w: ResolveWalk) -> std.Option<str>
 Advances `w` past `.` and `..` components to the next candidate path whose final component
 should be tested for a symbolic link, or `None` when the walk is complete.
 
-<div class="ref-item" id="std-path-resolve_start"><a class="ref-name" href="#std-path-resolve_start">std.path.resolve_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2212" target="_blank" rel="noopener" aria-label="std.path.resolve_start on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve_start"><a class="ref-name" href="#std-path-resolve_start">std.path.resolve_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2212" target="_blank" rel="noopener" title="std.path.resolve_start on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve_start(base: str, path: str) -> ResolveWalk
@@ -326,7 +397,7 @@ Starts a POSIX symlink-aware walk of `path` anchored at `base` (ignored when `ba
 or `path` is absolute). Matches `MemFs` and the POSIX operations in `std/path/posix.blood`; use
 [`std.path.resolve_start_in`](std-path.html#std-path-resolve_start_in) with [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows resolution.
 
-<div class="ref-item" id="std-path-resolve_start_in"><a class="ref-name" href="#std-path-resolve_start_in">std.path.resolve_start_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2170" target="_blank" rel="noopener" aria-label="std.path.resolve_start_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-resolve_start_in"><a class="ref-name" href="#std-path-resolve_start_in">std.path.resolve_start_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2170" target="_blank" rel="noopener" title="std.path.resolve_start_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn resolve_start_in(flavor: PathFlavor, base: str, path: str) -> ResolveWalk
@@ -335,7 +406,7 @@ pub fn resolve_start_in(flavor: PathFlavor, base: str, path: str) -> ResolveWalk
 Starts a symlink-aware walk of `path` anchored at `base` under `flavor` (ignoring `base` when
 `base` is empty or `path` is absolute/prefixed).
 
-<div class="ref-item" id="std-path-split_paths"><a class="ref-name" href="#std-path-split_paths">std.path.split_paths</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1000" target="_blank" rel="noopener" aria-label="std.path.split_paths on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-split_paths"><a class="ref-name" href="#std-path-split_paths">std.path.split_paths</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1000" target="_blank" rel="noopener" title="std.path.split_paths on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn split_paths(raw: str) -> std.Vec<str>
@@ -343,13 +414,13 @@ pub fn split_paths(raw: str) -> std.Vec<str>
 
 Splits a `PATH`-style search-list string using the host target's [`std.path.host_flavor`](std-path.html#std-path-host_flavor).
 
-<div class="ref-item" id="std-path-split_paths_in"><a class="ref-name" href="#std-path-split_paths_in">std.path.split_paths_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L947" target="_blank" rel="noopener" aria-label="std.path.split_paths_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-split_paths_in"><a class="ref-name" href="#std-path-split_paths_in">std.path.split_paths_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L947" target="_blank" rel="noopener" title="std.path.split_paths_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn split_paths_in(flavor: PathFlavor, raw: str) -> std.Vec<str>
 ```
 
-<div class="ref-item" id="std-path-temp_base_of_in"><a class="ref-name" href="#std-path-temp_base_of_in">std.path.temp_base_of_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1075" target="_blank" rel="noopener" aria-label="std.path.temp_base_of_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-temp_base_of_in"><a class="ref-name" href="#std-path-temp_base_of_in">std.path.temp_base_of_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1075" target="_blank" rel="noopener" title="std.path.temp_base_of_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn temp_base_of_in(flavor: PathFlavor, from_env: str) -> str
@@ -359,7 +430,7 @@ Normalizes a raw env temp directory string under `flavor`: empty falls back to `
 trailing separators are trimmed, and roots (`"/"`, `"\\"`, `"C:\\"`, `"C:/"`, `"\\\\srv\\sh\\"`,
 `"\\\\?\\C:\\"`) are preserved intact.
 
-<div class="ref-item" id="std-path-trim_dir_in"><a class="ref-name" href="#std-path-trim_dir_in">std.path.trim_dir_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1056" target="_blank" rel="noopener" aria-label="std.path.trim_dir_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-trim_dir_in"><a class="ref-name" href="#std-path-trim_dir_in">std.path.trim_dir_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1056" target="_blank" rel="noopener" title="std.path.trim_dir_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn trim_dir_in(flavor: PathFlavor, p: str) -> str
@@ -368,7 +439,15 @@ pub fn trim_dir_in(flavor: PathFlavor, p: str) -> str
 Trims trailing separators from directory path `p` under `flavor` while preserving roots
 (`"C:\\Temp\\"` -> `"C:\\Temp"`, `"C:\\\\"` -> `"C:\\"`, `"///"` -> `"/"`, `""` -> `""`).
 
-<div class="ref-item" id="std-path-win_has_parent_segment"><a class="ref-name" href="#std-path-win_has_parent_segment">std.path.win_has_parent_segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L834" target="_blank" rel="noopener" aria-label="std.path.win_has_parent_segment on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-trim_slashes"><a class="ref-name" href="#std-path-trim_slashes">std.path.trim_slashes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L32" target="_blank" rel="noopener" title="std.path.trim_slashes on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn trim_slashes(p: str) -> u64
+```
+
+Byte length after stripping all trailing slashes, including the root slash.
+
+<div class="ref-item" id="std-path-win_has_parent_segment"><a class="ref-name" href="#std-path-win_has_parent_segment">std.path.win_has_parent_segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L834" target="_blank" rel="noopener" title="std.path.win_has_parent_segment on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_has_parent_segment(b: [u8], wp: WinPrefix) -> bool
@@ -377,7 +456,7 @@ pub fn win_has_parent_segment(b: [u8], wp: WinPrefix) -> bool
 Whether non-verbatim Windows path `b` contains a `..` component after `wp.root_end`.
 Always returns `false` for strict verbatim (`\\?\`) paths where Win32 does not fold `..`.
 
-<div class="ref-item" id="std-path-win_is_verbatim_path"><a class="ref-name" href="#std-path-win_is_verbatim_path">std.path.win_is_verbatim_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L246" target="_blank" rel="noopener" aria-label="std.path.win_is_verbatim_path on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_is_verbatim_path"><a class="ref-name" href="#std-path-win_is_verbatim_path">std.path.win_is_verbatim_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L246" target="_blank" rel="noopener" title="std.path.win_is_verbatim_path on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_is_verbatim_path(p: str) -> bool
@@ -386,7 +465,7 @@ pub fn win_is_verbatim_path(p: str) -> bool
 Whether `p` already carries a verbatim (`\\?\`) or device (`\\.\`) prefix, so a caller never
 prefixes it twice or rewrites the separators Win32 requires verbatim paths to keep.
 
-<div class="ref-item" id="std-path-win_kind_is_verbatim"><a class="ref-name" href="#std-path-win_kind_is_verbatim">std.path.win_kind_is_verbatim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L196" target="_blank" rel="noopener" aria-label="std.path.win_kind_is_verbatim on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_kind_is_verbatim"><a class="ref-name" href="#std-path-win_kind_is_verbatim">std.path.win_kind_is_verbatim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L196" target="_blank" rel="noopener" title="std.path.win_kind_is_verbatim on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_kind_is_verbatim(kind: WinPrefixKind) -> bool
@@ -396,7 +475,7 @@ Whether a path of `kind` is left exactly as written: verbatim (`\\?\`) and devic
 paths are never long-path prefixed, and `normalize_in` does not fold their `.` or `..`.
 Separator rules are `win_kind_seps_literal`'s, not this.
 
-<div class="ref-item" id="std-path-win_kind_seps_literal"><a class="ref-name" href="#std-path-win_kind_seps_literal">std.path.win_kind_seps_literal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L211" target="_blank" rel="noopener" aria-label="std.path.win_kind_seps_literal on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_kind_seps_literal"><a class="ref-name" href="#std-path-win_kind_seps_literal">std.path.win_kind_seps_literal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L211" target="_blank" rel="noopener" title="std.path.win_kind_seps_literal on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_kind_seps_literal(kind: WinPrefixKind) -> bool
@@ -406,7 +485,7 @@ Whether `'/'` is a literal name byte (only `'\\'` separates) in a path of `kind`
 verbatim `\\?\` kinds: Win32 converts `'/'` to `'\\'` in device (`\\.\`, `//./`) paths
 like any other non-verbatim path.
 
-<div class="ref-item" id="std-path-win_long_prefix"><a class="ref-name" href="#std-path-win_long_prefix">std.path.win_long_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L375" target="_blank" rel="noopener" aria-label="std.path.win_long_prefix on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_long_prefix"><a class="ref-name" href="#std-path-win_long_prefix">std.path.win_long_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L375" target="_blank" rel="noopener" title="std.path.win_long_prefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_long_prefix(path: str, utf16_len: u64, has_dot: bool) -> WinLongPrefix
@@ -418,7 +497,7 @@ shorter than 248 UTF-16 code units, or with a dot segment takes none; otherwise 
 path takes `\\?\` and a UNC one `\\?\UNC\`. The Win32 PAL writes exactly the prefix this returns,
 so the two never disagree about what needs prefixing.
 
-<div class="ref-item" id="std-path-win_mkdir_ends"><a class="ref-name" href="#std-path-win_mkdir_ends">std.path.win_mkdir_ends</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L865" target="_blank" rel="noopener" aria-label="std.path.win_mkdir_ends on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_mkdir_ends"><a class="ref-name" href="#std-path-win_mkdir_ends">std.path.win_mkdir_ends</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L865" target="_blank" rel="noopener" title="std.path.win_mkdir_ends on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_mkdir_ends(b: [u8]) -> Option<std.Vec<u64>>
@@ -432,7 +511,7 @@ prefix itself is never a step. A verbatim `\\?\` prefix treats `'/'` as a litera
 so `\\?\C:\a/\b` yields `\\?\C:\a/` and `\\?\C:\a/\b`; other Windows paths split on
 both `'\\'` and `'/'`. Complete roots yield an empty vector.
 
-<div class="ref-item" id="std-path-win_next_dir_end"><a class="ref-name" href="#std-path-win_next_dir_end">std.path.win_next_dir_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L849" target="_blank" rel="noopener" aria-label="std.path.win_next_dir_end on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_next_dir_end"><a class="ref-name" href="#std-path-win_next_dir_end">std.path.win_next_dir_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L849" target="_blank" rel="noopener" title="std.path.win_next_dir_end on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_next_dir_end(b: [u8], from: u64, end: u64, verbatim: bool) -> u64
@@ -441,7 +520,7 @@ pub fn win_next_dir_end(b: [u8], from: u64, end: u64, verbatim: bool) -> u64
 Returns the byte end of the next directory component in `b[from..end]` (strictly `> from`),
 or `0u64` if `b[from..end]` contains only separators or is empty.
 
-<div class="ref-item" id="std-path-win_prefix_is_complete"><a class="ref-name" href="#std-path-win_prefix_is_complete">std.path.win_prefix_is_complete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L799" target="_blank" rel="noopener" aria-label="std.path.win_prefix_is_complete on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_prefix_is_complete"><a class="ref-name" href="#std-path-win_prefix_is_complete">std.path.win_prefix_is_complete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L799" target="_blank" rel="noopener" title="std.path.win_prefix_is_complete on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_prefix_is_complete(b: [u8], wp: WinPrefix) -> bool
@@ -456,7 +535,7 @@ non-empty share (`\\?\UNC\srv\share`), DOS device UNC prefixes (`\\.\UNC`, `//./
 are incomplete, and device needs a name past `\\.\`. Relative and drive paths are always
 complete; rooted paths are complete except bare two-separator UNC introducers.
 
-<div class="ref-item" id="std-path-win_trim_end"><a class="ref-name" href="#std-path-win_trim_end">std.path.win_trim_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L826" target="_blank" rel="noopener" aria-label="std.path.win_trim_end on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-win_trim_end"><a class="ref-name" href="#std-path-win_trim_end">std.path.win_trim_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L826" target="_blank" rel="noopener" title="std.path.win_trim_end on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn win_trim_end(b: [u8], wp: WinPrefix) -> u64
@@ -465,7 +544,16 @@ pub fn win_trim_end(b: [u8], wp: WinPrefix) -> u64
 Byte offset in `b` after trimming trailing separators down to the parsed prefix's root floor
 (never stripping bytes below `wp.root_end`, and treating `'/'` as literal in verbatim paths).
 
-<div class="ref-item" id="std-path-with_extension_in"><a class="ref-name" href="#std-path-with_extension_in">std.path.with_extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1223" target="_blank" rel="noopener" aria-label="std.path.with_extension_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-with_extension"><a class="ref-name" href="#std-path-with_extension">std.path.with_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L123" target="_blank" rel="noopener" title="std.path.with_extension on GitHub">std/path/posix.blood ↗</a></div>
+
+```blood sig
+pub fn with_extension(p: str, ext: str) -> str fails { NotFound }
+```
+
+Returns `p` with its POSIX leaf extension replaced by `ext`, or fails `NotFound` when `p` has
+no file name (see [`std.path.with_extension_in`](std-path.html#std-path-with_extension_in) for dotfile, empty-`ext`, and separator rules).
+
+<div class="ref-item" id="std-path-with_extension_in"><a class="ref-name" href="#std-path-with_extension_in">std.path.with_extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1223" target="_blank" rel="noopener" title="std.path.with_extension_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn with_extension_in(flavor: PathFlavor, p: str, ext: str) -> str fails { std.NotFound }
@@ -478,28 +566,12 @@ separators are trimmed and dotfiles keep their leading `'.'` (`".bashrc"` -> `".
 `"md"` both yield `".md"`); an empty `ext` (or `"."`) removes the existing extension and its
 `'.'`, while any remaining bytes are appended verbatim after `'.'`.
 
-<p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="std-path-Eq_for_PathFlavor">std.Eq for std.path.PathFlavor</code> <code id="std-path-Eq_for_WinLongPrefix">std.Eq for std.path.WinLongPrefix</code> <code id="std-path-Eq_for_WinPrefix">std.Eq for std.path.WinPrefix</code> <code id="std-path-Eq_for_WinPrefixKind">std.Eq for std.path.WinPrefixKind</code></p>
+## Methods
 
+<p class="ref-owner" id="of-std-path-OsPath"><a href="#std-path-OsPath">std.path.OsPath</a></p>
 
-## std/path/os_path.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="std-path-OsPath"><a class="ref-name" href="#std-path-OsPath">std.path.OsPath</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L8" target="_blank" rel="noopener" aria-label="std.path.OsPath on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct OsPath
-```
-
-Owned, lossless OS path holding raw bytes without requiring UTF-8.
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="std-path-OsPath-display_safe"><a class="ref-name" href="#std-path-OsPath-display_safe">std.path.OsPath.display_safe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L140" target="_blank" rel="noopener" aria-label="std.path.OsPath.display_safe on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-display_safe"><a class="ref-name" href="#std-path-OsPath-display_safe">std.path.OsPath.display_safe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L140" target="_blank" rel="noopener" title="std.path.OsPath.display_safe on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.display_safe(p: OsPath) -> str
@@ -509,7 +581,7 @@ Formats `p` for diagnostics without ever substituting `U+FFFD` for ill-formed by
 valid UTF-8 runs (including literal `U+FFFD`) stay verbatim, while each ill-formed byte is
 escaped as `\xHH` so a non-UTF-8 filename never prints as an existing `U+FFFD` sibling.
 
-<div class="ref-item" id="std-path-OsPath-ends_with_bytes"><a class="ref-name" href="#std-path-OsPath-ends_with_bytes">std.path.OsPath.ends_with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L492" target="_blank" rel="noopener" aria-label="std.path.OsPath.ends_with_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-ends_with_bytes"><a class="ref-name" href="#std-path-OsPath-ends_with_bytes">std.path.OsPath.ends_with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L492" target="_blank" rel="noopener" title="std.path.OsPath.ends_with_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.ends_with_bytes(p: OsPath, suffix: [u8]) -> bool
@@ -517,7 +589,7 @@ pub fn OsPath.ends_with_bytes(p: OsPath, suffix: [u8]) -> bool
 
 Whether `p` ends with raw byte suffix `suffix`.
 
-<div class="ref-item" id="std-path-OsPath-eq_bytes"><a class="ref-name" href="#std-path-OsPath-eq_bytes">std.path.OsPath.eq_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L499" target="_blank" rel="noopener" aria-label="std.path.OsPath.eq_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-eq_bytes"><a class="ref-name" href="#std-path-OsPath-eq_bytes">std.path.OsPath.eq_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L499" target="_blank" rel="noopener" title="std.path.OsPath.eq_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.eq_bytes(p: OsPath, other: [u8]) -> bool
@@ -525,7 +597,7 @@ pub fn OsPath.eq_bytes(p: OsPath, other: [u8]) -> bool
 
 Whether `p`'s raw bytes equal `other` exactly.
 
-<div class="ref-item" id="std-path-OsPath-extension"><a class="ref-name" href="#std-path-OsPath-extension">std.path.OsPath.extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L423" target="_blank" rel="noopener" aria-label="std.path.OsPath.extension on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-extension"><a class="ref-name" href="#std-path-OsPath-extension">std.path.OsPath.extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L423" target="_blank" rel="noopener" title="std.path.OsPath.extension on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.extension(p: OsPath) -> Option<[u8]>
@@ -534,7 +606,7 @@ pub fn OsPath.extension(p: OsPath) -> Option<[u8]>
 Bytes after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
 as a zero-copy byte slice, or `.None` when extensionless or without a file name.
 
-<div class="ref-item" id="std-path-OsPath-extension_in"><a class="ref-name" href="#std-path-OsPath-extension_in">std.path.OsPath.extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L414" target="_blank" rel="noopener" aria-label="std.path.OsPath.extension_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-extension_in"><a class="ref-name" href="#std-path-OsPath-extension_in">std.path.OsPath.extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L414" target="_blank" rel="noopener" title="std.path.OsPath.extension_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.extension_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
@@ -543,7 +615,7 @@ pub fn OsPath.extension_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 Bytes after the last `'.'` of `file_name_in(p, flavor)` (excluding a leading `'.'` on a
 dotfile), as a zero-copy byte slice, or `.None` when extensionless or without a file name.
 
-<div class="ref-item" id="std-path-OsPath-file_name"><a class="ref-name" href="#std-path-OsPath-file_name">std.path.OsPath.file_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L408" target="_blank" rel="noopener" aria-label="std.path.OsPath.file_name on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-file_name"><a class="ref-name" href="#std-path-OsPath-file_name">std.path.OsPath.file_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L408" target="_blank" rel="noopener" title="std.path.OsPath.file_name on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.file_name(p: OsPath) -> Option<[u8]>
@@ -552,7 +624,7 @@ pub fn OsPath.file_name(p: OsPath) -> Option<[u8]>
 Final component of `p` without trailing separators as a zero-copy byte slice, or `.None`
 when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
 
-<div class="ref-item" id="std-path-OsPath-file_name_in"><a class="ref-name" href="#std-path-OsPath-file_name_in">std.path.OsPath.file_name_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L395" target="_blank" rel="noopener" aria-label="std.path.OsPath.file_name_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-file_name_in"><a class="ref-name" href="#std-path-OsPath-file_name_in">std.path.OsPath.file_name_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L395" target="_blank" rel="noopener" title="std.path.OsPath.file_name_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.file_name_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
@@ -561,7 +633,7 @@ pub fn OsPath.file_name_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 Final component of `p` without trailing separators under `flavor` as a zero-copy byte slice,
 or `.None` when `p` is empty, at a root/prefix, or ends in `"."` or `".."`.
 
-<div class="ref-item" id="std-path-OsPath-file_stem"><a class="ref-name" href="#std-path-OsPath-file_stem">std.path.OsPath.file_stem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L445" target="_blank" rel="noopener" aria-label="std.path.OsPath.file_stem on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-file_stem"><a class="ref-name" href="#std-path-OsPath-file_stem">std.path.OsPath.file_stem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L445" target="_blank" rel="noopener" title="std.path.OsPath.file_stem on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.file_stem(p: OsPath) -> Option<[u8]>
@@ -571,7 +643,7 @@ pub fn OsPath.file_stem(p: OsPath) -> Option<[u8]>
 such as `".bashrc"` -> `".bashrc"`, `".env.local"` -> `".env"`), or `.None` where
 `OsPath.file_name` is `.None`.
 
-<div class="ref-item" id="std-path-OsPath-file_stem_in"><a class="ref-name" href="#std-path-OsPath-file_stem_in">std.path.OsPath.file_stem_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L429" target="_blank" rel="noopener" aria-label="std.path.OsPath.file_stem_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-file_stem_in"><a class="ref-name" href="#std-path-OsPath-file_stem_in">std.path.OsPath.file_stem_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L429" target="_blank" rel="noopener" title="std.path.OsPath.file_stem_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.file_stem_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
@@ -580,7 +652,7 @@ pub fn OsPath.file_stem_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 `file_name_in(p, flavor)` without its trailing `.extension` (keeping leading dots on dotfiles),
 or `.None` where `OsPath.file_name_in` is `.None`.
 
-<div class="ref-item" id="std-path-OsPath-from_bytes"><a class="ref-name" href="#std-path-OsPath-from_bytes">std.path.OsPath.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L34" target="_blank" rel="noopener" aria-label="std.path.OsPath.from_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-from_bytes"><a class="ref-name" href="#std-path-OsPath-from_bytes">std.path.OsPath.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L34" target="_blank" rel="noopener" title="std.path.OsPath.from_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.from_bytes(b: [u8]) -> OsPath
@@ -588,7 +660,7 @@ pub fn OsPath.from_bytes(b: [u8]) -> OsPath
 
 Copies raw bytes `b` into an `OsPath`.
 
-<div class="ref-item" id="std-path-OsPath-from_owned_bytes"><a class="ref-name" href="#std-path-OsPath-from_owned_bytes">std.path.OsPath.from_owned_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L42" target="_blank" rel="noopener" aria-label="std.path.OsPath.from_owned_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-from_owned_bytes"><a class="ref-name" href="#std-path-OsPath-from_owned_bytes">std.path.OsPath.from_owned_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L42" target="_blank" rel="noopener" title="std.path.OsPath.from_owned_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.from_owned_bytes(move raw: std.bytes.Bytes) -> OsPath
@@ -596,7 +668,7 @@ pub fn OsPath.from_owned_bytes(move raw: std.bytes.Bytes) -> OsPath
 
 Wraps an owned `std.bytes.Bytes` buffer as an `OsPath` without copying.
 
-<div class="ref-item" id="std-path-OsPath-from_str"><a class="ref-name" href="#std-path-OsPath-from_str">std.path.OsPath.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L26" target="_blank" rel="noopener" aria-label="std.path.OsPath.from_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-from_str"><a class="ref-name" href="#std-path-OsPath-from_str">std.path.OsPath.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L26" target="_blank" rel="noopener" title="std.path.OsPath.from_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.from_str(s: str) -> OsPath
@@ -604,7 +676,7 @@ pub fn OsPath.from_str(s: str) -> OsPath
 
 Copies UTF-8 text `s` into an `OsPath`.
 
-<div class="ref-item" id="std-path-OsPath-has_nul"><a class="ref-name" href="#std-path-OsPath-has_nul">std.path.OsPath.has_nul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L87" target="_blank" rel="noopener" aria-label="std.path.OsPath.has_nul on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-has_nul"><a class="ref-name" href="#std-path-OsPath-has_nul">std.path.OsPath.has_nul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L87" target="_blank" rel="noopener" title="std.path.OsPath.has_nul on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.has_nul(p: OsPath) -> bool
@@ -612,7 +684,7 @@ pub fn OsPath.has_nul(p: OsPath) -> bool
 
 Whether `p` contains an embedded NUL byte (`0u8`), which OS syscalls reject.
 
-<div class="ref-item" id="std-path-OsPath-into_bytes"><a class="ref-name" href="#std-path-OsPath-into_bytes">std.path.OsPath.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L48" target="_blank" rel="noopener" aria-label="std.path.OsPath.into_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-into_bytes"><a class="ref-name" href="#std-path-OsPath-into_bytes">std.path.OsPath.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L48" target="_blank" rel="noopener" title="std.path.OsPath.into_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.into_bytes(move p: OsPath) -> std.bytes.Bytes
@@ -620,7 +692,7 @@ pub fn OsPath.into_bytes(move p: OsPath) -> std.bytes.Bytes
 
 Consumes `p` and returns its underlying `std.bytes.Bytes` buffer without copying.
 
-<div class="ref-item" id="std-path-OsPath-is_absolute"><a class="ref-name" href="#std-path-OsPath-is_absolute">std.path.OsPath.is_absolute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L81" target="_blank" rel="noopener" aria-label="std.path.OsPath.is_absolute on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-is_absolute"><a class="ref-name" href="#std-path-OsPath-is_absolute">std.path.OsPath.is_absolute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L81" target="_blank" rel="noopener" title="std.path.OsPath.is_absolute on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.is_absolute(p: OsPath) -> bool
@@ -629,7 +701,7 @@ pub fn OsPath.is_absolute(p: OsPath) -> bool
 Whether `p` is absolute/rooted using the host OS's path flavor (`'/'` on POSIX; drive-absolute,
 UNC, verbatim, device, or rooted on Windows).
 
-<div class="ref-item" id="std-path-OsPath-is_absolute_in"><a class="ref-name" href="#std-path-OsPath-is_absolute_in">std.path.OsPath.is_absolute_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L74" target="_blank" rel="noopener" aria-label="std.path.OsPath.is_absolute_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-is_absolute_in"><a class="ref-name" href="#std-path-OsPath-is_absolute_in">std.path.OsPath.is_absolute_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L74" target="_blank" rel="noopener" title="std.path.OsPath.is_absolute_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.is_absolute_in(p: OsPath, flavor: PathFlavor) -> bool
@@ -637,7 +709,7 @@ pub fn OsPath.is_absolute_in(p: OsPath, flavor: PathFlavor) -> bool
 
 Whether `p` is absolute/rooted under `flavor`.
 
-<div class="ref-item" id="std-path-OsPath-is_dash"><a class="ref-name" href="#std-path-OsPath-is_dash">std.path.OsPath.is_dash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L198" target="_blank" rel="noopener" aria-label="std.path.OsPath.is_dash on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-is_dash"><a class="ref-name" href="#std-path-OsPath-is_dash">std.path.OsPath.is_dash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L198" target="_blank" rel="noopener" title="std.path.OsPath.is_dash on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.is_dash(p: OsPath) -> bool
@@ -645,7 +717,7 @@ pub fn OsPath.is_dash(p: OsPath) -> bool
 
 Whether `p` is the single ASCII dash `"-"` (stdin/stdout convention when not after `--`).
 
-<div class="ref-item" id="std-path-OsPath-is_empty"><a class="ref-name" href="#std-path-OsPath-is_empty">std.path.OsPath.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L68" target="_blank" rel="noopener" aria-label="std.path.OsPath.is_empty on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-is_empty"><a class="ref-name" href="#std-path-OsPath-is_empty">std.path.OsPath.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L68" target="_blank" rel="noopener" title="std.path.OsPath.is_empty on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.is_empty(p: OsPath) -> bool
@@ -653,7 +725,7 @@ pub fn OsPath.is_empty(p: OsPath) -> bool
 
 Whether `p` holds zero bytes.
 
-<div class="ref-item" id="std-path-OsPath-is_valid_utf8"><a class="ref-name" href="#std-path-OsPath-is_valid_utf8">std.path.OsPath.is_valid_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L94" target="_blank" rel="noopener" aria-label="std.path.OsPath.is_valid_utf8 on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-is_valid_utf8"><a class="ref-name" href="#std-path-OsPath-is_valid_utf8">std.path.OsPath.is_valid_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L94" target="_blank" rel="noopener" title="std.path.OsPath.is_valid_utf8 on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.is_valid_utf8(p: OsPath) -> bool
@@ -661,7 +733,7 @@ pub fn OsPath.is_valid_utf8(p: OsPath) -> bool
 
 Whether `p`'s bytes are valid UTF-8, without allocating or copying.
 
-<div class="ref-item" id="std-path-OsPath-join"><a class="ref-name" href="#std-path-OsPath-join">std.path.OsPath.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L313" target="_blank" rel="noopener" aria-label="std.path.OsPath.join on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-join"><a class="ref-name" href="#std-path-OsPath-join">std.path.OsPath.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L313" target="_blank" rel="noopener" title="std.path.OsPath.join on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.join(p: OsPath, seg: [u8]) -> OsPath
@@ -670,7 +742,7 @@ pub fn OsPath.join(p: OsPath, seg: [u8]) -> OsPath
 Joins `p` and raw segment `seg` using the host OS's path flavor. An empty `seg` keeps `p`;
 an empty `p` or an absolute/prefixed `seg` returns `seg`; a trailing separator avoids doubling.
 
-<div class="ref-item" id="std-path-OsPath-join_in"><a class="ref-name" href="#std-path-OsPath-join_in">std.path.OsPath.join_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L303" target="_blank" rel="noopener" aria-label="std.path.OsPath.join_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-join_in"><a class="ref-name" href="#std-path-OsPath-join_in">std.path.OsPath.join_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L303" target="_blank" rel="noopener" title="std.path.OsPath.join_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.join_in(p: OsPath, flavor: PathFlavor, seg: [u8]) -> OsPath
@@ -678,7 +750,7 @@ pub fn OsPath.join_in(p: OsPath, flavor: PathFlavor, seg: [u8]) -> OsPath
 
 Joins `p` and raw segment `seg` under `flavor`.
 
-<div class="ref-item" id="std-path-OsPath-join_path"><a class="ref-name" href="#std-path-OsPath-join_path">std.path.OsPath.join_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L331" target="_blank" rel="noopener" aria-label="std.path.OsPath.join_path on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-join_path"><a class="ref-name" href="#std-path-OsPath-join_path">std.path.OsPath.join_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L331" target="_blank" rel="noopener" title="std.path.OsPath.join_path on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.join_path(p: OsPath, other: OsPath) -> OsPath
@@ -686,7 +758,7 @@ pub fn OsPath.join_path(p: OsPath, other: OsPath) -> OsPath
 
 Joins `p` and another `OsPath`, following `OsPath.join` rules.
 
-<div class="ref-item" id="std-path-OsPath-join_str"><a class="ref-name" href="#std-path-OsPath-join_str">std.path.OsPath.join_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L325" target="_blank" rel="noopener" aria-label="std.path.OsPath.join_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-join_str"><a class="ref-name" href="#std-path-OsPath-join_str">std.path.OsPath.join_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L325" target="_blank" rel="noopener" title="std.path.OsPath.join_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.join_str(p: OsPath, seg: str) -> OsPath
@@ -694,7 +766,7 @@ pub fn OsPath.join_str(p: OsPath, seg: str) -> OsPath
 
 Joins `p` and UTF-8 segment `seg`, following `OsPath.join` rules.
 
-<div class="ref-item" id="std-path-OsPath-join_str_in"><a class="ref-name" href="#std-path-OsPath-join_str_in">std.path.OsPath.join_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L319" target="_blank" rel="noopener" aria-label="std.path.OsPath.join_str_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-join_str_in"><a class="ref-name" href="#std-path-OsPath-join_str_in">std.path.OsPath.join_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L319" target="_blank" rel="noopener" title="std.path.OsPath.join_str_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.join_str_in(p: OsPath, flavor: PathFlavor, seg: str) -> OsPath
@@ -702,7 +774,7 @@ pub fn OsPath.join_str_in(p: OsPath, flavor: PathFlavor, seg: str) -> OsPath
 
 Joins `p` and UTF-8 segment `seg` under `flavor`, following `OsPath.join_in` rules.
 
-<div class="ref-item" id="std-path-OsPath-len"><a class="ref-name" href="#std-path-OsPath-len">std.path.OsPath.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L62" target="_blank" rel="noopener" aria-label="std.path.OsPath.len on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-len"><a class="ref-name" href="#std-path-OsPath-len">std.path.OsPath.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L62" target="_blank" rel="noopener" title="std.path.OsPath.len on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.len(p: OsPath) -> u64
@@ -710,7 +782,7 @@ pub fn OsPath.len(p: OsPath) -> u64
 
 Byte length of `p`.
 
-<div class="ref-item" id="std-path-OsPath-new"><a class="ref-name" href="#std-path-OsPath-new">std.path.OsPath.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L14" target="_blank" rel="noopener" aria-label="std.path.OsPath.new on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-new"><a class="ref-name" href="#std-path-OsPath-new">std.path.OsPath.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L14" target="_blank" rel="noopener" title="std.path.OsPath.new on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.new() -> OsPath
@@ -718,7 +790,7 @@ pub fn OsPath.new() -> OsPath
 
 Empty `OsPath` (allocates nothing).
 
-<div class="ref-item" id="std-path-OsPath-normalize"><a class="ref-name" href="#std-path-OsPath-normalize">std.path.OsPath.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L629" target="_blank" rel="noopener" aria-label="std.path.OsPath.normalize on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-normalize"><a class="ref-name" href="#std-path-OsPath-normalize">std.path.OsPath.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L629" target="_blank" rel="noopener" title="std.path.OsPath.normalize on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.normalize(p: OsPath) -> OsPath
@@ -727,7 +799,7 @@ pub fn OsPath.normalize(p: OsPath) -> OsPath
 Lexically normalizes `p` byte-for-byte using the host OS's path flavor, matching
 `std.path.normalize_in(std.path.host_flavor(), ...)`.
 
-<div class="ref-item" id="std-path-OsPath-normalize_in"><a class="ref-name" href="#std-path-OsPath-normalize_in">std.path.OsPath.normalize_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L612" target="_blank" rel="noopener" aria-label="std.path.OsPath.normalize_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-normalize_in"><a class="ref-name" href="#std-path-OsPath-normalize_in">std.path.OsPath.normalize_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L612" target="_blank" rel="noopener" title="std.path.OsPath.normalize_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.normalize_in(p: OsPath, flavor: PathFlavor) -> OsPath
@@ -735,7 +807,7 @@ pub fn OsPath.normalize_in(p: OsPath, flavor: PathFlavor) -> OsPath
 
 Lexically normalizes `p` byte-for-byte under `flavor`, matching [`std.path.normalize_in`](std-path.html#std-path-normalize_in).
 
-<div class="ref-item" id="std-path-OsPath-parent"><a class="ref-name" href="#std-path-OsPath-parent">std.path.OsPath.parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L389" target="_blank" rel="noopener" aria-label="std.path.OsPath.parent on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-parent"><a class="ref-name" href="#std-path-OsPath-parent">std.path.OsPath.parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L389" target="_blank" rel="noopener" title="std.path.OsPath.parent on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.parent(p: OsPath) -> Option<[u8]>
@@ -744,7 +816,7 @@ pub fn OsPath.parent(p: OsPath) -> Option<[u8]>
 `p` without its final component as a zero-copy byte slice (`"/a/b"` -> `"/a"`,
 `"/a"` -> `"/"`, `"a"` -> `""`), or `.None` when `p` is empty or at a root.
 
-<div class="ref-item" id="std-path-OsPath-parent_in"><a class="ref-name" href="#std-path-OsPath-parent_in">std.path.OsPath.parent_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L380" target="_blank" rel="noopener" aria-label="std.path.OsPath.parent_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-parent_in"><a class="ref-name" href="#std-path-OsPath-parent_in">std.path.OsPath.parent_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L380" target="_blank" rel="noopener" title="std.path.OsPath.parent_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.parent_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
@@ -753,7 +825,7 @@ pub fn OsPath.parent_in(p: OsPath, flavor: PathFlavor) -> Option<[u8]>
 `p` without its final component under `flavor` as a zero-copy byte slice, or `.None` when `p`
 is empty or already at a root/prefix.
 
-<div class="ref-item" id="std-path-OsPath-push"><a class="ref-name" href="#std-path-OsPath-push">std.path.OsPath.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L356" target="_blank" rel="noopener" aria-label="std.path.OsPath.push on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-push"><a class="ref-name" href="#std-path-OsPath-push">std.path.OsPath.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L356" target="_blank" rel="noopener" title="std.path.OsPath.push on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.push(mut p: OsPath, seg: [u8])
@@ -761,7 +833,7 @@ pub fn OsPath.push(mut p: OsPath, seg: [u8])
 
 Appends raw segment `seg` onto `p` in place using the host OS's path flavor.
 
-<div class="ref-item" id="std-path-OsPath-push_in"><a class="ref-name" href="#std-path-OsPath-push_in">std.path.OsPath.push_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L336" target="_blank" rel="noopener" aria-label="std.path.OsPath.push_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-push_in"><a class="ref-name" href="#std-path-OsPath-push_in">std.path.OsPath.push_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L336" target="_blank" rel="noopener" title="std.path.OsPath.push_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.push_in(mut p: OsPath, flavor: PathFlavor, seg: [u8])
@@ -769,7 +841,7 @@ pub fn OsPath.push_in(mut p: OsPath, flavor: PathFlavor, seg: [u8])
 
 Appends raw segment `seg` onto `p` in place under `flavor`.
 
-<div class="ref-item" id="std-path-OsPath-push_path"><a class="ref-name" href="#std-path-OsPath-push_path">std.path.OsPath.push_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L374" target="_blank" rel="noopener" aria-label="std.path.OsPath.push_path on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-push_path"><a class="ref-name" href="#std-path-OsPath-push_path">std.path.OsPath.push_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L374" target="_blank" rel="noopener" title="std.path.OsPath.push_path on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.push_path(mut p: OsPath, other: OsPath)
@@ -777,7 +849,7 @@ pub fn OsPath.push_path(mut p: OsPath, other: OsPath)
 
 Appends another `OsPath` onto `p` in place, following `OsPath.push` rules.
 
-<div class="ref-item" id="std-path-OsPath-push_str"><a class="ref-name" href="#std-path-OsPath-push_str">std.path.OsPath.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L368" target="_blank" rel="noopener" aria-label="std.path.OsPath.push_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-push_str"><a class="ref-name" href="#std-path-OsPath-push_str">std.path.OsPath.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L368" target="_blank" rel="noopener" title="std.path.OsPath.push_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.push_str(mut p: OsPath, seg: str)
@@ -785,7 +857,7 @@ pub fn OsPath.push_str(mut p: OsPath, seg: str)
 
 Appends UTF-8 segment `seg` onto `p` in place, following `OsPath.push` rules.
 
-<div class="ref-item" id="std-path-OsPath-push_str_in"><a class="ref-name" href="#std-path-OsPath-push_str_in">std.path.OsPath.push_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L362" target="_blank" rel="noopener" aria-label="std.path.OsPath.push_str_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-push_str_in"><a class="ref-name" href="#std-path-OsPath-push_str_in">std.path.OsPath.push_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L362" target="_blank" rel="noopener" title="std.path.OsPath.push_str_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.push_str_in(mut p: OsPath, flavor: PathFlavor, seg: str)
@@ -793,7 +865,7 @@ pub fn OsPath.push_str_in(mut p: OsPath, flavor: PathFlavor, seg: str)
 
 Appends UTF-8 segment `seg` onto `p` in place under `flavor`, following `OsPath.push_in` rules.
 
-<div class="ref-item" id="std-path-OsPath-starts_with_bytes"><a class="ref-name" href="#std-path-OsPath-starts_with_bytes">std.path.OsPath.starts_with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L485" target="_blank" rel="noopener" aria-label="std.path.OsPath.starts_with_bytes on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-starts_with_bytes"><a class="ref-name" href="#std-path-OsPath-starts_with_bytes">std.path.OsPath.starts_with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L485" target="_blank" rel="noopener" title="std.path.OsPath.starts_with_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.starts_with_bytes(p: OsPath, prefix: [u8]) -> bool
@@ -801,7 +873,7 @@ pub fn OsPath.starts_with_bytes(p: OsPath, prefix: [u8]) -> bool
 
 Whether `p` starts with raw byte prefix `prefix`.
 
-<div class="ref-item" id="std-path-OsPath-to_cstr"><a class="ref-name" href="#std-path-OsPath-to_cstr">std.path.OsPath.to_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L220" target="_blank" rel="noopener" aria-label="std.path.OsPath.to_cstr on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-to_cstr"><a class="ref-name" href="#std-path-OsPath-to_cstr">std.path.OsPath.to_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L220" target="_blank" rel="noopener" title="std.path.OsPath.to_cstr on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.to_cstr(p: OsPath) -> std.bytes.Bytes fails { std.Malformed }
@@ -810,7 +882,7 @@ pub fn OsPath.to_cstr(p: OsPath) -> std.bytes.Bytes fails { std.Malformed }
 Copies `p` into a NUL-terminated `Bytes` buffer for C syscalls, failing `Malformed { at }`
 at the first embedded NUL byte.
 
-<div class="ref-item" id="std-path-OsPath-to_str"><a class="ref-name" href="#std-path-OsPath-to_str">std.path.OsPath.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L101" target="_blank" rel="noopener" aria-label="std.path.OsPath.to_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-to_str"><a class="ref-name" href="#std-path-OsPath-to_str">std.path.OsPath.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L101" target="_blank" rel="noopener" title="std.path.OsPath.to_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.to_str(p: OsPath) -> str fails { std.Malformed }
@@ -819,7 +891,7 @@ pub fn OsPath.to_str(p: OsPath) -> str fails { std.Malformed }
 Validates `p` as UTF-8 and copies it into an owned `str`, failing `Malformed { at }`
 at the first invalid byte (matching `std.bytes.Bytes.to_str`).
 
-<div class="ref-item" id="std-path-OsPath-to_str_lossy"><a class="ref-name" href="#std-path-OsPath-to_str_lossy">std.path.OsPath.to_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L108" target="_blank" rel="noopener" aria-label="std.path.OsPath.to_str_lossy on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-to_str_lossy"><a class="ref-name" href="#std-path-OsPath-to_str_lossy">std.path.OsPath.to_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L108" target="_blank" rel="noopener" title="std.path.OsPath.to_str_lossy on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.to_str_lossy(p: OsPath) -> str
@@ -828,7 +900,7 @@ pub fn OsPath.to_str_lossy(p: OsPath) -> str
 Decodes `p` as UTF-8, replacing each maximal ill-formed byte subsequence with
 `U+FFFD` (`\u{fffd}`). Never panics.
 
-<div class="ref-item" id="std-path-OsPath-to_win32_wide"><a class="ref-name" href="#std-path-OsPath-to_win32_wide">std.path.OsPath.to_win32_wide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L208" target="_blank" rel="noopener" aria-label="std.path.OsPath.to_win32_wide on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-to_win32_wide"><a class="ref-name" href="#std-path-OsPath-to_win32_wide">std.path.OsPath.to_win32_wide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L208" target="_blank" rel="noopener" title="std.path.OsPath.to_win32_wide on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.to_win32_wide(p: OsPath) -> Vec<u16> fails { std.Malformed }
@@ -840,7 +912,7 @@ Encodes `p` as a NUL-terminated UTF-16 path for Win32 `*W` APIs via
 Fails closed with `Malformed { at }` on invalid UTF-8 or embedded NUL bytes (matching
 `OsPath.to_cstr`), so ill-formed paths are never silently rewritten to a different filename.
 
-<div class="ref-item" id="std-path-OsPath-view_of"><a class="ref-name" href="#std-path-OsPath-view_of">std.path.OsPath.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L56" target="_blank" rel="noopener" aria-label="std.path.OsPath.view_of on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-view_of"><a class="ref-name" href="#std-path-OsPath-view_of">std.path.OsPath.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L56" target="_blank" rel="noopener" title="std.path.OsPath.view_of on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.view_of(p: OsPath) -> [u8]
@@ -848,7 +920,7 @@ pub fn OsPath.view_of(p: OsPath) -> [u8]
 
 Zero-copy view of `p`'s raw bytes, matching `Bytes.view_of` and `Vec.view_of`.
 
-<div class="ref-item" id="std-path-OsPath-with_capacity"><a class="ref-name" href="#std-path-OsPath-with_capacity">std.path.OsPath.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L20" target="_blank" rel="noopener" aria-label="std.path.OsPath.with_capacity on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-with_capacity"><a class="ref-name" href="#std-path-OsPath-with_capacity">std.path.OsPath.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L20" target="_blank" rel="noopener" title="std.path.OsPath.with_capacity on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.with_capacity(cap: u64) -> OsPath
@@ -856,7 +928,7 @@ pub fn OsPath.with_capacity(cap: u64) -> OsPath
 
 Empty `OsPath` with space reserved for `cap` bytes.
 
-<div class="ref-item" id="std-path-OsPath-with_extension"><a class="ref-name" href="#std-path-OsPath-with_extension">std.path.OsPath.with_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L465" target="_blank" rel="noopener" aria-label="std.path.OsPath.with_extension on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-with_extension"><a class="ref-name" href="#std-path-OsPath-with_extension">std.path.OsPath.with_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L465" target="_blank" rel="noopener" title="std.path.OsPath.with_extension on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.with_extension(p: OsPath, ext: [u8]) -> Option<OsPath>
@@ -865,7 +937,7 @@ pub fn OsPath.with_extension(p: OsPath, ext: [u8]) -> Option<OsPath>
 Returns `p` with its leaf extension replaced by raw bytes `ext` under the host flavor (see
 `OsPath.with_extension_in`).
 
-<div class="ref-item" id="std-path-OsPath-with_extension_in"><a class="ref-name" href="#std-path-OsPath-with_extension_in">std.path.OsPath.with_extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L454" target="_blank" rel="noopener" aria-label="std.path.OsPath.with_extension_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-with_extension_in"><a class="ref-name" href="#std-path-OsPath-with_extension_in">std.path.OsPath.with_extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L454" target="_blank" rel="noopener" title="std.path.OsPath.with_extension_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.with_extension_in(p: OsPath, flavor: PathFlavor, ext: [u8]) -> Option<OsPath>
@@ -877,7 +949,7 @@ separators, keeps leading dots on dotfiles, strips a single leading `'.'` from `
 the extension and `'.'` when `ext` is empty (or `"."`), and appends any remaining bytes
 verbatim after `'.'`.
 
-<div class="ref-item" id="std-path-OsPath-with_extension_str"><a class="ref-name" href="#std-path-OsPath-with_extension_str">std.path.OsPath.with_extension_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L479" target="_blank" rel="noopener" aria-label="std.path.OsPath.with_extension_str on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-with_extension_str"><a class="ref-name" href="#std-path-OsPath-with_extension_str">std.path.OsPath.with_extension_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L479" target="_blank" rel="noopener" title="std.path.OsPath.with_extension_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.with_extension_str(p: OsPath, ext: str) -> Option<OsPath>
@@ -886,7 +958,7 @@ pub fn OsPath.with_extension_str(p: OsPath, ext: str) -> Option<OsPath>
 Returns `p` with its leaf extension replaced by UTF-8 `ext` under the host flavor (see
 `OsPath.with_extension_in`).
 
-<div class="ref-item" id="std-path-OsPath-with_extension_str_in"><a class="ref-name" href="#std-path-OsPath-with_extension_str_in">std.path.OsPath.with_extension_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L472" target="_blank" rel="noopener" aria-label="std.path.OsPath.with_extension_str_in on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-OsPath-with_extension_str_in"><a class="ref-name" href="#std-path-OsPath-with_extension_str_in">std.path.OsPath.with_extension_str_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L472" target="_blank" rel="noopener" title="std.path.OsPath.with_extension_str_in on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
 pub fn OsPath.with_extension_str_in(p: OsPath, flavor: PathFlavor, ext: str) -> Option<OsPath>
@@ -895,18 +967,18 @@ pub fn OsPath.with_extension_str_in(p: OsPath, flavor: PathFlavor, ext: str) -> 
 Returns `p` with its leaf extension replaced by UTF-8 `ext` under `flavor` (see
 `OsPath.with_extension_in`).
 
-<p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="std-path-Default_for_OsPath">std.Default for std.path.OsPath</code> <code id="std-path-Eq_for_OsPath">std.Eq for std.path.OsPath</code> <code id="std-path-Hash_for_OsPath">std.Hash for std.path.OsPath</code> <code id="std-path-Ord_for_OsPath">std.Ord for std.path.OsPath</code> <code id="std-path-Show_for_OsPath">std.Show for std.path.OsPath</code></p>
+## Constants
 
+<div class="ref-item" id="std-path-MAX_SYMLINKS"><a class="ref-name" href="#std-path-MAX_SYMLINKS">std.path.MAX_SYMLINKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L7" target="_blank" rel="noopener" title="std.path.MAX_SYMLINKS on GitHub">std/path.blood ↗</a></div>
 
-## std/path/posix.blood
+```blood sig
+pub const MAX_SYMLINKS: u64
+```
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood)
+Maximum symlink expansions in one `resolve` before failing `ELOOP`.
 
-<p class="ref-kind">Constants</p>
-
-<div class="ref-item" id="std-path-ROOTS"><a class="ref-name" href="#std-path-ROOTS">std.path.ROOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L6" target="_blank" rel="noopener" aria-label="std.path.ROOTS on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-ROOTS"><a class="ref-name" href="#std-path-ROOTS">std.path.ROOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L6" target="_blank" rel="noopener" title="std.path.ROOTS on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
 pub const ROOTS: [str; 2]
@@ -914,109 +986,24 @@ pub const ROOTS: [str; 2]
 
 The directories every in-memory filesystem answers for: `/` and `.` themselves.
 
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="std-path-extension"><a class="ref-name" href="#std-path-extension">std.path.extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L87" target="_blank" rel="noopener" aria-label="std.path.extension on GitHub">source ↗</a></div>
+<div class="ref-item" id="std-path-WIN_TEMP_VARS"><a class="ref-name" href="#std-path-WIN_TEMP_VARS">std.path.WIN_TEMP_VARS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L10" target="_blank" rel="noopener" title="std.path.WIN_TEMP_VARS on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
-pub fn extension(p: str) -> str fails { NotFound }
+pub const WIN_TEMP_VARS: [str; 3]
 ```
 
-The text after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
-or `NotFound`. An owned copy, like [`std.path.file_name`](std-path.html#std-path-file_name).
+Windows temp directory environment variable lookup order (`TEMP`, `TMP`, `TMPDIR`).
 
-<div class="ref-item" id="std-path-extension_view"><a class="ref-name" href="#std-path-extension_view">std.path.extension_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L115" target="_blank" rel="noopener" aria-label="std.path.extension_view on GitHub">source ↗</a></div>
 
-```blood sig
-pub fn extension_view(p: str) -> Option<view str>
-```
+## Trait implementations
 
-Zero-copy view of [`std.path.extension`](std-path.html#std-path-extension), or `None` where it fails `NotFound`.
+<p class="ref-impls"><code id="std-path-Default_for_OsPath">std.Default for std.path.OsPath</code> <code id="std-path-Eq_for_OsPath">std.Eq for std.path.OsPath</code> <code id="std-path-Eq_for_PathFlavor">std.Eq for std.path.PathFlavor</code> <code id="std-path-Eq_for_WinLongPrefix">std.Eq for std.path.WinLongPrefix</code> <code id="std-path-Eq_for_WinPrefix">std.Eq for std.path.WinPrefix</code> <code id="std-path-Eq_for_WinPrefixKind">std.Eq for std.path.WinPrefixKind</code> <code id="std-path-Hash_for_OsPath">std.Hash for std.path.OsPath</code> <code id="std-path-Ord_for_OsPath">std.Ord for std.path.OsPath</code> <code id="std-path-Show_for_OsPath">std.Show for std.path.OsPath</code></p>
 
-<div class="ref-item" id="std-path-file_name"><a class="ref-name" href="#std-path-file_name">std.path.file_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L62" target="_blank" rel="noopener" aria-label="std.path.file_name on GitHub">source ↗</a></div>
 
-```blood sig
-pub fn file_name(p: str) -> str fails { NotFound }
-```
+## Files
 
-The owned final component without trailing slashes, or `NotFound` for an empty path,
-a root, or a final `.` or `..`.
-
-<div class="ref-item" id="std-path-file_name_view"><a class="ref-name" href="#std-path-file_name_view">std.path.file_name_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L98" target="_blank" rel="noopener" aria-label="std.path.file_name_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn file_name_view(p: str) -> Option<view str>
-```
-
-Zero-copy view of [`std.path.file_name`](std-path.html#std-path-file_name), or `None` where it fails `NotFound`.
-
-<div class="ref-item" id="std-path-is_abs"><a class="ref-name" href="#std-path-is_abs">std.path.is_abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L16" target="_blank" rel="noopener" aria-label="std.path.is_abs on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn is_abs(p: str) -> bool
-```
-
-Whether `p` starts with `'/'`.
-
-<div class="ref-item" id="std-path-is_normalized"><a class="ref-name" href="#std-path-is_normalized">std.path.is_normalized</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L26" target="_blank" rel="noopener" aria-label="std.path.is_normalized on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn is_normalized(p: str) -> bool
-```
-
-Whether POSIX path `p` is already lexically normalized (`std.path.normalize(p) == p`):
-non-empty, with no repeated `'/'`, no `.` component except `"."`, no trailing `'/'` except
-`"/"`, and no `..` except leading relative `..`. Purely lexical and host-independent, like
-[`std.path.normalize`](std-path.html#std-path-normalize); does not inspect NUL bytes or the filesystem.
-
-<div class="ref-item" id="std-path-is_root"><a class="ref-name" href="#std-path-is_root">std.path.is_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L10" target="_blank" rel="noopener" aria-label="std.path.is_root on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn is_root(p: str) -> bool
-```
-
-Whether `p` is one of [`std.path.ROOTS`](std-path.html#std-path-ROOTS).
-
-<div class="ref-item" id="std-path-join"><a class="ref-name" href="#std-path-join">std.path.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L38" target="_blank" rel="noopener" aria-label="std.path.join on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn join(base: str, child: str) -> str
-```
-
-Joins `base` and `child` with `'/'`. An empty `child` keeps `base`; an empty `base` or an
-absolute `child` returns `child`.
-
-<div class="ref-item" id="std-path-parent"><a class="ref-name" href="#std-path-parent">std.path.parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L76" target="_blank" rel="noopener" aria-label="std.path.parent on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn parent(p: str) -> str fails { NotFound }
-```
-
-The owned parent (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`),
-or `NotFound` for an empty path or a root. `.` and `..` give `""`.
-
-<div class="ref-item" id="std-path-parent_view"><a class="ref-name" href="#std-path-parent_view">std.path.parent_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L107" target="_blank" rel="noopener" aria-label="std.path.parent_view on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn parent_view(p: str) -> Option<view str>
-```
-
-Zero-copy view of [`std.path.parent`](std-path.html#std-path-parent), or `None` where it fails `NotFound`.
-
-<div class="ref-item" id="std-path-trim_slashes"><a class="ref-name" href="#std-path-trim_slashes">std.path.trim_slashes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L32" target="_blank" rel="noopener" aria-label="std.path.trim_slashes on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn trim_slashes(p: str) -> u64
-```
-
-Byte length after stripping all trailing slashes, including the root slash.
-
-<div class="ref-item" id="std-path-with_extension"><a class="ref-name" href="#std-path-with_extension">std.path.with_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L123" target="_blank" rel="noopener" aria-label="std.path.with_extension on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn with_extension(p: str, ext: str) -> str fails { NotFound }
-```
-
-Returns `p` with its POSIX leaf extension replaced by `ext`, or fails `NotFound` when `p` has
-no file name (see [`std.path.with_extension_in`](std-path.html#std-path-with_extension_in) for dotfile, empty-`ext`, and separator rules).
-
+| File | Items |
+|---|---|
+| [std/path.blood](https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood) | 46 |
+| [std/path/os_path.blood](https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood) | 47 |
+| [std/path/posix.blood](https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood) | 13 |

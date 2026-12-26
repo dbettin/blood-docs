@@ -14,7 +14,7 @@ pub fn escape_tags(notes: str) -> str {
         if b == '`' { code = !code }
         if b == '<' && !code { out.push_str("&lt;") } else { out.push_byte(b) }
     }
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// The notes without their first heading, which repeats the version.
@@ -79,9 +79,9 @@ priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, r: docslib.Rel
     for (head, n) in heads {
         if n == 0 { continue }
         let name = std.text.lower(head)
-        let slug = name.replace(" ", "-")
+        let slug = pagelib.slugify(pagelib.esc(head))
         out.push_str("<a href=\"#$id-$slug\"><b>$n</b> ")
-        push_esc(mut out, name)
+        pagelib.push_esc(mut out, name)
         out.push_str("</a>")
     }
     let api = r.added.len() + r.changed.len() + r.removed.len()
@@ -97,7 +97,7 @@ priv fn plural(n: u64, one: str, many: str) -> str {
 
 priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
     out.push_str("<span class=\"$kind\">$sign ")
-    push_esc(mut out, sig)
+    pagelib.push_esc(mut out, sig)
     out.push_str("</span>")
 }
 
@@ -121,7 +121,7 @@ priv fn api_changes(mut out: std.bytes.Bytes, r: docslib.Release) {
         out.push_str("<details class=\"api\"><summary>${plural(r.packages.len(), "package", "packages")} changed too</summary><div class=\"table-wrap\"><table><thead><tr><th>Package</th><th>Added</th><th>Changed</th><th>Removed</th></tr></thead><tbody>")
         for p in r.packages {
             out.push_str("<tr><td><code>")
-            push_esc(mut out, p.name)
+            pagelib.push_esc(mut out, p.name)
             out.push_str("</code></td><td>${p.added}</td><td>${p.changed}</td><td>${p.removed}</td></tr>")
         }
         out.push_str("</tbody></table></div></details>")
@@ -156,7 +156,7 @@ priv fn commits(mut out: std.bytes.Bytes, u: docslib.Unreleased) {
             if kind != g.0 { continue }
             n += 1
             rows.push_str("<li><a href=\"$REPO/commit/${c.sha}\" target=\"_blank\" rel=\"noopener\">${c.sha[0..std.num.min(c.sha.len(), 7)]}</a> <span>")
-            push_esc(mut rows, shown)
+            pagelib.push_esc(mut rows, shown)
             rows.push_str("</span></li>")
         }
         if n == 0 { continue }
@@ -168,14 +168,14 @@ priv fn commits(mut out: std.bytes.Bytes, u: docslib.Unreleased) {
 }
 
 /// The page's `<main>`.
-pub fn changes_html(site: Site, h: docslib.History) -> str {
+pub fn changes_html(site: pagelib.Site, h: docslib.History) -> str {
     let out = std.bytes.Bytes.new()
     let newest = h.releases[0].version.clone()
     let u = h.unreleased
     out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Pick a release to see what changed in it. These docs match Blood ${site.version}.</p>\n")
     if h.held != "" {
         out.push_str("  <aside class=\"callout note\"><p>")
-        push_esc(mut out, h.held)
+        pagelib.push_esc(mut out, h.held)
         out.push_str("</p></aside>\n")
     }
     out.push_str("  <div class=\"rel-pick\" role=\"tablist\" aria-label=\"Release\">\n    <a role=\"tab\" class=\"rel-dev\" href=\"#next\"><b>Next</b><span>${plural(u.total, "commit", "commits")}</span></a>\n")
@@ -195,21 +195,21 @@ pub fn changes_html(site: Site, h: docslib.History) -> str {
         jump_links(mut out, id, notes_body(r.notes), r)
         out.push_str("<div class=\"rel-notes\">")
         // Heading ids repeat between releases, so each release gets its own prefix.
-        let notes = render(site, "changes", split_items(escape_tags(notes_body(r.notes)))).html
+        let notes = pagelib.render(site, pagelib.Doc { slug: "changes" }, split_items(escape_tags(notes_body(r.notes)))).html
         out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
         out.push_str("</div>")
         api_changes(mut out, r)
         out.push_str("\n  </section>\n")
     }
     out.push_str("  <p class=\"fine\">The notes are the Blood project's own. The command-line tools built in Blood have a <a href=\"changelog.html\">separate changelog</a>.</p>\n</main>\n")
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// One search entry per release.
-pub fn changes_entries(site: Site, h: docslib.History, mut index: Vec<Entry>) {
+pub fn changes_entries(site: pagelib.Site, h: docslib.History, mut index: Vec<Entry>) {
     for r in h.releases {
-        let text = plain(render(site, "changes", escape_tags(notes_body(r.notes))).html)
-        index.push(Entry { t: "Blood ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}", x: slice_units(text, 1200) })
+        let text = pagelib.plain(pagelib.render(site, pagelib.Doc { slug: "changes" }, escape_tags(notes_body(r.notes))).html)
+        index.push(Entry { t: "Blood ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}", x: pagelib.slice_units(text, 1200) })
     }
 }
 

@@ -257,7 +257,7 @@ pub fn std_section(markdown: str, anchor: str) -> Option<str> {
     let at = markdown.find(marker) catch { NotFound => return .None }
     let start = markdown.find_from("\n", at) catch { NotFound => return .None }
     let end = markdown.len()
-    for stop in ["\n<div class=\"ref-item\"", "\n<p class=\"ref-kind\"", "\n## "] {
+    for stop in ["\n<div class=\"ref-item\"", "\n<p class=\"ref-owner\"", "\n## "] {
         let next = markdown.find_from(stop, start) catch { NotFound => continue }
         if next < end { end = next }
     }

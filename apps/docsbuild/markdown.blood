@@ -117,7 +117,7 @@ pub fn to_markdown(page: Page, known: Set<str>) -> str {
     out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\n")
     out.push_bytes(docslib.trim(e.view_of()))
     out.push_byte('\n')
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// The playground page as Markdown: it has no content of its own.
@@ -145,7 +145,7 @@ pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { s
         out.push_str(std.text.join(lines, "\n"))
         out.push_str("\n```\n\nMore in [${text(l, "docTitle")?}](${text(l, "doc")?}).\n")
     }
-    to_text(md_links(out.view_of(), known))
+    pagelib.to_text(md_links(out.view_of(), known))
 }
 
 /// `t(x)`: ratios, whole above 10.
@@ -209,7 +209,7 @@ pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
         out.push_str("| ${text(r, "suite")?} | $workload | ${text(r, "blood")?} | ${text(r, "rival")?} | ${js_number(r.field("rel")?.raw()?)}× | ${text(r, "verdict")?} |\n")
     }
     out.push_str("\nMethod: both programs must produce the same output before anything is timed. Both are built for x86-64-v3, without AVX-512. `bbench` alternates them in ABBA order, at least 10 runs each, holding a lock and requiring a load of 0.5 or lower, and records wall time, instructions, cycles, peak memory and binary size. The 0.0.17 results ran on a shared 8-vCPU VM and the project labels them exploratory. Compile times are provisional: one to three runs, without bbench. The full rules are in https://github.com/anomalyco/blood-benchmarks/blob/main/METHODOLOGY.md.\n")
-    to_text(out)
+    pagelib.to_text(out)
 }
 
 /// llms.txt: what Blood is, the rules that trip newcomers up and every page with its summary.

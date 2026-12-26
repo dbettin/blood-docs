@@ -17,7 +17,7 @@ priv fn write_packed(path: str, text: str) needs { std.sys.Fs } fails { std.sys.
 priv fn json_script(id: str, json: str) -> str fails { std.json.Bad } {
     let out = std.bytes.Bytes.with_capacity(json.len())
     push_json_value(mut out, std.json.Cursor.new(json))?
-    let text = to_text(out).replace("<", "\\u003c")
+    let text = pagelib.to_text(out).replace("<", "\\u003c")
     "<script type=\"application/json\" id=\"$id\">$text</script>"
 }
 
@@ -49,12 +49,12 @@ priv fn home_body(home: str, logo: str) -> str {
     }
     let b = out.view_of()
     let hit = docslib.find_from(b, 0, b"{{LOGO}}")
-    if hit >= b.len() { return to_text(out) }
+    if hit >= b.len() { return pagelib.to_text(out) }
     let done = std.bytes.Bytes.with_capacity(b.len() + logo.len())
     done.push_bytes(b[0..hit])
     done.push_str(logo)
     done.push_bytes(b[hit + 8..])
-    to_text(done)
+    pagelib.to_text(done)
 }
 
 /// A page that sends old links on to `to`, keeping what follows `#`.
@@ -65,9 +65,12 @@ priv fn redirect(to: str, title: str) -> str {
 priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let version = verified_version(root)?
     let std_ref = load_std_ref(root)?
-    let site = Site {
+    let known = known_slugs(root, std_ref)?
+    let urls: Map<str, str> = Map.new()
+    for slug in known.items() { urls.insert(slug.clone(), "$slug.html") }
+    let site = pagelib.Site {
         version: version.clone(),
-        known: [],
+        pages: urls,
         verified: load_verified(root)?,
         runnable: load_runnable(root)?,
         names: load_names(root, std_ref)?,
@@ -81,7 +84,6 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         nav.push(s)
     }
     let pages = load_pages(root, nav, version)?
-    site.known = known_slugs(root, std_ref)?
     let titles: Map<str, str> = Map.new()
     for p in pages { titles.insert(p.slug.clone(), p.title.clone()) }
 
@@ -115,7 +117,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
             if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
         }
-        let r = render(site, page.slug, page.body)
+        let r = pagelib.render(site, pagelib.Doc { slug: page.slug.clone() }, page.body)
         // Search index: one entry per page and per heading, with nearby text.
         search_entries(page, r.html, mut index)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
@@ -136,7 +138,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []
     for page in pages {
-        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, site.known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, site.known) }
+        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, known) }
         write(std.path.join(dist, "${page.slug}.md"), text)?
         if !page.is_ref {
             let t: [u8] = text

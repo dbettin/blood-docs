@@ -48,7 +48,8 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 
 | Package | What it does |
 |---|---|
-| `pkg/docslib` | Sidebar order, code-block parsing and syntax highlighting, shared by the others |
+| `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the API reference's layout, shared by the others |
+| `pkg/pagelib` | Markdown to HTML and the links on names, shared with the package site |
 | `apps/docsbuild` | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `guide` and `runnable`: the pages in `gen/` and `data/runnable.json` |
@@ -74,7 +75,7 @@ It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) t
 
 To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
-Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine.
+Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 
 ## Keeping up with Blood
 

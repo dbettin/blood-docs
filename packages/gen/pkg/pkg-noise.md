@@ -58,118 +58,17 @@ let w = n.wiggle(2.0, 0.5, 3, 0.5, t_seconds)
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/noise/cellular.blood](#pkg-noise-cellular-blood) | 4 |
-| [pkg/noise/fractal_noise.blood](#pkg-noise-fractal-noise-blood) | 6 |
-| [pkg/noise/fractal.blood](#pkg-noise-fractal-blood) | 13 |
-| [pkg/noise/noise.blood](#pkg-noise-noise-blood) | 18 |
-| [pkg/noise/periodic.blood](#pkg-noise-periodic-blood) | 8 |
-| [pkg/noise/wiggle.blood](#pkg-noise-wiggle-blood) | 2 |
+<div class="ref-start"></div>
 
-## pkg/noise/cellular.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="noise-Cell"><a class="ref-name" href="#noise-Cell">noise.Cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L8" target="_blank" rel="noopener" aria-label="noise.Cell on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-Cell"><a class="ref-name" href="#noise-Cell">noise.Cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L8" target="_blank" rel="noopener" title="noise.Cell on GitHub">pkg/noise/cellular.blood ↗</a></div>
 
 ```blood sig
 pub struct Cell { f1: Sample, f2: Sample, f2_minus_f1: Sample }
 ```
 
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="noise-Noise-worley2"><a class="ref-name" href="#noise-Noise-worley2">noise.Noise.worley2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L74" target="_blank" rel="noopener" aria-label="noise.Noise.worley2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.worley2(n: Noise, x: f32, y: f32) -> Cell
-```
-
-The usual 3^d stencil can miss F2. Let m be the distance to the closest
-wall. The current and across-wall sites are both within squared distance
-(d-1)(1-m)^2 + (1+m)^2 <= 4 for d <= 4. Cells beyond +/-2 cannot improve it.
-
-<div class="ref-item" id="noise-Noise-worley3"><a class="ref-name" href="#noise-Noise-worley3">noise.Noise.worley3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L100" target="_blank" rel="noopener" aria-label="noise.Noise.worley3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.worley3(n: Noise, x: f32, y: f32, z: f32) -> Cell
-```
-
-<div class="ref-item" id="noise-Noise-worley4"><a class="ref-name" href="#noise-Noise-worley4">noise.Noise.worley4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L137" target="_blank" rel="noopener" aria-label="noise.Noise.worley4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.worley4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Cell
-```
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="noise-Eq_for_Cell">Eq for noise.Cell</code></p>
-
-
-## pkg/noise/fractal_noise.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="noise-LayerFractal"><a class="ref-name" href="#noise-LayerFractal">noise.LayerFractal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L41" target="_blank" rel="noopener" aria-label="noise.LayerFractal on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct LayerFractal { seed: u32, fractal_type: FractalType, noise_type: Type, invert: bool, contrast: f32, brightness: f32, overflow: Overflow, rotation: f32, scale_x: f32, scale_y: f32, offset_x: f32, offset_y: f32, complexity: f32, sub_influence: f32, sub_scaling: f32, sub_rotation: f32, sub_offset_x: f32, sub_offset_y: f32, evolution: f64, cycle_evolution: bool, cycle_revolutions: u32 }
-```
-
-<p class="ref-kind">Enums</p>
-
-<div class="ref-item" id="noise-FractalType"><a class="ref-name" href="#noise-FractalType">noise.FractalType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L14" target="_blank" rel="noopener" aria-label="noise.FractalType on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum FractalType { Basic, TurbulentSmooth, TurbulentBasic, TurbulentSharp, Dynamic, DynamicProgressive, DynamicTwist, Max, Smeary, Swirly, Rocky, Cloudy, Terrain, Subscale, SmallBumps, Strings, Threads }
-```
-
-<div class="ref-item" id="noise-Overflow"><a class="ref-name" href="#noise-Overflow">noise.Overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L38" target="_blank" rel="noopener" aria-label="noise.Overflow on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum Overflow { Clip, SoftClamp, WrapBack, AllowHdr }
-```
-
-<div class="ref-item" id="noise-Type"><a class="ref-name" href="#noise-Type">noise.Type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L35" target="_blank" rel="noopener" aria-label="noise.Type on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum Type { Block, Linear, SoftLinear, Spline }
-```
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="noise-LayerFractal-pixel"><a class="ref-name" href="#noise-LayerFractal-pixel">noise.LayerFractal.pixel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L419" target="_blank" rel="noopener" aria-label="noise.LayerFractal.pixel on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn LayerFractal.pixel(s: LayerFractal, x: f32, y: f32) -> f32
-```
-
-<div class="ref-item" id="noise-LayerFractal-sample"><a class="ref-name" href="#noise-LayerFractal-sample">noise.LayerFractal.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L382" target="_blank" rel="noopener" aria-label="noise.LayerFractal.sample on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn LayerFractal.sample(s: LayerFractal, x: f32, y: f32) -> Sample
-```
-
-A fractional last layer fades in with its fraction of the normal weight.
-A zero-layer field is neutral grey. `Max` takes the brighter layer, with the
-same fractional/influence control over the incoming difference.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="noise-Eq_for_FractalType">Eq for noise.FractalType</code> <code id="noise-Eq_for_Overflow">Eq for noise.Overflow</code> <code id="noise-Eq_for_Type">Eq for noise.Type</code></p>
-
-
-## pkg/noise/fractal.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="noise-Fractal"><a class="ref-name" href="#noise-Fractal">noise.Fractal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L18" target="_blank" rel="noopener" aria-label="noise.Fractal on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-Fractal"><a class="ref-name" href="#noise-Fractal">noise.Fractal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L18" target="_blank" rel="noopener" title="noise.Fractal on GitHub">pkg/noise/fractal.blood ↗</a></div>
 
 ```blood sig
 pub struct Fractal { basis: Basis, kind: Sum, octaves: u32, lacunarity: f32, gain: f32 }
@@ -179,7 +78,31 @@ Frequency starts at one. Bounds keep even the highest octave's derivative
 finite: 0..24 octaves, 0..8 lacunarity, 0..2 gain. Zero octaves yields
 zero for all three sums, including ridges.
 
-<div class="ref-item" id="noise-Warp"><a class="ref-name" href="#noise-Warp">noise.Warp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L119" target="_blank" rel="noopener" aria-label="noise.Warp on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-LayerFractal"><a class="ref-name" href="#noise-LayerFractal">noise.LayerFractal</a><a class="ref-of" href="#of-noise-LayerFractal">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L41" target="_blank" rel="noopener" title="noise.LayerFractal on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
+
+```blood sig
+pub struct LayerFractal { seed: u32, fractal_type: FractalType, noise_type: Type, invert: bool, contrast: f32, brightness: f32, overflow: Overflow, rotation: f32, scale_x: f32, scale_y: f32, offset_x: f32, offset_y: f32, complexity: f32, sub_influence: f32, sub_scaling: f32, sub_rotation: f32, sub_offset_x: f32, sub_offset_y: f32, evolution: f64, cycle_evolution: bool, cycle_revolutions: u32 }
+```
+
+<div class="ref-item" id="noise-Noise"><a class="ref-name" href="#noise-Noise">noise.Noise</a><a class="ref-of" href="#of-noise-Noise">24 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L32" target="_blank" rel="noopener" title="noise.Noise on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub struct Noise { seed: u32 }
+```
+
+<div class="ref-item" id="noise-Point"><a class="ref-name" href="#noise-Point">noise.Point</a><a class="ref-of" href="#of-noise-Point">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L35" target="_blank" rel="noopener" title="noise.Point on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub struct Point { x: f32, y: f32, z: f32, w: f32 }
+```
+
+<div class="ref-item" id="noise-Sample"><a class="ref-name" href="#noise-Sample">noise.Sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L38" target="_blank" rel="noopener" title="noise.Sample on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub struct Sample { value: f32, gradient: Point }
+```
+
+<div class="ref-item" id="noise-Warp"><a class="ref-name" href="#noise-Warp">noise.Warp</a><a class="ref-of" href="#of-noise-Warp">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L119" target="_blank" rel="noopener" title="noise.Warp on GitHub">pkg/noise/fractal.blood ↗</a></div>
 
 ```blood sig
 pub struct Warp { point: Point, dx: Point, dy: Point, dz: Point, dw: Point }
@@ -187,215 +110,7 @@ pub struct Warp { point: Point, dx: Point, dy: Point, dz: Point, dw: Point }
 
 Rows of the displacement Jacobian. The identity part is implicit.
 
-<p class="ref-kind">Enums</p>
-
-<div class="ref-item" id="noise-Basis"><a class="ref-name" href="#noise-Basis">noise.Basis</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L9" target="_blank" rel="noopener" aria-label="noise.Basis on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum Basis { Value, Perlin, Simplex }
-```
-
-<div class="ref-item" id="noise-Sum"><a class="ref-name" href="#noise-Sum">noise.Sum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L12" target="_blank" rel="noopener" aria-label="noise.Sum on GitHub">source ↗</a></div>
-
-```blood sig
-pub enum Sum { Fbm, Turbulence, Ridged }
-```
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="noise-Noise-curl2"><a class="ref-name" href="#noise-Noise-curl2">noise.Noise.curl2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L185" target="_blank" rel="noopener" aria-label="noise.Noise.curl2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.curl2(n: Noise, x: f32, y: f32) -> Point
-```
-
-Planar incompressible flow (d_y psi, -d_x psi).
-
-<div class="ref-item" id="noise-Noise-curl3"><a class="ref-name" href="#noise-Noise-curl3">noise.Noise.curl3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L192" target="_blank" rel="noopener" aria-label="noise.Noise.curl3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.curl3(n: Noise, x: f32, y: f32, z: f32) -> Point
-```
-
-Curl of three decorrelated scalar potentials.
-
-<div class="ref-item" id="noise-Noise-fractal2"><a class="ref-name" href="#noise-Noise-fractal2">noise.Noise.fractal2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L51" target="_blank" rel="noopener" aria-label="noise.Noise.fractal2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.fractal2(n: Noise, x: f32, y: f32, spec: Fractal) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-fractal3"><a class="ref-name" href="#noise-Noise-fractal3">noise.Noise.fractal3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L73" target="_blank" rel="noopener" aria-label="noise.Noise.fractal3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.fractal3(n: Noise, x: f32, y: f32, z: f32, spec: Fractal) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-fractal4"><a class="ref-name" href="#noise-Noise-fractal4">noise.Noise.fractal4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L95" target="_blank" rel="noopener" aria-label="noise.Noise.fractal4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.fractal4(n: Noise, x: f32, y: f32, z: f32, w: f32, spec: Fractal) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-warp2"><a class="ref-name" href="#noise-Noise-warp2">noise.Noise.warp2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L136" target="_blank" rel="noopener" aria-label="noise.Noise.warp2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.warp2(n: Noise, x: f32, y: f32, strength: f32, frequency: f32) -> Warp
-```
-
-<div class="ref-item" id="noise-Noise-warp3"><a class="ref-name" href="#noise-Noise-warp3">noise.Noise.warp3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L151" target="_blank" rel="noopener" aria-label="noise.Noise.warp3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.warp3(n: Noise, x: f32, y: f32, z: f32, strength: f32, frequency: f32) -> Warp
-```
-
-<div class="ref-item" id="noise-Noise-warp4"><a class="ref-name" href="#noise-Noise-warp4">noise.Noise.warp4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L165" target="_blank" rel="noopener" aria-label="noise.Noise.warp4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.warp4(n: Noise, x: f32, y: f32, z: f32, w: f32, strength: f32, frequency: f32) -> Warp
-```
-
-<div class="ref-item" id="noise-Warp-pullback"><a class="ref-name" href="#noise-Warp-pullback">noise.Warp.pullback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L129" target="_blank" rel="noopener" aria-label="noise.Warp.pullback on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Warp.pullback(warp: Warp, s: Sample) -> Sample
-```
-
-Chain rule: (I + J_displacement)^T times the field gradient.
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="noise-Eq_for_Basis">Eq for noise.Basis</code> <code id="noise-Eq_for_Sum">Eq for noise.Sum</code></p>
-
-
-## pkg/noise/noise.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="noise-Noise"><a class="ref-name" href="#noise-Noise">noise.Noise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L32" target="_blank" rel="noopener" aria-label="noise.Noise on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Noise { seed: u32 }
-```
-
-<div class="ref-item" id="noise-Point"><a class="ref-name" href="#noise-Point">noise.Point</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L35" target="_blank" rel="noopener" aria-label="noise.Point on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Point { x: f32, y: f32, z: f32, w: f32 }
-```
-
-<div class="ref-item" id="noise-Sample"><a class="ref-name" href="#noise-Sample">noise.Sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L38" target="_blank" rel="noopener" aria-label="noise.Sample on GitHub">source ↗</a></div>
-
-```blood sig
-pub struct Sample { value: f32, gradient: Point }
-```
-
-<p class="ref-kind">Functions</p>
-
-<div class="ref-item" id="noise-noise_coord"><a class="ref-name" href="#noise-noise_coord">noise.noise_coord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L79" target="_blank" rel="noopener" aria-label="noise.noise_coord on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn noise_coord(x: f32) -> f32
-```
-
-<div class="ref-item" id="noise-Noise-hash"><a class="ref-name" href="#noise-Noise-hash">noise.Noise.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L66" target="_blank" rel="noopener" aria-label="noise.Noise.hash on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.hash(n: Noise, x: i32, y: i32, z: i32, w: i32) -> u32
-```
-
-<div class="ref-item" id="noise-Noise-perlin2"><a class="ref-name" href="#noise-Noise-perlin2">noise.Noise.perlin2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L285" target="_blank" rel="noopener" aria-label="noise.Noise.perlin2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.perlin2(n: Noise, x: f32, y: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-perlin3"><a class="ref-name" href="#noise-Noise-perlin3">noise.Noise.perlin3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L288" target="_blank" rel="noopener" aria-label="noise.Noise.perlin3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.perlin3(n: Noise, x: f32, y: f32, z: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-perlin4"><a class="ref-name" href="#noise-Noise-perlin4">noise.Noise.perlin4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L291" target="_blank" rel="noopener" aria-label="noise.Noise.perlin4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.perlin4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-signed"><a class="ref-name" href="#noise-Noise-signed">noise.Noise.signed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L71" target="_blank" rel="noopener" aria-label="noise.Noise.signed on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.signed(n: Noise, x: i32, y: i32, z: i32, w: i32) -> f32
-```
-
-<div class="ref-item" id="noise-Noise-simplex2"><a class="ref-name" href="#noise-Noise-simplex2">noise.Noise.simplex2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L478" target="_blank" rel="noopener" aria-label="noise.Noise.simplex2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.simplex2(n: Noise, x: f32, y: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-simplex3"><a class="ref-name" href="#noise-Noise-simplex3">noise.Noise.simplex3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L481" target="_blank" rel="noopener" aria-label="noise.Noise.simplex3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.simplex3(n: Noise, x: f32, y: f32, z: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-simplex4"><a class="ref-name" href="#noise-Noise-simplex4">noise.Noise.simplex4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L484" target="_blank" rel="noopener" aria-label="noise.Noise.simplex4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.simplex4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-value2"><a class="ref-name" href="#noise-Noise-value2">noise.Noise.value2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L264" target="_blank" rel="noopener" aria-label="noise.Noise.value2 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.value2(n: Noise, x: f32, y: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-value3"><a class="ref-name" href="#noise-Noise-value3">noise.Noise.value3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L267" target="_blank" rel="noopener" aria-label="noise.Noise.value3 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.value3(n: Noise, x: f32, y: f32, z: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Noise-value4"><a class="ref-name" href="#noise-Noise-value4">noise.Noise.value4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L270" target="_blank" rel="noopener" aria-label="noise.Noise.value4 on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Noise.value4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
-```
-
-<div class="ref-item" id="noise-Point-add_scaled"><a class="ref-name" href="#noise-Point-add_scaled">noise.Point.add_scaled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L46" target="_blank" rel="noopener" aria-label="noise.Point.add_scaled on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Point.add_scaled(a: Point, b: Point, k: f32) -> Point
-```
-
-<div class="ref-item" id="noise-Point-dot"><a class="ref-name" href="#noise-Point-dot">noise.Point.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L51" target="_blank" rel="noopener" aria-label="noise.Point.dot on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Point.dot(a: Point, b: Point) -> f32
-```
-
-<div class="ref-item" id="noise-Point-scaled"><a class="ref-name" href="#noise-Point-scaled">noise.Point.scaled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L41" target="_blank" rel="noopener" aria-label="noise.Point.scaled on GitHub">source ↗</a></div>
-
-```blood sig
-pub fn Point.scaled(a: Point, k: f32) -> Point
-```
-
-<p class="ref-kind">Trait implementations</p>
-
-<p class="ref-impls"><code id="noise-Eq_for_Point">Eq for noise.Point</code> <code id="noise-Eq_for_Sample">Eq for noise.Sample</code></p>
-
-
-## pkg/noise/periodic.blood
-
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="noise-WorleyHit"><a class="ref-name" href="#noise-WorleyHit">noise.WorleyHit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L19" target="_blank" rel="noopener" aria-label="noise.WorleyHit on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-WorleyHit"><a class="ref-name" href="#noise-WorleyHit">noise.WorleyHit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L19" target="_blank" rel="noopener" title="noise.WorleyHit on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub struct WorleyHit { f1: f32, f2: f32, edge: f32, cell_id: u32, dx: f32, dy: f32 }
@@ -405,19 +120,43 @@ Nearest-site hit returned by `periodic_worley2`.
 Distances and `(dx, dy)` are in lattice-cell units; `(dx, dy)` points from the
 sample coordinate to the nearest jittered site.
 
-<p class="ref-kind">Constants</p>
 
-<div class="ref-item" id="noise-PERIODIC_MAX_PERIOD"><a class="ref-name" href="#noise-PERIODIC_MAX_PERIOD">noise.PERIODIC_MAX_PERIOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L11" target="_blank" rel="noopener" aria-label="noise.PERIODIC_MAX_PERIOD on GitHub">source ↗</a></div>
+## Enums
+
+<div class="ref-item" id="noise-Basis"><a class="ref-name" href="#noise-Basis">noise.Basis</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L9" target="_blank" rel="noopener" title="noise.Basis on GitHub">pkg/noise/fractal.blood ↗</a></div>
 
 ```blood sig
-pub const PERIODIC_MAX_PERIOD: i32
+pub enum Basis { Value, Perlin, Simplex }
 ```
 
-Inclusive upper bound on periodic noise lattice periods (`px`, `py`), clamped to `[1, 67_108_864]`.
+<div class="ref-item" id="noise-FractalType"><a class="ref-name" href="#noise-FractalType">noise.FractalType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L14" target="_blank" rel="noopener" title="noise.FractalType on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
 
-<p class="ref-kind">Functions</p>
+```blood sig
+pub enum FractalType { Basic, TurbulentSmooth, TurbulentBasic, TurbulentSharp, Dynamic, DynamicProgressive, DynamicTwist, Max, Smeary, Swirly, Rocky, Cloudy, Terrain, Subscale, SmallBumps, Strings, Threads }
+```
 
-<div class="ref-item" id="noise-cell_hash01"><a class="ref-name" href="#noise-cell_hash01">noise.cell_hash01</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L94" target="_blank" rel="noopener" aria-label="noise.cell_hash01 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-Overflow"><a class="ref-name" href="#noise-Overflow">noise.Overflow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L38" target="_blank" rel="noopener" title="noise.Overflow on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
+
+```blood sig
+pub enum Overflow { Clip, SoftClamp, WrapBack, AllowHdr }
+```
+
+<div class="ref-item" id="noise-Sum"><a class="ref-name" href="#noise-Sum">noise.Sum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L12" target="_blank" rel="noopener" title="noise.Sum on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub enum Sum { Fbm, Turbulence, Ridged }
+```
+
+<div class="ref-item" id="noise-Type"><a class="ref-name" href="#noise-Type">noise.Type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L35" target="_blank" rel="noopener" title="noise.Type on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
+
+```blood sig
+pub enum Type { Block, Linear, SoftLinear, Spline }
+```
+
+
+## Functions
+
+<div class="ref-item" id="noise-cell_hash01"><a class="ref-name" href="#noise-cell_hash01">noise.cell_hash01</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L94" target="_blank" rel="noopener" title="noise.cell_hash01 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn cell_hash01(id: u32, channel: u32) -> f32
@@ -426,7 +165,13 @@ pub fn cell_hash01(id: u32, channel: u32) -> f32
 Deterministic uniform float in `[0, 1)` derived from a Worley `cell_id` and
 independent `channel` index.
 
-<div class="ref-item" id="noise-periodic_fbm2"><a class="ref-name" href="#noise-periodic_fbm2">noise.periodic_fbm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L138" target="_blank" rel="noopener" aria-label="noise.periodic_fbm2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-noise_coord"><a class="ref-name" href="#noise-noise_coord">noise.noise_coord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L79" target="_blank" rel="noopener" title="noise.noise_coord on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn noise_coord(x: f32) -> f32
+```
+
+<div class="ref-item" id="noise-periodic_fbm2"><a class="ref-name" href="#noise-periodic_fbm2">noise.periodic_fbm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L138" target="_blank" rel="noopener" title="noise.periodic_fbm2 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn periodic_fbm2(x: f32, y: f32, px: i32, py: i32, octaves: u32, gain: f32, seed: u32) -> f32
@@ -438,7 +183,7 @@ the integer period alongside frequency on every octave (stopping before either
 period exceeds `PERIODIC_MAX_PERIOD`) so every band repeats seamlessly across
 the clamped `(px, py)`. Returns `0.0` when `octaves == 0`.
 
-<div class="ref-item" id="noise-periodic_gabor2"><a class="ref-name" href="#noise-periodic_gabor2">noise.periodic_gabor2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L228" target="_blank" rel="noopener" aria-label="noise.periodic_gabor2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-periodic_gabor2"><a class="ref-name" href="#noise-periodic_gabor2">noise.periodic_gabor2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L228" target="_blank" rel="noopener" title="noise.periodic_gabor2 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn periodic_gabor2(x: f32, y: f32, px: i32, py: i32, freq: f32, angle_rad: f32, bandwidth: f32, seed: u32) -> f32
@@ -451,7 +196,7 @@ so the 3x3 support is exact and C1-continuous across cell boundaries.
 `freq` is cycles per cell, `angle_rad` is carrier direction, and `bandwidth`
 controls the Gaussian envelope width (`exp(-pi * bandwidth^2 * r^2)`).
 
-<div class="ref-item" id="noise-periodic_perlin2"><a class="ref-name" href="#noise-periodic_perlin2">noise.periodic_perlin2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L123" target="_blank" rel="noopener" aria-label="noise.periodic_perlin2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-periodic_perlin2"><a class="ref-name" href="#noise-periodic_perlin2">noise.periodic_perlin2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L123" target="_blank" rel="noopener" title="noise.periodic_perlin2 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn periodic_perlin2(x: f32, y: f32, px: i32, py: i32, seed: u32) -> f32
@@ -461,7 +206,7 @@ Tileable 2D improved Perlin gradient noise in `[-1, 1]` with C2 quintic fade.
 Wraps strictly modulo `(px, py)` (each clamped to `[1, PERIODIC_MAX_PERIOD]`, i.e. `[1, 67_108_864]`);
 non-finite coordinates evaluate at `0`.
 
-<div class="ref-item" id="noise-periodic_value2"><a class="ref-name" href="#noise-periodic_value2">noise.periodic_value2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L102" target="_blank" rel="noopener" aria-label="noise.periodic_value2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-periodic_value2"><a class="ref-name" href="#noise-periodic_value2">noise.periodic_value2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L102" target="_blank" rel="noopener" title="noise.periodic_value2 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn periodic_value2(x: f32, y: f32, px: i32, py: i32, seed: u32) -> f32
@@ -471,7 +216,7 @@ Tileable 2D value noise in `[-1, 1]` with C2 quintic interpolation.
 Wraps strictly modulo `(px, py)` (each clamped to `[1, PERIODIC_MAX_PERIOD]`, i.e. `[1, 67_108_864]`);
 non-finite coordinates evaluate at `0`.
 
-<div class="ref-item" id="noise-periodic_worley2"><a class="ref-name" href="#noise-periodic_worley2">noise.periodic_worley2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L183" target="_blank" rel="noopener" aria-label="noise.periodic_worley2 on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-periodic_worley2"><a class="ref-name" href="#noise-periodic_worley2">noise.periodic_worley2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L183" target="_blank" rel="noopener" title="noise.periodic_worley2 on GitHub">pkg/noise/periodic.blood ↗</a></div>
 
 ```blood sig
 pub fn periodic_worley2(x: f32, y: f32, px: i32, py: i32, jitter: f32, seed: u32) -> WorleyHit
@@ -483,24 +228,154 @@ per wrapped lattice cell. Clamps `(px, py)` each to `[1, PERIODIC_MAX_PERIOD]`
 order with canonical `(oy, ox)` tie-breaking so `f2` and `edge` remain exact
 at `jitter = 1.0`.
 
-<p class="ref-kind">Trait implementations</p>
 
-<p class="ref-impls"><code id="noise-Eq_for_WorleyHit">Eq for noise.WorleyHit</code></p>
+## Methods
 
+<p class="ref-owner" id="of-noise-LayerFractal"><a href="#noise-LayerFractal">noise.LayerFractal</a></p>
 
-## pkg/noise/wiggle.blood
+<div class="ref-item" id="noise-LayerFractal-pixel"><a class="ref-name" href="#noise-LayerFractal-pixel">noise.LayerFractal.pixel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L419" target="_blank" rel="noopener" title="noise.LayerFractal.pixel on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood)
+```blood sig
+pub fn LayerFractal.pixel(s: LayerFractal, x: f32, y: f32) -> f32
+```
 
-<p class="ref-kind">Functions</p>
+<div class="ref-item" id="noise-LayerFractal-sample"><a class="ref-name" href="#noise-LayerFractal-sample">noise.LayerFractal.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood#L382" target="_blank" rel="noopener" title="noise.LayerFractal.sample on GitHub">pkg/noise/fractal_noise.blood ↗</a></div>
 
-<div class="ref-item" id="noise-Noise-wiggle"><a class="ref-name" href="#noise-Noise-wiggle">noise.Noise.wiggle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood#L9" target="_blank" rel="noopener" aria-label="noise.Noise.wiggle on GitHub">source ↗</a></div>
+```blood sig
+pub fn LayerFractal.sample(s: LayerFractal, x: f32, y: f32) -> Sample
+```
+
+A fractional last layer fades in with its fraction of the normal weight.
+A zero-layer field is neutral grey. `Max` takes the brighter layer, with the
+same fractional/influence control over the incoming difference.
+
+<p class="ref-owner" id="of-noise-Noise"><a href="#noise-Noise">noise.Noise</a></p>
+
+<div class="ref-item" id="noise-Noise-curl2"><a class="ref-name" href="#noise-Noise-curl2">noise.Noise.curl2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L185" target="_blank" rel="noopener" title="noise.Noise.curl2 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.curl2(n: Noise, x: f32, y: f32) -> Point
+```
+
+Planar incompressible flow (d_y psi, -d_x psi).
+
+<div class="ref-item" id="noise-Noise-curl3"><a class="ref-name" href="#noise-Noise-curl3">noise.Noise.curl3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L192" target="_blank" rel="noopener" title="noise.Noise.curl3 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.curl3(n: Noise, x: f32, y: f32, z: f32) -> Point
+```
+
+Curl of three decorrelated scalar potentials.
+
+<div class="ref-item" id="noise-Noise-fractal2"><a class="ref-name" href="#noise-Noise-fractal2">noise.Noise.fractal2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L51" target="_blank" rel="noopener" title="noise.Noise.fractal2 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.fractal2(n: Noise, x: f32, y: f32, spec: Fractal) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-fractal3"><a class="ref-name" href="#noise-Noise-fractal3">noise.Noise.fractal3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L73" target="_blank" rel="noopener" title="noise.Noise.fractal3 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.fractal3(n: Noise, x: f32, y: f32, z: f32, spec: Fractal) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-fractal4"><a class="ref-name" href="#noise-Noise-fractal4">noise.Noise.fractal4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L95" target="_blank" rel="noopener" title="noise.Noise.fractal4 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.fractal4(n: Noise, x: f32, y: f32, z: f32, w: f32, spec: Fractal) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-hash"><a class="ref-name" href="#noise-Noise-hash">noise.Noise.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L66" target="_blank" rel="noopener" title="noise.Noise.hash on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.hash(n: Noise, x: i32, y: i32, z: i32, w: i32) -> u32
+```
+
+<div class="ref-item" id="noise-Noise-perlin2"><a class="ref-name" href="#noise-Noise-perlin2">noise.Noise.perlin2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L285" target="_blank" rel="noopener" title="noise.Noise.perlin2 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.perlin2(n: Noise, x: f32, y: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-perlin3"><a class="ref-name" href="#noise-Noise-perlin3">noise.Noise.perlin3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L288" target="_blank" rel="noopener" title="noise.Noise.perlin3 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.perlin3(n: Noise, x: f32, y: f32, z: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-perlin4"><a class="ref-name" href="#noise-Noise-perlin4">noise.Noise.perlin4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L291" target="_blank" rel="noopener" title="noise.Noise.perlin4 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.perlin4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-signed"><a class="ref-name" href="#noise-Noise-signed">noise.Noise.signed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L71" target="_blank" rel="noopener" title="noise.Noise.signed on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.signed(n: Noise, x: i32, y: i32, z: i32, w: i32) -> f32
+```
+
+<div class="ref-item" id="noise-Noise-simplex2"><a class="ref-name" href="#noise-Noise-simplex2">noise.Noise.simplex2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L478" target="_blank" rel="noopener" title="noise.Noise.simplex2 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.simplex2(n: Noise, x: f32, y: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-simplex3"><a class="ref-name" href="#noise-Noise-simplex3">noise.Noise.simplex3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L481" target="_blank" rel="noopener" title="noise.Noise.simplex3 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.simplex3(n: Noise, x: f32, y: f32, z: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-simplex4"><a class="ref-name" href="#noise-Noise-simplex4">noise.Noise.simplex4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L484" target="_blank" rel="noopener" title="noise.Noise.simplex4 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.simplex4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-value2"><a class="ref-name" href="#noise-Noise-value2">noise.Noise.value2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L264" target="_blank" rel="noopener" title="noise.Noise.value2 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.value2(n: Noise, x: f32, y: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-value3"><a class="ref-name" href="#noise-Noise-value3">noise.Noise.value3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L267" target="_blank" rel="noopener" title="noise.Noise.value3 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.value3(n: Noise, x: f32, y: f32, z: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-value4"><a class="ref-name" href="#noise-Noise-value4">noise.Noise.value4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L270" target="_blank" rel="noopener" title="noise.Noise.value4 on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.value4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Sample
+```
+
+<div class="ref-item" id="noise-Noise-warp2"><a class="ref-name" href="#noise-Noise-warp2">noise.Noise.warp2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L136" target="_blank" rel="noopener" title="noise.Noise.warp2 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.warp2(n: Noise, x: f32, y: f32, strength: f32, frequency: f32) -> Warp
+```
+
+<div class="ref-item" id="noise-Noise-warp3"><a class="ref-name" href="#noise-Noise-warp3">noise.Noise.warp3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L151" target="_blank" rel="noopener" title="noise.Noise.warp3 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.warp3(n: Noise, x: f32, y: f32, z: f32, strength: f32, frequency: f32) -> Warp
+```
+
+<div class="ref-item" id="noise-Noise-warp4"><a class="ref-name" href="#noise-Noise-warp4">noise.Noise.warp4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L165" target="_blank" rel="noopener" title="noise.Noise.warp4 on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.warp4(n: Noise, x: f32, y: f32, z: f32, w: f32, strength: f32, frequency: f32) -> Warp
+```
+
+<div class="ref-item" id="noise-Noise-wiggle"><a class="ref-name" href="#noise-Noise-wiggle">noise.Noise.wiggle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood#L9" target="_blank" rel="noopener" title="noise.Noise.wiggle on GitHub">pkg/noise/wiggle.blood ↗</a></div>
 
 ```blood sig
 pub fn Noise.wiggle(n: Noise, freq: f32, amp: f32, octaves: u32, amp_mult: f32, t: f64) -> f32
 ```
 
-<div class="ref-item" id="noise-Noise-wiggle_sample"><a class="ref-name" href="#noise-Noise-wiggle_sample">noise.Noise.wiggle_sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood#L18" target="_blank" rel="noopener" aria-label="noise.Noise.wiggle_sample on GitHub">source ↗</a></div>
+<div class="ref-item" id="noise-Noise-wiggle_sample"><a class="ref-name" href="#noise-Noise-wiggle_sample">noise.Noise.wiggle_sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood#L18" target="_blank" rel="noopener" title="noise.Noise.wiggle_sample on GitHub">pkg/noise/wiggle.blood ↗</a></div>
 
 ```blood sig
 pub fn Noise.wiggle_sample(n: Noise, freq: f32, amp: f32, octaves: u32, amp_mult: f32, t: f64) -> Sample
@@ -511,3 +386,82 @@ splitting the time coordinate, and stagger each octave's knots so keyframes
 at integer times don't unintentionally come to rest together. Zero frequency
 holds a seeded offset. Outside the time lattice hold the nearest endpoint.
 
+<div class="ref-item" id="noise-Noise-worley2"><a class="ref-name" href="#noise-Noise-worley2">noise.Noise.worley2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L74" target="_blank" rel="noopener" title="noise.Noise.worley2 on GitHub">pkg/noise/cellular.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.worley2(n: Noise, x: f32, y: f32) -> Cell
+```
+
+The usual 3^d stencil can miss F2. Let m be the distance to the closest
+wall. The current and across-wall sites are both within squared distance
+(d-1)(1-m)^2 + (1+m)^2 <= 4 for d <= 4. Cells beyond +/-2 cannot improve it.
+
+<div class="ref-item" id="noise-Noise-worley3"><a class="ref-name" href="#noise-Noise-worley3">noise.Noise.worley3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L100" target="_blank" rel="noopener" title="noise.Noise.worley3 on GitHub">pkg/noise/cellular.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.worley3(n: Noise, x: f32, y: f32, z: f32) -> Cell
+```
+
+<div class="ref-item" id="noise-Noise-worley4"><a class="ref-name" href="#noise-Noise-worley4">noise.Noise.worley4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood#L137" target="_blank" rel="noopener" title="noise.Noise.worley4 on GitHub">pkg/noise/cellular.blood ↗</a></div>
+
+```blood sig
+pub fn Noise.worley4(n: Noise, x: f32, y: f32, z: f32, w: f32) -> Cell
+```
+
+<p class="ref-owner" id="of-noise-Point"><a href="#noise-Point">noise.Point</a></p>
+
+<div class="ref-item" id="noise-Point-add_scaled"><a class="ref-name" href="#noise-Point-add_scaled">noise.Point.add_scaled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L46" target="_blank" rel="noopener" title="noise.Point.add_scaled on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Point.add_scaled(a: Point, b: Point, k: f32) -> Point
+```
+
+<div class="ref-item" id="noise-Point-dot"><a class="ref-name" href="#noise-Point-dot">noise.Point.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L51" target="_blank" rel="noopener" title="noise.Point.dot on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Point.dot(a: Point, b: Point) -> f32
+```
+
+<div class="ref-item" id="noise-Point-scaled"><a class="ref-name" href="#noise-Point-scaled">noise.Point.scaled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood#L41" target="_blank" rel="noopener" title="noise.Point.scaled on GitHub">pkg/noise/noise.blood ↗</a></div>
+
+```blood sig
+pub fn Point.scaled(a: Point, k: f32) -> Point
+```
+
+<p class="ref-owner" id="of-noise-Warp"><a href="#noise-Warp">noise.Warp</a></p>
+
+<div class="ref-item" id="noise-Warp-pullback"><a class="ref-name" href="#noise-Warp-pullback">noise.Warp.pullback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood#L129" target="_blank" rel="noopener" title="noise.Warp.pullback on GitHub">pkg/noise/fractal.blood ↗</a></div>
+
+```blood sig
+pub fn Warp.pullback(warp: Warp, s: Sample) -> Sample
+```
+
+Chain rule: (I + J_displacement)^T times the field gradient.
+
+
+## Constants
+
+<div class="ref-item" id="noise-PERIODIC_MAX_PERIOD"><a class="ref-name" href="#noise-PERIODIC_MAX_PERIOD">noise.PERIODIC_MAX_PERIOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood#L11" target="_blank" rel="noopener" title="noise.PERIODIC_MAX_PERIOD on GitHub">pkg/noise/periodic.blood ↗</a></div>
+
+```blood sig
+pub const PERIODIC_MAX_PERIOD: i32
+```
+
+Inclusive upper bound on periodic noise lattice periods (`px`, `py`), clamped to `[1, 67_108_864]`.
+
+
+## Trait implementations
+
+<p class="ref-impls"><code id="noise-Eq_for_Basis">Eq for noise.Basis</code> <code id="noise-Eq_for_Cell">Eq for noise.Cell</code> <code id="noise-Eq_for_FractalType">Eq for noise.FractalType</code> <code id="noise-Eq_for_Overflow">Eq for noise.Overflow</code> <code id="noise-Eq_for_Point">Eq for noise.Point</code> <code id="noise-Eq_for_Sample">Eq for noise.Sample</code> <code id="noise-Eq_for_Sum">Eq for noise.Sum</code> <code id="noise-Eq_for_Type">Eq for noise.Type</code> <code id="noise-Eq_for_WorleyHit">Eq for noise.WorleyHit</code></p>
+
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/noise/cellular.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/cellular.blood) | 4 |
+| [pkg/noise/fractal_noise.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal_noise.blood) | 6 |
+| [pkg/noise/fractal.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/fractal.blood) | 13 |
+| [pkg/noise/noise.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/noise.blood) | 18 |
+| [pkg/noise/periodic.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/periodic.blood) | 8 |
+| [pkg/noise/wiggle.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/noise/wiggle.blood) | 2 |

@@ -1,0 +1,12 @@
+/// `pagelib`: what the docs builder and the package site's builder share: Markdown to HTML with
+/// the site's headings, code blocks and links, and where the names in a page are documented.
+/// Pure: no capabilities.
+Package {
+    name: "pagelib"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "docslib" }
+        Dep { name: "md", source: .Blood }
+    ]
+}

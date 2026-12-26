@@ -1,4 +1,4 @@
-namespace docsbuild
+namespace pagelib
 
 // Escaping and text clean-up, each matching the JavaScript one-liner it replaces.
 

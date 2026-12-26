@@ -50,7 +50,7 @@
     const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean)
     const onScroll = () => {
       let current = heads[0]
-      for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h
+      for (const h of heads) if (h.getBoundingClientRect().top < 160) current = h
       tocLinks.forEach((a) => a.classList.toggle('active', a.hash.slice(1) === current?.id))
     }
     addEventListener('scroll', onScroll, { passive: true })

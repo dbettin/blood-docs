@@ -16,48 +16,16 @@ test "js_number prints a literal as String(Number(literal))" {
 }
 
 test "slugify and uri_component match build.mjs" {
-    assert slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "don-39-t-use-rusts-x"
-    assert slugify("-A-") == "a"
-    assert uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
+    assert pagelib.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "don-39-t-use-rusts-x"
+    assert pagelib.slugify("-A-") == "a"
+    assert pagelib.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
 }
 
 test "plain flattens HTML for the search index" {
-    assert plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
+    assert pagelib.plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
 }
 
 test "a labelled release note becomes a label with one item per sentence" {
     let notes = "- **`pkg/tls` fixes:** adds `a. B`. `pkg/quic` needs e.g. more. Done.\n- plain. Line."
     assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
-}
-
-priv fn sample_names() -> Names {
-    let n = Names { items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new(), packages: Set.new() }
-    for name in ["std.Vec", "std.Vec.push", "std.sync.Mutex", "std.u64.wrapping_add"] { n.items.insert(name.clone(), "std-x.html#$name") }
-    let _ = n.modules.insert("std-json")
-    let _ = n.commands.insert("check")
-    let _ = n.codes.insert("use_after_move")
-    let _ = n.packages.insert("csv")
-    n
-}
-
-test "names in text link to where they're documented" {
-    let n = sample_names()
-    assert target(n, "basics", "Vec<u8>") == .Some("std-x.html#std.Vec")
-    assert target(n, "basics", "Vec.push(x)") == .Some("std-x.html#std.Vec.push")
-    assert target(n, "basics", "Mutex") == .Some("std-x.html#std.sync.Mutex")
-    assert target(n, "basics", "wrapping_add") == .Some("std-x.html#std.u64.wrapping_add")
-    assert target(n, "basics", "std.json") == .Some("std-json.html")
-    assert target(n, "basics", "blood check --json") == .Some("cli.html#check")
-    assert target(n, "basics", "use_after_move") == .Some("diagnostics.html#use_after_move")
-    assert target(n, "basics", "csv.parse_row") == .Some("packages/p/csv.html#csv-parse_row")
-    // A Rust `Vec`, a file, a sample's own type and a variable aren't documented here.
-    assert target(n, "blood-vs-rust", "Vec<u8>") is .None
-    assert target(n, "basics", "csv.blood") is .None
-    assert target(n, "basics", "Shape") is .None
-    assert target(n, "basics", "blood VERB -h") is .None
-}
-
-test "a signature links the names it uses, not the one it declares" {
-    let html = link_sig(sample_names(), "fn std.Vec.push<T>(v: std.Vec<T>)", "<i>fn</i> std.<b>Vec</b>.push&lt;T&gt;(v: std.<b>Vec</b>&lt;T&gt;)")
-    assert html == "<i>fn</i> std.<b>Vec</b>.push&lt;T&gt;(v: <a href=\"std-x.html#std.Vec\">std.<b>Vec</b></a>&lt;T&gt;)"
 }

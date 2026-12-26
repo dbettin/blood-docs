@@ -59,17 +59,11 @@ let sample = materials.eval_recipe(spec.recipe, x_m, y_m, 42u32)
 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
-| File | Items |
-|---|---|
-| [pkg/materials/spec.blood](#pkg-materials-spec-blood) | 10 |
+<div class="ref-start"></div>
 
-## pkg/materials/spec.blood
+## Structs
 
-[View this file on GitHub](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood)
-
-<p class="ref-kind">Structs</p>
-
-<div class="ref-item" id="materials-MatSample"><a class="ref-name" href="#materials-MatSample">materials.MatSample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L66" target="_blank" rel="noopener" aria-label="materials.MatSample on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-MatSample"><a class="ref-name" href="#materials-MatSample">materials.MatSample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L66" target="_blank" rel="noopener" title="materials.MatSample on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub struct MatSample { color: Rgb, height_m: f32, roughness: f32, metallic: f32, ao: f32, coat_roughness: f32, coat_height_m: f32, fuzz: f32 }
@@ -79,7 +73,7 @@ Single evaluated surface texel in physical units.
 `color` is linear Rec.709 RGB; `height_m` and `coat_height_m` are in metres;
 `roughness`, `metallic`, `ao`, `coat_roughness`, and `fuzz` lie in `[0, 1]`.
 
-<div class="ref-item" id="materials-MatSpec"><a class="ref-name" href="#materials-MatSpec">materials.MatSpec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L80" target="_blank" rel="noopener" aria-label="materials.MatSpec on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-MatSpec"><a class="ref-name" href="#materials-MatSpec">materials.MatSpec</a><a class="ref-of" href="#of-materials-MatSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L80" target="_blank" rel="noopener" title="materials.MatSpec on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub struct MatSpec { slug: str, label: str, family: str, albedo: Rgb, metallic: f32, roughness: f32, diffuse_roughness: f32, base_ior: f32, specular_weight: f32, specular_tint: Rgb, anisotropy: f32, coat_weight: f32, coat_roughness: f32, coat_ior: f32, coat_normal_strength: f32, fuzz_weight: f32, fuzz_roughness: f32, fuzz_color: Rgb, subsurface: f32, subsurface_radius_m: Rgb, transmission: f32, sigma_a_inv_m: Rgb, grain: GrainTag, texture_strength: f32, pitch_m: f32, tile_x_m: f32, tile_y_m: f32, height_scale_m: f32, recipe: RecipeId }
@@ -89,7 +83,7 @@ Complete physical description of one calibrated OpenPBR-aligned material.
 Lengths (`pitch_m`, `tile_x_m`, `tile_y_m`, `height_scale_m`,
 `subsurface_radius_m`) are SI metres; `sigma_a_inv_m` is inverse metres.
 
-<div class="ref-item" id="materials-Rgb"><a class="ref-name" href="#materials-Rgb">materials.Rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L13" target="_blank" rel="noopener" aria-label="materials.Rgb on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-Rgb"><a class="ref-name" href="#materials-Rgb">materials.Rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L13" target="_blank" rel="noopener" title="materials.Rgb on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub struct Rgb { r: f32, g: f32, b: f32 }
@@ -98,9 +92,10 @@ pub struct Rgb { r: f32, g: f32, b: f32 }
 Linear Rec.709 RGB triplet. Kept self-contained so `pkg/materials` stays free
 of renderer or graphics-math dependencies.
 
-<p class="ref-kind">Enums</p>
 
-<div class="ref-item" id="materials-GrainTag"><a class="ref-name" href="#materials-GrainTag">materials.GrainTag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L21" target="_blank" rel="noopener" aria-label="materials.GrainTag on GitHub">source ↗</a></div>
+## Enums
+
+<div class="ref-item" id="materials-GrainTag"><a class="ref-name" href="#materials-GrainTag">materials.GrainTag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L21" target="_blank" rel="noopener" title="materials.GrainTag on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub enum GrainTag { None, Standard, Knit, Tarnish, Enamel, Agate, Bark, WeavePlain, WeaveTwill, WeaveSatin, WeaveKilim }
@@ -108,7 +103,7 @@ pub enum GrainTag { None, Standard, Knit, Tarnish, Enamel, Agate, Bark, WeavePla
 
 Procedural micro-grain hint tag mapped onto a downstream renderer's grain mode.
 
-<div class="ref-item" id="materials-RecipeId"><a class="ref-name" href="#materials-RecipeId">materials.RecipeId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L39" target="_blank" rel="noopener" aria-label="materials.RecipeId on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-RecipeId"><a class="ref-name" href="#materials-RecipeId">materials.RecipeId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L39" target="_blank" rel="noopener" title="materials.RecipeId on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub enum RecipeId { Flat, WoolKilim, TweedHerringbone, VelvetCrimson, LinenNatural, EnamelRolledCrimson, ClearcoatPianoBlack, CastIronPainted, BrassBrushed, SteelBrushed, OakQuartersawn, WalnutDark, TimberWeathered, TerrazzoWaxed, PlasterLime, StonewareUrn, MarbleCarrara, LeatherOxblood, SnowPowder, RubberMatte }
@@ -118,9 +113,10 @@ Closed identifier for every built-in procedural surface recipe.
 Using a plain enum instead of closures keeps `MatSpec` pure data with zero
 closure handles crossing package or cache boundaries.
 
-<p class="ref-kind">Functions</p>
 
-<div class="ref-item" id="materials-all_slugs"><a class="ref-name" href="#materials-all_slugs">materials.all_slugs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L289" target="_blank" rel="noopener" aria-label="materials.all_slugs on GitHub">source ↗</a></div>
+## Functions
+
+<div class="ref-item" id="materials-all_slugs"><a class="ref-name" href="#materials-all_slugs">materials.all_slugs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L289" target="_blank" rel="noopener" title="materials.all_slugs on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub fn all_slugs() -> Vec<str>
@@ -128,7 +124,7 @@ pub fn all_slugs() -> Vec<str>
 
 Returns the ordered list of all canonical catalog slugs without constructing full specs.
 
-<div class="ref-item" id="materials-catalog"><a class="ref-name" href="#materials-catalog">materials.catalog</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L232" target="_blank" rel="noopener" aria-label="materials.catalog on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-catalog"><a class="ref-name" href="#materials-catalog">materials.catalog</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L232" target="_blank" rel="noopener" title="materials.catalog on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub fn catalog() -> Vec<MatSpec>
@@ -137,7 +133,7 @@ pub fn catalog() -> Vec<MatSpec>
 Returns the full calibrated 20-material catalog in contact-sheet order
 (5×4: coats/metals, textiles, woods/stone, mineral/organic).
 
-<div class="ref-item" id="materials-eval_recipe"><a class="ref-name" href="#materials-eval_recipe">materials.eval_recipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L205" target="_blank" rel="noopener" aria-label="materials.eval_recipe on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-eval_recipe"><a class="ref-name" href="#materials-eval_recipe">materials.eval_recipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L205" target="_blank" rel="noopener" title="materials.eval_recipe on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub fn eval_recipe(recipe: RecipeId, x_m: f32, y_m: f32, seed: u32) -> MatSample
@@ -147,7 +143,7 @@ Evaluates `recipe` at physical world-surface coordinates `(x_m, y_m)` (in
 metres) with deterministic `seed`. Every non-`Flat` recipe repeats
 seamlessly modulo its matching `MatSpec.(tile_x_m, tile_y_m)`.
 
-<div class="ref-item" id="materials-find"><a class="ref-name" href="#materials-find">materials.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L262" target="_blank" rel="noopener" aria-label="materials.find on GitHub">source ↗</a></div>
+<div class="ref-item" id="materials-find"><a class="ref-name" href="#materials-find">materials.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L262" target="_blank" rel="noopener" title="materials.find on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub fn find(slug: str) -> Option<MatSpec>
@@ -155,7 +151,12 @@ pub fn find(slug: str) -> Option<MatSpec>
 
 Looks up a calibrated material by its canonical `slug` without constructing unrelated specs.
 
-<div class="ref-item" id="materials-MatSpec-is_physical"><a class="ref-name" href="#materials-MatSpec-is_physical">materials.MatSpec.is_physical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L177" target="_blank" rel="noopener" aria-label="materials.MatSpec.is_physical on GitHub">source ↗</a></div>
+
+## Methods
+
+<p class="ref-owner" id="of-materials-MatSpec"><a href="#materials-MatSpec">materials.MatSpec</a></p>
+
+<div class="ref-item" id="materials-MatSpec-is_physical"><a class="ref-name" href="#materials-MatSpec-is_physical">materials.MatSpec.is_physical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L177" target="_blank" rel="noopener" title="materials.MatSpec.is_physical on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
 pub fn MatSpec.is_physical(s: MatSpec) -> bool
@@ -167,7 +168,14 @@ in `[0.01, 1.0]`, transmissive tint in `[0.008, 1.0]`, unit-interval
 weights/roughnesses, `base_ior` and `coat_ior` in `[1, 3]`, and positive
 physical tile dimensions.
 
-<p class="ref-kind">Trait implementations</p>
+
+## Trait implementations
 
 <p class="ref-impls"><code id="materials-Eq_for_GrainTag">Eq for materials.GrainTag</code> <code id="materials-Eq_for_RecipeId">Eq for materials.RecipeId</code> <code id="materials-Eq_for_Rgb">Eq for materials.Rgb</code></p>
 
+
+## Files
+
+| File | Items |
+|---|---|
+| [pkg/materials/spec.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood) | 10 |
